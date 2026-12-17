@@ -1,7 +1,16 @@
 package com.rova.app.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Explore
@@ -43,7 +52,7 @@ import kotlin.reflect.KClass
  * Task 12 (Lane A) adds the start gate, session-expired handling, offline banner and deep links.
  */
 @Composable
-fun RovaAppShell(featureEntries: Set<FeatureEntry>) {
+fun RovaAppShell(featureEntries: Set<FeatureEntry>, isDemo: Boolean) {
     val navController = rememberNavController()
     val navigator = remember(navController) { NavControllerNavigator(navController) }
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -52,6 +61,7 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>) {
 
     Scaffold(
         containerColor = RovaTheme.colors.background,
+        topBar = { if (isDemo) DemoRibbon() },
         bottomBar = {
             if (showBottomBar) {
                 RovaBottomBar(currentDestination = currentDestination, onSelect = { navigator.navigateToTopLevel(it.destination) })
@@ -66,6 +76,24 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>) {
             featureEntries.forEach { entry -> with(entry) { register(navigator) } }
         }
     }
+}
+
+/** Permanent DEMO marker (ADR-A013): every demo screen is clearly identified as simulated. */
+@Composable
+private fun DemoRibbon() {
+    val label = stringResource(R.string.demo_ribbon)
+    Text(
+        text = label,
+        style = RovaTheme.typography.technical,
+        color = RovaTheme.colors.onPrimary,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(RovaTheme.colors.primaryStrong)
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(vertical = 2.dp)
+            .semantics { contentDescription = label },
+        textAlign = TextAlign.Center,
+    )
 }
 
 private enum class TopLevelTab(

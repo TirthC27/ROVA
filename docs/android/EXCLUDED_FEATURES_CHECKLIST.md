@@ -28,7 +28,7 @@ Last run: 2026-12-17. Result: `OK: no excluded features or brand misspellings fo
 
 Review this list for each feature merge.
 
-- [ ] No screen, card, route or string offers local experiences, bookings or a marketplace. This includes the Explore reference card that showed "Local Experiences", which is replaced by Local Awareness (BLK-COPY-01).
+- [ ] No screen, card, route or string offers local experiences, bookings or a marketplace. This includes the Explore reference card that showed "Local Experiences", which is replaced by Local Awareness (A-COPY-01).
 - [ ] No trail, trek, GPX, elevation-profile, breadcrumb or off-route UI, including in the terrain mode.
 - [ ] No group, companion, live-sharing or messaging UI or API.
 - [ ] No itinerary generation or AI trip planning.

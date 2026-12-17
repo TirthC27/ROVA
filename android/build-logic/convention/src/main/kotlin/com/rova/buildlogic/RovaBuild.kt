@@ -101,6 +101,9 @@ internal fun Project.disableNonDebugHostTests() {
  *  1. A :feature:* module never depends on another :feature:* module.
  *  2. :core:testing (fixtures, fakes, contract stubs) is reachable only from debug and test
  *     configurations, so release and staging builds cannot select mock sources.
+ *  3. :core:demo (demo backend, seed data, simulated billing/auth/location) is reachable only
+ *     from demo-flavour and test configurations (ADR-A013). The app disables every demo
+ *     variant except demoDebug, so no release build can contain it.
  */
 internal fun Project.enforceModuleGraphRules() {
     afterEvaluate {
@@ -120,6 +123,18 @@ internal fun Project.enforceModuleGraphRules() {
                         "Module graph rule violated: $path depends on $target via '$name'. " +
                             "Feature modules must not depend on other feature modules; " +
                             "navigate through :core:navigation route contracts instead.",
+                    )
+                }
+                val demoOrTestOnly = name.startsWith("demo") ||
+                    name.startsWith("kspDemo") ||
+                    name.startsWith("test") ||
+                    name.startsWith("androidTest") ||
+                    name.startsWith("kspTest") ||
+                    name.startsWith("kspAndroidTest")
+                if (target == ":core:demo" && path != ":core:demo" && !(path == ":app" && demoOrTestOnly)) {
+                    throw GradleException(
+                        "Module graph rule violated: $path depends on :core:demo via '$name'. " +
+                            ":core:demo may only be added by :app in demo-flavour configurations.",
                     )
                 }
                 if (target == ":core:testing" && path != ":core:testing" && !debugOrTestOnly) {

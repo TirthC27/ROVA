@@ -51,6 +51,8 @@ include(":core:entitlements")
 include(":core:location")
 include(":core:maps")
 include(":core:testing")
+// Demo-mode backend, seed data and simulated providers. Demo flavour only (ADR-A013).
+include(":core:demo")
 
 // Feature modules (approved product scope only; see docs/android/EXCLUDED_FEATURES_CHECKLIST.md)
 include(":feature:onboarding")

@@ -1,7 +1,7 @@
-# ROVA contract pin (Android). Maintained by Lane C; checked by :core:network:verifyContractPin.
-# Source order: contracts/openapi.yaml (canonical, Kiro Cloud) if present, else the Android draft.
-# sha256 is computed over the file bytes with CRLF normalised to LF.
-# This draft is NOT synchronised with Kiro Cloud (docs/android/CONTRACT_COORDINATION.md).
-source=android/contract/openapi.android-draft.yaml
-version=0.1.0-android-draft
-sha256=a78f23d616277de309c9c92aab9ff75e14eb45685a986d578eb2c5b658d2fd90
+# Pinned canonical API contract (owner: Kiro Cloud). Android never edits ../contracts/.
+# verifyContractPin (Task 7) fails the build if the file at `source` does not match `sha256`.
+source=../contracts/openapi.yaml
+version=0.2.0
+sha256=dbd8af62170e78a4be09e28af11a08a2df9034ccba2f8602fa0393f15750f640
+published_by=Kiro Cloud, branch backend/initial, commit f421d54
+pinned_at=2026-12-17

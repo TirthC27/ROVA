@@ -1,63 +1,101 @@
-# Development status (shared)
+# Development status
 
-Kiro Local maintains the Android section and Kiro Cloud maintains the Backend section. Each section reflects what is actually implemented and tested, never planned or assumed success.
+Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
+recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-**Status values:** `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `BLOCKED`, `READY_FOR_INTEGRATION`, `INTEGRATED`, `VERIFIED`.
+_Last backend update: 2026-12-17, branch `backend/initial`._
 
-Last updated: 2026-12-17 by Kiro Local.
+## Repository layout
 
----
+| Path | Owner | Content |
+|---|---|---|
+| `ROVA_UI/` | Owner (read-only) | Approved design references. Not modified |
+| `backend/` | Kiro Cloud | FastAPI modular monolith, migrations, tests, Docker Compose |
+| `contracts/openapi.yaml` | Kiro Cloud (publisher) | Canonical OpenAPI 3.1 contract + `openapi.sha256` |
+| `docs/backend/` | Kiro Cloud | Backend documentation |
+| `android/`, `docs/android/` | Kiro Local | Android app and its docs (not present on this branch) |
+| `docs/*.md` | Shared | Status, integration matrix, blockers, ADRs |
 
-## Android (Kiro Local)
+## Backend
 
-Branch: `android/integration` (local only, not pushed). Code: `android/`. Docs: `docs/android/`.
+### Implemented and tested
 
-Execution model: dependency-aware lanes with module ownership (`docs/android/MODULE_OWNERSHIP.md`). Lanes run as parallel agent batches. Sequencing follows real dependencies only.
+| Module | Scope |
+|---|---|
+| Core | Config (all secrets from env), structured JSON logs without query strings, request IDs, standard error envelope, cursor pagination, freshness metadata, idempotency keys, rate limiting (Redis or in-memory), audit log, scoped service keys, durable Postgres job queue + scheduler + worker |
+| Auth / users / privacy | Google-only sign-in with full ID-token verification and one-time use; rotating refresh tokens with reuse detection; logout; profile and name setup; theme + appearance preferences; optional revocable consents with immediate effects; data export; account deletion |
+| Destinations / search | PostGIS radius and bbox queries, nearest-first keyset pagination, trigram search over places and destinations, details with licensed photo attribution, provenance, verified hours, related destinations and a navigation hand-off URI; Explore (Nearby Favourites with k-anonymity, theme-aware discovery, no assumed location); Hidden Gems (Plus) |
+| Local Awareness | Community tips by area with Transport/Expenses/Food filter; consent + location-verified posting; coarsened location; votes; flags with auto-hide; 30-day validity; moderation API |
+| Crowds / Quiet Nearby | Opted-in contributions minimised at ingestion; k = 5 suppression; relative levels; authorized-source ingestion; conditions, heatmap, staleness; Quiet Nearby with verified/unverified alternatives and reasons; Plus predictions with hold-out validation and best time; opt-in throttled alerts; retention purge |
+| Offline maps / terrain | Region search with boundary preview; versioned PMTiles package registry with computed size + SHA-256; signed resumable downloads (local) and S3/R2 SigV4 presigning; Plus terrain manifests; offline entitlement policy |
+| Wishlist / footprints | Wishlist with tombstone sync; location-verified footprints; anonymous community feed (Nearby/Recent/Discoveries), reactions, small-cohort summaries |
+| Notifications / support | Inbox, read state, preferences, push token lifecycle (bound to session), FCM HTTP v1 adapter with retries and invalid-token handling, deep-link allow-list; support requests; owner-configured contact addresses (travel agencies by email) |
+| Billing / entitlements | Server plan catalogue (INR 499, USD 5, Trip Pass INR 100/day min 3); Google Play verification (subscriptions v2 + one-time products) with account binding, acknowledge/consume, Trip Pass stacking; RTDN webhook with OIDC verification, replay protection and state-based reconciliation; refunds; Ed25519 offline proof + JWKS |
+| Creators / referrals / rewards | Applications with audience info and terms version; DB-enforced capacity of 100; complimentary Plus; referral attribution with fraud rules; verified paid conversions; append-only points ledger with reversals; 2,500 active paying subscriber eligibility recorded for review only |
+| Internal admin | Creator review, programme terms, reward review, referral abuse report, Local Awareness moderation, Hidden Gem curation, destination integrity, provider health, Play product mapping, billing reconciliation, goodwill grants, data sources, map regions/packages, diagnostics |
+
+### Implemented but not integrated
+
+The whole API is in this state: **no Android client has called it yet** (B-25). Provider adapters for Google
+JWKS, Google Play, Pub/Sub and FCM are implemented, but have only been exercised with locally generated keys
+and test-only clients (B-01 to B-04).
+
+### Externally blocked
+
+* No destination, photo, place, boundary, map or terrain **data** is loaded, pending source approvals
+  (B-08 to B-11). Discovery endpoints return honest empty or unavailable states.
+* Creator applications return 503 until terms are published (B-17).
+* User photo uploads are not built (B-18).
+
+### Implemented, disabled pending owner approval
+
+* Wikidata + Wikimedia Commons destination/photo ingestion. Tested, including one live run against the real
+  APIs into the test database. Enable with `ROVA_WIKIDATA_INGESTION_ENABLED=true` after B-08 is approved.
+
+### Not started (backend)
+
+* Basemap/terrain build tooling, waiting on B-10 and B-11.
+* OSM adapter for opening hours (ODbL), pending B-08.
+
+### CI
+
+`.github/workflows/backend.yml` runs on GitHub Actions with the `postgis/postgis:16-3.4` service: lint, contract/doc drift, migrations up/down/up + drift, tests, pip-audit. The first green run was 50057690020 (76 passed).
+
+### Contract
+
+`contracts/openapi.yaml` **0.2.0**, 77 paths, generated from code. Hash: see `contracts/openapi.sha256`.
+
+## Android
+
+_Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code is in `android/`, docs in `docs/android/`. Last update: 2026-12-17._
+
+**Contract consumed:** `contracts/openapi.yaml` **0.2.0**, SHA-256 `dbd8af62170e78a4be09e28af11a08a2df9034ccba2f8602fa0393f15750f640`, pinned in `android/contract/CONTRACT_PIN` (ADR-A012). Android has not yet called the backend, and no integration test has run.
+
+**Modes:** DEMO (default, used for owner product testing) and LIVE (real services only). They are strictly separated (ADR-A013). The owner has not authorized live-mode testing yet.
 
 | Task | Lane | Description | Status | Notes |
 |---|---|---|---|---|
-| 1 | A | Environment verification and scaffold | IMPLEMENTED | `docs/android/ENVIRONMENT_SETUP.md`. `assembleDebug` passes. compileSdk is 37.2 after verification (ADR-A003). |
-| 2 | A | Modules, architecture rules, published interfaces | IMPLEMENTED | 36 modules. Module-graph rules are enforced. Domain models, repository, session, entitlement, location and map interfaces are published. The three tab destinations are temporary scaffolds. |
-| 3 | B | Screen inventory and blocker register | IN_PROGRESS | `docs/BLOCKERS.md` started. `SCREEN_INVENTORY.md` is pending. |
-| 4 | C | Contract pin or Android draft | NOT_STARTED | The canonical contract is absent (BLK-API-01). |
-| 5 | B | Design system | IN_PROGRESS | Task 2 baseline tokens and components exist. |
-| 6 | B | Brand components | IN_PROGRESS | Placeholder components exist. Masters are missing (BLK-BRAND-01). |
-| 7 | C | Network client | NOT_STARTED | `AuthTokenSource` interface published |
-| 8 | C | Database, preferences, secure storage | NOT_STARTED | |
-| 9 | D | Location and permissions | NOT_STARTED | Interfaces published |
-| 10 | D | Maps core and open-data dev map stack | NOT_STARTED | Interfaces published |
-| 11 | C | Session and entitlements | NOT_STARTED | Interfaces published |
-| 12 | A | App shell and navigation | IN_PROGRESS | Bottom navigation and NavHost with feature entries. The start gate is pending. |
-| 13 | E | Splash and onboarding intro | NOT_STARTED | |
-| 14 | E | Google-only sign-in | NOT_STARTED | BLK-AUTH-01 |
-| 15 | E | Setup: name, theme, permissions | NOT_STARTED | |
-| 16 | F | Explore home | NOT_STARTED | BLK-COPY-01 |
-| 17 | F | Search | NOT_STARTED | |
-| 18 | F | Local Awareness | NOT_STARTED | BLK-LA-01 |
-| 19 | F | Community footprints and My Footprints | NOT_STARTED | |
-| 20 | G | Destination details | NOT_STARTED | |
-| 21 | G | Quiet Nearby | NOT_STARTED | |
-| 22 | G | Map discovery wiring | NOT_STARTED | |
-| 23 | D | Offline Maps library, region, download | NOT_STARTED | |
-| 24 | D | Offline viewer and offline GPS | NOT_STARTED | |
-| 25 | D | Advanced 3D terrain (Plus) | NOT_STARTED | Renderer verification pending |
-| 26 | H | Profile, Edit Profile, Settings/Privacy | NOT_STARTED | |
-| 27 | H | Wishlist and Help/Support | NOT_STARTED | BLK-CONTACT-01 |
-| 28 | H | Notifications | NOT_STARTED | BLK-PUSH-01 |
-| 29 | I | ROVA Plus popups and billing (Trip Pass research first) | NOT_STARTED | BLK-BILL-01, BLK-BILL-02 |
-| 30 | I | Hidden Gems | NOT_STARTED | CC-01 |
-| 31 | I | Creator Programme | NOT_STARTED | |
-| 32 | J | Security and privacy hardening | IN_PROGRESS | Backup and data-extraction rules exclude tokens, caches and map packages. Deep-link allowlist is in place. |
-| 33 | C | Contract compatibility and integration | NOT_STARTED | |
-| 34 | J | Accessibility, performance, resilience | NOT_STARTED | |
+| 1 | A | Environment and scaffold | IMPLEMENTED | `docs/android/ENVIRONMENT_SETUP.md`. compileSdk 37.2 (ADR-A003) |
+| 2 | A | Modules, architecture rules, published interfaces | IMPLEMENTED | 37 modules; module-graph rules enforced |
+| 2b | A | Demo/Live flavours and environment bindings | IN_PROGRESS | ADR-A013 |
+| 3 | B | Screen inventory | IN_PROGRESS | `docs/android/SCREEN_INVENTORY.md`, `screen-specs/` |
+| 4 | C | Pin the canonical contract | IMPLEMENTED | 0.2.0 pinned; no Android draft is used |
+| 5 | B | Design system | IN_PROGRESS | |
+| 6 | B | Brand components | IN_PROGRESS | A-BRAND-01 |
+| 7 | C | Typed network client (canonical 0.2.0) | IN_PROGRESS | |
+| 8 | C | Database, preferences, secure storage | IN_PROGRESS | |
+| 9 | D | Location and permissions | IN_PROGRESS | |
+| 10 | D | Maps core and open-data dev map stack | IN_PROGRESS | Real Protomaps extracts: South Goa 4.8 MB, Tirthan Valley 2.3 MB (z15) |
+| 11 | C | Session and entitlements | NOT_STARTED | |
+| 12 | A | App shell and navigation | IN_PROGRESS | Bottom navigation exists; start gate pending |
+| 13–15 | E | Onboarding, sign-in, setup | NOT_STARTED | |
+| 16–19 | F | Explore, search, Local Awareness, footprints | NOT_STARTED | |
+| 20–22 | G | Destination, Quiet Nearby, map discovery | NOT_STARTED | |
+| 23–25 | D | Offline Maps, offline viewer, 3D terrain | NOT_STARTED | |
+| 26–28 | H | Profile, wishlist, settings, support, notifications | NOT_STARTED | |
+| 29–31 | I | Plus/billing, Hidden Gems, creator | NOT_STARTED | Trip Pass research in progress |
+| D1 | Demo | Demo backend, Goa seed, test accounts, simulated billing | IN_PROGRESS | ADR-A013, ADR-A014 |
+| 32–34 | J | Security, contract compatibility, quality | IN_PROGRESS | |
 | 35 | All | Verification and deliverables | NOT_STARTED | |
 
-### Feature classification (Task 35 categories)
-
-Every feature is classified as one of: implemented-and-tested, implemented-but-not-integrated, or externally blocked. No feature is end-to-end verified yet.
-
----
-
-## Backend (Kiro Cloud)
-
-_Owned by Kiro Cloud. Backend status is not present in this checkout. Android does not assume any backend endpoint exists._
+No feature is end-to-end verified against the backend.

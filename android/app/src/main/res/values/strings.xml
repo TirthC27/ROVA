@@ -4,4 +4,5 @@
     <string name="nav_explore">Explore</string>
     <string name="nav_quiet_nearby">Quiet Nearby</string>
     <string name="nav_offline_maps">Offline</string>
+    <string name="demo_ribbon">DEMO · simulated data</string>
 </resources>
