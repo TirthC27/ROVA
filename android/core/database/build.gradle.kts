@@ -6,6 +6,9 @@ plugins {
 
 android {
     namespace = "com.rova.core.database"
+    // MigrationTestHelper reads exported schemas from assets. The Room plugin wires them into
+    // androidTest only, so expose them to host (Robolectric) tests as well.
+    sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
 }
 
 room {
@@ -17,6 +20,7 @@ dependencies {
     api(libs.androidx.room.runtime)
     api(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+
     testImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.room.testing)
 }
