@@ -76,6 +76,9 @@ class Settings(BaseSettings):
     referral_window_days: int = 14
     creator_trip_threshold: int = 2500
 
+    # --- Destination ingestion (owner must approve the source first; BLOCKERS.md B-08) ---------------
+    wikidata_ingestion_enabled: bool = False
+
     # --- Storage / map delivery ----------------------------------------------------------------
     storage_backend: Literal["local", "s3"] = "local"
     local_storage_dir: str = "./var/storage"

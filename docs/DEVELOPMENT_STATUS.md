@@ -47,15 +47,23 @@ and test-only clients (B-01 to B-04).
 * Creator applications return 503 until terms are published (B-17).
 * User photo uploads are not built (B-18).
 
+### Implemented, disabled pending owner approval
+
+* Wikidata + Wikimedia Commons destination/photo ingestion. Tested, including one live run against the real
+  APIs into the test database. Enable with `ROVA_WIKIDATA_INGESTION_ENABLED=true` after B-08 is approved.
+
 ### Not started (backend)
 
-* Destination ingestion adapter (Wikidata/Commons or OSM), waiting on B-08.
 * Basemap/terrain build tooling, waiting on B-10 and B-11.
-* CI execution on GitHub: the workflow `.github/workflows/backend.yml` is committed but has not run yet.
+* OSM adapter for opening hours (ODbL), pending B-08.
+
+### CI
+
+`.github/workflows/backend.yml` runs on GitHub Actions with the `postgis/postgis:16-3.4` service: lint, contract/doc drift, migrations up/down/up + drift, tests, pip-audit. The first green run was 50057690020 (76 passed).
 
 ### Contract
 
-`contracts/openapi.yaml` **0.1.0**, 76 paths, generated from code. Hash: see `contracts/openapi.sha256`.
+`contracts/openapi.yaml` **0.2.0**, 77 paths, generated from code. Hash: see `contracts/openapi.sha256`.
 
 ## Android
 

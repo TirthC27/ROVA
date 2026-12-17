@@ -31,6 +31,8 @@ Redis or a separate broker is not required (ADR-005).
 |---|---|---|
 | `push_send` | `create_notification` when the user allows push and has active tokens | Sends via FCM HTTP v1. `UNREGISTERED`/404 invalidates the token. 429/5xx retries (up to 5 per delivery). `push_deliveries` uniqueness prevents double sends. Marks deliveries `skipped` with `push_not_configured` if FCM credentials are absent |
 
+| `ingest_wikidata` | `POST /internal/admin/ingestion/wikidata` | Imports destinations + licensed photos for a bbox (≤ 1 deg²). No-op with a warning when `ROVA_WIKIDATA_INGESTION_ENABLED=false` |
+
 ## Operations
 
 * Run at least one worker. Two or more give redundancy, and the scheduler is safe with any number of workers.

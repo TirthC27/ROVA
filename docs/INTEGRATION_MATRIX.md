@@ -3,7 +3,7 @@
 Shared file. **Kiro Cloud** maintains the backend columns; **Kiro Local** maintains the Android screen, route
 and Android status columns. Edit only your own columns to avoid merge conflicts.
 
-* Contract: `contracts/openapi.yaml` version **0.1.0**, SHA-256 in `contracts/openapi.sha256`.
+* Contract: `contracts/openapi.yaml` version **0.2.0**, SHA-256 in `contracts/openapi.sha256`.
 * Status values: `NOT_STARTED` `IN_PROGRESS` `IMPLEMENTED` `BLOCKED` `READY_FOR_INTEGRATION` `INTEGRATED` `VERIFIED`.
 * `READY_FOR_INTEGRATION` (backend) = implemented, covered by automated tests against real PostGIS, and
   published in the contract.
@@ -56,3 +56,4 @@ and Android status columns. Edit only your own columns to avoid merge conflicts.
 | Date | Version | Change | Android notified |
 |---|---|---|---|
 | 2026-12-17 | 0.1.0 | Initial publication | Published on `backend/initial`; acknowledgement pending (B-25) |
+| 2026-12-17 | 0.2.0 | Additive: `POST /internal/admin/ingestion/wikidata` (internal admin only). No change to app-facing endpoints or schemas | Not required (internal); noted here |

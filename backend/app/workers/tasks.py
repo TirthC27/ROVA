@@ -18,6 +18,7 @@ from app.domains.billing.models import Entitlement, Purchase
 from app.domains.creators.service import evaluate_rewards
 from app.domains.crowds import engine
 from app.domains.crowds.models import CrowdAggregate
+from app.domains.discovery import ingestion as _ingestion  # noqa: F401  (registers ingest_wikidata)
 from app.domains.notifications import service as _notifications  # noqa: F401  (registers push_send)
 from app.domains.users.models import RefreshToken, UsedIdToken
 

@@ -7,14 +7,15 @@ in-process ASGI client (no network hop).
 ## Commands executed
 
 ```bash
-scripts/with_local_pg.sh uv run pytest -q -W default -m "perf or not perf"   # 77 passed, 0 warnings
+scripts/with_local_pg.sh uv run pytest -q -W default -m "perf or not perf"   # 81 passed, 0 warnings
+scripts/with_local_pg.sh uv run pytest -q -s -m live tests/test_ingestion.py # 1 passed (real Wikidata + Commons)
 uv run ruff check app tests scripts migrations              # All checks passed
 uv run python scripts/export_openapi.py --check             # contract up to date
 uv run pip-audit -r <uv export> --no-deps --disable-pip     # No known vulnerabilities found (85 pinned packages)
 alembic upgrade head && alembic downgrade base && alembic upgrade head && alembic check   # no drift
 ```
 
-## Results by area (76 tests, all passing)
+## Results by area (80 tests + 1 benchmark + 1 live, all passing)
 
 | Area | File | What is verified |
 |---|---|---|
@@ -24,6 +25,7 @@ alembic upgrade head && alembic downgrade base && alembic upgrade head && alembi
 | Crowds | `test_crowds.py` (13) | Consent required; fixes reduced to destination/window/hash with **no coordinate or user columns**; dedupe, stale and unmatched fixes discarded; **k < 5 suppressed → unavailable**; relative level from own baseline; no visitor extrapolation; insufficient history → unavailable; authorized source → observed with count; stale → unavailable; heatmap exposes venue aggregates only; Quiet Nearby verified_quieter vs unverified, never recommends busier places, excludes closed places; alerts consent + throttle + deep link + revocation; 48 h retention purge; predictions Plus-gated, insufficient history → unavailable, strong pattern passes hold-out, noise fails validation |
 | Wishlist / footprints / notifications / support | `test_engagement.py` (9) | Wishlist idempotent save, tombstone sync, user scoping; footprint location verification (distance, age), community sharing needs verification + consent, tag whitelist, no stored coordinates; community feed anonymous (no name/user id, date only), discoveries sort, reactions idempotent, own-reaction block, small-cohort summary suppression; footprint IDOR → 404; push outbox: dedupe, send, invalid-token invalidation, read/unread, other user's notification → 404, logout invalidates tokens; push skipped when FCM not configured; deep-link allow-list; preferences validation; support contact returns null when not configured; anonymous support needs email |
 | Offline maps | `test_maps.py` (6) | Admin region (GeoJSON validated) + package registration computes size + SHA-256; region search + boundary preview; manifest requires auth; **HTTP Range resumable download reassembles to the published SHA-256**; tampered token 403; expired link 403; path traversal rejected; terrain Plus-only + terrarium encoding + offline proof policy; unpublished package hidden; **S3 SigV4 presign matches the AWS documented signature** |
+| Ingestion | `test_ingestion.py` (4 + 1 live) | SPARQL parse dedupes multi-class items and skips unlabelled items; Commons accepts only free licences with an author (fair use rejected); idempotent upsert with Wikidata provenance, CC0 description attribution and photo attribution visible through the API; 1 deg² cap. **Live**: real WDQS + Commons for bbox 73.90,14.95,74.10,15.10 → 6 items (5 beach, 1 river), 4 licensed photos, test DB only |
 | Billing / creators | `test_billing_creators.py` (15) | Plan catalogue prices (INR 49900, USD 500, Trip Pass INR 10000/day, min 3, no max; no INTL Trip Pass); 503 when billing not configured; subscription grant + acknowledge + Ed25519 offline proof verified with published JWKS; idempotent verify replay; pending → no access; trial → access but `is_paid = false`; purchase token cannot move between accounts (obfuscated id mismatch 403, already-linked 409); Trip Pass < 3 days rejected, passes stack without overlap, consumed; webhook rejects missing/forged/wrong-SA/wrong-audience tokens and foreign package; **out-of-order events cannot regress state; replayed message ignored**; append-only triggers on ledger/audit/billing events; invalid reversal rejected; creator terms required; one social required; approval grants complimentary Plus; reviewer gate; **8 concurrent approvals vs capacity 5 → exactly 5**; self-referral, unknown code, double referral blocked; trial does not earn referral points; paid conversion → 10 points once; refund (voided RTDN) → reversal + entitlement refunded; footprint point only for creators, once per destination, reversed on delete; reward eligibility recorded once for review; concurrent duplicate Idempotency-Key → single row |
 
 ## Performance benchmark (measured, this sandbox)
@@ -50,6 +52,7 @@ Load and concurrency testing at production scale has **not** been done.
 
 | Run | Result | Notes |
 |---|---|---|
+| 50057690020 | **success**: 76 passed, lint, contract/docs check, migrations + drift, pip-audit | First green run on GitHub's `postgis/postgis:16-3.4` service |
 | 50057307300 | failure at "Migrations upgrade/downgrade and drift" | The `postgis/postgis` image pre-installs the tiger geocoder and topology tables, which `alembic check` reported as drift. Fixed by comparing only ROVA-owned tables (`migrations/env.py`). The fix was verified locally on a database with `postgis_topology` + `postgis_tiger_geocoder` installed |
 
 ## Not verified (externally blocked)

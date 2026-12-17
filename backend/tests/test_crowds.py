@@ -28,10 +28,12 @@ async def test_observations_require_consent_and_store_no_coordinates(client, ses
     r = await client.post("/api/v1/crowds/observations", json={"observations": [obs(*COLA)]}, headers=u["headers"])
     assert r.status_code == 403 and r.json()["code"] == "consent_required"
     await consent(client, u, "location_contribution")
+    first = obs(*COLA)
+    duplicate = {**first, "accuracy_m": 30}  # same fix time => same window regardless of wall-clock boundaries
     batch = {
         "observations": [
-            obs(*COLA),
-            obs(*COLA, minutes_ago=0.5),
+            first,
+            duplicate,
             obs(18.0, 72.0),
             obs(*COLA, acc=150),
             obs(*COLA, minutes_ago=30),

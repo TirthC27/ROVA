@@ -42,8 +42,9 @@ testpaths = ["tests"]
 pythonpath = ["."]
 markers = [
     "perf: performance benchmarks (run explicitly with -m perf)",
+    "live: calls real public third-party APIs (run explicitly with -m live)",
 ]
-addopts = "-m 'not perf'"
+addopts = "-m 'not perf and not live'"
 
 [tool.ruff]
 line-length = 120

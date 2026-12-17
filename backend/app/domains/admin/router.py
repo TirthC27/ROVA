@@ -679,6 +679,40 @@ async def publish_package(package_id: uuid.UUID, p: AdminUser, session: DB, requ
     return Ok()
 
 
+class IngestIn(ApiModel):
+    bbox: tuple[float, float, float, float] = Field(description="min_lon, min_lat, max_lon, max_lat (<= 1 deg^2)")
+
+
+@router.post(
+    "/ingestion/wikidata",
+    response_model=Ok,
+    responses=E,
+    operation_id="adminQueueWikidataIngestion",
+    summary="Queue a Wikidata/Commons destination import for a bbox (requires owner-enabled source)",
+)
+async def queue_ingestion(body: IngestIn, p: AdminUser, session: DB, request: Request) -> Ok:
+    from app.core.geo import parse_bbox
+
+    if not get_settings().wikidata_ingestion_enabled:
+        raise ApiError(503, "wikidata_ingestion_not_enabled", "Destination source not approved/enabled (B-08).")
+    b = parse_bbox(",".join(str(v) for v in body.bbox))
+    if (b[2] - b[0]) * (b[3] - b[1]) > 1.0:
+        raise ApiError(422, "bbox_too_large", "Ingestion bbox is limited to 1 square degree per job.")
+    await jobs.enqueue(
+        session, "ingest_wikidata", {"bbox": list(b)}, dedupe_key=f"ingest_wikidata:{b}:{utcnow():%Y%m%d%H}"
+    )
+    audit.record(
+        session,
+        actor_type="admin",
+        actor_id=p.user_id,
+        action="ingestion.queued",
+        request_id=_rid(request),
+        details={"bbox": list(b)},
+    )
+    await session.commit()
+    return Ok()
+
+
 # --- Diagnostics -----------------------------------------------------------------------------
 
 
