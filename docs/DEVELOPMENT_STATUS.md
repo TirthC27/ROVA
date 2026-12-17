@@ -98,4 +98,4 @@ _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code 
 | 32–34 | J | Security, contract compatibility, quality | IN_PROGRESS | |
 | 35 | All | Verification and deliverables | NOT_STARTED | |
 
-Integration build on `android/initial` (2026-12-17): every lane is merged. `:app:assembleDemoDebug` and `:app:assembleLiveDebug` pass, and 377 host tests pass across 13 core modules (1 skipped). No feature is end-to-end verified against the backend.
+Integration build on `android/initial` (2026-12-17): every lane is merged. `:app:assembleDemoDebug` and `:app:assembleLiveDebug` pass, and 375 host tests pass across 12 core modules with tests (1 skipped). No feature is end-to-end verified against the backend.
