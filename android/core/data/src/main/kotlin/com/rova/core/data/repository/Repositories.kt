@@ -1,55 +1,87 @@
 package com.rova.core.data.repository
 
 import com.rova.core.common.result.DataResult
+import com.rova.core.model.AccountDeletion
+import com.rova.core.model.AccountPreferences
+import com.rova.core.model.AppNotification
 import com.rova.core.model.Area
 import com.rova.core.model.AreaSelection
-import com.rova.core.model.AppNotification
+import com.rova.core.model.CommunityExperienceSummary
 import com.rova.core.model.CommunityFootprint
+import com.rova.core.model.CommunityFootprintSort
+import com.rova.core.model.ConsentPurpose
 import com.rova.core.model.Coordinates
 import com.rova.core.model.CreatorApplication
 import com.rova.core.model.CreatorApplicationDraft
 import com.rova.core.model.CreatorDashboard
+import com.rova.core.model.CreatorOverview
+import com.rova.core.model.CreatorRewards
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
-import com.rova.core.model.CrowdPrediction
+import com.rova.core.model.CrowdObservation
+import com.rova.core.model.CrowdObservationReceipt
+import com.rova.core.model.DataExport
 import com.rova.core.model.Destination
+import com.rova.core.model.DestinationSummary
 import com.rova.core.model.EntityId
 import com.rova.core.model.ExploreFeed
 import com.rova.core.model.Footprint
 import com.rova.core.model.FootprintDraft
+import com.rova.core.model.FootprintUpdate
 import com.rova.core.model.GeoBounds
 import com.rova.core.model.HiddenGem
-import com.rova.core.model.LocalAwarenessFeed
-import com.rova.core.model.LocalAwarenessInsight
+import com.rova.core.model.LocalAwarenessCategoryCode
+import com.rova.core.model.LocalAwarenessTip
+import com.rova.core.model.LocalAwarenessTipDraft
+import com.rova.core.model.LocalAwarenessTipFeed
 import com.rova.core.model.MapRegion
 import com.rova.core.model.MapRegionManifest
 import com.rova.core.model.NotificationPreferences
 import com.rova.core.model.OnboardingProgress
 import com.rova.core.model.Page
 import com.rova.core.model.Plan
+import com.rova.core.model.PlanCatalog
+import com.rova.core.model.PlanMarket
 import com.rova.core.model.PointsWallet
+import com.rova.core.model.PredictionDay
+import com.rova.core.model.PurchaseKind
+import com.rova.core.model.PurchaseVerification
 import com.rova.core.model.QuietNearbyResult
-import com.rova.core.model.Referral
+import com.rova.core.model.ReactionCounts
+import com.rova.core.model.ReactionKind
+import com.rova.core.model.ReferralAttribution
+import com.rova.core.model.ReferralStats
 import com.rova.core.model.SearchResult
+import com.rova.core.model.SearchType
+import com.rova.core.model.SupportContact
 import com.rova.core.model.SupportRequest
-import com.rova.core.model.TerrainManifest
+import com.rova.core.model.SupportTicket
+import com.rova.core.model.TerrainAvailability
+import com.rova.core.model.TipFlagReason
+import com.rova.core.model.TipVotes
 import com.rova.core.model.UserPreferences
 import com.rova.core.model.UserProfile
+import com.rova.core.model.VoteValue
 import com.rova.core.model.WishlistItem
 import kotlinx.coroutines.flow.Flow
-import java.time.Instant
 
 /*
- * Published repository interfaces (Task 2). Feature lanes build UI/state/tests against these
- * immediately; Lane C provides the network/database-backed implementations in this module.
- * Endpoint mapping is documented in docs/android/API_CONSUMPTION.md.
+ * Published repository interfaces (Task 2, updated to canonical contract 0.2.0 by Lane C-contract).
+ * Feature lanes build UI/state/tests against these; Lane C-data provides the network/database-backed
+ * implementations. Endpoint mapping: docs/android/API_CONSUMPTION.md (Endpoint catalogue).
+ * Interface changes: docs/android/CONTRACT_COORDINATION.md (Android interface changes).
  *
  * Conventions:
  *  - Functions return DataResult and never throw for expected failures.
  *  - Flows emit cached data first (when the feature supports caching), then refreshed data.
  *  - Nothing here fabricates content when the server has none: empty means empty.
+ *  - AreaSelection.None never sends a request: the result is RovaError.Validation(code =
+ *    "location_required") so the UI asks for a location instead of assuming one.
+ *  - Mutations the contract marks idempotent take an `idempotencyKey`; pass the same key when a
+ *    queued mutation is retried.
  */
 
 /** GET /explore */
@@ -59,59 +91,152 @@ interface ExploreRepository {
 
 /** GET /search */
 interface SearchRepository {
-    suspend fun search(query: String, near: Coordinates?, cursor: String? = null): DataResult<Page<SearchResult>>
+    suspend fun search(
+        query: String,
+        near: Coordinates?,
+        cursor: String? = null,
+        type: SearchType = SearchType.ALL,
+    ): DataResult<Page<SearchResult>>
 }
 
-/** GET /destinations/{id} */
+/** GET /destinations/{id}, GET /destinations (map pins and lists, nearest first) */
 interface DestinationRepository {
     fun observeDestination(id: EntityId): Flow<DataResult<Destination>>
     suspend fun refresh(id: EntityId): DataResult<Destination>
+
+    /** GET /destinations. [categories] are server category codes. */
+    suspend fun nearby(
+        center: Coordinates,
+        radiusMeters: Int? = null,
+        categories: Set<String> = emptySet(),
+        cursor: String? = null,
+    ): DataResult<Page<DestinationSummary>>
 }
 
-/** /crowds/conditions, /crowds/predictions (Plus), /quiet-nearby, /crowd-alerts */
+/**
+ * /crowds/conditions, /crowds/heatmap, /crowds/predictions (Plus), /quiet-nearby, /crowd-alerts.
+ * Levels are relative to each place's own history. Destinations without evidence are
+ * CrowdCondition.Unavailable, never low.
+ */
 interface CrowdRepository {
+    /** Up to 100 ids. Every requested id is present in the result; missing ones are Unavailable. */
     suspend fun conditions(destinationIds: List<EntityId>): DataResult<Map<EntityId, CrowdCondition>>
+
+    /** GET /crowds/conditions?bbox= */
+    suspend fun conditionsIn(bounds: GeoBounds): DataResult<Map<EntityId, CrowdCondition>>
     suspend fun heatmap(bounds: GeoBounds): DataResult<List<CrowdHeatCell>>
+
+    /** GET /quiet-nearby. Uses [referenceDestinationId] when given, otherwise the area's coordinates. */
     suspend fun quietNearby(area: AreaSelection, referenceDestinationId: EntityId? = null): DataResult<QuietNearbyResult>
-    suspend fun predictions(destinationId: EntityId, from: Instant, to: Instant): DataResult<List<CrowdPrediction>>
+
+    /** GET /crowds/predictions (Plus). 403 plus_required maps to RovaError.Forbidden. */
+    suspend fun forecast(destinationId: EntityId, day: PredictionDay = PredictionDay.TODAY): DataResult<CrowdForecast>
     fun observeAlertSubscriptions(): Flow<DataResult<List<CrowdAlertSubscription>>>
+
+    /** POST /crowd-alerts. [threshold] must be LOW or HIGH; other levels fail without a request. */
     suspend fun subscribeAlert(destinationId: EntityId, threshold: CrowdLevel): DataResult<CrowdAlertSubscription>
     suspend fun unsubscribeAlert(subscriptionId: EntityId): DataResult<Unit>
 }
 
-/** GET /local-awareness */
+/**
+ * POST /crowds/observations: opt-in anonymous contributions (`location_contribution` consent).
+ * Batches of 1..20 fixes, accuracy within 100 m, at most 10 minutes old.
+ */
+interface CrowdContributionRepository {
+    suspend fun submit(observations: List<CrowdObservation>): DataResult<CrowdObservationReceipt>
+}
+
+/** /local-awareness: community tips with votes and flags (ADR-B011). */
 interface LocalAwarenessRepository {
+    /** GET /local-awareness, newest first. An empty [categories] set means all categories. */
     suspend fun feed(
         area: AreaSelection,
-        categoryIds: Set<String> = emptySet(),
+        categories: Set<LocalAwarenessCategoryCode> = emptySet(),
         cursor: String? = null,
-        manualRefresh: Boolean = false,
-    ): DataResult<LocalAwarenessFeed>
+    ): DataResult<LocalAwarenessTipFeed>
 
-    suspend fun insight(id: EntityId): DataResult<LocalAwarenessInsight>
+    /**
+     * Contract 0.2.0 has no single-tip read (CC-21). Implementations return the tip from the last
+     * loaded feed pages, or RovaError.NotFound (for example a cold-start deep link).
+     */
+    suspend fun tip(id: EntityId): DataResult<LocalAwarenessTip>
+
+    /** POST /local-awareness (needs `community_sharing` consent; 10 per day). */
+    suspend fun post(draft: LocalAwarenessTipDraft, idempotencyKey: String? = null): DataResult<LocalAwarenessTip>
+
+    /** PUT /local-awareness/{id}/vote */
+    suspend fun vote(tipId: EntityId, value: VoteValue): DataResult<TipVotes>
+
+    /** DELETE /local-awareness/{id}/vote */
+    suspend fun removeVote(tipId: EntityId): DataResult<TipVotes>
+
+    /** POST /local-awareness/{id}/flags */
+    suspend fun flag(tipId: EntityId, reason: TipFlagReason): DataResult<Unit>
+
+    /** DELETE /local-awareness/{id} (own tips only) */
+    suspend fun delete(tipId: EntityId): DataResult<Unit>
 }
 
 /**
- * /footprints/community, /footprints. The points wallet path is not in the baseline list and
- * is a proposal pending Kiro Cloud (docs/android/CONTRACT_COORDINATION.md).
+ * /footprints, /footprints/community, reactions. The points wallet comes from
+ * GET /creators/rewards.
  */
 interface FootprintRepository {
-    suspend fun community(area: AreaSelection, cursor: String? = null): DataResult<Page<CommunityFootprint>>
+    /** GET /footprints/community */
+    suspend fun community(
+        area: AreaSelection,
+        cursor: String? = null,
+        sort: CommunityFootprintSort = CommunityFootprintSort.RECENT,
+        destinationId: EntityId? = null,
+    ): DataResult<Page<CommunityFootprint>>
+
+    /**
+     * Contract 0.2.0 has no single-footprint read (CC-22). Implementations return the item from
+     * the last loaded community pages, or RovaError.NotFound.
+     */
     suspend fun communityFootprint(id: EntityId): DataResult<CommunityFootprint>
+
+    /** GET /footprints/community/summary */
+    suspend fun communitySummary(destinationId: EntityId): DataResult<CommunityExperienceSummary>
+
+    /** GET /footprints */
     suspend fun mine(cursor: String? = null): DataResult<Page<Footprint>>
-    suspend fun create(draft: FootprintDraft): DataResult<Footprint>
-    suspend fun wallet(): DataResult<PointsWallet>
+
+    /** POST /footprints */
+    suspend fun create(draft: FootprintDraft, idempotencyKey: String? = null): DataResult<Footprint>
+
+    /** PATCH /footprints/{id} */
+    suspend fun update(id: EntityId, update: FootprintUpdate): DataResult<Footprint>
+
+    /** DELETE /footprints/{id}. Any point it earned is reversed. */
+    suspend fun delete(id: EntityId): DataResult<Unit>
+
+    /** PUT /footprints/{id}/reactions/{kind} */
+    suspend fun react(id: EntityId, kind: ReactionKind): DataResult<ReactionCounts>
+
+    /** DELETE /footprints/{id}/reactions/{kind} */
+    suspend fun removeReaction(id: EntityId, kind: ReactionKind): DataResult<ReactionCounts>
+
+    /** GET /creators/rewards (points balance and ledger) */
+    suspend fun wallet(cursor: String? = null): DataResult<PointsWallet>
 }
 
-/** /maps/regions, /maps/regions/{id}/manifest, /maps/terrain/manifest */
+/** /maps/regions, /maps/regions/{id}, /maps/regions/{id}/manifest, /maps/terrain/manifest */
 interface MapRegionRepository {
-    suspend fun regions(query: String?, cursor: String? = null): DataResult<Page<MapRegion>>
+    suspend fun regions(query: String?, cursor: String? = null, bounds: GeoBounds? = null): DataResult<Page<MapRegion>>
+
+    /** GET /maps/regions/{id}, including the simplified boundary for the selection preview. */
     suspend fun region(id: EntityId): DataResult<MapRegion>
     suspend fun manifest(regionId: EntityId): DataResult<MapRegionManifest>
-    suspend fun terrainManifest(): DataResult<TerrainManifest>
+
+    /** GET /maps/terrain/manifest?region_id= (Plus). */
+    suspend fun terrainManifest(regionId: EntityId): DataResult<TerrainAvailability>
 }
 
-/** /wishlist (offline-tolerant: pending mutations queue when the contract allows) */
+/**
+ * /wishlist (offline-tolerant). PUT/DELETE /wishlist/{destination_id} are idempotent; sync uses
+ * GET /wishlist?since=<sync_token> and applies tombstones (saved = false).
+ */
 interface WishlistRepository {
     fun observeWishlist(): Flow<List<WishlistItem>>
     fun observeIsWishlisted(destinationId: EntityId): Flow<Boolean>
@@ -122,22 +247,58 @@ interface WishlistRepository {
 
 /** /notifications, /notifications/preferences, /devices/push-token */
 interface NotificationRepository {
-    suspend fun inbox(cursor: String? = null): DataResult<Page<AppNotification>>
+    suspend fun inbox(cursor: String? = null, unreadOnly: Boolean = false): DataResult<Page<AppNotification>>
+
+    /** Contract `NotificationPage.unread_count` from the latest inbox response. */
     fun observeUnreadCount(): Flow<Int>
     suspend fun markRead(id: EntityId): DataResult<Unit>
+
+    /** POST /notifications/read-all */
+    suspend fun markAllRead(): DataResult<Unit>
     suspend fun preferences(): DataResult<NotificationPreferences>
+
+    /** PATCH /notifications/preferences with every field (full desired state). */
     suspend fun updatePreferences(preferences: NotificationPreferences): DataResult<NotificationPreferences>
+
+    /** PUT /devices/push-token. [provider] must be "fcm": the contract registers Android FCM tokens only. */
     suspend fun registerPushToken(token: String, provider: String): DataResult<Unit>
+
+    /** DELETE /devices/push-token */
+    suspend fun unregisterPushToken(token: String): DataResult<Unit>
 }
 
-/** /me, /me/preferences, /me/delete */
+/** /me, /me/preferences, /me/consents/{purpose}, /me/export, /me/delete */
 interface ProfileRepository {
     fun observeProfile(): Flow<UserProfile?>
     suspend fun refreshProfile(): DataResult<UserProfile>
     suspend fun updateDisplayName(name: String): DataResult<UserProfile>
+
+    /** PATCH /me {onboarding_completed: true} */
+    suspend fun completeOnboarding(): DataResult<UserProfile>
+
+    /**
+     * Contract 0.2.0 has no profile photo upload (B-18). Implementations return
+     * RovaError.NotConfigured("profile_photo_upload") without a request.
+     */
     suspend fun updatePhoto(localUri: String?): DataResult<UserProfile>
+
+    /** GET /me/preferences */
+    suspend fun accountPreferences(): DataResult<AccountPreferences>
+
+    /**
+     * PATCH /me/preferences with travel_theme and appearance. [UserPreferences.crowdContributionConsent]
+     * is NOT sent here: consents change only through [setConsent].
+     */
     suspend fun syncPreferences(preferences: UserPreferences): DataResult<UserPreferences>
-    suspend fun deleteAccount(): DataResult<Unit>
+
+    /** PUT /me/consents/{purpose}. [policyVersion] is the version of the text the user was shown (B-13). */
+    suspend fun setConsent(purpose: ConsentPurpose, granted: Boolean, policyVersion: String): DataResult<UserProfile>
+
+    /** GET /me/export */
+    suspend fun exportData(): DataResult<DataExport>
+
+    /** POST /me/delete {"confirm": "DELETE"} */
+    suspend fun deleteAccount(): DataResult<AccountDeletion>
 }
 
 /**
@@ -160,30 +321,70 @@ interface UserPreferencesRepository {
     suspend fun clearAll()
 }
 
-/** POST /support */
+/** POST /support, GET /support/contact */
 interface SupportRepository {
-    suspend fun submit(request: SupportRequest): DataResult<Unit>
+    suspend fun submit(request: SupportRequest, idempotencyKey: String? = null): DataResult<SupportTicket>
+
+    /** Owner-configured addresses; null addresses mean not configured (B-06). */
+    suspend fun contact(): DataResult<SupportContact>
 }
 
 /** GET /plans (server catalog) */
 interface PlansRepository {
     suspend fun plans(): DataResult<List<Plan>>
+
+    /** [market] comes from the Play Billing country (IN or INTL); null lets the server decide. */
+    suspend fun catalog(market: PlanMarket? = null): DataResult<PlanCatalog>
 }
 
 /**
- * Hidden Gems (Plus). The baseline endpoint list has no dedicated hidden-gems path; the
- * endpoint is a proposal pending Kiro Cloud (docs/android/CONTRACT_COORDINATION.md).
- * Server enforces entitlement; 403 maps to RovaError.Forbidden.
+ * POST /billing/verify. Verification is server-authoritative; only the returned entitlements unlock
+ * Plus. Reuse [idempotencyKey] when retrying the same purchase token.
+ */
+interface PurchaseRepository {
+    suspend fun verify(
+        kind: PurchaseKind,
+        productId: String,
+        purchaseToken: String,
+        idempotencyKey: String,
+    ): DataResult<PurchaseVerification>
+}
+
+/**
+ * Hidden Gems (Plus): GET /explore/hidden-gems (lat/lon only, so a manual area needs a centre).
+ * Server enforces entitlement; 403 plus_required maps to RovaError.Forbidden.
  */
 interface HiddenGemsRepository {
     suspend fun hiddenGems(area: AreaSelection, cursor: String? = null): DataResult<Page<HiddenGem>>
+
+    /** GET /destinations/{id}; NotFound when the destination is not a Hidden Gem. */
     suspend fun hiddenGem(id: EntityId): DataResult<HiddenGem>
 }
 
-/** /creators/applications, /creators/me, /creators/referrals, /creators/rewards */
+/** /creators/me, /creators/applications, /creators/referrals, /creators/rewards */
 interface CreatorRepository {
+    /** The latest application from GET /creators/me, or null when the user never applied. */
     suspend fun myApplication(): DataResult<CreatorApplication?>
-    suspend fun apply(draft: CreatorApplicationDraft): DataResult<CreatorApplication>
+
+    /** POST /creators/applications (503 creator_terms_not_published until B-17). */
+    suspend fun apply(draft: CreatorApplicationDraft, idempotencyKey: String? = null): DataResult<CreatorApplication>
+
+    /** GET /creators/applications */
+    suspend fun applications(): DataResult<List<CreatorApplication>>
+
+    /** POST /creators/applications/{id}/withdraw */
+    suspend fun withdraw(applicationId: EntityId): DataResult<CreatorApplication>
+
+    /** GET /creators/me */
+    suspend fun overview(): DataResult<CreatorOverview>
     suspend fun dashboard(): DataResult<CreatorDashboard>
-    suspend fun referrals(cursor: String? = null): DataResult<Page<Referral>>
+
+    /** GET /creators/referrals (creators only; 403 not_a_creator otherwise). */
+    suspend fun referrals(cursor: String? = null): DataResult<ReferralStats>
+
+    /** GET /creators/rewards */
+    suspend fun rewards(cursor: String? = null): DataResult<CreatorRewards>
+
+    /** POST /creators/referrals: apply a creator's code once, before any paid purchase. */
+    suspend fun applyReferralCode(code: String): DataResult<ReferralAttribution>
 }

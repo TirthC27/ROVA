@@ -79,10 +79,10 @@ _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code 
 | 2 | A | Modules, architecture rules, published interfaces | IMPLEMENTED | 37 modules; module-graph rules enforced |
 | 2b | A | Demo/Live flavours and environment bindings | IN_PROGRESS | ADR-A013 |
 | 3 | B | Screen inventory | IN_PROGRESS | `docs/android/SCREEN_INVENTORY.md`, `screen-specs/` |
-| 4 | C | Pin the canonical contract | IMPLEMENTED | 0.2.0 pinned; no Android draft is used |
+| 4 | C | Pin the canonical contract | IMPLEMENTED | 0.2.0 pinned in `android/contract/CONTRACT_PIN`. `:core:network:verifyContractPin` checks the canonical `../contracts/openapi.yaml` only (LF-normalised SHA-256, version, source), runs before every `:core:network` unit test and fails on a mismatch (checked 2026-12-17). The Android draft and its Spectral ruleset are deleted |
 | 5 | B | Design system | IN_PROGRESS | |
 | 6 | B | Brand components | IN_PROGRESS | A-BRAND-01 |
-| 7 | C | Typed network client (canonical 0.2.0) | IN_PROGRESS | |
+| 7 | C | Typed network client (canonical 0.2.0) | IMPLEMENTED | All 65 app-facing operations in 13 Retrofit services, with hand-written DTOs, domain mappers, the OkHttp stack (`@BaseOkHttpClient`, auth, single-flight refresh, idempotency, request IDs, redacting logger) and the Hilt module. 48 JVM tests pass: YAML conformance, decoding, MockWebServer. Not integrated: no screen uses it, `AuthTokenSource` is not bound yet (Task 11) and no backend call has run. `core/model` and `core/data` interfaces updated to the contract (`docs/android/CONTRACT_COORDINATION.md`) |
 | 8 | C | Database, preferences, secure storage | IN_PROGRESS | |
 | 9 | D | Location and permissions | IN_PROGRESS | |
 | 10 | D | Maps core and open-data dev map stack | IN_PROGRESS | Real Protomaps extracts: South Goa 4.8 MB, Tirthan Valley 2.3 MB (z15) |

@@ -45,6 +45,8 @@ benchmarkMacro = "1.5.0"
 robolectric = "4.18.1"
 roborazzi = "1.82.0"
 turbine = "1.2.1"
+# Test-only YAML parser for the OpenAPI conformance and lint tests in :core:network.
+snakeyaml = "2.7"
 
 [libraries]
 # Build-logic only
@@ -131,6 +133,7 @@ roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", versi
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
 roborazzi-junit-rule = { group = "io.github.takahirom.roborazzi", name = "roborazzi-junit-rule", version.ref = "roborazzi" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+snakeyaml = { group = "org.yaml", name = "snakeyaml", version.ref = "snakeyaml" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
