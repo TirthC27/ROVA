@@ -46,6 +46,12 @@ These numbers come from a single process at low density, with no network or TLS,
 production capacity. Denser cities (thousands of destinations within 15 km) cap Quiet Nearby at 200 candidates.
 Load and concurrency testing at production scale has **not** been done.
 
+## CI (GitHub Actions, `.github/workflows/backend.yml`)
+
+| Run | Result | Notes |
+|---|---|---|
+| 50057307300 | failure at "Migrations upgrade/downgrade and drift" | The `postgis/postgis` image pre-installs the tiger geocoder and topology tables, which `alembic check` reported as drift. Fixed by comparing only ROVA-owned tables (`migrations/env.py`). The fix was verified locally on a database with `postgis_topology` + `postgis_tiger_geocoder` installed |
+
 ## Not verified (externally blocked)
 
 * Real Google ID tokens against Google's JWKS (B-01).
