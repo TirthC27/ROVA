@@ -1,0 +1,24 @@
+{
+  "_comment": "Debug-only development regions. IDs are fixed opaque UUIDs (contract convention). bbox = [west, south, east, north] in WGS84. boundary.overpass names the single OSM administrative relation used as the real outline; null means bounds only (never invent an outline).",
+  "maxzoom": 15,
+  "regions": [
+    {
+      "id": "2716479d-b724-4ea7-8f23-228bbd5480da",
+      "slug": "south-goa",
+      "name": "South Goa",
+      "parent_name": "Goa, India",
+      "bbox": [73.85, 14.85, 74.25, 15.35],
+      "boundary": null,
+      "boundary_note": "Bounds only. Checked 2026-12-17 against OSM (Overpass): the South Goa district relation 1997194 spans 15.136-15.539 N and no longer contains Canacona/Cola Beach, which OSM maps in Kushavati district (relation 20712447, 14.753-15.492 N). No single administrative boundary matches this development extent, so no outline is published."
+    },
+    {
+      "id": "abd9c80c-925b-477b-b3f9-4366dc9eb7fa",
+      "slug": "tirthan-valley",
+      "name": "Tirthan Valley",
+      "parent_name": "Kullu, Himachal Pradesh, India",
+      "bbox": [77.25, 31.55, 77.60, 31.75],
+      "boundary": null,
+      "boundary_note": "Bounds only. Tirthan Valley is a river valley, not an administrative unit, so there is no OSM boundary relation for it."
+    }
+  ]
+}
