@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warm Ivory, approved Beach source palette. -->
+    <color name="rova_splash_background">#FAF3E7</color>
+    <color name="rova_launcher_background">#FAF3E7</color>
+    <color name="rova_launcher_placeholder">#BD623E</color>
+</resources>

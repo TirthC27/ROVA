@@ -1,0 +1,135 @@
+package com.rova.core.designsystem.component
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.HideImage
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.rova.core.designsystem.R
+import com.rova.core.designsystem.theme.RovaTheme
+
+@Composable
+fun RovaCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = CardDefaults.cardColors(containerColor = RovaTheme.colors.surfaceCard)
+    if (onClick != null) {
+        Card(onClick = onClick, modifier = modifier, shape = RovaTheme.shapes.medium, colors = colors, content = content)
+    } else {
+        Card(modifier = modifier, shape = RovaTheme.shapes.medium, colors = colors, content = content)
+    }
+}
+
+/** Honest placeholder when no authorized photo exists. Never substitute a generated image. */
+@Composable
+fun PhotoUnavailable(modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.rova_ds_photo_unavailable)
+    Box(
+        modifier = modifier
+            .background(RovaTheme.colors.surfaceSecondary)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Filled.HideImage, contentDescription = null, tint = RovaTheme.colors.textSecondary)
+            Text(description, style = RovaTheme.typography.technical, color = RovaTheme.colors.textSecondary)
+        }
+    }
+}
+
+/** Onboarding progress indicators. The active dot is wider, so state is not colour-only. */
+@Composable
+fun RovaProgressDots(
+    count: Int,
+    activeIndex: Int,
+    modifier: Modifier = Modifier,
+) {
+    val description = stringResource(R.string.rova_ds_progress, activeIndex + 1, count)
+    Row(
+        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(count) { index ->
+            val active = index == activeIndex
+            val width by animateDpAsState(if (active) 24.dp else 8.dp, label = "dotWidth")
+            val color by animateColorAsState(
+                if (active) RovaTheme.colors.primary else RovaTheme.colors.accentMuted,
+                label = "dotColor",
+            )
+            Box(Modifier.height(8.dp).width(width).background(color, RovaTheme.shapes.pill))
+        }
+    }
+}
+
+/**
+ * Compact dialog used for ROVA Plus upgrade, plan and Trip Pass popups (approved compact
+ * popups, never a full-screen paywall).
+ */
+@Composable
+fun RovaCompactDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    confirmLabel: String?,
+    onConfirm: (() -> Unit)?,
+    dismissLabel: String,
+    modifier: Modifier = Modifier,
+    body: @Composable ColumnScope.() -> Unit,
+) {
+    AlertDialog(
+        modifier = modifier,
+        onDismissRequest = onDismiss,
+        containerColor = RovaTheme.colors.surfaceCard,
+        shape = RovaTheme.shapes.large,
+        title = { Text(title, style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary) },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(RovaTheme.spacing.sm), content = body) },
+        confirmButton = {
+            if (confirmLabel != null && onConfirm != null) {
+                RovaPrimaryButton(text = confirmLabel, onClick = onConfirm)
+            }
+        },
+        dismissButton = { RovaSecondaryButton(text = dismissLabel, onClick = onDismiss) },
+    )
+}
+
+/** Fills the screen with the theme background; use as the root of every screen. */
+@Composable
+fun RovaBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(modifier = modifier.fillMaxSize().background(RovaTheme.colors.background)) { content() }
+}
+
+@Composable
+fun RovaSectionHeader(text: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
+    Row(
+        modifier = modifier.padding(horizontal = RovaTheme.spacing.screenHorizontal),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(text, style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary, modifier = Modifier.weight(1f))
+        trailing()
+    }
+}

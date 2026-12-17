@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Accessibility label for the brand mark. Exact product spelling. -->
+    <string name="rova_brand_content_description">ROVA</string>
+    <string name="rova_brand_plus_label">Plus</string>
+    <!-- Placeholder text until owner-approved brand masters are imported (BLK-BRAND-01). -->
+    <string name="rova_brand_pending">BRAND ASSET PENDING</string>
+    <string name="rova_brand_pending_short">BRAND\nPENDING</string>
+</resources>

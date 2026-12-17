@@ -1,0 +1,134 @@
+package com.rova.buildlogic
+
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.LibraryExtension
+import org.gradle.api.GradleException
+import org.gradle.api.JavaVersion
+import org.gradle.api.Project
+import org.gradle.api.artifacts.MinimalExternalModuleDependency
+import org.gradle.api.artifacts.ProjectDependency
+import org.gradle.api.artifacts.VersionCatalog
+import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.provider.Provider
+import org.gradle.kotlin.dsl.getByType
+
+/**
+ * Android SDK levels (see docs/android/ENVIRONMENT_SETUP.md and ADR-A003).
+ * targetSdk 36 and minSdk 26 are the approved values. compileSdk is 37.2 because current
+ * AndroidX/Compose/OkHttp releases refuse to build against android-36 (checkAarMetadata);
+ * compileSdk only changes which APIs are visible at compile time, not runtime behaviour.
+ */
+object RovaSdk {
+    const val COMPILE = 37
+    const val COMPILE_MINOR = 2
+    const val TARGET = 36
+    const val MIN = 26
+    val JAVA = JavaVersion.VERSION_17
+}
+
+val Project.libs: VersionCatalog
+    get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
+
+fun VersionCatalog.lib(alias: String): Provider<MinimalExternalModuleDependency> =
+    findLibrary(alias).orElseThrow { GradleException("Missing version catalog entry '$alias'") }
+
+internal fun Project.configureAndroidApplication(extension: ApplicationExtension) {
+    extension.apply {
+        compileSdk = RovaSdk.COMPILE
+        compileSdkMinor = RovaSdk.COMPILE_MINOR
+        defaultConfig {
+            minSdk = RovaSdk.MIN
+            targetSdk = RovaSdk.TARGET
+            testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+            vectorDrawables.useSupportLibrary = true
+        }
+        compileOptions {
+            sourceCompatibility = RovaSdk.JAVA
+            targetCompatibility = RovaSdk.JAVA
+        }
+        testOptions {
+            unitTests.isIncludeAndroidResources = true
+            unitTests.isReturnDefaultValues = false
+        }
+        lint {
+            abortOnError = true
+            checkReleaseBuilds = true
+            warningsAsErrors = false
+        }
+        packaging {
+            resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/LICENSE*", "/META-INF/NOTICE*")
+        }
+    }
+}
+
+internal fun Project.configureAndroidLibrary(extension: LibraryExtension) {
+    extension.apply {
+        compileSdk = RovaSdk.COMPILE
+        compileSdkMinor = RovaSdk.COMPILE_MINOR
+        defaultConfig {
+            minSdk = RovaSdk.MIN
+            testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+            if (file("consumer-rules.pro").exists()) {
+                consumerProguardFiles("consumer-rules.pro")
+            }
+        }
+        compileOptions {
+            sourceCompatibility = RovaSdk.JAVA
+            targetCompatibility = RovaSdk.JAVA
+        }
+        testOptions {
+            unitTests.isIncludeAndroidResources = true
+            unitTests.isReturnDefaultValues = false
+        }
+        lint {
+            abortOnError = true
+            warningsAsErrors = false
+        }
+    }
+}
+
+/**
+ * Host (unit) tests run against the debug variant only. Release/staging host tests would
+ * duplicate work and cannot use debug-only test manifests.
+ */
+internal fun Project.disableNonDebugHostTests() {
+    tasks.matching { it.name == "testReleaseUnitTest" || it.name == "testStagingUnitTest" }
+        .configureEach { enabled = false }
+}
+
+/**
+ * Architecture rules enforced at configuration time (Task 2):
+ *  1. A :feature:* module never depends on another :feature:* module.
+ *  2. :core:testing (fixtures, fakes, contract stubs) is reachable only from debug and test
+ *     configurations, so release and staging builds cannot select mock sources.
+ */
+internal fun Project.enforceModuleGraphRules() {
+    afterEvaluate {
+        val isFeature = path.startsWith(":feature:")
+        configurations.forEach { configuration ->
+            val name = configuration.name
+            val debugOrTestOnly = name.startsWith("debug") ||
+                name.startsWith("test") ||
+                name.startsWith("androidTest") ||
+                name.startsWith("kspTest") ||
+                name.startsWith("kspAndroidTest") ||
+                name.startsWith("kspDebug")
+            configuration.dependencies.withType(ProjectDependency::class.java).forEach { dependency ->
+                val target = dependency.path
+                if (isFeature && target.startsWith(":feature:") && target != path) {
+                    throw GradleException(
+                        "Module graph rule violated: $path depends on $target via '$name'. " +
+                            "Feature modules must not depend on other feature modules; " +
+                            "navigate through :core:navigation route contracts instead.",
+                    )
+                }
+                if (target == ":core:testing" && path != ":core:testing" && !debugOrTestOnly) {
+                    throw GradleException(
+                        "Module graph rule violated: $path depends on :core:testing via '$name'. " +
+                            ":core:testing is allowed only in debug/test configurations.",
+                    )
+                }
+            }
+        }
+    }
+}

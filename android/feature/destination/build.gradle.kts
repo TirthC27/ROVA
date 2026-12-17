@@ -1,0 +1,14 @@
+plugins {
+    alias(libs.plugins.rova.android.feature)
+}
+
+android {
+    namespace = "com.rova.feature.destination"
+}
+
+dependencies {
+    implementation(project(":core:maps"))
+    implementation(project(":core:location"))
+    implementation(project(":core:entitlements"))
+    implementation(libs.coil.compose)
+}

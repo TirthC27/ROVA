@@ -1,0 +1,124 @@
+package com.rova.core.designsystem.theme
+
+import androidx.compose.ui.graphics.Color
+import com.rova.core.model.VisualTheme
+
+/**
+ * Palette sources.
+ *
+ * - Beach light: approved brand palette (Espresso #432719, Burnt Terracotta #BD623E,
+ *   Warm Ivory #FAF3E7) plus the documented accessible accents (deep terracotta #A9433E,
+ *   blush #F5E9E6) and illustration tokens (sage #8C9572, dusty teal #80ABA7).
+ * - Mountain light: PROPOSED Misty Pine tokens from ROVA_MOUNTAIN_THEME_RULES.md, pending owner approval.
+ * - Both dark palettes: PROPOSED, pending owner approval.
+ *
+ * Lane B owns refinement (configurable token source, contrast verification).
+ */
+object RovaPalettes {
+
+    val BeachLight = RovaColors(
+        background = Color(0xFFFAF3E7),
+        surface = Color(0xFFF5E9E6),
+        surfaceSecondary = Color(0xFFF5E9E6),
+        surfaceCard = Color(0xFFFFFBF6),
+        primary = Color(0xFFBD623E),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryStrong = Color(0xFFA9433E),
+        textPrimary = Color(0xFF432719),
+        textSecondary = Color(0xFF6E5245),
+        accentMuted = Color(0xFFD9B8A8),
+        outline = Color(0xFFE4D2C8),
+        illustrationFoliage = Color(0xFF8C9572),
+        illustrationWater = Color(0xFF80ABA7),
+        scrim = Color(0x99000000),
+        isDark = false,
+    )
+
+    val BeachDark = RovaColors(
+        background = Color(0xFF1C1512),
+        surface = Color(0xFF261C18),
+        surfaceSecondary = Color(0xFF30241F),
+        surfaceCard = Color(0xFF2B211C),
+        primary = Color(0xFFE38D6A),
+        onPrimary = Color(0xFF2A130A),
+        primaryStrong = Color(0xFFEFA084),
+        textPrimary = Color(0xFFF5E9E6),
+        textSecondary = Color(0xFFD3BFB6),
+        accentMuted = Color(0xFF6E5245),
+        outline = Color(0xFF4A3A33),
+        illustrationFoliage = Color(0xFFA9B28E),
+        illustrationWater = Color(0xFF9CC3BF),
+        scrim = Color(0xB3000000),
+        isDark = true,
+    )
+
+    val MountainLight = RovaColors(
+        background = Color(0xFFEEF1ED),
+        surface = Color(0xFFDEE5DB),
+        surfaceSecondary = Color(0xFFDEE5DB),
+        surfaceCard = Color(0xFFF7F8F3),
+        primary = Color(0xFF25493F),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryStrong = Color(0xFF1C3A32),
+        textPrimary = Color(0xFF263D32),
+        textSecondary = Color(0xFF4F6357),
+        accentMuted = Color(0xFFA5B299),
+        outline = Color(0xFFC9D3C6),
+        illustrationFoliage = Color(0xFF6F8A6A),
+        illustrationWater = Color(0xFF7FA3A0),
+        scrim = Color(0x99000000),
+        isDark = false,
+    )
+
+    val MountainDark = RovaColors(
+        background = Color(0xFF111915),
+        surface = Color(0xFF1A241F),
+        surfaceSecondary = Color(0xFF223029),
+        surfaceCard = Color(0xFF1E2A24),
+        primary = Color(0xFF8FC1AF),
+        onPrimary = Color(0xFF0B231B),
+        primaryStrong = Color(0xFFA7D3C3),
+        textPrimary = Color(0xFFE4EBE5),
+        textSecondary = Color(0xFFB9C7BD),
+        accentMuted = Color(0xFF52624F),
+        outline = Color(0xFF34443B),
+        illustrationFoliage = Color(0xFF9DB494),
+        illustrationWater = Color(0xFF9CC3BF),
+        scrim = Color(0xB3000000),
+        isDark = true,
+    )
+
+    val SemanticLight = RovaSemanticColors(
+        crowdLow = Color(0xFF2E7D4F),
+        crowdModerate = Color(0xFFA86A00),
+        crowdHigh = Color(0xFFC0392B),
+        crowdUnknown = Color(0xFF6F6A66),
+        onCrowd = Color(0xFFFFFFFF),
+        success = Color(0xFF2E7D4F),
+        error = Color(0xFFB3261E),
+        onError = Color(0xFFFFFFFF),
+        warning = Color(0xFFA86A00),
+    )
+
+    val SemanticDark = RovaSemanticColors(
+        crowdLow = Color(0xFF7CC896),
+        crowdModerate = Color(0xFFF0B85A),
+        crowdHigh = Color(0xFFF2897B),
+        crowdUnknown = Color(0xFFB2ACA7),
+        onCrowd = Color(0xFF1A1A1A),
+        success = Color(0xFF7CC896),
+        error = Color(0xFFF2B8B5),
+        onError = Color(0xFF601410),
+        warning = Color(0xFFF0B85A),
+    )
+
+    fun colors(theme: VisualTheme, dark: Boolean): RovaColors = when (theme) {
+        VisualTheme.BEACH -> if (dark) BeachDark else BeachLight
+        VisualTheme.MOUNTAIN -> if (dark) MountainDark else MountainLight
+    }
+
+    fun semantic(dark: Boolean): RovaSemanticColors = if (dark) SemanticDark else SemanticLight
+
+    fun approval(theme: VisualTheme, dark: Boolean): TokenApproval =
+        if (theme == VisualTheme.BEACH && !dark) TokenApproval.APPROVED else TokenApproval.PROPOSED_PENDING_APPROVAL
+}

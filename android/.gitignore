@@ -1,0 +1,30 @@
+# Gradle / build outputs
+.gradle/
+.kotlin/
+build/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local machine configuration and secrets (never commit)
+local.properties
+config.local.properties
+*.jks
+*.keystore
+!debug.keystore.placeholder
+google-services.json
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Large development map data (reproducible via devtools/maps scripts)
+devtools/maps/data/
+devtools/maps/tools/
+*.pmtiles
+*.mbtiles

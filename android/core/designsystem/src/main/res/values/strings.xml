@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rova_ds_back">Back</string>
+    <string name="rova_ds_retry">Try again</string>
+    <string name="rova_ds_state_loading">Loading</string>
+    <string name="rova_ds_state_empty">Nothing here yet</string>
+    <string name="rova_ds_state_offline">You\'re offline</string>
+    <string name="rova_ds_state_offline_message">Connect to the internet to load the latest information.</string>
+    <string name="rova_ds_state_stale">This information may be out of date</string>
+    <string name="rova_ds_state_permission">Permission needed</string>
+    <string name="rova_ds_state_session">Your session has ended</string>
+    <string name="rova_ds_state_session_message">Sign in again to continue.</string>
+    <string name="rova_ds_state_not_configured">Not available yet</string>
+    <string name="rova_ds_state_not_configured_message">This service is not configured in this build.</string>
+    <string name="rova_ds_state_error">Something went wrong</string>
+    <string name="rova_ds_state_error_message">Please try again.</string>
+    <string name="rova_ds_crowd_low">Low crowd</string>
+    <string name="rova_ds_crowd_moderate">Moderate crowd</string>
+    <string name="rova_ds_crowd_high">High crowd</string>
+    <string name="rova_ds_crowd_unknown">Crowd data unavailable</string>
+    <string name="rova_ds_crowd_estimated">estimated</string>
+    <string name="rova_ds_crowd_predicted">predicted</string>
+    <string name="rova_ds_photo_unavailable">Photo unavailable</string>
+    <string name="rova_ds_progress">Page %1$d of %2$d</string>
+</resources>

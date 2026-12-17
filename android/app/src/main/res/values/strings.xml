@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ROVA</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_quiet_nearby">Quiet Nearby</string>
+    <string name="nav_offline_maps">Offline</string>
+</resources>
