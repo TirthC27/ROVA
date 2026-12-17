@@ -13,14 +13,20 @@
   single-threaded PowerShell TcpListener server with the same routes and Range semantics.
   Binds to 127.0.0.1 only; the Android emulator reaches host loopback at 10.0.2.2.
   Stop with Ctrl+C.
+  Map API routes in the contract 0.2.0 shape (written by ./manifest.ps1):
+    /api/v1/maps/regions, /api/v1/maps/regions/<id>, /api/v1/maps/regions/<id>/manifest
+    (download URLs get a fresh expiry per request) and /api/v1/maps/files/<token> (Range).
+  Writes nothing: it only reads devtools/maps/data.
 .EXAMPLE
   ./serve.ps1
   ./serve.ps1 -ThrottleKbps 200     # slow responses to exercise pause/resume/cancel
+  ./serve.ps1 -UrlTtlSeconds 60     # download URLs expire after a minute (manifest refresh path)
   ./serve.ps1 -PowerShellServer     # force the fallback server
 #>
 param(
     [int] $Port = 8090,
     [int] $ThrottleKbps = 0,
+    [int] $UrlTtlSeconds = 3600,
     [switch] $PowerShellServer
 )
 . "$PSScriptRoot\lib\common.ps1"
@@ -39,7 +45,7 @@ if (-not $PowerShellServer) {
     }
     if ($python) {
         $exe = $python[0]
-        $rest = @($python | Select-Object -Skip 1) + @((Get-MapsPath 'serve_range.py'), '--port', "$Port", '--data', $script:DataDir, '--throttle-kbps', "$ThrottleKbps")
+        $rest = @($python | Select-Object -Skip 1) + @((Get-MapsPath 'serve_range.py'), '--port', "$Port", '--data', $script:DataDir, '--throttle-kbps', "$ThrottleKbps", '--url-ttl-seconds', "$UrlTtlSeconds")
         & $exe @rest
         return
     }
@@ -84,6 +90,34 @@ try {
             $query = if ($target.Contains('?')) { ($target -split '\?', 2)[1] } else { '' }
             if ($query -match '(^|&)expires=(\d+)' -and [int64]$Matches[2] -lt [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) {
                 Send-Head $stream 403 'Forbidden' @{ 'Content-Length' = '0' }; continue
+            }
+            if ($pathOnly.StartsWith('/api/v1/maps/')) {
+                $parts = @($pathOnly.Substring(13).Split('/') | Where-Object { $_ })
+                $apiRoot = Join-Path $dataRoot 'api'
+                $jsonFile = $null
+                if ($parts.Count -eq 1 -and $parts[0] -eq 'regions') { $jsonFile = Join-Path $apiRoot 'regions.json' }
+                elseif ($parts.Count -ge 2 -and $parts[0] -eq 'regions' -and $parts[1] -match '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$') {
+                    if ($parts.Count -eq 2) { $jsonFile = Join-Path $apiRoot "regions\$($parts[1])\detail.json" }
+                    elseif ($parts.Count -eq 3 -and $parts[2] -eq 'manifest') { $jsonFile = Join-Path $apiRoot "regions\$($parts[1])\manifest.template.json" }
+                }
+                elseif ($parts.Count -eq 2 -and $parts[0] -eq 'files' -and $parts[1] -match '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$') {
+                    $index = Join-Path $apiRoot 'files.json'
+                    $mapped = if (Test-Path $index) { (Read-JsonFile $index).PSObject.Properties[$parts[1]] } else { $null }
+                    if (-not $mapped) { Send-Head $stream 404 'Not Found' @{ 'Content-Length' = '0' }; continue }
+                    $pathOnly = '/' + $mapped.Value
+                }
+                if ($jsonFile) {
+                    if (-not (Test-Path -LiteralPath $jsonFile)) { Send-Head $stream 404 'Not Found' @{ 'Content-Length' = '0' }; continue }
+                    $body = [System.IO.File]::ReadAllText($jsonFile, [System.Text.Encoding]::UTF8)
+                    $exp = [DateTimeOffset]::UtcNow.AddSeconds($UrlTtlSeconds)
+                    $hostHeader = if ($headers.ContainsKey('host')) { $headers['host'] } else { "127.0.0.1:$Port" }
+                    $body = $body.Replace('{{BASE}}', "http://$hostHeader").Replace('{{EXPIRES_UNIX}}', "$($exp.ToUnixTimeSeconds())").Replace('{{EXPIRES_AT}}', $exp.ToString('yyyy-MM-ddTHH:mm:ssZ'))
+                    $bytes = [System.Text.Encoding]::UTF8.GetBytes($body)
+                    Send-Head $stream 200 'OK' @{ 'Content-Type' = 'application/json'; 'Content-Length' = "$($bytes.Length)"; 'Cache-Control' = 'no-store' }
+                    if ($method -eq 'GET') { $stream.Write($bytes, 0, $bytes.Length) }
+                    Write-Host "$(Get-Date -Format HH:mm:ss) $method $pathOnly 200"
+                    continue
+                }
             }
             if ($pathOnly.StartsWith('/style/')) { $root = $styleRoot; $rel = $pathOnly.Substring(7) } else { $root = $dataRoot; $rel = $pathOnly.TrimStart('/') }
             $full = [System.IO.Path]::GetFullPath((Join-Path $root ($rel -replace '/', '\')))

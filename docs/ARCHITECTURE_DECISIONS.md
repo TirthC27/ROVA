@@ -199,3 +199,44 @@ A001–A099 platform, A100–A199 design/brand, A200–A299 contract/data, A300�
   `GET /api/v1/maps/regions/{id}/manifest` and Range-capable `GET /api/v1/maps/files/{token}`.
 * **Real code paths**: The downloader, resume, SHA-256 verification, atomic install and offline rendering are the real code, unchanged.
 * **Optional network source**: Setting `rova.demo.mapServerUrl` makes demo manifests point at the local dev map server, so downloads cross the network.
+
+### ADR-A300: Offline packages are PMTiles v3 rendered with `pmtiles://file://`
+* **Date**: 2026-12-17. Lane D.
+* **Decision**: An installed package is `files/offline_maps/<regionId>/<version>/tiles.pmtiles`. RovaMap renders it with a generated style whose vector source URL is `pmtiles://file://<absolute path>`. MapLibre's own offline database (`OfflineManager`) is not used.
+* **Verified**: MapLibre Android documents `pmtiles://https://`, `pmtiles://file://` and (13.7.1+) `pmtiles://asset://` for any source type; the 13.8.0 AAR contains `PMTilesFileSource`, and `HttpRequestImpl` sends `Range` headers, so remote archives also work over HTTP(S) through OkHttp (`docs/android/research/TERRAIN_RENDERER.md`).
+* **Why**: Matches ADR-B010 (one file per region, no tile server), keeps the verified file byte-identical to the server's SHA-256, and renders with no network request.
+
+### ADR-A301: Contract manifests in `core/maps`; offline style rewrite
+* **Decision**: `OfflinePackageManifest` (in `core/maps`) mirrors contract 0.2.0 `PackageManifest`: package kind, integer version, format `pmtiles` v3, min client schema, total size, attribution and licence, offline policy and every asset (`tiles`, `style`, `glyphs`, `sprite`) with URL, expiry, size, SHA-256 and `details.path`. `ContractManifestJson` maps the wire JSON; `ManifestValidation` rejects unsupported formats, missing or duplicate tiles, bad checksums, size mismatches, non-HTTP(S) URLs and unsafe paths before anything is stored.
+* **Style**: `OfflineStyleWriter` rewrites the package's `style.json` if present, otherwise the bundled ROVA template: tile sources → the local archive, glyphs/sprite → package files or the APK's bundled glyph subset and sprite, remote sources dropped, attribution set from the manifest. Without any glyphs, text layers are removed instead of failing (A-MAP-03).
+* **Why**: `core/model` `MapRegionManifest` has a single URL and cannot express the contract (A-MAP-02).
+
+### ADR-A302: Download engine
+* **Decision**: One WorkManager unique job per region (`offline-map-<regionId>`, `ExistingWorkPolicy.KEEP`, network + storage-not-low constraints, exponential backoff, at most 6 attempts) runs `PackageDownloader` as a foreground `dataSync` job. Files stream into `.staging/<regionId>/<version>/*.part` with `Range: bytes=<n>-` resume; SHA-256 is computed while writing (existing partial bytes are hashed once on resume); after every asset matches, the staging directory is renamed to the install directory in one step. A per-package mutex keeps a cancelled worker and its replacement apart. Recovery on start re-enqueues interrupted rows and sweeps orphaned directories.
+* **States**: QUEUED → DOWNLOADING → VERIFYING → INSTALLED; PAUSED, FAILED (`checksum_mismatch`, `insufficient_storage`, `url_expired`, `manifest_refresh_unavailable`, `manifest_changed`, `not_found`, `server_<code>`), UPDATE_AVAILABLE. Transitions are conditional SQL updates, so a pause is never overwritten by a failing transfer.
+* **Why**: Survives process death, never installs unverified bytes and reports only real bytes.
+
+### ADR-A303: Expired signed URLs go through an injected manifest source
+* **Decision**: `PackageDownloader` refreshes URLs through `OfflineManifestSource` (optional Hilt binding, implemented by the data layer) when `url_expires_at` has passed or the server answers 401/403/410. It keeps the byte offset and matches assets by SHA-256 and install path; a different package version fails with `manifest_changed`. `core/maps` never calls Retrofit.
+
+### ADR-A304: One maps OkHttpClient with environment interceptors last
+* **Decision**: `@MapsHttpClient OkHttpClient` = timeouts + `User-Agent: ROVA-Android/<version>` + every `@EnvironmentInterceptors` interceptor added last. The package downloader uses it, and `MapLibreSetup` installs it with `HttpRequestUtil.setOkHttpClient(Call.Factory)` (present in the 13.8.0 AAR) before the first MapView. In DEMO the demo interceptor answers `https://demo.rova.invalid/...` styles, PMTiles range reads, glyphs and package files; in LIVE the set is empty.
+* **Follow-up**: Switch to Lane C's `@BaseOkHttpClient` when it lands (TODO in `MapsHttp.kt`).
+
+### ADR-A305: RovaMap hosts one MapView in TextureView mode behind a test seam
+* **Decision**: `RovaMap` creates the MapLibre `MapView` once inside `AndroidView` and forwards the lifecycle (start/resume/pause/stop, destroy on release, low memory). Style, content and clip changes are applied to the same view; states are drawn on top. TextureView mode makes Compose clipping (the organic outline) and overlays apply to the map. The built-in attribution button is replaced by always-visible attribution text. A `MapHostFactory` seam lets Robolectric tests replace the native map.
+* **Trade-off**: TextureView costs some performance compared with SurfaceView; accepted for correct clipping.
+
+### ADR-A306: LIVE has no implicit development style
+* **Decision**: `MapSource.ConfiguredOnline` uses only `AppConfig.mapStyleUrl` (DEMO: `DemoEnvironment.MAP_STYLE_URL`; LIVE: `rova.maps.styleUrl`). Without it RovaMap shows "Map not configured". The dev map server is used only when configured explicitly (`rova.maps.styleUrl` or `rova.demo.mapServerUrl`).
+
+### ADR-A307: Device location and permission state machine
+* **Decision**: `:core:location` binds only `@DeviceLocation LocationProvider` = `DeviceLocationProvider`: fused location first, then the platform LocationManager (GPS, then network) within one timeout; `SecurityException` maps to `PermissionMissing`. Foreground only: no background location, no device scanning, coordinates never logged. `AndroidLocationPermissionController` derives NotAsked, Granted(precise), Denied, PermanentlyDenied and Revoked from the system grant plus four persisted flags (`rova_location_permission`); the first denial without rationale is treated as a dismissed dialog, a repeated one as permanent.
+* **Wiring**: LIVE binds the unqualified `LocationProvider` to `@DeviceLocation` in `app/src/live`; DEMO binds it in `:core:demo`.
+
+### ADR-A308: 3D terrain is not available in MapLibre Native 13.8.0
+* **Finding**: The style spec marks `terrain` unsupported on MapLibre Native Android (#252, open); the 13.8.0 AAR has no terrain API (javap + native string scan).
+* **Recommendation for Task 25**: MapLibre GL JS (BSD-3-Clause) in a WebView with bundled assets and a Range-capable `WebViewAssetLoader` path handler for installed terrain packages; native hillshade as the labelled fallback. Mapbox v11 and ArcGIS are proprietary and paid and would need owner approval. Not implemented.
+
+### ADR-A309: Development map stack from open data, gitignored
+* **Decision**: `android/devtools/maps` downloads pinned tools and assets, extracts real regional PMTiles from a pinned Protomaps daily build (`pmtiles extract`, permitted by Protomaps' download documentation), generates contract 0.2.0 region, detail and manifest responses with real sizes and SHA-256, and serves them with Range and expiring URLs. All outputs stay in gitignored `devtools/maps/data` and `devtools/maps/tools`. Debug builds of `:core:maps` bundle the generated glyph subset and sprite as assets.

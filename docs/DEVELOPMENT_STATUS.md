@@ -84,14 +84,14 @@ _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code 
 | 6 | B | Brand components | IN_PROGRESS | A-BRAND-01 |
 | 7 | C | Typed network client (canonical 0.2.0) | IN_PROGRESS | |
 | 8 | C | Database, preferences, secure storage | IN_PROGRESS | |
-| 9 | D | Location and permissions | IN_PROGRESS | |
-| 10 | D | Maps core and open-data dev map stack | IN_PROGRESS | Real Protomaps extracts: South Goa 4.8 MB, Tirthan Valley 2.3 MB (z15) |
+| 9 | D | Location and permissions | IMPLEMENTED | `@DeviceLocation` fused + platform GPS fallback, permission state machine (ADR-A307). 21 host tests pass. Not run on a device. Lane A must bind the LIVE `LocationProvider` |
+| 10 | D | Maps core and open-data dev map stack | IMPLEMENTED | RovaMap, offline package manager (WorkManager, Range resume, SHA-256, atomic install), contract 0.2.0 manifests, maps OkHttp with environment interceptors (ADR-A300–A306, A309). 70 host tests pass; instrumented offline-render test compiles, NOT RUN. Dev map stack serves real Protomaps extracts (South Goa 4.8 MB, Tirthan Valley 2.3 MB, z15) in the contract shape |
 | 11 | C | Session and entitlements | NOT_STARTED | |
 | 12 | A | App shell and navigation | IN_PROGRESS | Bottom navigation exists; start gate pending |
 | 13–15 | E | Onboarding, sign-in, setup | NOT_STARTED | |
 | 16–19 | F | Explore, search, Local Awareness, footprints | NOT_STARTED | |
 | 20–22 | G | Destination, Quiet Nearby, map discovery | NOT_STARTED | |
-| 23–25 | D | Offline Maps, offline viewer, 3D terrain | NOT_STARTED | |
+| 23–25 | D | Offline Maps, offline viewer, 3D terrain | NOT_STARTED | Terrain: MapLibre Native Android 13.8.0 has no 3D terrain (style spec ❌ #252, AAR checked). Recommended: MapLibre GL JS in a WebView with local assets (`docs/android/research/TERRAIN_RENDERER.md`, ADR-A308) |
 | 26–28 | H | Profile, wishlist, settings, support, notifications | NOT_STARTED | |
 | 29–31 | I | Plus/billing, Hidden Gems, creator | NOT_STARTED | Trip Pass research in progress |
 | D1 | Demo | Demo backend, Goa seed, test accounts, simulated billing | IN_PROGRESS | ADR-A013, ADR-A014 |

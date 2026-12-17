@@ -1,0 +1,339 @@
+package com.rova.core.maps.ui
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.view.View
+import androidx.core.view.doOnLayout
+import com.rova.core.maps.MapCamera
+import com.rova.core.maps.maplibre.MapLibreSetup
+import com.rova.core.maps.style.AttributionText
+import com.rova.core.maps.style.MapStyleSpec
+import com.rova.core.model.EntityId
+import org.maplibre.android.camera.CameraUpdate
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression.exponential
+import org.maplibre.android.style.expressions.Expression.get
+import org.maplibre.android.style.expressions.Expression.heatmapDensity
+import org.maplibre.android.style.expressions.Expression.interpolate
+import org.maplibre.android.style.expressions.Expression.linear
+import org.maplibre.android.style.expressions.Expression.rgba
+import org.maplibre.android.style.expressions.Expression.stop
+import org.maplibre.android.style.expressions.Expression.zoom
+import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.HeatmapLayer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.FeatureCollection
+
+/**
+ * MapLibre-backed [RovaMapHost] (ADR-A305).
+ *
+ * - TextureView mode, so Compose clipping (RovaMap's organic clip) and overlays apply to the map.
+ * - The built-in attribution button and logo are off; RovaMap shows the attribution as permanent
+ *   text instead (required by ODbL/OSM, see docs/android/research/MAPS_DATA_EVALUATION.md).
+ * - ROVA layers (outline, heat, pins, location dot) are re-added after every style load.
+ */
+class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
+
+    init {
+        setup.ensureInitialized()
+    }
+
+    private val density = context.resources.displayMetrics.density
+    private val mapView = MapView(
+        context,
+        MapLibreMapOptions.createFromAttributes(context)
+            .textureMode(true)
+            .attributionEnabled(false)
+            .logoEnabled(false),
+    )
+    override val view: View get() = mapView
+
+    private var map: MapLibreMap? = null
+    private var style: Style? = null
+    private var styleSpec: MapStyleSpec? = null
+    private var styleListener: RovaMapHost.StyleListener? = null
+    private var loadedSpec: MapStyleSpec? = null
+    private var layers: MapLayerData? = null
+    private var imageColors: MapLayerColors? = null
+    private var pendingCamera: Pair<MapCamera, Boolean>? = null
+    private var pinListener: ((EntityId) -> Unit)? = null
+    private var started = false
+    private var resumed = false
+    private var destroyed = false
+
+    private val failListener = MapView.OnDidFailLoadingMapListener { styleListener?.onStyleFailed() }
+
+    override fun onCreate() {
+        mapView.onCreate(null)
+        mapView.addOnDidFailLoadingMapListener(failListener)
+        mapView.getMapAsync { ready ->
+            if (destroyed) return@getMapAsync
+            map = ready
+            ready.uiSettings.apply {
+                isAttributionEnabled = false
+                isLogoEnabled = false
+                setCompassEnabled(true)
+            }
+            ready.addOnMapClickListener { point -> handleClick(ready, point) }
+            loadStyleIfNeeded()
+            pendingCamera?.let { (camera, animate) -> moveCamera(camera, animate) }
+        }
+    }
+
+    override fun onStart() {
+        if (destroyed || started) return
+        started = true
+        mapView.onStart()
+    }
+
+    override fun onResume() {
+        if (destroyed || resumed) return
+        if (!started) onStart()
+        resumed = true
+        mapView.onResume()
+    }
+
+    override fun onPause() {
+        if (destroyed || !resumed) return
+        resumed = false
+        mapView.onPause()
+    }
+
+    override fun onStop() {
+        if (destroyed || !started) return
+        onPause()
+        started = false
+        mapView.onStop()
+    }
+
+    override fun onDestroy() {
+        if (destroyed) return
+        onStop()
+        destroyed = true
+        mapView.removeOnDidFailLoadingMapListener(failListener)
+        map = null
+        style = null
+        mapView.onDestroy()
+    }
+
+    override fun onLowMemory() {
+        if (!destroyed) mapView.onLowMemory()
+    }
+
+    override fun setStyle(spec: MapStyleSpec, listener: RovaMapHost.StyleListener) {
+        styleSpec = spec
+        styleListener = listener
+        loadStyleIfNeeded()
+    }
+
+    override fun render(layers: MapLayerData) {
+        this.layers = layers
+        style?.takeIf { it.isFullyLoaded }?.let { apply(it, layers) }
+    }
+
+    override fun moveCamera(camera: MapCamera, animate: Boolean) {
+        val ready = map
+        if (ready == null || mapView.width == 0 || mapView.height == 0) {
+            pendingCamera = camera to animate
+            if (ready != null) mapView.doOnLayout { moveCamera(camera, animate) }
+            return
+        }
+        pendingCamera = null
+        val update: CameraUpdate = when (camera) {
+            is MapCamera.Center -> CameraUpdateFactory.newLatLngZoom(LatLng(camera.target.latitude, camera.target.longitude), camera.zoom)
+            is MapCamera.Fit -> CameraUpdateFactory.newLatLngBounds(
+                LatLngBounds.from(camera.bounds.north, camera.bounds.east, camera.bounds.south, camera.bounds.west),
+                (camera.paddingDp * density).toInt(),
+            )
+        }
+        if (animate) ready.easeCamera(update, CAMERA_ANIMATION_MILLIS) else ready.moveCamera(update)
+    }
+
+    override fun setOnPinClickListener(listener: ((EntityId) -> Unit)?) {
+        pinListener = listener
+    }
+
+    private fun loadStyleIfNeeded() {
+        val ready = map ?: return
+        val spec = styleSpec ?: return
+        if (spec == loadedSpec) return
+        loadedSpec = spec
+        style = null
+        imageColors = null
+        val builder = when (spec) {
+            is MapStyleSpec.Url -> Style.Builder().fromUri(spec.url)
+            is MapStyleSpec.Json -> Style.Builder().fromJson(spec.json)
+        }
+        ready.setStyle(builder) { loaded ->
+            if (destroyed || loadedSpec != spec) return@setStyle
+            style = loaded
+            addRovaLayers(loaded)
+            layers?.let { apply(loaded, it) }
+            val attribution = AttributionText.combine(loaded.sources.mapNotNull { it.attribution })
+            styleListener?.onStyleLoaded(attribution)
+        }
+    }
+
+    private fun addRovaLayers(style: Style) {
+        style.addSource(GeoJsonSource(SRC_OUTLINE, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
+        style.addSource(GeoJsonSource(SRC_HEAT, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
+        style.addSource(GeoJsonSource(SRC_PINS, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
+        style.addSource(GeoJsonSource(SRC_USER, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
+
+        style.addLayer(FillLayer(LYR_OUTLINE_FILL, SRC_OUTLINE).withProperties(PropertyFactory.fillOpacity(0.08f)))
+        style.addLayer(LineLayer(LYR_OUTLINE_LINE, SRC_OUTLINE).withProperties(PropertyFactory.lineWidth(2f)))
+        style.addLayer(
+            HeatmapLayer(LYR_HEAT, SRC_HEAT).withProperties(
+                PropertyFactory.heatmapWeight(get("weight")),
+                PropertyFactory.heatmapRadius(interpolate(exponential(2), zoom(), stop(8, 6f), stop(16, 48f))),
+                PropertyFactory.heatmapOpacity(0.55f),
+            ),
+        )
+        style.addLayer(
+            SymbolLayer(LYR_PINS, SRC_PINS).withProperties(
+                PropertyFactory.iconImage(get("icon")),
+                PropertyFactory.iconAllowOverlap(true),
+                PropertyFactory.iconIgnorePlacement(true),
+                PropertyFactory.iconAnchor("center"),
+                PropertyFactory.symbolSortKey(get("sort")),
+            ),
+        )
+        style.addLayer(
+            CircleLayer(LYR_USER_ACCURACY, SRC_USER).withProperties(
+                PropertyFactory.circleRadius(interpolate(exponential(2), zoom(), stop(0, 0f), stop(22, get("r22")))),
+                PropertyFactory.circleOpacity(0.15f),
+                PropertyFactory.circlePitchAlignment("map"),
+            ),
+        )
+        style.addLayer(
+            CircleLayer(LYR_USER_DOT, SRC_USER).withProperties(
+                PropertyFactory.circleRadius(7f),
+                PropertyFactory.circleStrokeWidth(2.5f),
+                PropertyFactory.circleStrokeColor(android.graphics.Color.WHITE),
+            ),
+        )
+    }
+
+    private fun apply(style: Style, data: MapLayerData) {
+        if (imageColors != data.colors) {
+            imageColors = data.colors
+            PinShape.entries.forEach { shape ->
+                style.addImage(MapGeoJson.iconName(shape, false), pinBitmap(shape, data.colors, selected = false))
+                style.addImage(MapGeoJson.iconName(shape, true), pinBitmap(shape, data.colors, selected = true))
+            }
+            style.getLayer(LYR_OUTLINE_FILL)?.setProperties(PropertyFactory.fillColor(data.colors.outline))
+            style.getLayer(LYR_OUTLINE_LINE)?.setProperties(PropertyFactory.lineColor(data.colors.outline))
+            style.getLayer(LYR_USER_ACCURACY)?.setProperties(PropertyFactory.circleColor(data.colors.userDot))
+            style.getLayer(LYR_USER_DOT)?.setProperties(PropertyFactory.circleColor(data.colors.userDot))
+            style.getLayer(LYR_HEAT)?.setProperties(
+                PropertyFactory.heatmapColor(
+                    interpolate(
+                        linear(),
+                        heatmapDensity(),
+                        stop(0, rgba(0, 0, 0, 0)),
+                        stop(0.3, colorExpression(data.colors.crowdLow)),
+                        stop(0.6, colorExpression(data.colors.crowdModerate)),
+                        stop(1.0, colorExpression(data.colors.crowdHigh)),
+                    ),
+                ),
+            )
+        }
+        style.getSourceAs<GeoJsonSource>(SRC_OUTLINE)?.setGeoJson(FeatureCollection.fromJson(data.outline))
+        style.getSourceAs<GeoJsonSource>(SRC_HEAT)?.setGeoJson(FeatureCollection.fromJson(data.heat))
+        style.getSourceAs<GeoJsonSource>(SRC_PINS)?.setGeoJson(FeatureCollection.fromJson(data.pins))
+        style.getSourceAs<GeoJsonSource>(SRC_USER)?.setGeoJson(FeatureCollection.fromJson(data.userLocation ?: MapGeoJson.EMPTY))
+    }
+
+    private fun handleClick(map: MapLibreMap, point: LatLng): Boolean {
+        val listener = pinListener ?: return false
+        val screen = map.projection.toScreenLocation(point)
+        val slop = TAP_SLOP_DP * density
+        val hit = map.queryRenderedFeatures(RectF(screen.x - slop, screen.y - slop, screen.x + slop, screen.y + slop), LYR_PINS)
+            .firstNotNullOfOrNull { runCatching { it.getStringProperty("id") }.getOrNull() }
+            ?: return false
+        listener(hit)
+        return true
+    }
+
+    /** Distinct shapes per crowd level (circle, diamond, triangle, ring), white outline, larger when selected. */
+    private fun pinBitmap(shape: PinShape, colors: MapLayerColors, selected: Boolean): Bitmap {
+        val sizeDp = if (selected) 34f else 24f
+        val size = (sizeDp * density).toInt().coerceAtLeast(8)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val stroke = 2.5f * density
+        val inset = stroke + (if (selected) 3f * density else 0f)
+        val bounds = RectF(inset, inset, size - inset, size - inset)
+        val path = shapePath(shape, bounds)
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.forShape(shape); style = Paint.Style.FILL }
+        val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.onCrowd; style = Paint.Style.STROKE; strokeWidth = stroke }
+        if (selected) {
+            val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.selectedRing; style = Paint.Style.STROKE; strokeWidth = 3f * density }
+            canvas.drawPath(shapePath(shape, RectF(1.5f * density, 1.5f * density, size - 1.5f * density, size - 1.5f * density)), ring)
+        }
+        if (shape == PinShape.RING) {
+            // Unknown: a hollow ring, never a filled "quiet" marker.
+            canvas.drawPath(path, outline.apply { strokeWidth = stroke * 1.6f; color = colors.onCrowd })
+            canvas.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.crowdUnknown; style = Paint.Style.STROKE; strokeWidth = stroke })
+        } else {
+            canvas.drawPath(path, fill)
+            canvas.drawPath(path, outline)
+        }
+        return bitmap
+    }
+
+    private fun shapePath(shape: PinShape, r: RectF): Path = Path().apply {
+        when (shape) {
+            PinShape.CIRCLE, PinShape.RING -> addOval(r, Path.Direction.CW)
+            PinShape.DIAMOND -> {
+                moveTo(r.centerX(), r.top)
+                lineTo(r.right, r.centerY())
+                lineTo(r.centerX(), r.bottom)
+                lineTo(r.left, r.centerY())
+                close()
+            }
+            PinShape.TRIANGLE -> {
+                moveTo(r.centerX(), r.top)
+                lineTo(r.right, r.bottom)
+                lineTo(r.left, r.bottom)
+                close()
+            }
+        }
+    }
+
+    private fun colorExpression(argb: Int) = rgba(
+        android.graphics.Color.red(argb),
+        android.graphics.Color.green(argb),
+        android.graphics.Color.blue(argb),
+        android.graphics.Color.alpha(argb) / 255f,
+    )
+
+    private companion object {
+        const val SRC_OUTLINE = "rova-outline"
+        const val SRC_HEAT = "rova-heat"
+        const val SRC_PINS = "rova-pins"
+        const val SRC_USER = "rova-user-location"
+        const val LYR_OUTLINE_FILL = "rova-outline-fill"
+        const val LYR_OUTLINE_LINE = "rova-outline-line"
+        const val LYR_HEAT = "rova-heat"
+        const val LYR_PINS = "rova-pins"
+        const val LYR_USER_ACCURACY = "rova-user-accuracy"
+        const val LYR_USER_DOT = "rova-user-dot"
+        const val CAMERA_ANIMATION_MILLIS = 300
+        const val TAP_SLOP_DP = 20f
+    }
+}
