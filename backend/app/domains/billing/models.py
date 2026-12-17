@@ -64,7 +64,7 @@ class PlanProviderProduct(Base):
     base_plan_id: Mapped[str] = mapped_column(String(150), default="", server_default="")
     __table_args__ = (
         UniqueConstraint("provider", "product_id", "base_plan_id", name="uq_provider_product"),
-        CheckConstraint("provider in ('google_play')", name="provider"),
+        CheckConstraint("provider in ('google_play','demo')", name="provider"),
     )
 
 
@@ -105,6 +105,7 @@ class Purchase(Base):
             name="state",
         ),
         CheckConstraint("quantity >= 1", name="quantity"),
+        CheckConstraint("provider in ('google_play','demo')", name="provider"),
     )
 
 

@@ -95,7 +95,7 @@ class AuthIdentity(Base):
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     __table_args__ = (
         UniqueConstraint("provider", "subject", name="uq_identity_provider_subject"),
-        CheckConstraint("provider in ('google')", name="provider"),
+        CheckConstraint("provider in ('google','demo')", name="provider"),
     )
 
 

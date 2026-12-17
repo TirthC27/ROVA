@@ -152,8 +152,15 @@ class GooglePlayClient:
 _client: PlayClient | None = None
 
 
-def get_play_client() -> PlayClient:
+def get_play_client(provider: str = "google_play") -> PlayClient:
     global _client
+    if provider == "demo":
+        from app.core.errors import forbidden
+        from app.domains.billing.demo_play import DemoPlayClient
+
+        if not get_settings().is_demo:
+            raise forbidden("demo_provider_disabled", "Simulated payments are only available in the demo environment.")
+        return DemoPlayClient()
     if _client is None:
         s = get_settings()
         raw = s.google_play_service_account_json.get_secret_value()

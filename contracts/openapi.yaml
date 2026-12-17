@@ -20,8 +20,10 @@ info:
 
     * Crowd data is `observed | estimated | predicted | unavailable`; unavailable never means quiet.
 
+    * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
+
     '
-  version: 0.2.0
+  version: 0.3.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -29,6 +31,51 @@ servers:
 - url: /
   description: Same origin
 paths:
+  /api/v1/environment:
+    get:
+      tags:
+      - environment
+      summary: Which environment this API serves (demo or live)
+      operationId: getEnvironment
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentInfo'
+  /api/v1/auth/demo:
+    post:
+      tags:
+      - environment
+      - auth
+      summary: 'Demo only: sign in as a seeded test account (404 demo_mode_disabled in live)'
+      operationId: signInDemo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DemoSignInRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/auth/google:
     post:
       tags:
@@ -2780,6 +2827,179 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Unprocessable Entity
+  /api/v1/footprints/{footprint_id}/flags:
+    post:
+      tags:
+      - wishlist-footprints
+      summary: Report a community footprint (or its photo) for review
+      operationId: flagFootprint
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: footprint_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Footprint Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FootprintFlagRequest'
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+  /api/v1/media:
+    post:
+      tags:
+      - media
+      summary: Upload a photo (multipart) for a footprint or Local Awareness tip
+      description: 'The image is re-encoded server-side, removing all EXIF/GPS metadata. Max 10 MB, 20 uploads/day. Attach
+        the
+
+        returned `id` as `photo_upload_id` when creating the footprint or tip.'
+      operationId: uploadPhoto
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_uploadPhoto'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Request Entity Too Large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+  /api/v1/media/{media_id}:
+    get:
+      tags:
+      - media
+      summary: 'Photo bytes (approved: public; pending: uploader only)'
+      operationId: getPhoto
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: media_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Media Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            image/jpeg: {}
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Request Entity Too Large
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unsupported Media Type
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
   /api/v1/notifications:
     get:
       tags:
@@ -4988,6 +5208,293 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       security:
       - BearerAuth: []
+  /api/v1/internal/admin/media:
+    get:
+      tags:
+      - internal-admin
+      summary: Photos awaiting moderation
+      operationId: adminListMedia
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          enum:
+          - pending_review
+          - approved
+          - rejected
+          - removed
+          type: string
+          default: pending_review
+          title: Status
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+                title: Response Adminlistmedia
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+  /api/v1/internal/admin/media/{media_id}/file:
+    get:
+      tags:
+      - internal-admin
+      summary: Moderator view of any photo
+      operationId: adminGetMediaFile
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: media_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Media Id
+      responses:
+        '200':
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+  /api/v1/internal/admin/media/{media_id}:
+    post:
+      tags:
+      - internal-admin
+      summary: Moderate Media
+      operationId: adminModerateMedia
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: media_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Media Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaModeration'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+  /api/v1/internal/admin/abuse/footprints:
+    get:
+      tags:
+      - internal-admin
+      summary: Flagged Footprints
+      operationId: adminFlaggedFootprints
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: true
+                  type: object
+                type: array
+                title: Response Adminflaggedfootprints
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+  /api/v1/internal/admin/abuse/footprints/{footprint_id}:
+    post:
+      tags:
+      - internal-admin
+      summary: Moderate Footprint
+      operationId: adminModerateFootprint
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: footprint_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Footprint Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Moderate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
   /api/v1/internal/admin/diagnostics:
     get:
       tags:
@@ -5360,6 +5867,25 @@ components:
       - end
       - level
       title: BestTime
+    Body_uploadPhoto:
+      properties:
+        file:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          title: File
+          description: JPEG, PNG or WebP
+        purpose:
+          type: string
+          enum:
+          - footprint
+          - local_awareness
+          title: Purpose
+      type: object
+      required:
+      - file
+      - purpose
+      title: Body_uploadPhoto
     CommunityFootprint:
       properties:
         id:
@@ -5651,8 +6177,10 @@ components:
             - authorized_source
             - rova_contributor_sample
             - historical_model
+            - simulated
           - type: 'null'
           title: Basis
+          description: '''simulated'' appears only in the demo environment (synthetic contributors).'
         estimated_visitors:
           anyOf:
           - type: integer
@@ -5753,6 +6281,40 @@ components:
       - deleted
       - subscription_notice
       title: DeleteAccountResult
+    DemoAccountInfo:
+      properties:
+        key:
+          type: string
+          enum:
+          - traveller
+          - plus
+          - creator
+          - newcomer
+          - admin
+          title: Key
+        description:
+          type: string
+          title: Description
+      type: object
+      required:
+      - key
+      - description
+      title: DemoAccountInfo
+    DemoSignInRequest:
+      properties:
+        account:
+          type: string
+          enum:
+          - traveller
+          - plus
+          - creator
+          - newcomer
+          - admin
+          title: Account
+      type: object
+      required:
+      - account
+      title: DemoSignInRequest
     DestinationAdminUpdate:
       properties:
         is_hidden_gem:
@@ -6083,6 +6645,10 @@ components:
             format: date-time
           - type: 'null'
           title: Offline Valid Until
+        simulated:
+          type: boolean
+          title: Simulated
+          description: True when any current entitlement comes from a simulated demo payment.
         as_of:
           type: string
           format: date-time
@@ -6095,8 +6661,51 @@ components:
       - entitlements
       - offline_proof
       - offline_valid_until
+      - simulated
       - as_of
       title: EntitlementsResponse
+    EnvironmentInfo:
+      properties:
+        mode:
+          type: string
+          enum:
+          - demo
+          - live
+          title: Mode
+        simulated_data:
+          type: boolean
+          title: Simulated Data
+          description: 'True in demo: crowds, tips, footprints, users and payments are simulated. Show a persistent ''Demo
+            - simulated data'' label.'
+        demo_sign_in:
+          type: boolean
+          title: Demo Sign In
+        simulated_payments:
+          type: boolean
+          title: Simulated Payments
+        notice:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notice
+        demo_accounts:
+          items:
+            $ref: '#/components/schemas/DemoAccountInfo'
+          type: array
+          title: Demo Accounts
+        contract_version:
+          type: string
+          title: Contract Version
+      type: object
+      required:
+      - mode
+      - simulated_data
+      - demo_sign_in
+      - simulated_payments
+      - notice
+      - demo_accounts
+      - contract_version
+      title: EnvironmentInfo
     ErrorResponse:
       properties:
         code:
@@ -6230,8 +6839,10 @@ components:
           - offensive
           - spam
           - personal_info
+          - inappropriate_photo
           - other
           title: Reason
+          description: '''inappropriate_photo'' hides the photo immediately pending moderator review.'
       type: object
       required:
       - reason
@@ -6359,6 +6970,13 @@ components:
           type: boolean
           title: Share With Community
           default: false
+        photo_upload_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Photo Upload Id
+          description: From POST /media (purpose footprint)
       type: object
       required:
       - destination_id
@@ -6367,6 +6985,23 @@ components:
       - accuracy_m
       - observed_at
       title: FootprintCreate
+    FootprintFlagRequest:
+      properties:
+        reason:
+          type: string
+          enum:
+          - inaccurate
+          - offensive
+          - spam
+          - personal_info
+          - inappropriate_photo
+          - other
+          title: Reason
+          description: '''inappropriate_photo'' hides the photo immediately pending moderator review.'
+      type: object
+      required:
+      - reason
+      title: FootprintFlagRequest
     FootprintPage:
       properties:
         items:
@@ -6386,6 +7021,13 @@ components:
       title: FootprintPage
     FootprintUpdate:
       properties:
+        photo_upload_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Photo Upload Id
+          description: Set to attach; send null to remove.
         experience_tags:
           anyOf:
           - items:
@@ -6750,6 +7392,13 @@ components:
             format: uuid
           - type: 'null'
           title: Destination Id
+        photo_upload_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Photo Upload Id
+          description: From POST /media (purpose local_awareness)
       type: object
       required:
       - category
@@ -7119,6 +7768,69 @@ components:
           title: Onboarding Completed
       type: object
       title: MeUpdate
+    MediaModeration:
+      properties:
+        action:
+          type: string
+          enum:
+          - approve
+          - reject
+          - remove
+          title: Action
+      type: object
+      required:
+      - action
+      title: MediaModeration
+    MediaOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        purpose:
+          type: string
+          enum:
+          - footprint
+          - local_awareness
+          title: Purpose
+        status:
+          type: string
+          enum:
+          - pending_review
+          - approved
+          - rejected
+          - removed
+          title: Status
+          description: Others see the photo only once approved; the uploader always sees it while pending.
+        url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Url
+        width:
+          type: integer
+          title: Width
+        height:
+          type: integer
+          title: Height
+        size_bytes:
+          type: integer
+          title: Size Bytes
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - purpose
+      - status
+      - url
+      - width
+      - height
+      - size_bytes
+      - created_at
+      title: MediaOut
     Moderate:
       properties:
         action:
@@ -8121,8 +8833,11 @@ components:
       properties:
         provider:
           type: string
-          const: google_play
+          enum:
+          - google_play
+          - demo
           title: Provider
+          description: '''demo'' only exists in the demo environment.'
         product_id:
           type: string
           title: Product Id
@@ -8924,8 +9639,11 @@ components:
       properties:
         provider:
           type: string
-          const: google_play
+          enum:
+          - google_play
+          - demo
           title: Provider
+          description: '''demo'' (simulated checkout) is accepted only in the demo environment; 403 in live.'
         kind:
           type: string
           enum:

@@ -1,6 +1,14 @@
 """Import every model so SQLAlchemy metadata (and Alembic autogenerate) sees the full schema."""
 
-from app.core.models import AuditEvent, DataSource, IdempotencyKey, Job, ServiceApiKey  # noqa: F401
+from app.core.models import (  # noqa: F401
+    AuditEvent,
+    DataSource,
+    DeploymentMarker,
+    IdempotencyKey,
+    Job,
+    MediaUpload,
+    ServiceApiKey,
+)
 from app.domains.billing.models import (  # noqa: F401
     BillingEvent,
     Entitlement,
@@ -35,7 +43,7 @@ from app.domains.discovery.models import (  # noqa: F401
     LocalAwarenessVote,
     Place,
 )
-from app.domains.engagement.models import Footprint, FootprintReaction, WishlistItem  # noqa: F401
+from app.domains.engagement.models import Footprint, FootprintFlag, FootprintReaction, WishlistItem  # noqa: F401
 from app.domains.maps.models import MapPackage, MapPackageAsset, MapRegion  # noqa: F401
 from app.domains.notifications.models import (  # noqa: F401
     Notification,

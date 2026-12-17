@@ -127,7 +127,7 @@ async def verify(
     await enforce(Limit("billing_verify", 30, 3600), str(p.user_id))
 
     async def handler() -> tuple[int, VerifyPurchaseResponse]:
-        client = get_play_client()
+        client = get_play_client(body.provider)
         purchase = await service.verify_purchase(
             session,
             client,

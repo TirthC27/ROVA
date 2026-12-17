@@ -18,6 +18,7 @@ OUT = Path(__file__).resolve().parents[2] / "docs" / "backend" / "API_ROUTES.md"
 # Access levels that cannot be inferred from the OpenAPI security block alone.
 PLUS = {"getHiddenGems", "getCrowdPredictions", "getTerrainManifest"}
 OPTIONAL_AUTH = {
+    "getPhoto",
     "getExplore",
     "getDestination",
     "getLocalAwareness",
@@ -26,7 +27,14 @@ OPTIONAL_AUTH = {
     "listPlans",
     "createSupportRequest",
 }
-REVIEWER = {"adminListCreatorApplications", "adminApproveCreator", "adminRejectCreator"}
+REVIEWER = {
+    "adminListCreatorApplications",
+    "adminApproveCreator",
+    "adminRejectCreator",
+    "adminListMedia",
+    "adminGetMediaFile",
+    "adminModerateMedia",
+}
 IDEMPOTENT = {
     "createLocalAwarenessReport",
     "createFootprint",
@@ -43,6 +51,8 @@ RATE_LIMITS = {
     "createSupportRequest": "10/h per IP, 5/h per user",
     "verifyPurchase": "30/h per user",
     "applyReferralCode": "5/day per user",
+    "uploadPhoto": "20/day per user, 10 MB",
+    "signInDemo": "30/min per IP",
 }
 
 HEADER = """# Backend API routes
@@ -122,6 +132,13 @@ ERRORS = """
 | 503 | `<dependency>_not_configured` | Owner credential/config missing (see docs/BLOCKERS.md) |
 | 503 | `identity_provider_unavailable` / `billing_provider_unavailable` | Upstream outage; retry with backoff |
 | 503 | `creator_terms_not_published` | Owner has not published programme terms |
+| 404 | `demo_mode_disabled` | Demo-only endpoint called on the live environment |
+| 403 | `demo_provider_disabled` | `provider: "demo"` used on the live environment |
+| 413 | `file_too_large` | Photo larger than 10 MB |
+| 415 | `unsupported_media_type` | Not a JPEG/PNG/WebP image (content-sniffed) |
+| 422 | `invalid_dimensions` / `photo_purpose_mismatch` / `photo_unavailable` | Photo rules |
+| 422 | `bbox_too_large` | Ingestion bbox over 1 deg² |
+| 503 | `wikidata_ingestion_not_enabled` | Ingestion toggle off |
 | 500 | `internal_error` | Unexpected; include `request_id` when reporting |
 
 ## Deep links (notification `deep_link` values)
@@ -140,6 +157,8 @@ ERRORS = """
 
 
 def access(op_id: str, op: dict, path: str) -> str:
+    if op_id == "signInDemo":
+        return "public (**demo only**; 404 in live)"
     if op_id in CONDITIONAL:
         return CONDITIONAL[op_id]
     if path.startswith("/api/v1/internal/admin"):

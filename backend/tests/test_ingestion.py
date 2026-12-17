@@ -107,10 +107,10 @@ async def test_ingest_upserts_with_provenance(client, session):
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
         stats = await ingestion.ingest_bbox(session, (73.9, 14.9, 74.1, 15.1), c)
         await session.commit()
-        assert stats == {"items": 2, "photos": 1}
+        assert stats == {"items": 2, "photos": 1, "outside_boundary": 0, "no_country": 0}
         again = await ingestion.ingest_bbox(session, (73.9, 14.9, 74.1, 15.1), c)  # idempotent
         await session.commit()
-        assert again == {"items": 2, "photos": 1}
+        assert again == stats
     rows = await f.raw(
         session,
         "select d.name, d.source_ref, s.key, d.timezone from destinations d "

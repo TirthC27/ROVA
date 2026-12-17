@@ -40,6 +40,8 @@ class DataSource(Base):
     attribution_text: Mapped[str] = mapped_column(String(500))
     terms_url: Mapped[str | None] = mapped_column(String(500))
     active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
+    # True only for demo-mode synthetic sources. Live databases must contain none (verify_no_demo_data.py).
+    is_simulated: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None] = mapped_column(String(1000))
@@ -123,4 +125,42 @@ class Job(Base):
     __table_args__ = (
         CheckConstraint("status in ('queued','running','succeeded','failed','dead')", name="status"),
         Index("ix_jobs_ready", "status", "run_at"),
+    )
+
+
+class DeploymentMarker(Base):
+    """Stamps a database as demo or live on first start; the API refuses to start against the other mode."""
+
+    __tablename__ = "deployment_marker"
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    mode: Mapped[str] = mapped_column(String(8))
+    created_at: Mapped[datetime] = created_at_col()
+    __table_args__ = (
+        CheckConstraint("id = 1", name="singleton"),
+        CheckConstraint("mode in ('demo','live')", name="mode"),
+    )
+
+
+class MediaUpload(Base):
+    """User photo. Re-encoded server-side (all EXIF incl. GPS removed). Private to the owner until approved."""
+
+    __tablename__ = "media_uploads"
+    id: Mapped[uuid.UUID] = uuid_pk()
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    purpose: Mapped[str] = mapped_column(String(16))
+    storage_key: Mapped[str] = mapped_column(String(300), unique=True)
+    content_type: Mapped[str] = mapped_column(String(32))
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(16), default="pending_review", server_default="pending_review")
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewer_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = created_at_col()
+    __table_args__ = (
+        CheckConstraint("purpose in ('footprint','local_awareness')", name="purpose"),
+        CheckConstraint("status in ('pending_review','approved','rejected','removed')", name="status"),
+        CheckConstraint("content_type in ('image/jpeg','image/webp')", name="content_type"),
+        Index("ix_media_pending", "created_at", postgresql_where=text("status = 'pending_review'")),
     )

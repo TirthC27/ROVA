@@ -7,14 +7,19 @@
 * PostgreSQL 16 with PostGIS 3.4 and `pg_trgm`. SQLite is not supported, and tests require PostGIS.
 * Optional: Redis 7 (shared rate limiting when running more than one API instance).
 
+## Demo vs live
+
+There are two separate environments with separate databases. See **docs/DEMO_AND_LIVE_MODES.md** for launch,
+reset, APK, live switch and the leak check. Real credentials: **docs/backend/CREDENTIALS_SETUP.md**.
+
 ## Option A: Docker Compose
 
 ```bash
 cd backend
-cp .env.example .env          # fill ROVA_JWT_SIGNING_KEY at minimum
-docker compose up -d db
-docker compose run --rm migrate
-docker compose up api worker  # API on http://localhost:8000, docs at /docs (non-production)
+cp .env.demo.example .env.demo   # demo (default). Live: cp .env.example .env.live
+docker compose up -d db          # creates rova_demo and rova_live
+docker compose run --rm migrate-demo && docker compose run --rm seed-demo
+docker compose up api-demo worker-demo   # http://localhost:8000 (docs at /docs, non-production)
 ```
 
 `docker compose --profile multi-instance up redis` starts Redis when it is needed.

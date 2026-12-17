@@ -20,6 +20,19 @@ decide or supply. Paid services are not enabled.
 | Object storage | Local filesystem (dev) or S3-compatible (AWS S3 / Cloudflare R2 / MinIO) presigned URLs | IMPLEMENTED (local + SigV4 presign tested against the AWS reference vector) | — | `ROVA_S3_*` (**missing**) | R2 has no egress fees; S3 egress is charged |
 | Rate limiting | Redis (optional) | IMPLEMENTED; in-memory fallback | — | `ROVA_REDIS_URL` (optional) | Small instance |
 
+## Added 2026-12-17
+
+| Domain | Provider | Status | Licence | Credentials |
+|---|---|---|---|---|
+| Region boundaries | OSM relations via Nominatim `lookup` (≤ 1 req/s, identifying UA) | IMPLEMENTED; Goa + 3 districts imported | ODbL 1.0 | none |
+| 2D basemap | Protomaps daily build + `pmtiles extract` (go-pmtiles 1.31.2) | IMPLEMENTED; real Goa packages built and render-verified | ODbL Produced Work | none |
+| 3D terrain | Mapterhorn planet PMTiles (Copernicus GLO-30 in India) | IMPLEMENTED for evaluation; owner confirmation pending (B-11) | Copernicus DEM licence (credit) | none |
+| Style / fonts / sprites | @protomaps/basemaps 5.7.2; basemaps-assets@028c18f | IMPLEMENTED | BSD-3 / CC0 style; SIL OFL fonts; MIT-derived sprites | none |
+
+The ingestion toggle (`ROVA_WIKIDATA_INGESTION_ENABLED`) now accepts the owner's approval; enable it in live when
+live mode is authorised. Ingestion takes `within_place_id`: items more than 1 km outside the region boundary are
+dropped, and each destination is linked to its district.
+
 ## Wikidata ingestion details
 
 * One SPARQL query per job, bbox ≤ 1 deg² (`422 bbox_too_large` otherwise), `LIMIT 2000`, identifying User-Agent

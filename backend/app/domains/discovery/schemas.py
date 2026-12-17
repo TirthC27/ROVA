@@ -188,6 +188,7 @@ class LocalAwarenessCreate(ApiModel):
     current_accuracy_m: float = Field(gt=0, le=500)
     place_id: uuid.UUID | None = None
     destination_id: uuid.UUID | None = None
+    photo_upload_id: uuid.UUID | None = Field(default=None, description="From POST /media (purpose local_awareness)")
 
 
 class VoteRequest(ApiModel):
@@ -195,4 +196,6 @@ class VoteRequest(ApiModel):
 
 
 class FlagRequest(ApiModel):
-    reason: Literal["inaccurate", "outdated", "offensive", "spam", "personal_info", "other"]
+    reason: Literal["inaccurate", "outdated", "offensive", "spam", "personal_info", "inappropriate_photo", "other"] = (
+        Field(description="'inappropriate_photo' hides the photo immediately pending moderator review.")
+    )

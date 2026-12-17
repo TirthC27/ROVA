@@ -17,7 +17,7 @@ from typing import Any
 from urllib.parse import unquote
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,7 +26,7 @@ from app.core.db import utcnow
 from app.core.errors import ApiError
 from app.core.jobs import handler
 from app.core.models import DataSource
-from app.domains.discovery.models import Destination, DestinationPhoto
+from app.domains.discovery.models import Destination, DestinationPhoto, Place
 
 log = logging.getLogger("rova.ingestion")
 WDQS = "https://query.wikidata.org/sparql"
@@ -55,6 +55,8 @@ CLASS_MAP: dict[str, str] = {
     "Q1107656": "park",
     "Q35509": "cave",
     "Q1785071": "fort",
+    "Q57831": "fort",
+    "Q11959973": "beach",
     "Q57821": "fort",
     "Q9259": "heritage_site",
     "Q839954": "heritage_site",
@@ -76,6 +78,7 @@ SINGLE_TZ = {
 }
 FREE_LICENCE = re.compile(r"^(CC0|Public domain|PD|CC BY(-SA)? \d\.\d|CC BY(-SA)? \d\.\d [A-Za-z-]+)", re.I)
 MAX_BBOX_DEG2 = 1.0
+COASTAL_TOLERANCE_M = 1000
 
 SOURCES = {
     "wikidata": dict(
@@ -121,7 +124,7 @@ SELECT ?item ?itemLabel ?itemDescription ?coord ?class ?cc ?image WHERE {{
   }}
   VALUES ?class {{ {classes} }}
   ?item wdt:P31 ?class .
-  ?item wdt:P17/wdt:P297 ?cc .
+  OPTIONAL {{ ?item wdt:P17/wdt:P297 ?cc . }}
   OPTIONAL {{ ?item wdt:P18 ?image . }}
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }}
 }} LIMIT 2000"""
@@ -147,7 +150,7 @@ def parse_sparql(data: dict[str, Any]) -> list[WikidataItem]:
             lon=float(m.group(1)),
             lat=float(m.group(2)),
             category=CLASS_MAP[cls],
-            country_code=b["cc"]["value"].upper()[:2],
+            country_code=b.get("cc", {}).get("value", "").upper()[:2],
             image=unquote(img.rsplit("/", 1)[-1]).replace(" ", "_") if img else None,
         )
         seen.setdefault(qid, item)  # first class wins for items with several classes
@@ -220,8 +223,13 @@ async def fetch(
 
 
 async def ingest_bbox(
-    session: AsyncSession, bbox: tuple[float, float, float, float], client: httpx.AsyncClient | None = None
+    session: AsyncSession,
+    bbox: tuple[float, float, float, float],
+    client: httpx.AsyncClient | None = None,
+    within_place_id: Any = None,
 ) -> dict[str, int]:
+    """Import a bbox. With `within_place_id`, items outside that place's boundary are dropped (geographic
+    relevance) and each destination is linked to the smallest place boundary that contains it."""
     area = (bbox[2] - bbox[0]) * (bbox[3] - bbox[1])
     if area > MAX_BBOX_DEG2:
         raise ApiError(422, "bbox_too_large", "Ingestion bbox is limited to 1 square degree per job.")
@@ -240,16 +248,46 @@ async def ingest_bbox(
     finally:
         if own:
             await client.aclose()
-    stats = {"items": len(items), "photos": 0}
+    stats = {"items": len(items), "photos": 0, "outside_boundary": 0, "no_country": 0}
+    region_cc = (
+        await session.scalar(select(Place.country_code).where(Place.id == within_place_id))
+        if within_place_id is not None
+        else None
+    )
     for it in items:
+        pt = func.geography(func.ST_SetSRID(func.ST_MakePoint(it.lon, it.lat), 4326))
+        place_id = None
+        if within_place_id is not None:
+            # OSM admin boundaries in India follow the coastline; beaches and islets sit on or just beyond it,
+            # so features within COASTAL_TOLERANCE_M of the land boundary count as inside the region.
+            inside = await session.scalar(
+                select(func.ST_DWithin(Place.boundary, pt, COASTAL_TOLERANCE_M)).where(Place.id == within_place_id)
+            )
+            if not inside:
+                stats["outside_boundary"] += 1
+                continue
+            place_id = await session.scalar(
+                select(Place.id)
+                .where(
+                    Place.boundary.is_not(None),
+                    Place.kind != "state",
+                    func.ST_DWithin(Place.boundary, pt, COASTAL_TOLERANCE_M),
+                )
+                .order_by(func.ST_Distance(Place.boundary, pt), func.ST_Area(Place.boundary))
+                .limit(1)
+            )
+        if not (it.country_code or region_cc):
+            stats["no_country"] += 1
+            continue
         values = dict(
             name=it.name,
             category=it.category,
             description=it.description,
             description_source_id=wd if it.description else None,
             location=f"SRID=4326;POINT({it.lon} {it.lat})",
-            country_code=it.country_code,
-            timezone=SINGLE_TZ.get(it.country_code),
+            country_code=it.country_code or region_cc,
+            timezone=SINGLE_TZ.get(it.country_code or region_cc or ""),
+            place_id=place_id,
             source_id=wd,
             source_ref=it.qid,
             source_url=f"https://www.wikidata.org/wiki/{it.qid}",
@@ -285,5 +323,5 @@ async def ingest_job(session: AsyncSession, payload: dict[str, Any]) -> None:
     if not get_settings().wikidata_ingestion_enabled:
         log.warning("ingest_wikidata_disabled")
         return
-    stats = await ingest_bbox(session, tuple(payload["bbox"]))  # type: ignore[arg-type]
+    stats = await ingest_bbox(session, tuple(payload["bbox"]), within_place_id=payload.get("within_place_id"))
     log.info("ingest_wikidata_done", extra={"job": "ingest_wikidata", "error_code": str(stats)})

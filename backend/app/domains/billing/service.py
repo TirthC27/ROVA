@@ -114,7 +114,7 @@ async def entitlements_view(session: AsyncSession, user_id: uuid.UUID) -> Entitl
     now = utcnow()
     rows = (
         await session.execute(
-            select(Entitlement, Purchase.auto_renewing, Plan.code)
+            select(Entitlement, Purchase.auto_renewing, Plan.code, Purchase.provider)
             .outerjoin(Purchase, Purchase.id == Entitlement.purchase_id)
             .outerjoin(Plan, Plan.id == Purchase.plan_id)
             .where(
@@ -155,10 +155,11 @@ async def entitlements_view(session: AsyncSession, user_id: uuid.UUID) -> Entitl
                 auto_renewing=ar,
                 plan_code=code,
             )
-            for e, ar, code in rows
+            for e, ar, code, _ in rows
         ],
         offline_proof=proof,
         offline_valid_until=proof_until,
+        simulated=any(prov == "demo" for *_, prov in rows),
         as_of=now,
     )
 

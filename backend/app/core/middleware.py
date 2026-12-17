@@ -55,7 +55,10 @@ def configure_logging(level: str) -> None:
 
 class RequestContextMiddleware:
     def __init__(self, app: ASGIApp) -> None:
+        from app.core.config import get_settings
+
         self.app = app
+        self.mode = get_settings().mode.encode()
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -74,6 +77,7 @@ class RequestContextMiddleware:
                 h = list(message.get("headers") or [])
                 h += [
                     (b"x-request-id", rid.encode()),
+                    (b"x-rova-mode", self.mode),
                     (b"x-content-type-options", b"nosniff"),
                     (b"referrer-policy", b"no-referrer"),
                     (b"x-frame-options", b"DENY"),

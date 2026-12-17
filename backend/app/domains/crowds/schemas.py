@@ -21,7 +21,9 @@ class CrowdCondition(ApiModel):
         "contributor sample; predicted = model forecast (Plus); unavailable = insufficient evidence."
     )
     level: CrowdLevel | None = Field(description="Null when status is unavailable.")
-    basis: Literal["authorized_source", "rova_contributor_sample", "historical_model"] | None
+    basis: Literal["authorized_source", "rova_contributor_sample", "historical_model", "simulated"] | None = Field(
+        description="'simulated' appears only in the demo environment (synthetic contributors)."
+    )
     estimated_visitors: int | None = Field(
         description="Only present for `observed` data from an authorized source with a real count. ROVA never "
         "extrapolates whole-venue attendance from contributor devices."

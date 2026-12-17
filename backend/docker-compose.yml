@@ -1,56 +1,82 @@
-# Local development stack. NOT a production deployment.
-#   docker compose up -d db && docker compose run --rm migrate && docker compose up api worker
+# Local stacks. NOT a production deployment. Demo and live use SEPARATE databases (rova_demo / rova_live).
+#
+#   Demo (default):  docker compose up -d db && docker compose run --rm migrate-demo \
+#                    && docker compose run --rm seed-demo && docker compose up api-demo worker-demo
+#   Live (only when authorised): docker compose --profile live up api-live worker-live
 services:
   db:
     image: postgis/postgis:16-3.4
     environment:
       POSTGRES_USER: rova
       POSTGRES_PASSWORD: rova
-      POSTGRES_DB: rova
+      POSTGRES_DB: postgres
     ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rova -d rova"]
+      test: ["CMD-SHELL", "pg_isready -U rova -d rova_demo"]
       interval: 5s
-      retries: 20
+      retries: 30
+
+  # ---------------------------------------------------------------- demo
+  migrate-demo:
+    build: .
+    env_file: .env.demo
+    command: ["alembic", "upgrade", "head"]
+    depends_on: {db: {condition: service_healthy}}
+
+  seed-demo:
+    build: .
+    env_file: .env.demo
+    command: ["python", "-m", "app.demo.seed", "--reset", "--with-maps"]
+    volumes: [demo-storage:/app/var/storage]
+    depends_on: {db: {condition: service_healthy}}
+
+  api-demo:
+    build: .
+    env_file: .env.demo
+    ports: ["8000:8000"]
+    volumes: [demo-storage:/app/var/storage]
+    depends_on: {db: {condition: service_healthy}}
+
+  worker-demo:
+    build: .
+    env_file: .env.demo
+    command: ["python", "-m", "app.workers.run"]
+    volumes: [demo-storage:/app/var/storage]
+    depends_on: {db: {condition: service_healthy}}
+
+  # ---------------------------------------------------------------- live (opt-in profile)
+  migrate-live:
+    profiles: ["live"]
+    build: .
+    env_file: .env.live
+    command: ["alembic", "upgrade", "head"]
+    depends_on: {db: {condition: service_healthy}}
+
+  api-live:
+    profiles: ["live"]
+    build: .
+    env_file: .env.live
+    ports: ["8001:8000"]
+    volumes: [live-storage:/app/var/storage]
+    depends_on: {db: {condition: service_healthy}}
+
+  worker-live:
+    profiles: ["live"]
+    build: .
+    env_file: .env.live
+    command: ["python", "-m", "app.workers.run"]
+    volumes: [live-storage:/app/var/storage]
+    depends_on: {db: {condition: service_healthy}}
 
   redis:
     image: redis:7.4-alpine
-    profiles: ["multi-instance"]   # only needed when running >1 API instance
+    profiles: ["multi-instance"]
     ports: ["6379:6379"]
-
-  migrate:
-    build: .
-    env_file: .env
-    environment:
-      ROVA_DATABASE_URL: postgresql+asyncpg://rova:rova@db:5432/rova
-    command: ["alembic", "upgrade", "head"]
-    depends_on:
-      db: {condition: service_healthy}
-
-  api:
-    build: .
-    env_file: .env
-    environment:
-      ROVA_DATABASE_URL: postgresql+asyncpg://rova:rova@db:5432/rova
-    ports: ["8000:8000"]
-    volumes: [storage:/app/var/storage]
-    depends_on:
-      db: {condition: service_healthy}
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')"]
-      interval: 10s
-
-  worker:
-    build: .
-    env_file: .env
-    environment:
-      ROVA_DATABASE_URL: postgresql+asyncpg://rova:rova@db:5432/rova
-    command: ["python", "-m", "app.workers.run"]
-    volumes: [storage:/app/var/storage]
-    depends_on:
-      db: {condition: service_healthy}
 
 volumes:
   pgdata:
-  storage:
+  demo-storage:
+  live-storage:

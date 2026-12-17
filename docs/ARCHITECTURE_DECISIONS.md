@@ -97,3 +97,36 @@ own section. Append only. To supersede an ADR, add a new one that references it.
   conda-forge with micromamba and run by `scripts/with_local_pg.sh`. Docker Compose files are maintained for
   everyone else.
 * **Why**: The requirement is real PostGIS tests, never SQLite.
+
+### ADR-B015: Strictly separated demo and live environments (supersedes nothing)
+* **Decision**: One codebase and one OpenAPI contract. `ROVA_MODE=demo|live` (default live) with separate
+  databases. Each database is stamped with its mode; the API refuses a mismatch and refuses live start-up if any
+  demo artefact exists. Demo-only operations (`POST /auth/demo`, `provider: "demo"`) exist in the contract but are
+  rejected in live. The simulated payment provider implements the real `PlayClient` interface. Simulated crowds
+  enter as contributor observations, so the production engine computes levels, alerts and predictions.
+* **Why**: The owner needs a complete product demo without credentials, with no risk of demo data or demo
+  shortcuts reaching live, and without duplicating business logic.
+
+### ADR-B016: Demo seed from committed real-data snapshots
+* **Decision**: Real open data (OSM boundaries, Wikidata destinations, Commons photo metadata) is snapshotted to
+  `backend/app/demo/data/*.json` by `scripts/region_data.py snapshot`. The demo seed loads the snapshot, plus
+  deterministic simulated activity (fixed random seed).
+* **Why**: Reproducible resets with no dependence on live API availability at seed time.
+
+### ADR-B017: Map packages = Protomaps + Mapterhorn PMTiles, clipped per OSM region
+* **Decision**: See MAPS_PIPELINE.md. Shared style, glyph and sprite assets are pinned to a basemaps-assets
+  commit and downloaded once per device.
+
+### ADR-B018: Photos are re-encoded and moderated
+* **Decision**: Uploads are decoded and re-encoded as JPEG from pixels only (strips EXIF/GPS/XMP/ICC). They are
+  private to the uploader until approved (auto-approve only in demo). Reports with `inappropriate_photo` hide
+  the photo immediately.
+
+### ADR-B019: Crowd baseline excludes suppressed windows (amends ADR-B004)
+* **Decision**: Relative levels rank the current count among the place's own publishable (≥ k) windows.
+  Counting suppressed windows as zero pushed almost every visible window into "high". Found while validating the
+  demo simulation.
+
+### ADR-B013 update (2026-12-17)
+Owner decision: footprint points are exclusive to approved creators. The `ROVA_FOOTPRINT_POINTS_SCOPE` switch
+was removed.
