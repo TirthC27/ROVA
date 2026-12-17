@@ -1,0 +1,275 @@
+from __future__ import annotations
+
+import uuid
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Query
+from sqlalchemy import select
+
+from app.core.config import get_settings
+from app.core.deps import DB, OptionalUser, PlusUser
+from app.core.errors import ApiError, ErrorResponse, FieldError, not_found
+from app.core.geo import validate_radius
+from app.core.schemas import Availability, GeoPoint, decode_cursor, encode_cursor
+from app.domains.billing.service import has_active_plus
+from app.domains.discovery import service
+from app.domains.discovery.models import DestinationCategory
+from app.domains.discovery.schemas import (
+    DestinationDetail,
+    DestinationPage,
+    ExploreResponse,
+    ExploreSection,
+    PlaceRef,
+    SearchResponse,
+    SearchResult,
+)
+from app.domains.users.service import ensure_preferences
+
+router = APIRouter(tags=["explore"])
+E = {
+    401: {"model": ErrorResponse},
+    403: {"model": ErrorResponse},
+    404: {"model": ErrorResponse},
+    422: {"model": ErrorResponse},
+}
+
+Lat = Annotated[float | None, Query(ge=-90, le=90, description="WGS84 latitude of the user or map centre")]
+Lon = Annotated[float | None, Query(ge=-180, le=180)]
+Radius = Annotated[int, Query(ge=50, le=50_000, description="Search radius in metres")]
+Limit = Annotated[int, Query(ge=1, le=50)]
+
+
+def _need_point(lat: float | None, lon: float | None) -> tuple[float, float]:
+    if lat is None or lon is None:
+        raise ApiError(
+            422,
+            "location_required",
+            "lat and lon are required.",
+            [FieldError(field="lat", code="missing", message="lat and lon are required together")],
+        )
+    return lat, lon
+
+
+async def _resolve_origin(session: DB, lat: float | None, lon: float | None, place_id: uuid.UUID | None):  # noqa: ANN202
+    if place_id:
+        pc = await service.place_center(session, place_id)
+        if pc is None:
+            raise not_found("place")
+        return pc[1], pc[2], pc[0]
+    if lat is not None and lon is not None:
+        return lat, lon, None
+    if (lat is None) != (lon is None):
+        _need_point(lat, lon)
+    return None, None, None
+
+
+@router.get(
+    "/explore",
+    response_model=ExploreResponse,
+    responses=E,
+    operation_id="getExplore",
+    summary="Explore home: Nearby Favourites and discovery around a location or place",
+)
+async def explore(
+    session: DB,
+    p: OptionalUser,
+    lat: Lat = None,
+    lon: Lon = None,
+    place_id: uuid.UUID | None = None,
+    radius_m: Radius = 25_000,
+    limit: Limit = 20,
+) -> ExploreResponse:
+    """Location is never assumed. Without `lat`/`lon` or `place_id` the sections are returned empty with
+    `availability.reason = location_not_provided` so the app can show its location-permission state."""
+    validate_radius(radius_m)
+    olat, olon, place = await _resolve_origin(session, lat, lon, place_id)
+    plus = bool(p and await has_active_plus(session, p.user_id))
+    gems = "available" if plus else "plus_required"
+    if olat is None:
+        none = Availability(status="unavailable", reason="location_not_provided")
+        return ExploreResponse(
+            origin=None,
+            place=None,
+            hidden_gems=gems,
+            freshness=service.freshness(),
+            sections=[
+                ExploreSection(
+                    key="nearby_favourites",
+                    title="Nearby Favourites",
+                    ranking_basis="community_favourites",
+                    availability=none,
+                    items=[],
+                ),
+                ExploreSection(key="discover", title="Discover", ranking_basis="distance", availability=none, items=[]),
+            ],
+        )
+    rows = await service.nearby(session, olat, olon, radius_m, 200)
+    counts = await service.favourite_counts(session, [r[0].id for r in rows], get_settings().community_min_cohort)
+    fav_rows = sorted([r for r in rows if r[0].id in counts], key=lambda r: (-counts[r[0].id], r[3]))[:limit]
+    fav = ExploreSection(
+        key="nearby_favourites",
+        title="Nearby Favourites",
+        ranking_basis="community_favourites",
+        availability=Availability(status="available")
+        if fav_rows
+        else Availability(status="unavailable", reason="insufficient_community_signal"),
+        items=await service.summaries(session, fav_rows),
+    )
+
+    theme = None
+    if p:
+        theme = (await ensure_preferences(session, p.user_id)).travel_theme
+    basis: Literal["distance", "theme_then_distance"] = "distance"
+    disc_rows = rows
+    if theme:
+        cats = await service.category_map(session)
+        disc_rows = sorted(rows, key=lambda r: (cats[r[0].category].theme != theme, r[3]))
+        basis = "theme_then_distance"
+    disc_rows = [r for r in disc_rows if r[0].id not in {f[0].id for f in fav_rows}][:limit]
+    disc = ExploreSection(
+        key="discover",
+        title="Discover",
+        ranking_basis=basis,
+        availability=Availability(status="available")
+        if disc_rows
+        else Availability(status="unavailable", reason="no_destinations_in_area"),
+        items=await service.summaries(session, disc_rows),
+    )
+    await session.commit()
+    return ExploreResponse(
+        origin=GeoPoint(lat=olat, lon=olon),
+        place=PlaceRef(
+            id=place.id, name=place.name, admin_name=place.admin_name, country_code=place.country_code, kind=place.kind
+        )
+        if place
+        else None,
+        sections=[fav, disc],
+        hidden_gems=gems,
+        freshness=service.freshness(),
+    )
+
+
+@router.get(
+    "/explore/hidden-gems",
+    response_model=DestinationPage,
+    responses=E,
+    operation_id="getHiddenGems",
+    summary="ROVA Plus: curated Hidden Gems near a location",
+)
+async def hidden_gems(
+    session: DB,
+    p: PlusUser,
+    lat: Lat = None,
+    lon: Lon = None,
+    radius_m: Radius = 50_000,
+    limit: Limit = 20,
+    cursor: str | None = None,
+) -> DestinationPage:
+    lat, lon = _need_point(lat, lon)
+    c = decode_cursor(cursor)
+    rows = await service.nearby(
+        session, lat, lon, radius_m, limit + 1, (c["d"], c["id"]) if c else None, hidden_gems_only=True
+    )
+    return await _page(session, rows, limit)
+
+
+async def _page(session: DB, rows: list, limit: int) -> DestinationPage:
+    nxt = None
+    if len(rows) > limit:
+        rows = rows[:limit]
+        nxt = encode_cursor({"d": rows[-1][3], "id": str(rows[-1][0].id)})
+    return DestinationPage(items=await service.summaries(session, rows), next_cursor=nxt, freshness=service.freshness())
+
+
+@router.get(
+    "/destinations",
+    response_model=DestinationPage,
+    responses=E,
+    operation_id="listDestinations",
+    summary="Destinations near a point (map and list views), nearest first",
+)
+async def list_destinations(
+    session: DB,
+    lat: Lat = None,
+    lon: Lon = None,
+    radius_m: Radius = 10_000,
+    category: Annotated[list[str] | None, Query()] = None,
+    limit: Limit = 20,
+    cursor: str | None = None,
+) -> DestinationPage:
+    lat, lon = _need_point(lat, lon)
+    if category:
+        known = set((await session.scalars(select(DestinationCategory.code))).all())
+        bad = [c for c in category if c not in known]
+        if bad:
+            raise ApiError(
+                422,
+                "validation_failed",
+                "Unknown category.",
+                [FieldError(field="category", code="unknown", message=", ".join(bad))],
+            )
+    c = decode_cursor(cursor)
+    rows = await service.nearby(
+        session, lat, lon, radius_m, limit + 1, (c["d"], c["id"]) if c else None, categories=category
+    )
+    return await _page(session, rows, limit)
+
+
+@router.get(
+    "/destinations/{destination_id}",
+    response_model=DestinationDetail,
+    responses=E,
+    operation_id="getDestination",
+    summary="Destination details with photos, hours, crowd and related",
+)
+async def get_destination(destination_id: uuid.UUID, session: DB, p: OptionalUser) -> DestinationDetail:
+    d = await service.destination_detail(session, destination_id, p.user_id if p else None)
+    if d is None:
+        raise not_found("destination")
+    return d
+
+
+@router.get(
+    "/search",
+    response_model=SearchResponse,
+    responses=E,
+    operation_id="search",
+    summary="Search cities/places and destinations by name",
+)
+async def search(
+    session: DB,
+    q: Annotated[str, Query(min_length=2, max_length=80)],
+    lat: Lat = None,
+    lon: Lon = None,
+    type: Literal["all", "place", "destination"] = "all",
+    limit: Limit = 20,
+    cursor: str | None = None,
+) -> SearchResponse:
+    """Coordinates are optional and only used to boost nearby results; nothing is assumed without them."""
+    c = decode_cursor(cursor)
+    offset = int(c["o"]) if c else 0
+    if offset > 200:
+        raise ApiError(400, "invalid_cursor", "Search pagination is limited to 200 results.")
+    found = await service.search(session, q, lat, lon, type, limit + 1, offset)
+    more = len(found) > limit
+    found = found[:limit]
+    dest_rows = [r for kind, r, _ in found if kind == "destination"]
+    dsum = {s.id: s for s in await service.summaries(session, [r[:4] for r in dest_rows])}
+    items = []
+    for kind, r, score in found:
+        if kind == "place":
+            pl = r[0]
+            items.append(
+                SearchResult(
+                    type="place",
+                    place=PlaceRef(
+                        id=pl.id, name=pl.name, admin_name=pl.admin_name, country_code=pl.country_code, kind=pl.kind
+                    ),
+                    location=GeoPoint(lat=r[1], lon=r[2]),
+                    score=round(score, 4),
+                )
+            )
+        else:
+            s = dsum[r[0].id]
+            items.append(SearchResult(type="destination", destination=s, location=s.location, score=round(score, 4)))
+    return SearchResponse(query=q, items=items, next_cursor=encode_cursor({"o": offset + limit}) if more else None)

@@ -1,0 +1,137 @@
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import delete, select, update
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core import audit
+from app.core.config import get_settings
+from app.core.db import utcnow
+from app.core.errors import unauthorized
+from app.core.security import issue_access_token, new_opaque_token, sha256
+from app.domains.auth.google import GoogleIdentity
+from app.domains.auth.schemas import TokenPair
+from app.domains.users.models import AuthIdentity, AuthSession, RefreshToken, UsedIdToken, User
+from app.domains.users.service import ensure_preferences
+
+
+async def consume_id_token(session: AsyncSession, id_token: str, expires_at: int) -> None:
+    """One-time use: a captured ID token cannot be replayed to mint another session."""
+    await session.execute(delete(UsedIdToken).where(UsedIdToken.expires_at < utcnow()))
+    res = await session.execute(
+        insert(UsedIdToken)
+        .values(token_hash=sha256(id_token), expires_at=datetime.fromtimestamp(expires_at + 120, UTC))
+        .on_conflict_do_nothing()
+        .returning(UsedIdToken.token_hash)
+    )
+    if res.scalar_one_or_none() is None:
+        raise unauthorized("id_token_replayed", "This Google ID token was already used. Sign in again.")
+
+
+async def upsert_google_user(session: AsyncSession, ident: GoogleIdentity) -> tuple[uuid.UUID, bool]:
+    identity = await session.scalar(
+        select(AuthIdentity)
+        .where(AuthIdentity.provider == "google", AuthIdentity.subject == ident.subject)
+        .with_for_update()
+    )
+    now = utcnow()
+    if identity is not None:
+        identity.last_login_at = now
+        identity.email = ident.email
+        identity.email_verified = ident.email_verified
+        return identity.user_id, False
+    user = User()
+    session.add(user)
+    await session.flush()
+    # Concurrent first sign-ins race on uq_identity_provider_subject; the loser gets an IntegrityError (500 ->
+    # client retries) rather than a duplicate account.
+    session.add(
+        AuthIdentity(
+            user_id=user.id,
+            provider="google",
+            subject=ident.subject,
+            email=ident.email,
+            email_verified=ident.email_verified,
+            last_login_at=now,
+        )
+    )
+    await session.flush()
+    await ensure_preferences(session, user.id)
+    return user.id, True
+
+
+async def _issue_refresh(session: AsyncSession, session_id: uuid.UUID) -> tuple[str, datetime]:
+    token = new_opaque_token()
+    exp = utcnow() + timedelta(days=get_settings().refresh_token_ttl_days)
+    session.add(RefreshToken(session_id=session_id, token_hash=sha256(token), expires_at=exp))
+    return token, exp
+
+
+async def create_session(session: AsyncSession, user_id: uuid.UUID, device_label: str | None) -> TokenPair:
+    sess = AuthSession(user_id=user_id, device_label=device_label, last_used_at=utcnow())
+    session.add(sess)
+    await session.flush()
+    access, access_exp = issue_access_token(user_id, sess.id)
+    refresh, refresh_exp = await _issue_refresh(session, sess.id)
+    return TokenPair(
+        access_token=access, access_expires_at=access_exp, refresh_token=refresh, refresh_expires_at=refresh_exp
+    )
+
+
+async def rotate_refresh(session: AsyncSession, refresh_token: str, request_id: str | None) -> TokenPair:
+    invalid = unauthorized("invalid_refresh_token", "The refresh token is invalid or expired.")
+    rt = await session.scalar(
+        select(RefreshToken).where(RefreshToken.token_hash == sha256(refresh_token)).with_for_update()
+    )
+    if rt is None:
+        raise invalid
+    sess = await session.scalar(select(AuthSession).where(AuthSession.id == rt.session_id).with_for_update())
+    if sess is None or sess.revoked_at is not None:
+        raise unauthorized("session_revoked", "This session has ended. Please sign in again.")
+    now = utcnow()
+    if rt.used_at is not None:
+        # Reuse of a rotated token => likely theft. Kill the whole session.
+        sess.revoked_at, sess.revoke_reason = now, "refresh_reuse"
+        audit.record(
+            session,
+            actor_type="system",
+            actor_id=None,
+            action="session.refresh_reuse_revoked",
+            target_type="session",
+            target_id=sess.id,
+            request_id=request_id,
+        )
+        await session.commit()
+        raise unauthorized("refresh_token_reused", "Session revoked because a refresh token was reused.")
+    if rt.expires_at <= now:
+        raise invalid
+    user_status = await session.scalar(select(User.status).where(User.id == sess.user_id))
+    if user_status != "active":
+        raise unauthorized("account_suspended", "This account is suspended.")
+    rt.used_at = now
+    sess.last_used_at = now
+    access, access_exp = issue_access_token(sess.user_id, sess.id)
+    new_refresh, refresh_exp = await _issue_refresh(session, sess.id)
+    await session.commit()
+    return TokenPair(
+        access_token=access, access_expires_at=access_exp, refresh_token=new_refresh, refresh_expires_at=refresh_exp
+    )
+
+
+async def revoke_session(session: AsyncSession, session_id: uuid.UUID, reason: str) -> None:
+    from app.domains.notifications.models import PushToken
+
+    await session.execute(
+        update(AuthSession)
+        .where(AuthSession.id == session_id, AuthSession.revoked_at.is_(None))
+        .values(revoked_at=utcnow(), revoke_reason=reason)
+    )
+    # A signed-out device must stop receiving this user's notifications.
+    await session.execute(
+        update(PushToken)
+        .where(PushToken.session_id == session_id, PushToken.invalidated_at.is_(None))
+        .values(invalidated_at=utcnow())
+    )
