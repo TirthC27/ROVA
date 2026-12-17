@@ -3,6 +3,7 @@
 Shared file. **Kiro Cloud** maintains the backend columns; **Kiro Local** maintains the Android screen, route
 and Android status columns. Edit only your own columns to avoid merge conflicts.
 
+* Android onboarding: **docs/HANDOVER_KIRO_LOCAL.md**.
 * Contract: `contracts/openapi.yaml` version **0.3.0**, SHA-256 in `contracts/openapi.sha256`.
 * Status values: `NOT_STARTED` `IN_PROGRESS` `IMPLEMENTED` `BLOCKED` `READY_FOR_INTEGRATION` `INTEGRATED` `VERIFIED`.
 * `READY_FOR_INTEGRATION` (backend) = implemented, covered by automated tests against real PostGIS, and

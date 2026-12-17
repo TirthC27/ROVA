@@ -59,6 +59,14 @@ Load and concurrency testing at production scale has **not** been done.
 | Download through API | `scripts/verify_offline_download.py --region "South Goa" --account plus` | 6/6 assets SHA-256 OK via 1 MiB Range requests (incl. Plus terrain) |
 | Offline render | `scripts/render_offline_map.mjs` (headless Chromium, MapLibre GL JS 6.22) | 4 views rendered, **0 external requests, 0 errors**; screenshot `assets/goa-offline-render.png` |
 
+## HTTP smoke test (2026-12-17)
+
+`scripts/smoke_demo_http.sh` starts uvicorn against `rova_demo`. It checks readiness (mode demo), the
+environment flag, that the served OpenAPI equals the committed 0.3.0 hash, demo sign-in, Trip Pass 0 and 2 days
+→ 422, 14 days → 200, and a ranged map download (206). **8/8 passed.** The first run found that a demo Trip Pass
+with quantity 0 returned 500 (DB check constraint). It now returns 422 `trip_pass_duration_invalid`, and a test
+was added.
+
 ## CI (GitHub Actions, `.github/workflows/backend.yml`)
 
 | Run | Result | Notes |

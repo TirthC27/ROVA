@@ -133,6 +133,18 @@ async def test_demo_seed_end_to_end(client, session, demo_mode):
         },
     )
     assert bad.status_code == 422 and bad.json()["code"] == "purchase_not_found"
+    for qty, code in ((0, 422), (2, 422), (14, 200)):  # customisable duration; minimum 3 days
+        r = await client.post(
+            "/api/v1/billing/verify",
+            headers=h,
+            json={
+                "provider": "demo",
+                "kind": "trip_pass",
+                "product_id": "demo.trip_pass_in_day",
+                "purchase_token": f"demo:{acct}:demo.trip_pass_in_day:{qty}:qty{qty}check",
+            },
+        )
+        assert r.status_code == code, (qty, r.text)
     pr = (await client.get("/api/v1/crowds/predictions", params={"destination_id": det["id"]}, headers=h)).json()
     assert pr["status"] in ("predicted", "unavailable")
 

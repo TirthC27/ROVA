@@ -49,6 +49,12 @@ _Last backend update: 2026-12-17, branch `backend/initial`, contract 0.3.0._
 | Owner decisions applied | Footprint points creators-only; Trip Pass excluded from 2,500; Play multi-quantity verified (TRIP_PASS_PLAY_BILLING.md); creator terms drafted, not published; Local Awareness checked against references (no Plus gate) |
 | Credentials guide | docs/backend/CREDENTIALS_SETUP.md (Google OAuth, Play, Pub/Sub RTDN, FCM, R2/S3) |
 
+### Handover
+
+**docs/HANDOVER_KIRO_LOCAL.md** is the single entry point for Android integration: contract 0.3.0 and its hash,
+start/reset commands, demo accounts, maps, emulator/device configuration and known limitations.
+`scripts/smoke_demo_http.sh` passed 8/8 over real HTTP.
+
 ### Implemented but not integrated
 
 The whole API is in this state: **no Android client has called it yet** (B-25). Provider adapters for Google

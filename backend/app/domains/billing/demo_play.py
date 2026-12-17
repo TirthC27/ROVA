@@ -23,6 +23,8 @@ def _parse(token: str) -> tuple[str, str, int, str]:
     if not m:
         raise ApiError(422, "purchase_not_found", "Demo payment token is not valid.")
     account, product, qty, nonce = m.groups()
+    if int(qty) < 1:
+        raise ApiError(422, "trip_pass_duration_invalid", "Quantity must be at least 1 (Trip Pass minimum is 3 days).")
     if nonce.startswith("fail"):
         raise ApiError(422, "purchase_not_found", "Simulated payment was declined.")
     return account, product, int(qty), nonce
