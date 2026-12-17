@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RovaMap states -->
+    <string name="rova_maps_not_configured_title">Map not configured</string>
+    <string name="rova_maps_not_configured_message">This build has no map style set up, so the map cannot be shown. Downloaded offline maps still work.</string>
+    <string name="rova_maps_unavailable_title">Map unavailable</string>
+    <string name="rova_maps_offline_missing_message">This offline map is not downloaded on this device. Download it again from Offline Maps.</string>
+    <string name="rova_maps_style_invalid_message">This offline map could not be opened. Delete it and download it again.</string>
+    <string name="rova_maps_load_failed_message">The map could not be loaded. Check your connection or use a downloaded offline map.</string>
+    <plurals name="rova_maps_a11y_map">
+        <item quantity="one">Map showing %d place</item>
+        <item quantity="other">Map showing %d places</item>
+    </plurals>
+
+    <!-- Offline package download notification -->
+    <string name="rova_maps_download_channel">Offline map downloads</string>
+    <string name="rova_maps_download_channel_description">Progress of offline maps you chose to download</string>
+    <string name="rova_maps_download_title">Downloading %1$s offline map</string>
+    <string name="rova_maps_download_progress">%1$s of %2$s</string>
+    <string name="rova_maps_download_starting">Starting download</string>
+    <string name="rova_maps_download_region_fallback">ROVA</string>
+</resources>

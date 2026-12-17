@@ -12,5 +12,5 @@ dependencies {
     api(project(":core:model"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.play.services.location)
-    testImplementation(project(":core:testing"))
+    // Host tests use fakes only (no :core:testing, so a location test run compiles this module alone).
 }

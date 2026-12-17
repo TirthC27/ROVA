@@ -57,6 +57,22 @@ Paths below are relative to `android/core/designsystem/src/main/kotlin/com/rova/
 
 ### Names proposed in the screen specs
 
+## Maps (core/maps)
+
+Owner: Lane D. Decisions: ADR-A300 to ADR-A309. MapLibre's native renderer does not run under Robolectric, so host tests use the `MapHostFactory` seam; on-device rendering is covered by an instrumented test (compiled, not run yet).
+
+| Component | File | Purpose | Status |
+|---|---|---|---|
+| `RovaMap` | `ui/RovaMap.kt` | MapLibre `MapView` in `AndroidView`, created once: lifecycle forwarded, never remounted by style, content or clip changes. Style from `MapSource` (configured online URL or installed offline package). Organic `clipShape` (graphics-layer clip; TextureView mode). Honest "Map not configured", "Map unavailable" and style-error states drawn over the map. Always-visible attribution text. Content description summarises the pins; screens must also list pins accessibly | IMPLEMENTED |
+| Pins | `ui/MapLayerData.kt`, `ui/MapLibreMapHost.kt` | Crowd level by shape and colour: circle = low, diamond = moderate, triangle = high, hollow ring = unknown (never drawn as low). Selected pins are larger with a ring. Taps report the pin ID | IMPLEMENTED |
+| Heat layer | same | Aggregate `CrowdHeatCell`s only; cells with UNKNOWN level or UNAVAILABLE classification are not drawn. Colour-only, so screens need a legend | IMPLEMENTED |
+| Region outline | same | Draws a real boundary GeoJSON only; null draws nothing (no invented outline) | IMPLEMENTED |
+| Location dot | same | Drawn only when `showUserLocation`, a position and a location permission are all present. Accuracy circle scales with zoom. Position comes from the environment's `LocationProvider` | IMPLEMENTED |
+| Camera | `MapCamera.Center` / `MapCamera.Fit` | First camera moves, later ones animate (300 ms) | IMPLEMENTED |
+| 3D terrain | `RovaMapContent.terrain3d` | Ignored: MapLibre Native 13.8.0 has no terrain (`docs/android/research/TERRAIN_RENDERER.md`). Task 25 | NOT_STARTED |
+
+## Brand (`core/brand`)
+
 The research specs (`docs/android/screen-specs/*.md`) proposed some names before these components existed. Use the existing component instead of creating the proposed one:
 
 | Proposed name | Use |
