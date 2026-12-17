@@ -12,10 +12,12 @@ class RovaRootConventionPlugin : Plugin<Project> {
         require(this == rootProject) { "rova.root must be applied to the root project" }
         pluginManager.apply("base")
 
+        // One directory per checkout (hash of the root path) so git worktrees never share outputs.
+        val checkoutId = Integer.toHexString(rootDir.absolutePath.lowercase().hashCode())
         val externalBuildRoot = providers.gradleProperty("rova.buildRoot").orNull
             ?: System.getenv("LOCALAPPDATA")
                 ?.takeIf { rootDir.absolutePath.contains("OneDrive", ignoreCase = true) }
-                ?.let { "$it/rova-android-build" }
+                ?.let { "$it/rova-android-build/$checkoutId" }
         if (externalBuildRoot != null) {
             allprojects {
                 val relative = if (path == ":") "root" else path.removePrefix(":").replace(':', '/')
