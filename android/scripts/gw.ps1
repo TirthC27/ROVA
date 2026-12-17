@@ -11,6 +11,11 @@
   lanes), the daemon heap is capped and Kotlin compiles in-process so several lanes can build
   at once on a 16 GB machine. Override with $env:ROVA_GRADLE_LANE = '0' or '1'.
 
+  Build slots: at most $env:ROVA_GRADLE_SLOTS (default 3) builds run at the same time across
+  all checkouts on this machine. Extra builds wait for a free slot (machine-wide named
+  mutexes, released automatically if a holder process dies). Set ROVA_GRADLE_SLOTS=0 to
+  disable the limit.
+
 .EXAMPLE
   ./scripts/gw.ps1 :core:common:testDebugUnitTest
   ./scripts/gw.ps1 :app:assembleDemoDebug -Tail 80
@@ -37,6 +42,29 @@ if ($laneMode) {
     )
 }
 
+# --- machine-wide build slot -------------------------------------------------------------
+$slots = if ($null -ne $env:ROVA_GRADLE_SLOTS) { [int]$env:ROVA_GRADLE_SLOTS } else { 3 }
+$held = $null
+if ($slots -gt 0) {
+    $waitedSince = Get-Date
+    $announced = $false
+    while (-not $held) {
+        for ($i = 0; $i -lt $slots -and -not $held; $i++) {
+            $m = New-Object System.Threading.Mutex($false, "Local\rova-gradle-slot-$i")
+            try {
+                if ($m.WaitOne(0)) { $held = $m } else { $m.Dispose() }
+            } catch [System.Threading.AbandonedMutexException] {
+                $held = $m   # previous holder died; the slot is ours now
+            }
+        }
+        if (-not $held) {
+            if (-not $announced) { Write-Output "Waiting for a free Gradle build slot ($slots in use)..."; $announced = $true }
+            Start-Sleep -Seconds 5
+        }
+    }
+    if ($announced) { Write-Output ("Got a build slot after {0:N0} s." -f ((Get-Date) - $waitedSince).TotalSeconds) }
+}
+
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $log = Join-Path $env:TEMP "rova-gradle-$stamp.log"
 $argLine = ($extra + ($GradleArgs | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } })) -join ' '
@@ -47,6 +75,7 @@ try {
     $code = $LASTEXITCODE
 } finally {
     Pop-Location
+    if ($held) { $held.ReleaseMutex(); $held.Dispose() }
 }
 
 Get-Content $log -Tail $Tail
