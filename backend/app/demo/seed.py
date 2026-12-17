@@ -41,6 +41,7 @@ from app.domains.discovery.models import (
     LocalAwarenessReport,
     LocalAwarenessVote,
 )
+from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.engagement.models import Footprint, FootprintReaction, WishlistItem
 from app.domains.maps import osm_regions
 from app.domains.notifications.service import create_notification
@@ -122,26 +123,34 @@ async def load_open_data(session: AsyncSession) -> dict[str, uuid.UUID]:
     by_ref = {f"relation/{s.osm_relation}": place_ids[s.slug] for s in specs}
     wd = await _source(session, "wikidata", {k: v for k, v in INGEST_SOURCES["wikidata"].items()})
     cm = await _source(session, "wikimedia-commons", {k: v for k, v in INGEST_SOURCES["wikimedia-commons"].items()})
+    osm = await _source(session, OSM_SOURCE["key"], {k: v for k, v in OSM_SOURCE.items() if k != "key"})
+    src_ids = {"wikidata": wd, OSM_SOURCE["key"]: osm}
     d = json.loads((DATA / "goa_destinations.json").read_text())
     ids: dict[str, uuid.UUID] = {}
     for it in d["destinations"]:
+        src = src_ids[it.get("source") or "wikidata"]
+        hours_src = src_ids.get(it.get("hours_source") or "")
+        hours = it.get("opening_hours") if hours_src else None
         dest = Destination(
             name=it["name"],
             category=it["category"],
             description=it["description"],
-            description_source_id=wd if it["description"] else None,
+            description_source_id=src if it["description"] else None,
             location=f"SRID=4326;POINT({it['lon']} {it['lat']})",
             country_code=it["country_code"],
             timezone=it["timezone"],
-            source_id=wd,
+            source_id=src,
             source_ref=it["qid"],
             source_url=it["source_url"],
             place_id=by_ref.get(it["district_ref"]),
             geofence_radius_m=400 if it["category"] in ("beach", "nature_reserve", "river") else 200,
+            opening_hours=hours,
+            hours_source_id=hours_src if hours else None,
+            hours_verified_at=utcnow() if hours else None,
         )
         session.add(dest)
         await session.flush()
-        ids[it["name"]] = dest.id
+        ids.setdefault(it["name"], dest.id)  # Wikidata rows come first in the snapshot and win name lookups
         if it["photo"]:
             session.add(DestinationPhoto(destination_id=dest.id, source_id=cm, position=0, **it["photo"]))
     return ids
