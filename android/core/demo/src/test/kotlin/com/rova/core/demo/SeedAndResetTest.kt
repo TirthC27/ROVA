@@ -57,7 +57,7 @@ class SeedAndResetTest {
         b.ctx.ensureSeeded()
         val dumpA = dump(a.db)
         assertEquals(dumpA, dump(b.db))
-        assertTrue(dumpA.contains("## destinations 29"))
+        assertTrue(dumpA.contains("## destinations 30"))
         a.close()
         b.close()
     }
@@ -68,7 +68,9 @@ class SeedAndResetTest {
         env.ctx.ensureSeeded()
         val dao = env.ctx.dao
         val destinations = dao.allDestinations()
-        assertEquals(29, destinations.size)
+        assertEquals(30, destinations.size)
+        assertEquals(26, destinations.count { it.wikidataQid != null })
+        assertEquals(4, destinations.count { it.osmRef != null })
         destinations.forEach { d ->
             assertTrue("${d.name}: Wikidata QID or OSM reference", (d.wikidataQid?.matches(Regex("Q\\d+")) == true) xor (d.osmRef != null))
             assertTrue("${d.name}: labelled demo provenance", d.provenanceText.contains("Goa demo dataset v1"))
@@ -164,7 +166,7 @@ class SeedAndResetTest {
         assertTrue(shadowOf(am).isApplicationUserDataCleared)
         // After clearApplicationUserData the database is empty; the next launch seeds it again.
         env.db.clearAllTables()
-        assertFalse(dump(env.db).contains("## destinations 29"))
+        assertFalse(dump(env.db).contains("## destinations 30"))
         DemoContext(env.db, env.clock, env.assets, null).ensureSeeded()
         assertEquals(fresh, dump(env.db))
         env.close()

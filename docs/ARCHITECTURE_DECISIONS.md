@@ -278,7 +278,7 @@ A001–A099 platform, A100–A199 design/brand, A200–A299 contract/data, A300�
 
 ### ADR-A409: Demo dataset provenance policy
 * **Decision**:
-  * Destinations are real places with coordinates from Wikidata P625 (CC0). OpenStreetMap is used only where no Wikidata item exists, and the reference is recorded (Butterfly Beach, Talpona Beach, Anjuna Flea Market).
+  * Destinations are real places with coordinates from Wikidata P625 (CC0). OpenStreetMap is used only where no Wikidata item exists, and the reference is recorded (Butterfly Beach, Talpona Beach, Anjuna Flea Market, and Ashwem Beach from the Ashvem village node).
   * Photos are only the item's P18 file with a free licence and an author, from the Commons `imageinfo`/`extmetadata`; otherwise there is no photo (Colva's file has no author).
   * Descriptions are short factual texts written for the dataset.
   * Community content comes from fictional contributors with "(demo)" names and is never attributed to real organisations.

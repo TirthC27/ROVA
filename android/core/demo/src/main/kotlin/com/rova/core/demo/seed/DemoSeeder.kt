@@ -115,7 +115,7 @@ class DemoSeeder(
                         "ODbL 1.0",
                         "https://www.openstreetmap.org/copyright",
                         "Name and coordinates from © OpenStreetMap contributors (${d.source.osmRef}, ODbL); no Wikidata item exists." +
-                            " Part of the Goa demo dataset v1 (simulated environment).",
+                            (d.source.note?.let { " $it" } ?: "") + " Part of the Goa demo dataset v1 (simulated environment).",
                         "https://www.openstreetmap.org/${d.source.osmRef}",
                     )
                     else -> error("Unknown source kind ${d.source.kind}")

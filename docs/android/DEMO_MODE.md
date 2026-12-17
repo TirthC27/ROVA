@@ -93,7 +93,7 @@ Lane Demo maintains this section. Everything below is simulated demo content, la
 | Area | Seeded content | Status |
 |---|---|---|
 | Accounts | Free traveller, ROVA Plus monthly subscriber, approved creator with complimentary Plus (fictional people, `.invalid` emails) | IMPLEMENTED |
-| Destinations | 29 real Goa places: 26 Wikidata items (P625 coordinates, CC0) and 3 OpenStreetMap objects where no Wikidata item exists; 18 licensed Wikimedia Commons P18 photos | IMPLEMENTED |
+| Destinations | 30 real Goa places: 26 Wikidata items (P625 coordinates, CC0) and 4 OpenStreetMap objects where no Wikidata item exists; 18 licensed Wikimedia Commons P18 photos | IMPLEMENTED |
 | Crowd conditions / Quiet Nearby / heatmap / predictions | Deterministic simulation (popularity × IST hour × weekday × season), labelled `reason = demo_simulation`; Plus forecast `method = demo_simulation_v1` with a demo disclaimer | IMPLEMENTED |
 | Local Awareness | 20 Transport / Expenses / Food tips from 12 fictional "(demo)" contributors (ADR-B011 model) | IMPLEMENTED |
 | Footprints | 37 anonymous community footprints, plus per-account footprints that are approved, pending review and rejected (not location-verified) | IMPLEMENTED |
@@ -231,8 +231,9 @@ Coordinates come from Wikidata P625, read with the Wikidata API on 2026-12-17 (C
 | Netravali Wildlife Sanctuary | nature_reserve | Q16887542 | none (no P18) |
 | Salim Ali Bird Sanctuary | nature_reserve | Q4806672 | CC0, Shyamal |
 | Anjuna Flea Market | market | OSM way/1312974191 (no Wikidata item) | none |
+| Ashwem Beach | beach | OSM node/1894927605 (Ashvem village node; no Wikidata item, no OSM beach object) | none |
 
-Licence summary of the 18 photos: CC BY-SA 4.0 (6), CC BY-SA 3.0 (5), CC BY 4.0 (3), CC BY-SA 2.0 (2), CC BY 3.0 (1), CC0 (1). Every photo carries `author` and `attribution` (`<author> / <licence> / Wikimedia Commons`, with the Commons file page as `source_url`). Places for `place` and search: Goa (Q1171), Panaji (Q214681), Margao (Q515117), Canacona (Q5029212), Pernem (Q2736166), Quepem (Q2561452) and Sanguem (Q614055). Ashwem from the requested list has neither a Wikidata item nor an OSM beach object, so it is not included; the adjacent Mandrem Beach is. Hidden Gems (demo curation): Cola, Butterfly, Talpona, Galgibaga, Cabo de Rama, Betalbatim and Querim. Opening hours are `unknown` for every place because no verified hours source exists.
+Licence summary of the 18 photos: CC BY-SA 4.0 (6), CC BY-SA 3.0 (5), CC BY 4.0 (3), CC BY-SA 2.0 (2), CC BY 3.0 (1), CC0 (1). Every photo carries `author` and `attribution` (`<author> / <licence> / Wikimedia Commons`, with the Commons file page as `source_url`). Places for `place` and search: Goa (Q1171), Panaji (Q214681), Margao (Q515117), Canacona (Q5029212), Pernem (Q2736166), Quepem (Q2561452) and Sanguem (Q614055). Ashwem has no Wikidata item and no OSM beach object, so its coordinates are those of the OSM Ashvem village node rather than a point on the sand; its geofence is 1 km. Hidden Gems (demo curation): Cola, Butterfly, Talpona, Galgibaga, Cabo de Rama, Betalbatim and Querim. Opening hours are `unknown` for every place because no verified hours source exists.
 
 ### Crowd simulation
 

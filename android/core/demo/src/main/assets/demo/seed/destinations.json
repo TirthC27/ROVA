@@ -258,6 +258,13 @@
       "description": "Weekly Wednesday market near Anjuna beach with stalls selling clothes, crafts and food.",
       "popularity": 0.85, "crowd_profile": "market", "geofence_radius_m": 400,
       "source": { "kind": "osm", "osm_ref": "way/1312974191" }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000030", "name": "Ashwem Beach", "category": "beach", "lat": 15.6409082, "lon": 73.7227482,
+      "place_id": "9a1ce000-0000-4000-8000-000000000005",
+      "description": "Stretch of sandy beach in Pernem, North Goa, between Morjim to the south and Mandrem to the north.",
+      "popularity": 0.4, "crowd_profile": "beach", "geofence_radius_m": 1000,
+      "source": { "kind": "osm", "osm_ref": "node/1894927605", "note": "The OSM object is the Ashvem village node; the destination is its beach." }
     }
   ]
 }
