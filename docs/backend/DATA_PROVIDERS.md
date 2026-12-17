@@ -33,7 +33,7 @@ The ingestion toggle (`ROVA_WIKIDATA_INGESTION_ENABLED`) now accepts the owner's
 live mode is authorised. Ingestion takes `within_place_id`: items more than 1 km outside the region boundary are
 dropped, and each destination is linked to its district.
 
-## OpenStreetMap destinations (secondary source; branch `backend/osm-secondary-source`)
+## OpenStreetMap destinations (secondary source; merged 2026-12-17)
 
 * Input is a Geofabrik `.osm.pbf` extract (daily, ODbL). Bulk Overpass is not used: the public instances were at
   capacity on 2026-12-17, and their usage policy discourages bulk queries.

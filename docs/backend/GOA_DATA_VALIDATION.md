@@ -54,7 +54,7 @@ reference points.
 adapter (`natural=beach`, `tourism=viewpoint`, plus `opening_hours`, ODbL) is the recommended next data step.
 This is recorded as a follow-up rather than filled with invented entries.
 
-## Update: OpenStreetMap secondary source (branch `backend/osm-secondary-source`, not yet merged)
+## Update: OpenStreetMap secondary source (merged into `backend/initial` 2026-12-17)
 
 Source: Geofabrik `asia/india/western-zone-latest.osm.pbf` (225 MB, 2026-12-17, MD5 verified), processed with
 the two-pass extractor in **5.2 s** (pass 1: tag filter, 61,450 tagged objects; pass 2: 26,085 way nodes).

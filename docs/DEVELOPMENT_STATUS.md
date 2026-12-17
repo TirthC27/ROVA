@@ -55,11 +55,14 @@ _Last backend update: 2026-12-17, branch `backend/initial`, contract 0.3.0._
 start/reset commands, demo accounts, maps, emulator/device configuration and known limitations.
 `scripts/smoke_demo_http.sh` passed 8/8 over real HTTP.
 
-### In progress on a separate branch (does not block Android)
+### OpenStreetMap secondary source: merged 2026-12-17 (owner-approved)
 
-`backend/osm-secondary-source` adds OpenStreetMap as a secondary destination source (303 Goa destinations instead
-of 125, 13/15 spot checks). Contract 0.3.0 is unchanged; 101 tests pass. It is not merged into `backend/initial`,
-so the handed-over demo dataset stays at 125 destinations until the owner approves the merge.
+`backend/osm-secondary-source` was merged into `backend/initial`: 303 Goa destinations (125 Wikidata + 178 OSM),
+13/15 spot checks. Contract 0.3.0 is unchanged. Pre-merge regression: 103 tests passed including the optional
+pyosmium tests and the benchmark; the live Wikidata test passed; the demo seed and the HTTP smoke test (8/8)
+passed; isolation checks passed 8/8.
+
+**Scope freeze (owner, 2026-12-17):** no further feature expansion. Kiro Cloud handles integration issues only.
 
 ### Implemented but not integrated
 

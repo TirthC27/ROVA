@@ -427,7 +427,7 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
 
     await session.commit()
     summary = {
-        "destinations": len(dest_ids),
+        "destinations": int(await session.scalar(text("select count(*) from destinations"))),
         "photos": int(await session.scalar(text("select count(*) from destination_photos"))),
         "hidden_gems": len(gems),
         "community_users": len(community),

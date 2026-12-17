@@ -59,6 +59,20 @@ Load and concurrency testing at production scale has **not** been done.
 | Download through API | `scripts/verify_offline_download.py --region "South Goa" --account plus` | 6/6 assets SHA-256 OK via 1 MiB Range requests (incl. Plus terrain) |
 | Offline render | `scripts/render_offline_map.mjs` (headless Chromium, MapLibre GL JS 6.22) | 4 views rendered, **0 external requests, 0 errors**; screenshot `assets/goa-offline-render.png` |
 
+## Pre-merge regression: OpenStreetMap source → backend/initial (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Contract | `contracts/` unchanged; served/committed hash `58e4fbb9…5b62`; route docs drift check passes |
+| Full suite with optional `ingest` group + benchmark | **103 passed**, 0 warnings |
+| Default suite (sandbox) | 101 passed (osmium was present in the sandbox environment) |
+| GitHub CI on the branch (fresh environment, no `ingest` group) | 100 passed, **1 skipped** (the pyosmium extractor test; skipped by design when the optional group is absent) |
+| Live Wikidata/Commons test | 1 passed |
+| Migrations | upgrade → downgrade → upgrade, `alembic check`: no drift |
+| Demo seed (`--reset --with-maps`, rova_demo) | 29 s; 303 destinations (125 Wikidata + 178 OSM), 5 with hours, 8 published packages, 136 simulated places (124 estimated / 12 unavailable) |
+| HTTP smoke (`scripts/smoke_demo_http.sh`) | 8/8 |
+| Isolation (`scripts/verify_isolation.sh`) | 8/8: leak check flags demo DB; fresh live DB stamps `live` and is clean; live start-up refuses demo DB; demo start-up refuses live DB; seed refuses live-named DB and `ROVA_MODE=live`; live DB still clean afterwards |
+
 ## HTTP smoke test (2026-12-17)
 
 `scripts/smoke_demo_http.sh` starts uvicorn against `rova_demo`. It checks readiness (mode demo), the

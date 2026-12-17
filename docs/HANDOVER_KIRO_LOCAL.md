@@ -1,6 +1,7 @@
 # Backend → Android handover (Kiro Cloud → Kiro Local)
 
-_Published 2026-12-17 on branch `backend/initial`. Owner-approved scope: **demo environment only**. No live
+_Published 2026-12-17 on branch `backend/initial`; updated the same day after merging the OpenStreetMap secondary
+destination source (contract unchanged). Owner-approved scope: **demo environment only**. No live
 mode, no production deployment. PR #1 stays a draft._
 
 ## 1. Contract
@@ -57,7 +58,8 @@ export PMTILES_BIN=/path/to/pmtiles
 uv run alembic upgrade head
 
 # Seed (and later: reset) - real Goa data + simulated activity + real map packages
-uv run python -m app.demo.seed --reset --with-maps          # about 1 min; prints a JSON summary
+uv run python -m app.demo.seed --reset --with-maps          # about 30 s once maps exist; prints a JSON summary
+# summary: destinations 303, photos 71, simulated_crowd_destinations 136, prediction_models ready 136
 
 # Run (two terminals)
 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
@@ -93,6 +95,12 @@ Verified on 2026-12-17 against the seeded `rova_demo` database (8/8 checks).
 ```bash
 curl http://127.0.0.1:8000/readyz                  # {"status":"ready","migration":"0003","mode":"demo"}
 curl http://127.0.0.1:8000/api/v1/environment      # "mode":"demo","simulated_data":true, demo_accounts[...]
+```
+
+### Demo/live isolation check
+
+```bash
+DEMO_URL=…/rova_demo LIVE_URL=…/rova_live scripts/verify_isolation.sh   # 8 checks; LIVE_URL = empty migrated DB
 ```
 
 ### Reset demo data
@@ -227,7 +235,7 @@ Panaji `15.4989, 73.8278`; Margao `15.2736, 73.9580`.
 | Demo reset | Re-creates users; old tokens fail | Handle 401 → demo sign-in |
 | Crowds | Simulated (`basis: simulated`); they change only while the worker runs; about 30 % of places are deliberately `unavailable` | Render unavailable states; never show "quiet" for unavailable |
 | Predictions | `day=today` or `tomorrow` only; Plus | Show `unavailable` with its `reason` |
-| Destinations | 125 real Goa places (Wikidata). Calangute, Anjuna and Butterfly beaches and Netravali are missing (OSM source being added separately); most have **no opening hours**, so `open_now` is `null` | Treat `null` as unknown, not closed |
+| Destinations | **303 real Goa places**: 125 from Wikidata (with descriptions; 71 licensed photos) and 178 from OpenStreetMap (**no description, no photo**; `provenance.source_name = "OpenStreetMap"`). Calangute Beach and Netravali are still missing. Only **5** places have verified opening hours, so `open_now` is mostly `null` | Treat `null` as unknown, not closed; render photo-less cards; show provenance attribution |
 | Districts | OSM has 3 Goa districts; Cola Beach is in **Kushavati**, not "South Goa" as in the mockups | Use `place.name` from the API; do not hard-code |
 | Push | No FCM configured in demo, so deliveries are `skipped`. The **inbox** works | Poll or refresh `GET /notifications`; registering push tokens is harmless |
 | Google sign-in | Not configured in demo (`503 google_sign_in_not_configured`) | Use demo sign-in in the demo flavour |
@@ -242,6 +250,6 @@ Panaji `15.4989, 73.8278`; Margao `15.2736, 73.9580`.
 
 Report backend or contract problems in `docs/BLOCKERS.md` as `A-*` rows, or in `docs/INTEGRATION_MATRIX.md`,
 with the endpoint, request, response body and `request_id`. Kiro Cloud fixes these on `backend/initial`.
-Changes stay contract-compatible unless a version bump is announced in the breaking-change log. Destination
-enrichment (OpenStreetMap) is developed on a separate branch and does not change the contract or block
-integration.
+Changes stay contract-compatible unless a version bump is announced in the breaking-change log. The
+OpenStreetMap enrichment was merged on 2026-12-17 without contract changes. No further feature work is
+planned; Kiro Cloud remains available for integration fixes.

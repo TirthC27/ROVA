@@ -79,9 +79,10 @@ are built from it. Use `http://10.0.2.2:8000` for the Android emulator or `http:
 
 ### What the seed creates (measured on 2026-12-17)
 
-* **Real**: 4 OSM regions (Goa, North Goa, South Goa, Kushavati), 125 Wikidata destinations, 71 Commons photos,
+* **Real**: 4 OSM regions (Goa, North Goa, South Goa, Kushavati), 303 destinations (125 Wikidata + 178
+  OpenStreetMap; 5 with verified OSM opening hours), 71 Commons photos,
   and map packages for every region: 2D z0-15 plus 3D terrain z0-12 (sizes in MAPS_PIPELINE.md).
-* **Simulated**: 65 users; 10 weeks of hourly crowd history for 68 destinations. 68 prediction models passed
+* **Simulated**: 65 users; 10 weeks of hourly crowd history for 136 destinations. 136 prediction models passed
   hold-out validation, and about 30 % of eligible places are deliberately left without data so unavailable
   states can be seen. Also 13 Local Awareness tips with votes, 50 footprints with reactions, 3 notifications,
   creator referrals and points, and simulated purchases.
