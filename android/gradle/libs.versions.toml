@@ -45,6 +45,9 @@ benchmarkMacro = "1.5.0"
 robolectric = "4.18.1"
 roborazzi = "1.82.0"
 turbine = "1.2.1"
+# Lane Demo: JSON Schema 2020-12 validation of demo backend responses against contracts/openapi.yaml
+# (test only). 2.0.x is the Jackson 2 line; 3.x requires Jackson 3.
+jsonSchemaValidator = "2.0.8"
 
 [libraries]
 # Build-logic only
@@ -131,6 +134,7 @@ roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", versi
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
 roborazzi-junit-rule = { group = "io.github.takahirom.roborazzi", name = "roborazzi-junit-rule", version.ref = "roborazzi" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+json-schema-validator = { group = "com.networknt", name = "json-schema-validator", version.ref = "jsonSchemaValidator" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

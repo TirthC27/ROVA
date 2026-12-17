@@ -94,7 +94,7 @@ _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code 
 | 23–25 | D | Offline Maps, offline viewer, 3D terrain | NOT_STARTED | |
 | 26–28 | H | Profile, wishlist, settings, support, notifications | NOT_STARTED | |
 | 29–31 | I | Plus/billing, Hidden Gems, creator | NOT_STARTED | Trip Pass research in progress |
-| D1 | Demo | Demo backend, Goa seed, test accounts, simulated billing | IN_PROGRESS | ADR-A013, ADR-A014 |
+| D1 | Demo | Demo backend, Goa seed, test accounts, simulated billing | IMPLEMENTED | `:core:demo`: in-app backend for all 65 app-facing operations of contract 0.2.0, conformance-tested against the contract schemas; 29 real Goa places (Wikidata/OSM, 18 Commons photos); deterministic crowd simulation; real South/North Goa PMTiles with Range downloads; 34 unit tests pass. Not yet wired into the app shell (demo account picker, Settings → Demo) and not built in `:app` by this lane. ADR-A400–A409 |
 | 32–34 | J | Security, contract compatibility, quality | IN_PROGRESS | |
 | 35 | All | Verification and deliverables | NOT_STARTED | |
 

@@ -1,0 +1,9 @@
+{
+  "seed_version": 1,
+  "_source": "Server catalogue of the binding specification (backend migration 0002): INR 499 monthly (India), USD 5 monthly (international), Trip Pass INR 100/day with a minimum of 3 days and no product-defined maximum. Amounts are integer minor units. Product ids are SIMULATED store products; real Play product ids are owner configuration (B-02).",
+  "plans": [
+    { "code": "plus_monthly_in", "name": "ROVA Plus Monthly", "kind": "subscription", "market": "IN", "currency": "INR", "price_minor": 49900, "billing_period": "P1M", "unit": null, "min_units": null, "max_units": null, "sort_order": 1, "product_id": "demo_rova_plus_monthly_in", "base_plan_id": "monthly" },
+    { "code": "plus_monthly_intl", "name": "ROVA Plus Monthly", "kind": "subscription", "market": "INTL", "currency": "USD", "price_minor": 500, "billing_period": "P1M", "unit": null, "min_units": null, "max_units": null, "sort_order": 1, "product_id": "demo_rova_plus_monthly_intl", "base_plan_id": "monthly" },
+    { "code": "trip_pass_in", "name": "ROVA Trip Pass", "kind": "trip_pass", "market": "IN", "currency": "INR", "price_minor": 10000, "billing_period": null, "unit": "day", "min_units": 3, "max_units": null, "sort_order": 2, "product_id": "demo_rova_trip_pass_in_day", "base_plan_id": null }
+  ]
+}

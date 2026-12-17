@@ -1,0 +1,263 @@
+{
+  "seed_version": 1,
+  "_sources": "Names and coordinates: Wikidata P625 (CC0), read with the Wikidata API on 2026-12-17; three places without a Wikidata item use OpenStreetMap objects found with Nominatim (ODbL). Photos: the item's Wikidata P18 image only, with size, licence and author from the Wikimedia Commons API (imageinfo + extmetadata); no photo when the item has no P18 image or the file lacks a free licence plus author (Colva). Descriptions are short factual texts written for this demo dataset. popularity, crowd_profile and crowd_coverage only drive the simulated crowd levels.",
+  "destinations": [
+    {
+      "id": "de570000-0000-4000-8000-000000000001", "name": "Palolem Beach", "category": "beach", "lat": 15.00888889, "lon": 74.02277778,
+      "place_id": "9a1ce000-0000-4000-8000-000000000004",
+      "description": "Crescent-shaped bay in Canacona, South Goa, lined with palms and beach huts. Calm water in season and one of the busiest beaches in the south.",
+      "popularity": 0.95, "crowd_profile": "beach", "geofence_radius_m": 800,
+      "source": { "kind": "wikidata", "qid": "Q2048357" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000001", "file": "Palolem beach.jpg", "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Palolem_beach.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Palolem_beach.jpg/500px-Palolem_beach.jpg", "width": 960, "height": 711, "author": "Satyajit Nayak", "license_name": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Palolem_beach.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000002", "name": "Patnem Beach", "category": "beach", "lat": 14.99694, "lon": 74.033689,
+      "place_id": "9a1ce000-0000-4000-8000-000000000004",
+      "description": "Smaller beach just south of Palolem, separated from it by a rocky point. Usually calmer, with cafés behind open sand.",
+      "popularity": 0.6, "crowd_profile": "beach", "geofence_radius_m": 500,
+      "source": { "kind": "wikidata", "qid": "Q124657446" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000002", "file": "Patnem - panoramio.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Patnem_-_panoramio.jpg/1280px-Patnem_-_panoramio.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Patnem_-_panoramio.jpg/500px-Patnem_-_panoramio.jpg", "width": 1280, "height": 1024, "author": "darkobajic", "license_name": "CC BY 3.0", "license_url": "https://creativecommons.org/licenses/by/3.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Patnem_-_panoramio.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000003", "name": "Agonda Beach", "category": "beach", "lat": 15.04328, "lon": 73.98524,
+      "place_id": "9a1ce000-0000-4000-8000-000000000004",
+      "description": "Long, wide beach north of Palolem with low-rise stays, known as a nesting site for olive ridley turtles in winter.",
+      "popularity": 0.55, "crowd_profile": "beach", "geofence_radius_m": 1200,
+      "source": { "kind": "wikidata", "qid": "Q142642346" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000003", "file": "Sunset at Agonda Beach.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Sunset_at_Agonda_Beach.jpg/1280px-Sunset_at_Agonda_Beach.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Sunset_at_Agonda_Beach.jpg/500px-Sunset_at_Agonda_Beach.jpg", "width": 1280, "height": 823, "author": "Mahabalaindia", "license_name": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Sunset_at_Agonda_Beach.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000004", "name": "Cola Beach", "category": "beach", "lat": 15.0583, "lon": 73.9702,
+      "place_id": "9a1ce000-0000-4000-8000-000000000004", "is_hidden_gem": true,
+      "description": "Small cove south of Cabo de Rama where a freshwater lagoon meets the sea. Reached by a steep track and often quieter than the larger beaches nearby.",
+      "popularity": 0.25, "crowd_profile": "beach", "geofence_radius_m": 500,
+      "source": { "kind": "wikidata", "qid": "Q107503405" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000004", "file": "Cola Beach Bay South Goa Jan19 DSC06186.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Cola_Beach_Bay_South_Goa_Jan19_DSC06186.jpg/1280px-Cola_Beach_Bay_South_Goa_Jan19_DSC06186.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Cola_Beach_Bay_South_Goa_Jan19_DSC06186.jpg/500px-Cola_Beach_Bay_South_Goa_Jan19_DSC06186.jpg", "width": 1280, "height": 853, "author": "Timothy A. Gonsalves", "license_name": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Cola_Beach_Bay_South_Goa_Jan19_DSC06186.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000005", "name": "Butterfly Beach", "category": "beach", "lat": 15.0194664, "lon": 74.0016343,
+      "place_id": "9a1ce000-0000-4000-8000-000000000004", "is_hidden_gem": true,
+      "description": "Tiny secluded cove between Palolem and Agonda, reached on foot through forest or by boat from Palolem.",
+      "popularity": 0.2, "crowd_profile": "beach", "geofence_radius_m": 300,
+      "source": { "kind": "osm", "osm_ref": "way/409238682" }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000006", "name": "Talpona Beach", "category": "beach", "lat": 14.9780871, "lon": 74.0421063,
+      "place_id": "9a1ce000-0000-4000-8000-000000000004", "is_hidden_gem": true,
+      "description": "Wide, open beach at the mouth of the Talpona river, south of Patnem, with few buildings and plenty of space.",
+      "popularity": 0.15, "crowd_profile": "beach", "geofence_radius_m": 600,
+      "source": { "kind": "osm", "osm_ref": "way/256543722" }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000007", "name": "Galgibaga Beach", "category": "beach", "lat": 14.96, "lon": 74.049,
+      "place_id": "9a1ce000-0000-4000-8000-000000000004", "is_hidden_gem": true,
+      "description": "Quiet beach lined with casuarina trees near the Karnataka border, protected as an olive ridley turtle nesting site.",
+      "popularity": 0.18, "crowd_profile": "beach", "geofence_radius_m": 700,
+      "source": { "kind": "wikidata", "qid": "Q29467358", "note": "Coordinates are published to three decimals." }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000008", "name": "Cabo de Rama Fort", "category": "fort", "lat": 15.08861111, "lon": 73.92194444,
+      "place_id": "9a1ce000-0000-4000-8000-000000000004", "is_hidden_gem": true,
+      "description": "Ruins of a hilltop fort on a headland north of Cola, with a small chapel and wide sea views.",
+      "popularity": 0.35, "crowd_profile": "heritage", "geofence_radius_m": 400,
+      "source": { "kind": "wikidata", "qid": "Q5015741" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000008", "file": "Cabo da Rama 839.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Cabo_da_Rama_839.jpg/1280px-Cabo_da_Rama_839.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Cabo_da_Rama_839.jpg/500px-Cabo_da_Rama_839.jpg", "width": 1280, "height": 960, "author": "Klaus Nahr", "license_name": "CC BY-SA 2.0", "license_url": "https://creativecommons.org/licenses/by-sa/2.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Cabo_da_Rama_839.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000009", "name": "Betul", "category": "beach", "lat": 15.144837, "lon": 73.958244,
+      "place_id": "9a1ce000-0000-4000-8000-000000000006",
+      "description": "Fishing village where the Sal river reaches the sea, with a quiet beach and a lighthouse on the headland.",
+      "popularity": 0.22, "crowd_profile": "beach", "geofence_radius_m": 1000,
+      "source": { "kind": "wikidata", "qid": "Q4899041", "note": "The item describes the village; the destination is its beach." },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000009", "file": "Betul(Goa) Lighthouse.jpg", "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Betul%28Goa%29_Lighthouse.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Betul%28Goa%29_Lighthouse.jpg/500px-Betul%28Goa%29_Lighthouse.jpg", "width": 826, "height": 681, "author": "Pranay.rocking", "license_name": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Betul(Goa)_Lighthouse.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000010", "name": "Benaulim Beach", "category": "beach", "lat": 15.25, "lon": 73.92,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Long stretch of sand on the Salcete coast between Colva and Varca, with fishing boats drawn up on the beach.",
+      "popularity": 0.55, "crowd_profile": "beach", "geofence_radius_m": 1200,
+      "source": { "kind": "wikidata", "qid": "Q2564851", "note": "The item describes the village (coordinates published to two decimals); the Benaulim Beach item Q25349782 has no coordinates." }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000011", "name": "Colva Beach", "category": "beach", "lat": 15.27611111, "lon": 73.91722222,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Popular, wide beach on the Salcete coast close to Margao, busy with day visitors at weekends.",
+      "popularity": 0.75, "crowd_profile": "beach", "geofence_radius_m": 1000,
+      "source": { "kind": "wikidata", "qid": "Q3440760", "note": "The item describes the village and its beach. Its P18 file has no author metadata, so no photo is shown." }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000012", "name": "Majorda Beach", "category": "beach", "lat": 15.31611111, "lon": 73.91972222,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Broad sandy beach in north Salcete, part of the long continuous shoreline that runs south to Colva.",
+      "popularity": 0.45, "crowd_profile": "beach", "geofence_radius_m": 1000,
+      "source": { "kind": "wikidata", "qid": "Q6738390", "note": "The item describes the village; the destination is its beach." },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000012", "file": "Majorda Beach..JPG", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Majorda_Beach..JPG/1280px-Majorda_Beach..JPG", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Majorda_Beach..JPG/500px-Majorda_Beach..JPG", "width": 1280, "height": 720, "author": "Stacey2591", "license_name": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Majorda_Beach..JPG" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000013", "name": "Betalbatim Beach", "category": "beach", "lat": 15.29255, "lon": 73.90812,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001", "is_hidden_gem": true,
+      "description": "Calm beach between Majorda and Colva, known locally for its sunset views.",
+      "popularity": 0.35, "crowd_profile": "beach", "geofence_radius_m": 700,
+      "source": { "kind": "wikidata", "qid": "Q26793788" }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000014", "name": "Varca Beach", "category": "beach", "lat": 15.22094, "lon": 73.929,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Wide, clean beach south of Benaulim with resort hotels set back behind the dunes.",
+      "popularity": 0.4, "crowd_profile": "beach", "geofence_radius_m": 1000,
+      "source": { "kind": "wikidata", "qid": "Q26795348" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000014", "file": "Varca Beach (32934031834).jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Varca_Beach_%2832934031834%29.jpg/1280px-Varca_Beach_%2832934031834%29.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Varca_Beach_%2832934031834%29.jpg/500px-Varca_Beach_%2832934031834%29.jpg", "width": 1280, "height": 720, "author": "Dinesh Valke", "license_name": "CC BY-SA 2.0", "license_url": "https://creativecommons.org/licenses/by-sa/2.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Varca_Beach_(32934031834).jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000015", "name": "Calangute Beach", "category": "beach", "lat": 15.545, "lon": 73.76305556,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Goa's best-known beach resort in Bardez, North Goa, with a long, busy shoreline and many water sports operators.",
+      "popularity": 1.0, "crowd_profile": "nightlife", "geofence_radius_m": 1200,
+      "source": { "kind": "wikidata", "qid": "Q861976", "note": "The item describes the census town; the destination is its beach." },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000015", "file": "Calangute-Busy-Beach.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Calangute-Busy-Beach.jpg/1280px-Calangute-Busy-Beach.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Calangute-Busy-Beach.jpg/500px-Calangute-Busy-Beach.jpg", "width": 1280, "height": 883, "author": "Uspn", "license_name": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Calangute-Busy-Beach.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000016", "name": "Baga Beach", "category": "beach", "lat": 15.55544, "lon": 73.75157,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Lively beach just north of Calangute, known for its nightlife and for the Baga creek at its northern end.",
+      "popularity": 0.95, "crowd_profile": "nightlife", "geofence_radius_m": 800,
+      "source": { "kind": "wikidata", "qid": "Q26793786" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000016", "file": "Foams on the beach.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Foams_on_the_beach.jpg/1280px-Foams_on_the_beach.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Foams_on_the_beach.jpg/500px-Foams_on_the_beach.jpg", "width": 1280, "height": 960, "author": "Gayatri Priyadarshini", "license_name": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Foams_on_the_beach.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000017", "name": "Anjuna Beach", "category": "beach", "lat": 15.5833, "lon": 73.7333,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Rocky and sandy beach in Bardez with low cliffs and beach shacks; the village also hosts a weekly flea market.",
+      "popularity": 0.75, "crowd_profile": "nightlife", "geofence_radius_m": 1000,
+      "source": { "kind": "wikidata", "qid": "Q4765908", "note": "The item describes the village; the destination is its beach." },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000017", "file": "Anjuna Beach, Goa, India, Legendary Curlies beach shack.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Anjuna_Beach%2C_Goa%2C_India%2C_Legendary_Curlies_beach_shack.jpg/1280px-Anjuna_Beach%2C_Goa%2C_India%2C_Legendary_Curlies_beach_shack.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Anjuna_Beach%2C_Goa%2C_India%2C_Legendary_Curlies_beach_shack.jpg/500px-Anjuna_Beach%2C_Goa%2C_India%2C_Legendary_Curlies_beach_shack.jpg", "width": 1280, "height": 853, "author": "Vyacheslav Argenberg", "license_name": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Anjuna_Beach,_Goa,_India,_Legendary_Curlies_beach_shack.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000018", "name": "Vagator Beach", "category": "beach", "lat": 15.597971, "lon": 73.7448437,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Beach below red laterite cliffs near Chapora Fort, split into a main beach and the smaller Little Vagator.",
+      "popularity": 0.7, "crowd_profile": "nightlife", "geofence_radius_m": 700,
+      "source": { "kind": "wikidata", "qid": "Q3553247" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000018", "file": "Vagator Beach, Goa, India.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Vagator_Beach%2C_Goa%2C_India.jpg/1280px-Vagator_Beach%2C_Goa%2C_India.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Vagator_Beach%2C_Goa%2C_India.jpg/500px-Vagator_Beach%2C_Goa%2C_India.jpg", "width": 1280, "height": 853, "author": "Vyacheslav Argenberg", "license_name": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Vagator_Beach,_Goa,_India.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000019", "name": "Morjim Beach", "category": "beach", "lat": 15.62944444, "lon": 73.73583333,
+      "place_id": "9a1ce000-0000-4000-8000-000000000005",
+      "description": "Long beach at the mouth of the Chapora river in Pernem, also an olive ridley turtle nesting site.",
+      "popularity": 0.45, "crowd_profile": "beach", "geofence_radius_m": 1200,
+      "source": { "kind": "wikidata", "qid": "Q6912471", "note": "The item describes the village; the destination is its beach." },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000019", "file": "Morjim Goa view.JPG", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Morjim_Goa_view.JPG/1280px-Morjim_Goa_view.JPG", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Morjim_Goa_view.JPG/500px-Morjim_Goa_view.JPG", "width": 1280, "height": 960, "author": "Ssr", "license_name": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Morjim_Goa_view.JPG" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000020", "name": "Mandrem Beach", "category": "beach", "lat": 15.657668, "lon": 73.712983,
+      "place_id": "9a1ce000-0000-4000-8000-000000000005",
+      "description": "Quiet beach in Pernem between Ashwem and Arambol, with a creek running behind the sand.",
+      "popularity": 0.35, "crowd_profile": "beach", "geofence_radius_m": 800,
+      "source": { "kind": "wikidata", "qid": "Q25346136" }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000021", "name": "Arambol Beach", "category": "beach", "lat": 15.68667, "lon": 73.70247,
+      "place_id": "9a1ce000-0000-4000-8000-000000000005",
+      "description": "Northern beach in Pernem known for its relaxed atmosphere; a freshwater lake lies behind the headland to the north.",
+      "popularity": 0.6, "crowd_profile": "beach", "geofence_radius_m": 900,
+      "source": { "kind": "wikidata", "qid": "Q26794355" }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000022", "name": "Querim Beach", "category": "beach", "lat": 15.71279, "lon": 73.69161,
+      "place_id": "9a1ce000-0000-4000-8000-000000000005", "is_hidden_gem": true,
+      "description": "Goa's northernmost beach, at the mouth of the Terekhol river, lined with casuarina trees.",
+      "popularity": 0.2, "crowd_profile": "beach", "geofence_radius_m": 700,
+      "source": { "kind": "wikidata", "qid": "Q29467356" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000022", "file": "The Terekhol River and Querim Beach, panoramic view, Goa, India.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/The_Terekhol_River_and_Querim_Beach%2C_panoramic_view%2C_Goa%2C_India.jpg/1280px-The_Terekhol_River_and_Querim_Beach%2C_panoramic_view%2C_Goa%2C_India.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/The_Terekhol_River_and_Querim_Beach%2C_panoramic_view%2C_Goa%2C_India.jpg/500px-The_Terekhol_River_and_Querim_Beach%2C_panoramic_view%2C_Goa%2C_India.jpg", "width": 1280, "height": 853, "author": "Vyacheslav Argenberg", "license_name": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:The_Terekhol_River_and_Querim_Beach,_panoramic_view,_Goa,_India.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000023", "name": "Miramar Beach", "category": "beach", "lat": 15.48305556, "lon": 73.80722222,
+      "place_id": "9a1ce000-0000-4000-8000-000000000002",
+      "description": "City beach in Panaji at the mouth of the Mandovi river, popular for evening walks.",
+      "popularity": 0.6, "crowd_profile": "beach", "geofence_radius_m": 800,
+      "source": { "kind": "wikidata", "qid": "Q6872686" }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000024", "name": "Fontainhas", "category": "heritage_site", "lat": 15.495, "lon": 73.831,
+      "place_id": "9a1ce000-0000-4000-8000-000000000002",
+      "description": "Latin quarter of Panaji with narrow streets and colourful Portuguese-era houses.",
+      "popularity": 0.55, "crowd_profile": "heritage", "geofence_radius_m": 500,
+      "source": { "kind": "wikidata", "qid": "Q5465121" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000024", "file": "Road along Vasco-da-gama residence in Fontainhas, Panaji.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Road_along_Vasco-da-gama_residence_in_Fontainhas%2C_Panaji.jpg/1280px-Road_along_Vasco-da-gama_residence_in_Fontainhas%2C_Panaji.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Road_along_Vasco-da-gama_residence_in_Fontainhas%2C_Panaji.jpg/500px-Road_along_Vasco-da-gama_residence_in_Fontainhas%2C_Panaji.jpg", "width": 1280, "height": 853, "author": "iMahesh", "license_name": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Road_along_Vasco-da-gama_residence_in_Fontainhas,_Panaji.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000025", "name": "Basilica of Bom Jesus", "category": "religious_site", "lat": 15.50086809, "lon": 73.91159057,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Baroque church in Old Goa that holds the remains of St Francis Xavier; part of the Churches and Convents of Goa World Heritage Site.",
+      "popularity": 0.85, "crowd_profile": "heritage", "geofence_radius_m": 300,
+      "source": { "kind": "wikidata", "qid": "Q391123" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000025", "file": "Church of St. Francis Xavier, old goa.JPG", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Church_of_St._Francis_Xavier%2C_old_goa.JPG/1280px-Church_of_St._Francis_Xavier%2C_old_goa.JPG", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Church_of_St._Francis_Xavier%2C_old_goa.JPG/500px-Church_of_St._Francis_Xavier%2C_old_goa.JPG", "width": 1280, "height": 853, "author": "Sandeepsea", "license_name": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Church_of_St._Francis_Xavier,_old_goa.JPG" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000026", "name": "Dudhsagar Falls", "category": "waterfall", "lat": 15.31276944, "lon": 74.31416111,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Four-tiered waterfall on the Mandovi river in the Western Ghats, on the Goa–Karnataka border. It flows strongest during and after the monsoon.",
+      "popularity": 0.7, "crowd_profile": "nature", "geofence_radius_m": 1500,
+      "source": { "kind": "wikidata", "qid": "Q37545" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000026", "file": "Doodhsagar Fall.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Doodhsagar_Fall.jpg/1280px-Doodhsagar_Fall.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Doodhsagar_Fall.jpg/500px-Doodhsagar_Fall.jpg", "width": 1280, "height": 1920, "author": "Hsp wiki", "license_name": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "source_page_url": "https://commons.wikimedia.org/wiki/File:Doodhsagar_Fall.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000027", "name": "Netravali Wildlife Sanctuary", "category": "nature_reserve", "lat": 15.1085, "lon": 74.2561,
+      "place_id": "9a1ce000-0000-4000-8000-000000000007",
+      "description": "Wildlife sanctuary in the Western Ghats of Sanguem, with forest streams and waterfalls.",
+      "popularity": 0.15, "crowd_profile": "nature", "crowd_coverage": "none", "geofence_radius_m": 3000,
+      "source": { "kind": "wikidata", "qid": "Q16887542" }
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000028", "name": "Salim Ali Bird Sanctuary", "category": "nature_reserve", "lat": 15.5146, "lon": 73.8575,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Mangrove bird sanctuary on Chorão island in the Mandovi estuary, named after the ornithologist Salim Ali.",
+      "popularity": 0.25, "crowd_profile": "nature", "geofence_radius_m": 1200,
+      "source": { "kind": "wikidata", "qid": "Q4806672" },
+      "photos": [
+        { "id": "0f070000-0000-4000-8000-000000000028", "file": "Salim Ali Sanctuary.jpg", "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Salim_Ali_Sanctuary.jpg/1280px-Salim_Ali_Sanctuary.jpg", "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Salim_Ali_Sanctuary.jpg/500px-Salim_Ali_Sanctuary.jpg", "width": 1280, "height": 935, "author": "Shyamal", "license_name": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en", "source_page_url": "https://commons.wikimedia.org/wiki/File:Salim_Ali_Sanctuary.jpg" }
+      ]
+    },
+    {
+      "id": "de570000-0000-4000-8000-000000000029", "name": "Anjuna Flea Market", "category": "market", "lat": 15.5763909, "lon": 73.7439766,
+      "place_id": "9a1ce000-0000-4000-8000-000000000001",
+      "description": "Weekly Wednesday market near Anjuna beach with stalls selling clothes, crafts and food.",
+      "popularity": 0.85, "crowd_profile": "market", "geofence_radius_m": 400,
+      "source": { "kind": "osm", "osm_ref": "way/1312974191" }
+    }
+  ]
+}

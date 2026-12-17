@@ -1,0 +1,129 @@
+{
+  "seed_version": 1,
+  "_comment": "Three fictional demo test accounts. Names, emails (reserved .invalid domain), social handles, footprints, notifications and purchases are simulated demo content. Purchases are SIMULATED store purchases; no payment was ever taken.",
+  "policy_version": "demo-privacy-2026-12",
+  "accounts": [
+    {
+      "account_key": "demo-traveller-free",
+      "user_id": "acc00000-0000-4000-8000-000000000001",
+      "display_name": "Asha Naik",
+      "description": "Free traveller in South Goa",
+      "email": "asha.naik@demo.rova.invalid",
+      "market": "IN",
+      "is_plus": false,
+      "is_creator": false,
+      "created_days_ago": 3,
+      "preferences": { "travel_theme": "beach", "appearance": "system", "locale": "en-IN", "distance_unit": "km" },
+      "consents": { "location_contribution": false, "community_sharing": true, "crowd_alerts": true, "push_notifications": true },
+      "notification_prefs": { "push_enabled": true, "crowd_alerts": true, "community_activity": true, "creator_updates": true, "subscription_updates": true, "quiet_hours_start": "22:00", "quiet_hours_end": "07:00", "timezone": "Asia/Kolkata" },
+      "wishlist": [
+        { "destination_id": "de570000-0000-4000-8000-000000000004", "days_ago": 2 },
+        { "destination_id": "de570000-0000-4000-8000-000000000005", "days_ago": 2 },
+        { "destination_id": "de570000-0000-4000-8000-000000000026", "days_ago": 1 },
+        { "destination_id": "de570000-0000-4000-8000-000000000025", "days_ago": 3, "removed_days_ago": 1 }
+      ],
+      "footprints": [
+        { "id": "f0070000-0000-4000-8000-000000000101", "destination_id": "de570000-0000-4000-8000-000000000001", "days_ago": 1, "time": "18:10", "verified": true, "visibility": "community", "moderation": "visible", "tags": ["beautiful_views", "worth_visiting"], "review": "Sunset from the north end of the bay was worth the walk.", "same_experience": 4, "helpful": 2 },
+        { "id": "f0070000-0000-4000-8000-000000000102", "destination_id": "de570000-0000-4000-8000-000000000002", "days_ago": 2, "time": "09:40", "verified": true, "visibility": "community", "moderation": "pending_review", "tags": ["peaceful"], "review": "Quieter than Palolem and an easy walk over the rocks." },
+        { "id": "f0070000-0000-4000-8000-000000000103", "destination_id": "de570000-0000-4000-8000-000000000003", "days_ago": 2, "time": "16:20", "verified": false, "visibility": "private", "moderation": "rejected", "tags": ["peaceful"], "review": "Logged later from the guesthouse, so the location could not be verified." }
+      ],
+      "crowd_alerts": [
+        { "id": "a1e70000-0000-4000-8000-000000000001", "destination_id": "de570000-0000-4000-8000-000000000001", "trigger_level": "high", "days_ago": 2, "last_notified_days_ago": 1 }
+      ],
+      "notifications": [
+        { "id": "5e000000-0000-4000-8000-000000000101", "type": "crowd_alert", "title": "Palolem Beach is busy right now", "body": "The crowd level at Palolem Beach is high. Cola Beach and Butterfly Beach nearby are quieter. Simulated demo alert.", "deep_link": "rova://quiet-nearby", "data": { "destination_id": "de570000-0000-4000-8000-000000000001", "level": "high", "simulated": true }, "days_ago": 1, "time": "17:30", "read": false },
+        { "id": "5e000000-0000-4000-8000-000000000102", "type": "community", "title": "Your footprint at Palolem Beach is live", "body": "It now appears in community footprints near Palolem. Demo notification.", "deep_link": "rova://footprints/f0070000-0000-4000-8000-000000000101", "data": { "footprint_id": "f0070000-0000-4000-8000-000000000101", "simulated": true }, "days_ago": 1, "time": "19:05", "read": true },
+        { "id": "5e000000-0000-4000-8000-000000000103", "type": "creator_application", "title": "Creator application received", "body": "Thanks for applying to the ROVA Creator Programme. Your application is pending review. Demo notification.", "deep_link": "rova://creator", "data": { "application_status": "pending", "simulated": true }, "days_ago": 2, "time": "20:20", "read": false }
+      ],
+      "creator_applications": [
+        { "id": "a9900000-0000-4000-8000-000000000101", "status": "pending", "full_name": "Asha Naik", "contact_email": "asha.naik@demo.rova.invalid", "instagram_handle": "asha.wanders.demo", "x_handle": null, "audience_range": "1k_10k", "submitted_days_ago": 2 }
+      ]
+    },
+    {
+      "account_key": "demo-plus-subscriber",
+      "user_id": "acc00000-0000-4000-8000-000000000002",
+      "display_name": "Rohan Mehta",
+      "description": "ROVA Plus monthly subscriber (India)",
+      "email": "rohan.mehta@demo.rova.invalid",
+      "market": "IN",
+      "is_plus": true,
+      "is_creator": false,
+      "created_days_ago": 75,
+      "preferences": { "travel_theme": "beach", "appearance": "dark", "locale": "en-IN", "distance_unit": "km" },
+      "consents": { "location_contribution": true, "community_sharing": true, "crowd_alerts": true, "push_notifications": true },
+      "notification_prefs": { "push_enabled": true, "crowd_alerts": true, "community_activity": true, "creator_updates": false, "subscription_updates": true, "quiet_hours_start": null, "quiet_hours_end": null, "timezone": "Asia/Kolkata" },
+      "wishlist": [
+        { "destination_id": "de570000-0000-4000-8000-000000000003", "days_ago": 10 },
+        { "destination_id": "de570000-0000-4000-8000-000000000002", "days_ago": 8 },
+        { "destination_id": "de570000-0000-4000-8000-000000000024", "days_ago": 6 },
+        { "destination_id": "de570000-0000-4000-8000-000000000025", "days_ago": 6 },
+        { "destination_id": "de570000-0000-4000-8000-000000000022", "days_ago": 4 },
+        { "destination_id": "de570000-0000-4000-8000-000000000016", "days_ago": 9, "removed_days_ago": 3 }
+      ],
+      "footprints": [
+        { "id": "f0070000-0000-4000-8000-000000000201", "destination_id": "de570000-0000-4000-8000-000000000003", "days_ago": 6, "time": "12:15", "verified": true, "visibility": "community", "moderation": "visible", "tags": ["peaceful", "beautiful_views"], "review": "Wide beach with plenty of space even at noon.", "same_experience": 6, "helpful": 3 },
+        { "id": "f0070000-0000-4000-8000-000000000202", "destination_id": "de570000-0000-4000-8000-000000000024", "days_ago": 5, "time": "08:30", "verified": true, "visibility": "community", "moderation": "visible", "tags": ["worth_visiting"], "review": "Best explored early in the morning before the heat.", "same_experience": 2, "helpful": 5 },
+        { "id": "f0070000-0000-4000-8000-000000000203", "destination_id": "de570000-0000-4000-8000-000000000015", "days_ago": 9, "time": "18:40", "verified": true, "visibility": "private", "moderation": "visible", "tags": ["overcrowded"], "review": "Too crowded at sunset for my taste." }
+      ],
+      "crowd_alerts": [
+        { "id": "a1e70000-0000-4000-8000-000000000002", "destination_id": "de570000-0000-4000-8000-000000000015", "trigger_level": "high", "days_ago": 9, "last_notified_days_ago": 1 },
+        { "id": "a1e70000-0000-4000-8000-000000000003", "destination_id": "de570000-0000-4000-8000-000000000003", "trigger_level": "low", "days_ago": 4 }
+      ],
+      "notifications": [
+        { "id": "5e000000-0000-4000-8000-000000000201", "type": "subscription", "title": "ROVA Plus is active", "body": "Simulated purchase receipt: ROVA Plus Monthly (India), ₹499. No payment was taken in the demo environment.", "deep_link": "rova://plus", "data": { "plan_code": "plus_monthly_in", "amount_minor": 49900, "currency": "INR", "simulated": true }, "days_ago": 12, "time": "09:16", "read": true },
+        { "id": "5e000000-0000-4000-8000-000000000202", "type": "crowd_alert", "title": "Calangute Beach is busy", "body": "The crowd level at Calangute Beach is high this evening. Simulated demo alert.", "deep_link": "rova://destinations/de570000-0000-4000-8000-000000000015", "data": { "destination_id": "de570000-0000-4000-8000-000000000015", "level": "high", "simulated": true }, "days_ago": 1, "time": "18:05", "read": false },
+        { "id": "5e000000-0000-4000-8000-000000000203", "type": "community", "title": "Your footprint at Agonda Beach is live", "body": "It now appears in community footprints near Agonda. Demo notification.", "deep_link": "rova://footprints/f0070000-0000-4000-8000-000000000201", "data": { "footprint_id": "f0070000-0000-4000-8000-000000000201", "simulated": true }, "days_ago": 6, "time": "13:00", "read": true },
+        { "id": "5e000000-0000-4000-8000-000000000204", "type": "creator_application", "title": "Creator application update", "body": "Your earlier application was not approved this time. You can apply again. Demo notification.", "deep_link": "rova://creator", "data": { "application_status": "rejected", "simulated": true }, "days_ago": 45, "time": "11:40", "read": true }
+      ],
+      "purchases": [
+        { "id": "9c000000-0000-4000-8000-000000000201", "entitlement_id": "e7000000-0000-4000-8000-000000000201", "token": "demo-purchase-seed-rohan-monthly-0001", "order_id": "DEMO.SEED-0201", "product_id": "demo_rova_plus_monthly_in", "plan_code": "plus_monthly_in", "kind": "subscription", "days_ago": 12, "time": "09:15", "auto_renewing": true },
+        { "id": "9c000000-0000-4000-8000-000000000202", "entitlement_id": "e7000000-0000-4000-8000-000000000202", "token": "demo-purchase-seed-rohan-trippass-0001", "order_id": "DEMO.SEED-0202", "product_id": "demo_rova_trip_pass_in_day", "plan_code": "trip_pass_in", "kind": "trip_pass", "quantity": 5, "days_ago": 70, "time": "07:50", "auto_renewing": null }
+      ],
+      "creator_applications": [
+        { "id": "a9900000-0000-4000-8000-000000000201", "status": "rejected", "full_name": "Rohan Mehta", "contact_email": "rohan.mehta@demo.rova.invalid", "instagram_handle": "rohan.on.roads.demo", "x_handle": null, "audience_range": "under_1k", "submitted_days_ago": 50, "reviewed_days_ago": 45 }
+      ]
+    },
+    {
+      "account_key": "demo-creator",
+      "user_id": "acc00000-0000-4000-8000-000000000003",
+      "display_name": "Meera Desai",
+      "description": "Approved creator with complimentary ROVA Plus",
+      "email": "meera.desai@demo.rova.invalid",
+      "market": "IN",
+      "is_plus": true,
+      "is_creator": true,
+      "created_days_ago": 140,
+      "preferences": { "travel_theme": "beach", "appearance": "light", "locale": "en-IN", "distance_unit": "km" },
+      "consents": { "location_contribution": true, "community_sharing": true, "crowd_alerts": true, "push_notifications": true },
+      "notification_prefs": { "push_enabled": true, "crowd_alerts": true, "community_activity": true, "creator_updates": true, "subscription_updates": true, "quiet_hours_start": "23:00", "quiet_hours_end": "06:30", "timezone": "Asia/Kolkata" },
+      "wishlist": [
+        { "destination_id": "de570000-0000-4000-8000-000000000007", "days_ago": 20 },
+        { "destination_id": "de570000-0000-4000-8000-000000000006", "days_ago": 14 },
+        { "destination_id": "de570000-0000-4000-8000-000000000022", "days_ago": 12 },
+        { "destination_id": "de570000-0000-4000-8000-000000000027", "days_ago": 9 },
+        { "destination_id": "de570000-0000-4000-8000-000000000028", "days_ago": 5 }
+      ],
+      "footprints": [
+        { "id": "f0070000-0000-4000-8000-000000000301", "destination_id": "de570000-0000-4000-8000-000000000004", "days_ago": 3, "time": "08:05", "verified": true, "visibility": "community", "moderation": "visible", "tags": ["hidden_gem", "peaceful"], "review": "Came down the track at 8 am and had the lagoon almost to myself.", "same_experience": 7, "helpful": 9 },
+        { "id": "f0070000-0000-4000-8000-000000000302", "destination_id": "de570000-0000-4000-8000-000000000005", "days_ago": 4, "time": "10:30", "verified": true, "visibility": "community", "moderation": "visible", "tags": ["hidden_gem", "beautiful_views"], "review": "Took the boat from Palolem; the forest path back takes about 40 minutes.", "same_experience": 5, "helpful": 11 },
+        { "id": "f0070000-0000-4000-8000-000000000303", "destination_id": "de570000-0000-4000-8000-000000000007", "days_ago": 8, "time": "07:20", "verified": true, "visibility": "community", "moderation": "visible", "tags": ["peaceful"], "review": "The turtle nesting area is fenced off; keep to the marked path.", "same_experience": 3, "helpful": 6 },
+        { "id": "f0070000-0000-4000-8000-000000000304", "destination_id": "de570000-0000-4000-8000-000000000026", "days_ago": 20, "time": "11:10", "verified": true, "visibility": "community", "moderation": "visible", "tags": ["beautiful_views", "difficult_to_reach"], "review": "The last part of the trip is by shared jeep on a rough forest road.", "same_experience": 4, "helpful": 8 },
+        { "id": "f0070000-0000-4000-8000-000000000305", "destination_id": "de570000-0000-4000-8000-000000000006", "days_ago": 2, "time": "17:45", "verified": true, "visibility": "community", "moderation": "pending_review", "tags": ["peaceful", "hidden_gem"], "review": "Almost empty at sunset, only a few fishing boats." },
+        { "id": "f0070000-0000-4000-8000-000000000306", "destination_id": "de570000-0000-4000-8000-000000000022", "days_ago": 15, "time": "15:00", "verified": false, "visibility": "private", "moderation": "rejected", "tags": ["beautiful_views"], "review": "Added after the trip, so it is not location-verified." }
+      ],
+      "crowd_alerts": [
+        { "id": "a1e70000-0000-4000-8000-000000000004", "destination_id": "de570000-0000-4000-8000-000000000003", "trigger_level": "high", "days_ago": 7, "last_notified_days_ago": 1 }
+      ],
+      "notifications": [
+        { "id": "5e000000-0000-4000-8000-000000000301", "type": "creator_application", "title": "You're a ROVA creator!", "body": "Your application was approved. ROVA Plus is now included with your creator account.", "deep_link": "rova://creator", "data": { "application_status": "approved", "simulated": true }, "days_ago": 35, "time": "11:35", "read": true },
+        { "id": "5e000000-0000-4000-8000-000000000302", "type": "community", "title": "Your footprint at Cola Beach is live", "body": "It now appears in community footprints near Cola Beach and earned 1 point. Demo notification.", "deep_link": "rova://footprints/f0070000-0000-4000-8000-000000000301", "data": { "footprint_id": "f0070000-0000-4000-8000-000000000301", "points": 1, "simulated": true }, "days_ago": 3, "time": "09:00", "read": false },
+        { "id": "5e000000-0000-4000-8000-000000000303", "type": "crowd_alert", "title": "Agonda Beach is busy right now", "body": "The crowd level at Agonda Beach is high. Simulated demo alert.", "deep_link": "rova://destinations/de570000-0000-4000-8000-000000000003", "data": { "destination_id": "de570000-0000-4000-8000-000000000003", "level": "high", "simulated": true }, "days_ago": 1, "time": "17:45", "read": false },
+        { "id": "5e000000-0000-4000-8000-000000000304", "type": "creator_reward", "title": "Referral progress", "body": "Your verified referrals are tracked on the creator dashboard. Trip eligibility is reviewed manually by the ROVA team. Demo notification.", "deep_link": "rova://creator", "data": { "simulated": true }, "days_ago": 6, "time": "10:00", "read": true }
+      ],
+      "creator_applications": [
+        { "id": "a9900000-0000-4000-8000-000000000301", "status": "approved", "full_name": "Meera Desai", "contact_email": "meera.desai@demo.rova.invalid", "instagram_handle": "meera.goes.slow.demo", "x_handle": "meeradesai_demo", "audience_range": "50k_100k", "submitted_days_ago": 42, "reviewed_days_ago": 35 }
+      ],
+      "creator": { "id": "c4ea7000-0000-4000-8000-000000000001", "application_id": "a9900000-0000-4000-8000-000000000301", "referral_code": "ROVA-MEERA", "approved_days_ago": 35, "entitlement_id": "e7000000-0000-4000-8000-000000000301" }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "seed_version": 1,
+  "_comment": "Creator programme as configured for the demo (capacity 100, trip threshold 2,500 active paying subscribers). The terms version and page are DEMO placeholders: the owner has not published programme terms (B-17). The referral history of the demo creator is generated deterministically by the seeder from these counts.",
+  "programme": {
+    "capacity": 100,
+    "terms_version": "demo-terms-2026-12",
+    "terms_url": "https://demo.rova.invalid/demo-assets/creator-terms.html",
+    "trip_threshold": 2500
+  },
+  "referrals": {
+    "creator_account": "demo-creator",
+    "converted_active": 29,
+    "converted_lapsed": 8,
+    "reversed": 3,
+    "joined_pending": 6,
+    "first_days_ago": 120,
+    "plan_code": "plus_monthly_in"
+  }
+}
