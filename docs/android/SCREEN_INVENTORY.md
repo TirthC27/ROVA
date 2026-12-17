@@ -1,13 +1,36 @@
 # Reference-to-screen inventory
 
-Owner: Kiro Local (Lane B). This file maps every approved reference in `ROVA_UI/` (read-only) to its target route and composable, owning module, states and status, together with discrepancies and how they are resolved.
+Owner: Kiro Local (Lane B). This file maps every approved reference in `ROVA_UI/` (read-only) to its target route and composable, owning module, states and status, together with discrepancies and how they are resolved. Detailed per-screen specs are in `docs/android/screen-specs/`.
 
 Resolution rules:
-1. `KIRO_LOCAL.md` (the latest brief) wins over older references.
+1. `KIRO_LOCAL.md` (the latest brief) wins over older references. No Group tab or feature.
 2. The latest approved layout wins.
-3. Logos in mockups are never a logo source (brand rules).
-4. Excluded features shown in references are removed, not built.
-5. "Rove" or "Rova" spellings become "ROVA".
-6. Mockup data (distances, percentages, "Simulated" labels, photos) is illustrative only.
+3. Logos in mockups are never a logo source (brand rules). A-BRAND-01.
+4. Excluded features shown in references are removed, not built. Gaps left by removed copy are recorded as A-COPY-* blockers. Only deletion-only variants of approved sentences are used in the interim.
+5. "Rove" or "Rova" spellings become "ROVA" and "ROVA Plus".
+6. Mockup data (distances, percentages, times, prices, counts, people, photos, "Simulated" labels) is illustrative only. Real values come from the server.
+7. Plus: Hidden Gems, advanced 3D terrain and future crowd predictions only, shown through compact popups. Prices come from the server.
 
-_Inventory pending (Task 3)._
+State abbreviations used in the table: L loading, E empty, O offline, S stale, PD permission denied, SX session expired, NC not configured, ER error.
+
+<!-- INVENTORY_TABLE_START -->
+
+## Inventory table
+
+| ID | Reference (relative to `ROVA_UI/`) and panel | Screen | Target route / proposed composable | Owning module | States shown | States required, not shown | Discrepancies and resolution | Status |
+|---|---|---|---|---|---|---|---|---|
+| INV-ONB-01 | `Onboarding/ROVA_Onboarding_01_Quiet_Nearby.png` | Intro page 1, Quiet Nearby | `IntroRoute` (page 0) / `IntroScreen` → `IntroPage` | feature/onboarding | Default, page 1 active | Reduced motion (static keyframe), animation asset missing, large font | Spaced "R O V A" is mockup lettering: canonical `RovaWordmark` (A-BRAND-01). Illustration is a keyframe, not an asset (A-ART-01). Progress dots equal-size filled/outline, registry says wider active dot: follow reference. | NOT_STARTED |
+| INV-ONB-02 | `Onboarding/ROVA_Onboarding_02_Discovery.png` | Intro page 2, Discovery | `IntroRoute` (page 1) / `IntroPage` | feature/onboarding | Default, page 2 active | As INV-ONB-01 | Body "Discover hidden gems and local experiences." names an excluded feature: interim "Discover hidden gems." (A-COPY-02). Rules §7 forbid implying Hidden Gems is free; owner to approve final copy. Market-stall art kept as scenery. | NOT_STARTED |
+| INV-ONB-03 | `Onboarding/ROVA_Onboarding_03_Offline_Maps.png` | Intro page 3, Offline Maps | `IntroRoute` (page 2) / `IntroPage` | feature/onboarding | Default, page 3 active | As INV-ONB-01 | Brand letters as INV-ONB-01. Winding road art is not a trail; no trekking labels. Next goes to `SignInRoute`. | NOT_STARTED |
+| INV-AUTH-01 | `auth/exec-8f490569-6e9b-410c-939a-29d2832e97ff.png` | Google sign-in | `SignInRoute` / `SignInScreen` | feature/auth | Default | L (signing in), O, NC (A-AUTH-01), ER, SX/revoked message, cancelled | "R O V A" plus terracotta dot baked over art: forbidden "rova." dot; native reversed wordmark overlay (A-BRAND-01). Mockup sunset art cannot ship (A-ART-02). "Terms" and "Privacy" have no URLs (A-INV-01). Onboarding rules §6 email/guest options not built (Google-only per KIRO_LOCAL). Button 42 dp tall in reference: use 48 dp minimum. | NOT_STARTED |
+| INV-SET-01 | `Setup Screen/ROVA Beach Name Setup Screen-1.png` | Name setup | `SetupNameRoute` / `SetupNameScreen` | feature/setup | Pre-filled field, focused | E (Continue disabled), invalid name, saving, O/save failed, SX | "Tirth Chudasama" is illustrative: pre-fill from Google `display_name`. Back arrow on step 1 has no in-flow target: Lane E decides. Label "Step 1 of 3" inconsistent with other steps (A-COPY-03, A-INV-03). Illustration asset missing (A-INV-04). | NOT_STARTED |
+| INV-SET-02 | `Setup Screen/ROVA theme setup_ beach or mountain-2.png` | Theme setup | `SetupThemeRoute` / `SetupThemeScreen` | feature/setup | Beach selected, Mountain unselected | O (persist locally), sync failed, SX | Default selection and live re-tint not specified: preselect current theme, apply on selection (Lane E to confirm). Label "2 / 3" (A-COPY-03). Card artwork missing (A-INV-04). | NOT_STARTED |
+| INV-SET-03 | `Setup Screen/ROVA beach permissions onboarding screen.png` | Permission setup | `SetupPermissionsRoute` / `SetupPermissionsScreen` | feature/setup | Both permissions not requested | Granted, approximate-only, denied, permanently denied, notifications pre-Android 13 | Crowd-contribution consent is only an informational sentence; rules §6 require a distinct opt-in with collection, aggregation, retention and revocation disclosure. Consent stays off; copy missing (A-COPY-04). Granted/denied row copy missing (A-COPY-04). Label "Setup 3 of 3" (A-COPY-03). Banner art has no Mountain variant (A-INV-04). | NOT_STARTED |
+| INV-SYS-01 | `Setup Screen/ROVA Beach travel app trio-2.png`, panel 1 (left) | Splash | System `SplashScreen` → `StartRoute` | app | Default with loading dots | Reduced motion (static) | Two-peak mountain drawing and spaced "R O V A" forbidden on splash (brand rules §5): canonical symbol or stacked lockup (A-BRAND-01). | NOT_STARTED |
+| INV-SYS-02 | `Setup Screen/ROVA Beach travel app trio-2.png`, panel 2 (centre) | Skeleton loading (main tab) | Tab roots, L state / `RovaSkeleton*` | core/designsystem | L | Reduced motion (no shimmer) | Adjacent mountain glyph + "R O V A" header: canonical header. 3 × 3 dot grid icon purpose unknown (A-INV-06). Skeleton mirrors the real Explore layout, not this panel. | NOT_STARTED |
+| INV-SYS-03 | `Setup Screen/ROVA Beach travel app trio-2.png`, panel 3 (right) | Wishlist empty | `WishlistRoute` E state / `WishlistScreen` | feature/wishlist | E | (Populated list is INV-QN-04) | "WISHLIST" spaced uppercase title versus sentence-case toolbars elsewhere: one toolbar style (Lane B). | NOT_STARTED |
+| INV-SYS-04 | `Setup Screen/ROVA Offline, Location, and Error Screens-1.png`, panel 1 (left) | Offline banner on tab root | Tab roots, O state / `RovaStatusBanner(OFFLINE)` | core/designsystem | O with downloaded maps | O with no downloaded maps (copy missing, A-COPY-06), S on cached content | Dot-matrix "ROVA" + "TRAVEL" wordmark forbidden (brand rules §3, §4). "Explore ROVA Beach" uses forbidden "ROVA Beach" and the three unlabelled tiles have no targets: not built (A-COPY-05). | NOT_STARTED |
+| INV-SYS-05 | `Setup Screen/ROVA Offline, Location, and Error Screens-1.png`, panel 2 (centre) | Location unavailable | Any location-dependent screen, PD state / `RovaStateView(PERMISSION_DENIED)` | core/designsystem | PD | Location services off, permanently denied (settings deep link) | Toolbar with back on a tab root: on tab roots render inside the main header. 3 × 3 dot grid (A-INV-06). "Choose area" → `SearchRoute(purpose = "area")`. | NOT_STARTED |
+| INV-SYS-06 | `Setup Screen/ROVA Offline, Location, and Error Screens-1.png`, panel 3 (right) | Generic error | Any screen, ER state / `RovaStateView(ERROR)` | core/designsystem | ER | S, SX, NC (no references, A-COPY-06) | "Go back" hidden on tab roots. | NOT_STARTED |
+
+<!-- INVENTORY_TABLE_END -->
