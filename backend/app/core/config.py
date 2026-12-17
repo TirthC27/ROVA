@@ -1,0 +1,162 @@
+"""Runtime configuration. All secrets come from the environment; nothing secret is committed.
+
+Every external dependency is optional at boot so unaffected modules keep working. Endpoints that
+need a missing dependency return 503 with a specific `*_not_configured` error code instead of
+pretending to succeed.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Annotated, Literal
+
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+Csv = Annotated[list[str], NoDecode]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="ROVA_", env_file=".env", extra="ignore")
+
+    environment: Literal["development", "test", "staging", "production"] = "development"
+    # demo = simulated data, demo sign-in and simulated payments (separate database). live = real providers only.
+    # Defaults to live so a misconfigured deployment can never silently serve demo behaviour.
+    mode: Literal["demo", "live"] = "live"
+    api_base_url: str = "http://localhost:8000"
+    log_level: str = "INFO"
+
+    # --- Database / cache -------------------------------------------------------------------
+    database_url: str = "postgresql+asyncpg://rova:rova@localhost:5432/rova"
+    db_pool_size: int = 10
+    db_max_overflow: int = 10
+    redis_url: str | None = None  # Optional: shared rate limiting across instances.
+
+    # --- CORS (Android does not need CORS; keep closed by default) ------------------------------
+    cors_allow_origins: Csv = Field(default_factory=list)
+
+    # --- Sessions ---------------------------------------------------------------------------
+    jwt_signing_key: SecretStr = SecretStr("")  # HS256 secret for access tokens, >= 32 bytes.
+    access_token_ttl_seconds: int = 900
+    refresh_token_ttl_days: int = 60
+
+    # --- Google Sign-In ----------------------------------------------------------------------
+    # OAuth client IDs whose ID tokens are accepted (the Android app's *server/web* client ID).
+    google_oauth_client_ids: Csv = Field(default_factory=list)
+    google_jwks_url: str = "https://www.googleapis.com/oauth2/v3/certs"
+    google_issuers: Csv = Field(default_factory=lambda: ["https://accounts.google.com", "accounts.google.com"])
+
+    # --- Offline entitlement proof (Ed25519, PEM) ---------------------------------------------
+    entitlement_signing_key_pem: SecretStr = SecretStr("")
+    entitlement_offline_grace_days: int = 7
+
+    # --- Google Play billing -------------------------------------------------------------------
+    google_play_package_name: str | None = None
+    google_play_service_account_json: SecretStr = SecretStr("")  # JSON content, not a path.
+    # Pub/Sub push subscription OIDC verification for RTDN webhooks.
+    google_pubsub_push_audience: str | None = None
+    google_pubsub_push_service_account: str | None = None
+
+    # --- Firebase Cloud Messaging --------------------------------------------------------------
+    fcm_project_id: str | None = None
+    fcm_service_account_json: SecretStr = SecretStr("")
+
+    # --- Crowd engine ----------------------------------------------------------------------
+    crowd_min_cohort: int = 5  # k-anonymity threshold for any published aggregate.
+    crowd_window_minutes: int = 15
+    crowd_observation_retention_hours: int = 48
+    crowd_condition_validity_minutes: int = 60
+    crowd_min_baseline_windows: int = 12
+    contributor_hash_secret: SecretStr = SecretStr("")
+
+    # --- Community --------------------------------------------------------------------------
+    community_min_cohort: int = 3
+    footprint_verification_max_age_minutes: int = 30
+
+    # --- Creator programme -------------------------------------------------------------------
+    creator_capacity: int = 100
+    referral_window_days: int = 14
+    creator_trip_threshold: int = 2500
+
+    # --- Destination ingestion (owner must approve the source first; BLOCKERS.md B-08) ---------------
+    wikidata_ingestion_enabled: bool = False
+
+    # --- Storage / map delivery ----------------------------------------------------------------
+    storage_backend: Literal["local", "s3"] = "local"
+    local_storage_dir: str = "./var/storage"
+    s3_bucket: str | None = None
+    s3_endpoint_url: str | None = None
+    s3_region: str | None = None
+    download_url_ttl_seconds: int = 3600
+    download_signing_key: SecretStr = SecretStr("")
+
+    # --- User photo uploads ------------------------------------------------------------------------
+    media_max_bytes: int = 10 * 1024 * 1024
+    media_max_dimension: int = 2048
+    media_daily_limit: int = 20
+    # Uploads stay private to the uploader until a moderator approves them. Demo sets this to true.
+    media_auto_approve: bool = False
+
+    # --- Owner-supplied contact addresses --------------------------------------------------------
+    support_email: str | None = None
+    travel_agency_contact_email: str | None = None
+
+    # --- Rate limiting ------------------------------------------------------------------------
+    rate_limit_enabled: bool = True
+
+    @field_validator("google_oauth_client_ids", "cors_allow_origins", "google_issuers", mode="before")
+    @classmethod
+    def _split_csv(cls, v: object) -> object:
+        if isinstance(v, str):
+            return [s.strip() for s in v.split(",") if s.strip()]
+        return v
+
+    @model_validator(mode="after")
+    def _mode_guards(self) -> Settings:
+        if self.mode == "demo" and self.environment == "production":
+            raise ValueError("ROVA_MODE=demo is not allowed when ROVA_ENVIRONMENT=production")
+        return self
+
+    @property
+    def is_demo(self) -> bool:
+        return self.mode == "demo"
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment == "production"
+
+    def missing_dependencies(self) -> dict[str, list[str]]:
+        """Named external dependencies that are not configured (reported by /internal/admin/diagnostics)."""
+        missing: dict[str, list[str]] = {}
+
+        def need(group: str, cond: bool, name: str) -> None:
+            if not cond:
+                missing.setdefault(group, []).append(name)
+
+        need("auth", bool(self.google_oauth_client_ids), "ROVA_GOOGLE_OAUTH_CLIENT_IDS")
+        need("auth", len(self.jwt_signing_key.get_secret_value()) >= 32, "ROVA_JWT_SIGNING_KEY")
+        need(
+            "entitlements",
+            bool(self.entitlement_signing_key_pem.get_secret_value()),
+            "ROVA_ENTITLEMENT_SIGNING_KEY_PEM",
+        )
+        need("billing", bool(self.google_play_package_name), "ROVA_GOOGLE_PLAY_PACKAGE_NAME")
+        need(
+            "billing",
+            bool(self.google_play_service_account_json.get_secret_value()),
+            "ROVA_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON",
+        )
+        need("billing", bool(self.google_pubsub_push_audience), "ROVA_GOOGLE_PUBSUB_PUSH_AUDIENCE")
+        need("billing", bool(self.google_pubsub_push_service_account), "ROVA_GOOGLE_PUBSUB_PUSH_SERVICE_ACCOUNT")
+        need("push", bool(self.fcm_project_id), "ROVA_FCM_PROJECT_ID")
+        need("push", bool(self.fcm_service_account_json.get_secret_value()), "ROVA_FCM_SERVICE_ACCOUNT_JSON")
+        need("crowds", bool(self.contributor_hash_secret.get_secret_value()), "ROVA_CONTRIBUTOR_HASH_SECRET")
+        need("maps", bool(self.download_signing_key.get_secret_value()), "ROVA_DOWNLOAD_SIGNING_KEY")
+        need("support", bool(self.support_email), "ROVA_SUPPORT_EMAIL")
+        need("support", bool(self.travel_agency_contact_email), "ROVA_TRAVEL_AGENCY_CONTACT_EMAIL")
+        return missing
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

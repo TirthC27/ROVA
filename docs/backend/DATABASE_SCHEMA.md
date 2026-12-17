@@ -1,0 +1,182 @@
+# Database schema
+
+PostgreSQL 16 + PostGIS 3.4 + `pg_trgm`. Migrations: `backend/migrations/versions/` (Alembic).
+All geometry is WGS84 (SRID 4326) stored as `geography` (distances in metres). All timestamps are `timestamptz` (UTC).
+
+| Migration | Content |
+|---|---|
+| `0001` initial schema | Extensions, `sensitive` schema, every table, FK, unique/check constraint, GiST and trigram index |
+| `0003` demo/live + media | `deployment_marker` (demo/live stamp), `data_sources.is_simulated`, provider `demo` allowed for identities / plan products / purchases (only creatable in demo mode), `media_uploads`, `footprint_flags`, `photo_upload_id` on footprints and Local Awareness, flag reason `inappropriate_photo` |
+| `0002` integrity + reference data | Append-only triggers, points reversal check, creator capacity trigger, self-referral trigger; reference data: destination categories, Local Awareness categories (Transport/Expenses/Food), plan catalogue (INR 499, USD 5, Trip Pass INR 100/day min 3), creator programme row (capacity 100, terms unset) |
+
+Migrations insert **no** destinations, photos, crowd values, users or other content. Test data exists only in
+`backend/tests/` and is truncated after each test.
+
+## Conventions
+
+* PK: `uuid` (random v4) except append-only/high-volume tables (`bigint identity`).
+* Constraint names follow the naming convention in `app/core/db.py` (`ck_<table>_<name>`, `uq_...`, `fk_...`).
+* Enumerations are `varchar` + `CHECK` (cheap to extend with a migration; no PG enum lock-in).
+* Concurrency rules are enforced by the database (unique indexes, triggers), not only application code.
+
+## Entity overview
+
+```
+users 1-* auth_identities (google subject, unique)      users 1-1 user_preferences
+users 1-* auth_sessions 1-* refresh_tokens               users 1-* user_consents (per purpose)
+users 1-* user_roles                                     used_id_tokens (replay guard)
+
+data_sources 1-* places / destinations / destination_photos / crowd_source_readings / map_packages
+places 1-* destinations;  destination_categories 1-* destinations;  destinations 1-* destination_photos
+local_awareness_categories 1-* local_awareness_reports *-1 users;  reports 1-* votes / flags
+
+sensitive.crowd_observations *-1 destinations   (no coordinates, no user id)
+destinations 1-* crowd_aggregates;  destinations 1-1 crowd_conditions
+destinations 1-* crowd_prediction_models 1-* crowd_predictions
+users 1-* crowd_alert_subscriptions *-1 destinations
+
+map_regions 1-* map_packages 1-* map_package_assets
+
+users 1-* wishlist_items *-1 destinations (tombstoned)
+users 1-* footprints *-1 destinations;  footprints 1-* footprint_reactions
+
+users 1-* notifications 1-* push_deliveries *-1 push_tokens *-1 users
+users 1-1 notification_preferences;  users 0-* support_requests
+
+plans 1-* plan_provider_products;  plans 1-* purchases *-0..1 users;  purchases 1-* billing_events
+users 1-* entitlements (0..1 purchase | 0..1 creator)
+
+creator_programme (singleton) ;  users 1-* creator_applications ;  users 1-0..1 creators
+creators 1-* referral_attributions *-1 users (referred, unique) ;  users 1-* points_ledger
+creators 1-* creator_reward_eligibility
+
+audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
+```
+
+## Tables
+
+### Identity, profile, privacy
+
+| Table | Key columns | Constraints / notes |
+|---|---|---|
+| `users` | id, display_name, status (active/suspended), market (IN/INTL display hint), onboarding_completed_at | No email/password stored here |
+| `auth_identities` | user_id, provider (`google` only), subject, email, email_verified | `UNIQUE(provider, subject)` prevents duplicate accounts on concurrent first sign-in |
+| `auth_sessions` | user_id, device_label, revoked_at, revoke_reason | Partial index on active sessions |
+| `refresh_tokens` | session_id, token_hash (SHA-256, unique), expires_at, used_at | Raw tokens never stored. `used_at` set on rotation; reuse => session revoked |
+| `used_id_tokens` | token_hash (PK), expires_at | One-time Google ID token use; purged after expiry |
+| `user_preferences` | travel_theme (beach/mountain/null), appearance (light/dark/system), locale, distance_unit | |
+| `user_consents` | (user_id, purpose) PK, granted, policy_version | Purposes: location_contribution, community_sharing, crowd_alerts, push_notifications. Changes audited |
+| `user_roles` | (user_id, role) | admin, reviewer. Assigned by operators only (no API) |
+
+### Discovery
+
+| Table | Key columns | Constraints / notes |
+|---|---|---|
+| `data_sources` | key, kind, license_name, license_url, attribution_text, terms_url, health fields | Every external record references one |
+| `places` | kind, name, admin_name, country_code, location (POINT), boundary (MULTIPOLYGON, nullable), source_id/source_ref | `UNIQUE(source_id, source_ref)`; GiST on location/boundary; trigram on `lower(name)` |
+| `destination_categories` | code, label, theme, similarity_group | Reference data (migration 0002) |
+| `destinations` | name, category, description(+source), location, geofence_radius_m (25-3000), place_id, timezone, opening_hours JSONB (+hours_source_id, hours_verified_at), is_hidden_gem, status, source_id/source_ref/source_url | `UNIQUE(source_id, source_ref)`; `CHECK opening_hours IS NULL OR hours_source_id IS NOT NULL`; GiST; trigram; partial index on hidden gems |
+| `destination_photos` | url, thumbnail_url, author, license_name, license_url, attribution_text, source_id/source_ref, source_page_url, position | Author + licence mandatory (NOT NULL) |
+| `local_awareness_categories` | code, label, sort_order, active | transport, expenses, food (approved UI reference) |
+| `local_awareness_reports` | author_user_id, category, place_id, destination_id, location_label, location (snapped ~110 m), title (60), body (280), location_verified, status, up/down/flag counts, valid_until | Status published / hidden_pending_review / removed. Expires after 30 days |
+| `local_awareness_votes` | (report_id, user_id) PK, value ±1 | |
+| `local_awareness_flags` | (report_id, user_id) PK, reason | 3 flags => hidden pending review |
+
+### Crowds (Quiet Nearby)
+
+| Table | Key columns | Constraints / notes |
+|---|---|---|
+| `sensitive.crowd_observations` | destination_id, window_start, contributor_hash (HMAC of user id + day), accuracy_m, received_at | **No coordinates, no user id.** `UNIQUE(destination_id, window_start, contributor_hash)` = dedupe. Purged after 48 h |
+| `crowd_source_readings` | source_id, destination_id, observed_at, valid_until, visitor_count, capacity, level | Authorized sources only; `CHECK` count or level present |
+| `crowd_aggregates` | destination_id, window_start, window_minutes, contributor_count (NULL if < k), suppressed, level | `CHECK suppressed = (contributor_count IS NULL)`; kept 400 days |
+| `crowd_conditions` | destination_id PK, status, level, basis, confidence, estimated_visitors, reason, as_of, valid_until | `CHECK (status='unavailable') = (level IS NULL)`; `CHECK estimated_visitors only when observed` |
+| `crowd_prediction_models` | destination_id, method, status (ready/insufficient_data/failed_validation), training/holdout windows, holdout_accuracy, baseline_accuracy | Model registry with validation metrics |
+| `crowd_predictions` | model_id, destination_id, window_start, level, confidence | |
+| `crowd_alert_subscriptions` | user_id, destination_id, trigger_level (low/high), last_notified_at/level | `UNIQUE(user_id, destination_id)`; deleted when crowd_alerts consent is revoked |
+
+### Offline maps
+
+| Table | Key columns | Constraints / notes |
+|---|---|---|
+| `map_regions` | slug, name, kind, country_code, boundary (nullable), bounds (POLYGON), boundary_quality (official/osm/bbox_only), boundary_source_id | `CHECK (bbox_only) = (boundary IS NULL)`; boundary requires provenance |
+| `map_packages` | region_id, kind (basemap_2d/terrain_3d), version, format (pmtiles v3), tile_type, tile_encoding, zooms, entitlement, status, data_source_id, data_as_of | `UNIQUE(region_id, kind, version)`; `CHECK terrain_3d => entitlement = plus` |
+| `map_package_assets` | package_id, role (tiles/style/glyphs/sprite), storage_key, size_bytes, sha256, content_type | Size/checksum computed from the stored object |
+
+### Wishlist, footprints, notifications, support
+
+| Table | Key columns | Constraints / notes |
+|---|---|---|
+| `wishlist_items` | (user_id, destination_id) PK, updated_at, deleted_at | Tombstones for offline sync (`?since=`) |
+| `footprints` | user_id, destination_id, visited_at, location_verified, visibility (private/community), experience_tags[], review (200), moderation_status, reaction counts | `CHECK community => location_verified`; tag whitelist `CHECK`; partial index for community feed |
+| `footprint_reactions` | (footprint_id, user_id, kind) PK | same_experience / helpful |
+| `notifications` | user_id, type, title, body, deep_link (`rova://` only), data, dedupe_key, read_at | `UNIQUE(user_id, dedupe_key)` |
+| `notification_preferences` | push_enabled, crowd_alerts, community_activity, creator_updates, subscription_updates, quiet hours | |
+| `push_tokens` | user_id, session_id, token (unique), invalidated_at | Logout invalidates the session's tokens |
+| `push_deliveries` | notification_id, push_token_id, status, attempts | `UNIQUE(notification_id, push_token_id)` = no double send |
+| `support_requests` | user_id (SET NULL), category, subject, message, contact_email | |
+
+### Billing and entitlements
+
+| Table | Key columns | Constraints / notes |
+|---|---|---|
+| `plans` | code, kind, market, currency, price_minor, billing_period, unit, min_units, max_units | Seeded from the binding spec |
+| `plan_provider_products` | plan_id, provider, product_id, base_plan_id | Empty until the owner configures Play products |
+| `purchases` | user_id (SET NULL on delete), provider, purchase_token, order_id, plan_id, kind, quantity, state, is_paid, expires_at, auto_renewing, acknowledged, linked_purchase_token | `UNIQUE(provider, purchase_token)`; partial `UNIQUE(provider, order_id)` |
+| `billing_events` | provider, provider_event_id, event_type, purchase_id, event_time, details, result | **Append-only**; `UNIQUE(provider, provider_event_id)` = webhook replay guard |
+| `entitlements` | user_id, source (subscription/trip_pass/creator_grant/admin_grant), purchase_id (unique), creator_id (unique), status, is_paid, starts_at, ends_at | `CHECK purchase link iff paid source`; `CHECK creator_grant => not is_paid` |
+
+### Creator programme
+
+| Table | Key columns | Constraints / notes |
+|---|---|---|
+| `creator_programme` | id = 1, capacity (100), terms_version, terms_url | Singleton; terms NULL until owner publishes |
+| `creator_applications` | user_id, full_name, contact_email, instagram_handle, x_handle, audience_range, terms_version, status | `CHECK at least one social`; partial `UNIQUE(user_id) WHERE status IN (pending, approved)` |
+| `creators` | user_id (unique), application_id (unique), referral_code (unique), status | **Trigger `rova_creator_capacity`** locks the programme row and refuses activation beyond capacity (SQLSTATE `RV001`) |
+| `referral_attributions` | creator_id, referred_user_id (unique), status (joined/converted/reversed/rejected), converting_purchase_id (unique) | **Trigger `rova_referral_check`** blocks self-referral (`RV002`) |
+| `points_ledger` | user_id, delta, reason, source_type/source_id, idempotency_key (unique), reverses_entry_id (unique) | **Append-only** trigger; reversal trigger requires exact negation (`RV003`) |
+| `creator_reward_eligibility` | creator_id, reward, active_paying_subscribers, threshold, status | `UNIQUE(creator_id, reward)`; `CHECK met threshold`. Review only; no booking |
+
+### Platform
+
+| Table | Notes |
+|---|---|
+| `audit_events` | Append-only (trigger). Redacted details. Consent changes, admin actions, deletions, fraud blocks |
+| `idempotency_keys` | `UNIQUE(scope, key)`; purged after 48 h |
+| `service_api_keys` | SHA-256 hashed keys, scopes, optional bound data source |
+| `jobs` | Durable queue; `UNIQUE(dedupe_key)` |
+
+## Deletion and retention
+
+| Data | Rule |
+|---|---|
+| Account deletion (`POST /me/delete`) | Hard delete of `users` row; cascades identities, sessions, tokens, preferences, consents, roles, wishlist, footprints (+reactions), Local Awareness posts/votes/flags, alerts, notifications, push tokens, entitlements, creator records, referrals, points ledger (append-only trigger bypassed only inside this transaction via `SET LOCAL rova.ledger_maintenance`) |
+| Kept after deletion | `purchases`/`billing_events` with `user_id = NULL` (financial records); `audit_events` row recording the deletion (UUID only); `support_requests` with `user_id = NULL` |
+| Crowd observations | 48 h (`ROVA_CROWD_OBSERVATION_RETENTION_HOURS`), hourly purge job |
+| Crowd aggregates | 400 days (seasonal models) |
+| Idempotency keys | 48 h |
+| Used ID tokens | Until token expiry |
+| Refresh tokens | 7 days after expiry |
+| Succeeded jobs | 7 days |
+| Local Awareness posts | Hidden from feeds after `valid_until` (30 days); deleted with the account |
+
+## Error codes raised by the database
+
+| SQLSTATE | Trigger | API mapping |
+|---|---|---|
+| `RV000` | append-only tables | 500 (programming error; must never happen through the API) |
+| `RV001` | creator capacity | 409 `creator_capacity_reached` |
+| `RV002` | self-referral | 422 `self_referral` (checked first in the service) |
+| `RV003` | invalid points reversal | 500 (programming error) |
+
+## Added in 0003
+
+| Table / column | Notes |
+|---|---|
+| `deployment_marker` | Singleton `(id=1, mode)`. Written on first API start; a different `ROVA_MODE` is refused |
+| `data_sources.is_simulated` | True only for the demo simulation source. Live leak check requires zero |
+| `media_uploads` | owner, purpose (footprint / local_awareness), storage key, re-encoded JPEG dimensions/size/SHA-256, status (pending_review / approved / rejected / removed), reviewer. Cascades on account deletion |
+| `footprints.photo_upload_id`, `footprints.flag_count`, `local_awareness_reports.photo_upload_id` | FK `ON DELETE SET NULL` |
+| `footprint_flags` | `(footprint_id, user_id)` PK, reason. 3 flags → hidden pending review |
+
+Deletion: media rows cascade with the account, and `delete_account` removes the photo files from storage after
+the commit (tested).
