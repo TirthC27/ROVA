@@ -19,10 +19,20 @@ data class GeoBounds(val south: Double, val west: Double, val north: Double, val
 typealias EntityId = String
 
 /**
- * Server-provided cache freshness metadata (contract convention: as-of time + validity).
- * [Unknown] means the server did not provide freshness metadata.
+ * Server-provided cache freshness metadata (contract `Freshness`: `generated_at`, `as_of`,
+ * `stale_after`, `max_age_seconds`). [Unknown] means the server did not provide freshness metadata.
+ *
+ * [validUntil] is the contract's `stale_after` (or a crowd condition's `valid_until`): cached data
+ * may be shown until then and must be marked stale afterwards.
  */
-data class Freshness(val asOf: Instant?, val validUntil: Instant?) {
+data class Freshness(
+    val asOf: Instant?,
+    val validUntil: Instant?,
+    /** Contract `generated_at`: when the server built the response. */
+    val generatedAt: Instant? = null,
+    /** Contract `max_age_seconds`: how long the response may be cached. */
+    val maxAgeSeconds: Long? = null,
+) {
     fun isStaleAt(now: Instant): Boolean = validUntil != null && now.isAfter(validUntil)
 
     val isStale: Boolean get() = isStaleAt(Instant.now())
@@ -44,14 +54,43 @@ data class Money(val amountMinor: Long, val currency: String) {
 /** Cursor-paginated page. [nextCursor] null means there are no more items. */
 data class Page<T>(val items: List<T>, val nextCursor: String?)
 
+/**
+ * Licence and source attribution that must be displayed with the content it belongs to
+ * (contract `app__domains__discovery__schemas__Attribution`).
+ */
+data class Attribution(
+    val sourceName: String,
+    val licenseName: String,
+    val licenseUrl: String?,
+    /** Text that must be shown with the content. */
+    val text: String,
+    val sourceUrl: String?,
+)
+
 /** An authorized destination photo. Only real, licensed photos of the labelled place. */
 data class Photo(
     val url: String,
     val width: Int?,
     val height: Int?,
+    /** Attribution text to display (contract `attribution.text`). Null when the server sent none. */
     val attribution: String?,
+    /** Licence name (contract `attribution.license_name`). */
     val license: String?,
     val altText: String?,
+    val id: EntityId? = null,
+    val thumbnailUrl: String? = null,
+    val author: String? = null,
+    /** Full attribution, including licence and source links. */
+    val credit: Attribution? = null,
+)
+
+/** Place reference from the contract (`PlaceRef`): a city, district or area that contains a destination. */
+data class PlaceRef(
+    val id: EntityId,
+    val name: String,
+    val adminName: String?,
+    val countryCode: String,
+    val kind: String,
 )
 
 /** The area the user is browsing: their permitted device location or a manually chosen area. */
@@ -61,6 +100,10 @@ sealed interface AreaSelection {
 
     data class DeviceLocation(val coordinates: Coordinates, val accuracyMeters: Float?) : AreaSelection
 
+    /**
+     * A manually chosen area. When [Area.id] is a contract place id (a `/search` result of type
+     * `place`), endpoints that accept `place_id` use it; otherwise [Area.center] is sent as lat/lon.
+     */
     data class Manual(val area: Area) : AreaSelection
 }
 

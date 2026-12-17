@@ -9,16 +9,16 @@ import java.util.concurrent.TimeUnit
 /**
  * Debug-only HTTP logger that cannot leak secrets or personal data.
  *
- * It logs the method, path, status, duration and a short allowlist of headers. It never logs:
+ * It logs the method, host, path, status, duration and a short allowlist of headers. It never logs:
  * - request or response bodies (tokens, emails, coordinates and purchase tokens live there),
  * - `Authorization`, cookies or any header outside [LOGGED_HEADERS],
- * - query values outside [LOGGED_QUERY_KEYS]. `lat`, `lon`, `bbox`, search text `q` and every
- *   other parameter print as `<redacted>`.
+ * - query values outside [LOGGED_QUERY_KEYS]: `lat`, `lon`, `bbox`, search text `q`, `cursor`,
+ *   signed URL parameters and every other value print as `<redacted>`,
+ * - signed download tokens in paths (`/api/v1/maps/files/{token}`).
  *
- * `NetworkModule` installs it only when `AppConfig.environment` is DEBUG.
+ * `RovaHttpClients.base` installs it as a network interceptor in DEBUG builds only.
  */
 class RedactingHttpLogger(private val sink: (String) -> Unit) : Interceptor {
-
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val started = System.nanoTime()
@@ -26,7 +26,6 @@ class RedactingHttpLogger(private val sink: (String) -> Unit) : Interceptor {
         appendHeaders(line, request.headers.names()) { request.header(it) }
         request.body?.let { body -> line.append(" body=").append(body.contentLengthOrUnknown()).append(" bytes") }
         sink(line.toString())
-
         val response = try {
             chain.proceed(request)
         } catch (e: IOException) {
@@ -54,23 +53,29 @@ class RedactingHttpLogger(private val sink: (String) -> Unit) : Interceptor {
     companion object {
         /** Headers that never contain secrets or personal data. */
         val LOGGED_HEADERS = setOf(
-            "Content-Type", "Content-Length", "Retry-After", RovaHeaders.REQUEST_ID, RovaHeaders.IDEMPOTENCY_KEY,
+            "Content-Type", "Content-Length", "Content-Range", RovaHeaders.RETRY_AFTER, RovaHeaders.REQUEST_ID,
+            RovaHeaders.IDEMPOTENCY_KEY, RovaHeaders.IDEMPOTENT_REPLAYED,
         )
 
         /** Query parameters whose values are not personal data. Everything else is redacted. */
-        val LOGGED_QUERY_KEYS = setOf("limit", "market", "from", "to", "refresh")
+        val LOGGED_QUERY_KEYS = setOf("limit", "market", "day", "type", "sort", "unread_only", "category", "radius_m")
 
+        private const val SIGNED_FILE_PATH = "/api/v1/maps/files/"
         const val REDACTED = "<redacted>"
 
-        /** Path plus query, with non-allowlisted query values replaced by [REDACTED]. */
+        /** Host, path and query, with secrets and non-allowlisted query values replaced by [REDACTED]. */
         fun redact(url: HttpUrl): String {
+            val path = url.encodedPath.let { path ->
+                if (path.startsWith(SIGNED_FILE_PATH)) SIGNED_FILE_PATH + REDACTED else path
+            }
             val query = (0 until url.querySize).joinToString("&") { index ->
                 val name = url.queryParameterName(index)
                 val value = url.queryParameterValue(index)
                 val shown = if (name in LOGGED_QUERY_KEYS && value != null) value else REDACTED
                 "$name=$shown"
             }
-            return if (query.isEmpty()) url.encodedPath else "${url.encodedPath}?$query"
+            val hostAndPath = url.host + path
+            return if (query.isEmpty()) hostAndPath else "$hostAndPath?$query"
         }
     }
 }

@@ -4,23 +4,24 @@ import android.os.Build
 import android.util.Log
 import com.rova.core.common.config.AppConfig
 import com.rova.core.network.ApiBaseUrl
+import com.rova.core.network.BaseOkHttpClient
 import com.rova.core.network.RovaJson
 import com.rova.core.network.auth.AuthTokenSource
 import com.rova.core.network.call.RovaRetrofit
+import com.rova.core.network.env.EnvironmentInterceptors
 import com.rova.core.network.http.RequestIdTracker
 import com.rova.core.network.http.RovaHttpClients
 import com.rova.core.network.service.AuthService
 import com.rova.core.network.service.BillingService
 import com.rova.core.network.service.CreatorService
-import com.rova.core.network.service.CrowdObservationService
 import com.rova.core.network.service.CrowdService
-import com.rova.core.network.service.DiscoveryService
+import com.rova.core.network.service.ExploreService
 import com.rova.core.network.service.FootprintsService
-import com.rova.core.network.service.HiddenGemsService
 import com.rova.core.network.service.LocalAwarenessService
 import com.rova.core.network.service.MapsService
-import com.rova.core.network.service.MeService
 import com.rova.core.network.service.NotificationsService
+import com.rova.core.network.service.ProfileService
+import com.rova.core.network.service.SessionService
 import com.rova.core.network.service.SupportService
 import com.rova.core.network.service.WishlistService
 import dagger.Lazy
@@ -29,43 +30,45 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
-/** OkHttp client for API services (bearer token, single-flight refresh). */
+/** API client: `@BaseOkHttpClient` + bearer token + single-flight refresh on 401. */
 @Qualifier
-@Retention(AnnotationRetention.BINARY)
+@Retention(AnnotationRetention.RUNTIME)
 annotation class ApiHttpClient
 
-/** OkHttp client for `/auth/...` only (no token injection, no authenticator, own dispatcher). */
+/** Client for `/auth/google` and `/auth/refresh` only: no token injection, no authenticator, own dispatcher. */
 @Qualifier
-@Retention(AnnotationRetention.BINARY)
+@Retention(AnnotationRetention.RUNTIME)
 annotation class AuthHttpClient
 
 @Qualifier
-@Retention(AnnotationRetention.BINARY)
+@Retention(AnnotationRetention.RUNTIME)
 annotation class ApiRetrofit
 
 @Qualifier
-@Retention(AnnotationRetention.BINARY)
+@Retention(AnnotationRetention.RUNTIME)
 annotation class AuthRetrofit
 
 /**
- * Network graph (ADR-A008, ADR-A202).
+ * Network graph (ADR-A008, ADR-A205). Provides [Json], the three OkHttp clients, the two
+ * Retrofit holders and every service.
  *
- * [AuthTokenSource] is bound by `:core:session` (another lane). Until that binding exists,
+ * [AuthTokenSource] is bound by `:core:session` (Lane C, Task 11). Until that binding exists,
  * anything that injects an API service fails Hilt validation at app level; that is expected.
- * There is deliberately no unqualified OkHttpClient: image loading and map downloads must not
- * receive bearer tokens, so they build their own clients.
+ * There is deliberately no unqualified OkHttpClient. Map downloads, MapLibre and image loading
+ * inject `@BaseOkHttpClient` (no bearer token) and derive with `newBuilder()`.
  */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-
     private const val LOG_TAG = "RovaHttp"
+    private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 
     @Provides
     @Singleton
@@ -73,20 +76,32 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    @BaseOkHttpClient
+    fun provideBaseOkHttpClient(
+        config: AppConfig,
+        requestIdTracker: RequestIdTracker,
+        @EnvironmentInterceptors environmentInterceptors: Set<@JvmSuppressWildcards Interceptor>,
+    ): OkHttpClient = RovaHttpClients.base(
+        config = config,
+        osRelease = Build.VERSION.RELEASE,
+        requestIdTracker = requestIdTracker,
+        environmentInterceptors = environmentInterceptors,
+        logSink = { line -> Log.d(LOG_TAG, line) },
+    )
+
+    @Provides
+    @Singleton
     @ApiHttpClient
     fun provideApiHttpClient(
-        config: AppConfig,
+        @BaseOkHttpClient base: OkHttpClient,
         tokenSource: AuthTokenSource,
-        requestIdTracker: RequestIdTracker,
-    ): OkHttpClient = RovaHttpClients.apiClient(baseBuilder(config, requestIdTracker), tokenSource)
+        @EnvironmentInterceptors environmentInterceptors: Set<@JvmSuppressWildcards Interceptor>,
+    ): OkHttpClient = RovaHttpClients.api(base, tokenSource, environmentInterceptors)
 
     @Provides
     @Singleton
     @AuthHttpClient
-    fun provideAuthHttpClient(
-        config: AppConfig,
-        requestIdTracker: RequestIdTracker,
-    ): OkHttpClient = RovaHttpClients.authClient(baseBuilder(config, requestIdTracker))
+    fun provideAuthHttpClient(@BaseOkHttpClient base: OkHttpClient): OkHttpClient = RovaHttpClients.auth(base)
 
     @Provides
     @Singleton
@@ -106,15 +121,15 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideMeService(@ApiRetrofit retrofit: RovaRetrofit): MeService = retrofit.create()
+    fun provideSessionService(@ApiRetrofit retrofit: RovaRetrofit): SessionService = retrofit.create()
 
     @Provides
     @Singleton
-    fun provideDiscoveryService(@ApiRetrofit retrofit: RovaRetrofit): DiscoveryService = retrofit.create()
+    fun provideProfileService(@ApiRetrofit retrofit: RovaRetrofit): ProfileService = retrofit.create()
 
     @Provides
     @Singleton
-    fun provideHiddenGemsService(@ApiRetrofit retrofit: RovaRetrofit): HiddenGemsService = retrofit.create()
+    fun provideExploreService(@ApiRetrofit retrofit: RovaRetrofit): ExploreService = retrofit.create()
 
     @Provides
     @Singleton
@@ -122,16 +137,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideFootprintsService(@ApiRetrofit retrofit: RovaRetrofit): FootprintsService = retrofit.create()
-
-    @Provides
-    @Singleton
     fun provideCrowdService(@ApiRetrofit retrofit: RovaRetrofit): CrowdService = retrofit.create()
-
-    @Provides
-    @Singleton
-    fun provideCrowdObservationService(@ApiRetrofit retrofit: RovaRetrofit): CrowdObservationService =
-        retrofit.create()
 
     @Provides
     @Singleton
@@ -140,6 +146,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideWishlistService(@ApiRetrofit retrofit: RovaRetrofit): WishlistService = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun provideFootprintsService(@ApiRetrofit retrofit: RovaRetrofit): FootprintsService = retrofit.create()
 
     @Provides
     @Singleton
@@ -156,14 +166,4 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideCreatorService(@ApiRetrofit retrofit: RovaRetrofit): CreatorService = retrofit.create()
-
-    private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
-
-    private fun baseBuilder(config: AppConfig, requestIdTracker: RequestIdTracker): OkHttpClient.Builder =
-        RovaHttpClients.base(
-            config = config,
-            osRelease = Build.VERSION.RELEASE,
-            requestIdTracker = requestIdTracker,
-            logSink = { line -> Log.d(LOG_TAG, line) },
-        )
 }

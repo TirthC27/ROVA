@@ -1,137 +1,145 @@
 package com.rova.core.network.dto
 
-import com.rova.core.network.call.CursorPageDto
-import com.rova.core.network.call.FreshnessDto
+import com.rova.core.network.call.FreshnessCarrier
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// /crowds/conditions, /crowds/predictions, /crowds/observations, /quiet-nearby, /crowd-alerts
-
-/**
- * Crowd condition. A missing `classification` or `category` decodes as unavailable/unknown, and
- * `occupancy_percent` has no default, so missing data can never become "low" or zero.
- */
 @Serializable
-@SerialName("CrowdCondition")
-data class CrowdConditionDto(
-    @SerialName("classification") val classification: String = "unavailable",
-    @SerialName("category") val category: String = "unknown",
-    @SerialName("confidence") val confidence: String? = null,
-    @SerialName("occupancy_percent") val occupancyPercent: Int? = null,
-    @SerialName("occupancy_basis") val occupancyBasis: String? = null,
-    @SerialName("as_of") override val asOf: String? = null,
-    @SerialName("valid_until") override val validUntil: String? = null,
-) : FreshnessDto
+@SerialName("ConditionsResponse")
+data class ConditionsResponseDto(
+    @SerialName("items") val items: List<CrowdConditionDto>,
+    @SerialName("freshness") override val freshness: FreshnessDto,
+) : FreshnessCarrier
 
+/** Venue-level aggregate; never an individual position. */
 @Serializable
-@SerialName("DestinationCrowdCondition")
-data class DestinationCrowdConditionDto(
+@SerialName("HeatCell")
+data class HeatCellDto(
     @SerialName("destination_id") val destinationId: String,
-    @SerialName("condition") val condition: CrowdConditionDto,
+    @SerialName("location") val location: GeoPointDto,
+    @SerialName("level") val level: CrowdLevelDto,
+    @SerialName("status") val status: HeatCellStatusDto,
+    @SerialName("confidence") val confidence: ConfidenceDto,
 )
 
 @Serializable
-@SerialName("CrowdHeatCell")
-data class CrowdHeatCellDto(
-    @SerialName("center") val center: GeoPointDto,
-    @SerialName("radius_m") val radiusM: Double,
-    @SerialName("category") val category: String = "unknown",
-    @SerialName("classification") val classification: String = "unavailable",
-)
+@SerialName("HeatmapResponse")
+data class HeatmapResponseDto(
+    @SerialName("cells") val cells: List<HeatCellDto>,
+    @SerialName("freshness") override val freshness: FreshnessDto,
+) : FreshnessCarrier
 
 @Serializable
-@SerialName("CrowdConditions")
-data class CrowdConditionsDto(
-    @SerialName("conditions") val conditions: List<DestinationCrowdConditionDto> = emptyList(),
-    @SerialName("cells") val cells: List<CrowdHeatCellDto> = emptyList(),
-    @SerialName("as_of") override val asOf: String? = null,
-    @SerialName("valid_until") override val validUntil: String? = null,
-) : FreshnessDto
-
-@Serializable
-@SerialName("CrowdPrediction")
-data class CrowdPredictionDto(
-    @SerialName("destination_id") val destinationId: String,
+@SerialName("PredictionWindow")
+data class PredictionWindowDto(
     @SerialName("window_start") val windowStart: String,
     @SerialName("window_end") val windowEnd: String,
-    @SerialName("category") val category: String = "unknown",
-    @SerialName("confidence") val confidence: String? = null,
+    @SerialName("level") val level: CrowdLevelDto,
+    @SerialName("confidence") val confidence: ConfidenceDto,
 )
 
 @Serializable
-@SerialName("CrowdPredictions")
-data class CrowdPredictionsDto(
+@SerialName("BestTime")
+data class BestTimeDto(
+    @SerialName("start") val start: String,
+    @SerialName("end") val end: String,
+    @SerialName("level") val level: CrowdLevelDto,
+)
+
+@Serializable
+@SerialName("PredictionResponse")
+data class PredictionResponseDto(
     @SerialName("destination_id") val destinationId: String,
-    @SerialName("predictions") val predictions: List<CrowdPredictionDto> = emptyList(),
-    @SerialName("as_of") override val asOf: String? = null,
-    @SerialName("valid_until") override val validUntil: String? = null,
-) : FreshnessDto
-
-@Serializable
-@SerialName("CrowdObservationSample")
-data class CrowdObservationSampleDto(
-    @SerialName("observed_at") val observedAt: String,
-    @SerialName("location") val location: GeoPointDto,
-    @SerialName("accuracy_m") val accuracyM: Double? = null,
+    @SerialName("status") val status: PredictionStatusDto,
+    @SerialName("reason") val reason: String?,
+    @SerialName("method") val method: String?,
+    @SerialName("holdout_accuracy") val holdoutAccuracy: Double?,
+    @SerialName("windows") val windows: List<PredictionWindowDto>,
+    @SerialName("best_time") val bestTime: BestTimeDto?,
+    @SerialName("trained_at") val trainedAt: String?,
+    @SerialName("disclaimer") val disclaimer: String = DEFAULT_DISCLAIMER,
 ) {
-    override fun toString(): String = "CrowdObservationSampleDto(<redacted>)"
+    companion object {
+        const val DEFAULT_DISCLAIMER: String =
+            "Forecast based on past ROVA contributor patterns; estimates may change."
+    }
 }
 
 @Serializable
-@SerialName("CrowdObservationBatch")
-data class CrowdObservationBatchDto(
-    @SerialName("consent_version") val consentVersion: String,
-    @SerialName("samples") val samples: List<CrowdObservationSampleDto>,
-) {
-    override fun toString(): String = "CrowdObservationBatchDto(samples=${samples.size})"
-}
-
-@Serializable
-@SerialName("CrowdObservationReceipt")
-data class CrowdObservationReceiptDto(
-    @SerialName("accepted") val accepted: Int,
-    @SerialName("rejected") val rejected: Int,
+@SerialName("QuietReason")
+data class QuietReasonDto(
+    @SerialName("code") val code: QuietReasonCodeDto,
+    @SerialName("text") val text: String,
 )
 
 @Serializable
 @SerialName("QuietAlternative")
 data class QuietAlternativeDto(
-    @SerialName("destination") val destination: DestinationSummaryDto,
-    @SerialName("relative_reduction_percent") val relativeReductionPercent: Int? = null,
-    @SerialName("extra_travel_minutes") val extraTravelMinutes: Int? = null,
+    @SerialName("destination_id") val destinationId: String,
+    @SerialName("name") val name: String,
+    @SerialName("category") val category: String,
+    @SerialName("location") val location: GeoPointDto,
+    @SerialName("distance_m") val distanceM: Double,
+    @SerialName("distance_from_origin_m") val distanceFromOriginM: Double?,
+    @SerialName("crowd") val crowd: CrowdConditionDto,
+    @SerialName("verification") val verification: QuietVerificationDto,
+    @SerialName("reasons") val reasons: List<QuietReasonDto>,
+    @SerialName("score") val score: Double,
+    @SerialName("primary_photo_url") val primaryPhotoUrl: String?,
 )
 
 @Serializable
-@SerialName("QuietNearbyResult")
-data class QuietNearbyResultDto(
-    @SerialName("reference") val reference: DestinationSummaryDto? = null,
-    @SerialName("alternatives") val alternatives: List<QuietAlternativeDto> = emptyList(),
-    @SerialName("insufficient_evidence") val insufficientEvidence: Boolean,
-    @SerialName("as_of") override val asOf: String? = null,
-    @SerialName("valid_until") override val validUntil: String? = null,
-) : FreshnessDto
+@SerialName("QuietNearbyResponse")
+data class QuietNearbyResponseDto(
+    @SerialName("origin") val origin: GeoPointDto,
+    @SerialName("origin_destination_id") val originDestinationId: String?,
+    @SerialName("origin_crowd") val originCrowd: CrowdConditionDto?,
+    @SerialName("alternatives") val alternatives: List<QuietAlternativeDto>,
+    @SerialName("availability") val availability: QuietAvailabilityDto,
+    @SerialName("freshness") override val freshness: FreshnessDto,
+) : FreshnessCarrier
 
 @Serializable
-@SerialName("CrowdAlertSubscription")
-data class CrowdAlertSubscriptionDto(
+@SerialName("AlertCreate")
+data class AlertCreateDto(
+    @SerialName("destination_id") val destinationId: String,
+    @SerialName("trigger_level") val triggerLevel: AlertTriggerDto,
+)
+
+@Serializable
+@SerialName("AlertSubscription")
+data class AlertSubscriptionDto(
     @SerialName("id") val id: String,
     @SerialName("destination_id") val destinationId: String,
     @SerialName("destination_name") val destinationName: String,
-    @SerialName("threshold") val threshold: String,
-    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("trigger_level") val triggerLevel: AlertTriggerDto,
     @SerialName("created_at") val createdAt: String,
+    @SerialName("last_notified_at") val lastNotifiedAt: String?,
+)
+
+/** One opted-in device fix. Never logged. */
+@Serializable
+@SerialName("ObservationIn")
+data class ObservationInDto(
+    @SerialName("lat") val lat: Double,
+    @SerialName("lon") val lon: Double,
+    /** (0, 100] metres. */
+    @SerialName("accuracy_m") val accuracyM: Double,
+    @SerialName("observed_at") val observedAt: String,
+) {
+    override fun toString(): String = "ObservationInDto(<redacted>)"
+}
+
+/** 1..20 observations. */
+@Serializable
+@SerialName("ObservationBatch")
+data class ObservationBatchDto(
+    @SerialName("observations") val observations: List<ObservationInDto>,
 )
 
 @Serializable
-@SerialName("CrowdAlertCreateRequest")
-data class CrowdAlertCreateRequestDto(
-    @SerialName("destination_id") val destinationId: String,
-    @SerialName("threshold") val threshold: String,
+@SerialName("ObservationResult")
+data class ObservationResultDto(
+    @SerialName("accepted") val accepted: Int,
+    @SerialName("discarded") val discarded: Int,
 )
-
-@Serializable
-@SerialName("CrowdAlertSubscriptionPage")
-data class CrowdAlertSubscriptionPageDto(
-    @SerialName("items") override val items: List<CrowdAlertSubscriptionDto> = emptyList(),
-    @SerialName("next_cursor") override val nextCursor: String? = null,
-) : CursorPageDto<CrowdAlertSubscriptionDto>

@@ -1,399 +1,471 @@
 package com.rova.core.network.service
 
-import com.rova.core.network.dto.AccountDeletionDto
-import com.rova.core.network.dto.CommunityFootprintDto
+import com.rova.core.network.dto.AlertCreateDto
+import com.rova.core.network.dto.AlertSubscriptionDto
+import com.rova.core.network.dto.ApplicationCreateDto
+import com.rova.core.network.dto.ApplicationDto
 import com.rova.core.network.dto.CommunityFootprintPageDto
-import com.rova.core.network.dto.CreatorApplicationDto
-import com.rova.core.network.dto.CreatorApplicationRequestDto
+import com.rova.core.network.dto.CommunitySortDto
+import com.rova.core.network.dto.CommunitySummaryDto
+import com.rova.core.network.dto.ConditionsResponseDto
+import com.rova.core.network.dto.ConsentPurposeDto
+import com.rova.core.network.dto.ConsentUpdateDto
+import com.rova.core.network.dto.ContactInfoDto
 import com.rova.core.network.dto.CreatorMeDto
-import com.rova.core.network.dto.CreatorRewardsDto
-import com.rova.core.network.dto.CrowdAlertCreateRequestDto
-import com.rova.core.network.dto.CrowdAlertSubscriptionDto
-import com.rova.core.network.dto.CrowdAlertSubscriptionPageDto
-import com.rova.core.network.dto.CrowdConditionsDto
-import com.rova.core.network.dto.CrowdObservationBatchDto
-import com.rova.core.network.dto.CrowdObservationReceiptDto
-import com.rova.core.network.dto.CrowdPredictionsDto
-import com.rova.core.network.dto.DestinationDto
-import com.rova.core.network.dto.EntitlementsDto
-import com.rova.core.network.dto.ExploreFeedDto
-import com.rova.core.network.dto.FootprintCreateRequestDto
+import com.rova.core.network.dto.DataExportDto
+import com.rova.core.network.dto.DeleteAccountRequestDto
+import com.rova.core.network.dto.DeleteAccountResultDto
+import com.rova.core.network.dto.DestinationDetailDto
+import com.rova.core.network.dto.DestinationPageDto
+import com.rova.core.network.dto.EntitlementsResponseDto
+import com.rova.core.network.dto.ExploreResponseDto
+import com.rova.core.network.dto.FlagRequestDto
+import com.rova.core.network.dto.FootprintCreateDto
 import com.rova.core.network.dto.FootprintDto
 import com.rova.core.network.dto.FootprintPageDto
+import com.rova.core.network.dto.FootprintUpdateDto
 import com.rova.core.network.dto.GoogleSignInRequestDto
-import com.rova.core.network.dto.HiddenGemDto
-import com.rova.core.network.dto.HiddenGemPageDto
+import com.rova.core.network.dto.HeatmapResponseDto
+import com.rova.core.network.dto.JwksDto
+import com.rova.core.network.dto.LocalAwarenessCreateDto
 import com.rova.core.network.dto.LocalAwarenessFeedDto
 import com.rova.core.network.dto.LocalAwarenessItemDto
-import com.rova.core.network.dto.LogoutRequestDto
-import com.rova.core.network.dto.MapRegionDto
-import com.rova.core.network.dto.MapRegionManifestDto
-import com.rova.core.network.dto.MapRegionPageDto
+import com.rova.core.network.dto.LocalAwarenessVotesDto
+import com.rova.core.network.dto.MapRegionDetailDto
+import com.rova.core.network.dto.MarketDto
+import com.rova.core.network.dto.MeDto
+import com.rova.core.network.dto.MeUpdateDto
 import com.rova.core.network.dto.NotificationPageDto
-import com.rova.core.network.dto.NotificationPreferencesDto
-import com.rova.core.network.dto.PlanCatalogDto
-import com.rova.core.network.dto.PointsWalletDto
-import com.rova.core.network.dto.ProfileUpdateRequestDto
-import com.rova.core.network.dto.PurchaseVerificationRequestDto
-import com.rova.core.network.dto.PushTokenRegistrationDto
-import com.rova.core.network.dto.QuietNearbyResultDto
+import com.rova.core.network.dto.NotificationPrefsDto
+import com.rova.core.network.dto.NotificationPrefsUpdateDto
+import com.rova.core.network.dto.ObservationBatchDto
+import com.rova.core.network.dto.ObservationResultDto
+import com.rova.core.network.dto.PackageManifestDto
+import com.rova.core.network.dto.PlansResponseDto
+import com.rova.core.network.dto.PredictionResponseDto
+import com.rova.core.network.dto.PreferencesDto
+import com.rova.core.network.dto.PreferencesUpdateDto
+import com.rova.core.network.dto.PushTokenInDto
+import com.rova.core.network.dto.QuietNearbyResponseDto
+import com.rova.core.network.dto.ReactionCountsDto
+import com.rova.core.network.dto.ReactionKindDto
+import com.rova.core.network.dto.ReferralAppliedDto
+import com.rova.core.network.dto.ReferralApplyDto
+import com.rova.core.network.dto.ReferralStatsDto
 import com.rova.core.network.dto.RefreshRequestDto
-import com.rova.core.network.dto.ReferralPageDto
-import com.rova.core.network.dto.SearchResultPageDto
-import com.rova.core.network.dto.SessionTokensDto
-import com.rova.core.network.dto.SupportRequestDto
-import com.rova.core.network.dto.SupportTicketDto
-import com.rova.core.network.dto.TerrainManifestDto
-import com.rova.core.network.dto.UserPreferencesDto
-import com.rova.core.network.dto.UserProfileDto
-import com.rova.core.network.dto.WishlistAddRequestDto
-import com.rova.core.network.dto.WishlistItemDto
+import com.rova.core.network.dto.RegionPageDto
+import com.rova.core.network.dto.RewardsDto
+import com.rova.core.network.dto.SearchResponseDto
+import com.rova.core.network.dto.SearchTypeDto
+import com.rova.core.network.dto.SignInResponseDto
+import com.rova.core.network.dto.SupportCreateDto
+import com.rova.core.network.dto.SupportCreatedDto
+import com.rova.core.network.dto.TerrainManifestResponseDto
+import com.rova.core.network.dto.TokenPairDto
+import com.rova.core.network.dto.VerifyPurchaseRequestDto
+import com.rova.core.network.dto.VerifyPurchaseResponseDto
+import com.rova.core.network.dto.VoteRequestDto
+import com.rova.core.network.dto.WishlistEntryDto
 import com.rova.core.network.dto.WishlistPageDto
+import com.rova.core.network.http.Idempotent
 import com.rova.core.network.http.RovaHeaders
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.HTTP
 import retrofit2.http.Header
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Streaming
 
 /*
- * Retrofit services, one per contract endpoint group. Paths are relative to `{base}/api/v1/`.
- * Every function returns Response<T>; wrap calls in safeApiCall / safeApiCallNoContent.
+ * Retrofit services for every app-facing operation of contracts/openapi.yaml 0.2.0 (every
+ * `/api/v1` path except the internal, billing-webhook and ingest paths). Paths are absolute and
+ * identical to the contract; the Retrofit base URL is the host root (ApiBaseUrl).
+ * Function names are the contract operationIds. ContractConformanceTest checks methods, paths,
+ * parameters and DTOs against the pinned YAML, and that no app-facing operation is missing.
  *
- * Mutations take an `Idempotency-Key` argument. Pass the same key when retrying one logical
- * mutation (for example from a pending-mutation queue); pass null and IdempotencyKeyInterceptor
- * generates one that OkHttp's own retries reuse.
- *
- * Location parameters: pass coordinates from AreaQuery (rounded) or an area ID, never both.
- * Only public, authenticated and plus operations plus the consent-gated ingestion endpoint
- * are implemented; server-to-server webhooks and internal-admin endpoints are not.
+ * Every method returns Response<T>; call it through safeApiCall / safeApiCallNoContent.
+ * Optional query parameters are nullable: null omits the parameter and the server default applies.
  */
 
-/**
- * `/auth/...`. Bound to the dedicated auth OkHttp client (no auth interceptor, no authenticator,
- * own dispatcher), so `:core:session` can refresh tokens while API calls wait in the authenticator.
- */
+/** `/auth/google`, `/auth/refresh`. Bound to the auth client: no bearer token, no authenticator. */
 interface AuthService {
-    @POST("auth/google")
-    suspend fun signInWithGoogle(
-        @Body body: GoogleSignInRequestDto,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<SessionTokensDto>
+    @POST("/api/v1/auth/google")
+    suspend fun signInWithGoogle(@Body body: GoogleSignInRequestDto): Response<SignInResponseDto>
 
-    @POST("auth/refresh")
-    suspend fun refresh(
-        @Body body: RefreshRequestDto,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<SessionTokensDto>
-
-    /** [authorization] is `RovaHeaders.bearer(accessToken)`; the auth client does not add it. */
-    @POST("auth/logout")
-    suspend fun logout(
-        @Header(RovaHeaders.AUTHORIZATION) authorization: String,
-        @Body body: LogoutRequestDto,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<Unit>
+    @POST("/api/v1/auth/refresh")
+    suspend fun refreshSession(@Body body: RefreshRequestDto): Response<TokenPairDto>
 }
 
-/** `/me`, `/me/preferences`, `/me/delete`, `/me/points` (proposal CC-02). */
-interface MeService {
-    @GET("me")
-    suspend fun me(): Response<UserProfileDto>
-
-    @PATCH("me")
-    suspend fun updateMe(
-        @Body body: ProfileUpdateRequestDto,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<UserProfileDto>
-
-    @GET("me/preferences")
-    suspend fun preferences(): Response<UserPreferencesDto>
-
-    @PUT("me/preferences")
-    suspend fun updatePreferences(
-        @Body body: UserPreferencesDto,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<UserPreferencesDto>
-
-    @POST("me/delete")
-    suspend fun deleteAccount(
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<AccountDeletionDto>
-
-    @GET("me/points")
-    suspend fun pointsWallet(): Response<PointsWalletDto>
+/** `/auth/logout` needs the bearer token, so it lives on the API client. */
+interface SessionService {
+    @POST("/api/v1/auth/logout")
+    suspend fun logout(): Response<Unit>
 }
 
-/** `/explore`, `/search`, `/destinations/{id}`. */
-interface DiscoveryService {
-    @GET("explore")
-    suspend fun explore(
+interface ProfileService {
+    @GET("/api/v1/me")
+    suspend fun getMe(): Response<MeDto>
+
+    @PATCH("/api/v1/me")
+    suspend fun updateMe(@Body body: MeUpdateDto): Response<MeDto>
+
+    @GET("/api/v1/me/preferences")
+    suspend fun getPreferences(): Response<PreferencesDto>
+
+    @PATCH("/api/v1/me/preferences")
+    suspend fun updatePreferences(@Body body: PreferencesUpdateDto): Response<PreferencesDto>
+
+    @PUT("/api/v1/me/consents/{purpose}")
+    suspend fun setConsent(@Path("purpose") purpose: ConsentPurposeDto, @Body body: ConsentUpdateDto): Response<MeDto>
+
+    @GET("/api/v1/me/export")
+    suspend fun exportMyData(): Response<DataExportDto>
+
+    @POST("/api/v1/me/delete")
+    suspend fun deleteAccount(@Body body: DeleteAccountRequestDto): Response<DeleteAccountResultDto>
+}
+
+interface ExploreService {
+    /** Location is never assumed: without lat/lon or place_id the sections come back empty. */
+    @GET("/api/v1/explore")
+    suspend fun getExplore(
         @Query("lat") lat: Double? = null,
         @Query("lon") lon: Double? = null,
-        @Query("area_id") areaId: String? = null,
-    ): Response<ExploreFeedDto>
+        @Query("place_id") placeId: String? = null,
+        @Query("radius_m") radiusM: Int? = null,
+        @Query("limit") limit: Int? = null,
+    ): Response<ExploreResponseDto>
 
-    @GET("search")
+    /** ROVA Plus (403 plus_required otherwise). */
+    @GET("/api/v1/explore/hidden-gems")
+    suspend fun getHiddenGems(
+        @Query("lat") lat: Double? = null,
+        @Query("lon") lon: Double? = null,
+        @Query("radius_m") radiusM: Int? = null,
+        @Query("limit") limit: Int? = null,
+        @Query("cursor") cursor: String? = null,
+    ): Response<DestinationPageDto>
+
+    @GET("/api/v1/destinations")
+    suspend fun listDestinations(
+        @Query("lat") lat: Double? = null,
+        @Query("lon") lon: Double? = null,
+        @Query("radius_m") radiusM: Int? = null,
+        @Query("category") category: List<String>? = null,
+        @Query("limit") limit: Int? = null,
+        @Query("cursor") cursor: String? = null,
+    ): Response<DestinationPageDto>
+
+    @GET("/api/v1/destinations/{destination_id}")
+    suspend fun getDestination(@Path("destination_id") destinationId: String): Response<DestinationDetailDto>
+
+    /** [q] is 2..80 characters. Coordinates only boost nearby results. */
+    @GET("/api/v1/search")
     suspend fun search(
-        @Query("q") query: String,
+        @Query("q") q: String,
         @Query("lat") lat: Double? = null,
         @Query("lon") lon: Double? = null,
-        @Query("cursor") cursor: String? = null,
+        @Query("type") type: SearchTypeDto? = null,
         @Query("limit") limit: Int? = null,
-    ): Response<SearchResultPageDto>
-
-    @GET("destinations/{id}")
-    suspend fun destination(@Path("id") id: String): Response<DestinationDto>
+        @Query("cursor") cursor: String? = null,
+    ): Response<SearchResponseDto>
 }
 
-/** `/hidden-gems` (ROVA Plus, proposal CC-01). */
-interface HiddenGemsService {
-    @GET("hidden-gems")
-    suspend fun hiddenGems(
-        @Query("lat") lat: Double? = null,
-        @Query("lon") lon: Double? = null,
-        @Query("area_id") areaId: String? = null,
-        @Query("cursor") cursor: String? = null,
-        @Query("limit") limit: Int? = null,
-    ): Response<HiddenGemPageDto>
-
-    @GET("hidden-gems/{id}")
-    suspend fun hiddenGem(@Path("id") id: String): Response<HiddenGemDto>
-}
-
-/** `/local-awareness` (quota fields and `refresh`: proposal CC-03). */
 interface LocalAwarenessService {
-    @GET("local-awareness")
-    suspend fun feed(
+    @GET("/api/v1/local-awareness")
+    suspend fun getLocalAwareness(
+        @Query("place_id") placeId: String? = null,
         @Query("lat") lat: Double? = null,
         @Query("lon") lon: Double? = null,
-        @Query("area_id") areaId: String? = null,
-        @Query("category_ids") categoryIds: List<String>? = null,
-        @Query("refresh") refresh: Boolean? = null,
-        @Query("cursor") cursor: String? = null,
+        @Query("radius_m") radiusM: Int? = null,
+        @Query("category") category: List<String>? = null,
         @Query("limit") limit: Int? = null,
+        @Query("cursor") cursor: String? = null,
     ): Response<LocalAwarenessFeedDto>
 
-    @GET("local-awareness/{id}")
-    suspend fun item(@Path("id") id: String): Response<LocalAwarenessItemDto>
-}
-
-/** `/footprints/community`, `/footprints`. */
-interface FootprintsService {
-    @GET("footprints/community")
-    suspend fun community(
-        @Query("lat") lat: Double? = null,
-        @Query("lon") lon: Double? = null,
-        @Query("area_id") areaId: String? = null,
-        @Query("cursor") cursor: String? = null,
-        @Query("limit") limit: Int? = null,
-    ): Response<CommunityFootprintPageDto>
-
-    @GET("footprints/community/{id}")
-    suspend fun communityFootprint(@Path("id") id: String): Response<CommunityFootprintDto>
-
-    @GET("footprints")
-    suspend fun mine(
-        @Query("cursor") cursor: String? = null,
-        @Query("limit") limit: Int? = null,
-    ): Response<FootprintPageDto>
-
-    @POST("footprints")
-    suspend fun create(
-        @Body body: FootprintCreateRequestDto,
+    @Idempotent
+    @POST("/api/v1/local-awareness")
+    suspend fun createLocalAwarenessReport(
+        @Body body: LocalAwarenessCreateDto,
         @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<FootprintDto>
+    ): Response<LocalAwarenessItemDto>
+
+    @PUT("/api/v1/local-awareness/{report_id}/vote")
+    suspend fun voteLocalAwareness(
+        @Path("report_id") reportId: String,
+        @Body body: VoteRequestDto,
+    ): Response<LocalAwarenessVotesDto>
+
+    @DELETE("/api/v1/local-awareness/{report_id}/vote")
+    suspend fun unvoteLocalAwareness(@Path("report_id") reportId: String): Response<LocalAwarenessVotesDto>
+
+    @POST("/api/v1/local-awareness/{report_id}/flags")
+    suspend fun flagLocalAwareness(@Path("report_id") reportId: String, @Body body: FlagRequestDto): Response<Unit>
+
+    @DELETE("/api/v1/local-awareness/{report_id}")
+    suspend fun deleteLocalAwarenessReport(@Path("report_id") reportId: String): Response<Unit>
 }
 
-/** `/crowds/conditions`, `/crowds/predictions` (Plus), `/quiet-nearby`, `/crowd-alerts`. */
 interface CrowdService {
-    @GET("crowds/conditions")
-    suspend fun conditions(
-        @Query("destination_ids") destinationIds: List<String>? = null,
+    /** Requires the `location_contribution` consent. 1..20 fixes per batch. */
+    @POST("/api/v1/crowds/observations")
+    suspend fun submitCrowdObservations(@Body body: ObservationBatchDto): Response<ObservationResultDto>
+
+    /** Up to 100 [destinationIds], or a [bbox] `min_lon,min_lat,max_lon,max_lat`. */
+    @GET("/api/v1/crowds/conditions")
+    suspend fun getCrowdConditions(
+        @Query("destination_id") destinationIds: List<String>? = null,
         @Query("bbox") bbox: String? = null,
-    ): Response<CrowdConditionsDto>
+    ): Response<ConditionsResponseDto>
 
-    @GET("crowds/predictions")
-    suspend fun predictions(
+    @GET("/api/v1/crowds/heatmap")
+    suspend fun getCrowdHeatmap(@Query("bbox") bbox: String): Response<HeatmapResponseDto>
+
+    /** ROVA Plus. [day] is `today` (default) or `tomorrow`. */
+    @GET("/api/v1/crowds/predictions")
+    suspend fun getCrowdPredictions(
         @Query("destination_id") destinationId: String,
-        @Query("from") from: String,
-        @Query("to") to: String,
-    ): Response<CrowdPredictionsDto>
+        @Query("day") day: String? = null,
+    ): Response<PredictionResponseDto>
 
-    @GET("quiet-nearby")
-    suspend fun quietNearby(
+    @GET("/api/v1/quiet-nearby")
+    suspend fun getQuietNearby(
+        @Query("destination_id") destinationId: String? = null,
         @Query("lat") lat: Double? = null,
         @Query("lon") lon: Double? = null,
-        @Query("area_id") areaId: String? = null,
-        @Query("reference_destination_id") referenceDestinationId: String? = null,
-    ): Response<QuietNearbyResultDto>
-
-    @GET("crowd-alerts")
-    suspend fun alerts(
-        @Query("cursor") cursor: String? = null,
+        @Query("radius_m") radiusM: Int? = null,
         @Query("limit") limit: Int? = null,
-    ): Response<CrowdAlertSubscriptionPageDto>
+    ): Response<QuietNearbyResponseDto>
 
-    @POST("crowd-alerts")
-    suspend fun createAlert(
-        @Body body: CrowdAlertCreateRequestDto,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<CrowdAlertSubscriptionDto>
+    @GET("/api/v1/crowd-alerts")
+    suspend fun listCrowdAlerts(): Response<List<AlertSubscriptionDto>>
 
-    @DELETE("crowd-alerts/{id}")
-    suspend fun deleteAlert(
-        @Path("id") id: String,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<Unit>
+    /** Requires the `crowd_alerts` consent. Creating an existing subscription updates it. */
+    @POST("/api/v1/crowd-alerts")
+    suspend fun createCrowdAlert(@Body body: AlertCreateDto): Response<AlertSubscriptionDto>
+
+    @DELETE("/api/v1/crowd-alerts/{alert_id}")
+    suspend fun deleteCrowdAlert(@Path("alert_id") alertId: String): Response<Unit>
 }
 
-/**
- * `/crowds/observations` (ingestion). Use it only through CrowdContributionClient, which
- * refuses to send anything without recorded consent.
- */
-interface CrowdObservationService {
-    @POST("crowds/observations")
-    suspend fun submit(
-        @Body body: CrowdObservationBatchDto,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<CrowdObservationReceiptDto>
-}
-
-/** `/maps/regions`, `/maps/regions/{id}/manifest`, `/maps/terrain/manifest` (Plus). */
 interface MapsService {
-    @GET("maps/regions")
-    suspend fun regions(
-        @Query("q") query: String? = null,
-        @Query("cursor") cursor: String? = null,
+    /** Neither parameter assumes the user's location. */
+    @GET("/api/v1/maps/regions")
+    suspend fun listMapRegions(
+        @Query("q") q: String? = null,
+        @Query("bbox") bbox: String? = null,
         @Query("limit") limit: Int? = null,
-    ): Response<MapRegionPageDto>
+        @Query("cursor") cursor: String? = null,
+    ): Response<RegionPageDto>
 
-    @GET("maps/regions/{id}")
-    suspend fun region(@Path("id") id: String): Response<MapRegionDto>
+    @GET("/api/v1/maps/regions/{region_id}")
+    suspend fun getMapRegion(@Path("region_id") regionId: String): Response<MapRegionDetailDto>
 
-    @GET("maps/regions/{id}/manifest")
-    suspend fun regionManifest(@Path("id") id: String): Response<MapRegionManifestDto>
+    @GET("/api/v1/maps/regions/{region_id}/manifest")
+    suspend fun getMapRegionManifest(@Path("region_id") regionId: String): Response<PackageManifestDto>
 
-    @GET("maps/terrain/manifest")
-    suspend fun terrainManifest(): Response<TerrainManifestDto>
+    /** ROVA Plus: raster-dem PMTiles package manifest. */
+    @GET("/api/v1/maps/terrain/manifest")
+    suspend fun getTerrainManifest(@Query("region_id") regionId: String): Response<TerrainManifestResponseDto>
+
+    /**
+     * Signed, Range-capable file download (local storage backend). Manifest asset URLs may point
+     * here or to object storage; Lane D's downloader usually requests `asset.url` directly with
+     * the `@BaseOkHttpClient` client. [range] is e.g. `bytes=1048576-`.
+     */
+    @Streaming
+    @GET("/api/v1/maps/files/{token}")
+    suspend fun downloadMapFile(
+        @Path("token") token: String,
+        @Header(RovaHeaders.RANGE) range: String? = null,
+    ): Response<ResponseBody>
 }
 
-/** `/wishlist`. */
 interface WishlistService {
-    @GET("wishlist")
-    suspend fun wishlist(
-        @Query("cursor") cursor: String? = null,
+    /** With [since] (a previous `sync_token`), only changes are returned, including tombstones. */
+    @GET("/api/v1/wishlist")
+    suspend fun getWishlist(
+        @Query("since") since: String? = null,
         @Query("limit") limit: Int? = null,
+        @Query("cursor") cursor: String? = null,
     ): Response<WishlistPageDto>
 
-    @POST("wishlist")
-    suspend fun add(
-        @Body body: WishlistAddRequestDto,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<WishlistItemDto>
+    /** Idempotent save. */
+    @PUT("/api/v1/wishlist/{destination_id}")
+    suspend fun saveToWishlist(@Path("destination_id") destinationId: String): Response<WishlistEntryDto>
 
-    @DELETE("wishlist/{destination_id}")
-    suspend fun remove(
-        @Path("destination_id") destinationId: String,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<Unit>
+    /** Idempotent removal; leaves a sync tombstone. */
+    @DELETE("/api/v1/wishlist/{destination_id}")
+    suspend fun removeFromWishlist(@Path("destination_id") destinationId: String): Response<Unit>
 }
 
-/** `/notifications`, `/notifications/preferences`, `/devices/push-token`. */
-interface NotificationsService {
-    @GET("notifications")
-    suspend fun inbox(
-        @Query("cursor") cursor: String? = null,
+interface FootprintsService {
+    @Idempotent
+    @POST("/api/v1/footprints")
+    suspend fun createFootprint(
+        @Body body: FootprintCreateDto,
+        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
+    ): Response<FootprintDto>
+
+    @GET("/api/v1/footprints")
+    suspend fun listMyFootprints(
         @Query("limit") limit: Int? = null,
+        @Query("cursor") cursor: String? = null,
+    ): Response<FootprintPageDto>
+
+    @PATCH("/api/v1/footprints/{footprint_id}")
+    suspend fun updateFootprint(
+        @Path("footprint_id") footprintId: String,
+        @Body body: FootprintUpdateDto,
+    ): Response<FootprintDto>
+
+    @DELETE("/api/v1/footprints/{footprint_id}")
+    suspend fun deleteFootprint(@Path("footprint_id") footprintId: String): Response<Unit>
+
+    @GET("/api/v1/footprints/community")
+    suspend fun getCommunityFootprints(
+        @Query("lat") lat: Double? = null,
+        @Query("lon") lon: Double? = null,
+        @Query("place_id") placeId: String? = null,
+        @Query("destination_id") destinationId: String? = null,
+        @Query("radius_m") radiusM: Int? = null,
+        @Query("sort") sort: CommunitySortDto? = null,
+        @Query("limit") limit: Int? = null,
+        @Query("cursor") cursor: String? = null,
+    ): Response<CommunityFootprintPageDto>
+
+    @GET("/api/v1/footprints/community/summary")
+    suspend fun getCommunityFootprintSummary(@Query("destination_id") destinationId: String): Response<CommunitySummaryDto>
+
+    @PUT("/api/v1/footprints/{footprint_id}/reactions/{kind}")
+    suspend fun addFootprintReaction(
+        @Path("footprint_id") footprintId: String,
+        @Path("kind") kind: ReactionKindDto,
+    ): Response<ReactionCountsDto>
+
+    @DELETE("/api/v1/footprints/{footprint_id}/reactions/{kind}")
+    suspend fun removeFootprintReaction(
+        @Path("footprint_id") footprintId: String,
+        @Path("kind") kind: ReactionKindDto,
+    ): Response<ReactionCountsDto>
+}
+
+interface NotificationsService {
+    @GET("/api/v1/notifications")
+    suspend fun listNotifications(
+        @Query("unread_only") unreadOnly: Boolean? = null,
+        @Query("limit") limit: Int? = null,
+        @Query("cursor") cursor: String? = null,
     ): Response<NotificationPageDto>
 
-    /** Proposal CC-07. */
-    @POST("notifications/{id}/read")
-    suspend fun markRead(
-        @Path("id") id: String,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<Unit>
+    @POST("/api/v1/notifications/{notification_id}/read")
+    suspend fun markNotificationRead(@Path("notification_id") notificationId: String): Response<Unit>
 
-    @GET("notifications/preferences")
-    suspend fun preferences(): Response<NotificationPreferencesDto>
+    @POST("/api/v1/notifications/read-all")
+    suspend fun markAllNotificationsRead(): Response<Unit>
 
-    @PUT("notifications/preferences")
-    suspend fun updatePreferences(
-        @Body body: NotificationPreferencesDto,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<NotificationPreferencesDto>
+    @GET("/api/v1/notifications/preferences")
+    suspend fun getNotificationPreferences(): Response<NotificationPrefsDto>
 
-    @POST("devices/push-token")
-    suspend fun registerPushToken(
-        @Body body: PushTokenRegistrationDto,
-        @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<Unit>
+    @PATCH("/api/v1/notifications/preferences")
+    suspend fun updateNotificationPreferences(@Body body: NotificationPrefsUpdateDto): Response<NotificationPrefsDto>
+
+    /** Binds the FCM token to the current session. */
+    @PUT("/api/v1/devices/push-token")
+    suspend fun registerPushToken(@Body body: PushTokenInDto): Response<Unit>
+
+    @HTTP(method = "DELETE", path = "/api/v1/devices/push-token", hasBody = true)
+    suspend fun unregisterPushToken(@Body body: PushTokenInDto): Response<Unit>
 }
 
-/** `/support`. */
 interface SupportService {
-    @POST("support")
-    suspend fun submit(
-        @Body body: SupportRequestDto,
+    @GET("/api/v1/support/contact")
+    suspend fun getSupportContact(): Response<ContactInfoDto>
+
+    @Idempotent
+    @POST("/api/v1/support")
+    suspend fun createSupportRequest(
+        @Body body: SupportCreateDto,
         @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<SupportTicketDto>
+    ): Response<SupportCreatedDto>
 }
 
-/** `/plans`, `/entitlements`, `/billing/verify`. Webhooks are server-to-server and not here. */
 interface BillingService {
-    @GET("plans")
-    suspend fun plans(@Query("market") market: String? = null): Response<PlanCatalogDto>
+    /** [market] comes from the Play Billing country; null lets the server decide. */
+    @GET("/api/v1/plans")
+    suspend fun listPlans(@Query("market") market: MarketDto? = null): Response<PlansResponseDto>
 
-    @GET("entitlements")
-    suspend fun entitlements(): Response<EntitlementsDto>
+    @GET("/api/v1/entitlements")
+    suspend fun getEntitlements(): Response<EntitlementsResponseDto>
 
-    @POST("billing/verify")
+    /** Public JWKS for verifying offline entitlement proofs. */
+    @GET("/api/v1/entitlements/keys")
+    suspend fun getEntitlementKeys(): Response<JwksDto>
+
+    /** Server-side Play verification. Reuse the Idempotency-Key when retrying the same purchase. */
+    @Idempotent
+    @POST("/api/v1/billing/verify")
     suspend fun verifyPurchase(
-        @Body body: PurchaseVerificationRequestDto,
+        @Body body: VerifyPurchaseRequestDto,
         @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<EntitlementsDto>
+    ): Response<VerifyPurchaseResponseDto>
 }
 
-/** `/creators/applications`, `/creators/me`, `/creators/referrals`, `/creators/rewards`. */
 interface CreatorService {
-    @POST("creators/applications")
-    suspend fun apply(
-        @Body body: CreatorApplicationRequestDto,
+    @GET("/api/v1/creators/me")
+    suspend fun getCreatorMe(): Response<CreatorMeDto>
+
+    @Idempotent
+    @POST("/api/v1/creators/applications")
+    suspend fun submitCreatorApplication(
+        @Body body: ApplicationCreateDto,
         @Header(RovaHeaders.IDEMPOTENCY_KEY) idempotencyKey: String? = null,
-    ): Response<CreatorApplicationDto>
+    ): Response<ApplicationDto>
 
-    @GET("creators/me")
-    suspend fun me(): Response<CreatorMeDto>
+    @GET("/api/v1/creators/applications")
+    suspend fun listMyCreatorApplications(): Response<List<ApplicationDto>>
 
-    @GET("creators/referrals")
-    suspend fun referrals(
-        @Query("cursor") cursor: String? = null,
+    @POST("/api/v1/creators/applications/{application_id}/withdraw")
+    suspend fun withdrawCreatorApplication(@Path("application_id") applicationId: String): Response<ApplicationDto>
+
+    @POST("/api/v1/creators/referrals")
+    suspend fun applyReferralCode(@Body body: ReferralApplyDto): Response<ReferralAppliedDto>
+
+    @GET("/api/v1/creators/referrals")
+    suspend fun getMyReferrals(
         @Query("limit") limit: Int? = null,
-    ): Response<ReferralPageDto>
+        @Query("cursor") cursor: String? = null,
+    ): Response<ReferralStatsDto>
 
-    @GET("creators/rewards")
-    suspend fun rewards(): Response<CreatorRewardsDto>
+    @GET("/api/v1/creators/rewards")
+    suspend fun getRewards(
+        @Query("limit") limit: Int? = null,
+        @Query("cursor") cursor: String? = null,
+    ): Response<RewardsDto>
 }
 
-/** Every service interface, for DI and the contract conformance test. */
-val ROVA_API_SERVICES: List<Class<*>> = listOf(
-    AuthService::class.java,
-    MeService::class.java,
-    DiscoveryService::class.java,
-    HiddenGemsService::class.java,
-    LocalAwarenessService::class.java,
-    FootprintsService::class.java,
-    CrowdService::class.java,
-    CrowdObservationService::class.java,
-    MapsService::class.java,
-    WishlistService::class.java,
-    NotificationsService::class.java,
-    SupportService::class.java,
-    BillingService::class.java,
-    CreatorService::class.java,
-)
+/** Every service interface, for conformance tests and diagnostics. */
+object RovaApiServices {
+    val ALL: List<Class<*>> = listOf(
+        AuthService::class.java,
+        SessionService::class.java,
+        ProfileService::class.java,
+        ExploreService::class.java,
+        LocalAwarenessService::class.java,
+        CrowdService::class.java,
+        MapsService::class.java,
+        WishlistService::class.java,
+        FootprintsService::class.java,
+        NotificationsService::class.java,
+        SupportService::class.java,
+        BillingService::class.java,
+        CreatorService::class.java,
+    )
+}

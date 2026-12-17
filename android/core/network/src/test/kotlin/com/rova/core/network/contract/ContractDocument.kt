@@ -15,24 +15,35 @@ typealias Node = Map<String, Any?>
 /** One operation of the pinned contract. */
 data class Operation(val path: String, val method: String, val node: Node) {
     val id: String get() = node["operationId"] as? String ?: "$method $path"
-    val audience: String? get() = node["x-audience"] as? String
-    val androidClient: Boolean get() = node["x-android-client"] == true
+
+    val tags: List<String> get() = (node["tags"] as? List<*>).orEmpty().map { it.toString() }
+
+    /** True when the operation declares `security: [BearerAuth]`. */
+    val usesBearer: Boolean
+        get() = (node["security"] as? List<*>).orEmpty().any { (it as? Map<*, *>)?.containsKey("BearerAuth") == true }
+
+    /** App-facing scope of Lane C-contract: every /api/v1 path except internal, billing webhooks and ingest. */
+    val isAppFacing: Boolean
+        get() = path.startsWith("/api/v1/") &&
+            !path.startsWith("/api/v1/internal/") &&
+            !path.startsWith("/api/v1/billing/webhooks/") &&
+            !path.startsWith("/api/v1/ingest/")
+
     override fun toString(): String = "${method.uppercase()} $path"
 }
 
 /**
- * The contract named by android/contract/CONTRACT_PIN, parsed with SnakeYAML.
+ * The contract named by android/contract/CONTRACT_PIN (`source` is relative to `android/`),
+ * parsed with SnakeYAML.
  *
  * Timestamps are not auto-converted (YAML 1.1 would turn unquoted ISO dates into Date objects),
  * booleans are only true/false, and duplicate keys fail parsing.
  */
 class ContractDocument private constructor(
     val root: Node,
-    val sourcePath: String,
+    val sourceFile: File,
     val pinnedVersion: String,
 ) {
-    val isAndroidDraft: Boolean get() = sourcePath == DRAFT_PATH
-
     @Suppress("UNCHECKED_CAST")
     val paths: Map<String, Node> get() = root["paths"] as Map<String, Node>
 
@@ -41,11 +52,15 @@ class ContractDocument private constructor(
     @Suppress("UNCHECKED_CAST")
     val schemas: Map<String, Node> get() = components["schemas"] as Map<String, Node>
 
+    val version: String get() = root.node("info")["version"].toString()
+
     val operations: List<Operation> by lazy {
         paths.flatMap { (path, item) ->
             HTTP_METHODS.mapNotNull { method -> (item[method] as? Map<*, *>)?.let { Operation(path, method, it.asNode()) } }
         }
     }
+
+    val appFacingOperations: List<Operation> get() = operations.filter { it.isAppFacing }
 
     fun operation(method: String, path: String): Operation? =
         operations.firstOrNull { it.method == method.lowercase() && it.path == path }
@@ -80,27 +95,33 @@ class ContractDocument private constructor(
     /** First 2xx response code and its resolved node. */
     fun successResponse(operation: Operation): Pair<String, Node>? {
         val responses = operation.node.node("responses")
-        val code = responses.keys.map { it.toString() }.filter { it.startsWith("2") }.minOrNull() ?: return null
+        val code = responses.keys.filter { it.startsWith("2") }.minOrNull() ?: return null
         return code to resolve(responses.node(code))
     }
 
     fun jsonContent(response: Node): Node? =
         (response["content"] as? Map<*, *>)?.get("application/json")?.let { (it as Map<*, *>).asNode() }
 
-    /** Schema name referenced by a media type (`schema: {$ref: '#/components/schemas/X'}`). */
-    fun schemaRefName(mediaType: Node?): String? {
-        val schema = (mediaType?.get("schema") as? Map<*, *>)?.asNode() ?: return null
-        return (schema["\$ref"] as? String)?.let(::schemaNameOf)
-    }
-
     fun requestBodyMedia(operation: Operation): Node? {
         val body = (operation.node["requestBody"] as? Map<*, *>)?.asNode()?.let(::resolve) ?: return null
         return jsonContent(body)
     }
 
+    /** Schema names reachable from [node] through `$ref`, `items`, `properties`, `anyOf`, ... */
+    fun referencedSchemas(node: Any?, into: MutableSet<String> = linkedSetOf()): Set<String> {
+        when (node) {
+            is Map<*, *> -> {
+                (node["\$ref"] as? String)?.let(::schemaNameOf)?.let { name ->
+                    if (into.add(name)) referencedSchemas(schemas[name], into)
+                }
+                node.values.forEach { referencedSchemas(it, into) }
+            }
+            is List<*> -> node.forEach { referencedSchemas(it, into) }
+        }
+        return into
+    }
+
     companion object {
-        const val DRAFT_PATH = "android/contract/openapi.android-draft.yaml"
-        const val CANONICAL_PATH = "contracts/openapi.yaml"
         val HTTP_METHODS = listOf("get", "put", "post", "patch", "delete", "head", "options")
 
         val instance: ContractDocument by lazy { load() }
@@ -118,10 +139,9 @@ class ContractDocument private constructor(
                 .filter { it.isNotEmpty() && !it.startsWith("#") && '=' in it }
                 .associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
             val source = pin["source"] ?: error("CONTRACT_PIN has no source")
-            val file = File(repoRoot, source)
-            check(file.isFile) { "Pinned contract $source does not exist" }
-            val root = parseYaml(file.readText())
-            return ContractDocument(root, source, pin["version"].orEmpty())
+            val file = File(File(repoRoot, "android"), source).canonicalFile
+            check(file.isFile) { "Pinned contract $source does not exist (resolved to $file)" }
+            return ContractDocument(parseYaml(file.readText()), file, pin["version"].orEmpty())
         }
 
         fun parseYaml(text: String): Node {
@@ -165,3 +185,7 @@ fun Node.node(key: String): Node = (this[key] as? Map<*, *>)?.asNode() ?: error(
 fun Node.nodeOrNull(key: String): Node? = (this[key] as? Map<*, *>)?.asNode()
 
 fun Node.strings(key: String): List<String> = (this[key] as? List<*>).orEmpty().map { it.toString() }
+
+/** Properties of an object schema, by name. */
+fun Node.properties(): Map<String, Node> =
+    (this["properties"] as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to (v as Map<*, *>).asNode() }.orEmpty()

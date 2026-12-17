@@ -1,72 +1,114 @@
 package com.rova.core.network.dto
 
 import com.rova.core.network.call.CursorPageDto
-import com.rova.core.network.call.FreshnessDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
-// /maps/regions, /maps/regions/{id}/manifest, /maps/terrain/manifest
+@Serializable
+@SerialName("PackageSummary")
+data class PackageSummaryDto(
+    @SerialName("id") val id: String,
+    @SerialName("kind") val kind: PackageKindDto,
+    @SerialName("version") val version: Int,
+    /** Total bytes of all assets. */
+    @SerialName("size_bytes") val sizeBytes: Long,
+    @SerialName("entitlement") val entitlement: TierDto,
+    @SerialName("data_as_of") val dataAsOf: String?,
+    @SerialName("published_at") val publishedAt: String?,
+)
 
-/** `boundary` is raw GeoJSON (contract schema `GeoJsonGeometry`); null means bounds only. */
 @Serializable
 @SerialName("MapRegion")
 data class MapRegionDto(
     @SerialName("id") val id: String,
+    @SerialName("slug") val slug: String,
     @SerialName("name") val name: String,
-    @SerialName("parent_name") val parentName: String? = null,
-    @SerialName("bounds") val bounds: GeoBoundsDto,
-    @SerialName("boundary") val boundary: JsonObject? = null,
-    @SerialName("estimated_size_bytes") val estimatedSizeBytes: Long? = null,
-    @SerialName("latest_version") val latestVersion: String? = null,
+    @SerialName("kind") val kind: String,
+    @SerialName("country_code") val countryCode: String,
+    @SerialName("bounds") val bounds: BBoxDto,
+    /** `bbox_only`: no authorized boundary; the app must show a rectangle. */
+    @SerialName("boundary_quality") val boundaryQuality: BoundaryQualityDto,
+    @SerialName("packages") val packages: List<PackageSummaryDto>,
 )
 
 @Serializable
-@SerialName("MapRegionPage")
-data class MapRegionPageDto(
-    @SerialName("items") override val items: List<MapRegionDto> = emptyList(),
-    @SerialName("next_cursor") override val nextCursor: String? = null,
-    @SerialName("as_of") override val asOf: String? = null,
-    @SerialName("valid_until") override val validUntil: String? = null,
-) : CursorPageDto<MapRegionDto>, FreshnessDto
+@SerialName("MapRegionDetail")
+data class MapRegionDetailDto(
+    @SerialName("id") val id: String,
+    @SerialName("slug") val slug: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: String,
+    @SerialName("country_code") val countryCode: String,
+    @SerialName("bounds") val bounds: BBoxDto,
+    @SerialName("boundary_quality") val boundaryQuality: BoundaryQualityDto,
+    @SerialName("packages") val packages: List<PackageSummaryDto>,
+    /** Simplified GeoJSON MultiPolygon; null when `bbox_only`. */
+    @SerialName("boundary") val boundary: JsonObject?,
+    @SerialName("boundary_attribution") val boundaryAttribution: String?,
+)
 
 @Serializable
-@SerialName("MapRegionManifest")
-data class MapRegionManifestDto(
-    @SerialName("region_id") val regionId: String,
-    @SerialName("version") val version: String,
-    @SerialName("format") val format: String,
-    @SerialName("min_app_version") val minAppVersion: String? = null,
-    @SerialName("bounds") val bounds: GeoBoundsDto,
-    @SerialName("boundary") val boundary: JsonObject? = null,
+@SerialName("RegionPage")
+data class RegionPageDto(
+    @SerialName("items") override val items: List<MapRegionDto>,
+    @SerialName("next_cursor") override val nextCursor: String?,
+) : CursorPageDto<MapRegionDto>
+
+/** One package file. [url] is short-lived and Range-capable. */
+@Serializable
+@SerialName("ManifestAsset")
+data class ManifestAssetDto(
+    @SerialName("role") val role: AssetRoleDto,
+    @SerialName("url") val url: String,
+    @SerialName("url_expires_at") val urlExpiresAt: String,
     @SerialName("size_bytes") val sizeBytes: Long,
+    /** Lower-case hex SHA-256 of the complete file. */
     @SerialName("sha256") val sha256: String,
-    @SerialName("download_url") val downloadUrl: String,
-    @SerialName("download_expires_at") val downloadExpiresAt: String? = null,
-    @SerialName("attribution") val attribution: String,
-    @SerialName("license") val license: String,
-    @SerialName("license_url") val licenseUrl: String? = null,
-    @SerialName("required_entitlement") val requiredEntitlement: String? = null,
-    @SerialName("as_of") override val asOf: String? = null,
-    @SerialName("valid_until") override val validUntil: String? = null,
-) : FreshnessDto {
-    override fun toString(): String = "MapRegionManifestDto(regionId=$regionId, version=$version, <url redacted>)"
+    @SerialName("content_type") val contentType: String,
+    @SerialName("details") val details: JsonObject,
+) {
+    override fun toString(): String = "ManifestAssetDto(role=$role, sizeBytes=$sizeBytes, url=<redacted>)"
 }
 
 @Serializable
-@SerialName("TerrainManifest")
-data class TerrainManifestDto(
-    @SerialName("version") val version: String,
-    @SerialName("tile_url_template") val tileUrlTemplate: String,
-    @SerialName("encoding") val encoding: String,
-    @SerialName("tile_size") val tileSize: Int,
+@SerialName("OfflinePolicy")
+data class OfflinePolicyDto(
+    @SerialName("works_offline") val worksOffline: Boolean = true,
+    @SerialName("requires_network") val requiresNetwork: Boolean = false,
+    @SerialName("entitlement_check") val entitlementCheck: EntitlementCheckDto,
+    @SerialName("offline_routing") val offlineRouting: Boolean = false,
+)
+
+@Serializable
+@SerialName("PackageManifest")
+data class PackageManifestDto(
+    @SerialName("manifest_version") val manifestVersion: Int = 1,
+    @SerialName("region") val region: MapRegionDto,
+    @SerialName("package_id") val packageId: String,
+    @SerialName("kind") val kind: PackageKindDto,
+    @SerialName("version") val version: Int,
+    /** Always `pmtiles`. */
+    @SerialName("format") val format: String,
+    @SerialName("format_version") val formatVersion: Int,
+    @SerialName("tile_type") val tileType: TileTypeDto,
+    @SerialName("tile_encoding") val tileEncoding: TileEncodingDto?,
     @SerialName("min_zoom") val minZoom: Int,
     @SerialName("max_zoom") val maxZoom: Int,
-    @SerialName("coverage") val coverage: GeoBoundsDto? = null,
-    @SerialName("attribution") val attribution: String,
-    @SerialName("license") val license: String,
-    @SerialName("required_entitlement") val requiredEntitlement: String,
-    @SerialName("url_expires_at") val urlExpiresAt: String? = null,
-    @SerialName("as_of") override val asOf: String? = null,
-    @SerialName("valid_until") override val validUntil: String? = null,
-) : FreshnessDto
+    @SerialName("min_client_schema") val minClientSchema: Int,
+    @SerialName("total_size_bytes") val totalSizeBytes: Long,
+    @SerialName("data_as_of") val dataAsOf: String?,
+    @SerialName("entitlement") val entitlement: TierDto,
+    @SerialName("attribution") val attribution: MapAttributionDto,
+    @SerialName("assets") val assets: List<ManifestAssetDto>,
+    @SerialName("offline_policy") val offlinePolicy: OfflinePolicyDto,
+    @SerialName("generated_at") val generatedAt: String,
+)
+
+@Serializable
+@SerialName("TerrainManifestResponse")
+data class TerrainManifestResponseDto(
+    @SerialName("availability") val availability: AvailabilityDto,
+    @SerialName("reason") val reason: String?,
+    @SerialName("manifest") val manifest: PackageManifestDto?,
+)

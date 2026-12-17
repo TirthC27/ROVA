@@ -1,16 +1,17 @@
 package com.rova.core.network.dto
 
-import com.rova.core.network.call.FreshnessDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
-// /auth/google, /auth/refresh, /auth/logout
+// ---- auth ----
 
 @Serializable
 @SerialName("GoogleSignInRequest")
 data class GoogleSignInRequestDto(
+    /** Single-use Google ID token from Credential Manager. Never logged. */
     @SerialName("id_token") val idToken: String,
-    @SerialName("nonce") val nonce: String? = null,
+    @SerialName("device_label") val deviceLabel: String? = null,
 ) {
     override fun toString(): String = "GoogleSignInRequestDto(<redacted>)"
 }
@@ -24,139 +25,120 @@ data class RefreshRequestDto(
 }
 
 @Serializable
-@SerialName("LogoutRequest")
-data class LogoutRequestDto(
-    @SerialName("refresh_token") val refreshToken: String? = null,
-) {
-    override fun toString(): String = "LogoutRequestDto(<redacted>)"
-}
-
-@Serializable
-@SerialName("SessionTokens")
-data class SessionTokensDto(
+@SerialName("SignInResponse")
+data class SignInResponseDto(
+    @SerialName("token_type") val tokenType: String = "Bearer",
     @SerialName("access_token") val accessToken: String,
+    @SerialName("access_expires_at") val accessExpiresAt: String,
     @SerialName("refresh_token") val refreshToken: String,
-    @SerialName("token_type") val tokenType: String,
-    @SerialName("access_token_expires_at") val accessTokenExpiresAt: String,
-    @SerialName("refresh_token_expires_at") val refreshTokenExpiresAt: String? = null,
-    @SerialName("user") val user: UserProfileDto,
+    @SerialName("refresh_expires_at") val refreshExpiresAt: String,
+    @SerialName("is_new_user") val isNewUser: Boolean,
+    @SerialName("user") val user: MeDto,
 ) {
-    override fun toString(): String = "SessionTokensDto(<redacted>, user=${user.id})"
-}
-
-// /me, /me/preferences, /me/delete, /me/points
-
-@Serializable
-@SerialName("UserProfile")
-data class UserProfileDto(
-    @SerialName("id") val id: String,
-    @SerialName("display_name") val displayName: String? = null,
-    @SerialName("email") val email: String? = null,
-    @SerialName("photo_url") val photoUrl: String? = null,
-    @SerialName("created_at") val createdAt: String? = null,
-) {
-    override fun toString(): String = "UserProfileDto(id=$id, <personal data redacted>)"
+    override fun toString(): String = "SignInResponseDto(isNewUser=$isNewUser, tokens=<redacted>)"
 }
 
 @Serializable
-@SerialName("ProfileUpdateRequest")
-data class ProfileUpdateRequestDto(
-    @SerialName("display_name") val displayName: String,
-)
+@SerialName("TokenPair")
+data class TokenPairDto(
+    @SerialName("token_type") val tokenType: String = "Bearer",
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("access_expires_at") val accessExpiresAt: String,
+    @SerialName("refresh_token") val refreshToken: String,
+    @SerialName("refresh_expires_at") val refreshExpiresAt: String,
+) {
+    override fun toString(): String = "TokenPairDto(<redacted>)"
+}
+
+// ---- profile ----
 
 @Serializable
-@SerialName("UserPreferences")
-data class UserPreferencesDto(
-    @SerialName("visual_theme") val visualTheme: String,
-    @SerialName("appearance") val appearance: String,
-    @SerialName("crowd_contribution_consent") val crowdContributionConsent: Boolean,
-)
-
-@Serializable
-@SerialName("AccountDeletion")
-data class AccountDeletionDto(
-    @SerialName("status") val status: String,
-    @SerialName("scheduled_for") val scheduledFor: String? = null,
-)
-
-@Serializable
-@SerialName("PointsLedgerEntry")
-data class PointsLedgerEntryDto(
+@SerialName("Me")
+data class MeDto(
     @SerialName("id") val id: String,
-    @SerialName("reason") val reason: String,
-    @SerialName("points") val points: Int,
+    @SerialName("display_name") val displayName: String?,
+    @SerialName("email") val email: String?,
+    @SerialName("setup_required") val setupRequired: Boolean,
+    @SerialName("onboarding_completed_at") val onboardingCompletedAt: String?,
     @SerialName("created_at") val createdAt: String,
-    @SerialName("description") val description: String? = null,
-)
-
-/** Proposal CC-02. */
-@Serializable
-@SerialName("PointsWallet")
-data class PointsWalletDto(
-    @SerialName("balance") val balance: Int,
-    @SerialName("footprint_points") val footprintPoints: Int,
-    @SerialName("referral_points") val referralPoints: Int,
-    @SerialName("history") val history: List<PointsLedgerEntryDto> = emptyList(),
-    @SerialName("as_of") override val asOf: String? = null,
-    @SerialName("valid_until") override val validUntil: String? = null,
-) : FreshnessDto
-
-// /notifications, /notifications/preferences, /devices/push-token, /support
-
-@Serializable
-@SerialName("Notification")
-data class NotificationDto(
-    @SerialName("id") val id: String,
-    @SerialName("type") val type: String,
-    @SerialName("title") val title: String,
-    @SerialName("body") val body: String? = null,
-    @SerialName("created_at") val createdAt: String,
-    @SerialName("read_at") val readAt: String? = null,
-    @SerialName("deep_link") val deepLink: String? = null,
-)
-
-@Serializable
-@SerialName("NotificationPage")
-data class NotificationPageDto(
-    @SerialName("items") override val items: List<NotificationDto> = emptyList(),
-    @SerialName("next_cursor") override val nextCursor: String? = null,
-    @SerialName("unread_count") val unreadCount: Int,
-) : com.rova.core.network.call.CursorPageDto<NotificationDto>
-
-@Serializable
-@SerialName("NotificationPreferences")
-data class NotificationPreferencesDto(
-    @SerialName("crowd_alerts") val crowdAlerts: Boolean,
-    @SerialName("local_awareness") val localAwareness: Boolean,
-    @SerialName("footprint_updates") val footprintUpdates: Boolean,
-    @SerialName("creator_updates") val creatorUpdates: Boolean,
-    @SerialName("subscription_updates") val subscriptionUpdates: Boolean,
-)
-
-@Serializable
-@SerialName("PushTokenRegistration")
-data class PushTokenRegistrationDto(
-    @SerialName("token") val token: String,
-    @SerialName("provider") val provider: String,
-    @SerialName("platform") val platform: String = "android",
-    @SerialName("app_version") val appVersion: String,
+    @SerialName("roles") val roles: List<RoleDto>,
+    @SerialName("is_creator") val isCreator: Boolean,
+    @SerialName("preferences") val preferences: PreferencesDto,
+    @SerialName("consents") val consents: List<ConsentDto>,
 ) {
-    override fun toString(): String = "PushTokenRegistrationDto(<redacted>, provider=$provider)"
+    override fun toString(): String = "MeDto(id=$id, <redacted>)"
+}
+
+/** `PATCH /me`. The server ignores a null display name; omitted fields are unchanged. */
+@Serializable
+@SerialName("MeUpdate")
+data class MeUpdateDto(
+    @SerialName("display_name") val displayName: PatchField<String> = PatchField.Absent,
+    @SerialName("onboarding_completed") val onboardingCompleted: PatchField<Boolean> = PatchField.Absent,
+)
+
+@Serializable
+@SerialName("Preferences")
+data class PreferencesDto(
+    @SerialName("travel_theme") val travelTheme: TravelThemeDto?,
+    @SerialName("appearance") val appearance: AppearanceDto,
+    @SerialName("locale") val locale: String?,
+    @SerialName("distance_unit") val distanceUnit: DistanceUnitDto,
+    @SerialName("updated_at") val updatedAt: String,
+)
+
+/** `PATCH /me/preferences`. An explicit null `travel_theme` clears the theme. */
+@Serializable
+@SerialName("PreferencesUpdate")
+data class PreferencesUpdateDto(
+    @SerialName("travel_theme") val travelTheme: PatchField<TravelThemeDto> = PatchField.Absent,
+    @SerialName("appearance") val appearance: PatchField<AppearanceDto> = PatchField.Absent,
+    @SerialName("locale") val locale: PatchField<String> = PatchField.Absent,
+    @SerialName("distance_unit") val distanceUnit: PatchField<DistanceUnitDto> = PatchField.Absent,
+)
+
+@Serializable
+@SerialName("Consent")
+data class ConsentDto(
+    @SerialName("purpose") val purpose: ConsentPurposeDto,
+    @SerialName("granted") val granted: Boolean,
+    @SerialName("policy_version") val policyVersion: String?,
+    @SerialName("updated_at") val updatedAt: String?,
+)
+
+@Serializable
+@SerialName("ConsentUpdate")
+data class ConsentUpdateDto(
+    @SerialName("granted") val granted: Boolean,
+    /** Version of the privacy text the user was shown (1..32 characters). */
+    @SerialName("policy_version") val policyVersion: String,
+)
+
+@Serializable
+@SerialName("DataExport")
+data class DataExportDto(
+    @SerialName("generated_at") val generatedAt: String,
+    @SerialName("data") val data: JsonObject,
+) {
+    override fun toString(): String = "DataExportDto(generatedAt=$generatedAt, data=<redacted>)"
 }
 
 @Serializable
-@SerialName("SupportRequest")
-data class SupportRequestDto(
-    @SerialName("subject") val subject: String,
-    @SerialName("message") val message: String,
-    @SerialName("contact_email") val contactEmail: String? = null,
+@SerialName("DeleteAccountRequest")
+data class DeleteAccountRequestDto(
+    /** Must be the literal string [CONFIRM]. */
+    @SerialName("confirm") val confirm: String,
 ) {
-    override fun toString(): String = "SupportRequestDto(<redacted>)"
+    companion object {
+        const val CONFIRM: String = "DELETE"
+
+        fun confirmed(): DeleteAccountRequestDto = DeleteAccountRequestDto(CONFIRM)
+    }
 }
 
 @Serializable
-@SerialName("SupportTicket")
-data class SupportTicketDto(
-    @SerialName("id") val id: String,
-    @SerialName("received_at") val receivedAt: String,
+@SerialName("DeleteAccountResult")
+data class DeleteAccountResultDto(
+    @SerialName("deleted") val deleted: Boolean,
+    @SerialName("subscription_notice") val subscriptionNotice: String?,
 )

@@ -27,13 +27,20 @@ sealed interface RovaError {
     data object SessionExpired : RovaError
 
     /** Authenticated, but the server denied access (for example, a Plus entitlement is required). */
-    data class Forbidden(val code: String?, val message: String?) : RovaError
+    data class Forbidden(val code: String?, val message: String?, val requestId: String? = null) : RovaError
 
     data object NotFound : RovaError
 
+    /**
+     * The request was rejected: 400, 409 (state conflict) or 422. [code] is the contract error code
+     * (for example `location_not_verified`, `trip_pass_duration_invalid`, `application_exists`).
+     */
     data class Validation(
         val message: String?,
         val fieldErrors: Map<String, String> = emptyMap(),
+        val code: String? = null,
+        val requestId: String? = null,
+        val httpStatus: Int? = null,
     ) : RovaError
 
     /** Rate limited. [retryAfterSeconds] comes from the Retry-After header when present. */

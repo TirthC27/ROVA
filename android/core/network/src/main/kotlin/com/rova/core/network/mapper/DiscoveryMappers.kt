@@ -1,101 +1,209 @@
 package com.rova.core.network.mapper
 
-import com.rova.core.model.CommunityFootprintSummary
+import com.rova.core.model.Area
 import com.rova.core.model.Destination
+import com.rova.core.model.DestinationNavigation
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.ExploreFeed
+import com.rova.core.model.ExploreSection
+import com.rova.core.model.ExploreSectionKey
 import com.rova.core.model.HiddenGem
-import com.rova.core.model.Page
+import com.rova.core.model.HiddenGemsAccess
+import com.rova.core.model.OpeningHours
+import com.rova.core.model.RankingBasis
 import com.rova.core.model.SearchResult
 import com.rova.core.model.SearchResultKind
-import com.rova.core.model.WishlistItem
+import com.rova.core.model.SearchType
+import com.rova.core.model.SectionAvailability
+import com.rova.core.model.SectionAvailabilityStatus
+import com.rova.core.model.WeeklyHours
 import com.rova.core.network.call.Timestamps
-import com.rova.core.network.call.toPage
-import com.rova.core.network.dto.CommunityFootprintSummaryDto
-import com.rova.core.network.dto.DestinationDto
+import com.rova.core.network.dto.AvailabilityStatusDto
+import com.rova.core.network.dto.DestinationDetailDto
 import com.rova.core.network.dto.DestinationSummaryDto
-import com.rova.core.network.dto.ExploreFeedDto
-import com.rova.core.network.dto.HiddenGemDto
-import com.rova.core.network.dto.HiddenGemPageDto
+import com.rova.core.network.dto.ExploreResponseDto
+import com.rova.core.network.dto.ExploreSectionDto
+import com.rova.core.network.dto.ExploreSectionKeyDto
+import com.rova.core.network.dto.HiddenGemsAccessDto
+import com.rova.core.network.dto.NavigationDto
+import com.rova.core.network.dto.OpeningHoursDto
+import com.rova.core.network.dto.OpeningHoursStatusDto
+import com.rova.core.network.dto.RankingBasisDto
 import com.rova.core.network.dto.SearchResultDto
-import com.rova.core.network.dto.SearchResultPageDto
-import com.rova.core.network.dto.WishlistItemDto
-import com.rova.core.network.dto.WishlistPageDto
+import com.rova.core.network.dto.SearchResultTypeDto
+import com.rova.core.network.dto.SearchTypeDto
+import com.rova.core.network.dto.SectionAvailabilityStatusDto
 
-/** A summary without crowd data gets [com.rova.core.model.CrowdCondition.Unavailable]. */
 fun DestinationSummaryDto.toDomain(): DestinationSummary = DestinationSummary(
     id = id,
     name = name,
-    regionName = regionName,
-    location = location?.toDomain(),
-    coverPhoto = coverPhoto?.toDomain(),
+    regionName = place?.name,
+    location = location.toDomainOrNull(),
+    coverPhoto = primaryPhoto?.toDomain(),
     crowd = crowd.toDomain(),
-    distanceMeters = distanceM?.takeIf { it >= 0 },
-    travelMinutes = travelMinutes?.takeIf { it >= 0 },
+    distanceMeters = distanceM,
+    travelMinutes = null,
+    category = category,
+    categoryLabel = categoryLabel,
+    place = place?.toDomain(),
+    countryCode = countryCode,
+    isHiddenGem = isHiddenGem,
 )
 
-fun DestinationDto.toDomain(): Destination = Destination(
-    id = id,
-    name = name,
-    regionName = regionName,
-    description = description,
-    location = location?.toDomain(),
-    photos = photos.map { it.toDomain() },
-    crowd = crowd.toDomain(),
-    bestTimeText = bestTimeText,
-    isWishlisted = isWishlisted,
-    related = related.map { it.toDomain() },
-    updatedAt = Timestamps.parseOrNull(updatedAt),
+fun OpeningHoursDto.toDomain(): OpeningHours = OpeningHours(
+    verified = status == OpeningHoursStatusDto.VERIFIED,
+    timezone = timezone,
+    weekly = if (status == OpeningHoursStatusDto.VERIFIED) {
+        weekly.filter { it.day in 0..6 }.map { WeeklyHours(dayOfWeek = it.day, open = it.open, close = it.close) }
+    } else {
+        emptyList()
+    },
+    openNow = if (status == OpeningHoursStatusDto.VERIFIED) openNow else null,
+    verifiedAt = Timestamps.parseOrNull(verifiedAt),
+    sourceName = sourceName,
 )
 
-fun CommunityFootprintSummaryDto.toDomain(): CommunityFootprintSummary = CommunityFootprintSummary(
-    recent = recent.map { it.toDomain() },
-    totalCount = totalCount,
-)
+fun NavigationDto.toDomain(): DestinationNavigation? = destination.toDomainOrNull()?.let { point ->
+    DestinationNavigation(destination = point, geoUri = geoUri, offlineRoutingAvailable = false)
+}
 
-/** Absent sections stay empty or null; nothing is filled in. */
-fun ExploreFeedDto.toDomain(): ExploreFeed = ExploreFeed(
-    area = area?.toDomain(),
-    featured = featured?.toDomain(),
-    nearbyFavourites = nearbyFavourites.map { it.toDomain() },
-    discovery = discovery.map { it.toDomain() },
-    localAwarenessPreview = localAwarenessPreview.map { it.toDomain() },
-    communityFootprintsPreview = communityFootprintsPreview?.toDomain(),
-)
-
-/** Unknown result kinds map to null and are dropped from the page. */
-fun SearchResultDto.toDomainOrNull(): SearchResult? {
-    val kind = when (kind) {
-        "destination" -> SearchResultKind.DESTINATION
-        "area" -> SearchResultKind.AREA
-        else -> return null
-    }
-    return SearchResult(
-        kind = kind,
+fun DestinationDetailDto.toDomain(): Destination {
+    val primary = primaryPhoto?.toDomain()
+    val gallery = photos.map { it.toDomain() }
+    return Destination(
         id = id,
-        title = title,
-        subtitle = subtitle,
-        location = location?.toDomain(),
-        area = area?.toDomain(),
+        name = name,
+        regionName = place?.name,
+        description = description,
+        location = location.toDomainOrNull(),
+        photos = if (primary != null && gallery.none { it.id == primary.id }) listOf(primary) + gallery else gallery,
+        crowd = crowd.toDomain(),
+        bestTimeText = null,
+        isWishlisted = inWishlist == true,
+        related = related.map { it.toDomain() },
+        updatedAt = Timestamps.parseOrNull(updatedAt),
+        category = category,
+        categoryLabel = categoryLabel,
+        place = place?.toDomain(),
+        countryCode = countryCode,
+        distanceMeters = distanceM,
+        primaryPhoto = primary,
+        isHiddenGem = isHiddenGem,
+        descriptionAttribution = descriptionAttribution?.toDomain(),
+        openingHours = openingHours.toDomain(),
+        provenance = provenance.toDomain(),
+        navigation = navigation.toDomain(),
     )
 }
 
-fun SearchResultPageDto.toDomain(): Page<SearchResult> = toPage { it.toDomainOrNull() }
-
-fun HiddenGemDto.toDomain(): HiddenGem = HiddenGem(
-    id = id,
-    destination = destination.toDomain(),
-    summary = summary,
-    whyHidden = whyHidden,
+private fun AvailabilityStatusDto.toDomain(): SectionAvailability = SectionAvailability(
+    status = when (status) {
+        SectionAvailabilityStatusDto.AVAILABLE -> SectionAvailabilityStatus.AVAILABLE
+        SectionAvailabilityStatusDto.PARTIAL -> SectionAvailabilityStatus.PARTIAL
+        SectionAvailabilityStatusDto.UNAVAILABLE, SectionAvailabilityStatusDto.UNKNOWN -> SectionAvailabilityStatus.UNAVAILABLE
+    },
+    reason = reason,
 )
 
-fun HiddenGemPageDto.toDomain(): Page<HiddenGem> = toPage { it.toDomain() }
-
-/** Server items are synced, so [WishlistItem.pendingSync] is false. */
-fun WishlistItemDto.toDomain(): WishlistItem = WishlistItem(
-    destination = destination.toDomain(),
-    addedAt = Timestamps.parse(addedAt, "added_at"),
-    pendingSync = false,
+fun ExploreSectionDto.toDomain(): ExploreSection = ExploreSection(
+    key = when (key) {
+        ExploreSectionKeyDto.NEARBY_FAVOURITES -> ExploreSectionKey.NEARBY_FAVOURITES
+        ExploreSectionKeyDto.DISCOVER -> ExploreSectionKey.DISCOVER
+        ExploreSectionKeyDto.UNKNOWN -> ExploreSectionKey.UNKNOWN
+    },
+    title = title,
+    rankingBasis = when (rankingBasis) {
+        RankingBasisDto.COMMUNITY_FAVOURITES -> RankingBasis.COMMUNITY_FAVOURITES
+        RankingBasisDto.DISTANCE -> RankingBasis.DISTANCE
+        RankingBasisDto.THEME_THEN_DISTANCE -> RankingBasis.THEME_THEN_DISTANCE
+        RankingBasisDto.UNKNOWN -> RankingBasis.UNKNOWN
+    },
+    availability = availability.toDomain(),
+    items = items.map { it.toDomain() },
 )
 
-fun WishlistPageDto.toDomain(): Page<WishlistItem> = toPage { it.toDomain() }
+/**
+ * `/explore` to [ExploreFeed]. Local Awareness and community footprint previews are not part of
+ * the response and stay empty; [area] is the selection the caller made (not echoed by the server).
+ * Sections with a key this app does not know are kept in [ExploreFeed.sections] only.
+ */
+fun ExploreResponseDto.toDomain(area: Area? = null): ExploreFeed {
+    val mapped = sections.map { it.toDomain() }
+    return ExploreFeed(
+        area = area,
+        featured = null,
+        nearbyFavourites = mapped.filter { it.key == ExploreSectionKey.NEARBY_FAVOURITES }.flatMap { it.items },
+        discovery = mapped.filter { it.key == ExploreSectionKey.DISCOVER }.flatMap { it.items },
+        localAwarenessPreview = emptyList(),
+        communityFootprintsPreview = null,
+        origin = origin?.toDomainOrNull(),
+        place = place?.toDomain(),
+        sections = mapped,
+        hiddenGemsAccess = if (hiddenGems == HiddenGemsAccessDto.AVAILABLE) HiddenGemsAccess.AVAILABLE else HiddenGemsAccess.PLUS_REQUIRED,
+    )
+}
+
+fun SearchType.toDto(): SearchTypeDto = when (this) {
+    SearchType.ALL -> SearchTypeDto.ALL
+    SearchType.PLACE -> SearchTypeDto.PLACE
+    SearchType.DESTINATION -> SearchTypeDto.DESTINATION
+}
+
+/** Results of an unknown type, or without the object their type names, are dropped (null). */
+fun SearchResultDto.toDomainOrNull(): SearchResult? = when (type) {
+    SearchResultTypeDto.PLACE -> place?.let { placeDto ->
+        val placeRef = placeDto.toDomain()
+        val center = location.toDomainOrNull()
+        SearchResult(
+            kind = SearchResultKind.AREA,
+            id = placeRef.id,
+            title = placeRef.name,
+            subtitle = placeRef.adminName,
+            location = center,
+            area = Area(id = placeRef.id, name = placeRef.name, parentName = placeRef.adminName, center = center, bounds = null),
+            place = placeRef,
+            destination = null,
+            score = score,
+        )
+    }
+    SearchResultTypeDto.DESTINATION -> destination?.let { destinationDto ->
+        val summary = destinationDto.toDomain()
+        SearchResult(
+            kind = SearchResultKind.DESTINATION,
+            id = summary.id,
+            title = summary.name,
+            subtitle = summary.regionName ?: summary.categoryLabel,
+            location = location.toDomainOrNull() ?: summary.location,
+            area = null,
+            place = summary.place,
+            destination = summary,
+            score = score,
+        )
+    }
+    SearchResultTypeDto.UNKNOWN -> null
+}
+
+/** Hidden Gems are destination summaries in 0.2.0. */
+fun DestinationSummaryDto.toHiddenGem(): HiddenGem = HiddenGem(id = id, destination = toDomain(), summary = null, whyHidden = null)
+
+/** A destination detail as a Hidden Gem, or null when the server does not mark it as one. */
+fun DestinationDetailDto.toHiddenGemOrNull(): HiddenGem? {
+    if (!isHiddenGem) return null
+    val detail = toDomain()
+    val summary = DestinationSummary(
+        id = detail.id,
+        name = detail.name,
+        regionName = detail.regionName,
+        location = detail.location,
+        coverPhoto = detail.primaryPhoto,
+        crowd = detail.crowd,
+        distanceMeters = detail.distanceMeters,
+        travelMinutes = null,
+        category = detail.category,
+        categoryLabel = detail.categoryLabel,
+        place = detail.place,
+        countryCode = detail.countryCode,
+        isHiddenGem = true,
+    )
+    return HiddenGem(id = detail.id, destination = summary, summary = detail.description, whyHidden = null)
+}

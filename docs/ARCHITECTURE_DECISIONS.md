@@ -199,3 +199,83 @@ A001–A099 platform, A100–A199 design/brand, A200–A299 contract/data, A300�
   `GET /api/v1/maps/regions/{id}/manifest` and Range-capable `GET /api/v1/maps/files/{token}`.
 * **Real code paths**: The downloader, resume, SHA-256 verification, atomic install and offline rendering are the real code, unchanged.
 * **Optional network source**: Setting `rova.demo.mapServerUrl` makes demo manifests point at the local dev map server, so downloads cross the network.
+
+### ADR-A200: Domain models and interfaces follow canonical contract 0.2.0 (Lane C-contract)
+* **Date**: 2026-12-17. Supersedes the draft-based parts of ADR-A006.
+* **Decision**: `:core:model` and `:core:data` express the canonical contract faithfully. Types other lanes already use keep their names and gain only defaulted fields: `CrowdLevel`, `CrowdClassification`, `CrowdCondition`, `MapRegion`, `MapRegionManifest`, `OfflinePackage`, `CrowdHeatCell`, `Freshness` and `UserPreferencesRepository`.
+* **Replaced**: Where the contract models something different, the types are replaced: Local Awareness tips, footprints, creator drafts and referrals, notification types and preferences. No lane branch used them yet.
+* **No invented values**: Fields with no contract source stay null and are documented, for example `occupancyPercent`, `travelMinutes` and `referralLink`.
+* **Record**: Every change and its affected lanes are listed in `docs/android/CONTRACT_COORDINATION.md` ("Android interface changes").
+
+### ADR-A201: `verifyContractPin` checks the canonical contract only
+* **Decision**: The task in `build-logic` reads `../contracts/openapi.yaml`.
+* **Checks**: The pin must name `source=../contracts/openapi.yaml`, and `info.version` and the SHA-256 must match. The hash is computed over CRLF→LF normalised bytes, so `core.autocrlf=true` checkouts match `contracts/openapi.sha256`.
+* **Wiring**: The task is part of `check` and runs before every `:core:network` unit test. The Android draft fallback and `android/contract/spectral.yaml` are removed.
+
+### ADR-A202: Retrofit layout: one service per domain, operationId names, absolute paths
+* **Services**: 13 interfaces cover the 65 app-facing operations. Function names are the contract `operationId`s.
+* **Paths and base URL**: Paths are absolute (`/api/v1/...`) and copied from the contract, so the base URL is the host root. DEMO always uses `https://demo.rova.invalid/`.
+* **Calls**: Every method returns `Response<T>` and goes through `safeApiCall`. Optional query parameters are nullable, so null omits them.
+* **Not configured**: Without a valid base URL, `RovaRetrofit` returns a proxy that fails with `NotConfigured("api")` before any request.
+
+### ADR-A203: DTO conventions mirror the schema exactly
+* **Names**: The class `@SerialName` is the schema name, and property `@SerialName`s are the contract names.
+* **Required and nullable**: A required property has no Kotlin default; an optional one has a default. Nullability follows `anyOf [T, null]`.
+* **Raw values**: Timestamps stay strings until the mapper parses them. Free-form objects are `JsonObject`.
+* **`RovaJson`**: `ignoreUnknownKeys`, `explicitNulls = true`, `encodeDefaults = false` (optional request fields left at their default use the server default), `coerceInputValues = false`.
+* **Why**: The conformance test can then compare descriptors with schemas mechanically, and missing required data fails loudly instead of defaulting.
+
+### ADR-A204: Unknown enum values decode to `UNKNOWN`
+* **Decision**: Each contract enum is a Kotlin `WireEnum` with a custom string serializer, with no ENUM descriptor, so the library never coerces values. Unknown wire values become `UNKNOWN`, and encoding `UNKNOWN` throws.
+* **Mappers**: They neutralise `UNKNOWN`: crowd → unavailable, tier → free, visibility → private, application status → pending, and list items are dropped.
+* **Conformance**: A registry lets the conformance test compare every enum's values with the contract.
+* **Why**: An additive minor contract version must not break older apps.
+
+### ADR-A205: `@BaseOkHttpClient` with environment interceptors last
+* **Base client**: `@BaseOkHttpClient` has the application interceptors User-Agent → X-Request-ID → Idempotency-Key → `@EnvironmentInterceptors`, plus the DEBUG redacting logger as a network interceptor. It carries no token.
+* **API client**: Derived with `newBuilder()`. `AuthInterceptor` is inserted before the environment interceptors, and the refresh authenticator is added.
+* **Auth client**: Derived as well, with no auth and its own `Dispatcher`.
+* **Other modules**: They derive from the base client.
+* **Why**: The DEMO backend sees exactly the headers a live server sees, and one connection pool is shared.
+
+### ADR-A206: Single-flight refresh shared by the authenticator and the auth interceptor
+* **Decision**: `TokenRefreshCoordinator` serialises 401 handling with a `Mutex`. Requests that waited reuse the new token, so concurrent 401s cause one refresh. This also avoids `refresh_token_reused`.
+* **Rules**: Only `token_expired` (or a code-less 401) refreshes. Other codes, a failed refresh or a rejected retry call `onSessionRevoked()` once (AUTHENTICATION.md client rules).
+* **DEMO 401s**: The DEMO backend answers in an application interceptor, so OkHttp's `Authenticator` never sees its 401s. `AuthInterceptor` applies the same coordinator to 401s that have no `networkResponse`.
+
+### ADR-A207: Idempotency keys only where the contract declares them
+* **Which calls**: `@Idempotent` marks the five operations with an `Idempotency-Key` header parameter. An application interceptor adds a UUID once per logical call, so OkHttp retries and the 401 retry reuse it.
+* **Queued mutations**: An explicit key from a pending mutation is never replaced.
+* **Other mutations**: They get no key. Wishlist `PUT`/`DELETE` are idempotent by design.
+
+### ADR-A208: Client-sent request IDs
+* **Decision**: Each call sends `X-Request-ID` (UUID, shared by its retries), as API_ROUTES.md allows. `RequestIdTracker` records the echoed header for support screens.
+* **Errors**: Error results carry `request_id` from the body, with the header as the fallback.
+
+### ADR-A209: Error mapping into the existing `RovaError`
+* **Mapping**:
+  * 400/409/422 → `Validation`, now with defaulted `code`, `requestId` and `httpStatus`.
+  * 401 → `SessionExpired`, except the sign-in `id_token` codes → `Forbidden`.
+  * 403 → `Forbidden(code)` and 404 → `NotFound`.
+  * 429 → `RateLimited(Retry-After)`.
+  * 503 `<dependency>_not_configured` → `NotConfigured("<dependency>")`, and `creator_terms_not_published` → `NotConfigured("creator_terms")`.
+  * Other statuses → `Server`.
+* **Why no new subtype**: Lane A owns `RovaError` and other lanes may have exhaustive `when`s. Adding defaulted properties is source-compatible; adding a subtype is not.
+
+### ADR-A210: Three-state PATCH fields
+* **Context**: The backend applies PATCH bodies with `exclude_unset`, so an explicit `null` clears a value (`travel_theme`, `review`, quiet hours).
+* **Decision**: PATCH DTOs use `PatchField` (`Absent`, `Value(null)`, `Value(x)`). Because `RovaJson` does not encode defaults, `Absent` is never sent.
+
+### ADR-A211: Crowd data is mapped without inventing values
+* **Decision**: A null crowd object, an `unavailable` status and an unknown status all become `CrowdCondition.Unavailable` with the server's reason, never low. Requested ids missing from `/crowds/conditions` are unavailable.
+* **Numbers**: `occupancyPercent` is always null because the contract has no denominator. `estimatedVisitors` is kept for `observed` data only.
+* **Quiet Nearby**: Unverified alternatives never carry a "less crowded" reason.
+
+### ADR-A212: Conformance from the YAML; schema-generated samples replace missing examples
+* **Conformance**: `ContractConformanceTest` parses the pinned YAML with SnakeYAML. It checks every Retrofit method's verb and path, its path, query and header parameters, its operationId, `@Idempotent`, client choice, and request/response DTOs. For every reachable schema it checks property names, required versus default, nullability, types, `$ref`s and enum values. It also lists any app-facing operation without a method.
+* **Examples**: Contract 0.2.0 has no `example`s. `ResponseDecodingTest` decodes any examples the contract gains, plus FULL and MINIMAL instances generated from every response schema, and runs the production mappers on them.
+
+### ADR-A213: Location parameters in requests
+* **Discovery queries**: Device coordinates are rounded to 3 decimals (about 110 m). A manual area sends `place_id` where the operation accepts it, otherwise its centre.
+* **Verification payloads**: Footprint, tip and crowd observation payloads are sent unrounded because the server verifies presence with them and does not store them. They are never logged.
+* **No location**: `AreaSelection.None` sends nothing and returns `location_required`.

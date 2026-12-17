@@ -19,25 +19,24 @@ dependencies {
     implementation(libs.retrofit.kotlinx.serialization)
 
     testImplementation(libs.okhttp.mockwebserver3)
+    // Test-only YAML parser for the OpenAPI conformance tests.
     testImplementation(libs.snakeyaml)
 }
 
 /*
- * Contract pin (Task 4, ADR-A201). Source order: the canonical ../contracts/openapi.yaml
- * (Kiro Cloud) when present, otherwise the temporary Android draft. The unit tests read the
- * pinned contract, so they depend on the pin check.
+ * Contract pin (Tasks 4 and 7, ADR-A012, ADR-A201). The canonical ../contracts/openapi.yaml is
+ * published by Kiro Cloud; there is no Android draft. Unit tests read the pinned contract, so they
+ * depend on the pin check and are re-run when the contract or the pin changes.
  */
 val repositoryRootDir: File = rootDir.parentFile
 val canonicalContractFile = File(repositoryRootDir, "contracts/openapi.yaml")
-val draftContractFile = rootProject.file("contract/openapi.android-draft.yaml")
 val contractPinFile = rootProject.file("contract/CONTRACT_PIN")
 
 val verifyContractPin = tasks.register<VerifyContractPinTask>("verifyContractPin") {
     group = "verification"
-    description = "Checks android/contract/CONTRACT_PIN against the canonical contract or the Android draft."
+    description = "Checks android/contract/CONTRACT_PIN against the canonical contracts/openapi.yaml."
     repositoryRoot.set(repositoryRootDir.absolutePath)
     canonicalContract.set(canonicalContractFile)
-    draftContract.set(draftContractFile)
     pinFile.set(contractPinFile)
 }
 
@@ -46,7 +45,7 @@ tasks.named("check") { dependsOn(verifyContractPin) }
 tasks.withType<Test>().configureEach {
     dependsOn(verifyContractPin)
     systemProperty("rova.repoRoot", repositoryRootDir.absolutePath)
-    inputs.files(canonicalContractFile, draftContractFile, contractPinFile)
+    inputs.files(canonicalContractFile, contractPinFile)
         .withPropertyName("rovaContract")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

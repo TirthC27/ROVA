@@ -5,16 +5,23 @@ import com.rova.core.common.config.BuildEnvironment
 import com.rova.core.network.auth.AuthInterceptor
 import com.rova.core.network.auth.AuthTokenSource
 import com.rova.core.network.auth.TokenRefreshAuthenticator
+import com.rova.core.network.auth.TokenRefreshCoordinator
 import okhttp3.Dispatcher
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.time.Duration
 
 /**
- * Builds the two OkHttp clients. Kept free of Hilt so tests build exactly what the app uses.
+ * Builds the app's OkHttp clients. Free of Hilt so tests build exactly what the app uses.
  *
- * Interceptor order (application level): User-Agent, Idempotency-Key, request-ID capture, then
- * auth (API client only). Network level: the redacting logger, DEBUG builds only, so it sees
- * each attempt including the authenticator's retry.
+ * Application interceptor order:
+ * - base (`@BaseOkHttpClient`): User-Agent, X-Request-ID, Idempotency-Key, environment interceptors
+ * - API client: User-Agent, X-Request-ID, Idempotency-Key, **Auth**, environment interceptors
+ *
+ * Environment interceptors are always last, so the DEMO backend sees exactly the headers a live
+ * server would. The redacting logger is a network interceptor (DEBUG builds only) and so sees
+ * each attempt, including the authenticator's retry. It does not see DEMO traffic, which is
+ * answered before the network.
  */
 object RovaHttpClients {
     val CONNECT_TIMEOUT: Duration = Duration.ofSeconds(15)
@@ -22,13 +29,14 @@ object RovaHttpClients {
     val WRITE_TIMEOUT: Duration = Duration.ofSeconds(30)
     val CALL_TIMEOUT: Duration = Duration.ofSeconds(60)
 
-    /** Base settings shared by both clients. */
+    /** The shared base client (`@BaseOkHttpClient`). */
     fun base(
         config: AppConfig,
         osRelease: String?,
         requestIdTracker: RequestIdTracker,
+        environmentInterceptors: Collection<Interceptor>,
         logSink: ((String) -> Unit)?,
-    ): OkHttpClient.Builder = OkHttpClient.Builder()
+    ): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(CONNECT_TIMEOUT)
         .readTimeout(READ_TIMEOUT)
         .writeTimeout(WRITE_TIMEOUT)
@@ -37,25 +45,50 @@ object RovaHttpClients {
         .followRedirects(false)
         .followSslRedirects(false)
         .addInterceptor(UserAgentInterceptor(config.versionName, osRelease))
-        .addInterceptor(IdempotencyKeyInterceptor())
         .addInterceptor(RequestIdInterceptor(requestIdTracker))
+        .addInterceptor(IdempotencyKeyInterceptor())
+        .apply { environmentInterceptors.forEach { addInterceptor(it) } }
         .apply {
             if (logSink != null && config.environment == BuildEnvironment.DEBUG) {
                 addNetworkInterceptor(RedactingHttpLogger(logSink))
             }
         }
-
-    /** Client for all API services: bearer token plus single-flight refresh on 401. */
-    fun apiClient(base: OkHttpClient.Builder, tokenSource: AuthTokenSource): OkHttpClient = base
-        .addInterceptor(AuthInterceptor(tokenSource))
-        .authenticator(TokenRefreshAuthenticator(tokenSource))
         .build()
 
     /**
-     * Client for `/auth/...`: no token injection, no authenticator and its own dispatcher, so a
-     * refresh can run while API calls are blocked waiting for it.
+     * Client for all API services except `/auth/google` and `/auth/refresh`: bearer token plus the
+     * single-flight refresh on 401. Auth is inserted before [environmentInterceptors].
      */
-    fun authClient(base: OkHttpClient.Builder): OkHttpClient = base
+    fun api(
+        base: OkHttpClient,
+        tokenSource: AuthTokenSource,
+        environmentInterceptors: Collection<Interceptor>,
+    ): OkHttpClient {
+        val coordinator = TokenRefreshCoordinator(tokenSource)
+        return base.newBuilder()
+            .insertBeforeEnvironment(AuthInterceptor(tokenSource, coordinator), environmentInterceptors)
+            .authenticator(TokenRefreshAuthenticator(coordinator))
+            .build()
+    }
+
+    /**
+     * Client for `/auth/google` and `/auth/refresh`: no token injection, no authenticator and its
+     * own dispatcher, so a refresh can run while API calls are blocked waiting for it.
+     */
+    fun auth(base: OkHttpClient): OkHttpClient = base.newBuilder()
         .dispatcher(Dispatcher())
         .build()
+
+    /**
+     * Adds [interceptor] to this builder's application interceptors just before the first of
+     * [environmentInterceptors] (or at the end when there are none).
+     */
+    fun OkHttpClient.Builder.insertBeforeEnvironment(
+        interceptor: Interceptor,
+        environmentInterceptors: Collection<Interceptor>,
+    ): OkHttpClient.Builder = apply {
+        val list = interceptors()
+        val index = list.indexOfFirst { existing -> environmentInterceptors.any { it === existing } }
+        if (index < 0) list.add(interceptor) else list.add(index, interceptor)
+    }
 }

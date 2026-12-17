@@ -4,7 +4,10 @@ import com.rova.core.common.result.DataResult
 import com.rova.core.model.Freshness
 import com.rova.core.model.Page
 
-/** DTOs of cursor-paginated responses (`items` plus nullable `next_cursor`). */
+/**
+ * DTOs of cursor-paginated responses (`items` plus nullable `next_cursor`). Cursors are opaque:
+ * pass `next_cursor` back as `cursor` unchanged and never parse it.
+ */
 interface CursorPageDto<T> {
     val items: List<T>
     val nextCursor: String?
@@ -12,17 +15,25 @@ interface CursorPageDto<T> {
 
 /**
  * Maps a page DTO to the domain [Page]. Items that [transform] maps to null (for example an
- * unknown enum value the app cannot show) are dropped instead of failing the page.
+ * unknown enum value the app cannot show) are dropped instead of failing the page. A blank
+ * `next_cursor` is treated as the end of the list.
  */
 inline fun <D, T : Any> CursorPageDto<D>.toPage(transform: (D) -> T?): Page<T> =
     Page(items = items.mapNotNull(transform), nextCursor = nextCursor?.takeIf { it.isNotBlank() })
 
-/** Query values for the contract's `cursor` and `limit` parameters. */
-object PageRequest {
-    const val DEFAULT_LIMIT = 20
-    const val MAX_LIMIT = 50
+/** `limit` bounds per operation, from the contract parameter schemas. */
+object PageLimits {
+    /** /explore, /destinations, /search, /local-awareness, hidden gems, /maps/regions. */
+    const val DISCOVERY_MAX = 50
 
-    fun limit(requested: Int?): Int? = requested?.coerceIn(1, MAX_LIMIT)
+    /** /footprints, /footprints/community, /notifications, /creators/referrals, /creators/rewards. */
+    const val ACCOUNT_MAX = 100
+
+    /** /quiet-nearby. */
+    const val QUIET_NEARBY_MAX = 30
+
+    /** Clamps a requested page size into `1..max`; null keeps the server default. */
+    fun clamp(requested: Int?, max: Int): Int? = requested?.coerceIn(1, max)
 }
 
 /**
