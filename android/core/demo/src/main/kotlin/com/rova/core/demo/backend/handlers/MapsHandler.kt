@@ -169,7 +169,8 @@ class MapsHandler(private val s: Services) : DomainHandler {
         val exp = decoded[1].toLongOrNull() ?: throw ApiException.forbidden("invalid_download_token", "This download link is invalid. Fetch a new manifest.")
         if (exp * 1000 <= ctx.now()) throw ApiException.forbidden("download_link_expired", "This download link has expired. Fetch a new manifest.")
         val p = ctx.maps.byPackage(decoded[0]) ?: throw ApiException.notFound("file")
-        return RangeResponder.respond(call.request, call.requestId, ctx.assets, p.assetPath, PMTILES_TYPE, "\"${p.sha256}\"")
+        // The contract declares the download body as application/octet-stream.
+        return RangeResponder.respond(call.request, call.requestId, ctx.assets, p.assetPath, "application/octet-stream", "\"${p.sha256}\"")
     }
 
     private fun token(packageId: String, expEpochSeconds: Long): String =

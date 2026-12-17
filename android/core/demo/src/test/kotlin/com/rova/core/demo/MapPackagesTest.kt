@@ -82,7 +82,8 @@ class MapPackagesTest {
         get(url).use { r ->
             assertEquals(200, r.code)
             assertEquals(size.toString(), r.header("Content-Length"))
-            assertEquals("application/vnd.pmtiles", r.header("Content-Type"))
+            assertEquals("application/octet-stream", r.header("Content-Type"))
+            assertEquals("\"${asset["sha256"]!!.jsonPrimitive.content}\"", r.header("ETag"))
         }
         get(url, "bytes=-100").use { r ->
             assertEquals(206, r.code)
