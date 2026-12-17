@@ -53,6 +53,34 @@ Branch `android/lane-c-contract`, worktree `C:\Users\chuda\rova-lanes\lane-c-con
 
 Not run in this lane: app-level Hilt graph validation (`AuthTokenSource` is bound by `:core:session`, Task 11), whole-project and app builds (instruction: RAM), and any call to a real backend (A-API-02).
 
+## 2026-12-17: Lane B, design system and brand (Tasks 5 and 6)
+
+Branch `android/lane-b-design`. All commands run from `android/` with `./scripts/gw.ps1` (lane mode). Only `:core:designsystem` and `:core:brand` tasks were run; no app or whole-project build. JVM tests run on Robolectric (SDK 36); nothing was run on a device or emulator.
+
+| Command | Scope | Result |
+|---|---|---|
+| `:core:designsystem:testDebugUnitTest` | First run on the interrupted WIP commit `7332fe4` | FAIL: 73 tests, 1 failed (`ReducedMotionTest.progressDotsJumpToTheEndStateUnderReducedMotion`: expected 24.0, was 8.0). The test changed state without publishing the snapshot; fixed with `Snapshot.sendApplyNotifications()` |
+| `:core:designsystem:testDebugUnitTest :core:brand:testDebugUnitTest --continue` | Both modules after the Task 6 code | FAIL: designsystem 78 tests, 1 failed (`progressDotsAnimateWithoutReducedMotion`: width still 8.0 after 3 frames because the tween had not started). Fixed by sampling after 6 frames. Brand: 31 tests, 0 failed |
+| `:core:designsystem:recordRoborazziDebug :core:brand:recordRoborazziDebug --continue` | Record goldens; runs all tests | PASS: 32 + 4 goldens recorded. Review found two 200% font issues (navigation item pill clipping a two-line label, section header breaking "Favourites" mid-word); fixed in `Navigation.kt` and `RovaSectionHeader` |
+| `:core:designsystem:recordRoborazziDebug` | Re-record after the fixes | PASS (32 goldens re-recorded) |
+| `:core:designsystem:verifyRoborazziDebug :core:brand:verifyRoborazziDebug --continue` | Golden comparison plus all unit tests | PASS: designsystem 78/78, brand 31/31. Roborazzi summaries: 32 unchanged, 4 unchanged |
+| `:core:brand:preReleaseBuild` | Release gate (ADR-A104) | FAIL, as intended: `verifyBrandAssets` lists four violations (`approved=false`, placeholder marker in `RovaBrandPaths.kt`, `app/src/main/res/drawable/ic_launcher_placeholder_foreground.xml` present, `ic_launcher.xml` references it), names A-BRAND-01, states that debug builds are not affected and gives the fix |
+| `:core:brand:assembleDebug` | Debug build unaffected by the gate | PASS. `verifyBrandAssets` does not appear in the log |
+| `:core:brand:compileReleaseKotlin -m` | Dry run of the release compile graph | PASS: `verifyBrandAssets` → `preReleaseBuild` → `compileReleaseKotlin` |
+| `:core:designsystem:verifyRoborazziDebug` | After adding one more test (semantic colours identical in Beach and Mountain) | PASS: 79/79; Roborazzi 32 unchanged |
+
+Coverage of the final runs:
+
+- `ContrastTest` (9): WCAG ratios for all four palettes, approved Beach values unchanged, Burnt Terracotta routed to #A9433E for body text, scrim, semantic colours.
+- `TokenParserTest` (10) and `TokenSourceTest` (2): the shipped token file parses without warnings and equals the fallback; Beach light cannot be overridden; missing roles, bad colours, low contrast, bad schema and unapproved "APPROVED" entries fall back; the real asset loads through the asset manager.
+- `ReducedMotionTest` (8): animator scale 0 means reduced motion; `RovaTheme` default; `RovaMotion.spec()` snaps; progress dots jump under reduced motion and animate otherwise; skeleton pulse static under reduced motion and moving otherwise.
+- `ComponentBehaviourTest` (18): unread state announced, 48 dp targets, filter chip and navigation selection semantics, choice card radio role, segmented control stacking at 200%, points badge descriptions, decorations hidden, avatar label and initials, skeleton "Loading", organic card growth at 200% and click semantics, demo ribbon, semantic colours identical across themes.
+- `ComponentScreenshotTest` (32 goldens) and `BrandScreenshotTest` (4 goldens).
+- `BrandGeometryTest` (5): viewport and aspect ratio kept by `toImageVector()`, never mirrored, invalid masters rejected, marker file agrees with `RovaBrandPaths`.
+- `BrandComponentTest` (8): native aspect ratio, placeholder boxes, clear space, compact fallbacks, decorative by default, "ROVA" / "ROVA Plus" labels.
+- `BrandColorsTest` (5): Beach terracotta/espresso, Mountain primary/text, reversed on dark and photos, brand colour contrast.
+- `BrandAssetRulesTest` (9): release-check logic, including the repository as committed failing the check.
+
 ## Not yet run
 
 | Suite | Reason |
@@ -60,3 +88,5 @@ Not run in this lane: app-level Hilt graph validation (`AuthTokenSource` is boun
 | Instrumented tests on `Medium_Phone_API_36.0` | No instrumented tests exist yet. The emulator has not been started. |
 | Contract tests against a running backend or the demo backend | The JVM conformance and MockWebServer tests pass (Lane C-contract, above). No request has reached a real or demo backend yet. |
 | Integration tests against a backend | No staging API is available (A-API-02). |
+| Design-system and brand components on a device (TalkBack, real font scaling, animator settings) | Lane B ran JVM tests only; no feature screen uses the components yet. |
+| Brand goldens with the real masters | The masters do not exist (A-BRAND-01). |

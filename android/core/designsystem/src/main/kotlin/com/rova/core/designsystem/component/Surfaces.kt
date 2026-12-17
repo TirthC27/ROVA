@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -24,11 +27,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rova.core.designsystem.R
 import com.rova.core.designsystem.theme.RovaTheme
+
+/** Test tag of the progress dot at [index] (unmerged semantics tree). */
+fun progressDotTestTag(index: Int): String = "rova_progress_dot_$index"
 
 @Composable
 fun RovaCard(
@@ -56,7 +65,12 @@ fun PhotoUnavailable(modifier: Modifier = Modifier) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Filled.HideImage, contentDescription = null, tint = RovaTheme.colors.textSecondary)
-            Text(description, style = RovaTheme.typography.technical, color = RovaTheme.colors.textSecondary)
+            Text(
+                description,
+                style = RovaTheme.typography.technical,
+                color = RovaTheme.colors.textSecondary,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
@@ -76,12 +90,20 @@ fun RovaProgressDots(
     ) {
         repeat(count) { index ->
             val active = index == activeIndex
-            val width by animateDpAsState(if (active) 24.dp else 8.dp, label = "dotWidth")
+            val motion = RovaTheme.motion
+            val width by animateDpAsState(if (active) 24.dp else 8.dp, animationSpec = motion.spec(), label = "dotWidth")
             val color by animateColorAsState(
                 if (active) RovaTheme.colors.primary else RovaTheme.colors.accentMuted,
+                animationSpec = motion.spec(),
                 label = "dotColor",
             )
-            Box(Modifier.height(8.dp).width(width).background(color, RovaTheme.shapes.pill))
+            Box(
+                Modifier
+                    .testTag(progressDotTestTag(index))
+                    .height(8.dp)
+                    .width(width)
+                    .background(color, RovaTheme.shapes.pill),
+            )
         }
     }
 }
@@ -122,14 +144,28 @@ fun RovaBackground(modifier: Modifier = Modifier, content: @Composable () -> Uni
     Box(modifier = modifier.fillMaxSize().background(RovaTheme.colors.background)) { content() }
 }
 
+/**
+ * Section title (for example "Nearby Favourites") with an optional trailing action such as
+ * "View on Map". When both do not fit on one line (large font scale, narrow screens) the
+ * action moves below the title instead of squeezing it into broken words.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RovaSectionHeader(text: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
-    Row(
-        modifier = modifier.padding(horizontal = RovaTheme.spacing.screenHorizontal),
-        verticalAlignment = Alignment.CenterVertically,
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = RovaTheme.spacing.screenHorizontal),
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(RovaTheme.spacing.xxs),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary, modifier = Modifier.weight(1f))
+        Text(
+            text,
+            style = RovaTheme.typography.title,
+            color = RovaTheme.colors.textPrimary,
+            modifier = Modifier.semantics { heading() },
+        )
         trailing()
     }
 }

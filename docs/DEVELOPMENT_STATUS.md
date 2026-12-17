@@ -80,8 +80,8 @@ _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code 
 | 2b | A | Demo/Live flavours and environment bindings | IN_PROGRESS | ADR-A013 |
 | 3 | B | Screen inventory | IN_PROGRESS | `docs/android/SCREEN_INVENTORY.md`, `screen-specs/` |
 | 4 | C | Pin the canonical contract | IMPLEMENTED | 0.2.0 pinned in `android/contract/CONTRACT_PIN`. `:core:network:verifyContractPin` checks the canonical `../contracts/openapi.yaml` only (LF-normalised SHA-256, version, source), runs before every `:core:network` unit test and fails on a mismatch (checked 2026-12-17). The Android draft and its Spectral ruleset are deleted |
-| 5 | B | Design system | IN_PROGRESS | |
-| 6 | B | Brand components | IN_PROGRESS | A-BRAND-01 |
+| 5 | B | Design system | IMPLEMENTED | `docs/android/COMPONENT_REGISTRY.md`. 79 JVM tests and 32 screenshot goldens pass (Robolectric/Roborazzi); not yet checked on a device. Beach light approved; Mountain and both dark palettes are proposed tokens from `tokens.json` (A-BRAND-02); interim fonts (A-BRAND-03). ADR-A100–A102, A105, A106 |
+| 6 | B | Brand components | IMPLEMENTED | Components render labelled placeholders until the masters exist (A-BRAND-01, `docs/android/BRAND_PROVENANCE.md`). `verifyBrandAssets` fails release builds by design; debug builds unaffected. 31 JVM tests and 4 goldens pass. ADR-A103, A104 |
 | 7 | C | Typed network client (canonical 0.2.0) | IMPLEMENTED | All 65 app-facing operations in 13 Retrofit services, with hand-written DTOs, domain mappers, the OkHttp stack (`@BaseOkHttpClient`, auth, single-flight refresh, idempotency, request IDs, redacting logger) and the Hilt module. 48 JVM tests pass: YAML conformance, decoding, MockWebServer. Not integrated: no screen uses it, `AuthTokenSource` is not bound yet (Task 11) and no backend call has run. `core/model` and `core/data` interfaces updated to the contract (`docs/android/CONTRACT_COORDINATION.md`) |
 | 8 | C | Database, preferences, secure storage | IN_PROGRESS | |
 | 9 | D | Location and permissions | IN_PROGRESS | |
