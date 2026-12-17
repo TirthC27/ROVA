@@ -1,0 +1,36 @@
+{
+  "_comment": "DEMO MODE ONLY (ADR-A014, ADR-A403). Offline map packages served by the in-app demo backend. Tiles are real Protomaps basemap extracts (OpenStreetMap, ODbL) produced with `pmtiles extract` into the gitignored android/devtools/maps/data/tiles/. The Gradle task prepareDemoMapAssets copies them into generated assets and writes demo/maps/packages.json with the real size_bytes and sha256. Bounding boxes are [west, south, east, north]. Neither extent is an administrative boundary, so no outline is published unless devtools/maps/data/boundaries/<region_id>.geojson exists.",
+  "source_url": "https://build.protomaps.com/20261217.pmtiles",
+  "build": "20261217",
+  "basemap_schema": "protomaps-basemap-v4",
+  "data_as_of": "2026-12-17T04:00:00Z",
+  "attribution": "Protomaps © OpenStreetMap contributors (ODbL)",
+  "license_name": "ODbL-1.0",
+  "license_url": "https://www.openstreetmap.org/copyright",
+  "regions": [
+    {
+      "region_id": "2716479d-b724-4ea7-8f23-228bbd5480da",
+      "package_id": "8f1c6a52-0d3e-4b7a-9c41-5e2b7d9a0c11",
+      "slug": "south-goa",
+      "name": "South Goa",
+      "file": "south-goa-20261217-z15.pmtiles",
+      "version": 20261217,
+      "bbox": [73.85, 14.85, 74.25, 15.35],
+      "min_zoom": 0,
+      "max_zoom": 15,
+      "extract_command": "pmtiles extract https://build.protomaps.com/20261217.pmtiles south-goa-20261217-z15.pmtiles --bbox=73.85,14.85,74.25,15.35 --maxzoom=15 (Lane D devtools/maps/extract.ps1)"
+    },
+    {
+      "region_id": "5c1f0a9e-3b7d-4e62-9a85-1d4f6b2c8e37",
+      "package_id": "a3d9e7f0-6b21-4c58-8e0d-2f7a1c5b9d42",
+      "slug": "north-goa",
+      "name": "North Goa",
+      "file": "north-goa-20261217-z15.pmtiles",
+      "version": 20261217,
+      "bbox": [73.70, 15.45, 74.00, 15.80],
+      "min_zoom": 0,
+      "max_zoom": 15,
+      "extract_command": "pmtiles extract https://build.protomaps.com/20261217.pmtiles north-goa-20261217-z15.pmtiles --bbox=73.70,15.45,74.00,15.80 --maxzoom=15 --download-threads=4"
+    }
+  ]
+}

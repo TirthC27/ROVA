@@ -362,3 +362,88 @@ A001–A099 platform, A100–A199 design/brand, A200–A299 contract/data, A300�
 
 ### ADR-A309: Development map stack from open data, gitignored
 * **Decision**: `android/devtools/maps` downloads pinned tools and assets, extracts real regional PMTiles from a pinned Protomaps daily build (`pmtiles extract`, permitted by Protomaps' download documentation), generates contract 0.2.0 region, detail and manifest responses with real sizes and SHA-256, and serves them with Range and expiring URLs. All outputs stay in gitignored `devtools/maps/data` and `devtools/maps/tools`. Debug builds of `:core:maps` bundle the generated glyph subset and sprite as assets.
+
+### ADR-A400: The demo backend is an in-process interceptor that serves every app-facing operation
+* **Date**: 2026-12-17 (Lane Demo, D1).
+* **Decision**: `:core:demo` contributes `DemoBackendInterceptor` with `@Binds @IntoSet @EnvironmentInterceptors`.
+  * It answers every request to `demo.rova.invalid` in-process and passes other hosts through.
+  * It implements all app-facing operations of contract 0.2.0 (every `/api/v1/**` except `/internal/**`, `/billing/webhooks/**` and `/ingest/**`), plus static `/demo-assets/**`.
+* **Why**: Demo and live run the same Retrofit client, DTOs, caches and UI. Only the transport differs (ADR-A013). The reserved `.invalid` host can never leak demo traffic to a real server.
+* **Alternatives**:
+  * A local HTTP server (MockWebServer) on device: rejected because of the extra port, lifecycle and cleartext configuration.
+  * Fake repositories: rejected because they bypass the network layer and the contract.
+
+### ADR-A401: Router, one handler per contract tag, explicit-null wire models
+* **Decision**: A route table maps (method, path template) to handlers: auth, profile, explore, local-awareness, crowds, offline-maps, wishlist-footprints, notifications, support, subscriptions, creators, and demo assets.
+  * Responses are kotlinx.serialization data classes with `JsonNamingStrategy.SnakeCase`, `explicitNulls` and `encodeDefaults`, so absent data is `null` and never omitted.
+  * Requests are parsed as `JsonObject` with a validator that reproduces the backend's 422 `validation_failed` and `field_errors`, including presence-sensitive PATCH semantics.
+  * The error envelope, `X-Request-ID`, opaque cursors, freshness and `Idempotency-Key` replay follow `backend/app/core`.
+  * Business rules are ported from the backend modules: Quiet Nearby ranking, entitlement view and Trip Pass stacking, referral conversion, footprint points, consent side effects and account deletion.
+  * API calls get a deterministic 80–250 ms latency (`DemoBackendConfig`); tests switch it off.
+  * All API calls run under one lock. Static assets and map files are streamed outside it.
+
+### ADR-A402: Separate seeded Room database with versioned, relative-time seeds
+* **Decision**: The demo backend owns `rova-demo-backend.db` (31 tables).
+  * It is seeded on first use from `assets/demo/seed/*.json` (`seed_version`). It reseeds when the version changes: all tables and AUTOINCREMENT counters are cleared.
+  * IDs are fixed UUIDs. Times are relative to the seeding instant, so seeding twice with one clock is byte-identical.
+  * No migrations: the schema uses destructive fallback because the content is reproducible.
+  * Reset is `ActivityManager.clearApplicationUserData()`, which wipes the whole demo sandbox. The next launch reseeds.
+* **Why**: The owner needs mutations that really persist, plus a reproducible starting point. Relative times keep "2 days ago" and 30-day validity coherent on any date.
+
+### ADR-A403: Generated map assets with real checksums; one style source per package
+* **Decision**: The Gradle task `prepareDemoMapAssets`, registered through `androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(...) }`, copies the gitignored Goa extracts, glyphs and sprites.
+  * It writes `demo/maps/packages.json` with the files' real size and SHA-256, and renders `demo/maps/style.json` from a copy of Lane D's light template.
+  * Each template layer is emitted once per package source (`south-goa`, `north-goa`), because the extents do not overlap and a combined archive would add about 12 MB.
+  * The build fails with the exact `pmtiles extract` commands when data is missing.
+  * Manifests list a single `tiles` asset; glyphs and sprites for offline rendering are Lane D's app assets.
+  * North Goa was extracted from the same Protomaps build `20261217` (bbox 73.70,15.45,74.00,15.80, z15, 7,341,151 bytes).
+  * The dev map server is optional: `@DemoMapServerUrl String`, bound by the app from `rova.demo.mapServerUrl`.
+* **Why**: The downloader, checksum, install and offline renderer are exercised with real bytes. Checksums can never drift from the bundled files.
+* **Follow-up**: After Lane D merges, read the style template from `core/maps` instead of the copy.
+
+### ADR-A404: Deterministic, labelled crowd simulation
+* **Decision**: `score = popularity × hourCurve(profile, IST hour) × dayFactor × season × holiday + hash noise`, with contract levels low / moderate / high.
+  * Below a simulated sample threshold the condition is `unavailable` / `insufficient_sample`, never quiet.
+  * Conditions use `status = estimated`, `basis = rova_contributor_sample`, `estimated_visitors = null` and `reason = demo_simulation`.
+  * Predictions use `method = demo_simulation_v1`, `holdout_accuracy = null` and a "Simulated demo forecast" disclaimer.
+  * Quiet Nearby uses the backend ranking unchanged.
+* **Why**: The contract has no "demo" basis value. `rova_contributor_sample` makes the UI render exactly what live estimated data looks like, while the free-text `reason` and the disclaimer label the data. Determinism makes the busy Palolem → quieter Cola/Butterfly/Talpona journey reproducible.
+
+### ADR-A405: Demo test accounts sign in through the real sign-in contract
+* **Decision**: `DemoAccountDirectory` lists three fictional accounts. `idTokenFor(id)` returns `demo-id-token:<id>`, which only the demo backend accepts at `POST /auth/google`. `GoogleIdTokenProvider` returns `NotConfigured` in demo builds.
+  * Demo tokens are reusable. The backend's one-time ID-token rule is not simulated.
+  * A deleted demo account signs up again as a new, empty user.
+  * Sessions follow ADR-B007: opaque access tokens (15 min) and single-use refresh tokens (60 days) with reuse detection. Both are stored hashed.
+
+### ADR-A406: Simulated billing verifies through a simulated store
+* **Decision**: `SimulatedBillingChannel` (kind `SIMULATED`) offers the server catalogue's products (`demo_rova_plus_monthly_in`, `demo_rova_plus_monthly_intl`, `demo_rova_trip_pass_in_day`) with store-formatted prices.
+  * `launchPurchase` shows an `AlertDialog` titled "Simulated purchase. No payment is taken.". Confirm records the purchase in the `store_purchases` table, which stands in for the Google Play Developer API, and emits `Purchased` with a `demo-purchase-<uuid>` token and the quantity.
+  * Only `POST /billing/verify` grants entitlements, using the backend rules:
+    * 422 `trip_pass_duration_invalid` below 3 days, with no entitlement (B-16),
+    * passes stack,
+    * 409 when a token belongs to another account,
+    * a referral converts on a paid purchase.
+* **Simulated, not real**: There is no obfuscated account id check, because the simulated store does not know the signed-in user. A token binds to the first account that verifies it.
+* **Offline proof**: The Ed25519 JWT and JWKS are real (Tink `subtle.Ed25519Sign`, pure Java). The key is derived from `SHA-256("rova-demo-entitlement-key:v<seed_version>")`. It is deterministic per seed and is not a secret.
+
+### ADR-A407: Demo location and controls
+* **Decision**: `DemoLocationProvider` binds the unqualified `LocationProvider`.
+  * Simulation is on by default and returns a fixed fix at Palolem Beach (the P625 point of Q2048357, 12 m accuracy).
+  * When simulation is off, it delegates to `@DeviceLocation LocationProvider` through a `@BindsOptionalOf` declared in `:core:demo`. If that binding is absent, it returns `LocationFix.Unavailable`.
+  * `DemoControlsImpl` persists the toggle in SharedPreferences, labels the dataset "Goa demo dataset v1", and resets with `clearApplicationUserData()`.
+
+### ADR-A408: Contract conformance test validates real responses against the contract
+* **Decision**: The conformance test finds `contracts/openapi.yaml` by walking up from the module directory and executes representative requests for every app-facing operation through the real interceptor, Room database and assets (Robolectric, SDK 36).
+  * Each body is validated with `com.networknt:json-schema-validator` 2.0.8 (draft 2020-12, format assertions on).
+  * Every response schema is copied under `x-demo-responses/<key>` in an in-memory copy of the contract, so inline schemas and `#/components/schemas` `$ref`s resolve without escaping path templates in JSON pointers.
+  * The test fails on an unhandled operation, an undocumented status or a schema violation. A sanity test proves that nested `$ref`, format, enum and explicit-null violations are rejected.
+* **Constraint found**: The development JDK (Oracle JDK 21) enforces JCE provider signing. `javax.crypto.Mac` fails inside Robolectric's sandbox, so HMAC-SHA256 for download links is implemented on `MessageDigest` (RFC 2104).
+
+### ADR-A409: Demo dataset provenance policy
+* **Decision**:
+  * Destinations are real places with coordinates from Wikidata P625 (CC0). OpenStreetMap is used only where no Wikidata item exists, and the reference is recorded (Butterfly Beach, Talpona Beach, Anjuna Flea Market, and Ashwem Beach from the Ashvem village node).
+  * Photos are only the item's P18 file with a free licence and an author, from the Commons `imageinfo`/`extmetadata`; otherwise there is no photo (Colva's file has no author).
+  * Descriptions are short factual texts written for the dataset.
+  * Community content comes from fictional contributors with "(demo)" names and is never attributed to real organisations.
+  * Contact addresses use the reserved `.invalid` domain.
+  * The creator terms are a labelled placeholder page, because the owner has not published terms (B-17).
