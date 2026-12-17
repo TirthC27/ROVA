@@ -11,12 +11,12 @@ import com.rova.core.model.VisualTheme
  *   blush #F5E9E6) and illustration tokens (sage #8C9572, dusty teal #80ABA7). Compiled in
  *   and never overridable by the token file.
  * - Mountain light: PROPOSED Misty Pine tokens from ROVA_MOUNTAIN_THEME_RULES.md, pending owner
- *   approval (BLK-BRAND-02).
- * - Beach dark, Mountain dark: PROPOSED, derived by Kiro Local, pending owner approval.
+ *   approval (docs/BLOCKERS.md A-BRAND-02).
+ * - Beach dark, Mountain dark: PROPOSED, derived by Kiro Local, pending owner approval (A-BRAND-02).
  *
  * The PROPOSED palettes are loaded at runtime from `assets/theme/tokens.json`
- * ([RovaTokenSource]); the constants below are the fallback when the file is missing or
- * invalid. Keep both in sync (`TokenFileTest` fails when they drift).
+ * ([RovaTokenSource], ADR-A100); the constants below are the fallback when the file is missing
+ * or invalid. Keep both in sync (`TokenParserTest` fails when they drift).
  */
 object RovaPalettes {
     val BeachLight = RovaColors(

@@ -2,41 +2,95 @@
 
 Owner: Kiro Local (Lane B owns `core/designsystem` and `core/brand`). Every shared UI component is listed here with its module, purpose and status. Features use these components and do not create parallel versions.
 
-Status values: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`.
+Status values: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`, `BLOCKED`. `IMPLEMENTED` here means the component exists and its JVM tests (Robolectric) and screenshot goldens pass; no component has been checked on a device yet, so none is `VERIFIED`. Test evidence: `docs/android/TEST_REPORT.md`, section "Lane B".
 
-## Theme and tokens (`core/designsystem/theme`)
+Paths below are relative to `android/core/designsystem/src/main/kotlin/com/rova/core/designsystem/` unless stated otherwise.
+
+## Theme and tokens (`theme/`)
 
 | Token set | Source | Approval | Status |
 |---|---|---|---|
-| Beach light colours | Brand rules (Espresso #432719, Burnt Terracotta #BD623E, Warm Ivory #FAF3E7) plus the documented accents (#A9433E, #F5E9E6) and illustration tokens (#8C9572, #80ABA7) | Approved | IN_PROGRESS (Task 2 baseline. Task 5 adds contrast verification.) |
-| Beach dark colours | Derived | Proposed, pending approval (A-BRAND-02) | IN_PROGRESS |
-| Mountain light colours (Misty Pine) | Mountain theme rules | Proposed, pending approval (A-BRAND-02) | IN_PROGRESS (Task 5 makes the source configurable) |
-| Mountain dark colours | Derived | Proposed, pending approval | IN_PROGRESS |
-| Semantic colours (crowd low/moderate/high/unknown, success, error, warning) | Mountain theme rules §4 | Theme-independent | IN_PROGRESS |
-| Typography | Interim platform sans-serif and monospace (ADR-A007) | Pending font approval (A-BRAND-03) | IN_PROGRESS |
-| Spacing / shape / motion (reduced motion flag) | Onboarding rules §3 and §5 | n/a | IN_PROGRESS |
+| Beach light colours | Brand rules: Espresso #432719, Burnt Terracotta #BD623E, Warm Ivory #FAF3E7, plus the documented accents #A9433E, #F5E9E6 and illustration tokens #8C9572, #80ABA7. Compiled in; the token file cannot change it (ADR-A100) | Approved | IMPLEMENTED |
+| Beach dark colours | Derived by Kiro Local. `assets/theme/tokens.json`, fallback `RovaPalettes.BeachDark` | Proposed, pending approval (A-BRAND-02) | IMPLEMENTED |
+| Mountain light colours (Misty Pine) | Mountain theme rules §1, other roles derived. Token file, fallback `RovaPalettes.MountainLight` | Proposed, pending approval (A-BRAND-02) | IMPLEMENTED |
+| Mountain dark colours | Derived by Kiro Local. Token file, fallback `RovaPalettes.MountainDark` | Proposed, pending approval (A-BRAND-02) | IMPLEMENTED |
+| Semantic colours (crowd low/moderate/high/unknown, success, error, warning) | Mountain theme rules §4. One light and one dark set, identical for Beach and Mountain | Theme-independent | IMPLEMENTED |
+| Contrast rules | `RovaContrast`, `RovaContrastRules`: body text ≥ 4.5:1, large text/icons/semantic ≥ 3:1, text over the photo scrim ≥ 4.5:1. All four palettes pass; Burnt Terracotta is 3.82:1 on Warm Ivory, so body-size accent text uses `textAccent` = #A9433E (ADR-A101) | n/a | IMPLEMENTED |
+| Token source | `RovaTokenParser`, `RovaTokenSource`, `rememberRovaThemeTokens()`, `RovaThemeTokens`, `RovaPalette`, `RovaPaletteId`, `TokenApproval`, `TokenOrigin` (ADR-A100) | n/a | IMPLEMENTED |
+| Typography | `RovaTypography` with configurable `displayFamily`, `bodyFamily`, `technicalFamily`. Interim: platform sans-serif and monospace, no bundled font (ADR-A007) | Pending font approval (A-BRAND-03) | IMPLEMENTED |
+| Spacing, shapes, motion | `RovaSpacing` (48 dp touch target, 24 dp screen inset), `RovaShapes` (incl. `organic` = `RovaOrganicShape`), `RovaMotion` (`spec()`, `durationMillis()`) | n/a | IMPLEMENTED |
+| Reduced motion | `rememberReducedMotion()`, `isReducedMotionEnabled()`: system animator duration scale 0 means reduced motion; observed live. `RovaTheme` uses it by default (ADR-A106) | n/a | IMPLEMENTED |
 
-## Components
+## Components (`component/`)
 
 | Component | File | Purpose | Status |
 |---|---|---|---|
-| `RovaTheme` | `theme/RovaTheme.kt` | Root theme. Beach/Mountain × light/dark/system are independent settings. | IN_PROGRESS |
-| `RovaPrimaryButton`, `RovaSecondaryButton` | `component/Buttons.kt` | Pill buttons with a 48 dp minimum touch target | IN_PROGRESS |
-| `RovaNextButton` | `component/Buttons.kt` | Circular onboarding next-arrow button (56 dp) | IN_PROGRESS |
-| `RovaMainHeader` | `component/Chrome.kt` | Main tab header: brand slot on the left, actions on the right | IN_PROGRESS |
-| `RovaToolbar` | `component/Chrome.kt` | Inner-screen title and back toolbar | IN_PROGRESS |
-| `RovaStateView`, `StateViewKind` | `component/StateViews.kt` | Loading, empty, offline, stale, permission denied, session expired, not configured and error states | IN_PROGRESS |
-| `RovaStatusBanner` | `component/StateViews.kt` | Offline or stale banner showing the as-of time | IN_PROGRESS |
-| `CrowdBadge`, `crowdColor` | `component/Crowd.kt` | Semantic crowd label with a dot. Unavailable data is never shown as low. | IN_PROGRESS |
-| `RovaCard` | `component/Surfaces.kt` | Card surface | IN_PROGRESS |
-| `PhotoUnavailable` | `component/Surfaces.kt` | Honest "photo unavailable" state | IN_PROGRESS |
-| `RovaProgressDots` | `component/Surfaces.kt` | Onboarding progress. The active dot is wider, so state is not shown by colour alone. | IN_PROGRESS |
-| `RovaCompactDialog` | `component/Surfaces.kt` | Compact Plus popups | IN_PROGRESS |
-| `RovaBackground`, `RovaSectionHeader` | `component/Surfaces.kt` | Screen root and section header | IN_PROGRESS |
+| `RovaTheme`, `RovaTheme.colors/semantic/typography/spacing/shapes/motion/visualTheme/approval` | `theme/RovaTheme.kt` | Root theme. Beach/Mountain × light/dark/system are independent settings. New optional parameters: `tokens`, `reducedMotion` default from the system | IMPLEMENTED |
+| `RovaPrimaryButton`, `RovaSecondaryButton` | `Buttons.kt` | Pill buttons, 48 dp minimum, optional `leadingIcon`. Primary container is `primaryStrong` | IMPLEMENTED |
+| `RovaNextButton` | `Buttons.kt` | Circular onboarding next-arrow button (56 dp) | IMPLEMENTED |
+| `RovaMainHeader` | `Chrome.kt` | Main tab header: brand slot left (pass `RovaBrandLockup` or `RovaBrandMark`), actions right | IMPLEMENTED |
+| `RovaToolbar` | `Chrome.kt` | Inner-screen title and back toolbar | IMPLEMENTED |
+| `RovaDemoRibbon` | `Chrome.kt` | "DEMO · simulated data" ribbon for the demo flavour (ADR-A013). Lane A decides where the shell shows it; never in LIVE | IMPLEMENTED |
+| `RovaHeaderIconButton` | `HeaderControls.kt` | 48 dp rounded-square header action with optional unread dot; the dot state is announced through `stateDescription` | IMPLEMENTED |
+| `RovaNotificationButton` | `HeaderControls.kt` | Bell. Label "Notifications"; when `hasUnread` the state "Unread notifications" is announced | IMPLEMENTED |
+| `RovaAvatar`, `avatarInitials()` | `HeaderControls.kt` | Circular avatar. `image` slot only for the user's own photo, otherwise initials, otherwise a neutral person icon. Clickable avatars are labelled "Profile" | IMPLEMENTED |
+| `RovaNavigationBar`, `RovaNavigationItem` | `Navigation.kt` | Floating rounded bottom bar (newest Quiet Nearby references, INV-NAV-01). Selected item is a filled pill holding icon and label; label always visible and heavier when selected; `Role.Tab` | IMPLEMENTED |
+| `RovaChip` | `Chips.kt` | Outlined action chip ("View on Map"), 48 dp target | IMPLEMENTED |
+| `RovaFilterChip` | `Chips.kt` | Filter chip (Nearby / Recent / Discoveries). Selected = filled plus check mark (deviation from the reference, which shows fill only: selection must not be colour-only) | IMPLEMENTED |
+| `RovaPillTag`, `RovaTagStyle` | `Tags.kt` | Non-interactive pill label ("Hidden Gems"); Surface, Accent and Muted styles | IMPLEMENTED |
+| `RovaPointsBadge` | `Tags.kt` | "+1" / "+10" badge. Shows only the server value; semantic success colour with text (ADR-A105) | IMPLEMENTED |
+| `RovaChoiceCard` | `Choices.kt` | Radio card (Beach / Mountain): media slot on top with the check/circle indicator, title below. Stack cards in a column at large font scale (see the catalog) | IMPLEMENTED |
+| `RovaSegmentedControl`, `RovaSegmentOption` | `Choices.kt` | Light / Dark / System. Stacks vertically when labels do not fit | IMPLEMENTED |
+| `RovaOrganicImageCard`, `RovaOrganicShape` | `OrganicImageCard.kt`, `theme/RovaOrganicShape.kt` | Hero card with the curved organic top edge. `image` slot (no image library); title on a scrim band; grows with text | IMPLEMENTED |
+| `RovaDotMatrix`, `RovaTopographicPattern` | `Decorations.kt` | Dot-matrix and contour decorations; hidden from accessibility | IMPLEMENTED |
+| `RovaSkeleton`, `RovaSkeletonCard` | `Skeleton.kt` | Loading placeholders; static under reduced motion; the card is announced as "Loading" | IMPLEMENTED |
+| `RovaStateView`, `StateViewKind` | `StateViews.kt` | Loading, empty, offline, stale, permission denied, session expired, not configured and error states. Static icon instead of a spinner under reduced motion | IMPLEMENTED |
+| `RovaStatusBanner` | `StateViews.kt` | Offline or stale banner showing the as-of time | IMPLEMENTED |
+| `CrowdBadge`, `crowdColor` | `Crowd.kt` | Semantic crowd label with a dot. Unavailable data is never shown as low | IMPLEMENTED |
+| `RovaCard` | `Surfaces.kt` | Card surface | IMPLEMENTED |
+| `PhotoUnavailable` | `Surfaces.kt` | Honest "photo unavailable" state | IMPLEMENTED |
+| `RovaProgressDots`, `progressDotTestTag()` | `Surfaces.kt` | Onboarding progress. The active dot is wider, so state is not colour-only | IMPLEMENTED |
+| `RovaCompactDialog` | `Surfaces.kt` | Compact Plus popups | IMPLEMENTED |
+| `RovaBackground` | `Surfaces.kt` | Screen root | IMPLEMENTED |
+| `RovaSectionHeader` | `Surfaces.kt` | Section title (heading semantics) with trailing action that wraps below at large font scale | IMPLEMENTED |
+| `RovaComponentCatalog()` | `src/debug/.../catalog/RovaComponentCatalog.kt` | Debug-only catalog of every component in all four palettes with approval and token-origin labels. No `:core:navigation` dependency; optional `brand` slot | IMPLEMENTED |
 
-## Brand (`core/brand`)
+### Names proposed in the screen specs
 
-| Component | Purpose | Status |
-|---|---|---|
-| `RovaBrandPaths` | Single canonical geometry source. `hasApprovedMasters = false` (A-BRAND-01). | BLOCKED (masters missing) |
-| `RovaBrandMark`, `RovaWordmark`, `RovaBrandLockup`, `RovaPlusLockup` | Canonical brand components. They render the labelled "BRAND ASSET PENDING" placeholder until masters exist. | IN_PROGRESS |
+The research specs (`docs/android/screen-specs/*.md`) proposed some names before these components existed. Use the existing component instead of creating the proposed one:
+
+| Proposed name | Use |
+|---|---|
+| `RovaBottomBar` | `RovaNavigationBar` + `RovaNavigationItem` |
+| `RovaOrganicHeroCard`, `RovaOrganicCard` | `RovaOrganicImageCard` (`shape` parameter for variants) |
+| `RovaIconSquareButton`, `RovaIconBadge` (bell) | `RovaHeaderIconButton`, `RovaNotificationButton` |
+| `RovaPointsChip` | `RovaPointsBadge` |
+| `RovaSelectableImageCard` | `RovaChoiceCard` with `media` |
+| `RovaCrowdBadge` | `CrowdBadge` (feature-specific glass variants belong to the feature) |
+| `RovaButton`, `RovaOutlinedPillButton` | `RovaPrimaryButton`, `RovaSecondaryButton` |
+| `RovaSkeleton*` | `RovaSkeleton`, `RovaSkeletonCard` |
+
+Not provided by Lane B yet (NOT_STARTED; the requesting feature lane may build them inside its feature module, or ask Lane B to add a shared version): `RovaSearchField`, `RovaCrowdMeter`, `RovaCrowdForecastChart`, `RovaLegend`, `RovaBottomSheet`, `RovaGlassIconButton`, `RovaIconCircleButton`, `RovaStatItem`, `RovaInfoCard`, `RovaInfoChip`, `RovaOverflowMenu`, `RovaSetupStepper`, `RovaPermissionRow`, `RovaTextButton`, `RovaOrganicMapClip`, `RovaMapPreviewCard`.
+
+## Brand (`android/core/brand/src/main/kotlin/com/rova/core/brand/`)
+
+All brand components render a labelled "BRAND ASSET PENDING" placeholder until the owner-approved masters exist (A-BRAND-01). Geometry is identical in every theme; only the colour treatment changes.
+
+| Component | File | Purpose | Status |
+|---|---|---|---|
+| `RovaBrandPaths` | `RovaBrandPaths.kt` | Single canonical geometry source and the one-file drop-in for the masters. `symbol`, `wordmark` are null; `hasApprovedMasters = false` (ADR-A103) | BLOCKED (masters missing, A-BRAND-01) |
+| `RovaBrandGeometry`, `RovaBrandPathData`, `toImageVector()` | `RovaBrandGeometry.kt` | Master viewport plus verbatim path data, built into an aspect-preserving, never-mirrored `ImageVector` | IMPLEMENTED |
+| `RovaBrandMark` | `RovaBrand.kt` | Standalone symbol (main headers upper left, splash) | IMPLEMENTED (placeholder) |
+| `RovaWordmark` | `RovaBrand.kt` | Custom wordmark, never typed. Falls back to the symbol when it does not fit | IMPLEMENTED (placeholder) |
+| `RovaBrandLockup` | `RovaBrand.kt` | Horizontal symbol + wordmark; interim spacing until the master lockup spec exists; compact symbol-only fallback | IMPLEMENTED (placeholder) |
+| `RovaPlusLockup` | `RovaBrand.kt` | Lockup plus a separate "Plus" text label; announced "ROVA Plus" when meaningful | IMPLEMENTED (placeholder) |
+| `RovaBrandTreatment`, `RovaBrandColors`, `rovaBrandColors()` | `RovaBrandColors.kt` | Auto (light: `primary` symbol + `textPrimary` wordmark; dark: reversed in `textPrimary`) and Reversed (`onScrim`, for photos and dark artwork) | IMPLEMENTED |
+| `RovaBrandDefaults` | `RovaBrand.kt` | Header sizes (30/22 dp), clear space (¼ of the height, interim) and placeholder reservations | IMPLEMENTED |
+| `verifyBrandAssets` | `android/core/brand/build.gradle.kts`, `build-logic/.../brand/` | Release gate: `:core:brand:preReleaseBuild` fails while placeholders are in use (ADR-A104) | IMPLEMENTED (fails by design until A-BRAND-01) |
+
+Usage rules for other lanes:
+
+- Brand components are decorative by default. Pass `decorative = false` only when the mark is the only identification on the screen; it is then announced as "ROVA" (or "ROVA Plus").
+- Clear space is reserved inside the component (`clearSpace`, default ¼ of the height). Pass `0.dp` only where the surrounding layout already guarantees it.
+- On photographs or dark artwork use `treatment = RovaBrandTreatment.Reversed` and, when the image is light, a scrim behind the mark. Never add a shadow, stroke or glow.
+- Inner screens use `RovaToolbar` without a logo. The splash uses `RovaBrandMark` (no stacked lockup is approved).

@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -26,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -140,14 +144,28 @@ fun RovaBackground(modifier: Modifier = Modifier, content: @Composable () -> Uni
     Box(modifier = modifier.fillMaxSize().background(RovaTheme.colors.background)) { content() }
 }
 
+/**
+ * Section title (for example "Nearby Favourites") with an optional trailing action such as
+ * "View on Map". When both do not fit on one line (large font scale, narrow screens) the
+ * action moves below the title instead of squeezing it into broken words.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RovaSectionHeader(text: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
-    Row(
-        modifier = modifier.padding(horizontal = RovaTheme.spacing.screenHorizontal),
-        verticalAlignment = Alignment.CenterVertically,
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = RovaTheme.spacing.screenHorizontal),
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(RovaTheme.spacing.xxs),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary, modifier = Modifier.weight(1f))
+        Text(
+            text,
+            style = RovaTheme.typography.title,
+            color = RovaTheme.colors.textPrimary,
+            modifier = Modifier.semantics { heading() },
+        )
         trailing()
     }
 }

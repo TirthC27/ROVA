@@ -56,6 +56,9 @@ fun RovaOrganicImageCard(
         Modifier
     }
     val fadePx = with(LocalDensity.current) { ScrimFade.toPx() }
+    // A clickable card already merges its text into one focusable node; only a static card
+    // needs its own merge boundary (a nested boundary would split the label from the action).
+    val textSemantics = if (onClick == null) Modifier.semantics(mergeDescendants = true) { } else Modifier
     Box(
         modifier = modifier
             .clip(shape)
@@ -90,7 +93,7 @@ fun RovaOrganicImageCard(
                         ),
                     )
                     .padding(start = RovaTheme.spacing.md, end = RovaTheme.spacing.md, top = ScrimFade, bottom = RovaTheme.spacing.md)
-                    .semantics(mergeDescendants = true) { },
+                    .then(textSemantics),
             ) {
                 Text(
                     text = title,

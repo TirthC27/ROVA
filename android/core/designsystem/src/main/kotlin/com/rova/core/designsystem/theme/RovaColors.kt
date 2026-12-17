@@ -35,7 +35,7 @@ data class RovaColors(
     /**
      * Accent colour for body-size text and links (>= 4.5:1). Beach light routes this to the
      * documented accessible deep terracotta #A9433E because the approved Burnt Terracotta
-     * #BD623E measures 3.99:1 on Warm Ivory and fails body-text contrast.
+     * #BD623E measures 3.82:1 on Warm Ivory and fails body-text contrast (ADR-A101).
      */
     val textAccent: Color = primaryStrong,
     /** Text and icons drawn over [scrim] on photographs (>= 4.5:1 over the scrim). */

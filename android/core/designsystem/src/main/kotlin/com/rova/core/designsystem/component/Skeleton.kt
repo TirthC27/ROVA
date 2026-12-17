@@ -61,8 +61,9 @@ fun RovaSkeletonCard(modifier: Modifier = Modifier) {
     }
 }
 
+/** Pulse alpha: an infinite 900 ms fade, or a constant 1 under reduced motion (no animation started). */
 @Composable
-private fun skeletonAlpha(reducedMotion: Boolean): State<Float> {
+internal fun skeletonAlpha(reducedMotion: Boolean): State<Float> {
     if (reducedMotion) return remember { mutableFloatStateOf(1f) }
     val transition = rememberInfiniteTransition(label = "skeleton")
     return transition.animateFloat(

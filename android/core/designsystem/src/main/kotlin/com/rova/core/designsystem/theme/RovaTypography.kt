@@ -8,12 +8,15 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Typography tokens. Font families are configurable; no unapproved font is final and no
- * font file is bundled (BLK-BRAND-03). All sizes are in `sp`, so system font scaling up to
- * 200% applies; components grow with the text instead of clipping it.
+ * font file is bundled (docs/BLOCKERS.md A-BRAND-03, ADR-A007). All sizes are in `sp`, so
+ * system font scaling up to 200% applies; components grow with the text instead of clipping it.
  *
  * INTERIM: [technicalFamily] uses the platform monospace until the owner approves a font
  * (IBM Plex Mono is a recorded candidate only). [displayFamily]/[bodyFamily] use the
  * platform sans-serif.
+ *
+ * To switch fonts once approved, pass `RovaTypography.Interim.copy(technicalFamily = ...)` (or a
+ * new instance) to `RovaTheme(typography = ...)`; every style below is derived from the families.
  */
 @Immutable
 data class RovaTypography(

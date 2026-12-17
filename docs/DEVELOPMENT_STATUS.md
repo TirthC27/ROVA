@@ -80,8 +80,8 @@ _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code 
 | 2b | A | Demo/Live flavours and environment bindings | IN_PROGRESS | ADR-A013 |
 | 3 | B | Screen inventory | IN_PROGRESS | `docs/android/SCREEN_INVENTORY.md`, `screen-specs/` |
 | 4 | C | Pin the canonical contract | IMPLEMENTED | 0.2.0 pinned; no Android draft is used |
-| 5 | B | Design system | IN_PROGRESS | |
-| 6 | B | Brand components | IN_PROGRESS | A-BRAND-01 |
+| 5 | B | Design system | IMPLEMENTED | `docs/android/COMPONENT_REGISTRY.md`. 79 JVM tests and 32 screenshot goldens pass (Robolectric/Roborazzi); not yet checked on a device. Beach light approved; Mountain and both dark palettes are proposed tokens from `tokens.json` (A-BRAND-02); interim fonts (A-BRAND-03). ADR-A100–A102, A105, A106 |
+| 6 | B | Brand components | IMPLEMENTED | Components render labelled placeholders until the masters exist (A-BRAND-01, `docs/android/BRAND_PROVENANCE.md`). `verifyBrandAssets` fails release builds by design; debug builds unaffected. 31 JVM tests and 4 goldens pass. ADR-A103, A104 |
 | 7 | C | Typed network client (canonical 0.2.0) | IN_PROGRESS | |
 | 8 | C | Database, preferences, secure storage | IN_PROGRESS | |
 | 9 | D | Location and permissions | IN_PROGRESS | |

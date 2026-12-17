@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Accessibility label for the brand mark. Exact product spelling. -->
+    <!-- Accessibility label for a meaningful (non-decorative) brand mark. Exact product spelling. -->
     <string name="rova_brand_content_description">ROVA</string>
+    <!-- Separate text label of the ROVA Plus lockup. Never "PLUS+". -->
     <string name="rova_brand_plus_label">Plus</string>
+    <!-- Accessibility label for a meaningful ROVA Plus lockup. Exact product spelling. -->
+    <string name="rova_brand_plus_content_description">ROVA Plus</string>
     <!-- Placeholder text until owner-approved brand masters are imported (A-BRAND-01). -->
     <string name="rova_brand_pending">BRAND ASSET PENDING</string>
     <string name="rova_brand_pending_short">BRAND\nPENDING</string>

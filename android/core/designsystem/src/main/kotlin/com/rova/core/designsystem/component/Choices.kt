@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
@@ -40,10 +41,13 @@ import androidx.compose.ui.unit.dp
 import com.rova.core.designsystem.theme.RovaTheme
 
 /**
- * Radio-style choice card (Settings and setup: Beach / Mountain). Selected cards have a thick
- * accent border and a filled check icon; unselected cards show an empty circle, so the state
- * is never colour-only. Place cards inside a container with `Modifier.selectableGroup()`.
- * [media] is an optional illustration slot supplied by the feature (no generated photos).
+ * Radio-style choice card (setup and Settings: Beach / Mountain). As in the approved theme
+ * setup reference, an optional [media] illustration fills the top of the card with the
+ * selection indicator over its top-end corner, and the title sits below. Without media the
+ * indicator follows the title. Selected cards have a 2 dp accent border and a filled check;
+ * unselected cards show an empty circle, so the state is never colour-only. Place cards inside
+ * a container with `Modifier.selectableGroup()`. [media] is supplied by the feature (approved
+ * illustrations only, never generated photos); [mediaAspectRatio] is width / height.
  */
 @Composable
 fun RovaChoiceCard(
@@ -54,6 +58,7 @@ fun RovaChoiceCard(
     description: String? = null,
     enabled: Boolean = true,
     media: (@Composable BoxScope.() -> Unit)? = null,
+    mediaAspectRatio: Float = 2f,
 ) {
     val colors = RovaTheme.colors
     val shape = RovaTheme.shapes.medium
@@ -70,39 +75,58 @@ fun RovaChoiceCard(
             .background(colors.surfaceCard)
             .border(if (selected) 2.dp else 1.dp, borderColor, shape)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .alpha(if (enabled) 1f else 0.5f)
-            .padding(12.dp),
+            .alpha(if (enabled) 1f else 0.5f),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = title,
-                style = RovaTheme.typography.titleSmall,
-                color = colors.textPrimary,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.size(8.dp))
-            Icon(
-                imageVector = if (selected) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                contentDescription = null,
-                tint = if (selected) colors.primaryStrong else colors.textSecondary,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        if (description != null) {
-            Spacer(Modifier.height(4.dp))
-            Text(text = description, style = RovaTheme.typography.bodySmall, color = colors.textSecondary)
-        }
         if (media != null) {
-            Spacer(Modifier.height(10.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1.6f)
-                    .clip(RovaTheme.shapes.small)
+                    .aspectRatio(mediaAspectRatio)
                     .background(colors.surfaceSecondary),
-                content = media,
-            )
+            ) {
+                media()
+                ChoiceIndicator(
+                    selected = selected,
+                    backed = true,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                )
+            }
         }
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = title, style = RovaTheme.typography.titleSmall, color = colors.textPrimary)
+                if (description != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(text = description, style = RovaTheme.typography.bodySmall, color = colors.textSecondary)
+                }
+            }
+            if (media == null) {
+                Spacer(Modifier.size(8.dp))
+                ChoiceIndicator(selected = selected, backed = false)
+            }
+        }
+    }
+}
+
+/** Filled check (selected) or empty circle; [backed] adds a card-coloured disc for use over artwork. */
+@Composable
+private fun ChoiceIndicator(selected: Boolean, backed: Boolean, modifier: Modifier = Modifier) {
+    val colors = RovaTheme.colors
+    Box(
+        modifier = modifier
+            .size(28.dp)
+            .then(if (backed) Modifier.background(colors.surfaceCard, CircleShape) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = if (selected) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+            contentDescription = null,
+            tint = if (selected) colors.primaryStrong else colors.textPrimary,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 

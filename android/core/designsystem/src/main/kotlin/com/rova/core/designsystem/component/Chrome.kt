@@ -1,12 +1,16 @@
 package com.rova.core.designsystem.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rova.core.designsystem.R
 import com.rova.core.designsystem.theme.RovaTheme
@@ -51,6 +56,31 @@ fun RovaMainHeader(
             content = actions,
         )
     }
+}
+
+/**
+ * Permanent "DEMO · simulated data" ribbon for the demo flavour (ADR-A013, DEMO_MODE.md). The
+ * app shell (Lane A) decides when to show it; it must never appear in LIVE builds. Full width,
+ * deep accent fill with `onPrimary` text (>= 4.5:1 in every palette), the words themselves
+ * carry the meaning. Applies [windowInsets] (status bar by default) so it can sit at the top.
+ */
+@Composable
+fun RovaDemoRibbon(
+    modifier: Modifier = Modifier,
+    text: String = stringResource(R.string.rova_ds_demo_ribbon),
+    windowInsets: WindowInsets = WindowInsets.statusBars,
+) {
+    Text(
+        text = text,
+        style = RovaTheme.typography.technical,
+        color = RovaTheme.colors.onPrimary,
+        textAlign = TextAlign.Center,
+        modifier = modifier
+            .fillMaxWidth()
+            .background(RovaTheme.colors.primaryStrong)
+            .windowInsetsPadding(windowInsets)
+            .padding(horizontal = RovaTheme.spacing.md, vertical = 2.dp),
+    )
 }
 
 /** Standard inner-screen toolbar (title + back). Inner screens avoid redundant branding. */

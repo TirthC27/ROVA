@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,8 +36,10 @@ import androidx.compose.ui.unit.dp
 import com.rova.core.designsystem.theme.RovaTheme
 
 /**
- * Bottom bar from the approved main screens: a rounded floating container with equal-width
- * items. Applies the navigation-bar inset itself. Use [RovaNavigationItem] for the items.
+ * Bottom bar from the approved main screens (newest Quiet Nearby Beach/Mountain references,
+ * INV-NAV-01): a fully rounded floating pill with a 1 dp outline, 8 dp side inset and
+ * equal-width items. Applies the navigation-bar inset itself. Use [RovaNavigationItem] for the
+ * items: Explore, Quiet Nearby and Offline only (no other tabs are approved).
  */
 @Composable
 fun RovaNavigationBar(
@@ -45,13 +48,15 @@ fun RovaNavigationBar(
     content: @Composable RowScope.() -> Unit,
 ) {
     val colors = RovaTheme.colors
-    val shape = RovaTheme.shapes.large
+    // Fixed radii (not 50%): fully rounded at the default 1.0 font scale, and still a rounded
+    // rectangle that never clips a two-line label at 200%.
+    val shape = BarShape
     Box(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.background)
             .windowInsetsPadding(windowInsets)
-            .padding(horizontal = RovaTheme.spacing.md, vertical = RovaTheme.spacing.xs),
+            .padding(horizontal = RovaTheme.spacing.xs, vertical = RovaTheme.spacing.xs),
     ) {
         Row(
             modifier = Modifier
@@ -94,7 +99,7 @@ fun RowScope.RovaNavigationItem(
         modifier = modifier
             .weight(1f)
             .heightIn(min = 56.dp)
-            .clip(RovaTheme.shapes.pill)
+            .clip(ItemShape)
             .background(container)
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
             .padding(horizontal = 8.dp, vertical = 6.dp),
@@ -116,3 +121,6 @@ fun RowScope.RovaNavigationItem(
         )
     }
 }
+
+private val BarShape = RoundedCornerShape(36.dp)
+private val ItemShape = RoundedCornerShape(28.dp)

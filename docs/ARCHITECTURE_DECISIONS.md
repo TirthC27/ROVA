@@ -199,3 +199,45 @@ A001–A099 platform, A100–A199 design/brand, A200–A299 contract/data, A300�
   `GET /api/v1/maps/regions/{id}/manifest` and Range-capable `GET /api/v1/maps/files/{token}`.
 * **Real code paths**: The downloader, resume, SHA-256 verification, atomic install and offline rendering are the real code, unchanged.
 * **Optional network source**: Setting `rova.demo.mapServerUrl` makes demo manifests point at the local dev map server, so downloads cross the network.
+
+### ADR-A100: Proposed palettes come from a token file; Beach light is compiled in
+* **Date**: 2026-12-17 (Lane B).
+* **Context**: Beach light is approved. Mountain (Misty Pine) and both dark palettes are proposals pending the owner (A-BRAND-02), so changing them must not need a code change.
+* **Decision**:
+  * `core/designsystem/src/main/assets/theme/tokens.json` (schema version 1) holds `beach_dark`, `mountain_light` and `mountain_dark` with an `approval` field (`PROPOSED_PENDING_APPROVAL`, or `APPROVED` only together with `approvedBy` and `approvedOn`) and a `source`.
+  * `RovaTokenParser` validates every role and colour format, rejects a palette that fails the contrast rules (ADR-A101) and keeps the fallback for anything invalid, with a warning. `RovaTokenSource` reads the asset once per process; `rememberRovaThemeTokens()` feeds `RovaTheme(tokens = ...)`.
+  * The fallback constants in `RovaPalettes` equal the shipped file (a unit test fails on drift).
+  * Beach light is never read from the file; an entry for it is ignored with a warning.
+  * The app can override the file by shipping its own `assets/theme/tokens.json` (app assets win the merge).
+  * The debug catalog shows each palette's approval, source and origin (file or built-in).
+* **Why**: Owner approval becomes a reviewed one-file change; an invalid or unreadable file can never ship unreadable text.
+
+### ADR-A101: Contrast verified for all four palettes; Beach body accent text routes to #A9433E
+* **Decision**: `RovaContrastRules` encodes the requirements and `ContrastTest` checks them for all four palettes: text roles (`textPrimary`, `textSecondary`, `textAccent`) ≥ 4.5:1 on every surface; `onPrimary` on `primaryStrong` ≥ 4.5:1; `primary`/`primaryStrong` and the semantic colours ≥ 3:1; text on the photo scrim ≥ 4.5:1 over a white photo.
+* **Finding**: Approved Burnt Terracotta #BD623E is 3.82:1 on Warm Ivory #FAF3E7 and white on it is 4.22:1, so it fails body text. The approved value is unchanged; it stays the colour for the brand symbol, icons, large text and graphics. Body-size accent text uses `textAccent` = deep terracotta #A9433E (5.35:1), and filled buttons use `primaryStrong` = #A9433E with white text (5.90:1).
+* **Proposed tokens**: All three proposed palettes passed as drafted; no adjustment was needed.
+* **Semantic colours**: One light and one dark set, selected by appearance only, identical for Beach and Mountain. Always paired with text or an icon.
+
+### ADR-A102: Roborazzi screenshot goldens are committed
+* **Decision**: Robolectric (native graphics, SDK 36, 360 dp mdpi) plus Roborazzi. Goldens live in `core/designsystem/src/test/screenshots` (Beach/Mountain × light/dark × font scale 1.0 and 2.0, four component groups each) and `core/brand/src/test/screenshots` (four palettes).
+* **Commands**: record with `:core:<module>:recordRoborazziDebug`, check with `:core:<module>:verifyRoborazziDebug`. Goldens use reduced motion so they are deterministic.
+* **Placement**: The design-system screenshot test renders the debug catalog, so it lives in `src/testDebug`.
+
+### ADR-A103: One-file drop-in for brand geometry
+* **Decision**: `RovaBrandPaths.kt` is the only place that holds brand geometry, and it is replaced as a whole file when the masters arrive: viewport and path data copied verbatim from the approved SVGs, plus optional lockup spacing and clear-space ratios. `RovaBrandGeometry.toImageVector()` builds an `ImageVector` with the master viewport, an aspect-preserving default size and no auto-mirroring; components draw it with `ContentScale.Fit` at `height × aspectRatio`.
+* **Until then**: `symbol` and `wordmark` are null and every component renders a labelled placeholder in a reserved box (1:1 symbol, 4:1 wordmark; layout reservations, not geometry). Nothing is typed, traced or guessed.
+* **Treatments**: Auto (light: `primary` symbol, `textPrimary` wordmark, which is terracotta + espresso on Beach; dark: reversed in `textPrimary`) and Reversed (`onScrim`) for photos and dark artwork. Geometry never changes.
+* **Layout**: Clear space (interim ¼ of the height) is reserved inside the component. When the wordmark or lockup does not fit, the symbol is shown instead of squeezing it.
+* **Accessibility**: Decorative by default. `decorative = false` gives one image node labelled "ROVA" (or "ROVA Plus"). The "Plus" label is sized from the lockup height because it is part of the logotype; the accessible name carries the text.
+
+### ADR-A104: Release gate for brand placeholders
+* **Decision**: `:core:brand:verifyBrandAssets` (task class in `build-logic/.../brand/`) fails, with a message naming A-BRAND-01 and the fix, while any of these hold: `core/brand/brand-masters.properties` is missing or not `approved=true` with `approvedBy`, `approvedOn` and `source`; `RovaBrandPaths.kt` still contains the placeholder marker; `app/src/*/res/drawable*/ic_launcher_placeholder*` exists; or an adaptive launcher icon references it.
+* **Wiring**: `:core:brand:preReleaseBuild` depends on it, so every release compile of the brand module fails. Debug variants never run it.
+* **Consequence**: `liveStaging` consumes release library variants (`matchingFallbacks`), so staging app builds are blocked too until A-BRAND-01 is resolved.
+* **Testing**: The rules are a JDK-only file (`BrandAssetRules.kt`) compiled into build-logic and into the `:core:brand` unit tests, so the tested logic is the gating logic.
+
+### ADR-A105: Points badge uses the semantic success colour
+* **Decision**: `RovaPointsBadge` ("+1", "+10") uses `semantic.success` with `onSuccess` text, the same in both themes, matching the green badge in the Explore reference. It shows only the server-reported value, with the sign and number as text and an accessible "N points" description.
+
+### ADR-A106: Reduced motion follows the system animator duration scale
+* **Decision**: `rememberReducedMotion()` is true when `Settings.Global.ANIMATOR_DURATION_SCALE` is 0 ("Remove animations") and observes changes while the app runs. `RovaTheme` uses it by default; `RovaMotion.spec()` returns `snap()` and `durationMillis()` returns 0 under reduced motion. Design-system components use these, the skeleton pulse does not start, and `RovaStateView` shows a static icon instead of a spinner. Feature animations (onboarding scenes, logo fades) must use `RovaTheme.motion` too.

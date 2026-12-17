@@ -37,8 +37,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.rova.core.designsystem.theme.RovaSemanticColors
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.Appearance
+import com.rova.core.model.VisualTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -209,6 +211,67 @@ class ComponentBehaviourTest {
         assertEquals("", avatarInitials("   "))
         assertEquals("", avatarInitials("@@ !!"))
         assertEquals("J", avatarInitials("@jay"))
+    }
+
+    /** Mountain theme rules §4: crowd, success and error colours are identical in both themes. */
+    @Test
+    fun semanticColoursProvidedByTheThemeAreIdenticalInBeachAndMountain() {
+        val seen = mutableMapOf<String, RovaSemanticColors>()
+        composeRule.setContent {
+            androidx.compose.foundation.layout.Column {
+                listOf(VisualTheme.BEACH, VisualTheme.MOUNTAIN).forEach { theme ->
+                    listOf(Appearance.LIGHT, Appearance.DARK).forEach { appearance ->
+                        RovaTheme(visualTheme = theme, appearance = appearance, reducedMotion = true) {
+                            seen["$theme/$appearance"] = RovaTheme.semantic
+                        }
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        assertEquals(4, seen.size)
+        assertEquals(seen.getValue("BEACH/LIGHT"), seen.getValue("MOUNTAIN/LIGHT"))
+        assertEquals(seen.getValue("BEACH/DARK"), seen.getValue("MOUNTAIN/DARK"))
+    }
+
+    @Test
+    fun demoRibbonShowsTheDemoLabel() {
+        setThemed { RovaDemoRibbon(windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)) }
+        composeRule.onNodeWithText("DEMO · simulated data").assertIsDisplayed()
+    }
+
+    @Test
+    fun choiceCardWithMediaKeepsTitleAndRadioSemantics() {
+        setThemed {
+            RovaChoiceCard(
+                title = "Mountain",
+                selected = false,
+                onClick = {},
+                modifier = Modifier.width(300.dp),
+                media = { Box(Modifier.fillMaxSize()) },
+            )
+        }
+        composeRule.onNodeWithText("Mountain")
+            .assertIsNotSelected()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+            .assertHeightIsAtLeast(150.dp) // 300 dp wide at 2:1 media plus the title row
+    }
+
+    @Test
+    fun clickableOrganicCardIsOneNodeWithItsTitle() {
+        var clicks = 0
+        setThemed {
+            RovaOrganicImageCard(
+                title = "Sample place",
+                subtitle = "Layout sample",
+                onClick = { clicks++ },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Box(Modifier.fillMaxSize()) }
+        }
+        composeRule.onNodeWithText("Sample place", substring = true).performClick()
+        assertEquals(1, clicks)
+        composeRule.onNodeWithText("Layout sample", substring = true)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
     }
 
     @Test

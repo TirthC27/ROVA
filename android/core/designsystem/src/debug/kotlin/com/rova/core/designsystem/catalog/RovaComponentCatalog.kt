@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +54,7 @@ import com.rova.core.designsystem.component.RovaCard
 import com.rova.core.designsystem.component.RovaChip
 import com.rova.core.designsystem.component.RovaChoiceCard
 import com.rova.core.designsystem.component.RovaCompactDialog
+import com.rova.core.designsystem.component.RovaDemoRibbon
 import com.rova.core.designsystem.component.RovaDotMatrix
 import com.rova.core.designsystem.component.RovaFilterChip
 import com.rova.core.designsystem.component.RovaMainHeader
@@ -95,9 +97,10 @@ import com.rova.core.model.CrowdLevel
  * DEBUG-ONLY component catalog. Shows every design-system component in all four palettes
  * (Beach/Mountain x light/dark) and labels each palette's approval status and source.
  *
- * Registered by the app's debug source set at `DebugComponentCatalogRoute` (Lane A). This
- * file has no dependency on :core:navigation. [brand] lets the caller pass the canonical
- * brand component from :core:brand into the header sample (designsystem cannot depend on it).
+ * Debug source set only, so it never ships in release. It has no dependency on
+ * :core:navigation; the app shell (Lane A) may host it from its own debug source set. [brand]
+ * lets the caller pass the canonical brand component from :core:brand into the header sample
+ * (designsystem cannot depend on :core:brand).
  */
 @Composable
 fun RovaComponentCatalog(
@@ -390,23 +393,20 @@ internal fun CatalogNavigationAndSettings() {
     }
     CatalogGroup(R.string.rova_catalog_group_settings) {
         var beach by remember { mutableStateOf(true) }
-        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            RovaChoiceCard(
-                title = stringResource(R.string.rova_catalog_theme_beach),
-                selected = beach,
-                onClick = { beach = true },
-                modifier = Modifier.weight(1f),
-                description = stringResource(R.string.rova_catalog_theme_description),
-                media = { RovaTopographicPattern(Modifier.fillMaxSize(), seed = 1) },
-            )
-            RovaChoiceCard(
-                title = stringResource(R.string.rova_catalog_theme_mountain),
-                selected = !beach,
-                onClick = { beach = false },
-                modifier = Modifier.weight(1f),
-                description = stringResource(R.string.rova_catalog_theme_description),
-                media = { RovaTopographicPattern(Modifier.fillMaxSize(), seed = 4) },
-            )
+        // Side by side as in the Settings reference; stacked (as in the setup reference) when
+        // large text would otherwise break words inside half-width cards.
+        val stacked = LocalDensity.current.fontScale > 1.3f
+        val select: (Boolean) -> Unit = { beach = it }
+        if (stacked) {
+            Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                CatalogThemeCard(isBeach = true, beachSelected = beach, onSelect = select, modifier = Modifier.fillMaxWidth())
+                CatalogThemeCard(isBeach = false, beachSelected = beach, onSelect = select, modifier = Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CatalogThemeCard(isBeach = true, beachSelected = beach, onSelect = select, modifier = Modifier.weight(1f))
+                CatalogThemeCard(isBeach = false, beachSelected = beach, onSelect = select, modifier = Modifier.weight(1f))
+            }
         }
         var appearance by remember { mutableStateOf(Appearance.LIGHT) }
         RovaSegmentedControl(
@@ -427,8 +427,21 @@ internal fun CatalogNavigationAndSettings() {
 }
 
 @Composable
+private fun CatalogThemeCard(isBeach: Boolean, beachSelected: Boolean, onSelect: (Boolean) -> Unit, modifier: Modifier) {
+    RovaChoiceCard(
+        title = stringResource(if (isBeach) R.string.rova_catalog_theme_beach else R.string.rova_catalog_theme_mountain),
+        selected = beachSelected == isBeach,
+        onClick = { onSelect(isBeach) },
+        modifier = modifier,
+        description = stringResource(R.string.rova_catalog_theme_description),
+        media = { RovaTopographicPattern(Modifier.fillMaxSize(), seed = if (isBeach) 1 else 4) },
+    )
+}
+
+@Composable
 internal fun CatalogStates() {
     CatalogGroup(R.string.rova_catalog_group_states, inset = false) {
+        RovaDemoRibbon(windowInsets = WindowInsets(0, 0, 0, 0))
         RovaToolbar(title = stringResource(R.string.rova_catalog_toolbar_title), onBack = {})
         RovaSectionHeader(
             text = stringResource(R.string.rova_catalog_section_header),
@@ -436,10 +449,11 @@ internal fun CatalogStates() {
         )
         RovaStatusBanner(text = stringResource(R.string.rova_catalog_banner))
         val inset = Modifier.padding(horizontal = RovaTheme.spacing.screenHorizontal)
+        // RovaStateView fills its area; bound the sample so it does not take the whole screen.
         Box(
             inset
                 .fillMaxWidth()
-                .heightIn(min = 260.dp)
+                .heightIn(min = 260.dp, max = 440.dp)
                 .background(RovaTheme.colors.surface, RovaTheme.shapes.medium),
         ) {
             RovaStateView(
