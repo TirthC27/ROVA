@@ -1,6 +1,10 @@
 # API consumption (Android)
 
-Owner: Kiro Local (Lane C maintains the shared sections, and feature lanes fill in their screen sections). For each screen this file lists the endpoints it calls, the request and response fields it needs from the backend, auth and subscription requirements, the states it handles and its caching behaviour. The contract source is in `CONTRACT_COORDINATION.md`.
+Owner: Kiro Local (Lane C maintains the shared sections, and feature lanes fill in their screen sections). For each screen this file lists the endpoints it calls, the request and response fields it needs from the backend, auth and subscription requirements, the states it handles and its caching behaviour.
+
+**Pinned contract:** `contracts/openapi.yaml` version **0.2.0**, SHA-256 `dbd8af62170e78a4be09e28af11a08a2df9034ccba2f8602fa0393f15750f640` (Kiro Cloud, `backend/initial` @ `f421d54`). Pin file: `android/contract/CONTRACT_PIN`. Consumption is acknowledged (B-25), but **no real API test has been run**.
+
+**Both modes use this contract.** In DEMO mode the in-app demo backend answers the same paths and schemas (ADR-A013).
 
 ## Client conventions (all endpoints)
 

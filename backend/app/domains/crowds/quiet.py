@@ -1,0 +1,120 @@
+"""Quiet Nearby ranking.
+
+Candidates: active destinations within the radius (excluding the origin) that are not known to be closed now.
+A candidate is `verified_quieter` only when both the origin and the candidate have current crowd evidence and
+the candidate's level is lower; `verified_low` when it has current evidence of a low crowd but there is no
+comparable origin evidence; otherwise `unverified` (offered as discovery only, no quieter claim). Candidates
+known to be as busy or busier than the origin are excluded.
+
+score = 0.45 * crowd + 0.25 * proximity + 0.20 * category similarity + 0.10 * theme match, where
+crowd = 1.0 verified_quieter/verified_low, 0.5 verified moderate below a busy origin, 0.2 unverified;
+each verified component is scaled by confidence (high 1.0, medium 0.85, low 0.7).
+"""
+
+from __future__ import annotations
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.schemas import GeoPoint
+from app.domains.crowds.engine import LEVEL_RANK, conditions_for
+from app.domains.crowds.schemas import CrowdCondition, QuietAlternative, QuietReason
+from app.domains.discovery import service as discovery
+from app.domains.discovery.models import Destination
+
+CONF = {"high": 1.0, "medium": 0.85, "low": 0.7}
+
+
+def _available(c: CrowdCondition | None) -> bool:
+    return c is not None and c.status in ("observed", "estimated") and c.level is not None
+
+
+async def rank(
+    session: AsyncSession,
+    lat: float,
+    lon: float,
+    radius_m: int,
+    origin: Destination | None,
+    origin_crowd: CrowdCondition | None,
+    theme: str | None,
+    limit: int,
+) -> list[QuietAlternative]:
+    cats = await discovery.category_map(session)
+    rows = await discovery.nearby(session, lat, lon, radius_m, 200)
+    rows = [r for r in rows if origin is None or r[0].id != origin.id]
+    crowd = await conditions_for(session, [r[0].id for r in rows])
+    photos = {s.id: s.primary_photo for s in await discovery.summaries(session, rows, with_crowd=False)}
+    origin_cat = cats[origin.category] if origin else None
+    out: list[QuietAlternative] = []
+    for d, dlat, dlon, dist in rows:
+        c = crowd[d.id]
+        hours = discovery.opening_hours(d, None)
+        if hours.open_now is False:
+            continue
+        reasons: list[QuietReason] = []
+        o_ok = _available(origin_crowd)
+        if _available(c):
+            assert c.level is not None and c.confidence is not None
+            if o_ok:
+                assert origin_crowd is not None and origin_crowd.level is not None
+                if LEVEL_RANK[c.level] >= LEVEL_RANK[origin_crowd.level]:
+                    continue  # not quieter: never recommend as an alternative
+                verification = "verified_quieter"
+                crowd_score = (1.0 if c.level == "low" else 0.5) * CONF[c.confidence]
+                reasons.append(
+                    QuietReason(
+                        code="less_crowded",
+                        text=f"{c.level.capitalize()} crowd now vs {origin_crowd.level} at your selected place",
+                    )
+                )
+            elif c.level == "low":
+                verification = "verified_low"
+                crowd_score = CONF[c.confidence]
+                reasons.append(QuietReason(code="less_crowded", text="Low crowd right now"))
+            else:
+                continue
+        else:
+            verification = "unverified"
+            crowd_score = 0.2
+            reasons.append(
+                QuietReason(code="unverified_crowd", text="No current crowd data; shown as a nearby alternative only")
+            )
+        proximity = max(0.0, 1 - dist / radius_m)
+        if dist <= min(5_000, radius_m):
+            reasons.append(QuietReason(code="nearby", text=f"{dist / 1000:.1f} km away"))
+        cat = cats[d.category]
+        sim = 0.3
+        if origin_cat:
+            if d.category == origin_cat.code:
+                sim = 1.0
+                reasons.append(QuietReason(code="similar_category", text=f"Also a {cat.label.lower()}"))
+            elif cat.similarity_group == origin_cat.similarity_group:
+                sim = 0.7
+                reasons.append(QuietReason(code="similar_category", text=f"Similar type: {cat.label}"))
+        theme_score = 1.0 if theme and cat.theme == theme else 0.0
+        if theme_score:
+            reasons.append(QuietReason(code="matches_theme", text=f"Matches your {theme} preference"))
+        if hours.open_now:
+            reasons.append(QuietReason(code="open_now", text="Open now (verified hours)"))
+        score = 0.45 * crowd_score + 0.25 * proximity + 0.20 * sim + 0.10 * theme_score
+        origin_dist = None
+        if origin is not None:
+            origin_dist = round(dist, 1)
+        ph = photos.get(d.id)
+        out.append(
+            QuietAlternative(
+                destination_id=d.id,
+                name=d.name,
+                category=d.category,
+                location=GeoPoint(lat=dlat, lon=dlon),
+                distance_m=round(dist, 1),
+                distance_from_origin_m=origin_dist,
+                crowd=c,
+                verification=verification,
+                reasons=reasons,
+                score=round(score, 4),
+                primary_photo_url=ph.thumbnail_url or ph.url if ph else None,
+            )
+        )
+    order = {"verified_quieter": 0, "verified_low": 0, "unverified": 1}
+    out.sort(key=lambda a: (order[a.verification], -a.score, str(a.destination_id)))
+    return out[:limit]

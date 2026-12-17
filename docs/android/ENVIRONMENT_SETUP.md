@@ -37,7 +37,7 @@ The repository lives under OneDrive. OneDrive syncing tens of thousands of build
 1. Install JDK 21 and the Android SDK with platform `android-37.2` and build-tools 36+. Both are already present on this machine.
 2. Create `android/local.properties` with `sdk.dir=C:\\Users\\<you>\\AppData\\Local\\Android\\Sdk`. The file is gitignored.
 3. Copy `android/config.template.properties` to `android/config.local.properties` (gitignored) and fill in the values you have. Empty values produce honest "not configured" states.
-4. Build with `cd android` and then `./scripts/gw.ps1 assembleDebug`.
+4. Build the demo APK (default environment) with `cd android` and `./scripts/gw.ps1 :app:assembleDemoDebug`. See `DEMO_MODE.md` for demo and live usage.
 
 ## Running Gradle on this machine
 
@@ -54,7 +54,7 @@ Examples:
 ## Resource constraints observed
 
 - About 1.4 GB of RAM was free at verification time. A browser was using about 3.5 GB.
-- Gradle is limited to `-Xmx2560m` and the Kotlin daemon to `-Xmx1536m` (`gradle.properties`).
+- Gradle uses `-Xmx3072m`; the Kotlin daemon uses `-Xmx1536m` (`gradle.properties`). With 2.5 GB, dex merging two app variants in one build ran out of memory (D8 OOM). Build one app variant per invocation, for example `:app:assembleDemoDebug`.
 - A cold `assembleDebug` of all 36 modules took about 7 minutes.
 - Running several Gradle builds at once, or Gradle plus the emulator, is slow on this machine. Close large applications before running emulator tests.
 

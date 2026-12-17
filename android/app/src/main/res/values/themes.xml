@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      System splash. The canonical ROVA symbol is pending (BLK-BRAND-01), so no brand icon is
+      System splash. The canonical ROVA symbol is pending (A-BRAND-01), so no brand icon is
       shown yet; only the approved warm ivory background. Lane B swaps in the canonical symbol.
     -->
     <style name="Theme.Rova.Starting" parent="Theme.SplashScreen">

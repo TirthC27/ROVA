@@ -85,4 +85,4 @@ The source is `DeepLinks.parse`. It accepts only the `rova` scheme and rejects q
 | `rova://creator/dashboard` | `CreatorDashboardRoute` | IMPLEMENTED (parser) |
 | `rova://plus` | `PlusPlansRoute` | IMPLEMENTED (parser) |
 
-Verified https App Links and referral links need an owner-approved domain (BLK-LINK-01).
+Verified https App Links and referral links need an owner-approved domain (A-LINK-01).
