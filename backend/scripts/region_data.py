@@ -66,6 +66,22 @@ async def cmd_import(region: str) -> None:
     print(json.dumps({"places": {k: str(v) for k, v in ids.items()}, "ingestion": stats}))
 
 
+async def cmd_import_osm(region: str, pbf: str) -> None:
+    """Secondary source. Needs `uv sync --group ingest` (pyosmium) and a Geofabrik .osm.pbf covering the region."""
+    from app.domains.discovery import osm_ingestion
+
+    feats = await asyncio.to_thread(osm_ingestion.extract_features, pbf, BBOX[region])
+    async with get_sessionmaker()() as s:
+        region_id = await s.scalar(
+            select(Place.id).where(Place.source_ref == f"relation/{osm_regions.REGIONS[region][0].osm_relation}")
+        )
+        if region_id is None:
+            raise SystemExit("import region boundaries first (region_data.py import)")
+        stats = await osm_ingestion.ingest_features(s, feats, region_id)
+        await s.commit()
+    print(json.dumps({"osm": stats}))
+
+
 async def cmd_verify(region: str) -> dict:
     async with get_sessionmaker()() as s:
         rows = (
@@ -74,9 +90,20 @@ async def cmd_verify(region: str) -> dict:
             select d.name, d.category, st_y(d.location::geometry), st_x(d.location::geometry), p.name,
                    d.source_ref, d.description is not null
             from destinations d left join places p on p.id = d.place_id
-            join data_sources s on s.id = d.source_id where s.key = 'wikidata'""")
+            join data_sources s on s.id = d.source_id where s.key in ('wikidata', 'osm-destinations')""")
             )
         ).all()
+        by_source = dict(
+            (
+                await s.execute(
+                    text(
+                        "select s.key, count(*) from destinations d "
+                        "join data_sources s on s.id = d.source_id group by 1"
+                    )
+                )
+            ).all()
+        )
+        with_hours = await s.scalar(text("select count(*) from destinations where opening_hours is not null"))
         photos = (
             await s.execute(
                 text("""
@@ -114,6 +141,8 @@ async def cmd_verify(region: str) -> dict:
     lic = Counter(p[0] for p in photos)
     report = {
         "region": region,
+        "by_source": by_source,
+        "with_verified_hours": with_hours,
         "destinations": len(rows),
         "by_category": dict(Counter(r[1] for r in rows).most_common()),
         "by_district": dict(Counter(r[4] for r in rows).most_common()),
@@ -144,9 +173,11 @@ async def cmd_snapshot(region: str) -> None:
             await s.execute(
                 text("""
             select d.id, d.name, d.category, d.description, st_y(d.location::geometry), st_x(d.location::geometry),
-                   d.country_code, d.timezone, d.source_ref, d.source_url, p.source_ref
+                   d.country_code, d.timezone, d.source_ref, d.source_url, p.source_ref, s.key, d.opening_hours,
+                   hs.key
             from destinations d left join places p on p.id = d.place_id
-            join data_sources s on s.id = d.source_id where s.key = 'wikidata' order by d.source_ref""")
+            join data_sources s on s.id = d.source_id left join data_sources hs on hs.id = d.hours_source_id
+            where s.key in ('wikidata', 'osm-destinations') order by s.key desc, d.source_ref""")
             )
         ).all()
         photos = {
@@ -197,6 +228,9 @@ async def cmd_snapshot(region: str) -> None:
                 "timezone": d[7],
                 "source_url": d[9],
                 "district_ref": d[10],
+                "source": d[11],
+                "opening_hours": d[12],
+                "hours_source": d[13],
                 "photo": None
                 if not ph
                 else {
@@ -223,7 +257,8 @@ async def cmd_snapshot(region: str) -> None:
     (DATA / f"{region}_destinations.json").write_text(
         json.dumps(
             {
-                "source": "Wikidata (CC0) + Wikimedia Commons (per-file free licences); demo seeding snapshot",
+                "source": "Wikidata (CC0) + Wikimedia Commons (per-file free licences) + OpenStreetMap "
+                "(ODbL 1.0, © OpenStreetMap contributors); demo seeding snapshot",
                 "destinations": items,
             },
             indent=1,
@@ -235,13 +270,16 @@ async def cmd_snapshot(region: str) -> None:
 
 async def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["import", "verify", "snapshot"])
+    ap.add_argument("command", choices=["import", "import-osm", "verify", "snapshot"])
+    ap.add_argument("--pbf", help="Geofabrik .osm.pbf for import-osm")
     ap.add_argument("--region", default="goa", choices=sorted(osm_regions.REGIONS))
     ap.add_argument("--report")
     a = ap.parse_args()
     try:
         if a.command == "import":
             await cmd_import(a.region)
+        elif a.command == "import-osm":
+            await cmd_import_osm(a.region, a.pbf)
         elif a.command == "verify":
             rep = await cmd_verify(a.region)
             if a.report:
