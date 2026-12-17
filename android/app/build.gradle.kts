@@ -34,7 +34,7 @@ android {
 
     defaultConfig {
         // Interim application ID; must be confirmed by the owner before any Play Console upload
-        // (docs/BLOCKERS.md BLK-RELEASE-01).
+        // (docs/BLOCKERS.md A-RELEASE-01).
         applicationId = "com.rova.app"
         versionCode = 1
         versionName = "0.1.0"
@@ -46,6 +46,26 @@ android {
         buildConfigField("String", "PUSH_PROVIDER", quoted(rovaConfig("push.provider").ifBlank { "none" }))
         buildConfigField("String", "SUPPORT_EMAIL", quoted(rovaConfig("contact.supportEmail")))
         buildConfigField("String", "AGENCY_EMAIL", quoted(rovaConfig("contact.agencyEmail")))
+        buildConfigField("String", "APP_MODE", quoted("LIVE"))
+        // Optional dev map server for demo downloads over the network (ADR-A014). Empty = bundled.
+        buildConfigField("String", "DEMO_MAP_SERVER_URL", quoted(""))
+    }
+
+    // ADR-A013: strictly separated environments. demo is the default for owner testing.
+    flavorDimensions += "mode"
+    productFlavors {
+        create("demo") {
+            dimension = "mode"
+            isDefault = true
+            applicationIdSuffix = ".demo"
+            versionNameSuffix = "-demo"
+            buildConfigField("String", "APP_MODE", quoted("DEMO"))
+            buildConfigField("String", "DEMO_MAP_SERVER_URL", quoted(rovaConfig("demo.mapServerUrl")))
+        }
+        create("live") {
+            dimension = "mode"
+            buildConfigField("String", "APP_MODE", quoted("LIVE"))
+        }
     }
 
     buildFeatures {
@@ -54,6 +74,7 @@ android {
 
     buildTypes {
         debug {
+            isDefault = true
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             buildConfigField("String", "ROVA_ENVIRONMENT", quoted("DEBUG"))
@@ -80,7 +101,19 @@ android {
     }
 }
 
+// Demo exists only as demoDebug: no demo staging or release build can be produced (ADR-A013).
+androidComponents {
+    beforeVariants { variant ->
+        if (variant.productFlavors.any { it.second == "demo" } && variant.buildType != "debug") {
+            variant.enable = false
+        }
+    }
+}
+
 dependencies {
+    // DEMO MODE ONLY: in-app demo backend, Goa seed data, test accounts, simulated billing.
+    "demoImplementation"(project(":core:demo"))
+
     implementation(project(":core:common"))
     implementation(project(":core:model"))
     implementation(project(":core:data"))

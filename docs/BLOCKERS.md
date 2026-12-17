@@ -1,30 +1,76 @@
-# Blockers (shared)
+# Blockers and owner decisions
 
-External inputs that are missing. Unaffected work continues in every case. Kiro Local records `BLK-*` entries that block Android. Kiro Cloud adds backend entries under its own heading. Never resolve a blocker by inventing a value, choosing a paid provider or simulating success.
+Shared file. Each blocker names the exact missing item, its impact, and what continues meanwhile.
+Backend entries are `B-*`; Kiro Local adds `A-*` entries. Status: OPEN / RESOLVED (with date).
 
-Status values: `OPEN`, `MITIGATED` (unaffected work continues with an honest unavailable state), `RESOLVED`.
+## External credentials and configuration (owner)
 
-| ID | Blocker | Needed from | Affects | Current handling | Status |
-|---|---|---|---|---|---|
-| BLK-BRAND-01 | Owner-approved vector masters for the angular ROVA symbol and custom wordmark (option 10). Only `ROVA Brand Preview.png` is present, and tracing it is forbidden. | Owner | Headers, splash, login, Plus lockup, launcher icon, store assets | Brand components render a labelled "BRAND ASSET PENDING" placeholder. The release brand check fails while it is in use. | MITIGATED |
-| BLK-BRAND-02 | Final Mountain palette approval and dark-mode token sets for both themes | Owner | Theme tokens | Misty Pine and both dark palettes are used as proposed tokens behind a configurable token source. | MITIGATED |
-| BLK-BRAND-03 | Final font approval. IBM Plex Mono is a candidate only. | Owner | Typography | Platform sans-serif and monospace are used as interim fonts (ADR-A007). | MITIGATED |
-| BLK-ART-01 | Onboarding Rive/Lottie art layers for the three intro pages. The mockups are static keyframes and may not be used as assets. | Owner / designer | Onboarding animation | The `IntroIllustration` slot shows "illustration pending" in debug builds. | MITIGATED |
-| BLK-ART-02 | Unbranded sunset login artwork with no baked-in ROVA lettering | Owner / designer | Google sign-in screen | A neutral background with a native brand overlay slot is used. | MITIGATED |
-| BLK-AUTH-01 | Google OAuth web client ID (server client ID) and the Android OAuth client registered with the debug, staging and release signing SHA-1s | Owner / Kiro Cloud | Sign-in | The app shows "Sign-in not configured" when `rova.auth.googleWebClientId` is empty. | OPEN |
-| BLK-API-01 | Canonical `contracts/openapi.yaml` from Kiro Cloud. The file did not exist at 2026-12-17. | Kiro Cloud | All API integration | Android consumes a temporary draft at `android/contract/openapi.android-draft.yaml` (ADR-A008). | MITIGATED |
-| BLK-API-02 | Reachable staging API base URL | Kiro Cloud | Integration tests, staging builds | Debug builds can point at a local fixture server. Staging stays unconfigured. | OPEN |
-| BLK-PUSH-01 | Push provider decision and Firebase project config (`google-services.json`) | Owner / Kiro Cloud | Push notifications | The push adapter is behind configuration. The in-app inbox works without push. | OPEN |
-| BLK-BILL-01 | Play Console product IDs for monthly India, monthly international and Trip Pass, plus licence testers | Owner | Purchases | Purchase actions show "not available" until IDs are configured. | OPEN |
-| BLK-BILL-02 | Trip Pass billing channel compatibility (INR 100/day, minimum 3 days, no product-defined maximum) | Research (Task 29), then owner | Trip Pass | See `docs/android/research/BILLING_TRIP_PASS.md`. | OPEN |
-| BLK-MAP-01 | Production map tile and terrain hosting decision. Development uses self-hosted open data. | Owner / Kiro Cloud | Release maps | See `docs/android/research/MAPS_DATA_EVALUATION.md`. | OPEN |
-| BLK-CONTACT-01 | Support email and travel-agency contact email | Owner | Help and Support | The screens show "contact not configured" when the email is empty. | OPEN |
-| BLK-LA-01 | Local Awareness content sources and the category taxonomy | Owner / Kiro Cloud | Local Awareness | Categories come from the server only. An honest unavailable state is shown when no sources are configured. | OPEN |
-| BLK-ENT-01 | Offline premium entitlement policy (how long cached Plus access is honoured offline) | Owner / Kiro Cloud | Plus features offline | See `docs/android/OFFLINE_ENTITLEMENT_POLICY.md`, which is a proposal. | OPEN |
-| BLK-COPY-01 | Approved replacement copy where the references contain excluded features. Example: the Explore subtitle "Discover hidden places, local experiences, and real travel stories." and the "Local Experiences" card. | Owner | Explore | The excluded wording is removed without inventing new copy, and the slot is used for Local Awareness. See `SCREEN_INVENTORY.md`. | OPEN |
-| BLK-RELEASE-01 | Final application ID, release keystore and Play Console listing | Owner | Release | Interim `com.rova.app` (ADR-A011). There is no release signing and no production deployment. | OPEN |
-| BLK-LINK-01 | Verified domain for https App Links and referral links | Owner | Deep links, creator referrals | Only the `rova://` scheme with an allowlist is used. | OPEN |
+| ID | Missing | Impact | Unblocked work / current behaviour | Status |
+|---|---|---|---|---|
+| B-01 | Google OAuth **server (web) client ID** for Android Credential Manager → `ROVA_GOOGLE_OAUTH_CLIENT_IDS` | Live sign-in impossible | Verification fully implemented and tested with locally generated RS256 keys. Endpoint returns `503 google_sign_in_not_configured` | OPEN |
+| B-02 | Google Play: package name, Android Publisher service account, Play product IDs + base plan IDs for `plus_monthly_in`, `plus_monthly_intl`, `trip_pass_in` | No real purchase can be verified | Verify, acknowledge/consume, entitlements, RTDN handling tested with a test-only Play client. Plans show `purchasable: false, unavailable_reason: billing_not_configured` | OPEN |
+| B-03 | Pub/Sub topic + **authenticated push subscription** for RTDN (audience URL + push service account email) | Renewals, cancellations, refunds are not received in real time | Webhook OIDC verification, replay protection and out-of-order handling tested. The 6-hourly reconcile job covers missed events once B-02 is configured | OPEN |
+| B-04 | Firebase project + FCM service account | No push delivery | Inbox, preferences, token lifecycle, outbox and FCM error mapping tested. Deliveries are marked `skipped: push_not_configured` | OPEN |
+| B-05 | Production secrets (generated by the operator at deploy time): `ROVA_JWT_SIGNING_KEY`, `ROVA_CONTRIBUTOR_HASH_SECRET`, `ROVA_DOWNLOAD_SIGNING_KEY`, `ROVA_ENTITLEMENT_SIGNING_KEY_PEM` | Required for any deployment | `.env.example` documents generation commands | OPEN (deploy-time) |
+| B-06 | Owner contact addresses: `ROVA_SUPPORT_EMAIL`, `ROVA_TRAVEL_AGENCY_CONTACT_EMAIL` | Help screen cannot show contact emails | `GET /support/contact` returns `null` for each; no address is invented | OPEN |
+| B-07 | Hosting / deployment target and object storage provider (S3 or Cloudflare R2) | Nothing is deployed | Local storage backend and S3/R2 presigning implemented. No production deployment, by instruction | OPEN |
 
-## Backend (Kiro Cloud)
+## Data and content (owner decisions)
 
-_Owned by Kiro Cloud. No backend blockers are present in this checkout._
+| ID | Missing | Impact | Unblocked work / current behaviour | Status |
+|---|---|---|---|---|
+| B-08 | Approval of the destination data source(s) and photo licensing policy (Wikidata CC0 + Wikimedia Commons free licences implemented; OSM ODbL possible later) | **No destinations, photos or hours are loaded in any non-test database.** Explore, search and Quiet Nearby return honest empty or unavailable states | Wikidata/Commons adapter implemented and live-verified into the test DB. Turn on with `ROVA_WIKIDATA_INGESTION_ENABLED=true` and `POST /internal/admin/ingestion/wikidata` per region | OPEN |
+| B-09 | Region boundary dataset approval (geoBoundaries CC BY 4.0 or OSM) and the first genuine test regions (for example South Goa, Tirthan Valley from the mockups) | No downloadable regions | Region and package admin API, manifest, resumable download and checksum tested | OPEN |
+| B-10 | Basemap build pipeline and hosting decision (Protomaps daily build + `pmtiles extract`, ODbL attribution) | No 2D packages exist | Package format, manifest and Android contract defined (ADR-B010) | OPEN |
+| B-11 | DEM source for Plus 3D terrain (licence, coverage, encoding) | No terrain packages | Plus-gated terrain manifest implemented. Returns `availability: unavailable, reason: no_terrain_package_for_region` | OPEN |
+| B-12 | Authorized crowd data partners (optional) | Crowd data comes only from opted-in ROVA contributors | Service-key ingestion for authorized sources implemented and tested | OPEN (optional) |
+| B-13 | Privacy policy and community content terms text and version identifiers (sent as `policy_version` on consents) | Consent screens need final text | Consent API stores whatever version the app shows | OPEN |
+| B-14 | **Footprint points scope**: spec places points under the Creator Programme; the FP Wallet mockup shows every traveller earning FP | Who earns 1 point per qualifying footprint | Default `creators_only`. Switch with `ROVA_FOOTPRINT_POINTS_SCOPE=all_users` (no schema change) | OPEN |
+| B-15 | Whether Trip Pass holders count toward the **2,500 active paying subscribers** | Creator trip eligibility | Currently counts only verified paid **subscription** entitlements (excludes trials, tests, Trip Pass) | OPEN |
+| B-16 | Trip Pass purchase mechanics in Play: one-time product with **multi-quantity** (1 unit = 1 day, server rejects < 3) vs separate duration SKUs | Android purchase flow design | Server implements multi-quantity, consumes after grant, stacks passes. Purchases under 3 days are marked `invalid` with no entitlement and need a refund (`trip_pass_duration_invalid`) | OPEN |
+| B-17 | Creator programme terms (version + URL) | **Creator applications are refused** (`503 creator_terms_not_published`) | Publish via `PATCH /internal/admin/creators/programme` | OPEN |
+| B-18 | User photo uploads for footprints and Local Awareness (storage, size limits, moderation/CSAM scanning policy) | `photo_url` is always `null` | Text, tags, votes and reactions work | OPEN |
+
+## Conflicts between UI references and the binding specification
+
+The binding specification (17 Dec 2026) wins. These items are **not built**:
+
+| ID | Reference | Conflict | Backend action |
+|---|---|---|---|
+| B-19 | `community footprints/ROVA_04_FP_Wallet.png` | Shows +50 / +5 / +1 FP per action and 104,250 FP balances | Implemented the spec: 1 point per qualifying footprint, 10 per verified referral |
+| B-20 | `community footprints/ROVA_05_Rewards.png` | Points redemption catalogue (hotel stay, Plus for FP, merchandise, "Local experience") | Not built. Local Experiences is excluded, and redemption is not in the spec. Owner decision required |
+| B-21 | `ROVA PLUS/Four ROVA Plus modal concepts` | "Yearly ₹4,999/year", "Unlimited trip planning", "Save and organise trips" | Yearly plan not in spec, so not built. Trip planning is AI itinerary, which is excluded. Android should replace the copy with Hidden Gems / 3D terrain / crowd predictions |
+| B-22 | `Offline_Maps/README.md` | "Keep navigation consistent with Explore, Quiet Nearby and **Group**" | Group travel is excluded. No group API exists |
+| B-23 | Several mockups | Brand shown as "ROVE"/"Rove" as well as "ROVA" | Flag for owner and Kiro Local. The API uses "ROVA" |
+| B-24 | `community footprints/*` | "Simulated" badge on mockups | Treated as illustrative; values are never seeded |
+
+## Coordination
+
+| ID | Item | Status |
+|---|---|---|
+| B-25 | Kiro Local consumption of contract `0.1.0` (hash in `contracts/openapi.sha256`) is **not verified**. Backend publishes on `backend/initial`; Android works on `android/initial`. Kiro Local should record the pinned hash in `docs/android/API_CONSUMPTION.md` | OPEN |
+| B-26 | Live end-to-end checks with Google, Play and FCM are impossible until B-01 to B-04 are resolved | OPEN |
+
+## Android (Kiro Local)
+
+These are `A-*` entries. Unaffected work continues in every case. Demo mode (ADR-A013) uses clearly labelled simulated data, so most of these entries block **live** mode only.
+
+| ID | Missing | Impact | Unblocked work / current behaviour | Status |
+|---|---|---|---|---|
+| A-BRAND-01 | Owner-approved vector masters: the angular ROVA symbol and the custom wordmark (option 10). Only `ROVA Brand Preview.png` exists, and tracing it is forbidden | Headers, splash, login, Plus lockup, launcher icon, store assets | Brand slots show a labelled "BRAND ASSET PENDING" placeholder. The release brand check fails | OPEN |
+| A-BRAND-02 | Final Mountain palette and dark-mode tokens for both themes | Theme tokens | Misty Pine and dark palettes are used as configurable *proposed* tokens | OPEN |
+| A-BRAND-03 | Final font approval (IBM Plex Mono is only a candidate) | Typography | Interim platform sans-serif and monospace (ADR-A007) | OPEN |
+| A-ART-01 | Onboarding Rive/Lottie art layers. The mockups are static keyframes and cannot be used as assets | Intro animation | `IntroIllustration` slot shows "illustration pending" | OPEN |
+| A-ART-02 | Unbranded sunset login artwork | Sign-in screen | Neutral background with a native brand overlay slot | OPEN |
+| A-AUTH-01 | Google OAuth web client ID plus Android OAuth clients for the debug, staging and release SHA-1s (backend side: B-01) | Live sign-in | Live mode shows "Sign-in not configured". Demo mode uses test accounts | OPEN |
+| A-API-01 | Canonical contract | — | Resolved 2026-12-17: `contracts/openapi.yaml` 0.2.0 is pinned (ADR-A012) | RESOLVED (2026-12-17) |
+| A-API-02 | Reachable backend URL for live testing | Live integration tests | The owner has not authorized live-mode testing. Demo mode is used | OPEN (by instruction) |
+| A-PUSH-01 | Firebase config (`google-services.json`) for the Android app (backend side: B-04) | Live push | The inbox works without push. Demo mode uses a local notification adapter | OPEN |
+| A-BILL-01 | Play Console product IDs and licence testers (backend side: B-02) | Live purchases | Live shows plans as not purchasable. Demo mode simulates purchases with a labelled dialog | OPEN |
+| A-BILL-02 | Trip Pass mechanics (backend side: B-16). Research: `docs/android/research/BILLING_TRIP_PASS.md` | Trip Pass purchase UX | The duration picker and validation (min 3 days, no product maximum) are built | OPEN |
+| A-MAP-01 | Production basemap/terrain hosting (backend side: B-10, B-11) | Live offline maps | Demo mode uses real PMTiles extracts (ADR-A014) | OPEN |
+| A-CONTACT-01 | Support and travel-agency emails (backend side: B-06) | Help and Support | Uses `GET /support/contact`. Shows "not configured" when null | OPEN |
+| A-LA-01 | The Local Awareness model differs between sources. The brief and the onboarding rules describe source-backed insights with a 5-per-region free limit. The canonical contract implements community tips (ADR-B011). | What the free limit applies to | Android follows the canonical contract. The verification is in `docs/android/research/LOCAL_AWARENESS_REQUIREMENTS.md`. The owner must confirm the limit semantics. | OPEN |
+| A-COPY-01 | Replacement copy where references show excluded features (Explore "local experiences" subtitle and card; Plus "Unlimited trip planning", see B-21) | Explore, Plus popups | Excluded wording is removed without inventing new copy. Details: `docs/android/SCREEN_INVENTORY.md` | OPEN |
+| A-RELEASE-01 | Final application ID, release keystore and Play listing | Release | Interim `com.rova.app`. No release signing and no deployment | OPEN |
+| A-LINK-01 | Verified domain for https App Links and referral links | Deep links | `rova://` allowlist only | OPEN |

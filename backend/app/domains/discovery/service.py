@@ -1,0 +1,330 @@
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import Select, and_, func, literal, or_, select
+from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.db import utcnow
+from app.core.geo import distance_m, lat_expr, lon_expr, within_radius
+from app.core.models import DataSource
+from app.core.schemas import Freshness, GeoPoint
+from app.domains.crowds.engine import conditions_for
+from app.domains.discovery.models import (
+    Destination,
+    DestinationCategory,
+    DestinationPhoto,
+    Place,
+)
+from app.domains.discovery.schemas import (
+    Attribution,
+    DestinationDetail,
+    DestinationSummary,
+    Navigation,
+    OpeningHours,
+    Photo,
+    PlaceRef,
+    WeeklyHours,
+)
+
+DISCOVERY_MAX_AGE = 300  # seconds a client may treat discovery lists as fresh
+
+
+def freshness(as_of: datetime | None = None, max_age: int = DISCOVERY_MAX_AGE) -> Freshness:
+    now = utcnow()
+    return Freshness(
+        generated_at=now, as_of=as_of, stale_after=now + timedelta(seconds=max_age), max_age_seconds=max_age
+    )
+
+
+async def category_map(session: AsyncSession) -> dict[str, DestinationCategory]:
+    return {c.code: c for c in (await session.scalars(select(DestinationCategory))).all()}
+
+
+async def sources_map(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, DataSource]:
+    if not ids:
+        return {}
+    return {s.id: s for s in (await session.scalars(select(DataSource).where(DataSource.id.in_(ids)))).all()}
+
+
+def attribution(src: DataSource, source_url: str | None = None) -> Attribution:
+    return Attribution(
+        source_name=src.name,
+        license_name=src.license_name,
+        license_url=src.license_url,
+        text=src.attribution_text,
+        source_url=source_url,
+    )
+
+
+def base_query(lat: float | None = None, lon: float | None = None) -> Select:
+    dist = distance_m(Destination.location, lat, lon) if lat is not None and lon is not None else literal(None)
+    return select(
+        Destination,
+        lat_expr(Destination.location).label("lat"),
+        lon_expr(Destination.location).label("lon"),
+        dist.label("distance"),
+    ).where(Destination.status == "active")
+
+
+async def _photos(
+    session: AsyncSession, dest_ids: list[uuid.UUID], primary_only: bool
+) -> dict[uuid.UUID, list[DestinationPhoto]]:
+    if not dest_ids:
+        return {}
+    q = select(DestinationPhoto).where(DestinationPhoto.destination_id.in_(dest_ids))
+    if primary_only:
+        q = q.ext(distinct_on(DestinationPhoto.destination_id)).order_by(
+            DestinationPhoto.destination_id, DestinationPhoto.position, DestinationPhoto.id
+        )
+    else:
+        q = q.order_by(DestinationPhoto.destination_id, DestinationPhoto.position, DestinationPhoto.id)
+    out: dict[uuid.UUID, list[DestinationPhoto]] = {}
+    for p in (await session.scalars(q)).all():
+        out.setdefault(p.destination_id, []).append(p)
+    return out
+
+
+def photo_out(p: DestinationPhoto, src: DataSource) -> Photo:
+    return Photo(
+        id=p.id,
+        url=p.url,
+        thumbnail_url=p.thumbnail_url,
+        width=p.width,
+        height=p.height,
+        author=p.author,
+        attribution=Attribution(
+            source_name=src.name,
+            license_name=p.license_name,
+            license_url=p.license_url,
+            text=p.attribution_text,
+            source_url=p.source_page_url,
+        ),
+    )
+
+
+async def _places(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, PlaceRef]:
+    if not ids:
+        return {}
+    rows = (await session.scalars(select(Place).where(Place.id.in_(ids)))).all()
+    return {
+        p.id: PlaceRef(id=p.id, name=p.name, admin_name=p.admin_name, country_code=p.country_code, kind=p.kind)
+        for p in rows
+    }
+
+
+async def summaries(session: AsyncSession, rows: list[Any], with_crowd: bool = True) -> list[DestinationSummary]:
+    """rows: results of base_query() -> (Destination, lat, lon, distance)."""
+    if not rows:
+        return []
+    dests = [r[0] for r in rows]
+    ids = [d.id for d in dests]
+    cats = await category_map(session)
+    photos = await _photos(session, ids, primary_only=True)
+    srcs = await sources_map(session, {p[0].source_id for p in photos.values()})
+    places = await _places(session, {d.place_id for d in dests if d.place_id})
+    crowd = await conditions_for(session, ids) if with_crowd else {}
+    out = []
+    for d, lat, lon, dist in rows:
+        ph = photos.get(d.id)
+        out.append(
+            DestinationSummary(
+                id=d.id,
+                name=d.name,
+                category=d.category,
+                category_label=cats[d.category].label,
+                location=GeoPoint(lat=lat, lon=lon),
+                place=places.get(d.place_id) if d.place_id else None,
+                country_code=d.country_code,
+                distance_m=round(dist, 1) if dist is not None else None,
+                primary_photo=photo_out(ph[0], srcs[ph[0].source_id]) if ph else None,
+                is_hidden_gem=d.is_hidden_gem,
+                crowd=crowd.get(d.id),
+            )
+        )
+    return out
+
+
+def opening_hours(d: Destination, src_name: str | None, now: datetime | None = None) -> OpeningHours:
+    if not d.opening_hours or d.hours_verified_at is None:
+        return OpeningHours(
+            status="unknown", timezone=d.timezone, weekly=[], open_now=None, verified_at=None, source_name=None
+        )
+    weekly = [WeeklyHours(**h) for h in d.opening_hours]
+    open_now: bool | None = None
+    if d.timezone:
+        lt = (now or utcnow()).astimezone(ZoneInfo(d.timezone))
+        hm = lt.strftime("%H:%M")
+        open_now = False
+        for h in weekly:
+            if h.close > h.open:
+                if h.day == lt.weekday() and h.open <= hm < h.close:
+                    open_now = True
+            else:  # crosses midnight
+                if (h.day == lt.weekday() and hm >= h.open) or (h.day == (lt.weekday() - 1) % 7 and hm < h.close):
+                    open_now = True
+    return OpeningHours(
+        status="verified",
+        timezone=d.timezone,
+        weekly=weekly,
+        open_now=open_now,
+        verified_at=d.hours_verified_at,
+        source_name=src_name,
+    )
+
+
+async def destination_detail(
+    session: AsyncSession, dest_id: uuid.UUID, user_id: uuid.UUID | None
+) -> DestinationDetail | None:
+    from app.domains.engagement.models import WishlistItem
+
+    row = (await session.execute(base_query().where(Destination.id == dest_id))).first()
+    if row is None:
+        return None
+    d: Destination = row[0]
+    summary = (await summaries(session, [row]))[0]
+    photos = (await _photos(session, [d.id], primary_only=False)).get(d.id, [])
+    srcs = await sources_map(
+        session,
+        {p.source_id for p in photos}
+        | {d.source_id}
+        | ({d.description_source_id} if d.description_source_id else set())
+        | ({d.hours_source_id} if d.hours_source_id else set()),
+    )
+    cats = await category_map(session)
+    group = cats[d.category].similarity_group
+    rel_rows = (
+        await session.execute(
+            base_query(summary.location.lat, summary.location.lon)
+            .join(DestinationCategory, DestinationCategory.code == Destination.category)
+            .where(
+                Destination.id != d.id,
+                DestinationCategory.similarity_group == group,
+                within_radius(Destination.location, summary.location.lat, summary.location.lon, 25_000),
+            )
+            .order_by(distance_m(Destination.location, summary.location.lat, summary.location.lon))
+            .limit(6)
+        )
+    ).all()
+    in_wishlist = None
+    if user_id:
+        in_wishlist = bool(
+            await session.scalar(
+                select(WishlistItem.destination_id).where(
+                    WishlistItem.user_id == user_id,
+                    WishlistItem.destination_id == d.id,
+                    WishlistItem.deleted_at.is_(None),
+                )
+            )
+        )
+    lat, lon = summary.location.lat, summary.location.lon
+    return DestinationDetail(
+        **summary.model_dump(),
+        description=d.description,
+        description_attribution=attribution(srcs[d.description_source_id]) if d.description_source_id else None,
+        photos=[photo_out(p, srcs[p.source_id]) for p in photos],
+        opening_hours=opening_hours(d, srcs[d.hours_source_id].name if d.hours_source_id else None),
+        provenance=attribution(srcs[d.source_id], d.source_url),
+        related=await summaries(session, list(rel_rows)),
+        navigation=Navigation(destination=GeoPoint(lat=lat, lon=lon), geo_uri=f"geo:{lat},{lon}?q={lat},{lon}"),
+        in_wishlist=in_wishlist,
+        updated_at=d.updated_at,
+    )
+
+
+async def nearby(
+    session: AsyncSession,
+    lat: float,
+    lon: float,
+    radius_m: int,
+    limit: int,
+    after: tuple[float, str] | None = None,
+    categories: list[str] | None = None,
+    hidden_gems_only: bool = False,
+) -> list[Any]:
+    dist = distance_m(Destination.location, lat, lon)
+    q = base_query(lat, lon).where(within_radius(Destination.location, lat, lon, radius_m))
+    if categories:
+        q = q.where(Destination.category.in_(categories))
+    if hidden_gems_only:
+        q = q.where(Destination.is_hidden_gem.is_(True))
+    if after:
+        q = q.where(or_(dist > after[0], and_(dist == after[0], Destination.id > uuid.UUID(after[1]))))
+    return list((await session.execute(q.order_by(dist, Destination.id).limit(limit))).all())
+
+
+async def favourite_counts(session: AsyncSession, dest_ids: list[uuid.UUID], min_cohort: int) -> dict[uuid.UUID, int]:
+    """Distinct users who saved or left a community footprint; only counts >= min_cohort are returned."""
+    from app.domains.engagement.models import Footprint, WishlistItem
+
+    if not dest_ids:
+        return {}
+    w = select(WishlistItem.destination_id.label("d"), WishlistItem.user_id.label("u")).where(
+        WishlistItem.destination_id.in_(dest_ids), WishlistItem.deleted_at.is_(None)
+    )
+    f = select(Footprint.destination_id.label("d"), Footprint.user_id.label("u")).where(
+        Footprint.destination_id.in_(dest_ids),
+        Footprint.visibility == "community",
+        Footprint.moderation_status == "visible",
+    )
+    u = w.union(f).subquery()
+    rows = (
+        await session.execute(
+            select(u.c.d, func.count(func.distinct(u.c.u)))
+            .group_by(u.c.d)
+            .having(func.count(func.distinct(u.c.u)) >= min_cohort)
+        )
+    ).all()
+    return {d: int(c) for d, c in rows}
+
+
+async def place_center(session: AsyncSession, place_id: uuid.UUID) -> tuple[Place, float, float] | None:
+    row = (
+        await session.execute(
+            select(Place, lat_expr(Place.location), lon_expr(Place.location)).where(Place.id == place_id)
+        )
+    ).first()
+    return (row[0], row[1], row[2]) if row else None
+
+
+async def search(
+    session: AsyncSession, q: str, lat: float | None, lon: float | None, kind: str, limit: int, offset: int
+) -> list[tuple[str, Any, float]]:
+    ql = q.lower().strip()
+    like = func.lower(Destination.name).like(f"{_esc(ql)}%", escape="\\")
+    results: list[tuple[str, Any, float]] = []
+    if kind in ("all", "place"):
+        sim = func.similarity(func.lower(Place.name), ql)
+        plike = func.lower(Place.name).like(f"{_esc(ql)}%", escape="\\")
+        rows = (
+            await session.execute(
+                select(Place, lat_expr(Place.location), lon_expr(Place.location), sim.label("score"))
+                .where(or_(func.lower(Place.name).op("%")(ql), plike))
+                .order_by(sim.desc(), Place.population.desc().nulls_last(), Place.id)
+                .limit(limit + offset)
+            )
+        ).all()
+        results += [("place", r, float(r[3]) + (0.3 if r[0].name.lower().startswith(ql) else 0)) for r in rows]
+    if kind in ("all", "destination"):
+        sim = func.similarity(func.lower(Destination.name), ql)
+        dq = (
+            base_query(lat, lon)
+            .add_columns(sim.label("score"))
+            .where(or_(func.lower(Destination.name).op("%")(ql), like))
+        )
+        rows = (await session.execute(dq.order_by(sim.desc(), Destination.id).limit(limit + offset))).all()
+        for r in rows:
+            score = float(r[4]) + (0.3 if r[0].name.lower().startswith(ql) else 0)
+            if r[3] is not None:
+                score += max(0.0, 0.2 * (1 - min(r[3], 200_000) / 200_000))
+            results.append(("destination", r, score))
+    results.sort(key=lambda x: (-x[2], str(x[1][0].id)))
+    return results[offset : offset + limit]
+
+
+def _esc(s: str) -> str:
+    return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

@@ -1,33 +1,43 @@
-# Contract coordination (Android → Kiro Cloud)
+# Contract coordination (Android ↔ Kiro Cloud)
 
-Owner: Kiro Local. This file lists everything Android needs from the canonical contract that the baseline does not yet define or confirm. Android never publishes a competing contract. The temporary draft at `android/contract/openapi.android-draft.yaml` exists only so Android development is not blocked. It will be replaced by `contracts/openapi.yaml` when Kiro Cloud publishes it.
+Owner: Kiro Local. Kiro Cloud owns `contracts/openapi.yaml` and Android only consumes it. Android never edits `contracts/`, `backend/` or `docs/backend/`.
 
-## Contract source and pin
+## Pinned contract
 
 | Item | Value |
 |---|---|
-| Canonical contract | `contracts/openapi.yaml`. Not present on 2026-12-17. |
-| Android draft | `android/contract/openapi.android-draft.yaml`, version `0.1.0-android-draft`, `x-status: android-draft-pending-kiro-cloud` |
-| Pin file | `android/contract/CONTRACT_PIN` (source, version, SHA-256) |
-| Synchronized with Kiro Cloud? | **No.** Never claim synchronization until both sides confirm the same SHA-256. |
+| Source | `contracts/openapi.yaml`. Merged read-only from `origin/backend/initial` (commit `f421d54`) into `android/initial`. |
+| Version | **0.2.0** |
+| SHA-256 | `dbd8af62170e78a4be09e28af11a08a2df9034ccba2f8602fa0393f15750f640`. Matches `contracts/openapi.sha256`, verified locally with `Get-FileHash` on 2026-12-17. |
+| Pin file | `android/contract/CONTRACT_PIN` |
+| Temporary Android draft | **None in use.** The draft planned before publication was discarded. No code or docs depend on it (ADR-A012). |
+| Integration verified? | **No.** Android has not called a running backend. Integration rows stay below `INTEGRATED` until real API tests pass. |
 
-## Switch-over procedure when the canonical contract appears
+## Model comparison (canonical 0.2.0 vs Android domain/interfaces)
 
-1. Copy nothing. Point the pin at `../contracts/openapi.yaml` and record its version and SHA-256.
-2. Run the conformance test (`:core:network:testDebugUnitTest`) and the draft-vs-canonical diff (Task 33).
-3. Fix the Android DTOs and services to match the canonical document. Do not ask Kiro Cloud to match the draft unless a field is required for an approved feature. If one is, record the request below.
-4. Update `docs/INTEGRATION_MATRIX.md` and `docs/android/API_CONSUMPTION.md` in the same commit.
+Lane C maintains the detailed model-by-model comparison in the section below. It covers missing endpoints, incompatible models and the Android changes made.
 
-## Open requests and questions for Kiro Cloud
+_Comparison in progress (Task 7)._
+
+## Requests and questions for Kiro Cloud
 
 | ID | Topic | Android need | Status |
 |---|---|---|---|
-| CC-01 | Hidden Gems endpoint | The baseline has no hidden-gems path. Android proposes `GET /api/v1/hidden-gems` (Plus: HIDDEN_GEMS, cursor pagination, area filter), or a Plus-only section in `/explore`. | OPEN |
-| CC-02 | Points wallet | The FP Wallet and Rewards references need balance and ledger data. Android proposes `GET /api/v1/me/points` with reasons FOOTPRINT_APPROVED (+1), REFERRAL_VERIFIED (+10), REVERSAL and ADJUSTMENT. | OPEN |
-| CC-03 | Local Awareness quota | Android needs server-enforced `quota {limit, remaining, resets_at}`, `can_refresh`, `is_critical_safety` per item, `source {name, url}` and `as_of`. See `research/LOCAL_AWARENESS_REQUIREMENTS.md`. | OPEN |
-| CC-04 | Trip Pass purchase semantics | How Play purchase quantity maps to days, the server-side minimum of 3 days, and validation and refund handling. See `research/BILLING_TRIP_PASS.md`. | OPEN |
-| CC-05 | Offline entitlement policy | `offline_valid_until` on `/entitlements`, and how long Plus features (terrain packages, predictions cache) work offline. See `OFFLINE_ENTITLEMENT_POLICY.md`. | OPEN |
-| CC-06 | Crowd percentage denominator | Android shows an occupancy percentage only when the server sends one with a meaningful denominator. For example, "68% less crowded" appears only if the server provides `relative_reduction_percent`. | OPEN |
-| CC-07 | Notification read state | The baseline lists only `/notifications`. Android proposes `POST /api/v1/notifications/{id}/read` (idempotent). | OPEN |
-| CC-08 | Map package format | The manifest `format` values Android supports, for example `pmtiles`. See `research/MAPS_DATA_EVALUATION.md`. | OPEN |
-| CC-09 | Hidden Gems / Explore copy | Explore references show excluded "Local Experiences". The server must not return experience content in `/explore`. | OPEN |
+| CC-01 | Hidden Gems endpoint | Provided by `GET /api/v1/explore/hidden-gems` | RESOLVED (0.2.0) |
+| CC-02 | Points wallet | Provided by `GET /api/v1/creators/rewards`. Points scope is configurable (B-14). | RESOLVED (0.2.0), scope OPEN (B-14) |
+| CC-03 | Local Awareness limits | The brief and onboarding rules describe a free limit of 5 insights per region with no manual refresh. The canonical model is community tips (ADR-B011). See `research/LOCAL_AWARENESS_REQUIREMENTS.md`. | OPEN |
+| CC-04 | Trip Pass purchase semantics | The backend implements multi-quantity: 1 unit = 1 day, server rejects < 3 (B-16). Android research is in `research/BILLING_TRIP_PASS.md`. | OPEN |
+| CC-05 | Offline entitlement policy | Provided by the Ed25519 offline proof plus `GET /entitlements/keys` (ADR-B009, `docs/backend/OFFLINE_ENTITLEMENTS.md`) | RESOLVED (0.2.0) |
+| CC-06 | Crowd percentage denominator | Android shows percentages only when the server sends them | OPEN (Lane C confirms against schemas) |
+| CC-07 | Notification read state | Provided by `POST /notifications/{id}/read` and `POST /notifications/read-all` | RESOLVED (0.2.0) |
+| CC-08 | Map package format | PMTiles v3 through signed, Range-capable `GET /maps/files/{token}` (ADR-B010) | RESOLVED (0.2.0) |
+| CC-09 | Excluded copy | The server must not return experience content in `/explore` | OPEN (to confirm) |
+| CC-10 | B-25 acknowledgement | Android acknowledges contract **0.2.0** (hash above) on `android/initial`. Consumption is pinned but not yet verified by integration tests. | ACKNOWLEDGED |
+
+## Breaking-change handling
+
+Kiro Cloud records changes in the breaking-change log in `docs/INTEGRATION_MATRIX.md`. Android flow when a new version is published:
+1. Re-pin the version and hash.
+2. Run `verifyContractPin`, the conformance tests and a diff against the previous version.
+3. Fix DTOs, mappers and repositories.
+4. Update `API_CONSUMPTION.md` and the matrix in the same commit.
