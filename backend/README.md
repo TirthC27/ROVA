@@ -1,0 +1,34 @@
+# ROVA backend
+
+FastAPI + PostgreSQL/PostGIS modular monolith for ROVA (offline-first travel discovery with Quiet Nearby).
+
+* API contract: [`../contracts/openapi.yaml`](../contracts/openapi.yaml), generated from this code.
+* Routes and error codes: [`../docs/backend/API_ROUTES.md`](../docs/backend/API_ROUTES.md)
+* Setup and run: [`../docs/backend/ENVIRONMENT_SETUP.md`](../docs/backend/ENVIRONMENT_SETUP.md)
+* Schema: [`../docs/backend/DATABASE_SCHEMA.md`](../docs/backend/DATABASE_SCHEMA.md)
+* Status and blockers: [`../docs/DEVELOPMENT_STATUS.md`](../docs/DEVELOPMENT_STATUS.md), [`../docs/BLOCKERS.md`](../docs/BLOCKERS.md)
+
+```
+app/
+  core/        config, db, errors, security, deps (auth levels), idempotency, rate limits, geo, storage, jobs, audit
+  domains/
+    auth/          Google ID token verification, sessions          users/      profile, preferences, consents, deletion
+    discovery/     destinations, search, explore, Local Awareness   crowds/     ingestion, aggregation, Quiet Nearby, predictions, alerts
+    maps/          regions, packages, manifests, downloads          engagement/ wishlist, footprints, community
+    notifications/ inbox, push (FCM)                                support/    support requests, contacts
+    billing/       plans, Google Play, entitlements, webhooks       creators/   applications, referrals, points, rewards
+    admin/         internal admin API
+  workers/     scheduler + job handlers
+migrations/    Alembic (0001 schema, 0002 triggers + reference data)
+scripts/       export_openapi.py, gen_api_docs.py, with_local_pg.sh
+tests/         PostGIS integration, contract, security, concurrency, performance (-m perf)
+```
+
+Quick start (Docker):
+
+```bash
+cp .env.example .env && docker compose up -d db && docker compose run --rm migrate && docker compose up api worker
+```
+
+Without Docker: `uv sync && uv run alembic upgrade head && uv run uvicorn app.main:app`.
+Tests: `uv run pytest` (needs PostGIS at `ROVA_TEST_DATABASE_URL`).

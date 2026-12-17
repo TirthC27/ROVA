@@ -9,11 +9,11 @@ Status values: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`.
 | Token set | Source | Approval | Status |
 |---|---|---|---|
 | Beach light colours | Brand rules (Espresso #432719, Burnt Terracotta #BD623E, Warm Ivory #FAF3E7) plus the documented accents (#A9433E, #F5E9E6) and illustration tokens (#8C9572, #80ABA7) | Approved | IN_PROGRESS (Task 2 baseline. Task 5 adds contrast verification.) |
-| Beach dark colours | Derived | Proposed, pending approval (BLK-BRAND-02) | IN_PROGRESS |
-| Mountain light colours (Misty Pine) | Mountain theme rules | Proposed, pending approval (BLK-BRAND-02) | IN_PROGRESS (Task 5 makes the source configurable) |
+| Beach dark colours | Derived | Proposed, pending approval (A-BRAND-02) | IN_PROGRESS |
+| Mountain light colours (Misty Pine) | Mountain theme rules | Proposed, pending approval (A-BRAND-02) | IN_PROGRESS (Task 5 makes the source configurable) |
 | Mountain dark colours | Derived | Proposed, pending approval | IN_PROGRESS |
 | Semantic colours (crowd low/moderate/high/unknown, success, error, warning) | Mountain theme rules §4 | Theme-independent | IN_PROGRESS |
-| Typography | Interim platform sans-serif and monospace (ADR-A007) | Pending font approval (BLK-BRAND-03) | IN_PROGRESS |
+| Typography | Interim platform sans-serif and monospace (ADR-A007) | Pending font approval (A-BRAND-03) | IN_PROGRESS |
 | Spacing / shape / motion (reduced motion flag) | Onboarding rules §3 and §5 | n/a | IN_PROGRESS |
 
 ## Components
@@ -38,5 +38,5 @@ Status values: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`.
 
 | Component | Purpose | Status |
 |---|---|---|
-| `RovaBrandPaths` | Single canonical geometry source. `hasApprovedMasters = false` (BLK-BRAND-01). | BLOCKED (masters missing) |
+| `RovaBrandPaths` | Single canonical geometry source. `hasApprovedMasters = false` (A-BRAND-01). | BLOCKED (masters missing) |
 | `RovaBrandMark`, `RovaWordmark`, `RovaBrandLockup`, `RovaPlusLockup` | Canonical brand components. They render the labelled "BRAND ASSET PENDING" placeholder until masters exist. | IN_PROGRESS |

@@ -1,47 +1,60 @@
-# Integration matrix (shared)
+# Integration matrix
 
-The OpenAPI document is the authoritative contract. Kiro Local updates the Android columns and Kiro Cloud updates the Backend columns. Edit only your own columns and rows to avoid merge conflicts. Record breaking changes in the coordination docs before changing any row.
+Shared file. **Kiro Cloud** maintains the backend columns; **Kiro Local** maintains the Android screen, route
+and Android status columns. Edit only your own columns to avoid merge conflicts.
 
-**Status values:** `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `BLOCKED`, `READY_FOR_INTEGRATION`, `INTEGRATED`, `VERIFIED`. A row is `VERIFIED` only after a real test has run against a real backend.
+* Contract: `contracts/openapi.yaml` version **0.2.0**, SHA-256 in `contracts/openapi.sha256`.
+* Status values: `NOT_STARTED` `IN_PROGRESS` `IMPLEMENTED` `BLOCKED` `READY_FOR_INTEGRATION` `INTEGRATED` `VERIFIED`.
+* `READY_FOR_INTEGRATION` (backend) = implemented, covered by automated tests against real PostGIS, and
+  published in the contract.
+* Android columns marked `NOT_STARTED*` mean **not yet reported by Kiro Local on this branch**. They are not an
+* Kiro Local reported the Android columns on 2026-12-17 (`android/initial`). The Android column is LIVE-mode client status. Demo-mode coverage is tracked in `docs/android/DEMO_MODE.md` and is never counted as integration.
+  assessment of Android progress.
+* `VERIFIED` is used only after a real Android ↔ backend test has been executed.
+* Screen references are the approved files in `ROVA_UI/`. Navigation routes are owned by Kiro Local.
 
-**Contract in use by Android:** `android/contract/openapi.android-draft.yaml` (temporary Android draft, BLK-API-01). The canonical `contracts/openapi.yaml` was not present on 2026-12-17. Methods marked *(draft)* come from the Android draft and need Kiro Cloud confirmation.
-
-**Backend column:** Kiro Cloud has not reported backend status in this checkout. `NOT_STARTED` here is the conservative default, not a confirmed backend state.
-
-| Feature | Android screen / route | Endpoint (method) | Request / response model | Auth / entitlement | Android status | Backend status | Integration test | Blockers |
+| Feature | Android screen (ROVA_UI ref) / route | Backend endpoint(s) | Request / response models | Auth / entitlement | Android | Backend | Integration test | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| Google sign-in | SignIn / `SignInRoute` | `POST /api/v1/auth/google` *(draft)* | GoogleSignInRequest → SessionTokens | Public | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-AUTH-01, BLK-API-01 |
-| Token refresh | (network layer) | `POST /api/v1/auth/refresh` *(draft)* | RefreshRequest → SessionTokens | Refresh token | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Logout | Settings / `SettingsRoute` | `POST /api/v1/auth/logout` *(draft)* | none → 204 | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Profile read/update | Profile, EditProfile, SetupName | `GET /api/v1/me`, `PATCH /api/v1/me` *(draft)* | UserProfile | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Preferences sync | SetupTheme, Settings | `GET/PUT /api/v1/me/preferences` *(draft)* | UserPreferences | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Account deletion | Settings / `SettingsRoute` | `POST /api/v1/me/delete` *(draft)* | none → 202/204 | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Explore home | Explore / `ExploreRoute` | `GET /api/v1/explore` *(draft)* | ExploreFeed (+ freshness) | Public | IN_PROGRESS (scaffold) | NOT_STARTED | NOT_STARTED | BLK-API-01, BLK-COPY-01 |
-| Search | Search / `SearchRoute` | `GET /api/v1/search` *(draft)* | Page\<SearchResult\> | Public | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Destination details | Destination / `DestinationRoute` | `GET /api/v1/destinations/{id}` *(draft)* | Destination | Public | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Local Awareness | LocalAwareness / `LocalAwarenessRoute` | `GET /api/v1/local-awareness` *(draft)* | LocalAwarenessFeed (quota, canRefresh, safety flags) | Public; the limit is server-enforced | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-LA-01, BLK-API-01 |
-| Community footprints | CommunityFootprints | `GET /api/v1/footprints/community` *(draft)* | Page\<CommunityFootprint\> | Public | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| My footprints / leave footprint | MyFootprints, LeaveFootprint | `GET/POST /api/v1/footprints` *(draft)* | Footprint, FootprintDraft | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Points wallet | PointsWallet, Rewards | proposed `GET /api/v1/me/points` (not in baseline) | PointsWallet | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | Contract proposal pending |
-| Crowd conditions | Destination, QuietNearby | `GET /api/v1/crowds/conditions` *(draft)* | CrowdCondition (classification, confidence, as-of, validity) | Public | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Crowd contribution | (background, consented only) | `POST /api/v1/crowds/observations` *(draft, ingestion)* | Aggregated, consented observation | Account + explicit consent | NOT_STARTED | NOT_STARTED | NOT_STARTED | Consent design, BLK-API-01 |
-| Crowd predictions | CrowdInsights | `GET /api/v1/crowds/predictions` *(draft)* | CrowdPrediction[] | Plus: CROWD_PREDICTIONS | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Quiet Nearby | QuietNearby / `QuietNearbyRoute` | `GET /api/v1/quiet-nearby` *(draft)* | QuietNearbyResult | Public | IN_PROGRESS (scaffold) | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Crowd alerts | QuietNearby, CrowdInsights, NotificationPreferences | `GET/POST /api/v1/crowd-alerts`, `DELETE /api/v1/crowd-alerts/{id}` *(draft)* | CrowdAlertSubscription | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Offline regions | OfflineSearch, OfflineRegion | `GET /api/v1/maps/regions` *(draft)* | Page\<MapRegion\> | Public | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-MAP-01, BLK-API-01 |
-| Region manifest | OfflineRegion / download | `GET /api/v1/maps/regions/{id}/manifest` *(draft)* | MapRegionManifest | Public or Account (server decides) | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-MAP-01 |
-| Terrain manifest | Terrain / `TerrainRoute` | `GET /api/v1/maps/terrain/manifest` *(draft)* | TerrainManifest | Plus: TERRAIN_3D | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-MAP-01 |
-| Wishlist | Wishlist, Destination | `GET/POST /api/v1/wishlist`, `DELETE /api/v1/wishlist/{destinationId}` *(draft)* | WishlistItem | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Notifications inbox | Notifications | `GET /api/v1/notifications` *(draft)* | Page\<AppNotification\> | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Notification preferences | NotificationPreferences | `GET/PUT /api/v1/notifications/preferences` *(draft)* | NotificationPreferences | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Push token | (app start, after consent) | `POST /api/v1/devices/push-token` *(draft)* | PushTokenRegistration | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-PUSH-01 |
-| Support | HelpSupport | `POST /api/v1/support` *(draft)* | SupportRequest | Public or Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-CONTACT-01 |
-| Plans catalog | PlusUpgrade, PlusPlans, TripPass | `GET /api/v1/plans` *(draft)* | Plan[] (prices in minor units) | Public | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-BILL-01 |
-| Entitlements | PlusGate (all Plus entry points) | `GET /api/v1/entitlements` *(draft)* | Entitlements | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-ENT-01 |
-| Purchase verification | PlusPlans, TripPass | `POST /api/v1/billing/verify` *(draft)* | PurchaseVerificationRequest → Entitlements | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-BILL-01, BLK-BILL-02 |
-| Billing webhooks | (server-to-server, not used by Android) | `POST /api/v1/billing/webhooks/{provider}` | provider payload | Provider signature | N/A | NOT_STARTED | NOT_STARTED | none |
-| Hidden Gems | HiddenGems, HiddenGemDetail | proposed `GET /api/v1/hidden-gems` (not in baseline) | Page\<HiddenGem\> | Plus: HIDDEN_GEMS | NOT_STARTED | NOT_STARTED | NOT_STARTED | Contract proposal pending |
-| Creator application | CreatorApplication | `POST /api/v1/creators/applications` *(draft)* | CreatorApplicationDraft → CreatorApplication | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Creator status | CreatorProgram, CreatorDashboard | `GET /api/v1/creators/me` *(draft)* | CreatorDashboard | Account | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Creator referrals | CreatorDashboard | `GET /api/v1/creators/referrals` *(draft)* | Page\<Referral\> | Account (creator) | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
-| Creator rewards | CreatorDashboard | `GET /api/v1/creators/rewards` *(draft)* | Rewards / eligibility | Account (creator) | NOT_STARTED | NOT_STARTED | NOT_STARTED | BLK-API-01 |
+| Google sign-in | auth/exec-*.png / `SignInRoute` | `POST /auth/google` | GoogleSignInRequest / SignInResponse | public | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-01 |
+| Session refresh / logout | — / network layer; `SettingsRoute` | `POST /auth/refresh`, `POST /auth/logout` | RefreshRequest / TokenPair | public / user | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| Name setup | Setup Screen/ROVA Beach Name Setup Screen-1.png / `SetupNameRoute` | `PATCH /me` | MeUpdate / Me | user | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| Theme setup (Beach/Mountain) + appearance | Setup Screen/ROVA theme setup_ beach or mountain-2.png; Mountain Theme / `SetupThemeRoute`, `SettingsRoute` | `GET/PATCH /me/preferences` | PreferencesUpdate / Preferences | user | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| Permissions / consents | Setup Screen/ROVA beach permissions onboarding screen.png / `SetupPermissionsRoute`, `PrivacyRoute` | `PUT /me/consents/{purpose}` | ConsentUpdate / Me | user | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | B-13 |
+| Profile, export, delete account | ROVA PROFILE/*, profile boarding/* / `ProfileRoute`, `EditProfileRoute`, `SettingsRoute` | `GET /me`, `GET /me/export`, `POST /me/delete` | Me, DataExport, DeleteAccountResult | user | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| Explore: Nearby Favourites + discovery | main_screen/Explore Rova_*.png / `ExploreRoute` | `GET /explore` | ExploreResponse | public+ | IN_PROGRESS | READY_FOR_INTEGRATION | BLOCKED | B-08 (no data) |
+| City / destination search | main_screen, Offline_Maps/02-search-destination.png / `SearchRoute`, `OfflineSearchRoute` | `GET /search` | SearchResponse | public | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-08 |
+| Destination list / map pins | Quiet Nearby UI/ROVA South Goa crowd map-1.png / `MapDiscoveryRoute` | `GET /destinations` | DestinationPage | public | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-08 |
+| Destination details, View on Map, navigation | Quiet Nearby UI/Cola Beach destination details-2.png; ROVA route to Cola Beach-1.png / `DestinationRoute`, `MapDiscoveryRoute` | `GET /destinations/{id}` | DestinationDetail (photos, hours, provenance, related, navigation.geo_uri) | public+ | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-08; offline routing not offered |
+| Local Awareness feed + filter | local awareness/01_Feed, 02_Filter, 03_Polaroid / `LocalAwarenessRoute`, `LocalAwarenessDetailRoute` | `GET /local-awareness` | LocalAwarenessFeed | public+ | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| Local Awareness post / vote / flag / delete | local awareness/* / `LocalAwarenessRoute` (post route proposed) | `POST /local-awareness`, `PUT/DELETE /local-awareness/{id}/vote`, `POST …/flags`, `DELETE /local-awareness/{id}` | LocalAwarenessCreate / LocalAwarenessItem, VoteRequest / LocalAwarenessVotes | user + `community_sharing` consent | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | B-18 (photos) |
+| Community footprints feed (Nearby/Recent/Discoveries) | community footprints/ROVA_01_Community_Footprints.png / `CommunityFootprintsRoute`, `CommunityFootprintDetailRoute` | `GET /footprints/community`, `GET /footprints/community/summary` | CommunityFootprintPage, CommunitySummary | public+ | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| Leave a footprint / My Footprints | community footprints/ROVA_02_Leave_a_Footprint.png, 03_Footprint_Details / `LeaveFootprintRoute`, `MyFootprintsRoute` | `POST/GET /footprints`, `PATCH/DELETE /footprints/{id}`, `PUT/DELETE /footprints/{id}/reactions/{kind}` | FootprintCreate / Footprint, ReactionCounts | user (+ `community_sharing` to share) | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | B-18 (photos) |
+| Wishlist + offline sync | Quiet Nearby UI/ROVA saved beaches in South Goa-3.png / `WishlistRoute`, `DestinationRoute` | `GET /wishlist?since=`, `PUT/DELETE /wishlist/{destination_id}` | WishlistPage / WishlistEntry | user | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| Current crowd conditions | Quiet Nearby UI/*, main_screen/Quiet Nearby at Cola Beach-3.png / `QuietNearbyRoute`, `DestinationRoute` | `GET /crowds/conditions`, `GET /crowds/heatmap` | ConditionsResponse, HeatmapResponse | public | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | B-08 (needs destinations) |
+| Crowd contribution (opt-in) | — (background) / background, consent-gated | `POST /crowds/observations` | ObservationBatch / ObservationResult | user + `location_contribution` | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | B-05 (secret in prod) |
+| Quiet Nearby alternatives | main_screen/Quiet Nearby at Cola Beach-3.png / `QuietNearbyRoute` | `GET /quiet-nearby` | QuietNearbyResponse | public+ | IN_PROGRESS | READY_FOR_INTEGRATION | BLOCKED | B-08 |
+| Crowd insights: expected crowd + best time (Plus) | Quiet Nearby UI/ROVA crowd insights for Cola Beach-2.png / `CrowdInsightsRoute` | `GET /crowds/predictions` | PredictionResponse | **plus** | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | Needs ≥ 6 weeks of real history per place |
+| Crowd alerts | — / `CrowdInsightsRoute`, `NotificationPreferencesRoute` | `GET/POST /crowd-alerts`, `DELETE /crowd-alerts/{id}` | AlertCreate / AlertSubscription | user + `crowd_alerts` | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | B-04 for push |
+| Hidden Gems (Plus) | hidden gems/Hidden Nearby Gem_ Cola Beach.png / `HiddenGemsRoute`, `HiddenGemDetailRoute` | `GET /explore/hidden-gems` | DestinationPage | **plus** | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-08 (curation needs data) |
+| Offline Maps: region search + boundary preview | Offline_Maps/02-search-destination, 03-select-region / `OfflineSearchRoute`, `OfflineRegionRoute` | `GET /maps/regions`, `GET /maps/regions/{id}` | RegionPage, MapRegionDetail | public | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-09, B-10 |
+| Offline Maps: download + progress + library | Offline_Maps/04-download-progress, 05-downloaded-library / `OfflineMapsRoute`, `OfflineViewerRoute` | `GET /maps/regions/{id}/manifest`, `GET /maps/files/{token}` (Range) | PackageManifest | user | IN_PROGRESS | READY_FOR_INTEGRATION | BLOCKED | B-07, B-10 |
+| Advanced 3D terrain (Plus) | ROVA PLUS/*, main_screen/Rove Offline Maps_ South Goa-1.png / `TerrainRoute` | `GET /maps/terrain/manifest` | TerrainManifestResponse | **plus** | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-11 |
+| Notifications inbox + preferences | Settings boarding/* / `NotificationsRoute`, `NotificationPreferencesRoute` | `GET /notifications`, `POST /notifications/{id}/read`, `POST /notifications/read-all`, `GET/PATCH /notifications/preferences` | NotificationPage, NotificationPrefs | user | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| Push token lifecycle | — / app start after sign-in | `PUT/DELETE /devices/push-token` | PushTokenIn | user | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-04 |
+| Help & Support, travel agency contact | Settings boarding/* / `HelpSupportRoute` | `GET /support/contact`, `POST /support` | ContactInfo, SupportCreate / SupportCreated | public+ | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | B-06 |
+| Plans + compact upgrade popups | ROVA PLUS/Four ROVA Plus modal concepts (1).png / `PlusUpgradeRoute`, `PlusPlansRoute`, `TripPassRoute` | `GET /plans` | PlansResponse | public+ | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-02, B-21 |
+| Purchase verification (monthly, Trip Pass) | ROVA PLUS/* (success / failure popups) / `PlusPlansRoute`, `TripPassRoute` | `POST /billing/verify` | VerifyPurchaseRequest / VerifyPurchaseResponse | user | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-02, B-16 |
+| Entitlements + offline proof | — (app-wide) / `PlusGate` (app-wide) | `GET /entitlements`, `GET /entitlements/keys` | EntitlementsResponse, Jwks | user / public | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| Billing webhooks (RTDN) | — (server only) | `POST /billing/webhooks/{provider}` | PubSubPush | Pub/Sub OIDC | n/a | READY_FOR_INTEGRATION | BLOCKED | B-02, B-03 |
+| Creator programme + application | Referral pagess/ROVA_Creator_Program.png, ROVA_Creator_Application.png / `CreatorProgramRoute`, `CreatorApplicationRoute` | `GET /creators/me`, `POST/GET /creators/applications`, `POST …/{id}/withdraw` | ApplicationCreate / Application, CreatorMe | user | NOT_STARTED | READY_FOR_INTEGRATION | BLOCKED | B-17 |
+| Creator dashboard: referrals, progress to 2,500 | Referral pagess/ROVA_Creator_Dashboard.png / `CreatorDashboardRoute` | `GET /creators/referrals`, `GET /creators/rewards` | ReferralStats, Rewards | user (creator) | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | B-15 |
+| Apply referral code | — / TBD (onboarding) / route proposed (setup) | `POST /creators/referrals` | ReferralApply / ReferralApplied | user | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| FP wallet (points) | community footprints/ROVA_04_FP_Wallet.png / `PointsWalletRoute` | `GET /creators/rewards` | Rewards | user | NOT_STARTED | READY_FOR_INTEGRATION | NOT_STARTED | B-14, B-19 |
+| Points redemption catalogue | community footprints/ROVA_05_Rewards.png | — | — | — | — | NOT_STARTED (not in spec) | — | B-20 |
+
+## Breaking-change log
+
+| Date | Version | Change | Android notified |
+|---|---|---|---|
+| 2026-12-17 | 0.1.0 | Initial publication | Published on `backend/initial`; acknowledgement pending (B-25) |
+| 2026-12-17 | 0.2.0 | Additive: `POST /internal/admin/ingestion/wikidata` (internal admin only). No change to app-facing endpoints or schemas | Not required (internal); noted here |

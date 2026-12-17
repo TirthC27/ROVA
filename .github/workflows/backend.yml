@@ -1,0 +1,55 @@
+name: backend
+
+on:
+  push:
+    paths: ["backend/**", "contracts/**", "docs/backend/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", "contracts/**", "docs/backend/**", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: rova
+          POSTGRES_PASSWORD: rova
+          POSTGRES_DB: rova_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rova -d rova_test" --health-interval 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      ROVA_TEST_DATABASE_URL: postgresql+asyncpg://rova:rova@127.0.0.1:5432/rova_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check app tests scripts migrations
+      - name: Contract and route docs are up to date
+        run: |
+          uv run python scripts/export_openapi.py --check
+          uv run python scripts/gen_api_docs.py --check
+      - name: Migrations upgrade/downgrade and drift
+        env:
+          ROVA_DATABASE_URL: postgresql+asyncpg://rova:rova@127.0.0.1:5432/rova_test
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+          uv run alembic check
+      - name: Tests (PostGIS)
+        run: uv run pytest -q -W default
+      - name: Dependency audit
+        run: |
+          uv export --frozen --no-emit-project > /tmp/req.txt
+          uvx pip-audit -r /tmp/req.txt --no-deps --disable-pip

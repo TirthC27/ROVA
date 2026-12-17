@@ -23,7 +23,7 @@ import com.rova.core.designsystem.theme.RovaTheme
 /**
  * Single source for canonical ROVA brand geometry.
  *
- * BLOCKER (docs/BLOCKERS.md, BLK-BRAND-01): the owner-approved vector masters (angular symbol
+ * BLOCKER (docs/BLOCKERS.md, A-BRAND-01): the owner-approved vector masters (angular symbol
  * and custom wordmark, option 10) are not in the repository. Until they are imported,
  * [hasApprovedMasters] is false and every brand component renders a labelled
  * "BRAND ASSET PENDING" placeholder. No traced, guessed or typed wordmark is used, and the

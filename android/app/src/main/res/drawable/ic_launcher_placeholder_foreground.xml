@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   PLACEHOLDER launcher foreground: a neutral rounded square, deliberately NOT a logo.
-  Replace with an icon derived from the canonical ROVA symbol (BLK-BRAND-01). The release
+  Replace with an icon derived from the canonical ROVA symbol (A-BRAND-01). The release
   brand check (Task 6) fails release builds while this placeholder is referenced.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

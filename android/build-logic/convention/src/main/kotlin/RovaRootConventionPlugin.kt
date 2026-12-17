@@ -31,7 +31,7 @@ class RovaRootConventionPlugin : Plugin<Project> {
             modulePaths.set(subprojects.map { it.path })
             routeSources.from(fileTree("core/navigation/src/main") { include("**/*.kt") })
             contractFiles.from(
-                files("../contracts/openapi.yaml", "contract/openapi.android-draft.yaml")
+                files("../contracts/openapi.yaml")
                     .filter { it.exists() },
             )
             userFacingResources.from(

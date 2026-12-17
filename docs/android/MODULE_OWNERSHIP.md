@@ -13,12 +13,15 @@ Owner: Kiro Local. Each lane owns its modules. Shared files change only through 
 | G Crowds/Destinations | 20–22 | `feature/destination`, `feature/quietnearby` |
 | H Profile | 26–28 | `feature/profile`, `feature/wishlist`, `feature/settings`, `feature/support`, `feature/notifications` |
 | I Monetization | 29–31 | `feature/plus`, `feature/billing`, `feature/hiddengems`, `feature/creator` |
+| Demo | D1 | `core/demo` (demo backend, Goa seed, test accounts, simulated billing/location, reset), `docs/android/DEMO_MODE.md` dataset section |
 | J Quality/Security | 32, 34, 35 | `core/testing` (shared test utilities), lint/CI configuration, `docs/android/TEST_REPORT.md` |
 
 ## Dependency rules (enforced by the build)
 
 - `feature/*` depends only on `core/*`.
 - `core/testing` appears only in `debug*`, `test*` and `androidTest*` configurations.
+- `core/demo` appears only in `:app` demo-flavour configurations (ADR-A013).
+- Environment-specific bindings: live implementations are bound in `app/src/live`, demo implementations in `core/demo`. Shared modules bind only environment-independent classes.
 - Cross-feature navigation goes through `core/navigation` routes and `RovaNavigator`.
 
 ## Shared documents
