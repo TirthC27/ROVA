@@ -24,11 +24,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rova.core.designsystem.R
 import com.rova.core.designsystem.theme.RovaTheme
+
+/** Test tag of the progress dot at [index] (unmerged semantics tree). */
+fun progressDotTestTag(index: Int): String = "rova_progress_dot_$index"
 
 @Composable
 fun RovaCard(
@@ -56,7 +61,12 @@ fun PhotoUnavailable(modifier: Modifier = Modifier) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Filled.HideImage, contentDescription = null, tint = RovaTheme.colors.textSecondary)
-            Text(description, style = RovaTheme.typography.technical, color = RovaTheme.colors.textSecondary)
+            Text(
+                description,
+                style = RovaTheme.typography.technical,
+                color = RovaTheme.colors.textSecondary,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
@@ -76,12 +86,20 @@ fun RovaProgressDots(
     ) {
         repeat(count) { index ->
             val active = index == activeIndex
-            val width by animateDpAsState(if (active) 24.dp else 8.dp, label = "dotWidth")
+            val motion = RovaTheme.motion
+            val width by animateDpAsState(if (active) 24.dp else 8.dp, animationSpec = motion.spec(), label = "dotWidth")
             val color by animateColorAsState(
                 if (active) RovaTheme.colors.primary else RovaTheme.colors.accentMuted,
+                animationSpec = motion.spec(),
                 label = "dotColor",
             )
-            Box(Modifier.height(8.dp).width(width).background(color, RovaTheme.shapes.pill))
+            Box(
+                Modifier
+                    .testTag(progressDotTestTag(index))
+                    .height(8.dp)
+                    .width(width)
+                    .background(color, RovaTheme.shapes.pill),
+            )
         }
     }
 }

@@ -1,0 +1,110 @@
+package com.rova.core.designsystem.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.rova.core.designsystem.theme.RovaOrganicShape
+import com.rova.core.designsystem.theme.RovaTheme
+
+/**
+ * Hero image card with the curved organic clip from the approved references (Quiet Nearby
+ * hero, Community Footprints card). The [image] slot is filled by the feature with an
+ * authorised photo (for example Coil's `AsyncImage` with `ContentScale.Crop` and real alt text)
+ * or with [PhotoUnavailable]; this module never loads images.
+ *
+ * The title and subtitle sit on a scrim band (not a tint over the whole photo) so they keep
+ * 4.5:1 on any photo. The card grows with the text at large font scales; [topStart] /
+ * [topEnd] slots (tag, bookmark action) never overlap the text.
+ */
+@Composable
+fun RovaOrganicImageCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    onClick: (() -> Unit)? = null,
+    onClickLabel: String? = null,
+    shape: RovaOrganicShape = RovaTheme.shapes.organic,
+    minHeight: Dp = 220.dp,
+    topStart: @Composable () -> Unit = {},
+    topEnd: @Composable () -> Unit = {},
+    image: @Composable BoxScope.() -> Unit,
+) {
+    val colors = RovaTheme.colors
+    val clickModifier = if (onClick != null) {
+        Modifier.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
+    } else {
+        Modifier
+    }
+    val fadePx = with(LocalDensity.current) { ScrimFade.toPx() }
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(colors.surfaceSecondary)
+            .then(clickModifier),
+    ) {
+        Box(modifier = Modifier.matchParentSize(), content = image)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = minHeight),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = RovaTheme.spacing.md),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Box(Modifier.padding(top = shape.startTopInset + RovaTheme.spacing.sm)) { topStart() }
+                Box(Modifier.padding(top = shape.endTopInset + RovaTheme.spacing.sm)) { topEnd() }
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, colors.scrim),
+                            startY = 0f,
+                            endY = fadePx,
+                        ),
+                    )
+                    .padding(start = RovaTheme.spacing.md, end = RovaTheme.spacing.md, top = ScrimFade, bottom = RovaTheme.spacing.md)
+                    .semantics(mergeDescendants = true) { },
+            ) {
+                Text(
+                    text = title,
+                    style = RovaTheme.typography.headline,
+                    color = colors.onScrim,
+                    modifier = Modifier.semantics { heading() },
+                )
+                if (subtitle != null) {
+                    Text(text = subtitle, style = RovaTheme.typography.body, color = colors.onScrim)
+                }
+            }
+        }
+    }
+}
+
+/** Height of the transparent-to-scrim fade above the text; the text itself sits on full scrim. */
+private val ScrimFade = 32.dp

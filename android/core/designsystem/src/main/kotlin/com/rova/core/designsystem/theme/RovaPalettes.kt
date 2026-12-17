@@ -4,34 +4,38 @@ import androidx.compose.ui.graphics.Color
 import com.rova.core.model.VisualTheme
 
 /**
- * Palette sources.
+ * Built-in palette constants.
  *
- * - Beach light: approved brand palette (Espresso #432719, Burnt Terracotta #BD623E,
+ * - Beach light: APPROVED brand palette (Espresso #432719, Burnt Terracotta #BD623E,
  *   Warm Ivory #FAF3E7) plus the documented accessible accents (deep terracotta #A9433E,
- *   blush #F5E9E6) and illustration tokens (sage #8C9572, dusty teal #80ABA7).
- * - Mountain light: PROPOSED Misty Pine tokens from ROVA_MOUNTAIN_THEME_RULES.md, pending owner approval.
- * - Both dark palettes: PROPOSED, pending owner approval.
+ *   blush #F5E9E6) and illustration tokens (sage #8C9572, dusty teal #80ABA7). Compiled in
+ *   and never overridable by the token file.
+ * - Mountain light: PROPOSED Misty Pine tokens from ROVA_MOUNTAIN_THEME_RULES.md, pending owner
+ *   approval (BLK-BRAND-02).
+ * - Beach dark, Mountain dark: PROPOSED, derived by Kiro Local, pending owner approval.
  *
- * Lane B owns refinement (configurable token source, contrast verification).
+ * The PROPOSED palettes are loaded at runtime from `assets/theme/tokens.json`
+ * ([RovaTokenSource]); the constants below are the fallback when the file is missing or
+ * invalid. Keep both in sync (`TokenFileTest` fails when they drift).
  */
 object RovaPalettes {
-
     val BeachLight = RovaColors(
-        background = Color(0xFFFAF3E7),
-        surface = Color(0xFFF5E9E6),
+        background = Color(0xFFFAF3E7), // Warm Ivory (approved)
+        surface = Color(0xFFF5E9E6), // Blush (documented accent)
         surfaceSecondary = Color(0xFFF5E9E6),
         surfaceCard = Color(0xFFFFFBF6),
-        primary = Color(0xFFBD623E),
+        primary = Color(0xFFBD623E), // Burnt Terracotta (approved; graphics and large text only)
         onPrimary = Color(0xFFFFFFFF),
-        primaryStrong = Color(0xFFA9433E),
-        textPrimary = Color(0xFF432719),
+        primaryStrong = Color(0xFFA9433E), // Deep terracotta (documented accessible accent)
+        textPrimary = Color(0xFF432719), // Espresso (approved)
         textSecondary = Color(0xFF6E5245),
         accentMuted = Color(0xFFD9B8A8),
         outline = Color(0xFFE4D2C8),
-        illustrationFoliage = Color(0xFF8C9572),
-        illustrationWater = Color(0xFF80ABA7),
+        illustrationFoliage = Color(0xFF8C9572), // Sage
+        illustrationWater = Color(0xFF80ABA7), // Dusty teal
         scrim = Color(0x99000000),
         isDark = false,
+        textAccent = Color(0xFFA9433E), // #BD623E fails 4.5:1 as body text, see ADR-A101
     )
 
     val BeachDark = RovaColors(
@@ -88,6 +92,7 @@ object RovaPalettes {
         isDark = true,
     )
 
+    /** Theme-independent semantic colours for light appearance (Beach and Mountain). */
     val SemanticLight = RovaSemanticColors(
         crowdLow = Color(0xFF2E7D4F),
         crowdModerate = Color(0xFFA86A00),
@@ -100,6 +105,7 @@ object RovaPalettes {
         warning = Color(0xFFA86A00),
     )
 
+    /** Theme-independent semantic colours for dark appearance (Beach and Mountain). */
     val SemanticDark = RovaSemanticColors(
         crowdLow = Color(0xFF7CC896),
         crowdModerate = Color(0xFFF0B85A),
@@ -112,6 +118,7 @@ object RovaPalettes {
         warning = Color(0xFFF0B85A),
     )
 
+    /** Built-in colours. Runtime code should prefer [RovaThemeTokens.colors]. */
     fun colors(theme: VisualTheme, dark: Boolean): RovaColors = when (theme) {
         VisualTheme.BEACH -> if (dark) BeachDark else BeachLight
         VisualTheme.MOUNTAIN -> if (dark) MountainDark else MountainLight
@@ -119,6 +126,7 @@ object RovaPalettes {
 
     fun semantic(dark: Boolean): RovaSemanticColors = if (dark) SemanticDark else SemanticLight
 
+    /** Built-in approval status. Runtime code should prefer [RovaThemeTokens.approval]. */
     fun approval(theme: VisualTheme, dark: Boolean): TokenApproval =
         if (theme == VisualTheme.BEACH && !dark) TokenApproval.APPROVED else TokenApproval.PROPOSED_PENDING_APPROVAL
 }

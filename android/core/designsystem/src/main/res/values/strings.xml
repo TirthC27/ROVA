@@ -22,4 +22,15 @@
     <string name="rova_ds_crowd_predicted">predicted</string>
     <string name="rova_ds_photo_unavailable">Photo unavailable</string>
     <string name="rova_ds_progress">Page %1$d of %2$d</string>
+    <!-- Header controls -->
+    <string name="rova_ds_notifications">Notifications</string>
+    <string name="rova_ds_unread_notifications">Unread notifications</string>
+    <string name="rova_ds_profile">Profile</string>
+    <!-- Points badge. %1$s is a locale-formatted number. -->
+    <string name="rova_ds_points_positive">+%1$s</string>
+    <string name="rova_ds_points_negative">\u2212%1$s</string>
+    <plurals name="rova_ds_points_description">
+        <item quantity="one">%1$s point</item>
+        <item quantity="other">%1$s points</item>
+    </plurals>
 </resources>
