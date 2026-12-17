@@ -88,16 +88,28 @@ class DeviceLocationProviderTest {
     fun `no fix within the timeout is Unavailable and the wait is bounded`() = runTest {
         fused.delayMillis = 60_000
         fused.result = goaFix
+        platform.delayMillis = 60_000
+        platform.result = goaFix
         val fix = provider.currentLocation(timeoutMillis = 5_000)
         assertEquals(LocationFix.Unavailable, fix)
         assertEquals(5_000L, currentTime)
     }
 
     @Test
+    fun `a hanging fused request still leaves time for the platform GPS`() = runTest {
+        fused.delayMillis = 60_000
+        fused.result = goaFix
+        platform.result = goaFix
+        assertTrue(provider.currentLocation(timeoutMillis = 10_000) is LocationFix.Available)
+        assertEquals("fused gets 60 % of the budget", 6_000L, currentTime)
+        assertEquals(1, platform.calls)
+    }
+
+    @Test
     fun `fallback shares the overall timeout`() = runTest {
-        fused.delayMillis = 3_000
+        fused.delayMillis = 1_000
         fused.result = null
-        platform.delayMillis = 3_000
+        platform.delayMillis = 10_000
         platform.result = goaFix
         assertEquals(LocationFix.Unavailable, provider.currentLocation(timeoutMillis = 5_000))
         assertEquals(5_000L, currentTime)

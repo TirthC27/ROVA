@@ -33,7 +33,8 @@ Run from `C:\Users\chuda\rova-lanes\lane-d-maps\android` (branch `android/lane-d
 | `./scripts/gw.ps1 :core:maps:compileDebugKotlin` | Main sources against MapLibre 13.8.0, Room 2.8.5 (KSP), WorkManager 2.12.0, OkHttp 5.5.1 | PASS |
 | `./scripts/gw.ps1 :core:maps:testDebugUnitTest` (first run) | All maps host tests | FAIL (2 of 69): the template's documentation metadata kept `{{…}}` text, and a Windows path was compared inside JSON. Fixed (metadata note stripped; test compares the parsed URL) |
 | `./scripts/gw.ps1 :core:maps:testDebugUnitTest :core:maps:compileDebugAndroidTestKotlin` | Host tests after the fix; instrumented test compilation | PASS |
-| `./scripts/gw.ps1 :core:location:testDebugUnitTest :core:maps:testDebugUnitTest :core:maps:compileDebugAndroidTestKotlin` (final) | Both modules | PASS: `:core:location` 21 tests, `:core:maps` 70 tests, 0 failed, 0 skipped. Log `%TEMP%\rova-gradle-20261217-213313-981.log` |
+| `./scripts/gw.ps1 :core:location:testDebugUnitTest :core:maps:testDebugUnitTest :core:maps:compileDebugAndroidTestKotlin` | Both modules | PASS: `:core:location` 21 tests, `:core:maps` 70 tests, 0 failed, 0 skipped. Log `%TEMP%\rova-gradle-20261217-213313-981.log` |
+| `./scripts/gw.ps1 :core:location:testDebugUnitTest` (final) | After giving the fused provider 60 % of the timeout, so a hanging fused request still leaves time for the platform GPS; new test `a hanging fused request still leaves time for the platform GPS` | PASS: 22 tests, 0 failed |
 
 `:core:maps` host tests (Robolectric SDK 36, MockWebServer, in-memory Room):
 

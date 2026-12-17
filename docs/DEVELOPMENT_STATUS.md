@@ -84,7 +84,7 @@ _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code 
 | 6 | B | Brand components | IN_PROGRESS | A-BRAND-01 |
 | 7 | C | Typed network client (canonical 0.2.0) | IN_PROGRESS | |
 | 8 | C | Database, preferences, secure storage | IN_PROGRESS | |
-| 9 | D | Location and permissions | IMPLEMENTED | `@DeviceLocation` fused + platform GPS fallback, permission state machine (ADR-A307). 21 host tests pass. Not run on a device. Lane A must bind the LIVE `LocationProvider` |
+| 9 | D | Location and permissions | IMPLEMENTED | `@DeviceLocation` fused + platform GPS fallback, permission state machine (ADR-A307). 22 host tests pass. Not run on a device. Lane A must bind the LIVE `LocationProvider` |
 | 10 | D | Maps core and open-data dev map stack | IMPLEMENTED | RovaMap, offline package manager (WorkManager, Range resume, SHA-256, atomic install), contract 0.2.0 manifests, maps OkHttp with environment interceptors (ADR-A300–A306, A309). 70 host tests pass; instrumented offline-render test compiles, NOT RUN. Dev map stack serves real Protomaps extracts (South Goa 4.8 MB, Tirthan Valley 2.3 MB, z15) in the contract shape |
 | 11 | C | Session and entitlements | NOT_STARTED | |
 | 12 | A | App shell and navigation | IN_PROGRESS | Bottom navigation exists; start gate pending |

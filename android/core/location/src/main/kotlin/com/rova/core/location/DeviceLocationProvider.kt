@@ -41,7 +41,11 @@ class DeviceLocationProvider @Inject constructor(
         val precise = grant == LocationGrant.PRECISE
         return try {
             val raw = withTimeoutOrNull(timeoutMillis) {
-                single(fused, precise, timeoutMillis) ?: single(platform, precise, timeoutMillis)
+                // Fused gets most of the budget; a slow or hanging fused request still leaves the
+                // platform GPS the rest of the time instead of ending in Unavailable.
+                val fusedBudget = (timeoutMillis * FUSED_SHARE).toLong().coerceAtLeast(1)
+                withTimeoutOrNull(fusedBudget) { single(fused, precise, fusedBudget) }
+                    ?: single(platform, precise, timeoutMillis)
             }
             raw?.toLocationFix() ?: LocationFix.Unavailable
         } catch (revoked: SecurityException) {
@@ -90,6 +94,10 @@ class DeviceLocationProvider @Inject constructor(
         } catch (failure: Exception) {
             null // Backend error (for example, Play services update in progress): try the next one.
         }
+    }
+
+    private companion object {
+        const val FUSED_SHARE = 0.6
     }
 
     private fun RawFix.toLocationFix(): LocationFix.Available? = runCatching {
