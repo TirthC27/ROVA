@@ -22,6 +22,30 @@ References (all 1024 × 1536 boards, phone screen about 620 px wide, about 0.58 
 
 Model sources: `android/core/model/.../Crowd.kt` (`CrowdCondition`, `CrowdLevel` LOW/MODERATE/HIGH/UNKNOWN, `CrowdClassification` OBSERVED/ESTIMATED/PREDICTED/UNAVAILABLE, `ConfidenceLevel`, `QuietAlternative`, `QuietNearbyResult`, `CrowdPrediction`, `CrowdHeatCell`, `CrowdAlertSubscription`) and `Destinations.kt` (`DestinationSummary`, `Destination`, `WishlistItem`).
 
+### Canonical contract mapping (0.2.0, revised 2026-12-17)
+
+The per-screen "Backend fields" sections below now name the canonical schemas in `contracts/openapi.yaml` 0.2.0. Earlier drafts of this spec assumed fields that the contract does not have. Summary of the differences:
+
+| Earlier assumption | Canonical contract | Effect on the UI |
+|---|---|---|
+| `crowd.classification` | `CrowdCondition.status` (`observed` \| `estimated` \| `predicted` \| `unavailable`) plus `basis` and `reason` | Rename only |
+| `crowd.level` with UNKNOWN | `level` (`low` \| `moderate` \| `high`) is **null** when `status = unavailable` | Unavailable is never LOW |
+| `occupancy_percent` | None. Only `estimated_visitors` for `observed` data from an authorized source with a real count | No percentage is ever shown (CC-06) |
+| `travel_minutes` ("(24 min)") | None anywhere | Hidden (CC-11) |
+| `best_time_text` (free) | `PredictionResponse.best_time {start, end, level}` only, from `GET /crowds/predictions` (`plus`) | "Best time" is a Plus value. Free users do not see the stat (CC-11). |
+| `relative_reduction_percent`, `extra_travel_minutes` ("68% less crowded · +18 min") | None. `QuietAlternative.verification` and `reasons[] {code, text}` | The detail row shows server `reasons[].text`; no invented numbers (CC-11) |
+| `reference` place with name and photo in the Quiet Nearby response | `QuietNearbyResponse {origin, origin_destination_id, origin_crowd, alternatives[], availability, freshness}` has no reference name or photo | Hero source changed (INV-QN-01) |
+| `insufficient_evidence` | `QuietNearbyResponse.availability` (`available` \| `unverified_only` \| `no_candidates`) and `CrowdCondition.reason` | Map these to the insufficient-evidence state |
+| `nearby_favourites[]` in the Quiet Nearby response | `ExploreResponse.sections[key = nearby_favourites]` from `GET /explore` | Second request on the tab |
+| `is_wishlisted` on summaries | `DestinationDetail.in_wishlist` only (null when anonymous) | Summaries use the locally synced wishlist |
+| `POST /wishlist` | `PUT /api/v1/wishlist/{destination_id}` and `DELETE …` | Method change |
+| `region_name` | `DestinationSummary.place` (`PlaceRef {name, admin_name, country_code, kind}`) | "South Goa, India" = `place.name` + country name from `country_code` |
+| `cover_photo` / `photos[]{license, alt_text}` | `primary_photo` / `photos[]` = `Photo {id, url, thumbnail_url, width, height, author, attribution {source_name, license_name, license_url, text, source_url}}` | Attribution text must be shown (A-INV-04) |
+| `distance_meters` | `distance_m` (null without a supplied coordinate) | Rename |
+| `/destinations/{id}/crowd` | `GET /crowds/conditions?destination_id=` (current, free) and `GET /crowds/predictions?destination_id=&day=today\|tomorrow` (Plus) | Two endpoints |
+| `/map/crowd` with `radius_meters` | `GET /crowds/heatmap?bbox=` → `HeatCell {destination_id, location, level, status, confidence}` (no radius) plus `GET /destinations?lat=&lon=&radius_m=` for pins | Blob radius is a client rendering choice by zoom |
+| `/destinations/{id}/route` | None | Route preview stays unreachable (CC-13) |
+
 Governing text (`ROVA_UI/KIRO_LOCAL.md`):
 - "Quiet Nearby: current crowd conditions, freshness/confidence, quieter relevant alternatives, map and destination actions, alert controls and Plus-only predictions. Never make up occupancy percentages; only show percentage when server provides meaningful denominator. Distinguish insufficient/stale evidence from genuinely low crowd. Anonymous aggregate map layer only."
 - "Destination details and map discovery: genuine photos, accurate place name/description/location, crowd data, favourite/wishlist toggle synchronized with profile, View on Map, navigation, related destinations/switch controls where approved."
@@ -74,22 +98,22 @@ Route `QuietNearbyRoute` (tab). Composable `QuietNearbyScreen`. Module `feature/
 | "Quiet" / "Nearby" (title, two colours) | static | |
 | "Popular places around you with real-time crowd insight." | static | "real-time" may overstate data that the server classifies as ESTIMATED or that is stale. Kept as approved copy. Accuracy question recorded as A-COPY-07. |
 | "Simulated" | removed | Mockup data label. |
-| "South Goa" / "Manali" | server | `reference.name`. |
-| "Goa, India" / "Himachal Pradesh, India" | server | `reference.region_name`. |
-| "High Crowd" | static label chosen by `crowd.level` | Only HIGH is shown in a hero. Labels for LOW, MODERATE and UNKNOWN in the hero badge form are not shown (A-COPY-07). |
-| "12.4 km" | server | `distance_meters` formatted by the client in km, only when location is permitted. |
-| "(24 min)" | server | `travel_minutes`. Hidden when absent. |
-| "Best time" | static | |
-| "7:00 – 9:00 AM" | server | `best_time_text`. Not present in `DestinationSummary` today. See CC-11. |
-| "Quieter Alternative" | static | |
-| "Cola Beach" / "Old Manali" | server | `alternatives[i].destination.name`. |
-| "68% less crowded" | server value, static template | `relative_reduction_percent`. Shown only when the server provides it. Template "{n}% less crowded" is taken from the reference. |
-| "+18 min" | server value, static template | `extra_travel_minutes`. Template "+{n} min". |
+| "South Goa" / "Manali" | server | Hero place `name` (see "Backend fields" for the hero source). |
+| "Goa, India" / "Himachal Pradesh, India" | server | `place.admin_name` (or `place.name`) + country name from `country_code`. |
+| "High Crowd" | static label chosen by `crowd.level` | Only HIGH is shown in a hero. Labels for LOW, MODERATE and unavailable (`level = null`) in the hero badge form are not shown (A-COPY-07). |
+| "12.4 km" | server | `distance_m` formatted by the client in km, only when location is permitted. |
+| "(24 min)" | **no contract field** | Hidden (CC-11). |
+| "Best time" | static | Shown only for Plus users with a `best_time` (CC-11). |
+| "7:00 – 9:00 AM" | server, Plus | `PredictionResponse.best_time.start`–`end` formatted in the destination time zone. Hidden for free users. |
+| "Quieter Alternative" | static | Shown only for `verification = verified_quieter`. `verified_low` and `unverified` must not be labelled quieter; their labels are missing (A-COPY-07). |
+| "Cola Beach" / "Old Manali" | server | `alternatives[i].name`. |
+| "68% less crowded" | **no contract field** | Replaced by server `reasons[].text` (for example the `less_crowded` reason), joined with " • ". |
+| "+18 min" | **no contract field** | Removed (CC-11). |
 | "Nearby Favourites" | static | |
 | "View on Map" | static | |
 | "Palolem Beach", "Agonda Beach", "Butterfly Beach" / "Solang Valley", "Naggar", "Vashisht" | server | Favourite names. |
 | "High" / "Low" | static label chosen by `crowd.level` | "Moderate" and an unknown/insufficient label are not shown (A-COPY-07). |
-| "8.7 km", "19.2 km", "21.6 km" | server | `distance_meters`. |
+| "8.7 km", "19.2 km", "21.6 km" | server | `nearby_favourites.items[i].distance_m` (only with a permitted device location). |
 | "Explore" / "Quiet Nearby" / "Offline" | static | Bottom bar. |
 
 Not shown anywhere on this tab and required by KIRO_LOCAL: freshness ("as of" time), confidence, the OBSERVED/ESTIMATED distinction, an insufficient-evidence message, a stale-data message, crowd alert controls, and the Plus-only prediction entry. No copy exists for any of these (A-COPY-07). Do not invent it. Until copy arrives, show only data that has an approved label and hide the rest.
@@ -123,7 +147,7 @@ The crowd bars stay warm coral/orange in the Mountain board while every other ac
 | Element | Action |
 |---|---|
 | Hero card body | → `DestinationRoute(reference.id)` |
-| Hero bookmark | Toggle wishlist (`POST`/`DELETE /api/v1/wishlist`), optimistic with `pendingSync`. Needs an account. On failure, revert and show an error snackbar (copy gap, A-COPY-06). |
+| Hero bookmark | Toggle wishlist (`PUT`/`DELETE /api/v1/wishlist/{destination_id}`), optimistic with `pendingSync`. Saved state from the locally synced wishlist. Needs an account. On failure, revert and show an error snackbar (copy gap, A-COPY-06). |
 | Hero pager dots | Swipe the hero. What it swipes is ambiguous (see below). |
 | Navigate button | External navigation intent (`geo:` or Google Maps directions URI) to `reference.location`. ROVA does not claim in-app turn-by-turn routing. Hidden when `location` is null. |
 | Quieter Alternative card or arrow | → `DestinationRoute(alternative.destination.id)` |
@@ -136,12 +160,23 @@ No crowd-alert control and no prediction entry appear on this tab. Check INV-QN-
 
 ### Backend fields
 
-From `GET /api/v1/quiet-nearby?lat=&lng=` or `?area_id=` (contract path to confirm in CC-09):
-- `reference`: `id`, `name`, `region_name`, `location`, `cover_photo{url,width,height,attribution,license,alt_text}` (and `photos[]` if the pager swipes photos), `crowd{classification, level, confidence, occupancy_percent?, as_of, valid_until}`, `distance_meters?`, `travel_minutes?`, `best_time_text?` (new, CC-11), `is_wishlisted` (new on the summary, CC-11).
-- `alternatives[]`: `destination` (same summary fields), `relative_reduction_percent?`, `extra_travel_minutes?`.
-- `insufficient_evidence` (bool).
-- `nearby_favourites[]`: summary fields with `crowd` and `distance_meters`. Not in `QuietNearbyResult` today (CC-11).
-- Photo attribution must be displayable. The reference shows none. Put attribution behind an info affordance on the photo or in destination details (A-INV-04 covers the missing pattern).
+Canonical 0.2.0 data flow (the tab makes two or three requests):
+
+1. `GET /api/v1/explore?lat=&lon=` (device location) or `?place_id=` (manual area) → `ExploreResponse.sections[key = nearby_favourites].items[]` (`DestinationSummary {id, name, category_label, location, place, distance_m, primary_photo, crowd}`), server-ranked by `ranking_basis`. The section's `availability` reports empty or unavailable cases.
+2. **Hero ("reference") place.** `QuietNearbyResponse` carries no name or photo for its origin, so the hero must come from a destination the client already has. Interim (A-INV-12, CC-11): the hero is `nearby_favourites.items[0]`; the "Nearby Favourites" row shows `items[1…]`. Kiro Cloud is asked for a server-designated reference (for example the busiest popular place near the origin) with its summary in the response.
+3. `GET /api/v1/quiet-nearby?destination_id={hero.id}` (+ `lat`/`lon` when permitted, `radius_m` default 15,000, `limit` default 10) → `QuietNearbyResponse`:
+   - `origin` (GeoPoint), `origin_destination_id`, `origin_crowd` (`CrowdCondition`, the hero crowd badge)
+   - `alternatives[]`: `QuietAlternative {destination_id, name, category, location, distance_m, distance_from_origin_m, crowd, verification (verified_quieter | verified_low | unverified), reasons[QuietReason {code, text}], score, primary_photo_url}`
+   - `availability`: `available` | `unverified_only` | `no_candidates`
+   - `freshness`
+   The Quieter Alternative card shows the first item with `verification = verified_quieter`. With `unverified_only` or `no_candidates`, the card is hidden (labels for unverified alternatives are missing, A-COPY-07).
+4. Plus only: `GET /api/v1/crowds/predictions?destination_id={hero.id}&day=today` → `PredictionResponse.best_time` for the "Best time" stat. Free users: no request, stat hidden.
+
+`CrowdCondition` (badge, mini meters): `status`, `level` (null when unavailable), `basis`, `estimated_visitors` (never shown as a percentage), `confidence`, `reason`, `as_of`, `valid_until`.
+
+Gaps (CC-11): no travel time, no relative reduction or extra minutes, `primary_photo_url` on alternatives is a bare URL without `attribution` (the attribution requirement cannot be met for the alternative thumbnail; interim: hide the thumbnail and show `PhotoUnavailable`, or fetch `GET /destinations/{id}` for its `primary_photo`; Lane G picks the fetch), no time zone on the tab for the best-time window (use `DestinationDetail.opening_hours.timezone` when cached, else the device zone with no zone label).
+
+Photo attribution must be displayable. The reference shows none. Put attribution behind an info affordance on the photo or in destination details (A-INV-04 covers the missing pattern).
 
 ### States
 
@@ -170,9 +205,9 @@ The Mountain board is the same layout with the same dp values. Differences:
 
 ### Ambiguities and discrepancies
 
-- **Hero pager dots (3):** the reference does not show whether swiping changes the photo of the same place or moves to another popular place. `QuietNearbyResult` has one `reference`. Interim: photos of the reference place when the server sends more than one. Hide the dots for a single photo. Owner question A-INV-12.
+- **Hero pager dots (3):** the reference does not show whether swiping changes the photo of the same place or moves to another popular place. The hero comes from a `DestinationSummary`, which has one `primary_photo`. Interim: hide the dots (single photo). If the owner intends swiping between popular places, the pager can page through `nearby_favourites.items[0..2]` and re-query `/quiet-nearby` per page. Owner question A-INV-12.
 - **Journey line:** it could be decorative or a mini route preview. No data is drawn on it. Interim: decorative. A-INV-12.
-- **"Best time":** it is a statement about when the place is quieter. That is close to "future crowd predictions", which are Plus-only. `Destination.bestTimeText` is a free field in the model. The server decides whether it is free or entitled and sends it only when allowed (CC-11). The client does not gate it.
+- **"Best time":** it is a statement about when the place is quieter, which is a future crowd prediction. Resolved by the canonical contract: the only best-time value is `PredictionResponse.best_time` from the Plus-only `GET /crowds/predictions`. Free users never receive it, so the stat is hidden for them and the stats row shows the distance group and the navigate button only. `Destination.bestTimeText` in the Android model has no free source (Lane C). If the owner wants a free best-time hint, Kiro Cloud must add it (CC-11).
 - **Nearby Favourites placement:** KIRO_LOCAL lists Nearby Favourites under Explore. The references show it only on Quiet Nearby. Built on Quiet Nearby (A-INV-08).
 - **Location wording:** "around you" assumes device location. With a manual area the same subtitle is used. No alternative copy exists (A-COPY-07).
 
@@ -209,10 +244,10 @@ Route `DestinationRoute(destinationId)`. Composable `DestinationScreen`. Module 
 |---|---|---|
 | "Destination Details" | static | Toolbar title. |
 | "Cola Beach" | server | `name`. |
-| "South Goa, India" | server | `region_name`. |
-| "Low crowd" | static label chosen by `crowd.level` | Casing differs from "High Crowd" on INV-QN-01. Copy owner to pick one casing (A-COPY-07). Labels for MODERATE, HIGH and UNKNOWN in this chip form are not shown. |
-| "12.4 km", "(24 min)" | server | As INV-QN-01. |
-| "Best time", "7:00 – 9:00 AM" | static, server | `best_time_text`. Hidden when absent. |
+| "South Goa, India" | server | `place.name` + country name from `country_code`. |
+| "Low crowd" | static label chosen by `crowd.level` | Casing differs from "High Crowd" on INV-QN-01. Copy owner to pick one casing (A-COPY-07). Labels for MODERATE, HIGH and unavailable (`level = null`) in this chip form are not shown. |
+| "12.4 km", "(24 min)" | server / none | `distance_m` (only when the request carried a permitted location). "(24 min)": no contract field, hidden (CC-11). |
+| "Best time", "7:00 – 9:00 AM" | static, server (Plus) | `PredictionResponse.best_time` for Plus users. Hidden for free users and when `best_time` is null. |
 | "Navigate" | static | |
 | "About" | static | |
 | "A secluded beach with a calm freshwater lagoon, framed by coconut palms." | server | `description`. Hide the card when absent. |
@@ -240,14 +275,27 @@ Beach as INV-QN-01. Crowd chip and LOW bars use the theme-independent `crowdLow`
 |---|---|
 | Back | Pop. From a deep link with no back stack, go to the start destination for the session state. |
 | Bookmark | Wishlist toggle, optimistic with `pendingSync`. Needs an account. Synchronised with `WishlistRoute` (KIRO_LOCAL: "favourite/wishlist toggle synchronized with profile"). |
-| Navigate | External navigation intent to `location`. Hidden when `location` is null. No in-app routing claim. See INV-QN-05 for the route preview. |
+| Navigate | External navigation intent with `navigation.geo_uri` (server-built Android `geo:` URI). No in-app routing claim (`offline_routing_available` is always false). See INV-QN-05 for the route preview. |
 | View crowd insights | → `CrowdInsightsRoute(destinationId)` |
 | Map card or View on map | → `MapDiscoveryRoute(focusDestinationId = destinationId)` |
 | Hero photo | Not specified. KIRO_LOCAL asks for "genuine photos". Interim: swipe through `photos[]` when there is more than one, with no new controls. |
 
 ### Backend fields
 
-`GET /api/v1/destinations/{id}`: `id`, `name`, `region_name`, `description?`, `location?`, `photos[]{url,width,height,attribution,license,alt_text}`, `crowd{classification, level, confidence?, occupancy_percent?, as_of?, valid_until?}`, `best_time_text?`, `is_wishlisted`, `related[]`, `updated_at?`, plus `distance_meters?` and `travel_minutes?` when the request carries a permitted location (not in `Destination` today, CC-11).
+`GET /api/v1/destinations/{destination_id}` (`public+`) → `DestinationDetail`:
+- `id`, `name`, `category`, `category_label`, `location` (GeoPoint), `place` (PlaceRef), `country_code`, `distance_m` (null without a supplied coordinate), `is_hidden_gem`
+- `primary_photo`, `photos[]` (`Photo` with `attribution {source_name, license_name, license_url, text, source_url}` and `author`)
+- `crowd` (`CrowdCondition`, current, free)
+- `description`, `description_attribution` (Attribution | null: display it under the About text when present)
+- `opening_hours {status (verified | unknown), timezone, weekly[], open_now, verified_at, source_name}`: **not drawn**, not shown. `timezone` is used to format prediction windows.
+- `provenance` (Attribution): not drawn; required attribution goes with the info affordance (A-INV-04).
+- `related[]` (DestinationSummary): not drawn, not built ("where approved").
+- `navigation {destination, geo_uri, offline_routing_available (always false)}`: the Navigate button fires `geo_uri`.
+- `in_wishlist` (null for anonymous requests), `updated_at`.
+
+Plus users: `GET /crowds/predictions?destination_id=&day=today` for the best-time stat. No travel time field exists (CC-11).
+
+Hidden Gem details: `is_hidden_gem = true` destinations are readable here without Plus (`public+`). The server decides whether that is acceptable (CC-19).
 
 ### States
 
@@ -301,11 +349,11 @@ Behind a dark scrim the board shows an older Quiet Nearby layout: a back chevron
 | "Updated 5 min ago" | server value, static template | `crowd.as_of`. |
 | "Today" / "Tomorrow" | static | |
 | "Expected crowd" | static | |
-| "6 AM" … "9 PM" | server | Window start times from `predictions[].window_start`, formatted in the destination's local time zone (time zone field needed, CC-11). |
+| "6 AM" … "9 PM" | server | `PredictionResponse.windows[].window_start`, formatted in the destination time zone (`DestinationDetail.opening_hours.timezone`; when null, the device zone; a zone field on the prediction response is requested, CC-11). The number of bars follows the windows returned, not a fixed six. |
 | "Low" / "Moderate" / "High" | static | Legend. This is the only reference that shows the "Moderate" label. |
 | "Best time to visit" | static | |
-| "7:00 – 9:00 AM" | server | `best_time_text` or the best prediction window. |
-| "Forecast • estimates may change" | static | |
+| "7:00 – 9:00 AM" | server | `PredictionResponse.best_time.start`–`end`. Card hidden when `best_time` is null. |
+| "Forecast • estimates may change" | static | The server also sends `disclaimer` (default "Forecast based on past ROVA contributor patterns; estimates may change."). The drawn footnote is kept; the owner may prefer the server text (A-COPY-07). |
 
 ### Monetization resolution
 
@@ -339,13 +387,13 @@ Sheet `surface` blush #F7E8E5. Segment selected `primary` #A9483E as drawn (appr
 
 ### Backend fields
 
-`GET /api/v1/destinations/{id}/crowd` (path to confirm, CC-11):
-- `current{classification, level, confidence?, occupancy_percent?, as_of, valid_until}` (free)
-- `entitled_predictions` (bool) or an equivalent entitlement marker
-- `predictions[]{window_start, window_end, level, confidence?, relative_intensity?}` (Plus only). `relative_intensity` (0–1) is new. Without it, bar height comes from the level alone, which does not match the reference (heights vary inside a level). CC-11.
-- `best_time{window_start, window_end, text?}` (Plus only)
-- `time_zone` (IANA id) for axis labels
-- `forecast_days[]` ("today", "tomorrow") so the client does not assume tomorrow exists
+Canonical 0.2.0:
+- Current crowd (free): `GET /api/v1/crowds/conditions?destination_id=` → `ConditionsResponse {items[CrowdCondition], freshness}`. Use `items[0]` (`status`, `level`, `confidence`, `reason`, `as_of`, `valid_until`). If the sheet opens from INV-QN-02, the cached `DestinationDetail.crowd` is shown first.
+- Forecast (Plus): `GET /api/v1/crowds/predictions?destination_id=&day=today|tomorrow` → `PredictionResponse {destination_id, status (predicted | unavailable), reason (insufficient_history | failed_validation | …), method, holdout_accuracy, windows[PredictionWindow {window_start, window_end, level, confidence}], best_time (BestTime {start, end, level} | null), trained_at, disclaimer}`. Free users get `403 plus_required`: that response is the entitlement marker, and the client does not call the endpoint when `GET /entitlements` says `crowd_predictions = false`.
+- Today/Tomorrow: one request per day (`day` parameter). `status = unavailable` hides the chart for that day.
+- Bar height: there is no relative-intensity field, so bar height follows the level alone (three heights). This does not match the reference, where heights vary inside a level. Requested in CC-11. Do not invent intensities.
+- `holdout_accuracy`, `method`, `trained_at` are not drawn and not shown.
+- Time zone: see the axis-label row above (CC-11).
 
 ### States
 
@@ -359,11 +407,13 @@ Sheet `surface` blush #F7E8E5. Segment selected `primary` #A9483E as drawn (appr
 
 ### Not shown
 
-Crowd alert controls ("alert controls", KIRO_LOCAL Quiet Nearby). No reference on this sheet, on INV-QN-01 or on INV-QN-02 shows a control to subscribe to a crowd alert for a place. `CrowdAlertSubscription` exists in the model. See A-INV-13 and the Settings/notification preferences board in `profile-settings.md`.
+Crowd alert controls ("alert controls", KIRO_LOCAL Quiet Nearby). No reference on this sheet, on INV-QN-01 or on INV-QN-02 shows a control to subscribe to a crowd alert for a place, and the Settings board (`profile-settings.md`, INV-PRF-06) shows none either. Contract: `POST /api/v1/crowd-alerts` with `AlertCreate {destination_id, trigger_level (low = tell me when it becomes quiet | high = warn me when it becomes busy)}`, needs the `crowd_alerts` consent, at most 50 subscriptions, alerts fire at most once per 3 hours on valid current evidence; `GET /crowd-alerts`, `DELETE /crowd-alerts/{alert_id}`. The Android `CrowdAlertSubscription.threshold: CrowdLevel` maps to `trigger_level` (only LOW and HIGH). Not built until a placement is approved (A-INV-13).
 
 ---
 
-## INV-QN-04 Wishlist (Saved Places), populated
+## INV-QN-04 Wishlist (Saved Places), populated — SUPERSEDED
+
+> **Revised 2026-12-17.** This section was written before the profile board was inventoried. `ROVA_UI/profile boarding/ROVA beach travel app screens-2.png` panel 4 (dated 16:51, newer than this 15:21 reference) draws the populated Wishlist as a two-column grid with a search field under a "WISHLIST" toolbar. Rule 2 (latest approved layout wins): the **build target is INV-PRF-04 in `profile-settings.md`**. The list layout, count line, distance and crowd chips below are not built. The section is kept as a record of the older reference. Its "Backend fields" are corrected to the canonical contract for reference.
 
 Route `WishlistRoute`. Composable `WishlistScreen`. Module `feature/wishlist` (Lane H). Reference: `Quiet Nearby UI/ROVA saved beaches in South Goa-3.png` (1024 × 1536, phone frame with status bar "10:24" and "82%"; phone screen about 735 px wide, about 0.49 dp per px). Dated 2026-12-17 15:21. The empty state is INV-SYS-03 in `system-states.md` (trio board, dated 16:59, newer).
 
@@ -373,7 +423,7 @@ Route `WishlistRoute`. Composable `WishlistScreen`. Module `feature/wishlist` (L
 - Newer empty-state reference (INV-SYS-03): a toolbar with back arrow and a centred spaced uppercase "WISHLIST", no logo.
 - KIRO_LOCAL, NAVIGATION_ROUTES and the Profile menu call the screen "Wishlist".
 
-Resolution: one screen with one header in both states. Rule 2 (newest wins) gives the INV-SYS-03 toolbar with the title "Wishlist". The populated list layout below comes from this reference because no newer populated reference exists. The "{n} places" count line is kept under the toolbar. "Saved Places" is not used. The centred mark and spaced wordmark are mockup marks (A-BRAND-01). Owner to confirm the title and header (A-INV-14).
+Resolution: one screen with one header in both states. Rule 2 (newest wins) gives the "WISHLIST" toolbar, which both INV-SYS-03 (16:59) and INV-PRF-04 (16:51) draw. The populated layout is INV-PRF-04 (grid), not the list below. "Saved Places" is not used. The centred mark and spaced wordmark are mockup marks (A-BRAND-01).
 
 ### Layout (top to bottom, list part)
 
@@ -401,8 +451,8 @@ The first card is larger than the rest. The reference does not say why (most rec
 | "Saved" / "Places" | not used | Replaced by "Wishlist" (see header conflict). |
 | "3 places" | server value, static template | `total_count` (or list size). Template "{n} places". Singular "1 place" is not shown (A-COPY-07). |
 | "Cola Beach", "Palolem Beach", "Agonda Beach" | server | `destination.name`. |
-| "South Goa, India" | server | `destination.region_name`. |
-| "12.4 km away" | server value, static template | `distance_meters`. Template "{d} km away". Hidden when location is not permitted. |
+| "South Goa, India" | server | `destination.place.name` + country. |
+| "12.4 km away" | server value, static template | `distance_m` (the wishlist summary carries it only if the server computed it from a supplied point; `/wishlist` takes none, so it is normally null). Template "{d} km away". |
 | "Low crowd" / "High crowd" | static label chosen by `crowd.level` | Sentence case here and on INV-QN-02/03. "High Crowd" on INV-QN-01 is the outlier. |
 
 ### Components
@@ -427,7 +477,7 @@ The first card is larger than the rest. The reference does not say why (most rec
 
 ### Backend fields
 
-`GET /api/v1/wishlist?cursor=`: `items[]{destination{id, name, region_name, cover_photo, crowd, distance_meters?}, added_at}`, `total_count`, `next_cursor`. `POST /api/v1/wishlist {destination_id}`, `DELETE /api/v1/wishlist/{destination_id}`. Client keeps `pendingSync` per item (`WishlistItem.pendingSync`).
+Canonical 0.2.0 (same for INV-PRF-04): `GET /api/v1/wishlist?since=&limit=&cursor=` → `WishlistPage {items[WishlistEntry {destination_id, saved, updated_at, destination (DestinationSummary | null for tombstones)}], next_cursor, sync_token}`. There is no `total_count`: a "{n} places" count can only come from the fully synced local list. `PUT /api/v1/wishlist/{destination_id}` (idempotent save), `DELETE /api/v1/wishlist/{destination_id}` (leaves a sync tombstone). Client keeps `pendingSync` per item (`WishlistItem.pendingSync`).
 
 ### States
 
@@ -476,7 +526,7 @@ KIRO_LOCAL lists "navigation action" under Destinations and says: "Do not claim 
 | "Route to Cola Beach" | static template, server value | "Route to {name}". |
 | "Drive" / "Walk" | static | Modes shown only when the routing source supports them. |
 | "24 min" | server | `duration_minutes`. |
-| "12.4 km" | server | `distance_meters`. |
+| "12.4 km" | server | `distance_m` from the proposed route response (CC-13). |
 | "Via main road" | server | Route summary from the routing provider. Hidden when absent. |
 | "Your location" | static | Shown only with a permitted device location. A manual area has no origin, so the screen needs a device location. |
 | "Cola Beach" | server | Destination name. |
@@ -494,7 +544,7 @@ KIRO_LOCAL lists "navigation action" under Destinations and says: "Do not claim 
 
 ### Backend fields (CC-13)
 
-`GET /api/v1/destinations/{id}/route?from_lat=&from_lng=&mode=drive|walk` (proposal): `mode`, `duration_minutes`, `distance_meters`, `summary?`, `polyline` (encoded), `bounds`, `provider_attribution`, `as_of`. Plus the destination `crowd` for the chip. Routing provider attribution must be displayed on the map. The reference shows none.
+Canonical 0.2.0 has **no routing endpoint**. It has `DestinationDetail.navigation {destination, geo_uri, offline_routing_available: false}` for handing off to an installed navigation app, and `OfflinePolicy.offline_routing = false` on map packages. The proposal stays with Kiro Cloud (CC-13): `GET /api/v1/destinations/{id}/route?from_lat=&from_lon=&mode=drive|walk` → `mode`, `duration_minutes`, `distance_m`, `summary?`, `polyline` (encoded), `bounds` (BBox), `provider_attribution`, `as_of`. Plus the destination `crowd` for the chip. Routing provider attribution must be displayed on the map. The reference shows none. Until it exists, the Navigate buttons fire `navigation.geo_uri` directly and this screen is not registered.
 
 ### States
 
@@ -557,7 +607,12 @@ No bottom navigation is drawn.
 
 ### Backend fields
 
-`GET /api/v1/map/crowd?bbox=` or `?region_id=` (proposal, CC-11): `cells[]{center, radius_meters, level, classification}`, `places[]{id, name, location, crowd{level, classification, as_of}, cover_photo, distance_meters?}`, `as_of`, `attribution`. Map tile attribution must be visible (MapLibre attribution control).
+Canonical 0.2.0 (two public requests, debounced on pan and zoom):
+- Heat layer: `GET /api/v1/crowds/heatmap?bbox=min_lon,min_lat,max_lon,max_lat` → `HeatmapResponse {cells[HeatCell {destination_id, location (GeoPoint), level (low | moderate | high), status (observed | estimated), confidence}], freshness}`. Cells are venue-level aggregates at a destination's point, with no radius: the blob radius is a client rendering choice that scales with zoom and must not suggest a measured area. `estimated` cells may be drawn lighter than `observed` (Lane B, not drawn). The Android model `CrowdHeatCell(center, radiusMeters, …)` must map `radiusMeters` from the zoom level, not from data (Lane C).
+- Pins and the bottom card: `GET /api/v1/destinations?lat=&lon=&radius_m=&limit=&cursor=` (nearest first, map centre as the point) → `DestinationPage {items[DestinationSummary {id, name, location, place, distance_m, primary_photo, crowd}], next_cursor, freshness}`. There is no bbox parameter for destinations: use the map centre and a radius covering the viewport (max 50,000 m).
+- "12.4 km away" uses `distance_m` only when the request point is the permitted device location; with a map-centre point the distance is not the user's distance and is hidden.
+- `regionId` route argument: a `PlaceRef` id from the area picker. The map centres on that place; the contract has no place-bounds endpoint other than map regions, so the client centres on `SearchResult.location` (CC-11).
+- Map tile attribution must be visible (MapLibre attribution control).
 
 ### States
 
@@ -587,7 +642,9 @@ No Mountain reference. Mountain `primary` for the title accent, layers icon and 
 | Crowd chip icon (people icon vs dot) | INV-QN-02/03/04 vs INV-QN-06 | Use `Groups` everywhere except the map card, which draws a dot. Lane B to confirm one chip (A-INV-12). |
 | Save icon (bookmark vs heart) | all vs superseded crowd-insights background | Bookmark. |
 | Inner-screen header (lockup row, centred wordmark, plain toolbar) | INV-QN-02/06, INV-QN-04/05, INV-SYS | Each screen follows its reference; owner to confirm one pattern (A-INV-14). |
-| Wishlist title ("Saved Places" vs "WISHLIST") | INV-QN-04 vs INV-SYS-03 | "Wishlist" (newer reference and KIRO_LOCAL). A-INV-14. |
+| Wishlist title ("Saved Places" vs "WISHLIST") | INV-QN-04 vs INV-SYS-03 and INV-PRF-04 | "WISHLIST" toolbar (newer references and KIRO_LOCAL). |
+| Wishlist populated layout (list with distance and crowd chips vs two-column grid with search) | INV-QN-04 (15:21) vs INV-PRF-04 (16:51) | Grid (INV-PRF-04) wins under rule 2. INV-QN-04 not built. |
+| Fields the earlier drafts assumed (percentages, travel time, free best time, reference place, relative reduction) | all screens here | Replaced by canonical 0.2.0 fields; see "Canonical contract mapping" at the top. CC-11. |
 | Older Quiet Nearby layout behind the crowd insights sheet | INV-QN-03 | Superseded by INV-QN-01. |
 | Best time and hourly forecast as Plus-only predictions | INV-QN-01/02/03 | Server sends them only to entitled users. CC-11. |
 | Freshness, confidence, insufficient evidence, stale | required by KIRO_LOCAL; only "Updated 5 min ago" drawn | Copy and layout gaps (A-COPY-07). |

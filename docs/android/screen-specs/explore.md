@@ -22,8 +22,8 @@ Height about 56 dp, top about 20 dp below the status bar, 22 dp side inset.
 |---|---|---|
 | Left | Explore: a dot-matrix "R" glyph and "Rova" in bold terracotta sans. Quiet Nearby Beach: an angular double-chevron "M" mark and "Rove". Mountain: the same angular mark in green and "ROVA". | All three are mockup marks and two are misspelled. Brand rules §5: "Approved standalone symbol upper-left; approved wordmark centered if following the chosen header layout. If existing approved compact header uses adjacent lockup, use the canonical lockup without changing its geometry." The references show an adjacent left lockup, not a centred wordmark. Use `RovaBrandLockup` at the upper left. Whether the centred-wordmark variant is wanted instead is an owner decision recorded under A-BRAND-01. |
 | Centre-right | Quiet Nearby only: "Simulated" in small monospace, grey. | **Removed.** Mockup data label (rule 6). |
-| Right 1 | Bell icon in a 40 dp rounded-square container (12 dp corners, blush fill #F1E0DA), 22 dp outline bell. Explore shows a red unread dot (about 7 dp) at the top right of the container. | `Icons.Outlined.Notifications`. Unread dot only when the server reports unread notifications. Accessible label includes the unread state. → `NotificationsRoute`. |
-| Right 2 | 40 dp circular avatar photo with no border. Explore: a person's photo. Quiet Nearby: a mountain photo. | User's Google `photo_url` when present. Fallback: initials or `Icons.Outlined.AccountCircle`. The mockup photos never ship. → `ProfileRoute`. |
+| Right 1 | Bell icon in a 40 dp rounded-square container (12 dp corners, blush fill #F1E0DA), 22 dp outline bell. Explore shows a red unread dot (about 7 dp) at the top right of the container. | `Icons.Outlined.Notifications`. Unread dot only when `NotificationPage.unread_count > 0` (`GET /api/v1/notifications?unread_only=true&limit=1`, signed in only). Accessible label includes the unread state. → `NotificationsRoute`. |
+| Right 2 | 40 dp circular avatar photo with no border. Explore: a person's photo. Quiet Nearby: a mountain photo. | The canonical `Me` schema has **no photo field**. Use the Google account photo URI from the Credential Manager sign-in result (`GoogleIdTokenCredential.profilePictureUri`), stored locally with the session (CC-17). Fallback: initials from `Me.display_name`, then `Icons.Outlined.AccountCircle`. Signed out: `Icons.Outlined.AccountCircle`, tap → `SignInRoute`. The mockup photos never ship. → `ProfileRoute`. |
 
 Inner screens differ across references: destination details (`Quiet Nearby UI/Cola Beach destination details-2.png`) shows the lockup above a back-and-title toolbar, Saved Places (`Quiet Nearby UI/ROVA saved beaches in South Goa-3.png`) shows a centred wordmark above a back arrow and a large title, and the newer Setup state boards (16:59) show a toolbar with no logo. Interim: each inner screen follows its own reference, and screens with no reference use `RovaToolbar` (back and title) with no logo. Owner to confirm whether one inner-screen header should be used everywhere (A-INV-14).
 
@@ -77,8 +77,8 @@ The reference has no search entry, no Nearby Favourites section and no Local Awa
 | "Explore Rova" | Static, **corrected** | "Explore ROVA" (rule 5). "ROVA" here is screen copy in the heading font, not the wordmark. |
 | "Discover hidden places, local experiences, and real travel stories." | Static, **partly removed** | Interim deletion-only text: "Discover hidden places and real travel stories." A-COPY-01. |
 | "Hidden Gems" | Static | Chip label. Plus feature name. |
-| "Tirthan Valley" | **Server data** | Hidden gem or featured destination name. Illustrative in the reference. |
-| "A quiet Himalayan escape still under the radar." | **Server data** | Summary. Illustrative. |
+| "Tirthan Valley" | **Server data** | Entitled users: `DestinationSummary.name` of the first item from `GET /explore/hidden-gems`. Free users: no name is available (see "Hero card data"). Illustrative in the reference. |
+| "A quiet Himalayan escape still under the radar." | **Server data, no field** | `DestinationSummary` has no summary text. Hidden until the contract adds one (CC-14, CC-19). Illustrative. |
 | "Local Experiences" | **Removed** | Excluded feature (`KIRO_LOCAL.md`). A-COPY-01. |
 | "Meet locals, learn traditions, and experience places differently." | **Removed** | Excluded feature. A-COPY-01. |
 | "Community Footprints" | Static | Wraps after "Community" |
@@ -96,9 +96,9 @@ The reference has no search entry, no Nearby Favourites section and no Local Awa
 - Keep the tall left card's size, shape and position.
 - Title: "Local Awareness" (the approved feature name from `KIRO_LOCAL.md`, so this is not invented copy).
 - Body: none until the owner supplies one. Do not reuse "Meet locals, learn traditions…".
-- Icon: the reference sprout glyph belongs to the removed card. Use the icon from the Local Awareness feed reference header if one is shown there (see `local-awareness.md`). Otherwise `Icons.Outlined.Info` as an interim, recorded under A-COPY-01.
-- Background photo: the reference shows a clay chai cup on a rock above misty hills. That is mockup photography and cannot ship. Use the newest Local Awareness insight's authorized photo from `/explore` `local_awareness_preview`, or a flat tinted surface with no photo. Never a stock or generated photo presented as real.
-- Tap → `LocalAwarenessRoute(regionId = current area id)`.
+- Icon: the reference sprout glyph belongs to the removed card. The Local Awareness references (`local-awareness.md`) draw no feature icon in their header. The settings-board notification for Local Awareness uses a leaf (`Icons.Outlined.Eco`) on a sage tile (INV-PRF-05), so use `Icons.Outlined.Eco` as the interim icon, recorded under A-COPY-01.
+- Background photo: the reference shows a clay chai cup on a rock above misty hills. That is mockup photography and cannot ship. `ExploreResponse` has no Local Awareness preview (CC-14). Optional: the newest tip's `photo_url` from `GET /local-awareness?place_id=&limit=1`, but `photo_url` is always null today (B-18). So the card uses a flat `primaryContainer`-family tinted surface with no photo. Never a stock or generated photo presented as real.
+- Tap → `LocalAwarenessRoute(placeId = ExploreResponse.place?.id)` (argument rename proposed from `regionId`; with a device-location area and no place, the argument is null and the feed uses the same `lat`/`lon`).
 
 ### Components
 
@@ -140,28 +140,37 @@ The reference has no search entry, no Nearby Favourites section and no Local Awa
 
 | Control | Entitled to HIDDEN_GEMS | Not entitled | Target |
 |---|---|---|---|
-| Hero card | Open gems list (or the featured gem) | Open the compact Plus popup | `HiddenGemsRoute` / `HiddenGemDetailRoute(gemId)` · `PlusUpgradeRoute(feature = "HIDDEN_GEMS")` |
+| Hero card | Open the gems stack (INV-HG-01) | Open the compact Plus popup | `HiddenGemsRoute` · `PlusUpgradeRoute(feature = "HIDDEN_GEMS")`. Entitlement from `ExploreResponse.hidden_gems` (`available` / `plus_required`), confirmed by `GET /entitlements`. `HiddenGemDetailRoute` is proposed for removal (gems are destinations). |
 | Local Awareness card | | | `LocalAwarenessRoute(regionId)` |
 | Community Footprints card | | | `CommunityFootprintsRoute` |
-| Refer a Friend card | | | `CreatorProgramRoute` (per `NAVIGATION_ROUTES.md` "Explore referral card"). **Ambiguous:** the card reads as open to every user, but `KIRO_LOCAL.md` ties verified referrals to the Creator Programme. See `creator.md`. |
+| Refer a Friend card | | | `CreatorProgramRoute` (per `NAVIGATION_ROUTES.md` "Explore referral card"). **Ambiguous:** the card reads as open to every user, but `KIRO_LOCAL.md` ties verified referrals to the Creator Programme and only approved creators have codes. See `creator.md` (CC-12, A-INV-22). |
 | Bell | | | `NotificationsRoute` |
 | Avatar | | | `ProfileRoute` |
 
-### Backend data (`GET /api/v1/explore`)
+### Contract data (canonical 0.2.0)
 
-| UI element | Field needed | In `ExploreFeed` today? |
+`GET /api/v1/explore` (`public+`) with `lat`/`lon` **or** `place_id`, `radius_m` (default 25,000), `limit`. Without a location or place the server returns empty sections with `availability.reason = location_not_provided`; the client shows the no-area state and never sends an assumed location.
+
+`ExploreResponse {origin (GeoPoint | null), place (PlaceRef | null), sections[ExploreSection], hidden_gems (available | plus_required), freshness}`; `ExploreSection {key (nearby_favourites | discover), title, ranking_basis, availability {status, reason}, items[DestinationSummary]}`.
+
+| UI element | Contract source | Gap |
 |---|---|---|
-| Area context | `area {id, name, parent_name}` | Yes (`area`) |
-| Hero | `hidden_gem_teaser {gem_id, destination_name, summary, cover_photo {url, width, height, attribution, license, alt_text}, locked}` | **No.** `featured` is a `DestinationSummary` without a lock flag. Proposed in CC-10. |
-| Local Awareness card | `local_awareness_preview` (newest items with photo) and `region_id` | Yes (`localAwarenessPreview`) |
-| Footprints card | Static copy. Optional `community_footprints_preview` | Yes |
-| Points chip values | Optional `rewards {points_per_footprint, points_per_referral}` | No. Static per `KIRO_LOCAL.md` unless the server supplies it (CC-02). |
-| Bell dot | `unread_count` from `/notifications` (or a header field) | No. Proposed in CC-07 extension. |
-| Avatar | `/me` `photo_url` | Yes (`UserProfile.photoUrl`) |
-| Referral card visibility | Creator programme availability for this user | No. Proposed in CC-12. |
-| Freshness | `as_of`, `valid_until` | Contract convention |
+| Area context | `place {id, name, admin_name, country_code, kind}`, `origin` | None |
+| Hero (entitled) | `hidden_gems = available` → first item of `GET /explore/hidden-gems?lat=&lon=` (`DestinationPage`): `name`, `primary_photo` (with `attribution`) | No summary text (CC-19) |
+| Hero (free) | `hidden_gems = plus_required`, nothing else | No teaser photo or copy (CC-14). See "Hero card data". |
+| Local Awareness card | No preview in `ExploreResponse`. Optional `GET /local-awareness?limit=1` | CC-14; photos null (B-18) |
+| Footprints card | Static copy only | None |
+| Points chip values | Static per KIRO_LOCAL (1 and 10). The contract has no reward-rate field. | CC-02 resolved for the wallet; rates stay static |
+| Bell dot | `NotificationPage.unread_count` | None (CC-07 resolved) |
+| Avatar | No `Me` photo field; Google account photo held locally | CC-17 |
+| Referral card visibility | `Me.is_creator`, `GET /creators/me` | Audience undecided (CC-12) |
+| Nearby Favourites section | `sections[key = nearby_favourites]` | Drawn on Quiet Nearby, not on Explore (A-INV-08) |
+| Discover section | `sections[key = discover]` | No approved layout anywhere (A-INV-08) |
+| Freshness | `freshness {generated_at, as_of, stale_after, max_age_seconds}` | None |
 
-Hidden gem teaser exposure: the hero shows a named gem with a photo. If `/explore` returns a real gem name and photo to a free user, the Plus content is disclosed. The server decides what a non-entitled user receives (CC-10). Android renders whatever the server returns and never hides paid fields client-side as a security measure.
+**Hero card data.** The approved hero shows a named gem with a photo. For an entitled user, Android fills it from the first Hidden Gems item. For a free user, the canonical contract returns only `hidden_gems = plus_required`, so no gem name or photo is available and none may be invented. Interim (A-INV-20): keep the hero card shape with the "Hidden Gems" chip on a flat `surfaceVariant` surface, no name and no summary (deletion-only), tap → compact Plus popup. Kiro Cloud is asked for a non-revealing teaser (CC-14). Android never hides paid fields client-side as a security measure: whatever the server returns to a free user is treated as public.
+
+**Discover section.** KIRO_LOCAL lists "destination discovery" under Explore, and the server returns a `discover` section, but no reference draws it. Interim proposal (owner to approve, A-INV-08): below the card grid, a horizontal row of the Quiet Nearby mini cards (`RovaPlaceMiniCard`, INV-QN-01) under the server-supplied `ExploreSection.title`, so no copy is invented. Not shipped without approval.
 
 ### States
 
@@ -204,4 +213,4 @@ No reference shows destination search or the manual area picker. `KIRO_LOCAL.md`
 
 Proposal, pending A-INV-09: reuse the Offline Maps search layout (`offline-maps.md`, INV-OFF-02): standard toolbar, search field, result rows with a place icon, name and parent region. The example distance in that reference is shown only when the user's location is permitted (Offline Maps README).
 
-Backend: `GET /api/v1/search?q=&kind=destination|area&cursor=` → `SearchResult {kind, id, title, subtitle, location?, area?}`. States: idle, typing (debounce about 300 ms), loading, results, no results (copy missing, A-COPY-06), offline (search unavailable, copy missing), error.
+Contract: `GET /api/v1/search?q=&lat=&lon=&type=&limit=&cursor=` (`public`) → `SearchResponse {query, items[SearchResult], next_cursor}`; `SearchResult {type (place | destination), place (PlaceRef | null), destination (DestinationSummary | null), location (GeoPoint), score}`. `purpose = "area"` → `type = place` (the chosen `PlaceRef.id` becomes the manual area and the `place_id` for Explore, Local Awareness and Community Footprints; `location` is the area centre for endpoints that take only `lat`/`lon`, such as Hidden Gems and Quiet Nearby). `purpose = "destination"` → `type = destination` → `DestinationRoute(destination.id)`. Send `lat`/`lon` only with a permitted device location. Row subtitle: `PlaceRef.admin_name` and the country name from `country_code`. States: idle, typing (debounce about 300 ms), loading, results, no results (copy missing, A-COPY-06), offline (search unavailable, copy missing), error.

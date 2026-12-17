@@ -73,8 +73,13 @@ These colours are fixed over the artwork in both themes, because the artwork doe
 
 ### Backend data
 
-- Request: Google ID token. Response: access token, refresh token, expiry, `user {id, display_name, email, photo_url}`, and whether setup is complete server-side (`/me` and `/me/preferences`).
-- `display_name` pre-fills the name setup field.
+Canonical 0.2.0 (revised):
+- `POST /api/v1/auth/google` (public, 20/min per IP) with `GoogleSignInRequest` → `SignInResponse {token_type, access_token, access_expires_at, refresh_token, refresh_expires_at, is_new_user, user: Me}`.
+- `Me {id, display_name, email, setup_required, onboarding_completed_at, created_at, roles, is_creator, preferences, consents}`. **There is no `photo_url`.** The avatar uses the Google account photo URI from the Credential Manager result, kept locally (CC-17).
+- Routing after sign-in: `user.setup_required = true` (no display name yet) → `SetupNameRoute`. Otherwise, if the local `OnboardingProgress` shows theme and permissions done or `user.onboarding_completed_at` is set → `ExploreRoute`; else continue at the first unfinished local step. At the end of setup the client sends `PATCH /api/v1/me {onboarding_completed: true}`.
+- `display_name` (from the Google profile on the device, or `Me.display_name` if already set) pre-fills the name setup field.
+- Errors: `503 google_sign_in_not_configured` (B-01, NOT_CONFIGURED state), `401 invalid_id_token` / `id_token_expired` / `id_token_replayed` (retry once with a fresh token, then ER), `503 identity_provider_unavailable` (ER with retry), `403 account_suspended` (message copy missing, A-COPY-04).
+- Sessions: `POST /auth/refresh` rotates the single-use refresh token; `401 session_revoked` or `refresh_token_reused` → `SignInRoute` with the session-expired message (copy missing, A-COPY-04).
 
 ### States
 
@@ -165,7 +170,7 @@ Reference: `ROVA_UI/Setup Screen/ROVA Beach Name Setup Screen-1.png`. Route `Set
 
 ### Backend data
 
-`GET /api/v1/me` → `display_name`. `PATCH /api/v1/me` with `display_name`. Server validation rules (min/max length, allowed characters) are not defined in any input. They must come from the contract field constraints.
+`GET /api/v1/me` → `Me.display_name`. `PATCH /api/v1/me` with `MeUpdate {display_name}`. Contract constraint: `display_name` 1–60 characters (no character-class rule). Server errors come as `422 validation_failed` with `field_errors[{field: "display_name", code, message}]`. Setting the name clears `Me.setup_required`.
 
 ### States
 
@@ -220,14 +225,14 @@ Reference: `ROVA_UI/Setup Screen/ROVA theme setup_ beach or mountain-2.png`. Rou
 |---|---|---|
 | Beach card | Select `VisualTheme.BEACH` | n/a |
 | Mountain card | Select `VisualTheme.MOUNTAIN` | n/a |
-| Continue | Persist locally (DataStore) and sync `PUT /api/v1/me/preferences` `visual_theme`. Mark `themeChosen`. | `SetupPermissionsRoute` |
+| Continue | Persist locally (DataStore) and sync `PATCH /api/v1/me/preferences` with `PreferencesUpdate {travel_theme: beach \| mountain}`. Mark `themeChosen`. | `SetupPermissionsRoute` |
 | Back | Previous step | `SetupNameRoute` |
 
 **Ambiguity:** the reference shows Beach already selected. It is not stated whether this is a default or the state after a tap. Proposal: preselect the theme currently applied (Beach on first run) so Continue is always enabled. Also not stated: whether the screen re-tints immediately when Mountain is selected. Proposal: apply on selection so the user sees the result, which Mountain rules §6 allow ("Switch theme without resetting navigation"). Lane E to confirm.
 
 ### Backend data
 
-`/me/preferences` `visual_theme` (`BEACH` | `MOUNTAIN`). Appearance (light/dark/system) is separate and is not asked here.
+`GET/PATCH /api/v1/me/preferences` → `Preferences {travel_theme (beach | mountain | null until chosen), appearance (light | dark | system), locale, distance_unit, updated_at}`. The Android `VisualTheme.BEACH/MOUNTAIN` maps to `travel_theme`. A null `travel_theme` on a returning user means the theme step is still due. Appearance is separate and is not asked here (Settings, INV-PRF-06).
 
 ### States
 
@@ -307,11 +312,13 @@ Rules §6: "Crowd heatmap data contribution is a distinct, optional consent; nev
 The reference shows only an informational sentence with no control. It does not describe collection, aggregation or retention, and there is no opt-in. Resolution:
 - `UserPreferences.crowdContributionConsent` stays `false` by default. Granting location does not change it.
 - The consent control and its disclosure copy are missing. A-COPY-04. Do not invent the disclosure.
-- Until resolved, keep the reference sentence as shown and offer the actual opt-in only where an approved control exists (check the Settings board, INV-PRF-*).
+- Until resolved, keep the reference sentence as shown. The only approved control is the Settings "Crowd data contribution" switch (INV-PRF-06, `profile-settings.md`). It still lacks the disclosure copy and policy version, so it cannot be turned on yet.
 
 ### Backend data
 
-None for the OS permissions. Consent, once a control exists: `PUT /api/v1/me/preferences` `crowd_contribution_consent` with a server timestamp for audit.
+None for the OS permissions. Consent, once a control exists: `PUT /api/v1/me/consents/location_contribution` with `ConsentUpdate {granted, policy_version}` (the version of the privacy text shown, 1–32 chars; B-13 supplies it) → `Me` with `consents[] {purpose, granted, policy_version, updated_at}`. The contract has four consent purposes: `location_contribution`, `community_sharing`, `crowd_alerts`, `push_notifications`. Granting the Android notification permission is not the `push_notifications` consent; whether the server needs that consent before sending push is a question for Kiro Cloud (CC-17). The Settings board draws the crowd-contribution switch (INV-PRF-06), which is the only drawn consent control.
+
+The subtitle "Crowd and local alerts" promises Local Awareness alerts, but `NotificationOut.type` has no Local Awareness value (CC-17).
 
 ### States
 

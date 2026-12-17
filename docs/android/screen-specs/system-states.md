@@ -202,6 +202,29 @@ Icons: illustration only. Nearest icons `Icons.Outlined.ErrorOutline` / `Icons.O
 
 ---
 
+## Contract mapping (canonical 0.2.0, revised 2026-12-17)
+
+Every error body is `ErrorResponse {code, message, request_id, field_errors}` (API_ROUTES "Conventions"). Map responses to state kinds this way:
+
+| Response | `StateViewKind` / handling |
+|---|---|
+| Network unreachable, DNS failure, timeout with no response | OFFLINE (banner over cached content, or full state when nothing is cached) |
+| Cached data past `freshness.stale_after` (or `CrowdCondition.valid_until`) | STALE banner with `freshness.as_of` |
+| `401 token_expired` / `invalid_token` | Silent refresh (`POST /auth/refresh`), retry once |
+| `401 session_revoked`, `invalid_refresh_token`, `refresh_token_reused` | SESSION_EXPIRED → `SignInRoute` (`replaceAll`) |
+| `403 plus_required` | Not an error view: compact Plus popup for the feature |
+| `403 consent_required` | Not an error view: the consent control (only where one is drawn) |
+| `403 account_suspended` | ERROR with a suspended message (copy missing, A-COPY-04) |
+| `404 not_found` | ERROR variant "not found" (copy missing, A-COPY-06) |
+| `422 validation_failed` | Inline field errors from `field_errors`, no state view |
+| `422 location_required` | PERMISSION_DENIED location variant (INV-SYS-05) |
+| `429 rate_limited` | ERROR with automatic retry after `Retry-After` |
+| `503 <dependency>_not_configured` (for example `google_sign_in_not_configured`, `billing_not_configured`, `push_not_configured`, `creator_terms_not_published`) | NOT_CONFIGURED |
+| `503 identity_provider_unavailable`, `billing_provider_unavailable`, `500 internal_error` | ERROR with "Try again" |
+| Live mode with no base URL configured | NOT_CONFIGURED |
+
+`request_id` is kept for Help and Support (INV-PRF-07) and never displayed as raw diagnostics. The INV-SYS-03 toolbar "WISHLIST" is confirmed by the newer profile board (INV-PRF-04, 16:51), which uses the same uppercase toolbar on its populated Wishlist.
+
 ## Discrepancies on these boards
 
 | Discrepancy | Resolution |

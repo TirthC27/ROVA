@@ -79,7 +79,9 @@ Background `background` ivory-blush (#F3E7E4 as drawn). Card `surface` white 55%
 
 ### Backend fields
 
-Local `OfflinePackage` (state `INSTALLED`, region id, name, version, size on disk, installed at, boundary geometry). Manifest from `GET /api/v1/map-regions/{id}/manifest`: `bounds`, `geometry`, `version`, `format`, `size_bytes`, `checksum`, `download_url`, `attribution`, `license`, `entitlement`. Update availability: compare installed `version` with the manifest.
+Local `OfflinePackage` (state `INSTALLED`, region id, name, version, size on disk, installed at, boundary geometry). The library works with no network and reads only local data.
+
+Canonical 0.2.0 (revised): the manifest is `GET /api/v1/maps/regions/{region_id}/manifest` (user; Plus if the package entitlement is `plus`) → `PackageManifest {manifest_version, region (MapRegion), package_id, kind (basemap_2d | terrain_3d), version (integer), format (pmtiles), format_version, tile_type, tile_encoding, min_zoom, max_zoom, min_client_schema, total_size_bytes, data_as_of, entitlement (free | plus), attribution {text, license_name, license_url}, assets[ManifestAsset {role (tiles | style | glyphs | sprite), url, url_expires_at, size_bytes, sha256, content_type, details}], offline_policy {works_offline, requires_network: false, entitlement_check (none | offline_entitlement_proof), offline_routing: false}, generated_at}`. Files come from the signed, Range-capable `GET /api/v1/maps/files/{token}` (ADR-B010). Update availability: compare the installed `version` with `MapRegion.packages[kind = basemap_2d].version` from `GET /maps/regions/{id}` when online. The earlier path `/map-regions/{id}/manifest` and the fields `checksum`, `download_url`, `geometry` do not exist (per-asset `sha256` and `url`; boundary from `MapRegionDetail.boundary`).
 
 ### States
 
@@ -93,6 +95,181 @@ Local `OfflinePackage` (state `INSTALLED`, region id, name, version, size on dis
 | Offline (O) | normal | The library and viewer work offline. Search and download need network: the search launcher shows the offline state when opened. |
 | Storage low | not shown | Copy gap A-COPY-09. |
 | L, ER | not shown | Library reads local data, so loading is brief. `RovaStateView(ERROR)` on a database read failure. |
+
+---
+
+## INV-OFF-02 Offline region search
+
+Route `OfflineSearchRoute`. Composable `OfflineSearchScreen`. Reference: `Offline_Maps/02-search-destination.png` (941 × 1672, status bar "10:24" and "82%", about 0.38 dp per px). Dated 2026-12-16 15:43. No newer search reference exists.
+
+### Layout (top to bottom)
+
+1. **Header**, about 20 dp below the status bar, 56 dp tall:
+   - Left, 18 dp inset: back button, a blush organic blob about 38 × 30 dp (#EBD5D0) holding `Icons.AutoMirrored.Filled.ArrowBack` 22 dp espresso. 48 dp target.
+   - Centre: dot-matrix "ROVA" (espresso dots) with a sage swash underneath. Mockup mark: inner screens use the standard back/title toolbar with no logo (brand rules §5 "Search, destination details, maps, offline downloads: Standard back/title toolbar"). Interim: no brand mark here; the toolbar has no title text either, because none is drawn (A-INV-14).
+   - Right, 18 dp inset: a blush blob button (about 36 dp) with `Icons.Outlined.LocationOn` 22 dp espresso. Purpose not drawn. Interpretation: "use my location" for nearby regions. README: "Search must not assume a location or request GPS by default." So the button requests location only when tapped (A-INV-17).
+   - A sage blob bleeds in at the top-left corner and a blush blob at the right edge.
+2. **Search field**, about 16 dp below: about 334 × 44 dp, fully rounded, white 70% with a soft shadow. `Icons.Outlined.Search` 24 dp espresso at 16 dp inset, the query (regular about 15 sp espresso) with a `primary` cursor, `Icons.Filled.Close` 22 dp at the right to clear. Focused on entry with the keyboard open.
+3. **Results panel**: a white 45% sheet from the field down, with a wavy bottom edge, holding:
+   - "Results (3)" (regular about 12 sp `onSurfaceVariant`), 22 dp inset, 14 dp below the field.
+   - Rows, each about 52 dp tall, 14 dp apart: a 30 dp blush blob tile (#F1DCD6) with `Icons.Outlined.LocationOn` 18 dp `primary`; 14 dp gap; name (medium about 15 sp espresso) over a subtitle (regular about 12 sp `onSurfaceVariant`); `Icons.AutoMirrored.Filled.KeyboardArrowRight` 22 dp at the right.
+4. **Below the panel**: a placeholder illustration (folded map with a `primary` pin inside a blush blob, about 84 × 66 dp) and the label "Demo map". This area is the map behind the flow (README: "Animate responsive organic map clipping without remounting the map"). Implementation: the MapLibre map stays mounted under the panel. "Demo map" is **removed** (mockup label). No illustration is drawn over a real map.
+5. **Bottom bar**: four tabs including Group (removed). Use INV-NAV-01. Note: this inner screen draws a bottom bar; the other inner screens do not. Interim: show the shared bar on the Offline flow screens only if Lane A keeps the bar visible on inner screens of the Offline tab; NAVIGATION_ROUTES shows the bar only on tab roots, so it is hidden here (A-INV-14).
+
+### Strings
+
+| String | Kind | Notes |
+|---|---|---|
+| "ROVA" (dot matrix) | removed | Mockup mark; no logo on inner screens |
+| "Goa" | user input | Query |
+| "Results (3)" | static template, computed | "Results ({n})" with the number of items loaded. No total exists in `RegionPage`; with more pages the count reflects loaded items only. Owner to confirm (A-COPY-09). |
+| "Goa, India" / "North Goa" / "South Goa" | server | `MapRegion.name`. |
+| "State" | server | `MapRegion.kind` (for example `state`, `district`), shown through a client label map. Labels for each kind are not drawn beyond "State" (A-COPY-09). |
+| "~3,702 km" | computed, conditional | README: "Remove the example search distance unless actual user location is available and permitted." Shown only with a permitted device location: distance from the device to the centre of `bounds`, prefixed "~". |
+| "Goa, India" (subtitle) | **no contract field** | `MapRegion` has no parent or admin name, only `country_code`. Interim: the country name from `country_code` only (CC-18). |
+| "example result" | removed | Mockup label |
+| "Demo map" | removed | Mockup label |
+
+### Interactions
+
+| Element | Action | Target |
+|---|---|---|
+| Back | Pop | `OfflineMapsRoute` |
+| Location button | Request permission if needed, then search regions around the device (`bbox` around the fix). Never automatic. | n/a |
+| Search field | Debounced (about 300 ms) `GET /maps/regions?q=` | n/a |
+| Clear | Clear the query and results | n/a |
+| Result row | Open region selection | `OfflineRegionRoute(regionId = region.id)` |
+
+### Contract data
+
+`GET /api/v1/maps/regions?q=&bbox=&limit=&cursor=` (public) → `RegionPage {items[MapRegion {id, slug, name, kind, country_code, bounds (BBox), boundary_quality (official | osm | bbox_only), packages[PackageSummary {id, kind, version, size_bytes, entitlement, data_as_of, published_at}]}], next_cursor}`. Regions with no `basemap_2d` package can be listed but not downloaded (`404 package_not_available` on the manifest); show them disabled (copy missing, A-COPY-09).
+
+### States
+
+Idle (no query, recent searches not drawn: none shown), typing, loading, results, no results (copy missing), offline (search needs network: `RovaStateView(OFFLINE)` in the panel; the installed library stays reachable through Back), location denied (button shows the PD prompt; search by name still works), error.
+
+### Mountain notes
+
+No reference. Blob buttons and tiles use `surfaceSecondary` #DEE5DB; icons and the cursor use Mountain `primary`.
+
+---
+
+## INV-OFF-03 Region selection and preview
+
+Route `OfflineRegionRoute(regionId: String)`; change proposed to `OfflineRegionRoute(regionId: String? = null)` so "Select area on map" (INV-OFF-06) can open it without a region (SCREEN_INVENTORY "Proposed route changes"). Composable `OfflineRegionScreen`. Reference: `Offline_Maps/03-select-region.png` (941 × 1672, status bar "10:24" and "92%", about 0.38 dp per px). Dated 2026-12-16 15:43.
+
+### Layout
+
+The screen is a full-height map with an organic clip and a floating left panel.
+
+1. **Header**, about 18 dp below the status bar: back button at the left, a 40 dp white circle with a soft shadow and `Icons.AutoMirrored.Filled.ArrowBackIos` 20 dp espresso; centred dot-matrix "ROVA" in terracotta dots. Mockup mark: no logo on inner screens (as INV-OFF-02).
+2. **Map**, MapLibre, clipped to an organic blob that fills the right two-thirds from below the header to above the bottom row, with a 3 dp ivory outline. README: "Animate responsive organic map clipping without remounting the map": the clip shape animates between INV-OFF-02, 03 and 04 while the same map instance stays mounted.
+   - "Demo map" chip at the top right (white pill): **removed**.
+   - Region boundary: `primary` 2 dp dashed outline (#D54B48 as drawn) with a translucent fill (`primary` 20%). From `MapRegionDetail.boundary` (GeoJSON MultiPolygon). When `boundary_quality = bbox_only`, draw the `bounds` rectangle instead (contract: "the app must show a rectangle"). Never a fake district outline (KIRO_LOCAL).
+   - Region label pill at the boundary centroid: white pill with a `primary` pin icon 18 dp and the name (medium about 15 sp espresso).
+   - Base-map labels ("Goa", "Panaji", "Vasco", "Margao", "Arabian Sea") come from the map style.
+3. **Left panel**, an ivory-blush organic blob (#F6E5E1) on the left half from the header down to about 55% of the height, holding:
+   - "Select area" (bold about 24 sp espresso), 20 dp inset.
+   - "Choose a region to download for offline use." (regular about 14 sp `onSurfaceVariant`, two lines).
+   - Search field, about 156 × 40 dp, fully rounded, 1 dp `outlineVariant`, `Icons.Outlined.Search` and the selected name with a clear ×.
+   - Selected region row: blush pill about 150 × 40 dp (#F3D7D2), `Icons.Filled.LocationOn` 22 dp `primary`, name (medium about 16 sp), `Icons.Filled.Check` 20 dp `primary` at the right.
+   - 1 dp divider.
+   - Mode toggle: segmented pill about 116 × 36 dp, 1 dp border. "2D" and "3D Plus". The reference shows "3D Plus" selected (dark terracotta #A23A35 fill, ivory label); this selection is illustrative.
+4. **Bottom row**, below the map: left, a 36 dp blush rounded-square tile with `Icons.Outlined.Download` 22 dp espresso, then "Estimated size" (regular about 13 sp `onSurfaceVariant`) over the size (bold about 24 sp espresso). Right: "Download" button, pill about 138 × 46 dp, `primary` (#C24A45 as drawn), `Icons.Outlined.Download` 22 dp and "Download" (semibold about 18 sp ivory).
+5. Bottom bar with Group: removed; hidden on this inner screen (as INV-OFF-02).
+
+### Strings
+
+| String | Kind | Notes |
+|---|---|---|
+| "Select area" | static | |
+| "Choose a region to download for offline use." | static | |
+| "South Goa" | server | `MapRegionDetail.name` (search field, selected row, map label) |
+| "2D" / "3D Plus" | static | "3D Plus" names the Plus terrain package. Brand naming: "ROVA Plus"; "3D Plus" is a toggle label as drawn. Keep. |
+| "Estimated size" | static | |
+| "62 MB" | server, formatted | `PackageSummary.size_bytes` of the `basemap_2d` package (2D), or the sum with the `terrain_3d` package (3D Plus). Formatted with the platform file-size formatter. README: "calculated storage values". |
+| "Download" | static | |
+| "Demo map" | removed | |
+
+### Interactions
+
+| Element | Action |
+|---|---|
+| Back | Pop to search (or the library) |
+| Search field | Return to INV-OFF-02 with the query, map stays mounted |
+| Selected row | No action drawn |
+| Map | Pan and zoom. With `regionId = null`, tapping a region boundary selects it. Region shapes for a tap come from `GET /maps/regions?bbox=` for the viewport (A-INV-17). The map opens on a neutral default view or the last chosen area and never requests GPS by default (README). |
+| 2D | Default (README: "Default to standard 2D") |
+| 3D Plus | Entitled (`features.terrain_3d`): select; the size includes the terrain package; on download, both manifests are fetched (`GET /maps/terrain/manifest?region_id=`, `TerrainManifestResponse {availability, reason, manifest}`). When `availability = unavailable` (`no_terrain_package_for_region`, B-11): option disabled, reason copy missing (A-COPY-09). Not entitled: compact popup `PlusUpgradeRoute(feature = "TERRAIN_3D")`, selection stays 2D. |
+| Download | Needs an account (manifest is `user`): signed-out users go to `SignInRoute` first. Fetch the manifest, check free space against `total_size_bytes` (low storage: copy missing), enqueue the WorkManager download, and switch this screen to the progress state (INV-OFF-04). Duplicate prevention: if the region is already queued or installed at the same version, open the library card instead. |
+
+### Contract data
+
+`GET /api/v1/maps/regions/{region_id}` (public) → `MapRegionDetail {id, slug, name, kind, country_code, bounds, boundary_quality, packages[PackageSummary], boundary (GeoJSON MultiPolygon | null), boundary_attribution}`. Show `boundary_attribution` with the map attribution when non-null. Manifest and files as INV-OFF-01.
+
+### States
+
+Loading region (map shows bounds first), boundary unavailable (`bbox_only`: rectangle, no claim of an actual boundary), no 2D package (Download disabled, copy missing), 3D unavailable, not entitled for 3D, offline (selection and download need network: `RovaStateView(OFFLINE)` over the panel; installed regions open in the viewer), signed out, low storage, error.
+
+### Mountain notes
+
+No reference. Mountain `primary` for the boundary, label pin, selected row, toggle and Download button. The boundary colour is a brand accent, not a crowd semantic, so it follows the theme.
+
+---
+
+## INV-OFF-04 Download progress
+
+State of `OfflineRegionRoute` after Download (no separate route: the same map stays mounted, README). Also shown as the active download card at the top of the library (INV-OFF-01). Reference: `Offline_Maps/04-download-progress.png` (941 × 1672, status bar "10:24" and "87%"). Dated 2026-12-16 15:43.
+
+### Layout
+
+1. **Header**: dot-matrix "ROVA" at the left (mockup mark, removed on this inner screen) and a blush blob button with `Icons.Outlined.Person` 24 dp at the right. The person button is a profile shortcut that no other inner screen has. Not built (Profile is reached from the main header, INV-NAV-01; A-INV-14).
+2. **Map**, full width from under the header to the sheet, with a wavy top clip edge. "Demo map" chip with a map icon (sage pill) at the top left: **removed**. Region fill `primary` 30% with a 2 dp solid `primary` outline (solid now, dashed during selection). Region label: `primary` filled pill with the name in white.
+3. **Progress sheet**, a persistent bottom sheet with a wavy top edge, `surface` blush (#F6E5E1), drag handle 40 × 4 dp:
+   - Name (bold about 26 sp espresso), 22 dp inset.
+   - "Demo download" chip (sage pill with a download icon): **removed**.
+   - Status line: "Downloading... " (regular about 17 sp) and the percentage (bold about 17 sp `primary`).
+   - Bytes line: "24 of 62 MB" (regular about 14 sp `onSurfaceVariant`).
+   - Progress ring at the right: about 84 dp, 8 dp stroke, `primary` arc on a `primary` 20% track, percentage centred (bold about 22 sp espresso).
+   - Buttons, 16 dp below: "Pause" filled pill (about 150 × 46 dp, `primary`, `Icons.Filled.Pause` 22 dp and label) and "Cancel" outlined pill (same size, 1 dp `outlineVariant`, espresso label).
+4. Bottom bar with Group: removed; hidden on this inner screen.
+
+### Strings
+
+| String | Kind | Notes |
+|---|---|---|
+| "South Goa" | server | Region name |
+| "Downloading... " + "38%" | static + computed | Percentage = bytes downloaded ÷ `total_size_bytes`, from the real download. Never simulated (KIRO_LOCAL "No fake download progress"). |
+| "24 of 62 MB" | computed, static template | "{done} of {total}" with the file-size formatter |
+| "Pause" | static | Becomes resume when paused; resume label not drawn (A-COPY-09) |
+| "Cancel" | static | |
+| "Demo map", "Demo download" | removed | Mockup labels |
+
+### Interactions
+
+| Element | Action |
+|---|---|
+| Pause | Pause the WorkManager job; keep partial files for HTTP Range resume. State `PAUSED`. |
+| Resume (paused) | Resume with Range from the stored offset. Expired signed URLs (`url_expires_at`, `403 download_link_expired`) trigger a fresh manifest. |
+| Cancel | Confirm (hard to reverse for large downloads; copy missing), stop the job, delete partial files. State removed. |
+| Back | Leave the screen; the download continues in the background with a system notification; the library shows the active card. |
+| Completion | Verify every asset's `sha256`, install atomically, state `INSTALLED`, create the local "Offline map ready" inbox event (INV-PRF-05), return to the library. |
+
+### States
+
+`QUEUED`, `DOWNLOADING` (drawn), `PAUSED`, `VERIFYING`, `INSTALLED`, `FAILED` (checksum mismatch, network loss after retries, low storage) with retry, interrupted by process death (resumes from the persisted offset). Copy for every state except downloading is missing (A-COPY-09). Network loss: auto-pause and resume on connectivity (WorkManager constraint).
+
+### Mountain notes
+
+No reference. Mountain `primary` for the region fill, ring and Pause button.
+
+---
+
+## Offline viewer, storage and terrain (no reference)
+
+- `OfflineViewerRoute(regionId)`: no reference draws the offline map viewer. KIRO_LOCAL requires a "genuine offline rendering and GPS positioning". Interim: full-screen MapLibre map of the installed package with the standard back toolbar, the device location dot when permitted, and the map attribution. No other controls are added (A-INV-17).
+- `OfflineStorageRoute`: no reference. Interim reach: the storage chip (INV-OFF-01). Layout not drawn (A-INV-17).
+- `TerrainRoute(regionId)`: no reference shows a 3D terrain view. The 2D/3D toggle (INV-OFF-03) is the only drawn control. Advanced 3D terrain is not a trekking feature: no trail, elevation profile or breadcrumb UI (KIRO_LOCAL).
 
 ---
 
