@@ -11,6 +11,7 @@ import com.rova.core.database.cache.RoomCacheStore
 import com.rova.core.database.dao.CachedDocumentDao
 import com.rova.core.database.dao.NotificationDao
 import com.rova.core.database.dao.PendingMutationDao
+import com.rova.core.database.dao.SyncStateDao
 import com.rova.core.database.dao.WishlistDao
 import dagger.Binds
 import dagger.Module
@@ -44,6 +45,9 @@ internal object DatabaseModule {
 
     @Provides
     fun provideNotificationDao(database: RovaCacheDatabase): NotificationDao = database.notificationDao()
+
+    @Provides
+    fun provideSyncStateDao(database: RovaCacheDatabase): SyncStateDao = database.syncStateDao()
 
     @Provides
     @Singleton

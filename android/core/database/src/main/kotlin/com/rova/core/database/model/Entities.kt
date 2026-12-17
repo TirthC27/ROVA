@@ -32,10 +32,13 @@ enum class PendingOp { NONE, ADD, REMOVE }
 /**
  * Wishlist row with the snapshot needed to render the list offline. Never stores the
  * destination coordinates or any device location.
+ *
+ * Columns after `updated_at` were added in schema version 2 (`MIGRATION_1_2`).
  */
 @Entity(tableName = "wishlist_items")
 data class WishlistItemEntity(
     @PrimaryKey @ColumnInfo(name = "destination_id") val destinationId: String,
+    /** Empty when the destination was saved offline before any copy of it was loaded. */
     @ColumnInfo(name = "name") val name: String,
     @ColumnInfo(name = "region_name") val regionName: String?,
     @ColumnInfo(name = "cover_photo_url") val coverPhotoUrl: String?,
@@ -45,25 +48,43 @@ data class WishlistItemEntity(
     @ColumnInfo(name = "added_at") val addedAt: Instant,
     @ColumnInfo(name = "pending_op") val pendingOp: PendingOp,
     @ColumnInfo(name = "updated_at") val updatedAt: Instant,
+    @ColumnInfo(name = "category") val category: String? = null,
+    @ColumnInfo(name = "category_label") val categoryLabel: String? = null,
+    @ColumnInfo(name = "country_code") val countryCode: String? = null,
+    @ColumnInfo(name = "is_hidden_gem", defaultValue = "0") val isHiddenGem: Boolean = false,
+    @ColumnInfo(name = "cover_photo_thumbnail_url") val coverPhotoThumbnailUrl: String? = null,
+    @ColumnInfo(name = "cover_photo_author") val coverPhotoAuthor: String? = null,
 )
 
 /**
- * Queued mutation for an endpoint whose contract supports idempotent retry. [payloadJson] and
- * [lastError] must never contain tokens, device coordinates or raw response bodies.
+ * Queued mutation for an endpoint whose contract supports retry. [payloadJson] and [lastError]
+ * must never contain tokens, device coordinates or raw response bodies.
+ *
+ * One row per [targetKey] (for example `wishlist/<destination_id>`): a newer local intent for the
+ * same target replaces the older row and gets a new [idempotencyKey]. Retrying the same intent
+ * keeps its key. Completing a request is compare-and-set on the key, so a reply for an intent the
+ * user has since changed never removes the newer one.
  */
 @Entity(
     tableName = "pending_mutations",
     indices = [
         Index(value = ["idempotency_key"], name = "index_pending_mutations_idempotency_key", unique = true),
+        Index(value = ["target_key"], name = "index_pending_mutations_target_key", unique = true),
         Index(value = ["next_attempt_at"], name = "index_pending_mutations_next_attempt_at"),
     ],
 )
 data class PendingMutationEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long = 0,
-    /** Mutation kind, for example `wishlist.add`. Interpreted by the sync worker. */
+    /** Operation, for example `wishlist.save`. Interpreted by the sync code in `:core:data`. */
     @ColumnInfo(name = "type") val type: String,
+    /** The entity the operation applies to, `<namespace>/<server id>`. Unique. */
+    @ColumnInfo(name = "target_key") val targetKey: String,
     @ColumnInfo(name = "payload_json") val payloadJson: String,
-    /** Sent as the Idempotency-Key header; unique so the same operation is queued once. */
+    /**
+     * Identifies this logical mutation across retries. Sent as the `Idempotency-Key` header when
+     * the operation declares one; wishlist `PUT`/`DELETE` declare none (contract 0.2.0) and are
+     * idempotent by design, so for them the key only identifies the queued intent.
+     */
     @ColumnInfo(name = "idempotency_key") val idempotencyKey: String,
     @ColumnInfo(name = "created_at") val createdAt: Instant,
     @ColumnInfo(name = "attempts") val attempts: Int = 0,
@@ -89,4 +110,17 @@ data class NotificationEntity(
     @ColumnInfo(name = "deep_link") val deepLink: String?,
     /** True when the user read it locally and the read receipt has not reached the server. */
     @ColumnInfo(name = "local_read_pending") val localReadPending: Boolean = false,
+    /** Contract `data` primitives as a JSON object of strings (schema version 2). */
+    @ColumnInfo(name = "payload_json", defaultValue = "'{}'") val payloadJson: String = "{}",
+)
+
+/**
+ * Small per-user sync state (schema version 2): the wishlist `sync_token`, the last server
+ * `unread_count` and similar values. Cleared with everything else on logout.
+ */
+@Entity(tableName = "sync_state")
+data class SyncStateEntity(
+    @PrimaryKey @ColumnInfo(name = "name") val name: String,
+    @ColumnInfo(name = "value") val value: String,
+    @ColumnInfo(name = "updated_at") val updatedAt: Instant,
 )

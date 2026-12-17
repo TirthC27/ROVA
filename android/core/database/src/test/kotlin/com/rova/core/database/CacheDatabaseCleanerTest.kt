@@ -39,7 +39,7 @@ class CacheDatabaseCleanerTest {
             clock.now,
         )
         database.pendingMutationDao().enqueue(
-            PendingMutationEntity(type = "t", payloadJson = "{}", idempotencyKey = "k", createdAt = clock.now, nextAttemptAt = clock.now),
+            PendingMutationEntity(type = "t", targetKey = "t/1", payloadJson = "{}", idempotencyKey = "k", createdAt = clock.now, nextAttemptAt = clock.now),
         )
         database.notificationDao().mergeFromServer(
             listOf(NotificationEntity("n1", "SYSTEM", "Title", null, clock.now, null, null)),

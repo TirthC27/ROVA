@@ -46,6 +46,16 @@ class RoomCacheStore(
             }
             .distinctUntilChanged()
 
+    override suspend fun entries(prefix: String, policy: FreshnessPolicy): List<CacheEntry> {
+        val at = now()
+        return dao.getByPrefix(prefix)
+            .filterNot { policy.isExpired(it.fetchedAt, at) }
+            .mapNotNull { entity ->
+                val key = runCatching { CacheKey(entity.keyPrefix, entity.cacheKey.removePrefix("${entity.keyPrefix}/")) }.getOrNull()
+                key?.let { entity.toEntry(it, policy, at) }
+            }
+    }
+
     override suspend fun invalidate(key: CacheKey) {
         dao.delete(key.value)
     }

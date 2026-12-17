@@ -14,6 +14,14 @@ abstract class NotificationDao {
     @Query("SELECT * FROM notifications ORDER BY created_at DESC, id DESC")
     abstract fun observeAll(): Flow<List<NotificationEntity>>
 
+    /** Newest first; for the offline inbox. */
+    @Query("SELECT * FROM notifications ORDER BY created_at DESC, id DESC LIMIT :limit")
+    abstract suspend fun latest(limit: Int): List<NotificationEntity>
+
+    @Query("SELECT * FROM notifications WHERE read_at IS NULL ORDER BY created_at DESC, id DESC LIMIT :limit")
+    abstract suspend fun latestUnread(limit: Int): List<NotificationEntity>
+
+    /** Unread rows in the local cache. The server's `unread_count` may be higher (unloaded pages). */
     @Query("SELECT COUNT(*) FROM notifications WHERE read_at IS NULL")
     abstract fun observeUnreadCount(): Flow<Int>
 
@@ -21,7 +29,7 @@ abstract class NotificationDao {
     abstract suspend fun get(id: String): NotificationEntity?
 
     @Query("SELECT * FROM notifications WHERE id IN (:ids)")
-    protected abstract suspend fun getAll(ids: List<String>): List<NotificationEntity>
+    abstract suspend fun getAll(ids: List<String>): List<NotificationEntity>
 
     @Upsert
     protected abstract suspend fun upsertAll(items: List<NotificationEntity>)
@@ -29,6 +37,9 @@ abstract class NotificationDao {
     /** Read receipts waiting for `markRead` on the server. */
     @Query("SELECT * FROM notifications WHERE local_read_pending = 1 ORDER BY read_at ASC")
     abstract suspend fun pendingReads(): List<NotificationEntity>
+
+    @Query("SELECT COUNT(*) FROM notifications WHERE local_read_pending = 1")
+    abstract suspend fun pendingReadCount(): Int
 
     /** Marks an unread item as read locally. Returns false if it was missing or already read. */
     @Query(
@@ -41,6 +52,10 @@ abstract class NotificationDao {
 
     @Query("UPDATE notifications SET local_read_pending = 0 WHERE id = :id")
     abstract suspend fun markReadSynced(id: String): Int
+
+    /** After `POST /notifications/read-all` succeeded: every cached item is read and synced. */
+    @Query("UPDATE notifications SET read_at = COALESCE(read_at, :readAt), local_read_pending = 0")
+    abstract suspend fun markAllReadSynced(readAt: Instant): Int
 
     @Query("DELETE FROM notifications WHERE created_at < :cutoff AND local_read_pending = 0")
     abstract suspend fun deleteCreatedBefore(cutoff: Instant): Int

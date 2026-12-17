@@ -148,6 +148,8 @@ Changes to published types and interfaces made by Lane C-contract on 2026-12-17.
 | `core/data` `PurchaseRepository` | New interface (`POST /billing/verify`) | New | I, C-data |
 | `core/data` `CreatorRepository` | `apply(draft, idempotencyKey)`, `applications`, `withdraw`, `overview`, `rewards`, `applyReferralCode`; `referrals(cursor)` returns `ReferralStats` | Breaking (referrals) / additive | I, C-data |
 | `core/network` | New `@BaseOkHttpClient`; `ApiHttpClient`, `AuthHttpClient`, `ApiRetrofit` and `AuthRetrofit` are now RUNTIME-retained; `AuthTokenSource` unchanged; `CrowdContributionClient` removed | Additive | C-data (session binds `AuthTokenSource`), D (downloads), Demo (environment interceptors) |
+| `core/data` (Lane C-impl) | `Repositories.kt` unchanged. New public `DataCleanup` (`onSignedOut`, `onAccountDeleted`), `DataSync` (`start`, `onSignedIn`, `syncNow`), `SyncOutcome`, `UserDataSyncWorker`; binds `OfflineManifestSource` for `:core:maps`; depends on `:core:maps` | Additive | C-session (cleanup hook), A (app start), D (manifest refresh) |
+| `core/database` (Lane C-impl) | Schema v2 (ADR-A276); `PendingMutationEntity.targetKey` (new required field), `CacheStore.entries(prefix)`, `SyncStateDao`, wishlist and notification DAO methods | Breaking for `PendingMutationEntity` constructors (no user outside `:core:database` and `:core:data`) / additive | None |
 
 ## Requests and questions for Kiro Cloud
 

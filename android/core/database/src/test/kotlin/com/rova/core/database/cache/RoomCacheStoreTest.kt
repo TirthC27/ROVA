@@ -37,6 +37,21 @@ class RoomCacheStoreTest {
     fun tearDown() = database.close()
 
     @Test
+    fun entriesListsOneNamespaceNewestFirstWithoutExpiredDocuments() = runTest {
+        store.put(CacheKey.of("local-awareness", "place", "p1", "all"), "old", asOf = null, validUntil = null)
+        clock.advanceSeconds(10)
+        store.put(CacheKey.of("local-awareness", "device", "all"), "new", asOf = null, validUntil = null)
+        store.put(destination, "other namespace", asOf = null, validUntil = null)
+
+        val entries = store.entries("local-awareness", policy)
+        assertEquals(listOf("new", "old"), entries.map { it.payloadJson })
+        assertEquals(CacheKey.of("local-awareness", "device", "all"), entries.first().key)
+
+        clock.advanceSeconds(Duration.ofDays(2).seconds)
+        assertTrue(store.entries("local-awareness", policy).isEmpty())
+    }
+
+    @Test
     fun putThenGetReturnsPayloadAndServerFreshness() = runTest {
         val asOf = clock.now.minusSeconds(60)
         val validUntil = clock.now.plusSeconds(300)

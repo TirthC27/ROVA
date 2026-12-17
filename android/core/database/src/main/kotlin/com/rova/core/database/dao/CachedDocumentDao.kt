@@ -19,6 +19,10 @@ interface CachedDocumentDao {
     @Query("SELECT * FROM cached_documents WHERE cache_key = :key")
     fun observe(key: String): Flow<CachedDocumentEntity?>
 
+    /** Uses `index_cached_documents_key_prefix`. */
+    @Query("SELECT * FROM cached_documents WHERE key_prefix = :prefix ORDER BY fetched_at DESC")
+    suspend fun getByPrefix(prefix: String): List<CachedDocumentEntity>
+
     @Query("DELETE FROM cached_documents WHERE cache_key = :key")
     suspend fun delete(key: String): Int
 

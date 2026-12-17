@@ -173,6 +173,95 @@ class WishlistDaoTest {
     }
 
     @Test
+    fun recordAddQueuesOneSaveAndKeepsItsKeyOnRetry() = runTest {
+        val first = checkNotNull(dao.recordAdd(snapshot("d1"), clock.now, "k1"))
+        assertEquals(WishlistMutations.TYPE_SAVE, first.type)
+        assertEquals("wishlist/d1", first.targetKey)
+        assertEquals("k1", first.idempotencyKey)
+
+        // Same intent again (double tap, or a retry): the queued key is kept.
+        val again = checkNotNull(dao.recordAdd(snapshot("d1"), clock.now, "k2"))
+        assertEquals("k1", again.idempotencyKey)
+        assertEquals(1, database.pendingMutationDao().count())
+    }
+
+    @Test
+    fun recordAddOnSyncedItemQueuesNothing() = runTest {
+        dao.replaceSynced(listOf(snapshot("d1")))
+        assertNull(dao.recordAdd(snapshot("d1"), clock.now, "k1"))
+        assertEquals(0, database.pendingMutationDao().count())
+    }
+
+    @Test
+    fun changedIntentReplacesMutationWithNewKey() = runTest {
+        dao.recordAdd(snapshot("d1"), clock.now, "k1")
+        val remove = dao.recordRemove("d1", clock.now, "k2")
+        assertEquals(WishlistMutations.TYPE_REMOVE, remove.type)
+        assertEquals("k2", remove.idempotencyKey)
+        assertEquals(1, database.pendingMutationDao().count())
+        assertEquals(PendingOp.REMOVE, checkNotNull(dao.get("d1")).pendingOp)
+    }
+
+    @Test
+    fun recordRemoveWithoutLocalRowStillQueuesDelete() = runTest {
+        val remove = dao.recordRemove("unsynced", clock.now, "k1")
+        assertEquals(WishlistMutations.TYPE_REMOVE, remove.type)
+        assertNull(dao.get("unsynced"))
+    }
+
+    @Test
+    fun replaySuccessIsCompareAndSetOnTheKey() = runTest {
+        dao.recordAdd(snapshot("d1"), clock.now, "k1")
+        // The user removes while the PUT (k1) is in flight.
+        dao.recordRemove("d1", clock.now, "k2")
+        dao.onReplaySucceeded("d1", PendingOp.ADD, "k1")
+        assertEquals(PendingOp.REMOVE, checkNotNull(dao.get("d1")).pendingOp)
+        assertEquals("k2", checkNotNull(dao.pendingMutation("d1")).idempotencyKey)
+
+        dao.onReplaySucceeded("d1", PendingOp.REMOVE, "k2")
+        assertNull(dao.get("d1"))
+        assertNull(dao.pendingMutation("d1"))
+    }
+
+    @Test
+    fun replaySuccessAppliesServerSnapshot() = runTest {
+        dao.recordAdd(snapshot("d1", name = ""), clock.now, "k1")
+        val serverAt = clock.now.plusSeconds(3)
+        dao.onReplaySucceeded("d1", PendingOp.ADD, "k1", snapshot("d1", name = "Cola Beach").copy(addedAt = serverAt, categoryLabel = "Beach"))
+        val row = checkNotNull(dao.get("d1"))
+        assertEquals(PendingOp.NONE, row.pendingOp)
+        assertEquals("Cola Beach", row.name)
+        assertEquals("Beach", row.categoryLabel)
+        assertEquals(serverAt, row.addedAt)
+    }
+
+    @Test
+    fun replayRejectedUndoesTheIntent() = runTest {
+        dao.recordAdd(snapshot("gone"), clock.now, "k1")
+        dao.onReplayRejected("gone", PendingOp.ADD, "k1")
+        assertNull(dao.get("gone"))
+        assertNull(dao.pendingMutation("gone"))
+    }
+
+    @Test
+    fun applyDeltaUpsertsSavedAndDeletesTombstonesExceptPending() = runTest {
+        dao.replaceSynced(listOf(snapshot("d1"), snapshot("d2"), snapshot("d3")))
+        dao.recordRemove("d3", clock.now, "k3")
+        dao.recordAdd(snapshot("d4"), clock.now, "k4")
+
+        dao.applyDelta(
+            saved = listOf(snapshot("d5", name = "New"), snapshot("d3"), snapshot("d1", name = "Renamed")),
+            tombstones = listOf("d2", "d4"),
+        )
+
+        assertEquals("Renamed", checkNotNull(dao.get("d1")).name)
+        assertNull(dao.get("d2"))
+        assertEquals(PendingOp.REMOVE, checkNotNull(dao.get("d3")).pendingOp)
+        assertEquals(PendingOp.ADD, checkNotNull(dao.get("d4")).pendingOp)
+        assertEquals(PendingOp.NONE, checkNotNull(dao.get("d5")).pendingOp)
+    }
+
+    @Test
     fun deleteAllEmptiesTable() = runTest {
         dao.replaceSynced(listOf(snapshot("d1")))
         dao.markAdded(snapshot("d2"), clock.now)

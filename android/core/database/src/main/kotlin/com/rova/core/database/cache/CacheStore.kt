@@ -91,6 +91,12 @@ interface CacheStore {
      */
     fun observe(key: CacheKey, policy: FreshnessPolicy = FreshnessPolicy.Default): Flow<CacheEntry?>
 
+    /**
+     * Every unexpired document in namespace [prefix], newest first. Used to find one item inside
+     * cached list pages when the contract has no single-item read (CC-21, CC-22).
+     */
+    suspend fun entries(prefix: String, policy: FreshnessPolicy = FreshnessPolicy.Default): List<CacheEntry>
+
     suspend fun invalidate(key: CacheKey)
 
     /** Removes every document whose key prefix equals [prefix] (exact namespace match). */

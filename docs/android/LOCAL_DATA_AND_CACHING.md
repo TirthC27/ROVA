@@ -6,18 +6,65 @@ Owner: Kiro Local. This file covers lane C (`core/database`, `core/datastore`, `
 
 | Store | Module | Contents | Backup | Status |
 |---|---|---|---|---|
-| Room `rova-cache.db` | core/database | API caches with fetched-at and valid-until, wishlist, pending-mutation queue, notification inbox cache | Excluded | NOT_STARTED |
+| Room `rova-cache.db` | core/database | API caches with fetched-at and valid-until, wishlist, pending-mutation queue, notification inbox cache, sync state. See "General cache (core/database)" below | Excluded | IMPLEMENTED (schema v2, Lane C-impl) |
 | Room `offline-maps.db` | core/maps | Offline package records (region, version, checksum, path, state, bytes) and per-file download state. See "Offline maps (core/maps)" below | Excluded (needs the app's backup rules, A-MAP-06) | IMPLEMENTED |
-| DataStore preferences | core/datastore | Visual theme, appearance, onboarding/setup progress, consent flags, last manual area | Included (no secrets) | NOT_STARTED |
-| Encrypted token store | core/security | Access and refresh tokens (Tink AEAD with an Android Keystore master key) | Excluded | NOT_STARTED |
+| DataStore preferences | core/datastore | Visual theme, appearance, onboarding/setup progress, local crowd-contribution consent flag, last manual area. See "Preferences (core/datastore)" below | Included (no secrets) | IMPLEMENTED |
+| Encrypted token store | core/security | Access and refresh tokens (Tink AEAD with an Android Keystore master key) | Excluded | Code from Lane C-data; owned by Lane C-session (Task 11) |
 | Offline map package files | core/maps | `files/offline_maps/<regionId>/<version>/...`, staging in `files/offline_maps/.staging/` | Excluded (needs the app's backup rules, A-MAP-06) | IMPLEMENTED |
 
 ## Rules
 
-- Cached data is always shown with its server `as_of` time. Nothing falls back to fabricated data.
-- Pending mutations are queued only for operations whose contract supports idempotent retry (wishlist add/remove).
-- Logout clears tokens, caches and the pending queue. Account deletion also clears preferences.
+- Cached data is always shown with its server `as_of` time (or its fetch time when the server sent none). Nothing falls back to fabricated or demo data.
+- A copy served because the network failed is always presented as stale (ADR-A270).
+- No table stores tokens or device coordinates. Results for the device location are cached under a fixed `device` key without the echoed origin and without distances (ADR-A271).
+- Pending mutations are queued for the wishlist (add/remove) only. Notification read receipts are queued in the `notifications` table (`local_read_pending`).
+- Logout (`DataCleanup.onSignedOut`, ADR-A273) clears every cached document, the wishlist, the pending queue, notifications, sync state and the in-memory indexes, and cancels the background sync. Tokens are cleared by `:core:session`. Preferences and offline map packages stay.
+- Account deletion (`DataCleanup.onAccountDeleted`) also clears the preferences and deletes every offline map package through `OfflineRegionManager.delete`.
 - Offline map packages survive logout. They are user-owned downloads. Deleting the account removes them.
+
+## General cache (core/database)
+
+Owner: Lane C-impl. Decisions: ADR-A270 to ADR-A277. Room database `rova-cache.db`, **version 2**, schemas exported to `android/core/database/schemas/` (`1.json`, `2.json`). `RovaCacheMigrations.MIGRATION_1_2` migrates version 1 installs and is covered by `RovaCacheMigrationTest` (`MigrationTestHelper` with the Android SQLite driver).
+
+| Table | Key | Columns | Used by |
+|---|---|---|---|
+| `cached_documents` | `cache_key` (`<prefix>/<id>`), index on `key_prefix` | `payload_json` (response DTO as JSON), `fetched_at`, `as_of`, `valid_until` (server `stale_after`, or `generated_at + max_age_seconds`) | `CacheStore` / `CachedReads`; namespaces below |
+| `wishlist_items` | `destination_id` | name, region name, cover photo URL, attribution, licence, alt text, thumbnail URL, author, category, category label, country code, hidden-gem flag (v2), `added_at` (server `updated_at` of the save), `pending_op` (`NONE`, `ADD`, `REMOVE`), `updated_at` | `WishlistRepository` (offline-first) |
+| `pending_mutations` | `id`; unique `target_key` (v2) and `idempotency_key`; index on `next_attempt_at` | `type` (`wishlist.save`, `wishlist.remove`), `target_key` (`wishlist/<destination_id>`), `payload_json`, `idempotency_key`, `created_at`, `attempts`, `last_error` (short code such as `offline`, `http_503`), `next_attempt_at` | Wishlist replay (ADR-A274) |
+| `notifications` | `id`, index on `created_at` | type (contract value, `unknown` for newer values), title, body, `created_at`, `read_at`, deep link, `local_read_pending`, `payload_json` (contract `data` primitives, v2) | `NotificationRepository`; pruned after 90 days |
+| `sync_state` (v2) | `name` | `value`, `updated_at`. Names: `wishlist.sync_token`, `notifications.unread_count`, `notifications.fetched_at` | Wishlist delta sync, unread badge, offline inbox |
+
+### Cache namespaces (`cached_documents.key_prefix`)
+
+| Prefix | Keys | Content | User-scoped |
+|---|---|---|---|
+| `explore` | `place/<placeId>`, `device` | `ExploreResponse` (device copy without `origin` and distances) | Personalised (`public+`) |
+| `search` | SHA-256 of type, `near` flag and lower-case query | First `SearchResponse` page | No |
+| `destination` | `<destinationId>` | `DestinationDetail` (also used by Hidden Gem details and wishlist snapshots) | Personalised (`in_wishlist`) |
+| `hidden-gems` | `place/<placeId>`, `device` | First `DestinationPage` page; deleted on `403` | Plus |
+| `local-awareness` | `place/<placeId>/<categories>`, `device/<categories>` (`all` when unfiltered) | First `LocalAwarenessFeed` page | Personalised (`my_vote`, `is_mine`) |
+| `footprints-community` | `destination/<id>/<sort>`, `place/<id>/<sort>`, `device/<sort>` | First `CommunityFootprintPage` page | Personalised (`my_reactions`) |
+| `footprint-summary` | `<destinationId>` | `CommunitySummary` | No |
+| `footprints-mine` | `first` | First `FootprintPage` page | Yes |
+| `rewards` | `first` | First `Rewards` page (points wallet and creator rewards) | Yes |
+| `map-regions` | SHA-256 of the lower-case query | First `RegionPage` page (no bbox queries) | No |
+| `map-region` | `<regionId>` | `MapRegionDetail` | No |
+| `notification-prefs` | `me` | `NotificationPrefs` | Yes |
+| `profile` | `me`, `preferences` | `Me`, `Preferences` | Yes |
+| `support` | `contact` | `ContactInfo` | No |
+| `plans` | `IN`, `INTL`, `auto` | `PlansResponse` (display only; includes `billing_account_id`) | Yes |
+| `creator` | `me`, `applications`, `referrals` | `CreatorMe`, `Application` list, first `ReferralStats` page | Yes |
+| `crowd-alerts` | `list` | `AlertSubscription` list | Yes |
+
+Never cached: crowd conditions, heatmap, predictions and Quiet Nearby (live data), `GET /destinations` (keyed by coordinates), map and terrain manifests (signed URLs), data exports, purchase verification. Every document is deleted on logout. Documents older than 7 days are treated as absent (`FreshnessPolicy.Default`).
+
+### In-memory indexes
+
+Not persisted, cleared on logout: loaded Local Awareness tips and community footprints (LRU, 500 each; ADR-A272) and destination summaries for wishlist snapshots (LRU, 500, without distances).
+
+## Preferences (core/datastore)
+
+Preferences DataStore file `files/datastore/rova_preferences.preferences_pb` (`RovaPreferencesDataSource`). Keys: `visual_theme`, `appearance`, `crowd_contribution_consent`, `intro_completed`, `name_confirmed`, `theme_chosen`, `permissions_explained`, `manual_area_id`, `manual_area_name`, `manual_area_parent_name`, `manual_area_center_lat`, `manual_area_center_lng`, `manual_area_bounds_south/west/north/east`. The manual area is the server-provided area the user picked, never a device location. A corrupted file is replaced with defaults. `ProfileRepository.setConsent(LOCATION_CONTRIBUTION, …)` keeps `crowd_contribution_consent` aligned with the server (ADR-A279). Cleared only on account deletion.
 
 ## Offline maps (core/maps)
 

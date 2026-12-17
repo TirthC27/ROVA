@@ -123,6 +123,39 @@ Notes:
 - `GET /api/v1/maps/files/{token}` is `@Streaming` with an optional `Range` header, the only header not declared by the contract. Manifest asset URLs may also point at object storage, which the Lane D downloader fetches directly with `@BaseOkHttpClient`.
 - Query parameters: every contract query parameter has a nullable Retrofit parameter; null omits it, so the server default applies.
 
+## Repository implementations and caching (Lane C-impl)
+
+Every published repository in `core/data/.../Repositories.kt` has an implementation in `:core:data`, bound with Hilt `@Binds` in `RepositoryModule` (DEMO and LIVE use the same bindings; the DEMO backend answers the same requests). `UserPreferencesRepository` is the DataStore implementation from Lane C-data; `SessionRepository` belongs to Lane C-session. Tests: MockWebServer with the production OkHttp stack, Retrofit services and `safeApiCall`, plus an in-memory `rova-cache.db` (`docs/android/TEST_REPORT.md`, Lane C-impl). No screen uses them yet and no real backend has been called.
+
+Shared rules (ADR-A270, ADR-A271):
+- **Read-through**: a successful response is stored (`cached_documents`, namespaces in `LOCAL_DATA_AND_CACHING.md`) and returned with the server `Freshness`.
+- **Offline or 5xx or 429 with a copy**: the copy is returned as `DataResult.Success`; its `Freshness` has the server `as_of` (or the fetch time) and a `validUntil` no later than the fetch time, so `UiStateContent` shows it with the stale banner. **Without a copy**: `Failure(RovaError.Offline)` (or the original error), which `toUiState()` maps to `UiState.Offline()`.
+- **404 / 403**: the copy is deleted and the error returned (`plus_required` never leaves Plus content in the cache).
+- **Device location**: cached under `device` without the echoed origin and without distances. Coordinate-only queries are not cached.
+- **Inputs checked before any request**: `AreaSelection.None` (`location_required`), idempotency keys (8 to 128 printable ASCII), crowd alert thresholds (LOW/HIGH), Local Awareness categories, referral codes, consent policy versions, push tokens and provider (`fcm`). These return `RovaError.Validation` with `code = "validation_failed"` or the contract code.
+
+| Repository | Implementation | Endpoints | Caching and offline behaviour |
+|---|---|---|---|
+| `ExploreRepository` | `NetworkExploreRepository` | `GET /explore` | Cached per area (`explore/place/<id>` or `explore/device`). Offline: last copy for that area, stale |
+| `SearchRepository` | `NetworkSearchRepository` | `GET /search` | First page cached under a hash of type, query and whether `near` was sent; later pages network only |
+| `DestinationRepository` | `NetworkDestinationRepository` | `GET /destinations/{id}`, `GET /destinations` | Details cached (`destination/<id>`); `observeDestination` emits the copy, then the refresh (or the copy again as served-offline), then later refreshes. `nearby` is never cached |
+| `HiddenGemsRepository` | `NetworkHiddenGemsRepository` | `GET /explore/hidden-gems`, `GET /destinations/{id}` | First page cached per area; any `403` deletes every Hidden Gems copy. `hiddenGem(id)` shares the destination cache and is `NotFound` unless `is_hidden_gem` |
+| `CrowdRepository` | `NetworkCrowdRepository` | `/crowds/conditions`, `/crowds/heatmap`, `/crowds/predictions`, `/quiet-nearby`, `/crowd-alerts` | Crowd reads are live and never cached (offline → `Offline`; the UI shows crowd data as unavailable). More than 100 ids are split into several requests. Alert subscriptions are cached (`crowd-alerts/list`) and updated after subscribe and unsubscribe |
+| `CrowdContributionRepository` | `NetworkCrowdContributionRepository` | `POST /crowds/observations` | Never cached. Sends nothing without the local consent flag or a session; drops fixes older than 10 minutes; batches of 20 (ADR-A281) |
+| `LocalAwarenessRepository` | `NetworkLocalAwarenessRepository` | `/local-awareness` (feed, post, vote, flag, delete) | First feed page cached per area and category filter. `tip(id)` from loaded or cached pages, expired tips `NotFound` (CC-21). `post` passes the caller's `Idempotency-Key` (generated when null). Votes update the loaded tip; delete drops cached feeds |
+| `FootprintRepository` | `NetworkFootprintRepository` | `/footprints`, `/footprints/community`, `/footprints/community/summary`, reactions, `GET /creators/rewards` | Community first page cached per scope and sort; summaries per destination; my first page; wallet first page (`rewards/first`). `communityFootprint(id)` from loaded or cached pages (CC-22). `create` passes the `Idempotency-Key`; create/update/delete drop my pages, summaries and rewards |
+| `MapRegionRepository` | `NetworkMapRegionRepository` | `/maps/regions`, `/maps/regions/{id}`, `/maps/regions/{id}/manifest`, `/maps/terrain/manifest` | Region search first page (without bbox) and region details cached. Manifests never cached (signed URLs) |
+| `OfflineManifestSource` (`:core:maps`) | `ApiOfflineManifestSource` | `GET /maps/regions/{id}/manifest` | A fresh manifest on every call, for expired signed URLs; mapped to `OfflinePackageManifest` (ADR-A278) |
+| `WishlistRepository` | `OfflineFirstWishlistRepository` | `GET /wishlist?since=`, `PUT/DELETE /wishlist/{id}` | Offline-first in Room (`wishlist_items` + `pending_mutations`). `add`/`remove` work offline (need a session) and queue one intent per destination with an idempotency key, which is not sent because the contract declares none. `sync()` replays, then applies the `since` delta with tombstones (ADR-A274). Background sync: ADR-A275 |
+| `NotificationRepository` | `CachedNotificationRepository` | `/notifications`, `/notifications/{id}/read`, `/notifications/read-all`, `/notifications/preferences`, `/devices/push-token` | Inbox merged into Room; offline first page from Room, stale. Unread count = server `unread_count` minus unsent local reads. `markRead` is queued when offline. Preferences cached (`notification-prefs/me`) (ADR-A277) |
+| `ProfileRepository` | `NetworkProfileRepository` | `/me`, `/me/preferences`, `/me/consents/{purpose}`, `/me/export`, `/me/delete` | `observeProfile` follows the cached `/me`. `syncPreferences` sends theme and appearance only. Local contribution consent follows the server (revoked first). Export never cached. Photo upload `NotConfigured("profile_photo_upload")` (ADR-A279) |
+| `SupportRepository` | `NetworkSupportRepository` | `POST /support`, `GET /support/contact` | Contact cached (`support/contact`); submit passes the `Idempotency-Key` |
+| `PlansRepository` | `NetworkPlansRepository` | `GET /plans` | Cached per market for display only |
+| `PurchaseRepository` | `NetworkPurchaseRepository` | `POST /billing/verify` | Never cached; grants nothing locally. The caller refreshes `PlusGate` (ADR-A280) |
+| `CreatorRepository` | `NetworkCreatorRepository` | `/creators/me`, `/creators/applications`, `…/withdraw`, `/creators/referrals`, `/creators/rewards` | `me`, applications, referrals and rewards first pages cached. `dashboard()` composes the three reads (referrals only for creators; a `403` means none) and carries the oldest part's freshness |
+
+Integration hooks for the coordinator (not wired on this branch): `DataSync.start()` from `RovaApplication.onCreate()`, `DataSync.onSignedIn()` after sign-in, and `DataCleanup.onSignedOut()` / `onAccountDeleted()` from Lane C-session's cleanup hook (ADR-A273, ADR-A275).
+
 ## Screens
 
 _Feature lanes add one section per screen using this template:_
