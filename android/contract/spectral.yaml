@@ -1,0 +1,34 @@
+# Optional Spectral ruleset for the Android draft. The build gate is the JVM lint test
+# (:core:network ContractLintTest), which needs no Node.js. Run manually with:
+#   npx -y @stoplight/spectral-cli@6 lint --ruleset android/contract/spectral.yaml android/contract/openapi.android-draft.yaml
+extends: ["spectral:oas"]
+rules:
+  rova-operation-audience:
+    description: Every operation declares x-audience (public, authenticated, plus, ingestion, internal-admin).
+    severity: error
+    given: "$.paths[*][get,put,post,patch,delete]"
+    then:
+      field: x-audience
+      function: enumeration
+      functionOptions:
+        values: [public, authenticated, plus, ingestion, internal-admin]
+  rova-operation-android-client:
+    description: Every operation declares whether the Android client calls it.
+    severity: error
+    given: "$.paths[*][get,put,post,patch,delete]"
+    then:
+      field: x-android-client
+      function: defined
+  rova-get-cacheable:
+    description: Every GET operation declares x-cacheable explicitly.
+    severity: error
+    given: "$.paths[*].get"
+    then:
+      field: x-cacheable
+      function: defined
+  rova-no-oas30-nullable:
+    description: OpenAPI 3.1 uses type arrays with 'null', not the 3.0 nullable keyword.
+    severity: error
+    given: "$..nullable"
+    then:
+      function: falsy
