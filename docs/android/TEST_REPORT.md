@@ -157,3 +157,20 @@ Coverage of the final run:
 | Integration tests against a backend | No staging API is available (A-API-02). |
 | Design-system and brand components on a device (TalkBack, real font scaling, animator settings) | Lane B ran JVM tests only; no feature screen uses the components yet. |
 | Brand goldens with the real masters | The masters do not exist (A-BRAND-01). |
+
+## 2026-12-17: Integration of all lanes on `android/initial` (coordinator)
+
+These ran after merging lanes B, C-contract, C-data (WIP), D and Demo.
+
+| Command | Scope | Result |
+|---|---|---|
+| `./scripts/gw.ps1 :app:assembleDemoDebug` | Full demo APK, all modules | FAIL at first: `:core:demo:prepareDemoMapAssets` found no PMTiles extracts in this checkout. The guard worked as intended. PASS after copying the gitignored dev map data in from the lane worktrees. |
+| `./scripts/gw.ps1 :app:assembleLiveDebug verifyExcludedFeatures` | Live APK and the targeted exclusion check | PASS |
+| `./scripts/verify-no-demo.ps1` | Demo leakage on the integrated tree | PASS |
+| `./scripts/gw.ps1 :core:<13 modules>:testDebugUnitTest --continue` | Host tests of every core module | 369 PASS, 1 skipped. FAIL on `:core:common`: it had test sources but no tests (`failOnNoDiscoveredTests`), so `CommonTest` was added. |
+| `./scripts/gw.ps1 :core:common:testDebugUnitTest` | `CommonTest` (5): config defaults, demo `.invalid` host, `DataResult`, freshness | PASS |
+| `./scripts/gw.ps1 :core:navigation:testDebugUnitTest verifyExcludedFeatures` | `DeepLinksTest` (3) with backend allow-list forms; route changes | PASS |
+
+Totals by module (`./scripts/test-summary.ps1`): brand 31, common 5, data 7, database 46, datastore 11, demo 34, designsystem 79, location 22, maps 70 (1 skipped), navigation 3, network 48, security 19. **Total 375 run, 0 failures.**
+
+Not run: instrumented tests, app-level Hilt graph for the not-yet-wired bindings (`AuthTokenSource`, `OfflineManifestSource` and others; nothing injects them yet), and the emulator.

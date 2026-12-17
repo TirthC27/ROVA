@@ -29,20 +29,18 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `QuietNearbyRoute` (tab) | none | feature/quietnearby | Bottom bar | Destination, CrowdInsights, MapDiscovery, PlusUpgrade(CROWD_PREDICTIONS), Wishlist | Public | IN_PROGRESS (temporary scaffold destination) |
 | `OfflineMapsRoute` (tab) | none | feature/offlinemaps | Bottom bar | OfflineSearch, OfflineViewer, OfflineStorage, Terrain | Public | IN_PROGRESS (temporary scaffold destination) |
 | `SearchRoute` | `purpose`: `destination` \| `area` | feature/search | Explore, area pickers | Destination, or back with a manual area set | Public | NOT_STARTED |
-| `LocalAwarenessRoute` | `regionId?` | feature/localawareness | Explore | LocalAwarenessDetail | Public (limit per Task 18 findings) | NOT_STARTED |
-| `LocalAwarenessDetailRoute` | `insightId` | feature/localawareness | LocalAwareness, notification | none (back) | Public | NOT_STARTED |
+| `LocalAwarenessRoute` | `placeId?` (contract `PlaceRef`) | feature/localawareness | Explore | LocalAwarenessDetail | Public (limit per Task 18 findings) | NOT_STARTED |
+| `LocalAwarenessDetailRoute` (full-screen dialog) | `reportId` | feature/localawareness | LocalAwareness, notification | none (back) | Public | NOT_STARTED |
 | `CommunityFootprintsRoute` | none | feature/footprints | Explore | CommunityFootprintDetail, LeaveFootprint, PointsWallet | Public (leaving one needs Account) | NOT_STARTED |
 | `CommunityFootprintDetailRoute` | `footprintId` | feature/footprints | CommunityFootprints | Destination | Public | NOT_STARTED |
 | `LeaveFootprintRoute` | `destinationId?` | feature/footprints | CommunityFootprints, Destination | back | Account | NOT_STARTED |
-| `PointsWalletRoute` | none | feature/footprints | CommunityFootprints, Profile | Rewards | Account | NOT_STARTED |
-| `RewardsRoute` | none | feature/footprints | PointsWallet | back | Account | NOT_STARTED |
-| `HiddenGemsRoute` | none | feature/hiddengems | Explore | HiddenGemDetail, PlusUpgrade(HIDDEN_GEMS) | Plus: HIDDEN_GEMS | NOT_STARTED |
-| `HiddenGemDetailRoute` | `gemId` | feature/hiddengems | HiddenGems | Destination, MapDiscovery | Plus: HIDDEN_GEMS | NOT_STARTED |
+| `PointsWalletRoute` | none | feature/footprints | CommunityFootprints, Profile | none (redemption not built, B-20) | Account | NOT_STARTED |
+| `HiddenGemsRoute` | none | feature/hiddengems | Explore | Destination (gems are `DestinationSummary` items), PlusUpgrade(HIDDEN_GEMS) | Plus: HIDDEN_GEMS | NOT_STARTED |
 | `DestinationRoute` | `destinationId` | feature/destination | Explore, Search, QuietNearby, MapDiscovery, Wishlist, notification | CrowdInsights, MapDiscovery, LeaveFootprint, external navigation intent | Public (wishlist toggle needs Account) | NOT_STARTED |
 | `CrowdInsightsRoute` | `destinationId` | feature/quietnearby | Destination, QuietNearby, notification | PlusUpgrade(CROWD_PREDICTIONS) | Public (predictions are Plus) | NOT_STARTED |
 | `MapDiscoveryRoute` | `focusDestinationId?`, `regionId?` | feature/destination | "View on Map" everywhere | Destination | Public | NOT_STARTED |
 | `OfflineSearchRoute` | none | feature/offlinemaps | OfflineMaps | OfflineRegion | Public | NOT_STARTED |
-| `OfflineRegionRoute` | `regionId` | feature/offlinemaps | OfflineSearch | OfflineMaps (download starts) | Public (download needs Account if the server requires it) | NOT_STARTED |
+| `OfflineRegionRoute` | `regionId?` (null = select an area on the map; also hosts download progress without remounting the map) | feature/offlinemaps | OfflineSearch | OfflineMaps (download starts) | Public (download needs Account if the server requires it) | NOT_STARTED |
 | `OfflineViewerRoute` | `regionId` | feature/offlinemaps | OfflineMaps library | Terrain | Public, works offline | NOT_STARTED |
 | `OfflineStorageRoute` | none | feature/offlinemaps | OfflineMaps, Settings | back | Public | NOT_STARTED |
 | `TerrainRoute` | `regionId?` | feature/terrain | OfflineViewer, OfflineMaps | PlusUpgrade(TERRAIN_3D) | Plus: TERRAIN_3D | NOT_STARTED |
@@ -58,6 +56,7 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `PlusUpgradeRoute` (dialog) | `feature`: a PlusFeature name | feature/plus | Any locked Plus entry point | PlusPlans, TripPass | Account | NOT_STARTED |
 | `PlusPlansRoute` (dialog) | none | feature/plus | PlusUpgrade, Profile banner | Play purchase flow (feature/billing) | Account | NOT_STARTED |
 | `TripPassRoute` (dialog) | none | feature/plus | PlusUpgrade, PlusPlans | Play purchase flow (feature/billing) | Account | NOT_STARTED |
+| `SubscriptionRoute` (bottom sheet) | none | feature/plus | Settings "Manage subscription", Profile Plus banner (Plus users) | Store subscription management | Account | NOT_STARTED |
 | `CreatorProgramRoute` | none | feature/creator | Explore referral card, Profile | CreatorApplication, CreatorDashboard | Account | NOT_STARTED |
 | `CreatorApplicationRoute` | none | feature/creator | CreatorProgram | CreatorDashboard (pending) | Account | NOT_STARTED |
 | `CreatorDashboardRoute` | none | feature/creator | CreatorProgram, deep link | back | Account | NOT_STARTED |
@@ -73,16 +72,19 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 
 ## Deep links (allowlist)
 
-The source is `DeepLinks.parse`. It accepts only the `rova` scheme and rejects queries, fragments, user-info, unknown hosts, extra path segments and IDs that are not 1–64 characters of `[A-Za-z0-9-]`. Unit tests are in `DeepLinksTest` (passing).
+Source: `DeepLinks.parse`. The forms match the backend's notification allow-list exactly (`docs/backend/API_ROUTES.md#deep-links`). The Android-only forms used earlier (`rova://destination/{id}`, `rova://crowd-insights/{id}`, `rova://offline-maps`, `rova://creator/dashboard`) were dropped on 2026-12-17 so that server-sent links open (A-INV-10).
+
+The parser accepts only the `rova` scheme. It rejects queries, fragments, user-info, ports, unknown hosts, extra path segments and IDs that are not 1â€“64 characters of `[A-Za-z0-9-]`. Unit tests: `DeepLinksTest`.
 
 | Link | Route | Status |
 |---|---|---|
-| `rova://destination/{id}` | `DestinationRoute` | IMPLEMENTED (parser). The Activity intent filter comes in Task 12. |
-| `rova://crowd-insights/{id}` | `CrowdInsightsRoute` | IMPLEMENTED (parser) |
-| `rova://local-awareness/{insightId}` | `LocalAwarenessDetailRoute` | IMPLEMENTED (parser) |
+| `rova://destinations/{id}` | `DestinationRoute` | IMPLEMENTED (parser; Activity intent filter in Task 12) |
+| `rova://quiet-nearby` | `QuietNearbyRoute` | IMPLEMENTED (parser) |
 | `rova://notifications` | `NotificationsRoute` | IMPLEMENTED (parser) |
-| `rova://offline-maps` | `OfflineMapsRoute` | IMPLEMENTED (parser) |
-| `rova://creator/dashboard` | `CreatorDashboardRoute` | IMPLEMENTED (parser) |
 | `rova://plus` | `PlusPlansRoute` | IMPLEMENTED (parser) |
+| `rova://creator` | `CreatorDashboardRoute` | IMPLEMENTED (parser) |
+| `rova://maps/regions/{id}` | `OfflineRegionRoute` | IMPLEMENTED (parser) |
+| `rova://local-awareness/{id}` | `LocalAwarenessDetailRoute` | IMPLEMENTED (parser). A cold start cannot fetch one tip yet (CC-21). |
+| `rova://footprints/{id}` | `CommunityFootprintDetailRoute` | IMPLEMENTED (parser). A cold start cannot fetch one footprint yet (CC-22). |
 
 Verified https App Links and referral links need an owner-approved domain (A-LINK-01).

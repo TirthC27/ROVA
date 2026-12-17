@@ -45,9 +45,11 @@ object SearchPurpose {
     const val AREA = "area"
 }
 
-@Serializable data class LocalAwarenessRoute(val regionId: String? = null) : RovaRoute
+/** [placeId] scopes the feed to a contract `PlaceRef`; null = current area. */
+@Serializable data class LocalAwarenessRoute(val placeId: String? = null) : RovaRoute
 
-@Serializable data class LocalAwarenessDetailRoute(val insightId: String) : RovaRoute
+/** Full-screen dialog over the feed. [reportId] is the contract `report_id` of a tip. */
+@Serializable data class LocalAwarenessDetailRoute(val reportId: String) : RovaRoute
 
 @Serializable data object CommunityFootprintsRoute : RovaRoute
 
@@ -57,11 +59,8 @@ object SearchPurpose {
 
 @Serializable data object PointsWalletRoute : RovaRoute
 
-@Serializable data object RewardsRoute : RovaRoute
-
 @Serializable data object HiddenGemsRoute : RovaRoute
 
-@Serializable data class HiddenGemDetailRoute(val gemId: String) : RovaRoute
 
 // ---- Destinations / crowd / map discovery ---------------------------------------------------
 
@@ -79,7 +78,8 @@ object SearchPurpose {
 
 @Serializable data object OfflineSearchRoute : RovaRoute
 
-@Serializable data class OfflineRegionRoute(val regionId: String) : RovaRoute
+/** Region selection + download progress on one map (no remount). Null = select an area on the map. */
+@Serializable data class OfflineRegionRoute(val regionId: String? = null) : RovaRoute
 
 @Serializable data class OfflineViewerRoute(val regionId: String) : RovaRoute
 
@@ -115,6 +115,9 @@ object SearchPurpose {
 @Serializable data object PlusPlansRoute : RovaRoute
 
 @Serializable data object TripPassRoute : RovaRoute
+
+/** Manage an active subscription or Trip Pass (bottom sheet, Plus users). */
+@Serializable data object SubscriptionRoute : RovaRoute
 
 // ---- Creator Programme ---------------------------------------------------------------------------
 

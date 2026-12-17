@@ -77,8 +77,8 @@ _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code 
 |---|---|---|---|---|
 | 1 | A | Environment and scaffold | IMPLEMENTED | `docs/android/ENVIRONMENT_SETUP.md`. compileSdk 37.2 (ADR-A003) |
 | 2 | A | Modules, architecture rules, published interfaces | IMPLEMENTED | 37 modules; module-graph rules enforced |
-| 2b | A | Demo/Live flavours and environment bindings | IN_PROGRESS | ADR-A013 |
-| 3 | B | Screen inventory | IN_PROGRESS | `docs/android/SCREEN_INVENTORY.md`, `screen-specs/` |
+| 2b | A | Demo/Live flavours and environment bindings | IN_PROGRESS | Flavours, `:core:demo` isolation and `verify-no-demo.ps1` (PASS on the integrated tree). Live bindings in `app/src/live` and the demo sign-in/settings wiring are pending (Task 12). |
+| 3 | B | Screen inventory | IMPLEMENTED | `docs/android/SCREEN_INVENTORY.md`: 55 rows, all 41 reference PNGs covered; 12 specs in `screen-specs/` aligned to contract 0.2.0 |
 | 4 | C | Pin the canonical contract | IMPLEMENTED | 0.2.0 pinned in `android/contract/CONTRACT_PIN`. `:core:network:verifyContractPin` checks the canonical `../contracts/openapi.yaml` only (LF-normalised SHA-256, version, source), runs before every `:core:network` unit test and fails on a mismatch (checked 2026-12-17). The Android draft and its Spectral ruleset are deleted |
 | 5 | B | Design system | IMPLEMENTED | `docs/android/COMPONENT_REGISTRY.md`. 79 JVM tests and 32 screenshot goldens pass (Robolectric/Roborazzi); not yet checked on a device. Beach light approved; Mountain and both dark palettes are proposed tokens from `tokens.json` (A-BRAND-02); interim fonts (A-BRAND-03). ADR-A100–A102, A105, A106 |
 | 6 | B | Brand components | IMPLEMENTED | Components render labelled placeholders until the masters exist (A-BRAND-01, `docs/android/BRAND_PROVENANCE.md`). `verifyBrandAssets` fails release builds by design; debug builds unaffected. 31 JVM tests and 4 goldens pass. ADR-A103, A104 |
@@ -87,7 +87,7 @@ _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code 
 | 9 | D | Location and permissions | IMPLEMENTED | `@DeviceLocation` fused + platform GPS fallback, permission state machine (ADR-A307). 22 host tests pass. Not run on a device. Lane A must bind the LIVE `LocationProvider` |
 | 10 | D | Maps core and open-data dev map stack | IMPLEMENTED | RovaMap, offline package manager (WorkManager, Range resume, SHA-256, atomic install), contract 0.2.0 manifests, maps OkHttp with environment interceptors (ADR-A300–A306, A309). 70 host tests pass; instrumented offline-render test compiles, NOT RUN. Dev map stack serves real Protomaps extracts (South Goa 4.8 MB, Tirthan Valley 2.3 MB, z15) in the contract shape |
 | 11 | C | Session and entitlements | NOT_STARTED | |
-| 12 | A | App shell and navigation | IN_PROGRESS | Bottom navigation exists; start gate pending |
+| 12 | A | App shell and navigation | IN_PROGRESS | Bottom navigation and NavHost. Routes updated to the inventory proposals (`placeId`, `reportId`, optional `OfflineRegionRoute.regionId`, `SubscriptionRoute`; `RewardsRoute` and `HiddenGemDetailRoute` removed). Deep links now match the backend allow-list. Start gate pending. |
 | 13–15 | E | Onboarding, sign-in, setup | NOT_STARTED | |
 | 16–19 | F | Explore, search, Local Awareness, footprints | NOT_STARTED | |
 | 20–22 | G | Destination, Quiet Nearby, map discovery | NOT_STARTED | |
@@ -98,4 +98,4 @@ _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code 
 | 32–34 | J | Security, contract compatibility, quality | IN_PROGRESS | |
 | 35 | All | Verification and deliverables | NOT_STARTED | |
 
-No feature is end-to-end verified against the backend.
+Integration build on `android/initial` (2026-12-17): every lane is merged. `:app:assembleDemoDebug` and `:app:assembleLiveDebug` pass, and 377 host tests pass across 13 core modules (1 skipped). No feature is end-to-end verified against the backend.
