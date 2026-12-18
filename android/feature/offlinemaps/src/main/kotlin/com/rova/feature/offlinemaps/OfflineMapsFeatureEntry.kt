@@ -2,12 +2,16 @@ package com.rova.feature.offlinemaps
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.rova.core.designsystem.component.RovaBackground
-import com.rova.core.designsystem.component.RovaStateView
-import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.navigation.FeatureEntry
+import com.rova.core.navigation.NotificationsRoute
 import com.rova.core.navigation.OfflineMapsRoute
+import com.rova.core.navigation.OfflineRegionRoute
+import com.rova.core.navigation.OfflineSearchRoute
+import com.rova.core.navigation.OfflineStorageRoute
+import com.rova.core.navigation.OfflineViewerRoute
+import com.rova.core.navigation.ProfileRoute
 import com.rova.core.navigation.RovaNavigator
+import com.rova.core.navigation.SignInRoute
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -15,15 +19,34 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Inject
 
-/**
- * TEMPORARY scaffold entry (Task 2) so the app shell has a destination for this tab.
- * The owning lane replaces the destination body with the real screen; status is tracked in
- * docs/DEVELOPMENT_STATUS.md.
- */
+/** Offline Maps tab (INV-OFF-01/06), search (02), region + download progress (03/04), viewer and storage. */
 internal class OfflineMapsFeatureEntry @Inject constructor() : FeatureEntry {
     override fun NavGraphBuilder.register(navigator: RovaNavigator) {
         composable<OfflineMapsRoute> {
-            RovaBackground { RovaStateView(kind = StateViewKind.NOT_CONFIGURED) }
+            OfflineLibraryRouteScreen(
+                onNotifications = { navigator.navigate(NotificationsRoute) },
+                onProfile = { navigator.navigate(ProfileRoute) },
+                onDownloadMap = { navigator.navigate(OfflineSearchRoute) },
+                onOpen = { id -> navigator.navigate(OfflineViewerRoute(id)) },
+                onStorage = { navigator.navigate(OfflineStorageRoute) },
+            )
+        }
+        composable<OfflineStorageRoute> {
+            OfflineStorageRouteScreen(onBack = navigator::back, onOpen = { id -> navigator.navigate(OfflineViewerRoute(id)) })
+        }
+        composable<OfflineSearchRoute> {
+            OfflineSearchRouteScreen(onBack = navigator::back, onRegion = { id -> navigator.navigate(OfflineRegionRoute(id)) })
+        }
+        composable<OfflineRegionRoute> {
+            OfflineRegionRouteScreen(
+                onBack = navigator::back,
+                onSignIn = { navigator.navigate(SignInRoute) },
+                onSearch = { navigator.navigate(OfflineSearchRoute) },
+                onOpen = { id -> navigator.navigate(OfflineViewerRoute(id)) },
+            )
+        }
+        composable<OfflineViewerRoute> {
+            OfflineViewerRouteScreen(onBack = navigator::back, onDownload = { id -> navigator.navigate(OfflineRegionRoute(id)) })
         }
     }
 }

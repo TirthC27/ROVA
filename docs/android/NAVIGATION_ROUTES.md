@@ -27,7 +27,7 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `SetupPermissionsRoute` | none | feature/setup | SetupTheme | Explore (replaces the stack); Back to SetupTheme | Account | IMPLEMENTED (Agent 1 batch 2) |
 | `ExploreRoute` (tab) | none | feature/explore | Bottom bar, Setup done | Search, LocalAwareness, CommunityFootprints, HiddenGems, Destination, CreatorProgram, Notifications, Profile | Public | IMPLEMENTED (Agent 2, `android/lane-features`; not yet in `:app`) |
 | `QuietNearbyRoute` (tab) | none | feature/quietnearby | Bottom bar | Destination, CrowdInsights, MapDiscovery, PlusUpgrade(CROWD_PREDICTIONS), Wishlist | Public | IMPLEMENTED (Agent 2, `android/lane-features`; 13 ViewModel tests pass, not built into `:app`) |
-| `OfflineMapsRoute` (tab) | none | feature/offlinemaps | Bottom bar | OfflineSearch, OfflineViewer, OfflineStorage, Terrain | Public | IN_PROGRESS (temporary scaffold destination) |
+| `OfflineMapsRoute` (tab) | none | feature/offlinemaps | Bottom bar | OfflineSearch, OfflineViewer, OfflineStorage, Terrain | Public | IMPLEMENTED (library, Agent 1 batch 3) |
 | `SearchRoute` | `purpose`: `destination` \| `area` | feature/search | Explore, area pickers | Destination, or back with a manual area set | Public | IMPLEMENTED (Agent 2, `android/lane-features`; not yet in `:app`) |
 | `LocalAwarenessRoute` | `placeId?` (contract `PlaceRef`) | feature/localawareness | Explore | LocalAwarenessDetail | Public (limit per Task 18 findings) | NOT_STARTED |
 | `LocalAwarenessDetailRoute` (full-screen dialog) | `reportId` | feature/localawareness | LocalAwareness, notification | none (back) | Public | NOT_STARTED |
@@ -39,10 +39,10 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `DestinationRoute` | `destinationId` | feature/destination | Explore, Search, QuietNearby, MapDiscovery, Wishlist, notification | CrowdInsights, MapDiscovery, LeaveFootprint, external navigation intent | Public (wishlist toggle needs Account) | IMPLEMENTED (Agent 2, `android/lane-features`; 7 ViewModel tests pass, not built into `:app`) |
 | `CrowdInsightsRoute` | `destinationId` | feature/quietnearby | Destination, QuietNearby, notification | PlusUpgrade(CROWD_PREDICTIONS) | Public (predictions are Plus) | IMPLEMENTED (Agent 2; `dialog` destination drawn as a bottom sheet; 7 ViewModel tests pass, not built into `:app`) |
 | `MapDiscoveryRoute` | `focusDestinationId?`, `regionId?` | feature/destination | "View on Map" everywhere | Destination | Public | NOT_STARTED |
-| `OfflineSearchRoute` | none | feature/offlinemaps | OfflineMaps | OfflineRegion | Public | NOT_STARTED |
-| `OfflineRegionRoute` | `regionId?` (null = select an area on the map; also hosts download progress without remounting the map) | feature/offlinemaps | OfflineSearch | OfflineMaps (download starts) | Public (download needs Account if the server requires it) | NOT_STARTED |
-| `OfflineViewerRoute` | `regionId` | feature/offlinemaps | OfflineMaps library | Terrain | Public, works offline | NOT_STARTED |
-| `OfflineStorageRoute` | none | feature/offlinemaps | OfflineMaps, Settings | back | Public | NOT_STARTED |
+| `OfflineSearchRoute` | none | feature/offlinemaps | OfflineMaps | OfflineRegion | Public | IMPLEMENTED |
+| `OfflineRegionRoute` | `regionId?` (null = select an area on the map; also hosts download progress without remounting the map) | feature/offlinemaps | OfflineSearch | OfflineMaps (download starts) | Public (download needs Account if the server requires it) | IMPLEMENTED (regionId = null shows a link to search; map tap selection not built) |
+| `OfflineViewerRoute` | `regionId` | feature/offlinemaps | OfflineMaps library | Terrain | Public, works offline | IMPLEMENTED |
+| `OfflineStorageRoute` | none | feature/offlinemaps | OfflineMaps, Settings | back | Public | IMPLEMENTED |
 | `TerrainRoute` | `regionId?` | feature/terrain | OfflineViewer, OfflineMaps | PlusUpgrade(TERRAIN_3D) | Plus: TERRAIN_3D | NOT_STARTED |
 | `ProfileRoute` | none | feature/profile | Main header avatar | EditProfile, MyFootprints, Wishlist, Notifications, Settings, HelpSupport, PlusPlans, CreatorProgram, PointsWallet | Account | NOT_STARTED |
 | `EditProfileRoute` | none | feature/profile | Profile | back | Account | NOT_STARTED |

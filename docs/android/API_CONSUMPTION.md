@@ -243,3 +243,29 @@ _Feature lanes add one section per screen using this template:_
 - States handled: place loading/content/not found/offline/error; forecast checking, locked, loading, available (bars by level only, no invented intensities, times in the destination time zone or the device zone), `unavailable` with reason (`insufficient_history`, `failed_validation`, other), offline, session expired, error with retry.
 - Caching: destination detail from the repository cache; forecasts are not cached.
 - Integration status: see INTEGRATION_MATRIX.md
+## Offline Maps library, storage (`OfflineMapsRoute`, `OfflineStorageRoute`) - Agent 1 batch 3
+
+- Data: `OfflineRegionManager.observePackages()` (local Room only, works offline), `availableStorageBytes()`, `delete` (after a confirmation dialog), `pause`/`resume`/`cancel`/`retry`.
+- Update: `OfflineManifestSource.fetchManifest(regionId)` (`GET /maps/regions/{id}/manifest`, user) then `OfflineRegionManager.download`.
+- States: Empty (no packages), Content; notices for enqueued, already present, low storage, manifest failure.
+
+## Offline region search (`OfflineSearchRoute`) - Agent 1 batch 3
+
+- `MapRegionRepository.regions(q)` -> `GET /maps/regions?q=` (public), debounced 300 ms. Name search only: no location request and no `bbox`.
+- Shows `name` and the `basemap_2d` `PackageSummary.size_bytes`; regions without a 2D package say so.
+- States: idle, loading, results, no results, offline/error through `UiStateContent`.
+
+## Offline region selection and download (`OfflineRegionRoute`) - Agent 1 batch 3
+
+- `MapRegionRepository.region(id)` -> `GET /maps/regions/{id}`: `boundary` GeoJSON drawn on `RovaMap` (ConfiguredOnline basemap); when null, the `bounds` rectangle with a "boundary not available" note. `boundary_attribution` shown when present.
+- Estimated size = `PackageSummary.size_bytes` of the `basemap_2d` package. Download disabled without one.
+- Download: signed out -> sign-in prompt (`SignInRoute`), no request. Signed in -> `fetchManifest` -> `OfflineRegionManager.download`; `InsufficientStorage` -> low-storage notice; `AlreadyPresent` and any running package -> no second request.
+- Progress from `observePackage(regionId)`: real `bytesDownloaded / totalBytes`, pause/resume/cancel/retry.
+- Not built: map-tap selection for `regionId = null`, 3D Plus toggle.
+
+## Offline viewer (`OfflineViewerRoute`) - Agent 1 batch 3
+
+- `OfflineRegionManager.installedPackage(regionId)`; null (not installed, or tiles file missing) -> honest error with a Download action. No online fallback.
+- `RovaMap(MapSource.OfflinePackageSource(regionId))`: local `pmtiles://file://` style with no network; attribution overlay from the package.
+- Location dot only while `LocationPermissionController.state` is Granted (`LocationProvider.locationUpdates()`); nothing is requested from this screen.
+- States "offline map only, no turn-by-turn routing" (`offline_routing: false`).
