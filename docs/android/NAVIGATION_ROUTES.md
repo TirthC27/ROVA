@@ -26,7 +26,7 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `SetupThemeRoute` | none | feature/setup | SetupName | SetupPermissions; Back to SetupName | Account | IMPLEMENTED (Agent 1 batch 2) |
 | `SetupPermissionsRoute` | none | feature/setup | SetupTheme | Explore (replaces the stack); Back to SetupTheme | Account | IMPLEMENTED (Agent 1 batch 2) |
 | `ExploreRoute` (tab) | none | feature/explore | Bottom bar, Setup done | Search, LocalAwareness, CommunityFootprints, HiddenGems, Destination, CreatorProgram, Notifications, Profile | Public | IMPLEMENTED (Agent 2, `android/lane-features`; not yet in `:app`) |
-| `QuietNearbyRoute` (tab) | none | feature/quietnearby | Bottom bar | Destination, CrowdInsights, MapDiscovery, PlusUpgrade(CROWD_PREDICTIONS), Wishlist | Public | IN_PROGRESS (temporary scaffold destination) |
+| `QuietNearbyRoute` (tab) | none | feature/quietnearby | Bottom bar | Destination, CrowdInsights, MapDiscovery, PlusUpgrade(CROWD_PREDICTIONS), Wishlist | Public | IMPLEMENTED (Agent 2, `android/lane-features`; 13 ViewModel tests pass, not built into `:app`) |
 | `OfflineMapsRoute` (tab) | none | feature/offlinemaps | Bottom bar | OfflineSearch, OfflineViewer, OfflineStorage, Terrain | Public | IN_PROGRESS (temporary scaffold destination) |
 | `SearchRoute` | `purpose`: `destination` \| `area` | feature/search | Explore, area pickers | Destination, or back with a manual area set | Public | IMPLEMENTED (Agent 2, `android/lane-features`; not yet in `:app`) |
 | `LocalAwarenessRoute` | `placeId?` (contract `PlaceRef`) | feature/localawareness | Explore | LocalAwarenessDetail | Public (limit per Task 18 findings) | NOT_STARTED |
@@ -36,8 +36,8 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `LeaveFootprintRoute` | `destinationId?` | feature/footprints | CommunityFootprints, Destination | back | Account | NOT_STARTED |
 | `PointsWalletRoute` | none | feature/footprints | CommunityFootprints, Profile | none (redemption not built, B-20) | Account | NOT_STARTED |
 | `HiddenGemsRoute` | none | feature/hiddengems | Explore | Destination (gems are `DestinationSummary` items), PlusUpgrade(HIDDEN_GEMS) | Plus: HIDDEN_GEMS | NOT_STARTED |
-| `DestinationRoute` | `destinationId` | feature/destination | Explore, Search, QuietNearby, MapDiscovery, Wishlist, notification | CrowdInsights, MapDiscovery, LeaveFootprint, external navigation intent | Public (wishlist toggle needs Account) | IN_PROGRESS (Agent 2, `android/lane-features`; written, not compiled) |
-| `CrowdInsightsRoute` | `destinationId` | feature/quietnearby | Destination, QuietNearby, notification | PlusUpgrade(CROWD_PREDICTIONS) | Public (predictions are Plus) | NOT_STARTED |
+| `DestinationRoute` | `destinationId` | feature/destination | Explore, Search, QuietNearby, MapDiscovery, Wishlist, notification | CrowdInsights, MapDiscovery, LeaveFootprint, external navigation intent | Public (wishlist toggle needs Account) | IMPLEMENTED (Agent 2, `android/lane-features`; 7 ViewModel tests pass, not built into `:app`) |
+| `CrowdInsightsRoute` | `destinationId` | feature/quietnearby | Destination, QuietNearby, notification | PlusUpgrade(CROWD_PREDICTIONS) | Public (predictions are Plus) | IMPLEMENTED (Agent 2; `dialog` destination drawn as a bottom sheet; 7 ViewModel tests pass, not built into `:app`) |
 | `MapDiscoveryRoute` | `focusDestinationId?`, `regionId?` | feature/destination | "View on Map" everywhere | Destination | Public | NOT_STARTED |
 | `OfflineSearchRoute` | none | feature/offlinemaps | OfflineMaps | OfflineRegion | Public | NOT_STARTED |
 | `OfflineRegionRoute` | `regionId?` (null = select an area on the map; also hosts download progress without remounting the map) | feature/offlinemaps | OfflineSearch | OfflineMaps (download starts) | Public (download needs Account if the server requires it) | NOT_STARTED |

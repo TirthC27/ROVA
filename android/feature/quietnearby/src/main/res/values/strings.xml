@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quiet Nearby tab (INV-QN-01). Approved copy from the reference; gaps are interim (A-COPY-06/07). -->
+    <string name="qn_title_lead">Quiet</string>
+    <string name="qn_title_accent">Nearby</string>
+    <string name="qn_subtitle">Popular places around you with real-time crowd insight.</string>
+    <string name="qn_area_named">Area: %1$s</string>
+    <string name="qn_area_device">Area: your location</string>
+    <string name="qn_simulated_location">Simulated demo location</string>
+    <string name="qn_change_area">Change area</string>
+    <string name="qn_no_area_title">Choose an area</string>
+    <string name="qn_no_area_message">ROVA needs your location or a chosen area to show crowd insight. Nothing is assumed.</string>
+    <string name="qn_choose_area">Choose area</string>
+    <string name="qn_empty_title">No popular places found</string>
+    <string name="qn_empty_message">ROVA has no popular places with crowd data for this area yet.</string>
+
+    <string name="qn_open_place">Open %1$s</string>
+    <string name="qn_save">Save to wishlist</string>
+    <string name="qn_unsave">Remove from wishlist</string>
+    <string name="qn_photo_credit">Photo: %1$s</string>
+    <string name="qn_crowd_simulated">Simulated</string>
+    <string name="qn_crowd_confidence_low">Low confidence</string>
+    <string name="qn_crowd_confidence_medium">Medium confidence</string>
+    <string name="qn_crowd_confidence_high">High confidence</string>
+    <string name="qn_crowd_as_of">As of %1$s</string>
+    <string name="qn_crowd_stale_as_of">Out of date, as of %1$s</string>
+    <string name="qn_crowd_unavailable">Crowd data unavailable</string>
+    <string name="qn_crowd_reason_insufficient">Not enough recent evidence.</string>
+    <string name="qn_crowd_reason_no_recent">No recent data.</string>
+    <string name="qn_crowd_reason_stale">The last value is out of date.</string>
+    <string name="qn_distance_km">%1$s km</string>
+    <string name="qn_distance_from">%1$s km from %2$s</string>
+    <string name="qn_navigate">Navigate to %1$s</string>
+    <string name="qn_crowd_map">Crowd map</string>
+    <string name="qn_crowd_insights">Crowd insights</string>
+
+    <string name="qn_alert_title">Tell me when it becomes quiet</string>
+    <string name="qn_alert_body">Sent only when current crowd evidence shows a low crowd, at most once every 3 hours.</string>
+    <string name="qn_alert_unavailable">Crowd alert status is unavailable right now.</string>
+    <string name="qn_alert_consent_required">Crowd alerts need your consent. Turn on crowd alerts in Settings, then try again.</string>
+    <string name="qn_alert_failed">The crowd alert could not be changed. Try again.</string>
+    <string name="qn_wishlist_failed">Your wishlist could not be updated. Try again.</string>
+    <string name="qn_no_navigation_app">No navigation app is installed.</string>
+
+    <string name="qn_alternatives_title">Alternatives nearby</string>
+    <string name="qn_label_quieter">Quieter Alternative</string>
+    <string name="qn_label_low_now">Low crowd now</string>
+    <string name="qn_label_unverified">Nearby option, crowd not verified</string>
+    <string name="qn_alternatives_unverified_only">No verified quieter place right now. These nearby places have no current crowd evidence.</string>
+    <string name="qn_alternatives_none">No alternatives found nearby.</string>
+    <string name="qn_alternatives_unavailable">Alternatives could not be loaded.</string>
+
+    <string name="qn_favourites_title">Nearby Favourites</string>
+    <string name="qn_view_on_map">View on Map</string>
+
+    <string name="qn_sign_in_title">Sign in to save places</string>
+    <string name="qn_sign_in_body">Your wishlist and crowd alerts are kept with your ROVA account.</string>
+    <string name="qn_sign_in">Sign in</string>
+    <string name="qn_not_now">Not now</string>
+
+    <!-- Crowd insights (INV-QN-03). -->
+    <string name="ci_title">Crowd Insights</string>
+    <string name="ci_close">Close</string>
+    <string name="ci_today">Today</string>
+    <string name="ci_tomorrow">Tomorrow</string>
+    <string name="ci_expected_crowd">Expected crowd</string>
+    <string name="ci_legend_low">Low</string>
+    <string name="ci_legend_moderate">Moderate</string>
+    <string name="ci_legend_high">High</string>
+    <string name="ci_bar_description">%1$s, %2$s</string>
+    <string name="ci_best_time">Best time to visit</string>
+    <string name="ci_footnote">Forecast • estimates may change</string>
+    <string name="ci_locked_title">Crowd forecasts are part of ROVA Plus</string>
+    <string name="ci_locked_body">See today and tomorrow\'s expected crowd and the best time to visit.</string>
+    <string name="ci_locked_action">See ROVA Plus</string>
+    <string name="ci_offline_expired">ROVA Plus access could not be confirmed. Go online and try again.</string>
+    <string name="ci_unknown_access">ROVA Plus access could not be checked right now.</string>
+    <string name="ci_forecast_unavailable">No forecast for this day.</string>
+    <string name="ci_reason_insufficient_history">There is not enough crowd history for this place yet.</string>
+    <string name="ci_reason_failed_validation">The forecast did not pass ROVA\'s accuracy checks, so it is not shown.</string>
+    <string name="ci_forecast_offline">You are offline. The forecast needs a connection.</string>
+    <string name="ci_forecast_error">The forecast could not be loaded.</string>
+    <string name="ci_retry">Retry</string>
+    <string name="ci_sign_in_again">Your session has expired. Sign in again to see forecasts.</string>
+</resources>
