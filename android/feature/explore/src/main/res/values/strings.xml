@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Title "Explore ROVA": "ROVA" is screen copy in the heading font (brand rule 5), not the wordmark. -->
+    <string name="explore_title_lead">Explore</string>
+    <string name="explore_title_brand">ROVA</string>
+    <!-- Deletion-only interim copy (A-COPY-01): "local experiences" removed from the reference text. -->
+    <string name="explore_subtitle">Discover hidden places and real travel stories.</string>
+    <string name="explore_hidden_gems">Hidden Gems</string>
+    <string name="explore_plus_check_online">Go online to check your ROVA Plus access.</string>
+    <string name="explore_local_awareness">Local Awareness</string>
+    <string name="explore_footprints_title">Community Footprints</string>
+    <string name="explore_footprints_body">Earn 1 ROVA Point per approved Footprint.</string>
+    <string name="explore_referral_title">Refer a Friend</string>
+    <string name="explore_referral_body">10 ROVA Points per verified referral.</string>
+    <!-- Interim copy, pending A-COPY-06 / A-INV-09. -->
+    <string name="explore_area_named">Area: %1$s</string>
+    <string name="explore_area_device">Area: your current location</string>
+    <string name="explore_simulated_location">Simulated location (demo)</string>
+    <string name="explore_change_area">Choose area</string>
+    <string name="explore_search">Search</string>
+    <string name="explore_no_area_title">Choose an area to explore</string>
+    <string name="explore_no_area_message">ROVA does not know where you are. Allow location in Settings or choose an area.</string>
+    <string name="explore_choose_area">Choose area</string>
+    <string name="explore_crowd_simulated">Simulated</string>
+</resources>
