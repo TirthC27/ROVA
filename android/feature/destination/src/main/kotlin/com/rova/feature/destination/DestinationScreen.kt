@@ -203,7 +203,7 @@ private fun Photos(destination: Destination) {
 private fun PhotoWithCredit(photo: Photo, name: String) {
     Column {
         AsyncImage(
-            model = photo.url,
+            model = photo.thumbnailUrl ?: photo.url,
             contentDescription = photo.altText ?: name,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxWidth().height(220.dp),

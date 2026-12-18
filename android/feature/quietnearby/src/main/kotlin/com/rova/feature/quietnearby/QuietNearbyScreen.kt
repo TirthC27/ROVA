@@ -312,7 +312,7 @@ private fun HeroSection(
             },
         ) {
             if (photo != null) {
-                AsyncImage(photo.url, photo.altText ?: hero.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                AsyncImage(photo.thumbnailUrl ?: photo.url, photo.altText ?: hero.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
                 PhotoUnavailable(Modifier.fillMaxSize())
             }

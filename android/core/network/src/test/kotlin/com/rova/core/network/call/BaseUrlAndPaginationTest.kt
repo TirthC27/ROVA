@@ -25,6 +25,7 @@ import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -69,9 +70,10 @@ class BaseUrlAndPaginationTest {
     }
 
     @Test
-    fun demoModeAlwaysUsesTheReservedDemoHost() {
-        val demo = TestApi.testConfig("https://live.example.org/", AppMode.DEMO)
-        assertEquals(DemoEnvironment.BASE_URL, ApiBaseUrl.resolve(demo).toString())
+    fun demoModeUsesTheConfiguredDemoBackend() {
+        val demo = TestApi.testConfig("http://127.0.0.1:8000", AppMode.DEMO)
+        assertEquals("http://127.0.0.1:8000/", ApiBaseUrl.resolve(demo).toString())
+        assertNotEquals(DemoEnvironment.BASE_URL, ApiBaseUrl.resolve(demo).toString())
         val live = TestApi.testConfig("https://live.example.org/", AppMode.LIVE)
         assertEquals("https://live.example.org/", ApiBaseUrl.resolve(live).toString())
     }

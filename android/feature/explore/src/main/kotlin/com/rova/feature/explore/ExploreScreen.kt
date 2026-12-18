@@ -208,7 +208,7 @@ private fun HeroCard(state: ExploreUiState, onClick: () -> Unit) {
             val photo = featured?.coverPhoto
             if (photo != null) {
                 AsyncImage(
-                    model = photo.url,
+                    model = photo.thumbnailUrl ?: photo.url,
                     contentDescription = photo.altText ?: featured.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),

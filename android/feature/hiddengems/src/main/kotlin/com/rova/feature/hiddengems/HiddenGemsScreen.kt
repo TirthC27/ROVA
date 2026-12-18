@@ -142,7 +142,7 @@ private fun GemList(
             ) {
                 if (photo != null) {
                     AsyncImage(
-                        model = photo.url,
+                        model = photo.thumbnailUrl ?: photo.url,
                         contentDescription = photo.altText,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),

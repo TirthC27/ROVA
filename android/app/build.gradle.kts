@@ -204,10 +204,11 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.profileinstaller)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
-    // Debug-only fixtures and diagnostics. Never on release/staging classpaths (enforced).
-    debugImplementation(project(":core:testing"))
-
+    // :core:testing is test-only. It used to be debugImplementation, which packaged Robolectric
+    // (android-all jars, CJK fonts, ICU data) into the demo APK: 248 MB, too big for the emulator.
     testImplementation(project(":core:testing"))
     androidTestImplementation(project(":core:testing"))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
