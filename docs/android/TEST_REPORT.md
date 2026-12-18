@@ -224,3 +224,9 @@ Run from `C:\Users\chuda\rova-lanes\lane-features\android` with `./scripts/gw.ps
 | `:feature:search:testDebugUnitTest` | `SearchViewModelTest` (7): 300 ms debounce sends only the last query; a new query cancels the in-flight request; short query stays idle and `near` is always null; cursor pagination appends; empty and offline states; destination purpose opens `DestinationRoute`; area purpose uses `type=place`, sets the manual area and goes back | PASS, 7/7 (BUILD SUCCESSFUL in 2m 51s) |
 | `:feature:destination:testDebugUnitTest` | `DestinationViewModelTest` (7): content/offline-with-cache/not-found; signed-out wishlist prompt with no request; optimistic toggle with rollback on failure; success keeps the value; unavailable crowd never yields a level; `SIMULATED` basis labelled and staleness detected; only `geo:` URIs are opened | NOT RUN: the Gradle call did not start (build slot / shell interruption) before the lane time limit. The module has not been compiled yet |
 Not run: Compose UI tests and screenshots for these screens, the `:app` build with these entries registered, and any request against the demo backend.
+
+## 2026-12-18: Agent 2 (batch 2) (`android/lane-features`: Destination, Quiet Nearby, Crowd insights)
+Run from `C:\Users\chuda\rova-lanes\lane-features\android` with `./scripts/gw.ps1 -GradleArgs <tasks>` (lane mode). `:app` was not built by this lane. Results read from the JUnit XML under `feature/<module>/build/test-results/testDebugUnitTest`.
+| Command | Scope | Result |
+|---|---|---|
+| `:feature:destination:testDebugUnitTest` | `DestinationViewModelTest` (7), as listed in the section above. First run failed to compile (`RovaTheme.colors.error` does not exist; fixed to `RovaTheme.semantic.error`) | PASS, 7/7 (BUILD SUCCESSFUL in 51s) |

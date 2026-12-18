@@ -86,7 +86,7 @@ fun DestinationRouteScreen(actions: DestinationActions, viewModel: DestinationVi
                 Text(
                     text = if (message == DestinationMessage.WISHLIST_FAILED) wishlistFailed else noNavApp,
                     style = RovaTheme.typography.bodySmall,
-                    color = RovaTheme.colors.error,
+                    color = RovaTheme.semantic.error,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 LaunchedEffect(message) {
