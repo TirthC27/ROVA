@@ -29,8 +29,8 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `QuietNearbyRoute` (tab) | none | feature/quietnearby | Bottom bar | Destination, CrowdInsights, MapDiscovery, PlusUpgrade(CROWD_PREDICTIONS), Wishlist | Public | IMPLEMENTED (Agent 2, `android/lane-features`; 13 ViewModel tests pass, not built into `:app`) |
 | `OfflineMapsRoute` (tab) | none | feature/offlinemaps | Bottom bar | OfflineSearch, OfflineViewer, OfflineStorage, Terrain | Public | IMPLEMENTED (library, Agent 1 batch 3) |
 | `SearchRoute` | `purpose`: `destination` \| `area` | feature/search | Explore, area pickers | Destination, or back with a manual area set | Public | IMPLEMENTED (Agent 2, `android/lane-features`; not yet in `:app`) |
-| `LocalAwarenessRoute` | `placeId?` (contract `PlaceRef`) | feature/localawareness | Explore | LocalAwarenessDetail | Public (limit per Task 18 findings) | NOT_STARTED |
-| `LocalAwarenessDetailRoute` (full-screen dialog) | `reportId` | feature/localawareness | LocalAwareness, notification | none (back) | Public | NOT_STARTED |
+| `LocalAwarenessRoute` | `placeId?` (contract `PlaceRef`) | feature/localawareness | Explore | LocalAwarenessDetail, Search (area), SignIn | Public (no limit, A-LA-01; voting and posting need Account) | IMPLEMENTED (Agent 1 batch 4) |
+| `LocalAwarenessDetailRoute` (full-screen dialog) | `reportId` | feature/localawareness | LocalAwareness, notification | none (back), SignIn | Public (vote, report, delete need Account) | IMPLEMENTED (Agent 1 batch 4; cold deep link shows not found, CC-21) |
 | `CommunityFootprintsRoute` | none | feature/footprints | Explore | CommunityFootprintDetail, LeaveFootprint, PointsWallet | Public (leaving one needs Account) | NOT_STARTED |
 | `CommunityFootprintDetailRoute` | `footprintId` | feature/footprints | CommunityFootprints | Destination | Public | NOT_STARTED |
 | `LeaveFootprintRoute` | `destinationId?` | feature/footprints | CommunityFootprints, Destination | back | Account | NOT_STARTED |

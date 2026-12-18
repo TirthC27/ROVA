@@ -337,3 +337,21 @@ _Feature lanes add one section per screen using this template:_
 - States handled: loading, content, offline / error with retry, support email or travel agency email not configured (disabled button / text), form validation, sending, sent (reference id), offline, rate limited, failed. Travel agencies are offered an email address only. Version line "ROVA v{versionName} (Android)" from `AppConfig`.
 - Caching: none.
 - Integration status: see INTEGRATION_MATRIX.md
+
+### Local Awareness feed (`LocalAwarenessRoute`) — Agent 1 (batch 4), 2026-12-18
+- Endpoints: GET /local-awareness via `LocalAwarenessRepository.feed(area, categories, cursor)`; PUT /local-awareness/{id}/vote via `vote`; DELETE /local-awareness/{id}/vote via `removeVote`; POST /local-awareness via `post` (post-a-tip sheet); PUT /me/consents/community_sharing via `ProfileRepository.setConsent`.
+- Required response fields: `categories[] {code, label}` (filter menu; unknown codes not offered), `items[]` (`id`, `category_label`, `title`, `photo_url` (null → `PhotoUnavailable`), `author.display_name` (initials), `votes {up, down, my_vote}`, `is_mine`, `valid_until`), `next_cursor`, `freshness`.
+- Request fields sent: `place_id` (route `placeId` or manual area) or `lat`/`lon` (device fix), one `category` or none, `cursor`. Vote `{value: 1 | -1}`. Post: `category`, `title` (3–60), `body` (3–280), `location_label` (2–80), `lat`/`lon` = `current_lat`/`current_lon` (current fix), `current_accuracy_m` (≤ 500), `place_id` when known, `Idempotency-Key` per draft. No `photo_upload_id` (not in `LocalAwarenessTipDraft`).
+- Auth / entitlement: public+ feed; votes and posting need Account; posting needs `community_sharing` consent. No Plus gate, no item limit, no refresh gate (A-LA-01).
+- States handled: loading (skeleton cards), content, empty, filtered empty (clear filter), no area (Choose area), offline / stale (cached first page with as-of banner), session expired, not configured, error; vote failure revert, own tip, removed tip (404), sign in required; post: sign in, consent prompt, field validation, permission/services/accuracy problems, `location_not_verified`, `consent_required` (prompt again), rate limited, offline.
+- Caching: repository first-page cache per area and category; the client drops items past `valid_until`.
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Local Awareness tip (`LocalAwarenessDetailRoute`) — Agent 1 (batch 4), 2026-12-18
+- Endpoints: `LocalAwarenessRepository.tip(id)` (loaded pages only, CC-21); PUT/DELETE /local-awareness/{id}/vote; POST /local-awareness/{id}/flags via `flag(reason)`; DELETE /local-awareness/{id} via `delete` (own tips).
+- Required response fields: `category_label`, `title`, `location_label`, `created_at`, `body`, `author.display_name`, `location_verified`, `votes`, `is_mine`, `valid_until`.
+- Request fields sent: vote value; flag `reason` (`inaccurate`, `outdated`, `offensive`, `spam`, `personal_info`, `other`).
+- Auth / entitlement: public view; vote, report and delete need Account.
+- States handled: tip not cached (not found, never a fabricated card), voting, reported, deleting (confirm dialog), removed by moderation (closes), session expired → sign in, offline / failure notices.
+- Caching: none beyond the repository index.
+- Integration status: see INTEGRATION_MATRIX.md
