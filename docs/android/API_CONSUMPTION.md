@@ -2,9 +2,9 @@
 
 Owner: Kiro Local (Lane C maintains the shared sections, and feature lanes fill in their screen sections). For each screen this file lists the endpoints it calls, the request and response fields it needs from the backend, auth and subscription requirements, the states it handles and its caching behaviour.
 
-**Pinned contract:** `contracts/openapi.yaml` version **0.2.0**, SHA-256 `dbd8af62170e78a4be09e28af11a08a2df9034ccba2f8602fa0393f15750f640` (Kiro Cloud, `backend/initial` @ `f421d54`). Pin file: `android/contract/CONTRACT_PIN`. The typed client in `:core:network` passes the conformance tests against it (2026-12-17), but **no real API test has been run**.
+**Pinned contract:** `contracts/openapi.yaml` version **0.3.0**, SHA-256 `58e4fbb9e2fb529d346fead6433705bb73dec74d23f7c2dcb64ad2db2e625b62` (Kiro Cloud, `backend/initial` @ `ef00627`, see `docs/HANDOVER_KIRO_LOCAL.md`). Pin file: `android/contract/CONTRACT_PIN`. The typed client in `:core:network` passes the conformance tests against it (2026-12-17), but **no real API test has been run**.
 
-**Both modes use this contract.** In DEMO mode the in-app demo backend answers the same paths and schemas (ADR-A013).
+**Both modes use this contract.** In DEMO the app calls Kiro Cloud's demo backend, and in LIVE it calls the live backend (ADR-A013, ADR-A415).
 
 ## Client conventions (as implemented in `:core:network`)
 

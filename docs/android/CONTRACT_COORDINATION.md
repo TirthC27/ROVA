@@ -6,9 +6,9 @@ Owner: Kiro Local. Kiro Cloud owns `contracts/openapi.yaml` and Android only con
 
 | Item | Value |
 |---|---|
-| Source | `contracts/openapi.yaml`. Merged read-only from `origin/backend/initial` (commit `f421d54`) into `android/initial`. |
-| Version | **0.2.0** |
-| SHA-256 | `dbd8af62170e78a4be09e28af11a08a2df9034ccba2f8602fa0393f15750f640`. Matches `contracts/openapi.sha256`. `verifyContractPin` computes it over LF-normalised bytes, so a Windows checkout with `core.autocrlf=true` gives the same value (verified 2026-12-17). |
+| Source | `contracts/openapi.yaml`. Merged read-only from `origin/backend/initial` (commit `ef00627`) into `android/initial` on 2026-12-18. |
+| Version | **0.3.0**. It adds `/environment`, `/auth/demo`, `/media`, footprint flags, `basis: simulated`, payment provider `demo`, flag reason `inappropriate_photo`, `photo_upload_id` and `EntitlementsResponse.simulated`. |
+| SHA-256 | `58e4fbb9e2fb529d346fead6433705bb73dec74d23f7c2dcb64ad2db2e625b62`. Matches `contracts/openapi.sha256`. `verifyContractPin` computes it over LF-normalised bytes, so a Windows checkout with `core.autocrlf=true` gives the same value (verified 2026-12-17). |
 | Pin file | `android/contract/CONTRACT_PIN` (`source=../contracts/openapi.yaml`, relative to `android/`) |
 | Temporary Android draft | **None.** The draft and its Spectral ruleset were deleted. No code or docs depend on them (ADR-A012). |
 | Integration verified? | **No.** Android has not called a running backend. Integration rows stay below `INTEGRATED` until real API tests pass. |

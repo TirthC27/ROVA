@@ -533,3 +533,20 @@ A001–A099 platform, A100–A199 design/brand, A200–A299 contract/data, A300�
 ### ADR-B013 update (2026-12-17)
 Owner decision: footprint points are exclusive to approved creators. The `ROVA_FOOTPRINT_POINTS_SCOPE` switch
 was removed.
+
+### ADR-A415: The demo flavour uses Kiro Cloud's demo backend; the in-app demo backend is retired
+* **Date**: 2026-12-18.
+* **Context**: Kiro Cloud has published contract 0.3.0 and a runnable demo environment (`docs/HANDOVER_KIRO_LOCAL.md`). It provides real Goa data (303 places), simulated crowds, demo sign-in (`POST /auth/demo`), simulated payments (`provider: demo`) and real map packages. The owner asked us to connect the demo APK to it and not to duplicate backends.
+* **Decision**:
+  * The `demo` flavour's API base URL is `rova.api.baseUrl.demo`. The default `http://127.0.0.1:8000` works with `adb reverse`.
+  * The earlier in-app backend in `:core:demo` is removed from the build: handlers, seed data and bundled PMTiles. It is preserved at git tag `android/embedded-demo-backend-0.2.0`.
+  * `:core:demo` keeps only the demo-only providers:
+    * `ServerDemoAccountDirectory`, which reads accounts from `GET /environment`
+    * `SimulatedBillingChannel`, which issues demo purchase tokens in the backend's format
+    * `DemoLocationProvider`
+    * `DemoControlsImpl`
+  * Demo sign-in goes through `SessionRepository.signInWithDemoAccount`. It is guarded by `AppConfig.isDemo`, and a live backend also refuses it.
+* **Consequence**: The demo APK needs the demo backend to be reachable, either through `adb reverse` or over the LAN. Without it, the app shows honest offline and error states.
+
+### ADR-A416: Demo-only cleartext network security config
+* **Decision**: The main `network_security_config.xml` is HTTPS only and trusts system CAs only. The demo flavour gets a generated config (`generateDemoNetworkSecurityConfig`) that allows cleartext only to `127.0.0.1`, `localhost`, `10.0.2.2` and the host of `rova.api.baseUrl.demo`. Live variants never receive it.
