@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- INV-PRF-01 Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_name_missing">Name not set</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_stat_footprints">Footprints</string>
+    <string name="profile_stat_saved">Saved places</string>
+    <string name="profile_plus_tagline">More travel tools,\ndeeper exploration.</string>
+    <string name="profile_plus_explore">Explore Plus</string>
+    <string name="profile_plus_active">ROVA Plus is active on this account.</string>
+    <string name="profile_plus_view">View ROVA Plus</string>
+    <string name="profile_menu_footprints">My Footprints</string>
+    <string name="profile_menu_wishlist">Wishlist</string>
+    <string name="profile_menu_notifications">Notifications</string>
+    <string name="profile_menu_settings">Settings &amp; Privacy</string>
+    <string name="profile_menu_help">Help &amp; Support</string>
+    <string name="profile_menu_sign_out">Sign out</string>
+    <string name="profile_signing_out">Signing out…</string>
+
+    <!-- INV-PRF-02 Edit profile -->
+    <string name="edit_profile_title">Edit profile</string>
+    <string name="edit_profile_name_label">Display name</string>
+    <string name="edit_profile_name_invalid">Enter a name of 1 to 60 characters.</string>
+    <string name="edit_profile_google_label">Google account</string>
+    <string name="edit_profile_save">Save changes</string>
+    <string name="edit_profile_error_offline">You are offline. Connect to the internet to save your name.</string>
+    <string name="edit_profile_error_session">Your session has ended. Sign in again to save.</string>
+    <string name="edit_profile_error_generic">Your name could not be saved. Try again.</string>
+</resources>

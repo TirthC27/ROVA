@@ -44,8 +44,8 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `OfflineViewerRoute` | `regionId` | feature/offlinemaps | OfflineMaps library | Terrain | Public, works offline | NOT_STARTED |
 | `OfflineStorageRoute` | none | feature/offlinemaps | OfflineMaps, Settings | back | Public | NOT_STARTED |
 | `TerrainRoute` | `regionId?` | feature/terrain | OfflineViewer, OfflineMaps | PlusUpgrade(TERRAIN_3D) | Plus: TERRAIN_3D | NOT_STARTED |
-| `ProfileRoute` | none | feature/profile | Main header avatar | EditProfile, MyFootprints, Wishlist, Notifications, Settings, HelpSupport, PlusPlans, CreatorProgram, PointsWallet | Account | NOT_STARTED |
-| `EditProfileRoute` | none | feature/profile | Profile | back | Account | NOT_STARTED |
+| `ProfileRoute` | none | feature/profile | Main header avatar | EditProfile, MyFootprints, Wishlist, Notifications, Settings, HelpSupport, PlusPlans, CreatorProgram, PointsWallet | Account | IMPLEMENTED (Agent 2 batch 3) |
+| `EditProfileRoute` | none | feature/profile | Profile | back | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `MyFootprintsRoute` | none | feature/footprints | Profile | CommunityFootprintDetail | Account | NOT_STARTED |
 | `WishlistRoute` | none | feature/wishlist | Profile, QuietNearby (saved places) | Destination | Account | NOT_STARTED |
 | `NotificationsRoute` | none | feature/notifications | Main header bell, deep link | validated deep-link targets, NotificationPreferences | Account | NOT_STARTED |

@@ -243,3 +243,20 @@ _Feature lanes add one section per screen using this template:_
 - States handled: place loading/content/not found/offline/error; forecast checking, locked, loading, available (bars by level only, no invented intensities, times in the destination time zone or the device zone), `unavailable` with reason (`insufficient_history`, `failed_validation`, other), offline, session expired, error with retry.
 - Caching: destination detail from the repository cache; forecasts are not cached.
 - Integration status: see INTEGRATION_MATRIX.md
+### Profile (`ProfileRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /me via `ProfileRepository.observeProfile`/`refreshProfile`; GET /footprints (first page, count shown only when `next_cursor` is null because `FootprintPage` has no total, CC-17) via `FootprintRepository.mine`; GET /entitlements through `PlusGate.entitlements` (banner copy); POST /auth/logout via `SessionRepository.logout`. Saved-places count comes from the Room wishlist (`WishlistRepository.observeWishlist`).
+- Required response fields: `display_name`, `email`; `tier`.
+- Request fields sent: none.
+- Auth / entitlement: Account
+- States handled: loading, content, offline (cached `Me` with banner; sign out still clears local credentials), session expired (sign-in → `SignInRoute` via `replaceAll`), error. Avatar is initials only (no photo field, B-18).
+- Caching: repository cache for `Me`; Room for the wishlist count.
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Edit profile (`EditProfileRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: PATCH /me {display_name} via `ProfileRepository.updateDisplayName`.
+- Required response fields: `display_name`, `email` (shown masked: first three characters + "***@domain").
+- Request fields sent: `display_name` (trimmed, 1–60 characters; save disabled when unchanged or invalid).
+- Auth / entitlement: Account
+- States handled: loading, saving, 422 field error (`display_name` field error or message), offline, session expired, error. No photo control (B-18). Draft kept in `SavedStateHandle`.
+- Caching: none in the ViewModel.
+- Integration status: see INTEGRATION_MATRIX.md
