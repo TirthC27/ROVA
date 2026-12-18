@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Interim copy: no search reference exists (A-INV-09, A-COPY-06). -->
+    <string name="search_title_destination">Search destinations</string>
+    <string name="search_title_area">Choose area</string>
+    <string name="search_field_label">City, area or destination</string>
+    <string name="search_idle_hint">Type at least 2 characters.</string>
+    <string name="search_no_results">No results</string>
+    <string name="search_load_more">Load more</string>
+    <string name="search_retry_more">Could not load more. Try again</string>
+</resources>
