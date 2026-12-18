@@ -47,7 +47,7 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `ProfileRoute` | none | feature/profile | Main header avatar | EditProfile, MyFootprints, Wishlist, Notifications, Settings, HelpSupport, PlusPlans, CreatorProgram, PointsWallet | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `EditProfileRoute` | none | feature/profile | Profile | back | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `MyFootprintsRoute` | none | feature/footprints | Profile | CommunityFootprintDetail | Account | NOT_STARTED |
-| `WishlistRoute` | none | feature/wishlist | Profile, QuietNearby (saved places) | Destination | Account | NOT_STARTED |
+| `WishlistRoute` | none | feature/wishlist | Profile, QuietNearby (saved places) | Destination | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `NotificationsRoute` | none | feature/notifications | Main header bell, deep link | validated deep-link targets, NotificationPreferences | Account | NOT_STARTED |
 | `NotificationPreferencesRoute` | none | feature/notifications | Notifications, Settings | back | Account | NOT_STARTED |
 | `SettingsRoute` | none | feature/settings | Profile | Privacy, Intro (replay), OfflineStorage, NotificationPreferences, SignIn (after logout) | Account | NOT_STARTED |

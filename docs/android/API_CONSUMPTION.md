@@ -260,3 +260,11 @@ _Feature lanes add one section per screen using this template:_
 - States handled: loading, saving, 422 field error (`display_name` field error or message), offline, session expired, error. No photo control (B-18). Draft kept in `SavedStateHandle`.
 - Caching: none in the ViewModel.
 - Integration status: see INTEGRATION_MATRIX.md
+### Wishlist (`WishlistRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /wishlist?since= via `WishlistRepository.sync` (best effort on open and retry); DELETE /wishlist/{destination_id} via `remove` (optimistic, queued offline); PUT /wishlist/{destination_id} via `add` for Undo (idempotent).
+- Required response fields: `destination.id`, `name`, `place.name` (`regionName`), `primary_photo` (+ `attribution.text`), `pendingSync` (local).
+- Request fields sent: destination id only. Search filters the Room copy by name and place (no server search parameter).
+- Auth / entitlement: Account
+- States handled: loading (skeleton), content (2-column grid, pending-sync marker with icon and text), empty (INV-SYS-03 copy), no search matches, offline (Room copy with banner), sync failed (banner), session expired (sign in when nothing is cached).
+- Caching: Room through `observeWishlist` (offline-first in `:core:data`); query in `SavedStateHandle`.
+- Integration status: see INTEGRATION_MATRIX.md
