@@ -9,6 +9,7 @@ and Android status columns. Edit only your own columns to avoid merge conflicts.
   published in the contract.
 * Android columns marked `NOT_STARTED*` mean **not yet reported by Kiro Local on this branch**. They are not an
 * Kiro Local reported the Android columns on 2026-12-17 (`android/initial`). The Android column is LIVE-mode client status. Lane C-contract (2026-12-17): `IN_PROGRESS` means the typed client for the row's endpoints exists in `:core:network` and passes the contract tests, but no screen uses it yet. Demo-mode coverage is tracked in `docs/android/DEMO_MODE.md` and is never counted as integration.
+* Lane C-impl (2026-12-17, `android/lane-c-impl`): every row except sign-in, session refresh/logout, entitlements (Lane C-session), billing webhooks and points redemption (no endpoint) now also has a `:core:data` repository implementation with caching and MockWebServer tests (`docs/android/API_CONSUMPTION.md`, "Repository implementations and caching"). The rows stay `IN_PROGRESS` because no screen consumes the repositories on this branch; a row becomes `IMPLEMENTED` only when a screen does.
   assessment of Android progress.
 * `VERIFIED` is used only after a real Android ↔ backend test has been executed.
 * Screen references are the approved files in `ROVA_UI/`. Navigation routes are owned by Kiro Local.

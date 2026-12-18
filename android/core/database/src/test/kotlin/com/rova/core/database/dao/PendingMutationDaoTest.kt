@@ -32,6 +32,7 @@ class PendingMutationDaoTest {
 
     private fun mutation(key: String, dueInSeconds: Long = 0) = PendingMutationEntity(
         type = "wishlist.add",
+        targetKey = "wishlist/$key",
         payloadJson = """{"destination_id":"$key"}""",
         idempotencyKey = "idem-$key",
         createdAt = clock.now,
@@ -54,10 +55,34 @@ class PendingMutationDaoTest {
     @Test
     fun duplicateIdempotencyKeyIsIgnored() = runTest {
         val first = dao.enqueue(mutation("a"))
-        val second = dao.enqueue(mutation("a").copy(payloadJson = "{}"))
+        val second = dao.enqueue(mutation("a").copy(targetKey = "wishlist/other", payloadJson = "{}"))
         assertEquals(-1L, second)
         assertEquals("""{"destination_id":"a"}""", checkNotNull(dao.getByIdempotencyKey("idem-a")).payloadJson)
         assertEquals(first, checkNotNull(dao.getByIdempotencyKey("idem-a")).id)
+    }
+
+    @Test
+    fun oneMutationPerTarget() = runTest {
+        dao.enqueue(mutation("a"))
+        val second = dao.enqueue(mutation("a").copy(idempotencyKey = "idem-a2"))
+        assertEquals(-1L, second)
+        assertEquals("idem-a", checkNotNull(dao.getByTarget("wishlist/a")).idempotencyKey)
+    }
+
+    @Test
+    fun deleteByIdempotencyKeyIsCompareAndSet() = runTest {
+        dao.enqueue(mutation("a"))
+        assertEquals(0, dao.deleteByIdempotencyKey("idem-other"))
+        assertEquals(1, dao.deleteByIdempotencyKey("idem-a"))
+        assertNull(dao.getByTarget("wishlist/a"))
+    }
+
+    @Test
+    fun peekDueForTargetsFiltersByPrefix() = runTest {
+        val a = dao.enqueue(mutation("a"))
+        dao.enqueue(mutation("n1").copy(targetKey = "notification/n1"))
+        assertEquals(listOf(a), dao.peekDueForTargets("wishlist/", clock.now, limit = 10).map { it.id })
+        assertEquals(2, dao.count())
     }
 
     @Test

@@ -9,7 +9,7 @@ import javax.inject.Inject
  * touched here.
  */
 interface CacheDatabaseCleaner {
-    /** Deletes cached documents, wishlist rows, queued mutations and notifications atomically. */
+    /** Deletes cached documents, wishlist rows, queued mutations, notifications and sync state atomically. */
     suspend fun clearAll()
 }
 
@@ -22,6 +22,7 @@ internal class RoomCacheDatabaseCleaner @Inject constructor(
             database.wishlistDao().deleteAll()
             database.pendingMutationDao().deleteAll()
             database.notificationDao().deleteAll()
+            database.syncStateDao().deleteAll()
         }
     }
 }

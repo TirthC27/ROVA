@@ -280,6 +280,59 @@ A001–A099 platform, A100–A199 design/brand, A200–A299 contract/data, A300�
 * **Verification payloads**: Footprint, tip and crowd observation payloads are sent unrounded because the server verifies presence with them and does not store them. They are never logged.
 * **No location**: `AreaSelection.None` sends nothing and returns `location_required`.
 
+### ADR-A270: Read-through cache; offline copies are returned as stale `Success`
+* **Date**: 2026-12-17 (Lane C-impl).
+* **Decision**: Repositories read through `CacheStore` (`CachedReads` in `:core:data`). The response DTO is stored as JSON with the server `as_of` and `stale_after` (or `generated_at + max_age_seconds`) and mapped again on every read, so a mapper fix also applies to cached data.
+* **Failures**: `Offline`, HTTP 5xx and `RateLimited` return the cached copy as `DataResult.Success` when one exists. Its `Freshness` keeps the server `as_of` (or the fetch time when the server sent none) and has a `validUntil` no later than the fetch time, so the screen always renders an offline copy as stale with its "as of" time. Without a copy the failure is returned unchanged, so `RovaError.Offline.toUiState()` gives `UiState.Offline()`. `NotFound` and `Forbidden` delete the copy (gone, or no longer entitled). Other failures never use the cache.
+* **Flows**: `observeDestination`, `observeAlertSubscriptions` and `observeProfile` emit the cached copy first. When a refresh fails offline they emit the copy again as served-offline, so a ViewModel can keep the data and show `UiState.Offline(cached)`.
+* **No new result type**: `DataResult`, `UiState` and `core/ui` `toUiState` already cover both cases (stale content, offline without data). A `CachedResult` type would have needed new methods on every interface.
+* **Limits**: A payload that no longer decodes is a miss and is deleted. A DTO holding an `UNKNOWN` enum value cannot be re-encoded and is returned without being cached. Live crowd data (conditions, heatmap, predictions, Quiet Nearby) and signed manifests are never cached.
+
+### ADR-A271: Location-derived results are cached without the device position
+* **Decision**: Results for a manual area are keyed by the server place id (`explore/place/<id>`). Results for the device location use the fixed key `device` (`explore/device`). Before caching, the echoed `origin` and every `distance_m` are removed, because distances from several known places would reveal where the user was. Queries keyed only by coordinates (`GET /destinations`, region search by bbox, Quiet Nearby by position) are not cached. Search queries are hashed (SHA-256) into the key.
+* **Why**: The cache rule "no device coordinates in any table" (`LOCAL_DATA_AND_CACHING.md`) also covers values derived from them.
+
+### ADR-A272: Single-item reads the contract lacks come from loaded and cached pages
+* **Decision**: `LocalAwarenessRepository.tip` (CC-21) and `FootprintRepository.communityFootprint` (CC-22) look in an in-memory index of loaded items (LRU, 500), then in the cached first pages (`CacheStore.entries(prefix)`, new), otherwise return `NotFound`. Expired tips are `NotFound`. Deleting a tip or footprint drops it from the index and the cached feeds.
+
+### ADR-A273: `DataCleanup` for the session cleanup hook
+* **Decision**: `:core:data` exposes `DataCleanup` with `suspend fun onSignedOut()` and `suspend fun onAccountDeleted()`. Lane C-session's multibound hook in `:core:session` calls it; the coordinator wires it at integration.
+* **Sign-out**: cancels the background sync and clears every cached document, the wishlist, queued mutations, notifications, sync state and in-memory indexes. Preferences and offline map packages stay.
+* **Account deletion**: the same, plus `UserPreferencesRepository.clearAll()` and `OfflineRegionManager.delete` for every package.
+* **Robustness**: every step runs even if an earlier one fails; the first failure is rethrown at the end.
+
+### ADR-A274: Offline-first wishlist with per-target queued mutations
+* **Decision**: `observeWishlist` and `observeIsWishlisted` read `wishlist_items` only. `add` and `remove` update the row and queue one `pending_mutations` row per destination (`wishlist.save` or `wishlist.remove` plus an idempotency key) in one transaction. A changed intent replaces the row with a new key; the same intent keeps its key. Completion is compare-and-set on the key, so the reply to an older intent never clears a newer one.
+* **Sync**: `sync()` replays the queue (`PUT` / `DELETE /wishlist/{id}`), then pulls `GET /wishlist?since=<sync_token>` (all pages) and applies saves and tombstones. Rows with a local intent win until they are replayed. Without a token, or when the server rejects the token with a validation error, a full list replaces the synced rows.
+* **Failures**: 404 and 400/409/422 drop the intent (a `DELETE` 404 counts as done). Transient failures keep the row and its key and stop the sync. After 10 attempts an `Unknown` or `Forbidden` reply drops the intent so the queue cannot block forever; the next pull restores the server state.
+* **Idempotency key**: contract 0.2.0 declares no `Idempotency-Key` on the wishlist operations (ADR-A207), so the key identifies the queued intent locally and is not sent. `PUT` and `DELETE` are idempotent by design.
+* **Session**: signed out, `add` and `remove` fail with `SessionExpired` and record nothing, so one account's saves never reach another account.
+
+### ADR-A275: Background sync through WorkManager; no `:core:session` dependency
+* **Decision**: `UserDataSyncWorker` (unique work `rova-user-data-sync`, `REPLACE`, `NetworkType.CONNECTED`, exponential backoff from 30 s, at most 8 runs) calls `DataSync.syncNow()`: the wishlist replay and pull, then queued notification read receipts. Dependencies come from a Hilt entry point, as in `:core:maps`.
+* **Triggers**: every local wishlist change; `DataSync.start()` (app start: a sync when signed in, then one on every offline-to-online transition), also started the first time the wishlist is observed; `DataSync.onSignedIn()` (session hook). Logout cancels the work.
+* **Signed-in check**: `:core:data` asks `AuthTokenSource` (bound by `:core:session`) whether an access token exists. It does not depend on `:core:session`, which may depend on `:core:data`.
+
+### ADR-A276: `rova-cache.db` schema version 2 with a migration
+* **Decision**: Version 2 adds wishlist display columns (category, label, country, hidden-gem flag, thumbnail, photo author), rebuilds `pending_mutations` with a unique `target_key`, adds `notifications.payload_json` and a `sync_state` key-value table (wishlist `sync_token`, inbox `unread_count` and fetch time). `MIGRATION_1_2` keeps existing rows; `RovaCacheMigrationTest` checks it with `MigrationTestHelper` and the exported `2.json`.
+* **Why not keep version 1**: no release exists, but the demo and live debug APKs built from `android/initial` already create the version 1 schema, and Room refuses to open a changed schema under the same version. A migration costs little and keeps any such install working.
+
+### ADR-A277: Notification inbox in Room with server unread count
+* **Decision**: `inbox` replays queued read receipts first, then merges the server page into `notifications`. Offline, the first page comes from Room with a stale `Freshness` (as of the last fetch). `observeUnreadCount` is the server `unread_count` of the latest response minus reads made on the device that the server has not received; before the first response it is the local unread count. `markRead` records the read locally; a transient failure leaves it queued and the call succeeds. `markAllRead` needs the network. Rows older than 90 days are pruned.
+
+### ADR-A278: `:core:data` binds `OfflineManifestSource`
+* **Decision**: `ApiOfflineManifestSource` fills `:core:maps`' `@BindsOptionalOf OfflineManifestSource`. Each call requests `GET /maps/regions/{id}/manifest`, so the downloader gets new signed URLs when the old ones expired. Manifests are never cached or logged.
+* **Mapping**: `PackageManifestDto` maps directly to `OfflinePackageManifest`. An unknown package kind, tile type or tile encoding fails the call (`RovaError.Unknown`); an unknown entitlement is treated as Plus and an unknown entitlement check as `offline_entitlement_proof`; assets of an unknown role are skipped. `:core:data` gains a `:core:maps` dependency (core to core).
+
+### ADR-A279: Profile from the cached `/me`; consent copy is revoked first
+* **Decision**: `observeProfile` reads the cached `/me` (`profile/me`), refreshed by every call that returns `Me`. `syncPreferences` sends `travel_theme` and `appearance` only. For `location_contribution`, a revocation clears the local DataStore flag before the request (privacy first, also offline) and a grant sets it only after the server accepted it. `exportData` is never cached. `deleteAccount` drops the profile copy; the full wipe is `DataCleanup.onAccountDeleted` through the session hook.
+
+### ADR-A280: Purchases never grant locally; inputs are checked before requests
+* **Decision**: `PurchaseRepository.verify` returns the server's verification and changes nothing locally; refreshing `PlusGate` is the caller's job. Plans are cached per market for display only. Idempotency keys passed by callers must be 8 to 128 printable ASCII characters (API_ROUTES.md) and are checked before any request, as are referral codes, policy versions, push tokens and the push provider (`fcm` only).
+
+### ADR-A281: Crowd contributions are minimised on the device
+* **Decision**: `CrowdContributionRepository.submit` sends nothing without the local `location_contribution` flag or a session. Fixes older than 10 minutes are dropped on the device, and larger sets are split into batches of 20. The receipt's `discarded` counts both the fixes dropped on the device and those the server discarded.
+
 ### ADR-A100: Proposed palettes come from a token file; Beach light is compiled in
 * **Date**: 2026-12-17 (Lane B).
 * **Context**: Beach light is approved. Mountain (Misty Pine) and both dark palettes are proposals pending the owner (A-BRAND-02), so changing them must not need a code change.

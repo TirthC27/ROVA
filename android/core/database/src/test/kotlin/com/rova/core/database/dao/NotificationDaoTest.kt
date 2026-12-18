@@ -130,6 +130,34 @@ class NotificationDaoTest {
     }
 
     @Test
+    fun markAllReadSyncedReadsEveryRowAndClearsPendingFlags() = runTest {
+        dao.mergeFromServer(listOf(notification("a"), notification("b", read = true), notification("c")))
+        dao.markReadLocally("a", clock.now)
+        assertEquals(1, dao.pendingReadCount())
+
+        dao.markAllReadSynced(clock.now.plusSeconds(5))
+
+        assertEquals(0, dao.pendingReadCount())
+        assertTrue(dao.latestUnread(10).isEmpty())
+        assertEquals(clock.now, checkNotNull(dao.get("b")).readAt)
+        assertEquals(clock.now.plusSeconds(5), checkNotNull(dao.get("c")).readAt)
+        assertEquals(listOf("a", "b", "c"), dao.latest(10).map { it.id }.sorted())
+    }
+
+    @Test
+    fun syncStateStoresAndObservesValues() = runTest {
+        val state = database.syncStateDao()
+        state.observe("wishlist.sync_token").test {
+            assertNull(awaitItem())
+            state.put("wishlist.sync_token", "2026-12-17T10:00:00Z", clock.now)
+            assertEquals("2026-12-17T10:00:00Z", awaitItem())
+            state.deleteAll()
+            assertNull(awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun deleteAllEmptiesInbox() = runTest {
         dao.mergeFromServer(listOf(notification("n1"), notification("n2")))
         dao.deleteAll()

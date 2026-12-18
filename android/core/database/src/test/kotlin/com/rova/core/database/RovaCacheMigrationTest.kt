@@ -62,6 +62,56 @@ class RovaCacheMigrationTest {
     }
 
     @Test
+    fun migration1To2KeepsRowsAndAddsColumns() = runTest {
+        val helper = newHelper(TEST_DB)
+        val connection = helper.createDatabase(1)
+        try {
+            connection.execSQL(
+                "INSERT INTO wishlist_items (destination_id, name, region_name, cover_photo_url, " +
+                    "cover_photo_attribution, cover_photo_license, cover_photo_alt_text, added_at, " +
+                    "pending_op, updated_at) VALUES ('d1', 'Cola Beach', 'South Goa', 'https://img/1.jpg', " +
+                    "'Photo: A', 'CC BY 4.0', NULL, 1000, 'ADD', 2000)",
+            )
+            connection.execSQL(
+                "INSERT INTO pending_mutations (id, type, payload_json, idempotency_key, created_at, attempts, " +
+                    "last_error, next_attempt_at) VALUES (7, 'wishlist.add', '{}', 'k-legacy', 1000, 2, 'HTTP_503', 3000)",
+            )
+            connection.execSQL(
+                "INSERT INTO notifications (id, type, title, body, created_at, read_at, deep_link, local_read_pending) " +
+                    "VALUES ('n1', 'crowd_alert', 'Quiet now', 'Body', 1000, NULL, NULL, 0)",
+            )
+        } finally {
+            connection.close()
+        }
+
+        helper.runMigrationsAndValidate(2, listOf(RovaCacheMigrations.MIGRATION_1_2)).close()
+
+        val database = Room.databaseBuilder(context, RovaCacheDatabase::class.java, TEST_DB)
+            .setDriver(AndroidSQLiteDriver())
+            .addMigrations(*RovaCacheMigrations.ALL)
+            .build()
+        try {
+            val item = checkNotNull(database.wishlistDao().get("d1"))
+            assertEquals("Cola Beach", item.name)
+            assertEquals("https://img/1.jpg", item.coverPhotoUrl)
+            assertEquals(PendingOp.ADD, item.pendingOp)
+            assertEquals(false, item.isHiddenGem)
+            assertEquals(null, item.categoryLabel)
+
+            val mutation = checkNotNull(database.pendingMutationDao().getByIdempotencyKey("k-legacy"))
+            assertEquals(7L, mutation.id)
+            assertEquals("legacy/7", mutation.targetKey)
+            assertEquals(2, mutation.attempts)
+            assertEquals("HTTP_503", mutation.lastError)
+
+            assertEquals("{}", checkNotNull(database.notificationDao().get("n1")).payloadJson)
+            assertEquals(null, database.syncStateDao().get("wishlist.sync_token"))
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
     fun everyVersionMigratesToLatestAndValidates() {
         for (version in FIRST_VERSION..RovaCacheDatabase.VERSION) {
             val helper = newHelper("$TEST_DB-from-$version")
