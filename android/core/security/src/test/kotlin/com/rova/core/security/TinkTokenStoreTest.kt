@@ -224,4 +224,113 @@ class TinkTokenStoreTest {
         assertFalse(tokens.toString().contains(tokens.accessToken))
         assertFalse(tokens.toString().contains(tokens.refreshToken))
     }
+    // ---- account slot (session restore) ----
+    private val account = SessionAccount(
+        userId = "user-0b6e1c2a",
+        displayName = "Asha SECRET-NAME",
+        email = "asha.secret@example.invalid",
+    )
+    private val session = StoredSession(tokens, account)
+    @Test
+    fun saveSessionRoundTripsTokensAndAccount() = runTest {
+        val store = newStore()
+        assertTrue(store.saveSession(session))
+        assertEquals(session, store.readSession())
+        assertEquals(tokens, store.read())
+    }
+    @Test
+    fun accountWithoutNameOrEmailRoundTrips() = runTest {
+        val store = newStore()
+        val bare = StoredSession(tokens, SessionAccount("user-1", displayName = null, email = null))
+        assertTrue(store.saveSession(bare))
+        assertEquals(bare, store.readSession())
+    }
+    @Test
+    fun tokenRotationKeepsTheAccount() = runTest {
+        val store = newStore()
+        store.saveSession(session)
+        val rotated = AuthTokens("access-rotated", "refresh-rotated", Instant.parse("2026-12-17T11:15:00Z"))
+        assertTrue(store.save(rotated))
+        assertEquals(StoredSession(rotated, account), store.readSession())
+    }
+    @Test
+    fun saveSessionReplacesThePreviousAccount() = runTest {
+        val store = newStore()
+        store.saveSession(session)
+        val other = StoredSession(AuthTokens("a2", "r2", null), SessionAccount("user-2", null, null))
+        store.saveSession(other)
+        assertEquals(other, store.readSession())
+    }
+    @Test
+    fun tokensWithoutAnAccountAreClearedByReadSession() = runTest {
+        val dataStore = newDataStore()
+        val store = newStore(dataStore)
+        store.save(tokens)
+        assertNull(store.readSession())
+        assertTrue("an unusable record is deleted", dataStore.data.first().asMap().isEmpty())
+    }
+    @Test
+    fun accountIsNeverWrittenInCleartext() = runTest {
+        val firstScope = CoroutineScope(coroutineContext + Job())
+        newStore(newDataStore(firstScope)).saveSession(session)
+        firstScope.coroutineContext[Job]!!.cancelAndJoin()
+        val asText = String(file.readBytes(), Charsets.ISO_8859_1)
+        for (secret in listOf(account.userId, account.displayName!!, account.email!!, "SECRET", "example.invalid")) {
+            assertFalse("found '$secret' in cleartext", asText.contains(secret))
+        }
+    }
+    @Test
+    fun swappedAccountCiphertextsAreRejected() = runTest {
+        val dataStore = newDataStore()
+        val store = newStore(dataStore)
+        store.saveSession(session)
+        dataStore.edit {
+            val name = it[TinkTokenStore.ACCOUNT_DISPLAY_NAME]!!
+            it[TinkTokenStore.ACCOUNT_DISPLAY_NAME] = it[TinkTokenStore.ACCOUNT_EMAIL]!!
+            it[TinkTokenStore.ACCOUNT_EMAIL] = name
+        }
+        assertNull(store.readSession())
+        assertTrue(dataStore.data.first().asMap().isEmpty())
+    }
+    /**
+     * Keystore invalidation where the key material is silently replaced (for example, the wrapped
+     * keyset was lost and Tink created a new one): the old record no longer decrypts. It is
+     * deleted, the read reports "no session" and a new sign-in can be stored.
+     */
+    @Test
+    fun freshKeysCannotDecryptTheOldRecordSoItIsClearedWithoutCrashing() = runTest {
+        val dataStore = newDataStore()
+        newStore(dataStore).saveSession(session)
+        provider.reset()
+        val secondProcess = newStore(dataStore)
+        assertNull(secondProcess.readSession())
+        assertTrue("old record deleted", dataStore.data.first().asMap().isEmpty())
+        assertNull(secondProcess.read())
+        assertTrue(secondProcess.saveSession(session))
+        assertEquals(session, secondProcess.readSession())
+    }
+    @Test
+    fun invalidatedKeystoreKeyClearsTheSessionAndRecovers() = runTest {
+        val dataStore = newDataStore()
+        newStore(dataStore).saveSession(session)
+        val broken = TestAeadProvider(failuresBeforeSuccess = 2)
+        val store = newStore(dataStore, broken)
+        assertNull(store.readSession())
+        assertEquals(1, broken.resetCalls)
+        assertTrue(dataStore.data.first().asMap().isEmpty())
+        assertTrue(store.saveSession(session))
+        assertEquals(session, store.readSession())
+    }
+    @Test
+    fun unavailableKeystoreMeansSaveSessionReturnsFalse() = runTest {
+        val store = newStore(aeadProvider = TestAeadProvider(failuresBeforeSuccess = Int.MAX_VALUE))
+        assertFalse(store.saveSession(session))
+        assertNull(store.readSession())
+    }
+    @Test
+    fun accountToStringIsRedacted() {
+        assertFalse(account.toString().contains(account.displayName!!))
+        assertFalse(account.toString().contains(account.email!!))
+        assertFalse(session.toString().contains(tokens.accessToken))
+    }
 }

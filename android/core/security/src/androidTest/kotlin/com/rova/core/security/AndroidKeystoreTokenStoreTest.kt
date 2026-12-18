@@ -84,6 +84,27 @@ class AndroidKeystoreTokenStoreTest {
     }
 
     @Test
+    fun sessionWithAccountRoundTripsAndKeepsTheAccountOnRotation() {
+        val session = StoredSession(tokens, SessionAccount("instrumented-user", "Instrumented NAME", "instrumented@example.invalid"))
+        assertTrue(withStore { it.saveSession(session) })
+        assertEquals(session, withStore { it.readSession() })
+        val rotated = tokens.copy(accessToken = "instrumented-access-2", refreshToken = "instrumented-refresh-2")
+        assertTrue(withStore { it.save(rotated) })
+        assertEquals(session.copy(tokens = rotated), withStore { it.readSession() })
+        val raw = String(file.readBytes(), Charsets.ISO_8859_1)
+        assertFalse(raw.contains("instrumented@example.invalid"))
+        assertFalse(raw.contains("Instrumented NAME"))
+    }
+    @Test
+    fun deletedMasterKeyClearsTheSessionInsteadOfCrashing() {
+        val session = StoredSession(tokens, SessionAccount("instrumented-user", null, null))
+        assertTrue(withStore { it.saveSession(session) })
+        KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(MASTER_KEY_ALIAS)
+        assertNull(withStore { it.readSession() })
+        assertTrue(withStore { it.saveSession(session) })
+        assertEquals(session, withStore { it.readSession() })
+    }
+    @Test
     fun clearRemovesTokens() {
         withStore { it.save(tokens) }
         withStore { it.clear() }
