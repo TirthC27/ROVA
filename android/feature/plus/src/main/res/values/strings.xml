@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compact upgrade and plans dialog (plus.md). Tagline is the interim deletion-only variant (A-COPY-15). -->
+    <string name="plus_tagline">Explore and travel with more flexibility.</string>
+    <string name="plus_feature_crowd_predictions">Crowd predictions</string>
+    <string name="plus_feature_hidden_gems">Hidden nearby gems</string>
+    <string name="plus_feature_terrain_3d">Advanced 3D terrain</string>
+    <!-- Contextual upgrade lines: not drawn, interim (A-COPY-15). -->
+    <string name="plus_upgrade_context_hidden_gems">Hidden nearby gems are part of ROVA Plus.</string>
+    <string name="plus_upgrade_context_terrain_3d">Advanced 3D terrain is part of ROVA Plus.</string>
+    <string name="plus_upgrade_context_crowd_predictions">Crowd predictions are part of ROVA Plus.</string>
+    <string name="plus_upgrade_context_generic">Get more from ROVA Plus.</string>
+    <string name="plus_upgrade_plans">See plans</string>
+    <string name="plus_upgrade_trip_pass">Trip pass</string>
+    <string name="plus_sign_in_required">ROVA Plus needs an account. Sign in to continue.</string>
+    <string name="plus_sign_in">Sign in</string>
+    <string name="plus_close">Close</string>
+    <string name="plus_plan_monthly">Monthly</string>
+    <string name="plus_plan_trip_pass">Trip pass</string>
+    <string name="plus_price_per_month">%1$s/month</string>
+    <string name="plus_price_per_day">%1$s/day</string>
+    <string name="plus_min_days">Min. %1$d days</string>
+    <string name="plus_plan_selected">Selected</string>
+    <string name="plus_get_plus">Get ROVA Plus</string>
+    <string name="plus_restore">Restore purchase</string>
+    <string name="plus_plan_unavailable">This plan can\'t be bought right now.</string>
+    <string name="plus_plans_empty">No ROVA Plus plans are offered right now.</string>
+    <string name="plus_store_not_configured_title">Purchases not available</string>
+    <string name="plus_store_not_configured_body">ROVA Plus purchases aren\'t set up in this version of the app yet. Nothing has been charged.</string>
+    <!-- INV-PLUS-02 Trip pass dialog -->
+    <string name="trip_pass_title">Trip pass</string>
+    <string name="trip_pass_days">%1$d days</string>
+    <string name="trip_pass_rate">%1$s/day · Min. %2$d days</string>
+    <string name="trip_pass_total">Total</string>
+    <string name="trip_pass_continue">Continue to payment</string>
+    <string name="trip_pass_decrease">Remove one day</string>
+    <string name="trip_pass_increase">Add one day</string>
+    <string name="trip_pass_duration_invalid">A trip pass needs at least %1$d days.</string>
+    <string name="trip_pass_not_offered">A trip pass isn\'t offered for your market.</string>
+    <!-- INV-PLUS-04 / INV-PLUS-05 and undrawn purchase states (A-COPY-15) -->
+    <string name="purchase_success_title">You’re now Plus.</string>
+    <string name="purchase_success_until">ROVA Plus until %1$s</string>
+    <string name="purchase_success_start">Start exploring</string>
+    <string name="purchase_simulated_label">Simulated purchase. No payment was taken.</string>
+    <string name="purchase_failed_title">Payment unsuccessful</string>
+    <string name="purchase_failed_body">We couldn’t confirm your payment.</string>
+    <string name="purchase_try_again">Try again</string>
+    <string name="purchase_pending_title">Payment pending</string>
+    <string name="purchase_pending_body">Your payment is still being processed. ROVA Plus unlocks once it is confirmed.</string>
+    <string name="purchase_session_title">Sign in to finish</string>
+    <string name="purchase_session_body">Your session ended before your payment was confirmed. Sign in, then try again. You won\'t be charged twice.</string>
+    <string name="purchase_in_progress">Confirming your purchase…</string>
+    <string name="restore_restored">ROVA Plus is active on this account.</string>
+    <string name="restore_nothing">No purchases to restore.</string>
+    <string name="restore_failed">We couldn’t check your purchases. Try again later.</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- INV-PLUS-03 Your subscription. Non-active labels, non-renewing and non-subscription lines are interim (A-COPY-15). -->
+    <string name="subscription_title">Your subscription</string>
+    <string name="subscription_close">Close</string>
+    <string name="subscription_status_active">Active</string>
+    <string name="subscription_status_grace">Grace period</string>
+    <string name="subscription_status_on_hold">On hold</string>
+    <string name="subscription_status_paused">Paused</string>
+    <string name="subscription_status_expired">Expired</string>
+    <string name="subscription_status_revoked">Revoked</string>
+    <string name="subscription_status_refunded">Refunded</string>
+    <string name="subscription_monthly_line">Monthly plan · %1$s/month</string>
+    <string name="subscription_trip_pass_line">Trip pass</string>
+    <string name="subscription_creator_line">ROVA Plus from the Creator Program</string>
+    <string name="subscription_admin_line">ROVA Plus granted by ROVA support</string>
+    <string name="subscription_plus_line">ROVA Plus</string>
+    <string name="subscription_next_billing">Next billing date: %1$s</string>
+    <string name="subscription_until">ROVA Plus until %1$s</string>
+    <string name="subscription_simulated">Simulated purchase. No payment was taken.</string>
+    <string name="subscription_manage">Manage subscription</string>
+    <string name="subscription_billing_history">Billing history</string>
+    <string name="subscription_free">You don\'t have ROVA Plus on this account.</string>
+    <string name="subscription_see_plans">See plans</string>
+</resources>
