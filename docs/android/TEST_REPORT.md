@@ -244,3 +244,24 @@ Run from `C:\Users\chuda\rova-lanes\lane-features\android` with `./scripts/gw.ps
 | `:feature:destination:testDebugUnitTest` | `DestinationViewModelTest` (7), as listed in the section above. First run failed to compile (`RovaTheme.colors.error` does not exist; fixed to `RovaTheme.semantic.error`) | PASS, 7/7 (BUILD SUCCESSFUL in 51s) |
 | `:feature:quietnearby:testDebugUnitTest` | `QuietNearbyViewModelTest` (13): no saved area and no fix asks for an area and sends nothing; saved area wins over location; demo fix labelled simulated; hero = first Nearby Favourite, `/quiet-nearby` asked for the hero, `origin_crowd` used for the badge; alternatives keep `verification` (unverified and evidence-less verified places never carry "less crowded"), no client distance invented; bare `primary_photo_url` not shown, credited detail photo used (CC-20); `unverified_only` and request failure reported, hero kept; empty and `location_required`; offline keeps cached content, not-configured maps to its state; alert hidden when signed out, `trigger_level = low`, `consent_required` message; subscribe/unsubscribe; bookmark optimistic with rollback and signed-out prompt; unavailable crowd never yields a level and simulated basis is flagged. `CrowdInsightsViewModelTest` (7): place row free with current conditions and time zone; locked/sign-in-required/checking/offline-expired never request predictions, upgrade route `PlusUpgradeRoute("CROWD_PREDICTIONS")`; Plus today then tomorrow, day kept in `SavedStateHandle`; `unavailable` keeps the server reason; server `403 plus_required` locks despite Granted, refreshes the gate once and stops re-requesting; offline/session-expired/other errors; missing destination | PASS, 20/20 (13 + 7) on the first run (BUILD SUCCESSFUL in 2m 9s) |
 Not run: Compose UI tests and screenshots for the Quiet Nearby tab and the crowd insights sheet, the `:app` build with the new entries (the `dialog<CrowdInsightsRoute>` destination is not exercised on a device), and any request against the demo backend.
+## 2026-12-18: Agent 2 (batch 3) (`android/lane-features`: Profile, Wishlist, Notifications, Settings, Support)
+
+Command, run once from `C:\Users\chuda\rova-lanes\lane-features\android`:
+
+```
+./scripts/gw.ps1 -GradleArgs ':feature:profile:testDebugUnitTest',':feature:wishlist:testDebugUnitTest',':feature:notifications:testDebugUnitTest',':feature:settings:testDebugUnitTest',':feature:support:testDebugUnitTest'
+```
+
+Result: BUILD SUCCESSFUL in 33 s, gradle exit code 0 (log `rova-gradle-20261218-162932-526.log`). JUnit XML totals: 65 tests, 0 failures, 0 skipped.
+
+| Module | Test classes | Tests | Result |
+|---|---|---|---|
+| `:feature:profile` | `ProfileViewModelTest`, `EditProfileViewModelTest` | 14 | PASS |
+| `:feature:wishlist` | `WishlistViewModelTest` | 8 | PASS |
+| `:feature:notifications` | `NotificationsViewModelTest`, `NotificationPreferencesViewModelTest` | 14 | PASS |
+| `:feature:settings` | `SettingsViewModelTest`, `PrivacyViewModelTest` | 20 | PASS |
+| `:feature:support` | `HelpSupportViewModelTest` | 9 | PASS |
+
+Covered: profile content/offline/session-expired, footprint count only for a complete first page, Plus banner tier, sign out → logout → `SignInRoute`; edit name trim/limits/422/offline/draft restore and email masking; wishlist Room copy, sync status, search, remove + undo (re-add), offline removal queued, rejected removal; inbox paging, empty/offline/expired, mark all read (success and failure), tap marks read then parsed deep link, invalid link stays, read item not re-marked, Today/Earlier grouping; preferences full-state PATCH keeping quiet hours, revert on failure, alert removal restore; settings theme/appearance local-then-sync and sync failure, demo section absent/present, simulated location, reset → `SignInRoute`, replay intro, manage subscription by tier, sign out; privacy consents grant/revoke policy versions, local crowd-consent copy, failure, offline read-only, export, deletion confirm/cancel/notice/failure; support topics/search, not-configured addresses, validation, signed-out email, trimmed submit with version, idempotency key reuse/rotation, rate limit, draft restore.
+
+Earlier compile checks in this batch: `:feature:profile:compileDebugKotlin` failed once (`RovaColors.error` does not exist; fixed to `RovaTheme.semantic.error`), and `:feature:support` failed once (missing `:core:session` dependency; added). Both passed after the fix. Not run: Compose UI tests, `:app` assembly, device or emulator checks.
