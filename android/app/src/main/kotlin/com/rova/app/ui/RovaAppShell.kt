@@ -1,100 +1,135 @@
 package com.rova.app.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.rova.app.R
+import com.rova.core.designsystem.component.RovaDemoRibbon
+import com.rova.core.designsystem.component.RovaNavigationBar
+import com.rova.core.designsystem.component.RovaNavigationItem
+import com.rova.core.designsystem.component.RovaStatusBanner
+import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.navigation.ExploreRoute
 import com.rova.core.navigation.FeatureEntry
+import com.rova.core.navigation.IntroRoute
 import com.rova.core.navigation.OfflineMapsRoute
 import com.rova.core.navigation.QuietNearbyRoute
 import com.rova.core.navigation.RovaNavigator
 import com.rova.core.navigation.RovaRoute
+import com.rova.core.navigation.SetupNameRoute
+import com.rova.core.navigation.SetupPermissionsRoute
+import com.rova.core.navigation.SetupThemeRoute
+import com.rova.core.navigation.SignInRoute
+import com.rova.core.navigation.StartRoute
 import com.rova.core.navigation.TopLevelDestination
 import kotlin.reflect.KClass
 
 /**
- * App frame: bottom navigation (Explore, Quiet Nearby, Offline) shown on top-level screens
- * only, and a NavHost that hosts every feature's registered destinations.
- * Task 12 (Lane A) adds the start gate, session-expired handling, offline banner and deep links.
+ * App frame (Task 12): start gate, DEMO ribbon, global offline banner, session-expiry handling,
+ * pending deep links and the bottom navigation (shown on the three tab roots only).
  */
 @Composable
-fun RovaAppShell(featureEntries: Set<FeatureEntry>, isDemo: Boolean) {
+fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel) {
     val navController = rememberNavController()
     val navigator = remember(navController) { NavControllerNavigator(navController) }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val showBottomBar = TopLevelTab.entries.any { currentDestination.isOn(it.routeClass) }
 
+    val startRoute by viewModel.startRoute.collectAsStateWithLifecycle()
+    val showRibbon by viewModel.showDemoRibbon.collectAsStateWithLifecycle()
+    val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
+    val pendingDeepLink by viewModel.pendingDeepLink.collectAsStateWithLifecycle()
+    val sessionExpired by viewModel.sessionExpired.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val expiredMessage = stringResource(R.string.session_expired_message)
+
+    // Start gate: leave StartRoute once the decision exists.
+    LaunchedEffect(startRoute) {
+        startRoute?.let { navigator.replaceAll(it) }
+    }
+
+    // Deep links wait until the user is past the start, sign-in and setup flow.
+    LaunchedEffect(pendingDeepLink, currentDestination, startRoute) {
+        val link = pendingDeepLink ?: return@LaunchedEffect
+        if (startRoute != null && currentDestination != null && !currentDestination.isGateFlow()) {
+            viewModel.onDeepLinkConsumed()
+            navigator.navigate(link)
+        }
+    }
+
+    LaunchedEffect(sessionExpired) {
+        if (sessionExpired) {
+            viewModel.onSessionExpiredHandled()
+            navigator.replaceAll(SignInRoute)
+            snackbarHostState.showSnackbar(expiredMessage)
+        }
+    }
+
     Scaffold(
         containerColor = RovaTheme.colors.background,
-        topBar = { if (isDemo) DemoRibbon() },
+        topBar = { if (showRibbon) RovaDemoRibbon() },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
                 RovaBottomBar(currentDestination = currentDestination, onSelect = { navigator.navigateToTopLevel(it.destination) })
             }
         },
     ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = ExploreRoute,
-            modifier = Modifier.padding(padding),
-        ) {
-            featureEntries.forEach { entry -> with(entry) { register(navigator) } }
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            if (!isOnline && startRoute != null) {
+                RovaStatusBanner(
+                    text = stringResource(R.string.offline_banner_title),
+                    kind = StateViewKind.OFFLINE,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            NavHost(
+                navController = navController,
+                startDestination = StartRoute,
+                modifier = Modifier.weight(1f),
+            ) {
+                // Blank while the system splash is kept on screen (setKeepOnScreenCondition).
+                composable<StartRoute> { Box(Modifier.fillMaxSize()) }
+                featureEntries.forEach { entry -> with(entry) { register(navigator) } }
+            }
         }
     }
 }
 
-/** Permanent DEMO marker (ADR-A013): every demo screen is clearly identified as simulated. */
-@Composable
-private fun DemoRibbon() {
-    val label = stringResource(R.string.demo_ribbon)
-    Text(
-        text = label,
-        style = RovaTheme.typography.technical,
-        color = RovaTheme.colors.onPrimary,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(RovaTheme.colors.primaryStrong)
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(vertical = 2.dp)
-            .semantics { contentDescription = label },
-        textAlign = TextAlign.Center,
-    )
-}
+private val gateFlowRoutes: List<KClass<out RovaRoute>> = listOf(
+    StartRoute::class, IntroRoute::class, SignInRoute::class,
+    SetupNameRoute::class, SetupThemeRoute::class, SetupPermissionsRoute::class,
+)
+
+private fun NavDestination.isGateFlow(): Boolean = gateFlowRoutes.any { isOn(it) }
 
 private enum class TopLevelTab(
     val destination: TopLevelDestination,
@@ -109,21 +144,13 @@ private enum class TopLevelTab(
 
 @Composable
 private fun RovaBottomBar(currentDestination: NavDestination?, onSelect: (TopLevelTab) -> Unit) {
-    NavigationBar(containerColor = RovaTheme.colors.surface) {
+    RovaNavigationBar {
         TopLevelTab.entries.forEach { tab ->
-            val selected = currentDestination.isOn(tab.routeClass)
-            NavigationBarItem(
-                selected = selected,
+            RovaNavigationItem(
+                selected = currentDestination.isOn(tab.routeClass),
                 onClick = { onSelect(tab) },
-                icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(stringResource(tab.label), style = RovaTheme.typography.label) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = RovaTheme.colors.onPrimary,
-                    selectedTextColor = RovaTheme.colors.primaryStrong,
-                    indicatorColor = RovaTheme.colors.primaryStrong,
-                    unselectedIconColor = RovaTheme.colors.textPrimary,
-                    unselectedTextColor = RovaTheme.colors.textPrimary,
-                ),
+                icon = tab.icon,
+                label = stringResource(tab.label),
             )
         }
     }
@@ -139,7 +166,8 @@ internal class NavControllerNavigator(private val navController: NavHostControll
 
     override fun navigateToTopLevel(destination: TopLevelDestination) {
         navController.navigate(destination.route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            // The gate replaces StartRoute with ExploreRoute, so Explore is the tab-root anchor.
+            popUpTo<ExploreRoute> { saveState = true }
             launchSingleTop = true
             restoreState = true
         }

@@ -55,7 +55,7 @@ and Android status columns. Edit only your own columns to avoid merge conflicts.
 | Creator dashboard: referrals, progress to 2,500 | Referral pagess/ROVA_Creator_Dashboard.png / `CreatorDashboardRoute` | `GET /creators/referrals`, `GET /creators/rewards` | ReferralStats, Rewards | user (creator) | IN_PROGRESS | READY_FOR_INTEGRATION | NOT_STARTED | B-15 |
 | Apply referral code | — / TBD (onboarding) / route proposed (setup) | `POST /creators/referrals` | ReferralApply / ReferralApplied | user | IN_PROGRESS | READY_FOR_INTEGRATION | NOT_STARTED | — |
 | FP wallet (points) | community footprints/ROVA_04_FP_Wallet.png / `PointsWalletRoute` | `GET /creators/rewards` | Rewards | user | IN_PROGRESS | READY_FOR_INTEGRATION | NOT_STARTED | B-14, B-19 |
-| Environment label (demo/live) | — (app-wide banner) | `GET /environment` | EnvironmentInfo | public | NOT_STARTED* | READY_FOR_INTEGRATION | NOT_STARTED | — |
+| Environment label (demo/live) | — (app-wide banner) | `GET /environment` | EnvironmentInfo | public | IMPLEMENTED | READY_FOR_INTEGRATION | NOT_STARTED | — |
 | Demo sign-in (demo APK only) | auth/* (demo account picker) | `POST /auth/demo` | DemoSignInRequest / SignInResponse | public, demo only | NOT_STARTED* | READY_FOR_INTEGRATION | NOT_STARTED | B-28 |
 | Photo upload (footprints, Local Awareness) | community footprints/ROVA_02_Leave_a_Footprint.png; local awareness/* | `POST /media` (multipart), `GET /media/{id}` | MediaOut | user | NOT_STARTED* | READY_FOR_INTEGRATION | NOT_STARTED | live moderation policy (B-18) |
 | Report footprint / photo | community footprints/* | `POST /footprints/{id}/flags`, `POST /local-awareness/{id}/flags` | FootprintFlagRequest, FlagRequest | user | NOT_STARTED* | READY_FOR_INTEGRATION | NOT_STARTED | — |

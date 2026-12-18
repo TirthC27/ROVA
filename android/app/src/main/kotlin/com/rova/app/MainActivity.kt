@@ -1,12 +1,16 @@
 package com.rova.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rova.app.ui.AppShellViewModel
 import com.rova.app.ui.RovaAppShell
-import com.rova.core.common.config.AppConfig
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.navigation.FeatureEntry
 import dagger.hilt.android.AndroidEntryPoint
@@ -18,19 +22,25 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var featureEntries: Set<@JvmSuppressWildcards FeatureEntry>
 
-    @Inject
-    lateinit var appConfig: AppConfig
+    private val shellViewModel: AppShellViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splash = installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Keep the system splash until the start gate has decided (Task 12).
+        splash.setKeepOnScreenCondition { shellViewModel.startRoute.value == null }
+        if (savedInstanceState == null) shellViewModel.onDeepLink(intent?.dataString)
         setContent {
-            // Task 12 (Lane A) replaces the fixed theme with persisted Beach/Mountain +
-            // appearance preferences and adds the start gate.
-            RovaTheme {
-                RovaAppShell(featureEntries = featureEntries, isDemo = appConfig.isDemo)
+            val look by shellViewModel.appearance.collectAsStateWithLifecycle()
+            RovaTheme(visualTheme = look.visualTheme, appearance = look.appearance) {
+                RovaAppShell(featureEntries = featureEntries, viewModel = shellViewModel)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        shellViewModel.onDeepLink(intent.dataString)
     }
 }

@@ -158,6 +158,14 @@ Coverage of the final run:
 | Design-system and brand components on a device (TalkBack, real font scaling, animator settings) | Lane B ran JVM tests only; no feature screen uses the components yet. |
 | Brand goldens with the real masters | The masters do not exist (A-BRAND-01). |
 
+## 2026-12-18: Agent 1 (app shell, sign-in, intro, setup)
+
+Run from `android/` in the main checkout (lane mode off). No backend was called; nothing was run on a device or emulator.
+
+| Step | Command | Result |
+|---|---|---|
+| 1 App shell | `./scripts/gw.ps1 -GradleArgs :app:compileLiveDebugKotlin, :app:assembleDemoDebug, :app:testDemoDebugUnitTest, --tests, com.rova.app.ui.StartGateTest` | BUILD SUCCESSFUL (8 min 41 s). `StartGateTest`: 8 tests (intro, signed out, expired, server `setupRequired`, local setup incomplete, server onboarding completed, all done, all done offline without a profile). |
+
 ## 2026-12-17: Integration of all lanes on `android/initial` (coordinator)
 
 These ran after merging lanes B, C-contract, C-data (WIP), D and Demo.
