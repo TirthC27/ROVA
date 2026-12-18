@@ -48,7 +48,8 @@ class Footprint(Base):
     visibility: Mapped[str] = mapped_column(String(12), default="private", server_default="private")
     experience_tags: Mapped[list[str]] = mapped_column(ARRAY(String(24)), default=list, server_default=text("'{}'"))
     review: Mapped[str | None] = mapped_column(String(200))
-    photo_key: Mapped[str | None] = mapped_column(String(300))
+    photo_upload_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_uploads.id", ondelete="SET NULL"))
+    flag_count: Mapped[int] = mapped_column(default=0, server_default="0")
     moderation_status: Mapped[str] = mapped_column(String(24), default="visible", server_default="visible")
     same_experience_count: Mapped[int] = mapped_column(default=0, server_default="0")
     helpful_count: Mapped[int] = mapped_column(default=0, server_default="0")
@@ -81,3 +82,16 @@ class FootprintReaction(Base):
     kind: Mapped[str] = mapped_column(String(16), primary_key=True)
     created_at: Mapped[datetime] = created_at_col()
     __table_args__ = (CheckConstraint("kind in ('same_experience','helpful')", name="kind"),)
+
+
+class FootprintFlag(Base):
+    __tablename__ = "footprint_flags"
+    footprint_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("footprints.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    reason: Mapped[str] = mapped_column(String(24))
+    created_at: Mapped[datetime] = created_at_col()
+    __table_args__ = (
+        CheckConstraint(
+            "reason in ('inaccurate','offensive','spam','personal_info','inappropriate_photo','other')", name="reason"
+        ),
+    )

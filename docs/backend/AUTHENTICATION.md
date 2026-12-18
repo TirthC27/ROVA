@@ -25,6 +25,13 @@ The server verifies the ID token (`app/domains/auth/google.py`):
 
 If `ROVA_GOOGLE_OAUTH_CLIENT_IDS` is empty, the server returns `503 google_sign_in_not_configured`.
 
+## Demo sign-in (demo environment only)
+
+`POST /auth/demo {"account": "traveller"|"plus"|"creator"|"newcomer"|"admin"}` issues a normal ROVA session for a
+seeded demo account (identity provider `demo`). In live mode it returns **404 `demo_mode_disabled`**, and the
+live database can contain no `demo` identities (start-up check). Sessions, refresh, logout and authorization are
+otherwise identical. See docs/DEMO_AND_LIVE_MODES.md.
+
 ## Sessions
 
 * **Access token**: HS256 JWT (`ROVA_JWT_SIGNING_KEY`), `aud=rova-api`, `iss=rova`, claims `sub` (user id) and `sid`

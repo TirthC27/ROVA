@@ -36,9 +36,11 @@ class FootprintCreate(ApiModel):
     experience_tags: list[ExperienceTag] = Field(default_factory=list, max_length=6)
     review: str | None = Field(default=None, max_length=200)
     share_with_community: bool = False
+    photo_upload_id: uuid.UUID | None = Field(default=None, description="From POST /media (purpose footprint)")
 
 
 class FootprintUpdate(ApiModel):
+    photo_upload_id: uuid.UUID | None = Field(default=None, description="Set to attach; send null to remove.")
     experience_tags: list[ExperienceTag] | None = Field(default=None, max_length=6)
     review: str | None = Field(default=None, max_length=200)
     share_with_community: bool | None = None
@@ -101,3 +103,9 @@ class ReactionCounts(ApiModel):
     same_experience_count: int
     helpful_count: int
     my_reactions: list[Literal["same_experience", "helpful"]]
+
+
+class FootprintFlagRequest(ApiModel):
+    reason: Literal["inaccurate", "offensive", "spam", "personal_info", "inappropriate_photo", "other"] = Field(
+        description="'inappropriate_photo' hides the photo immediately pending moderator review."
+    )

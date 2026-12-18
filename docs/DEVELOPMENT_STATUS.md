@@ -3,7 +3,10 @@
 Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
 recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-_Last backend update: 2026-12-17, branch `backend/initial`._
+_Last backend update: 2026-12-17, branch `backend/initial`, contract 0.3.0._
+
+> Owner instruction: test through the **demo** environment and demo APK only. No live-mode testing or production
+> deployment until explicitly authorised. PR #1 stays a draft.
 
 ## Repository layout
 
@@ -34,6 +37,33 @@ _Last backend update: 2026-12-17, branch `backend/initial`._
 | Creators / referrals / rewards | Applications with audience info and terms version; DB-enforced capacity of 100; complimentary Plus; referral attribution with fraud rules; verified paid conversions; append-only points ledger with reversals; 2,500 active paying subscriber eligibility recorded for review only |
 | Internal admin | Creator review, programme terms, reward review, referral abuse report, Local Awareness moderation, Hidden Gem curation, destination integrity, provider health, Play product mapping, billing reconciliation, goodwill grants, data sources, map regions/packages, diagnostics |
 
+### Implemented and tested: demo/live and real-data work (2026-12-17)
+
+| Item | Scope |
+|---|---|
+| Demo/live separation | `ROVA_MODE`, separate DBs, mode stamp, live leak guard, demo sign-in, simulated payments through the real verification path, `GET /environment`, `X-ROVA-Mode`, leak-check script |
+| Demo seed/reset | `python -m app.demo.seed --reset [--with-maps]`: real Goa open data plus simulated users, crowds (68 places, 68 validated prediction models), tips, footprints, notifications, creator referrals and purchases; about 15 s without maps, about 60 s with map build |
+| Real Goa data | OSM boundaries (Goa + North Goa, South Goa, Kushavati), 125 Wikidata destinations, 71 licensed Commons photos, verified (GOA_DATA_VALIDATION.md) |
+| Real offline maps | Protomaps 2D (z0-15) + Mapterhorn/Copernicus terrain (z0-12) packages per region. Downloaded via the API with Range + SHA-256 and **rendered offline with 0 external requests** (MAPS_PIPELINE.md) |
+| Photo uploads | Re-encode (EXIF/GPS removed), private until approved, report-to-hide, moderator API, file deletion with the account |
+| Owner decisions applied | Footprint points creators-only; Trip Pass excluded from 2,500; Play multi-quantity verified (TRIP_PASS_PLAY_BILLING.md); creator terms drafted, not published; Local Awareness checked against references (no Plus gate) |
+| Credentials guide | docs/backend/CREDENTIALS_SETUP.md (Google OAuth, Play, Pub/Sub RTDN, FCM, R2/S3) |
+
+### Handover
+
+**docs/HANDOVER_KIRO_LOCAL.md** is the single entry point for Android integration: contract 0.3.0 and its hash,
+start/reset commands, demo accounts, maps, emulator/device configuration and known limitations.
+`scripts/smoke_demo_http.sh` passed 8/8 over real HTTP.
+
+### OpenStreetMap secondary source: merged 2026-12-17 (owner-approved)
+
+`backend/osm-secondary-source` was merged into `backend/initial`: 303 Goa destinations (125 Wikidata + 178 OSM),
+13/15 spot checks. Contract 0.3.0 is unchanged. Pre-merge regression: 103 tests passed including the optional
+pyosmium tests and the benchmark; the live Wikidata test passed; the demo seed and the HTTP smoke test (8/8)
+passed; isolation checks passed 8/8.
+
+**Scope freeze (owner, 2026-12-17):** no further feature expansion. Kiro Cloud handles integration issues only.
+
 ### Implemented but not integrated
 
 The whole API is in this state: **no Android client has called it yet** (B-25). Provider adapters for Google
@@ -42,10 +72,10 @@ and test-only clients (B-01 to B-04).
 
 ### Externally blocked
 
-* No destination, photo, place, boundary, map or terrain **data** is loaded, pending source approvals
-  (B-08 to B-11). Discovery endpoints return honest empty or unavailable states.
-* Creator applications return 503 until terms are published (B-17).
-* User photo uploads are not built (B-18).
+* **Live** database: no data loaded and no live testing, by instruction. The demo database holds the real Goa
+  data.
+* Live creator applications return 503 until the drafted terms are approved and published (B-17).
+* On-device MapLibre Native rendering and the demo APK are Kiro Local scope (B-28).
 
 ### Implemented, disabled pending owner approval
 
@@ -63,7 +93,7 @@ and test-only clients (B-01 to B-04).
 
 ### Contract
 
-`contracts/openapi.yaml` **0.2.0**, 77 paths, generated from code. Hash: see `contracts/openapi.sha256`.
+`contracts/openapi.yaml` **0.3.0**, 87 paths, generated from code. Hash: see `contracts/openapi.sha256`.
 
 ## Android
 

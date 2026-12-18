@@ -28,6 +28,11 @@ def period_key(kind: str, now: datetime, period: timedelta) -> str:
 
 
 async def schedule_due(session: AsyncSession, now: datetime | None = None) -> None:
+    from app.core.config import get_settings
+
     now = now or utcnow()
-    for kind, period in SCHEDULE.items():
+    schedule = dict(SCHEDULE)
+    if get_settings().is_demo:
+        schedule["demo_crowd_tick"] = timedelta(minutes=5)
+    for kind, period in schedule.items():
         await jobs.enqueue(session, kind, {}, dedupe_key=period_key(kind, now, period), max_attempts=3)

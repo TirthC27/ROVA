@@ -225,6 +225,12 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID, request_id: 
             .limit(1)
         )
     )
+    from app.core.models import MediaUpload
+    from app.core.storage import local_path
+
+    media_keys = list(
+        (await session.scalars(select(MediaUpload.storage_key).where(MediaUpload.owner_user_id == user_id))).all()
+    )
     await session.execute(text("SET LOCAL rova.ledger_maintenance = 'on'"))
     audit.record(
         session,
@@ -238,4 +244,6 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID, request_id: 
     )
     await session.execute(delete(User).where(User.id == user_id))
     await session.commit()
+    for key in media_keys:  # photo files are personal data: remove them after the rows are gone
+        local_path(key).unlink(missing_ok=True)
     return renewing

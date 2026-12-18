@@ -14,6 +14,7 @@ from app.core.db import dispose_engine, get_sessionmaker
 from app.core.errors import install_error_handlers
 from app.core.middleware import RequestContextMiddleware, configure_logging
 from app.domains.admin.router import router as admin_router
+from app.domains.auth.demo import router as demo_router
 from app.domains.auth.router import router as auth_router
 from app.domains.billing.router import router as billing_router
 from app.domains.creators.router import router as creators_router
@@ -22,12 +23,13 @@ from app.domains.discovery.local_awareness import router as local_awareness_rout
 from app.domains.discovery.router import router as discovery_router
 from app.domains.engagement.router import router as engagement_router
 from app.domains.maps.router import router as maps_router
+from app.domains.media.router import router as media_router
 from app.domains.notifications.router import router as notifications_router
 from app.domains.support.router import router as support_router
 from app.domains.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
-CONTRACT_VERSION = "0.2.0"
+CONTRACT_VERSION = "0.3.0"
 
 DESCRIPTION = """
 ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
@@ -38,11 +40,16 @@ ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
 * Errors: `{code, message, request_id, field_errors}`.
 * Retried mutations accept `Idempotency-Key`.
 * Crowd data is `observed | estimated | predicted | unavailable`; unavailable never means quiet.
+* Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 """
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    from app.core.mode import ensure_mode
+
+    async with get_sessionmaker()() as session:
+        await ensure_mode(session)  # refuses to start on a demo/live mismatch or demo artefacts in live
     yield
     await dispose_engine()
 
@@ -70,6 +77,7 @@ def create_app() -> FastAPI:
         )
     install_error_handlers(app)
     for r in (
+        demo_router,
         auth_router,
         users_router,
         discovery_router,
@@ -77,6 +85,7 @@ def create_app() -> FastAPI:
         crowds_router,
         maps_router,
         engagement_router,
+        media_router,
         notifications_router,
         support_router,
         billing_router,
@@ -94,7 +103,7 @@ def create_app() -> FastAPI:
         try:
             async with get_sessionmaker()() as session:
                 rev = await session.scalar(text("select version_num from alembic_version"))
-            return JSONResponse({"status": "ready", "migration": rev})
+            return JSONResponse({"status": "ready", "migration": rev, "mode": s.mode})
         except Exception:  # noqa: BLE001
             return JSONResponse({"status": "not_ready"}, status_code=503)
 

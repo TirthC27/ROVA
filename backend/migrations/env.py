@@ -28,8 +28,10 @@ def include_object(obj, name, type_, reflected, compare_to):  # noqa: ANN001
     if reflected and compare_to is None:
         if type_ == "table" and name not in OWN_TABLES:
             return False
-        if type_ in ("index", "unique_constraint", "foreign_key_constraint") and \
-                getattr(getattr(obj, "table", None), "name", None) not in OWN_TABLES:
+        if (
+            type_ in ("index", "unique_constraint", "foreign_key_constraint")
+            and getattr(getattr(obj, "table", None), "name", None) not in OWN_TABLES
+        ):
             return False
     return alembic_helpers.include_object(obj, name, type_, reflected, compare_to)
 

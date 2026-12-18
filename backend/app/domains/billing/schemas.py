@@ -10,7 +10,7 @@ from app.core.schemas import ApiModel, Money
 
 
 class ProviderProduct(ApiModel):
-    provider: Literal["google_play"]
+    provider: Literal["google_play", "demo"] = Field(description="'demo' only exists in the demo environment.")
     product_id: str
     base_plan_id: str | None
 
@@ -68,11 +68,14 @@ class EntitlementsResponse(ApiModel):
         "configured. Verify with GET /entitlements/keys."
     )
     offline_valid_until: datetime | None
+    simulated: bool = Field(description="True when any current entitlement comes from a simulated demo payment.")
     as_of: datetime
 
 
 class VerifyPurchaseRequest(ApiModel):
-    provider: Literal["google_play"]
+    provider: Literal["google_play", "demo"] = Field(
+        description="'demo' (simulated checkout) is accepted only in the demo environment; 403 in live."
+    )
     kind: Literal["subscription", "trip_pass"]
     product_id: str = Field(min_length=1, max_length=150)
     purchase_token: str = Field(min_length=10, max_length=2048)

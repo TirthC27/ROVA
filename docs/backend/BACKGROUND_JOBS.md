@@ -33,6 +33,8 @@ Redis or a separate broker is not required (ADR-005).
 
 | `ingest_wikidata` | `POST /internal/admin/ingestion/wikidata` | Imports destinations + licensed photos for a bbox (≤ 1 deg²). No-op with a warning when `ROVA_WIKIDATA_INGESTION_ENABLED=false` |
 
+| `demo_crowd_tick` | Scheduler, **demo mode only**, every 5 min | Inserts deterministic synthetic contributor observations for the current and previous two windows; the regular `crowd_aggregate` job turns them into conditions (`basis: simulated`). No-op in live |
+
 ## Operations
 
 * Run at least one worker. Two or more give redundancy, and the scheduler is safe with any number of workers.

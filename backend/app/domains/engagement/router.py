@@ -22,13 +22,14 @@ from app.domains.creators.models import Creator, PointsLedgerEntry
 from app.domains.discovery import service as discovery
 from app.domains.discovery.models import Destination
 from app.domains.engagement.models import Footprint as FootprintRow
-from app.domains.engagement.models import FootprintReaction, WishlistItem
+from app.domains.engagement.models import FootprintFlag, FootprintReaction, WishlistItem
 from app.domains.engagement.schemas import (
     CommunityFootprint,
     CommunityFootprintPage,
     CommunitySummary,
     Footprint,
     FootprintCreate,
+    FootprintFlagRequest,
     FootprintPage,
     FootprintUpdate,
     ReactionCounts,
@@ -36,6 +37,7 @@ from app.domains.engagement.schemas import (
     WishlistEntry,
     WishlistPage,
 )
+from app.domains.media import service as media
 from app.domains.users.service import has_consent
 
 router = APIRouter(tags=["wishlist-footprints"])
@@ -163,6 +165,7 @@ async def unsave(destination_id: uuid.UUID, p: CurrentUser, session: DB) -> Resp
 
 async def _footprint_out(session: AsyncSession, rows: list[FootprintRow]) -> list[Footprint]:
     sums = await _summaries(session, list({r.destination_id for r in rows}))
+    photos = await media.uploads_by_id(session, {r.photo_upload_id for r in rows})
     keys = [f"footprint:{r.user_id}:{r.destination_id}" for r in rows]
     earned: dict[str, tuple[int, str]] = {}
     if keys:
@@ -182,7 +185,7 @@ async def _footprint_out(session: AsyncSession, rows: list[FootprintRow]) -> lis
                 visibility=r.visibility,
                 experience_tags=r.experience_tags,
                 review=r.review,
-                photo_url=None,
+                photo_url=media.photo_url(photos.get(r.photo_upload_id), r.user_id),
                 points_awarded=e[0] if e and e[1] == str(r.id) else 0,
                 same_experience_count=r.same_experience_count,
                 helpful_count=r.helpful_count,
@@ -193,14 +196,12 @@ async def _footprint_out(session: AsyncSession, rows: list[FootprintRow]) -> lis
 
 
 async def _maybe_award(session: AsyncSession, fp: FootprintRow) -> None:
-    """1 point for the first location-verified footprint per destination (per user), capped daily."""
+    """1 point for the first location-verified footprint per destination, capped daily.
+    Owner decision 2026-12-17: footprint points are exclusive to active approved creators."""
     if not fp.location_verified:
         return
-    if get_settings().footprint_points_scope == "creators_only":
-        if not await session.scalar(
-            select(Creator.id).where(Creator.user_id == fp.user_id, Creator.status == "active")
-        ):
-            return
+    if not await session.scalar(select(Creator.id).where(Creator.user_id == fp.user_id, Creator.status == "active")):
+        return
     today = await session.scalar(
         select(func.count()).where(
             PointsLedgerEntry.user_id == fp.user_id,
@@ -264,6 +265,7 @@ async def create_footprint(
             visibility="community" if body.share_with_community else "private",
             experience_tags=list(dict.fromkeys(body.experience_tags)),
             review=body.review.strip() if body.review else None,
+            photo_upload_id=await media.claim_for(session, body.photo_upload_id, p.user_id, "footprint"),
         )
         session.add(fp)
         await session.flush()
@@ -314,6 +316,8 @@ async def _own(session: AsyncSession, fid: uuid.UUID, user_id: uuid.UUID) -> Foo
 @router.patch("/footprints/{footprint_id}", response_model=Footprint, responses=E, operation_id="updateFootprint")
 async def update_footprint(footprint_id: uuid.UUID, body: FootprintUpdate, p: CurrentUser, session: DB) -> Footprint:
     fp = await _own(session, footprint_id, p.user_id)
+    if "photo_upload_id" in body.model_fields_set:
+        fp.photo_upload_id = await media.claim_for(session, body.photo_upload_id, p.user_id, "footprint")
     if body.experience_tags is not None:
         fp.experience_tags = list(dict.fromkeys(body.experience_tags))
     if "review" in body.model_fields_set:
@@ -413,6 +417,7 @@ async def community(
     more = len(rows) > limit
     rows = rows[:limit]
     sums = await _summaries(session, list({r.destination_id for r in rows}))
+    photos = await media.uploads_by_id(session, {r.photo_upload_id for r in rows})
     mine: dict[uuid.UUID, list[str]] = {}
     if p and rows:
         for fid, kind in (
@@ -429,7 +434,7 @@ async def community(
             destination=sums[r.destination_id],
             experience_tags=r.experience_tags,
             review=r.review,
-            photo_url=None,
+            photo_url=media.photo_url(photos.get(r.photo_upload_id), p.user_id if p else None),
             verified=r.location_verified,
             visited_on=r.visited_at.date(),
             same_experience_count=r.same_experience_count,
@@ -550,3 +555,33 @@ async def remove_reaction(
     footprint_id: uuid.UUID, kind: Literal["same_experience", "helpful"], p: CurrentUser, session: DB
 ) -> ReactionCounts:
     return await _react(session, footprint_id, p.user_id, kind, False)
+
+
+FLAGS_TO_HIDE = 3
+
+
+@router.post(
+    "/footprints/{footprint_id}/flags",
+    status_code=204,
+    responses=E,
+    operation_id="flagFootprint",
+    summary="Report a community footprint (or its photo) for review",
+)
+async def flag_footprint(footprint_id: uuid.UUID, body: FootprintFlagRequest, p: CurrentUser, session: DB) -> Response:
+    fp = await session.get(FootprintRow, footprint_id, with_for_update=True)
+    if fp is None or fp.visibility != "community" or fp.moderation_status != "visible":
+        raise not_found("footprint")
+    res = await session.execute(
+        insert(FootprintFlag)
+        .values(footprint_id=fp.id, user_id=p.user_id, reason=body.reason)
+        .on_conflict_do_nothing()
+        .returning(FootprintFlag.user_id)
+    )
+    if res.scalar_one_or_none() is not None:
+        fp.flag_count += 1
+        if body.reason == "inappropriate_photo":
+            await media.hide_for_review(session, fp.photo_upload_id)
+        if fp.flag_count >= FLAGS_TO_HIDE:
+            fp.moderation_status = "hidden_pending_review"
+    await session.commit()
+    return Response(status_code=204)

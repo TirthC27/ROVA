@@ -145,7 +145,7 @@ class LocalAwarenessReport(Base):
     location = mapped_column(Geography("POINT", srid=4326, spatial_index=True), nullable=False)
     title: Mapped[str] = mapped_column(String(60))
     body: Mapped[str] = mapped_column(String(280))
-    photo_key: Mapped[str | None] = mapped_column(String(300))
+    photo_upload_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_uploads.id", ondelete="SET NULL"))
     location_verified: Mapped[bool] = mapped_column(Boolean)
     status: Mapped[str] = mapped_column(String(24), default="published", server_default="published")
     upvotes: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
@@ -184,6 +184,7 @@ class LocalAwarenessFlag(Base):
     created_at: Mapped[datetime] = created_at_col()
     __table_args__ = (
         CheckConstraint(
-            "reason in ('inaccurate','outdated','offensive','spam','personal_info','other')", name="reason"
+            "reason in ('inaccurate','outdated','offensive','spam','personal_info','inappropriate_photo','other')",
+            name="reason",
         ),
     )

@@ -42,6 +42,7 @@ from app.domains.discovery.schemas import (
 )
 from app.domains.discovery.schemas import LocalAwarenessCategory as CategoryOut
 from app.domains.discovery.service import freshness
+from app.domains.media import service as media
 from app.domains.users.models import User
 from app.domains.users.service import has_consent
 
@@ -64,6 +65,7 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
         return []
     cats = {c.code: c.label for c in (await session.scalars(select(LocalAwarenessCategory))).all()}
     ids = [r[0].id for r in rows]
+    photos = await media.uploads_by_id(session, {r[0].photo_upload_id for r in rows})
     my_votes: dict[uuid.UUID, int] = {}
     if viewer:
         my_votes = dict(
@@ -99,7 +101,7 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
                 if pl
                 else None,
                 destination_id=rep.destination_id,
-                photo_url=None,
+                photo_url=media.photo_url(photos.get(rep.photo_upload_id), viewer),
                 author=LocalAwarenessAuthor(display_name=name),
                 location_verified=rep.location_verified,
                 votes=LocalAwarenessVotes(up=rep.upvotes, down=rep.downvotes, my_vote=my_votes.get(rep.id)),
@@ -247,6 +249,7 @@ async def create(
             title=body.title.strip(),
             body=body.body.strip(),
             location_verified=True,
+            photo_upload_id=await media.claim_for(session, body.photo_upload_id, p.user_id, "local_awareness"),
             valid_until=utcnow() + VALIDITY,
         )
         session.add(rep)
@@ -335,6 +338,8 @@ async def flag(report_id: uuid.UUID, body: FlagRequest, p: CurrentUser, session:
     )
     if res.scalar_one_or_none() is not None:
         rep.flag_count += 1
+        if body.reason == "inappropriate_photo":
+            await media.hide_for_review(session, rep.photo_upload_id)
         if rep.flag_count >= FLAGS_TO_HIDE:
             rep.status = "hidden_pending_review"
     await session.commit()

@@ -114,7 +114,7 @@ async def entitlements_view(session: AsyncSession, user_id: uuid.UUID) -> Entitl
     now = utcnow()
     rows = (
         await session.execute(
-            select(Entitlement, Purchase.auto_renewing, Plan.code)
+            select(Entitlement, Purchase.auto_renewing, Plan.code, Purchase.provider)
             .outerjoin(Purchase, Purchase.id == Entitlement.purchase_id)
             .outerjoin(Plan, Plan.id == Purchase.plan_id)
             .where(
@@ -155,10 +155,11 @@ async def entitlements_view(session: AsyncSession, user_id: uuid.UUID) -> Entitl
                 auto_renewing=ar,
                 plan_code=code,
             )
-            for e, ar, code in rows
+            for e, ar, code, _ in rows
         ],
         offline_proof=proof,
         offline_valid_until=proof_until,
+        simulated=any(prov == "demo" for *_, prov in rows),
         as_of=now,
     )
 
@@ -274,7 +275,7 @@ async def apply_subscription(session: AsyncSession, purchase: Purchase, st: Subs
 async def apply_trip_pass(session: AsyncSession, purchase: Purchase, st: ProductState, plan: Plan) -> None:
     if purchase.state in STICKY:
         return
-    purchase.quantity = st.quantity
+    purchase.quantity = max(1, st.quantity)  # DB requires >= 1; a 0 from any provider is still rejected below
     purchase.order_id = purchase.order_id or st.order_id
     purchase.region_code, purchase.acknowledged = st.region_code, st.acknowledged
     purchase.is_paid = not st.is_test

@@ -112,3 +112,13 @@ async def housekeeping(session: AsyncSession, _: dict[str, Any]) -> None:
     await session.execute(delete(UsedIdToken).where(UsedIdToken.expires_at < now))
     await session.execute(delete(RefreshToken).where(RefreshToken.expires_at < now - timedelta(days=7)))
     await session.execute(delete(Job).where(Job.status == "succeeded", Job.finished_at < now - timedelta(days=7)))
+
+
+@handler("demo_crowd_tick")
+async def demo_crowd_tick(session: AsyncSession, _: dict[str, Any]) -> None:
+    """Demo mode only: synthetic contributor observations feeding the real crowd pipeline."""
+    if not get_settings().is_demo:
+        return
+    from app.demo import simulation
+
+    await simulation.tick(session)

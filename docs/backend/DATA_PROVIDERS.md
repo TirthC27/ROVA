@@ -20,6 +20,35 @@ decide or supply. Paid services are not enabled.
 | Object storage | Local filesystem (dev) or S3-compatible (AWS S3 / Cloudflare R2 / MinIO) presigned URLs | IMPLEMENTED (local + SigV4 presign tested against the AWS reference vector) | — | `ROVA_S3_*` (**missing**) | R2 has no egress fees; S3 egress is charged |
 | Rate limiting | Redis (optional) | IMPLEMENTED; in-memory fallback | — | `ROVA_REDIS_URL` (optional) | Small instance |
 
+## Added 2026-12-17
+
+| Domain | Provider | Status | Licence | Credentials |
+|---|---|---|---|---|
+| Region boundaries | OSM relations via Nominatim `lookup` (≤ 1 req/s, identifying UA) | IMPLEMENTED; Goa + 3 districts imported | ODbL 1.0 | none |
+| 2D basemap | Protomaps daily build + `pmtiles extract` (go-pmtiles 1.31.2) | IMPLEMENTED; real Goa packages built and render-verified | ODbL Produced Work | none |
+| 3D terrain | Mapterhorn planet PMTiles (Copernicus GLO-30 in India) | IMPLEMENTED for evaluation; owner confirmation pending (B-11) | Copernicus DEM licence (credit) | none |
+| Style / fonts / sprites | @protomaps/basemaps 5.7.2; basemaps-assets@028c18f | IMPLEMENTED | BSD-3 / CC0 style; SIL OFL fonts; MIT-derived sprites | none |
+
+The ingestion toggle (`ROVA_WIKIDATA_INGESTION_ENABLED`) now accepts the owner's approval; enable it in live when
+live mode is authorised. Ingestion takes `within_place_id`: items more than 1 km outside the region boundary are
+dropped, and each destination is linked to its district.
+
+## OpenStreetMap destinations (secondary source; merged 2026-12-17)
+
+* Input is a Geofabrik `.osm.pbf` extract (daily, ODbL). Bulk Overpass is not used: the public instances were at
+  capacity on 2026-12-17, and their usage policy discourages bulk queries.
+* `app/domains/discovery/osm_ingestion.py`: a two-pass streaming extractor using pyosmium 4.4.0 (optional
+  dependency group `ingest`). Tag and ID filters run in C++ and no node-location index is built. Goa (225 MB
+  western-zone extract) takes about 5 s.
+* Tags: natural=beach/bay/peak/cave_entrance, waterway=waterfall, tourism=viewpoint/museum, historic=fort/castle,
+  leisure=nature_reserve, place=island/islet. Named features only; nodes and ways (relations not imported).
+* Rules: 1 km region tolerance; merge by `wikidata=` tag (adds verified hours only); de-duplicate ≤ 300 m with
+  similar name or ≤ 150 m with the same category; strict opening_hours subset parser.
+* Provenance: `data_sources.key = osm-destinations`, `source_ref = node/<id>` / `way/<id>`, `source_url` links to
+  openstreetmap.org. Attribution: "© OpenStreetMap contributors".
+* Run: `uv sync --group ingest && uv run --group ingest python scripts/region_data.py import-osm --region goa --pbf <file>`.
+  Each processing attempt is capped at 5 minutes with at most 2 retries (operator rule, 2026-12-17).
+
 ## Wikidata ingestion details
 
 * One SPARQL query per job, bbox ≤ 1 deg² (`422 bbox_too_large` otherwise), `LIMIT 2000`, identifying User-Agent

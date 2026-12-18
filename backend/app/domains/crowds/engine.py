@@ -7,8 +7,8 @@ Methodology (docs/backend/CROWD_METHODOLOGY.md):
 * Aggregates count distinct contributors per destination per window. Counts below the minimum cohort
   (ROVA_CROWD_MIN_COHORT, default 5) are suppressed (stored as NULL) and never published.
 * The level is *relative busyness for that place*: the percentile of the current distinct-contributor
-  count within the destination's own last 28 days of windows. It needs at least
-  ROVA_CROWD_MIN_BASELINE_WINDOWS of history. It is a sample-based indicator, not a visitor count.
+  count within the destination's own publishable (>= k) windows of the last 28 days. It needs at least
+  ROVA_CROWD_MIN_BASELINE_WINDOWS such windows. It is a sample-based indicator, not a visitor count.
 * `observed` with `estimated_visitors` is only produced from authorized sources reporting real counts.
 """
 
@@ -135,8 +135,10 @@ async def aggregate_window(session: AsyncSession, window_start: datetime) -> int
                 .scalars()
                 .all()
             )
-            if len(hist) >= s.crowd_min_baseline_windows:
-                values = [v if v is not None else 0 for v in hist]  # suppressed windows rank below k
+            # Baseline = this place's own publishable windows (>= k contributors). Suppressed windows are
+            # excluded: counting them as zero would push every visible window to a high percentile.
+            values = [v for v in hist if v is not None]
+            if len(values) >= s.crowd_min_baseline_windows:
                 pct = sum(1 for v in values if v <= count) / len(values)
                 level = level_from_percentile(pct)
         await session.execute(
@@ -247,7 +249,7 @@ async def refresh_conditions(session: AsyncSession, now: datetime | None = None)
             values = dict(
                 status="estimated",
                 level=a.level,
-                basis="rova_contributor_sample",
+                basis="simulated" if s.is_demo else "rova_contributor_sample",
                 confidence=_confidence(a.contributor_count, baseline_sizes.get(dest_id, 0), s.crowd_min_cohort),
                 estimated_visitors=None,
                 sample_size_band=_band(a.contributor_count),

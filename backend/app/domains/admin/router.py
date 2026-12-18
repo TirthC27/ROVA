@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Request
+from fastapi.responses import FileResponse
 from pydantic import Field
 from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
@@ -708,6 +709,117 @@ async def queue_ingestion(body: IngestIn, p: AdminUser, session: DB, request: Re
         action="ingestion.queued",
         request_id=_rid(request),
         details={"bbox": list(b)},
+    )
+    await session.commit()
+    return Ok()
+
+
+class MediaModeration(ApiModel):
+    action: Literal["approve", "reject", "remove"]
+
+
+@router.get("/media", responses=E, operation_id="adminListMedia", summary="Photos awaiting moderation")
+async def list_media(
+    _: ReviewerUser,
+    session: DB,
+    status: Literal["pending_review", "approved", "rejected", "removed"] = "pending_review",
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> list[dict[str, Any]]:
+    from app.core.models import MediaUpload
+
+    rows = (
+        await session.scalars(
+            select(MediaUpload).where(MediaUpload.status == status).order_by(MediaUpload.created_at).limit(limit)
+        )
+    ).all()
+    base = get_settings().api_base_url.rstrip("/")
+    return [
+        {
+            "id": str(m.id),
+            "purpose": m.purpose,
+            "status": m.status,
+            "owner_user_id": str(m.owner_user_id),
+            "url": f"{base}/api/v1/internal/admin/media/{m.id}/file",
+            "created_at": m.created_at.isoformat(),
+        }
+        for m in rows
+    ]
+
+
+@router.get(
+    "/media/{media_id}/file",
+    responses=E,
+    operation_id="adminGetMediaFile",
+    response_class=FileResponse,
+    summary="Moderator view of any photo",
+)
+async def media_file(media_id: uuid.UUID, _: ReviewerUser, session: DB) -> FileResponse:
+    from app.core.models import MediaUpload
+
+    m = await session.get(MediaUpload, media_id)
+    if m is None:
+        raise not_found("photo")
+    return FileResponse(local_path(m.storage_key), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/media/{media_id}", response_model=Ok, responses=E, operation_id="adminModerateMedia")
+async def moderate_media(
+    media_id: uuid.UUID, body: MediaModeration, p: ReviewerUser, session: DB, request: Request
+) -> Ok:
+    from app.core.models import MediaUpload
+
+    m = await session.get(MediaUpload, media_id, with_for_update=True)
+    if m is None:
+        raise not_found("photo")
+    m.status = {"approve": "approved", "reject": "rejected", "remove": "removed"}[body.action]
+    m.reviewed_at, m.reviewer_user_id = utcnow(), p.user_id
+    audit.record(
+        session,
+        actor_type="admin",
+        actor_id=p.user_id,
+        action=f"media.{body.action}",
+        target_type="media",
+        target_id=m.id,
+        request_id=_rid(request),
+    )
+    await session.commit()
+    return Ok()
+
+
+@router.get("/abuse/footprints", responses=E, operation_id="adminFlaggedFootprints")
+async def flagged_footprints(_: AdminUser, session: DB) -> list[dict[str, Any]]:
+    from app.domains.engagement.models import Footprint
+
+    rows = (
+        await session.scalars(
+            select(Footprint)
+            .where(Footprint.moderation_status == "hidden_pending_review")
+            .order_by(Footprint.updated_at)
+        )
+    ).all()
+    return [{"id": str(r.id), "review": r.review, "flags": r.flag_count, "tags": r.experience_tags} for r in rows]
+
+
+@router.post("/abuse/footprints/{footprint_id}", response_model=Ok, responses=E, operation_id="adminModerateFootprint")
+async def moderate_footprint(
+    footprint_id: uuid.UUID, body: Moderate, p: AdminUser, session: DB, request: Request
+) -> Ok:
+    from app.domains.engagement.models import Footprint
+
+    r = await session.get(Footprint, footprint_id)
+    if r is None:
+        raise not_found("footprint")
+    r.moderation_status = "visible" if body.action == "restore" else "removed"
+    if body.action == "restore":
+        r.flag_count = 0
+    audit.record(
+        session,
+        actor_type="admin",
+        actor_id=p.user_id,
+        action=f"footprint.{body.action}",
+        target_type="footprint",
+        target_id=r.id,
+        request_id=_rid(request),
     )
     await session.commit()
     return Ok()

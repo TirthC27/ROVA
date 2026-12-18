@@ -21,8 +21,8 @@
    Rate limit: 60 fixes per user per hour.
 5. **Aggregation** (every 5 min, last two completed windows): distinct contributors per destination and window.
    **Counts below k = 5 are suppressed** (stored as NULL, never published).
-6. **Level**: the percentile of the current count within the destination's last 28 days of windows. Suppressed
-   windows rank below k. At least 12 windows of history are required. Thresholds: ≤ 40th percentile = low,
+6. **Level**: the percentile of the current count within the destination's publishable (≥ k) windows of the
+   last 28 days. Suppressed windows are excluded (ADR-B019). At least 12 such windows are required. Thresholds: ≤ 40th percentile = low,
    ≤ 80th = moderate, otherwise high.
 7. **Confidence**: high when count ≥ 4k and ≥ 200 baseline windows; medium when ≥ 2k and ≥ 48; otherwise low.
    Clients receive `sample_size_band` internally only. The public response has no counts.
@@ -65,3 +65,12 @@ See `app/domains/crowds/quiet.py`. In short:
 
 No claim of national coverage is made. Conditions exist only where enough opted-in contributors or an
 authorized source report data.
+
+## Demo simulation
+
+In the demo environment, `app/demo/simulation.py` generates synthetic contributors: deterministic hourly
+curves per category (beaches peak 16-18 h, forts late morning, temples early morning and evening, waterfalls
+midday) with a weekend uplift and ±25 % noise. It writes 10 weeks of hourly aggregate history plus live
+observations every 5 minutes. Everything downstream is the production engine. Published conditions carry
+`basis: "simulated"`. About 30 % of eligible demo destinations have no simulated data, so the unavailable
+states remain visible.

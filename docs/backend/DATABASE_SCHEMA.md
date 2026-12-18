@@ -6,6 +6,7 @@ All geometry is WGS84 (SRID 4326) stored as `geography` (distances in metres). A
 | Migration | Content |
 |---|---|
 | `0001` initial schema | Extensions, `sensitive` schema, every table, FK, unique/check constraint, GiST and trigram index |
+| `0003` demo/live + media | `deployment_marker` (demo/live stamp), `data_sources.is_simulated`, provider `demo` allowed for identities / plan products / purchases (only creatable in demo mode), `media_uploads`, `footprint_flags`, `photo_upload_id` on footprints and Local Awareness, flag reason `inappropriate_photo` |
 | `0002` integrity + reference data | Append-only triggers, points reversal check, creator capacity trigger, self-referral trigger; reference data: destination categories, Local Awareness categories (Transport/Expenses/Food), plan catalogue (INR 499, USD 5, Trip Pass INR 100/day min 3), creator programme row (capacity 100, terms unset) |
 
 Migrations insert **no** destinations, photos, crowd values, users or other content. Test data exists only in
@@ -166,3 +167,16 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `RV001` | creator capacity | 409 `creator_capacity_reached` |
 | `RV002` | self-referral | 422 `self_referral` (checked first in the service) |
 | `RV003` | invalid points reversal | 500 (programming error) |
+
+## Added in 0003
+
+| Table / column | Notes |
+|---|---|
+| `deployment_marker` | Singleton `(id=1, mode)`. Written on first API start; a different `ROVA_MODE` is refused |
+| `data_sources.is_simulated` | True only for the demo simulation source. Live leak check requires zero |
+| `media_uploads` | owner, purpose (footprint / local_awareness), storage key, re-encoded JPEG dimensions/size/SHA-256, status (pending_review / approved / rejected / removed), reviewer. Cascades on account deletion |
+| `footprints.photo_upload_id`, `footprints.flag_count`, `local_awareness_reports.photo_upload_id` | FK `ON DELETE SET NULL` |
+| `footprint_flags` | `(footprint_id, user_id)` PK, reason. 3 flags → hidden pending review |
+
+Deletion: media rows cascade with the account, and `delete_account` removes the photo files from storage after
+the commit (tested).

@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Csv = Annotated[list[str], NoDecode]
@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="ROVA_", env_file=".env", extra="ignore")
 
     environment: Literal["development", "test", "staging", "production"] = "development"
+    # demo = simulated data, demo sign-in and simulated payments (separate database). live = real providers only.
+    # Defaults to live so a misconfigured deployment can never silently serve demo behaviour.
+    mode: Literal["demo", "live"] = "live"
     api_base_url: str = "http://localhost:8000"
     log_level: str = "INFO"
 
@@ -69,7 +72,6 @@ class Settings(BaseSettings):
     # --- Community --------------------------------------------------------------------------
     community_min_cohort: int = 3
     footprint_verification_max_age_minutes: int = 30
-    footprint_points_scope: Literal["creators_only", "all_users"] = "creators_only"
 
     # --- Creator programme -------------------------------------------------------------------
     creator_capacity: int = 100
@@ -88,6 +90,13 @@ class Settings(BaseSettings):
     download_url_ttl_seconds: int = 3600
     download_signing_key: SecretStr = SecretStr("")
 
+    # --- User photo uploads ------------------------------------------------------------------------
+    media_max_bytes: int = 10 * 1024 * 1024
+    media_max_dimension: int = 2048
+    media_daily_limit: int = 20
+    # Uploads stay private to the uploader until a moderator approves them. Demo sets this to true.
+    media_auto_approve: bool = False
+
     # --- Owner-supplied contact addresses --------------------------------------------------------
     support_email: str | None = None
     travel_agency_contact_email: str | None = None
@@ -101,6 +110,16 @@ class Settings(BaseSettings):
         if isinstance(v, str):
             return [s.strip() for s in v.split(",") if s.strip()]
         return v
+
+    @model_validator(mode="after")
+    def _mode_guards(self) -> Settings:
+        if self.mode == "demo" and self.environment == "production":
+            raise ValueError("ROVA_MODE=demo is not allowed when ROVA_ENVIRONMENT=production")
+        return self
+
+    @property
+    def is_demo(self) -> bool:
+        return self.mode == "demo"
 
     @property
     def is_production(self) -> bool:
