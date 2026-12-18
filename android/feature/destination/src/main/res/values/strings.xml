@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="destination_title">Destination Details</string>
+    <string name="destination_about">About</string>
+    <string name="destination_crowd_now">Crowd now</string>
+    <string name="destination_crowd_insights">View crowd insights</string>
+    <string name="destination_view_on_map">View on map</string>
+    <string name="destination_navigate">Navigate</string>
+    <!-- Interim copy below (A-COPY-06, A-COPY-07, A-INV-04): not drawn in the reference. -->
+    <string name="destination_crowd_unavailable">Crowd data unavailable</string>
+    <string name="destination_crowd_simulated">Simulated</string>
+    <string name="destination_crowd_as_of">As of %1$s</string>
+    <string name="destination_crowd_stale_as_of">Out of date. Last update %1$s</string>
+    <string name="destination_hours">Opening hours</string>
+    <string name="destination_hours_unknown">Opening hours unknown</string>
+    <string name="destination_open_now">Open now</string>
+    <string name="destination_closed_now">Closed now</string>
+    <string name="destination_source">Source: %1$s</string>
+    <string name="destination_related">Related destinations</string>
+    <string name="destination_leave_footprint">Leave a footprint</string>
+    <string name="destination_wishlist_add">Save to wishlist</string>
+    <string name="destination_wishlist_remove">Remove from wishlist</string>
+    <string name="destination_wishlist_failed">Could not update your wishlist. Try again.</string>
+    <string name="destination_no_navigation_app">No navigation app is installed.</string>
+    <string name="destination_sign_in_title">Sign in to save places</string>
+    <string name="destination_sign_in_body">Your wishlist is kept with your ROVA account.</string>
+    <string name="destination_sign_in">Sign in</string>
+    <string name="destination_not_now">Not now</string>
+</resources>
