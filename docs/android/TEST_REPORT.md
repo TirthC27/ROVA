@@ -168,6 +168,15 @@ Run from `android/` in the main checkout (lane mode off). No backend was called;
 | 2 Sign-in | `./scripts/gw.ps1 -GradleArgs :feature:auth:testDebugUnitTest` | BUILD SUCCESSFUL (6 min 51 s). `SignInViewModelTest` (Robolectric, sdk 36): 12 tests, 0 failures (demo list ready/offline, LIVE without list, demo new user to setup, Google returning user to Explore, local setup incomplete to setup, cancelled silent, not configured, offline, 503 `_not_configured`, 500, 401). |
 | 3 Intro | `./scripts/gw.ps1 -GradleArgs :feature:onboarding:testDebugUnitTest` | BUILD SUCCESSFUL (5 min 5 s). `IntroViewModelTest`: 2 tests, 0 failures (completion persisted once and signals navigation; three pages in approved order). |
 
+## 2026-12-18: Agent 1 (batch 2: setup name, theme, permissions)
+
+Run from `android/` in the main checkout on `android/initial` (base e8b0e79), lane mode off. No backend was called; nothing was run on a device or emulator.
+
+| Step | Command | Result |
+|---|---|---|
+| 1 Setup tests | `./scripts/gw.ps1 -GradleArgs ':feature:setup:testDebugUnitTest',':app:assembleDemoDebug','--continue'` | `:feature:setup:testDebugUnitTest` passed: 27 tests, 0 failures, 0 skipped. `SetupNameViewModelTest` 12 (cached pre-fill, refresh fallback, no name → empty and Continue disabled, blank not saved, 60/61-character limit, trim then `updateDisplayName` → `markNameConfirmed` → `SetupThemeRoute`, saving state and double-tap guard, 422 field error, offline then retry, 500 generic error, session expired → `SignInRoute` replaceAll, saved typed name not overwritten). `SetupThemeViewModelTest` 5 (preselect current theme, Beach on first run, tap persists immediately without finishing the step, Continue → `syncPreferences` → `markThemeChosen` → `SetupPermissionsRoute`, offline sync does not block). `SetupPermissionsViewModelTest` 10 (consent off by default, location grant never grants consent, approximate-only grant, opt-in sends `LOCATION_CONTRIBUTION` + `PENDING_POLICY_VERSION` then stores locally, opt-in failure keeps it off with the offline message, revoke, finish order `markPermissionsExplained` → `completeOnboarding` → `ExploreRoute`, finish when `completeOnboarding` fails, denied permissions do not block, resume refresh). |
+| 2 Integration | same invocation: `:app:assembleDemoDebug` | **BUILD FAILED** (25 s) in `:feature:destination:compileDebugKotlin`: `DestinationScreen.kt:89` uses `RovaTheme.colors.error`, which does not exist (`RovaTheme.semantic.error`). That module is outside Agent 1's scope; Agent 2 fixed it on `android/lane-features` (c40bf71), which is not merged into `android/initial` yet. The first attempt (`:feature:setup:testDebugUnitTest :app:assembleDemoDebug`, 53 s) failed at the same task before the setup tests ran. The APK was not built, so the setup routes have not been exercised inside `:app` here. |
+
 ## 2026-12-17: Integration of all lanes on `android/initial` (coordinator)
 
 These ran after merging lanes B, C-contract, C-data (WIP), D and Demo.

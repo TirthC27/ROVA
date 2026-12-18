@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared chrome (auth-setup.md "Setup screens: shared chrome"). -->
+    <string name="setup_back">Back</string>
+    <!-- Each screen keeps its own reference step label until the owner picks one format (A-INV-03, A-COPY-03). -->
+    <string name="setup_step_name">Step 1 of 3</string>
+    <string name="setup_step_theme">2 / 3</string>
+    <string name="setup_step_permissions">Setup 3 of 3</string>
+    <string name="setup_continue">Continue</string>
+    <!-- INTERIM copy, owner approval pending (A-COPY-04). -->
+    <string name="setup_saving">Saving…</string>
+
+    <!-- INV-SET-01 approved copy. -->
+    <string name="setup_name_headline">What should we call you?</string>
+    <string name="setup_name_subtitle">Make ROVA a little more yours.</string>
+    <string name="setup_name_label">Your name</string>
+    <string name="setup_name_helper">You can change this later.</string>
+    <!-- INTERIM copy, owner approval pending (A-COPY-04). -->
+    <string name="setup_name_too_long">Use %1$d characters or fewer.</string>
+    <string name="setup_name_invalid">This name can’t be used. Try a different one.</string>
+    <string name="setup_name_offline">You’re offline. Connect to the internet to save your name.</string>
+    <string name="setup_name_error">Something went wrong. We couldn’t save your name right now.</string>
+
+    <!-- INV-SET-02 approved copy. -->
+    <string name="setup_theme_headline">Where do you feel at home?</string>
+    <string name="setup_theme_subtitle">Choose your app theme.</string>
+    <string name="setup_theme_beach">Beach</string>
+    <string name="setup_theme_mountain">Mountain</string>
+    <string name="setup_theme_helper">Change anytime in Settings.</string>
+
+    <!-- INV-SET-03 approved copy. -->
+    <string name="setup_permissions_headline">Ready to explore?</string>
+    <string name="setup_permissions_subtitle">Choose what ROVA can access.</string>
+    <string name="setup_permission_location">Location</string>
+    <string name="setup_permission_location_body">Nearby places and navigation</string>
+    <string name="setup_permission_notifications">Notifications</string>
+    <string name="setup_permission_notifications_body">Crowd and local alerts</string>
+    <string name="setup_permission_allow">Allow</string>
+    <string name="setup_permissions_consent_note">With your consent, location data helps estimate crowds.</string>
+    <string name="setup_start_exploring">Start exploring</string>
+    <string name="setup_not_now">Not now</string>
+    <!-- INTERIM copy, owner approval pending (A-COPY-04): permission row states. -->
+    <string name="setup_permission_granted">Allowed</string>
+    <string name="setup_permission_approximate">Approximate location allowed</string>
+    <string name="setup_permission_denied">Not allowed. You can still choose an area by hand.</string>
+    <string name="setup_permission_notifications_denied">Not allowed. You can turn this on later in system settings.</string>
+    <string name="setup_permission_open_settings">Settings</string>
+    <string name="setup_permission_open_settings_a11y">Open system settings for ROVA</string>
+    <!--
+        INTERIM consent disclosure, owner approval pending (A-COPY-04). Describes only what the
+        contract states for POST /crowds/observations and PUT /me/consents/location_contribution.
+        The policy version is pending (B-13).
+    -->
+    <string name="setup_consent_title">Help estimate crowds</string>
+    <string name="setup_consent_body">Optional. When on, ROVA may send location fixes while you use the app. Each fix is matched to a nearby destination and reduced to that destination and a 15-minute window. Your coordinates and account ID are not stored, and fixes away from a destination are discarded. Allowing location does not turn this on.</string>
+    <string name="setup_consent_revoke">You can turn this off anytime in Settings. Turning it off stops new contributions straight away.</string>
+    <string name="setup_consent_offline">You’re offline. Your choice wasn’t saved. You can change it later in Settings.</string>
+    <string name="setup_consent_error">We couldn’t save your choice. You can change it later in Settings.</string>
+</resources>

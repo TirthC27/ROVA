@@ -197,3 +197,30 @@ _Feature lanes add one section per screen using this template:_
 - States handled: loading, content, offline (cached detail), not found / error, session expired, not configured; crowd unavailable (never shown as a level), crowd simulated (labelled), crowd stale (as-of).
 - Caching: repository cache; wishlist is offline-first in `:core:data`.
 - Integration status: see INTEGRATION_MATRIX.md
+
+### Name setup (`SetupNameRoute`) — Agent 1 (batch 2), 2026-12-18
+- Endpoints: GET /me via `ProfileRepository.observeProfile()` (cache) with `refreshProfile()` fallback for the pre-fill; PATCH /me `{display_name}` via `updateDisplayName`.
+- Required response fields: `Me.display_name`, `Me.setup_required` (cleared by the server once the name is set; read by the start gate).
+- Request fields sent: `display_name`, trimmed, 1–60 characters, no control characters (checked on the client before sending).
+- Auth / entitlement: Account
+- States handled: pre-filled, empty (Continue disabled), too long, server `422` field error (server message or interim copy), saving, offline (error, Continue retries; no pending `/me` queue), other failure, session expired (`replaceAll(SignInRoute)`).
+- Caching: none in the ViewModel; typed value kept in `SavedStateHandle`. Step flag `nameConfirmed` in DataStore.
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Theme setup (`SetupThemeRoute`) — Agent 1 (batch 2), 2026-12-18
+- Endpoints: PATCH /me/preferences via `ProfileRepository.syncPreferences` on Continue (best effort, 5 s cap).
+- Required response fields: none read on this screen.
+- Request fields sent: `travel_theme` and `appearance` (what `syncPreferences` sends). Consent is not sent here.
+- Auth / entitlement: Account
+- States handled: preselected current theme, selected (applied immediately through `UserPreferencesRepository.setVisualTheme`), continuing; offline or failed sync does not block.
+- Caching: DataStore (`visualTheme`, step flag `themeChosen`).
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Permission setup (`SetupPermissionsRoute`) — Agent 1 (batch 2), 2026-12-18
+- Endpoints: PUT /me/consents/location_contribution via `ProfileRepository.setConsent(LOCATION_CONTRIBUTION, granted, PENDING_POLICY_VERSION)` only when the user flips the crowd-contribution switch; PATCH /me `{onboarding_completed: true}` via `completeOnboarding()` on finish (best effort, 5 s cap).
+- Required response fields: none read on this screen.
+- Request fields sent: `granted`, `policy_version` = `"pending-b13"` (constant `PENDING_POLICY_VERSION`, pending B-13).
+- Auth / entitlement: Account
+- States handled: location not asked / granted precise / approximate only / denied / permanently denied (Settings link) / revoked; notifications not asked / granted / denied (Settings link) / not applicable below API 33 (shown as allowed); consent off by default, saving, offline or failed (switch keeps the confirmed value); finishing. Denying anything never blocks setup.
+- Caching: DataStore (`crowdContributionConsent` after a successful PUT, step flag `permissionsExplained`).
+- Integration status: see INTEGRATION_MATRIX.md

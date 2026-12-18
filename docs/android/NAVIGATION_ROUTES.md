@@ -22,9 +22,9 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `StartRoute` | none | app | Launch | Intro / SignIn / Setup* / Explore | Public | IMPLEMENTED |
 | `IntroRoute` | none | feature/onboarding | Start (first launch), Settings (replay) | SignIn (Next on page 3, or Skip) | Public | IMPLEMENTED |
 | `SignInRoute` | none | feature/auth | Intro, session expired, Settings logout | SetupName (first run) / Explore (returning) | Public | IMPLEMENTED |
-| `SetupNameRoute` | none | feature/setup | SignIn (first run) | SetupTheme | Account | NOT_STARTED |
-| `SetupThemeRoute` | none | feature/setup | SetupName | SetupPermissions | Account | NOT_STARTED |
-| `SetupPermissionsRoute` | none | feature/setup | SetupTheme | Explore (replaces the stack) | Account | NOT_STARTED |
+| `SetupNameRoute` | none | feature/setup | SignIn (first run), start gate | SetupTheme; Back exits the app (no earlier in-flow destination) | Account | IMPLEMENTED (Agent 1 batch 2) |
+| `SetupThemeRoute` | none | feature/setup | SetupName | SetupPermissions; Back to SetupName | Account | IMPLEMENTED (Agent 1 batch 2) |
+| `SetupPermissionsRoute` | none | feature/setup | SetupTheme | Explore (replaces the stack); Back to SetupTheme | Account | IMPLEMENTED (Agent 1 batch 2) |
 | `ExploreRoute` (tab) | none | feature/explore | Bottom bar, Setup done | Search, LocalAwareness, CommunityFootprints, HiddenGems, Destination, CreatorProgram, Notifications, Profile | Public | IMPLEMENTED (Agent 2, `android/lane-features`; not yet in `:app`) |
 | `QuietNearbyRoute` (tab) | none | feature/quietnearby | Bottom bar | Destination, CrowdInsights, MapDiscovery, PlusUpgrade(CROWD_PREDICTIONS), Wishlist | Public | IN_PROGRESS (temporary scaffold destination) |
 | `OfflineMapsRoute` (tab) | none | feature/offlinemaps | Bottom bar | OfflineSearch, OfflineViewer, OfflineStorage, Terrain | Public | IN_PROGRESS (temporary scaffold destination) |
