@@ -27,9 +27,7 @@ import com.rova.core.data.repository.SupportRepository
 import com.rova.core.data.repository.UserPreferencesRepository
 import com.rova.core.data.repository.WishlistRepository
 import com.rova.core.data.sync.DataSync
-import com.rova.core.data.testing.FakeTokenSource
 import com.rova.core.maps.manifest.OfflineManifestSource
-import com.rova.core.network.auth.AuthTokenSource
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -50,8 +48,8 @@ import javax.inject.Singleton
 
 /**
  * The `:core:data` Hilt graph with the real `:core:network`, `:core:database`, `:core:datastore`
- * and `:core:maps` modules. Only what the app module or `:core:session` will bind is supplied
- * here ([AppConfig], [AuthTokenSource]).
+ * and `:core:maps` modules, plus the real `:core:session` binding of `AuthTokenSource`. Only what
+ * the app module binds is supplied here ([AppConfig]).
  */
 @HiltAndroidTest
 @Config(application = HiltTestApplication::class)
@@ -112,9 +110,5 @@ class DataGraphTest {
             versionName = "0.1.0-test",
             mode = AppMode.LIVE,
         )
-
-        @Provides
-        @Singleton
-        fun tokenSource(): AuthTokenSource = FakeTokenSource(null)
     }
 }
