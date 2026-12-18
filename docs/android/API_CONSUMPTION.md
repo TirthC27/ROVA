@@ -285,3 +285,20 @@ _Feature lanes add one section per screen using this template:_
 - States handled: loading, content, optimistic toggle reverted on failure (snackbar), offline, session expired, error; permission denied/disabled banner; empty alert list.
 - Caching: none in the ViewModel.
 - Integration status: see INTEGRATION_MATRIX.md
+### Settings and Privacy (`SettingsRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: PATCH /me/preferences {travel_theme, appearance} via `ProfileRepository.syncPreferences` (best effort, 5 s timeout, after the local DataStore write); POST /auth/logout via `SessionRepository.logout`; GET /entitlements through `PlusGate.entitlements` (Manage subscription → `SubscriptionRoute` for Plus, `PlusPlansRoute` otherwise).
+- Required response fields: none beyond the synced preferences.
+- Request fields sent: `travel_theme`, `appearance`.
+- Auth / entitlement: Account
+- States handled: theme/appearance apply at once and stay applied offline or on sync failure; privacy policy row shows "Not configured yet" (A-INV-01, B-13); replay intro (`resetIntro` → `IntroRoute`); links to `NotificationPreferencesRoute`, `PrivacyRoute` (also Delete account), `OfflineStorageRoute`, system app details (location). App version from `AppConfig.versionName`. Demo section only when `Optional<DemoControls>` is present: dataset label, simulated-location switch, reset with confirmation → `resetDemoData` → `replaceAll(SignInRoute)` (reset revokes sessions).
+- Caching: DataStore (`UserPreferencesRepository`).
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Privacy (`PrivacyRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /me (consents) via `refreshProfile`; PUT /me/consents/{purpose} via `setConsent` (all four purposes, revocable; `location_contribution` also updates the local DataStore copy); GET /me/export via `exportData`; POST /me/delete via `deleteAccount`, then `SessionRepository.onAccountDeleted` → `replaceAll(SignInRoute)`.
+- Required response fields: `consents[] {purpose, granted, policy_version}`; export `generated_at` + `data` (JSON text); deletion `subscription_notice`.
+- Request fields sent: `granted`, `policy_version` (interim `pending-b13` when granting, as setup does; revocation reuses the stored version, B-13); `{"confirm": "DELETE"}` (repository).
+- Auth / entitlement: Account
+- States handled: loading, content, offline (cached consents read-only), session expired, error; consent failure keeps the server state with a snackbar; export summary (date, size) and share through a FileProvider (`${applicationId}.rova.dataexport`, cache `exports/`); deletion always behind a confirmation dialog; `subscription_notice` shown before sign-in.
+- Caching: none in the ViewModel.
+- Integration status: see INTEGRATION_MATRIX.md
