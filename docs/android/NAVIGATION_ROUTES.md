@@ -20,8 +20,8 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | Route | Arguments | Owner module | Reached from | Leads to | Auth | Status |
 |---|---|---|---|---|---|---|
 | `StartRoute` | none | app | Launch | Intro / SignIn / Setup* / Explore | Public | IMPLEMENTED |
-| `IntroRoute` | none | feature/onboarding | Start (first launch), Settings (replay) | SignIn (Next on page 3, or Skip) | Public | NOT_STARTED |
-| `SignInRoute` | none | feature/auth | Intro, session expired, Settings logout | SetupName (first run) / Explore (returning) | Public | NOT_STARTED |
+| `IntroRoute` | none | feature/onboarding | Start (first launch), Settings (replay) | SignIn (Next on page 3, or Skip) | Public | IMPLEMENTED |
+| `SignInRoute` | none | feature/auth | Intro, session expired, Settings logout | SetupName (first run) / Explore (returning) | Public | IMPLEMENTED |
 | `SetupNameRoute` | none | feature/setup | SignIn (first run) | SetupTheme | Account | NOT_STARTED |
 | `SetupThemeRoute` | none | feature/setup | SetupName | SetupPermissions | Account | NOT_STARTED |
 | `SetupPermissionsRoute` | none | feature/setup | SetupTheme | Explore (replaces the stack) | Account | NOT_STARTED |

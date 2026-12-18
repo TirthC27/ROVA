@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Approved copy: ROVA_ONBOARDING_DESIGN_RULES.md §4 (onboarding.md). -->
+    <string name="intro_skip">Skip</string>
+    <string name="intro_1_headline">Escape the crowds.</string>
+    <string name="intro_1_body">Find quieter places with live crowd insights.</string>
+    <string name="intro_2_headline">Go beyond the obvious.</string>
+    <!-- A-COPY-02 interim: deletion-only text ("and local experiences" removed, excluded feature). -->
+    <string name="intro_2_body">Discover hidden gems.</string>
+    <string name="intro_3_headline">Offline. Never lost.</string>
+    <string name="intro_3_body">Download maps and explore without internet.</string>
+    <!-- Accessibility labels for the next button (not visible copy). -->
+    <string name="intro_next_a11y">Next page</string>
+    <string name="intro_next_last_a11y">Continue to sign in</string>
+    <!-- A-ART-01 placeholder label. -->
+    <string name="intro_illustration_pending">illustration pending</string>
+</resources>

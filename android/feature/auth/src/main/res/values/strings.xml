@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Approved copy (auth-setup.md INV-AUTH-01). -->
+    <string name="auth_headline">Find your\nown way.</string>
+    <string name="auth_continue_google">Continue with Google</string>
+    <string name="auth_terms">Terms</string>
+    <string name="auth_legal_separator">•</string>
+    <string name="auth_privacy">Privacy</string>
+    <!-- Placeholder label for the artwork slot (A-ART-02). -->
+    <string name="auth_artwork_pending">Artwork pending</string>
+    <!-- A-AUTH-01 interim wording. -->
+    <string name="auth_not_configured">Sign-in not configured</string>
+    <!-- INTERIM copy, owner approval pending (A-COPY-04). -->
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="auth_offline">You’re offline. Connect to the internet to sign in.</string>
+    <string name="auth_rejected">We couldn’t verify this account. Try again.</string>
+    <string name="auth_no_account">No Google account was found on this device.</string>
+    <!-- Generic error copy reused from INV-SYS-06. -->
+    <string name="auth_server_error">Something went wrong. We couldn’t load this right now.</string>
+    <string name="auth_try_again">Try again</string>
+    <!-- DEMO flavour only: labelled demo affordance (DEMO_MODE.md). -->
+    <string name="auth_demo_accounts_title">Demo accounts</string>
+    <string name="auth_demo_accounts_note">Simulated test accounts from the demo backend.</string>
+    <string name="auth_demo_accounts_unavailable">Demo accounts are unavailable. Check the demo backend connection.</string>
+</resources>

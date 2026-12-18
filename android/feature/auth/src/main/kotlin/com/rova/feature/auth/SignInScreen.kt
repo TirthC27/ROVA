@@ -1,0 +1,199 @@
+package com.rova.feature.auth
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rova.core.brand.RovaBrandTreatment
+import com.rova.core.brand.RovaWordmark
+import com.rova.core.designsystem.component.RovaCard
+import com.rova.core.designsystem.component.RovaSecondaryButton
+import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.navigation.RovaNavigator
+
+/**
+ * INV-AUTH-01 Google sign-in (`SignInRoute`). Artwork, brand overlay and Google button are
+ * separate layers; the artwork slot is a placeholder until A-ART-02 is supplied.
+ * DEMO builds add a labelled demo account list (from `GET /environment`).
+ */
+@Composable
+fun SignInScreen(navigator: RovaNavigator, viewModel: SignInViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.destination) {
+        state.destination?.let {
+            viewModel.onNavigated()
+            navigator.replaceAll(it)
+        }
+    }
+    val context = LocalContext.current
+    SignInContent(
+        state = state,
+        onGoogle = { viewModel.signInWithGoogle(context) },
+        onDemoAccount = viewModel::signInWithDemoAccount,
+        onRetryDemoAccounts = viewModel::loadDemoAccounts,
+    )
+}
+
+private val ArtTop = Color(0xFFB8703F)
+private val ArtBottom = Color(0xFF5A2A18)
+private val ScrimBottom = Color(0xFF2A140C)
+private val OnArt = Color(0xFFF7EBD6)
+
+@Composable
+internal fun SignInContent(
+    state: SignInUiState,
+    onGoogle: () -> Unit,
+    onDemoAccount: (String) -> Unit,
+    onRetryDemoAccounts: () -> Unit,
+) {
+    Box(Modifier.fillMaxSize()) {
+        // Artwork slot (A-ART-02 placeholder): flat warm gradient, no fabricated photo.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(ArtTop, ArtBottom))),
+        ) {
+            Text(
+                text = stringResource(R.string.auth_artwork_pending),
+                style = RovaTheme.typography.labelSmall,
+                color = OnArt.copy(alpha = 0.7f),
+                modifier = Modifier.align(Alignment.Center),
+            )
+        }
+        // Bottom scrim for legible text over the artwork.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to ScrimBottom)),
+        )
+        Column(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = RovaTheme.spacing.screenHorizontal, vertical = RovaTheme.spacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            RovaWordmark(treatment = RovaBrandTreatment.Reversed, decorative = false)
+            Box(Modifier.heightIn(min = 200.dp))
+            Text(
+                text = stringResource(R.string.auth_headline),
+                style = RovaTheme.typography.display,
+                color = OnArt,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+            Box(Modifier.heightIn(min = RovaTheme.spacing.xl))
+            RovaSecondaryButton(
+                text = stringResource(if (state.busyTarget == SignInViewModel.GOOGLE) R.string.auth_signing_in else R.string.auth_continue_google),
+                onClick = onGoogle,
+                enabled = !state.busy,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            state.message?.let { message ->
+                Text(
+                    text = stringResource(message.textRes()),
+                    style = RovaTheme.typography.bodySmall,
+                    color = OnArt,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .padding(top = RovaTheme.spacing.sm)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            state.demoAccounts?.let { demo ->
+                DemoAccountList(demo, state, onDemoAccount, onRetryDemoAccounts)
+            }
+            Row(
+                Modifier.padding(top = RovaTheme.spacing.lg).navigationBarsPadding(),
+                horizontalArrangement = Arrangement.spacedBy(RovaTheme.spacing.xs),
+            ) {
+                // Targets are not configured yet (A-INV-01): shown as plain text, not links.
+                Text(stringResource(R.string.auth_terms), style = RovaTheme.typography.labelSmall, color = OnArt)
+                Text(stringResource(R.string.auth_legal_separator), style = RovaTheme.typography.labelSmall, color = OnArt)
+                Text(stringResource(R.string.auth_privacy), style = RovaTheme.typography.labelSmall, color = OnArt)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DemoAccountList(
+    demo: DemoAccountsState,
+    state: SignInUiState,
+    onDemoAccount: (String) -> Unit,
+    onRetry: () -> Unit,
+) {
+    RovaCard(Modifier.fillMaxWidth().padding(top = RovaTheme.spacing.lg)) {
+        Column(
+            Modifier.padding(RovaTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(RovaTheme.spacing.xs),
+        ) {
+            Text(
+                stringResource(R.string.auth_demo_accounts_title),
+                style = RovaTheme.typography.titleSmall,
+                color = RovaTheme.colors.textPrimary,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(R.string.auth_demo_accounts_note), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
+            when (demo) {
+                DemoAccountsState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+                is DemoAccountsState.Unavailable -> {
+                    Text(
+                        stringResource(if (demo.offline) R.string.auth_offline else R.string.auth_demo_accounts_unavailable),
+                        style = RovaTheme.typography.bodySmall,
+                        color = RovaTheme.colors.textPrimary,
+                    )
+                    RovaSecondaryButton(text = stringResource(R.string.auth_try_again), onClick = onRetry, modifier = Modifier.fillMaxWidth())
+                }
+                is DemoAccountsState.Ready -> demo.accounts.forEach { account ->
+                    RovaSecondaryButton(
+                        text = if (state.busyTarget == account.key) stringResource(R.string.auth_signing_in) else account.key,
+                        onClick = { onDemoAccount(account.key) },
+                        enabled = !state.busy,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(account.description, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+private fun SignInMessage.textRes(): Int = when (this) {
+    SignInMessage.NOT_CONFIGURED -> R.string.auth_not_configured
+    SignInMessage.OFFLINE -> R.string.auth_offline
+    SignInMessage.SERVER_ERROR -> R.string.auth_server_error
+    SignInMessage.REJECTED -> R.string.auth_rejected
+    SignInMessage.NO_ACCOUNT -> R.string.auth_no_account
+}
