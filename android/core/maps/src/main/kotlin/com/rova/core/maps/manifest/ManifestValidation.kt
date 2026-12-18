@@ -48,16 +48,30 @@ object ManifestValidation {
      */
     fun installPath(asset: ManifestAsset): String? = when (asset.role) {
         AssetRole.TILES -> TILES_FILE
-        AssetRole.STYLE -> STYLE_FILE
+        // Contract 0.3.0: `style-light.json` and `style-dark.json`, told apart by `details.flavor`.
+        AssetRole.STYLE -> when (val flavor = asset.flavor) {
+            null -> STYLE_FILE
+            else -> if (FLAVOR.matches(flavor)) "style-$flavor.json" else null
+        }
         AssetRole.GLYPHS, AssetRole.SPRITE -> {
             val path = asset.detailsPath
             when {
-                path == null -> "extra/${asset.sha256}"
+                // Contract 0.3.0: one zip archive per role, unpacked after verification.
+                path == null -> if (asset.role == AssetRole.GLYPHS) GLYPHS_ZIP else SPRITES_ZIP
                 isSafeRelativePath(path) -> "${if (asset.role == AssetRole.GLYPHS) GLYPHS_DIR else SPRITE_DIR}/$path"
                 else -> null
             }
         }
     }
+
+    /** True for the 0.3.0 `glyphs.zip` / `sprites.zip` archives. */
+    fun isArchive(installPath: String): Boolean = installPath == GLYPHS_ZIP || installPath == SPRITES_ZIP
+
+    /** Styles and the 0.3.0 archives are shared by every region and stored once, keyed by sha256. */
+    fun isShared(installPath: String): Boolean =
+        installPath == STYLE_FILE || (installPath.startsWith("style-") && installPath.endsWith(".json")) || isArchive(installPath)
+
+    private val FLAVOR = Regex("^[a-z][a-z0-9-]{0,31}$")
 
     fun isSafeRelativePath(path: String): Boolean {
         if (path.isEmpty() || path.length > 200 || path.startsWith("/") || path.contains('\\') || path.contains('\u0000')) return false
@@ -75,4 +89,10 @@ object ManifestValidation {
     const val STYLE_FILE = "style.json"
     const val GLYPHS_DIR = "glyphs"
     const val SPRITE_DIR = "sprite"
+    const val GLYPHS_ZIP = "glyphs.zip"
+    const val SPRITES_ZIP = "sprites.zip"
+
+    /** Directories the 0.3.0 archives are unpacked into, inside the shared asset directory. */
+    const val GLYPHS_UNZIPPED = "glyphs"
+    const val SPRITES_UNZIPPED = "sprites"
 }

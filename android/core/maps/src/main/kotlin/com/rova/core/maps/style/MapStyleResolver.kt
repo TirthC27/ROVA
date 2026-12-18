@@ -7,6 +7,7 @@ import com.rova.core.common.dispatchers.RovaDispatchers
 import com.rova.core.maps.MapSource
 import com.rova.core.maps.OfflineRegionManager
 import com.rova.core.maps.manifest.ManifestValidation
+import com.rova.core.maps.offline.PackageFiles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -45,6 +46,7 @@ class DefaultMapStyleResolver @Inject constructor(
     private val config: AppConfig,
     private val manager: OfflineRegionManager,
     private val assets: BundledMapAssets,
+    private val files: PackageFiles,
     @Dispatcher(RovaDispatchers.IO) private val io: CoroutineDispatcher,
 ) : MapStyleResolver {
 
@@ -60,19 +62,36 @@ class DefaultMapStyleResolver @Inject constructor(
             ?: return ResolvedMapStyle.Unavailable(UnavailableReason.OFFLINE_PACKAGE_MISSING)
         return withContext(io) {
             val dir = File(installed.directory)
-            val packageStyle = File(dir, ManifestValidation.STYLE_FILE)
-            val template = if (packageStyle.isFile) packageStyle.readText() else assets.styleTemplate()
+            val tilesPath = File(dir, ManifestValidation.TILES_FILE).absolutePath
+            val shared = SharedPackageAssets.resolve(files, dir, flavor = LIGHT)
             val json = runCatching {
-                OfflineStyleWriter.write(
-                    style = template,
-                    tilesPath = File(dir, ManifestValidation.TILES_FILE).absolutePath,
-                    glyphsUrl = packageGlyphsUrl(dir) ?: assets.glyphsUrl(),
-                    spriteUrl = packageSpriteUrl(dir) ?: assets.spriteUrl(),
-                    attribution = installed.attribution,
-                )
+                if (shared.styleFile != null) {
+                    // Contract 0.3.0: shared placeholder style + unpacked glyphs.zip / sprites.zip.
+                    OfflineStyleWriter.fillPlaceholders(
+                        style = shared.styleFile.readText(),
+                        tilesPath = tilesPath,
+                        glyphsUrl = shared.glyphsUrl ?: assets.glyphsUrl(),
+                        spriteUrl = shared.spriteUrl ?: assets.spriteUrl(),
+                        attribution = installed.attribution,
+                    )
+                } else {
+                    val packageStyle = File(dir, ManifestValidation.STYLE_FILE)
+                    val template = if (packageStyle.isFile) packageStyle.readText() else assets.styleTemplate()
+                    OfflineStyleWriter.write(
+                        style = template,
+                        tilesPath = tilesPath,
+                        glyphsUrl = shared.glyphsUrl ?: packageGlyphsUrl(dir) ?: assets.glyphsUrl(),
+                        spriteUrl = shared.spriteUrl ?: packageSpriteUrl(dir) ?: assets.spriteUrl(),
+                        attribution = installed.attribution,
+                    )
+                }
             }.getOrNull() ?: return@withContext ResolvedMapStyle.Unavailable(UnavailableReason.STYLE_INVALID)
             ResolvedMapStyle.Ready(MapStyleSpec.Json(json), AttributionText.plain(installed.attribution))
         }
+    }
+
+    private companion object {
+        const val LIGHT = "light"
     }
 
     private fun packageGlyphsUrl(dir: File): String? {
@@ -108,5 +127,28 @@ class BundledMapAssets @Inject constructor(
         const val TEMPLATE = "rova-map/style-light.template.json"
         const val FONTS = "rova-map/fonts"
         const val SPRITES = "rova-map/sprites"
+    }
+}
+
+/** Shared 0.3.0 assets referenced by an installed package (`shared.refs`), resolved to local files. */
+internal data class SharedPackageAssets(val styleFile: File?, val glyphsUrl: String?, val spriteUrl: String?) {
+    companion object {
+        fun resolve(files: PackageFiles, installDir: File, flavor: String): SharedPackageAssets {
+            val refs = files.readSharedRefs(installDir)
+            fun ready(path: String): File? {
+                val sha = refs[path] ?: return null
+                return if (files.isSharedReady(sha)) files.sharedDir(sha) else null
+            }
+            val style = (ready("style-$flavor.json")?.let { File(it, "style-$flavor.json") }
+                ?: ready("style-light.json")?.let { File(it, "style-light.json") }
+                ?: ready(ManifestValidation.STYLE_FILE)?.let { File(it, ManifestValidation.STYLE_FILE) })
+                ?.takeIf { it.isFile }
+            val glyphs = ready(ManifestValidation.GLYPHS_ZIP)?.let { File(it, ManifestValidation.GLYPHS_UNZIPPED) }
+                ?.takeIf { it.isDirectory }
+                ?.let { "file://${it.absolutePath}/{fontstack}/{range}.pbf" }
+            val sprite = ready(ManifestValidation.SPRITES_ZIP)?.let { File(it, ManifestValidation.SPRITES_UNZIPPED) }
+                ?.let { dir -> listOf(flavor, "light").firstOrNull { File(dir, "$it.json").isFile }?.let { "file://${dir.absolutePath}/$it" } }
+            return SharedPackageAssets(style, glyphs, sprite)
+        }
     }
 }

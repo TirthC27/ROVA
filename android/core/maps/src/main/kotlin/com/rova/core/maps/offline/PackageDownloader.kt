@@ -55,6 +55,7 @@ object FailureReasons {
     const val NOT_FOUND = "not_found"
     const val NETWORK = "network"
     const val INSTALL_FAILED = "install_failed"
+    const val INVALID_ARCHIVE = "invalid_archive"
     const val RETRYING = "retrying"
     fun server(code: Int) = "server_$code"
 }
@@ -110,7 +111,7 @@ class PackageDownloader(
         if (started == 0) return DownloadOutcome.Stopped
 
         var assets = dao.assets(key)
-        val onDisk = assets.sumOf { if (it.verified) it.sizeBytes else files.partialLength(pkg.regionId, pkg.version, it.installPath) }
+        val onDisk = files.partialLengthsTotal(pkg, assets)
         dao.setProgress(key, onDisk, now())
         onProgress(onDisk, pkg.totalBytes)
 
@@ -121,7 +122,15 @@ class PackageDownloader(
         val progress = ProgressTracker(key, pkg.totalBytes, onDisk, onProgress)
         for (index in assets.indices) {
             val asset = assets[index]
-            if (asset.verified && files.stagedFile(pkg.regionId, pkg.version, asset.installPath).isFile) continue
+            if (ManifestValidation.isShared(asset.installPath)) {
+                // Shared style/glyphs/sprites (same sha256 for every region): download once, reuse.
+                if (withContext(ioDispatcher) { files.isSharedReady(asset.sha256) }) {
+                    if (!asset.verified) dao.updateAsset(asset.copy(bytesDownloaded = asset.sizeBytes, verified = true))
+                    continue
+                }
+            } else if (asset.verified && files.stagedFile(pkg.regionId, pkg.version, asset.installPath).isFile) {
+                continue
+            }
             when (val result = downloadAsset(pkg, asset, progress)) {
                 AssetResult.Done -> Unit
                 is AssetResult.Terminal -> return fail(key, result.reason)
@@ -136,8 +145,13 @@ class PackageDownloader(
     private suspend fun install(pkg: OfflinePackageEntity): DownloadOutcome {
         val moved = dao.transition(pkg.key, listOf(OfflinePackageState.DOWNLOADING), OfflinePackageState.VERIFYING, null, now())
         if (moved == 0) return DownloadOutcome.Stopped
+        val sharedRefs = dao.assets(pkg.key).filter { ManifestValidation.isShared(it.installPath) }.associate { it.installPath to it.sha256 }
         val dir = try {
-            withContext(ioDispatcher) { files.promote(pkg.regionId, pkg.version) }
+            withContext(ioDispatcher) {
+                if (sharedRefs.values.any { !files.isSharedReady(it) }) throw IOException("Shared asset missing")
+                files.writeSharedRefs(pkg.regionId, pkg.version, sharedRefs)
+                files.promote(pkg.regionId, pkg.version)
+            }
         } catch (e: IOException) {
             return fail(pkg.key, FailureReasons.INSTALL_FAILED)
         }
@@ -188,6 +202,17 @@ class PackageDownloader(
                         part.renameTo(finalFile)
                     }
                     if (!renamed) return AssetResult.Terminal(FailureReasons.INSTALL_FAILED)
+                    if (ManifestValidation.isShared(asset.installPath)) {
+                        try {
+                            withContext(ioDispatcher) { files.commitShared(asset.sha256, asset.installPath, finalFile) }
+                        } catch (e: UnsafeArchiveException) {
+                            return AssetResult.Terminal(FailureReasons.INVALID_ARCHIVE)
+                        } catch (e: java.util.zip.ZipException) {
+                            return AssetResult.Terminal(FailureReasons.INVALID_ARCHIVE)
+                        } catch (e: IOException) {
+                            return AssetResult.Terminal(if (isNoSpaceLeft(e)) FailureReasons.INSUFFICIENT_STORAGE else FailureReasons.INSTALL_FAILED)
+                        }
+                    }
                     dao.updateAsset(asset.copy(bytesDownloaded = asset.sizeBytes, verified = true))
                     return AssetResult.Done
                 }
@@ -379,7 +404,13 @@ class PackageDownloader(
     }
 
     private fun PackageFiles.partialLengthsTotal(pkg: OfflinePackageEntity, assets: List<OfflineAssetEntity>): Long =
-        assets.sumOf { if (it.verified) it.sizeBytes else partialLength(pkg.regionId, pkg.version, it.installPath) }
+        assets.sumOf {
+            when {
+                ManifestValidation.isShared(it.installPath) && isSharedReady(it.sha256) -> it.sizeBytes
+                it.verified && !ManifestValidation.isShared(it.installPath) -> it.sizeBytes
+                else -> partialLength(pkg.regionId, pkg.version, it.installPath)
+            }
+        }
 
     /** Throttles DB/progress writes to every [progressStepBytes] of real bytes. */
     private inner class ProgressTracker(

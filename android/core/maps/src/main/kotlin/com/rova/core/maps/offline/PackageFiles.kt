@@ -17,6 +17,7 @@ class PackageFiles(filesDir: File) {
     val root: File = File(filesDir, ROOT)
     private val staging = File(root, STAGING)
     private val trash = File(root, TRASH)
+    private val shared = File(root, SHARED)
 
     fun installDir(regionId: String, version: String): File = File(File(root, segment(regionId)), segment(version))
 
@@ -28,6 +29,76 @@ class PackageFiles(filesDir: File) {
 
     fun stagedFile(regionId: String, version: String, installPath: String): File =
         File(stagingDir(regionId, version), relative(installPath))
+
+    /** `offline_maps/.shared/<sha256>/`: one verified shared asset (style, glyphs, sprites), reused by every region. */
+    fun sharedDir(sha256: String): File = File(shared, segment(sha256))
+
+    /** The verified shared file, for example `.shared/<sha256>/style-light.json`. */
+    fun sharedFile(sha256: String, installPath: String): File = File(sharedDir(sha256), relative(installPath))
+
+    /** True once the shared asset was verified, unpacked (archives) and committed. */
+    fun isSharedReady(sha256: String): Boolean = File(sharedDir(sha256), SHARED_READY).isFile
+
+    /**
+     * Commits a verified shared asset: the file (and, for `glyphs.zip`/`sprites.zip`, its unpacked
+     * contents, via [SafeUnzip]) is assembled in a temporary directory that is renamed to
+     * `.shared/<sha256>/` in one step. If another download committed the same asset first, the
+     * copy is discarded. [verified] is consumed (moved or deleted).
+     */
+    @Throws(IOException::class)
+    fun commitShared(sha256: String, installPath: String, verified: File) {
+        val target = sharedDir(sha256)
+        if (isSharedReady(sha256)) {
+            verified.delete()
+            return
+        }
+        shared.mkdirs()
+        val tmp = File(shared, ".tmp-${segment(sha256)}-${System.nanoTime()}")
+        try {
+            val file = File(tmp, relative(installPath))
+            file.parentFile?.mkdirs()
+            if (!verified.renameTo(file)) throw IOException("Shared asset move failed")
+            when (installPath) {
+                ManifestValidation.GLYPHS_ZIP -> SafeUnzip.extract(file, File(tmp, ManifestValidation.GLYPHS_UNZIPPED))
+                ManifestValidation.SPRITES_ZIP -> SafeUnzip.extract(file, File(tmp, ManifestValidation.SPRITES_UNZIPPED))
+            }
+            File(tmp, SHARED_READY).writeText(installPath)
+            if (target.exists()) moveToTrashAndDelete(target) // incomplete leftover without the marker
+            if (!tmp.renameTo(target)) {
+                if (isSharedReady(sha256)) return // a parallel download won the race
+                throw IOException("Shared asset commit failed")
+            }
+        } finally {
+            if (tmp.exists()) tmp.deleteRecursively()
+        }
+    }
+
+    /** Deletes shared assets that no package row refers to. */
+    fun sweepShared(keep: Set<String>) {
+        shared.listFiles()?.forEach { dir ->
+            if (dir.name.startsWith(".tmp-") || dir.name !in keep) moveToTrashAndDelete(dir)
+        }
+    }
+
+    /**
+     * `shared.json` inside an installed package: install path → sha256 of each shared asset
+     * (written before the atomic promote, read by the style resolver).
+     */
+    fun writeSharedRefs(regionId: String, version: String, refs: Map<String, String>) {
+        val dir = stagingDir(regionId, version)
+        dir.mkdirs()
+        File(dir, SHARED_REFS).writeText(refs.entries.joinToString("\n") { "${relative(it.key)}=${segment(it.value)}" })
+    }
+
+    fun readSharedRefs(installDir: File): Map<String, String> {
+        val file = File(installDir, SHARED_REFS)
+        if (!file.isFile) return emptyMap()
+        return file.readLines().mapNotNull { line ->
+            val path = line.substringBefore('=', "")
+            val sha = line.substringAfter('=', "")
+            if (ManifestValidation.isSafeRelativePath(path) && ManifestValidation.isSafeSegment(sha)) path to sha else null
+        }.toMap()
+    }
 
     /**
      * Atomically replaces `<regionId>/<version>/` with the staging directory. A previous directory
@@ -80,7 +151,7 @@ class PackageFiles(filesDir: File) {
     fun sweepOrphans(keep: Set<Pair<String, String>>) {
         trash.listFiles()?.forEach { it.deleteRecursively() }
         listOf(root, staging).forEach { base ->
-            base.listFiles()?.filter { it.isDirectory && it.name != STAGING && it.name != TRASH }?.forEach { regionDir ->
+            base.listFiles()?.filter { it.isDirectory && it.name != STAGING && it.name != TRASH && it.name != SHARED }?.forEach { regionDir ->
                 regionDir.listFiles()?.filter { it.isDirectory }?.forEach { versionDir ->
                     if ((regionDir.name to versionDir.name) !in keep) moveToTrashAndDelete(versionDir)
                 }
@@ -111,5 +182,8 @@ class PackageFiles(filesDir: File) {
         const val STAGING = ".staging"
         const val TRASH = ".trash"
         const val PART_SUFFIX = ".part"
+        const val SHARED = ".shared"
+        const val SHARED_READY = ".ready"
+        const val SHARED_REFS = "shared.refs"
     }
 }

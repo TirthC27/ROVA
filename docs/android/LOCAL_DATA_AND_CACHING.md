@@ -79,6 +79,14 @@ Owner: Lane D. Decisions: ADR-A009, ADR-A300 to ADR-A303. Identical in DEMO and 
 
 No personal data and no user location are stored; region bounds come from the public region catalogue.
 
+### Contract 0.3.0 file layout (Agent 1 batch 3, 2026-12-18; no Room schema change)
+
+- `files/offline_maps/<regionId>/<version>/tiles.pmtiles` plus `shared.refs` (one `installPath=sha256` line per shared asset).
+- `files/offline_maps/.shared/<sha256>/` holds each shared asset once: `style-light.json`, `style-dark.json`, `glyphs.zip` (unpacked to `glyphs/<fontstack>/<range>.pbf`), `sprites.zip` (unpacked to `sprites/light|dark[.json|.png|@2x.*]`). A `.ready` marker is written last; the directory is assembled in `.shared/.tmp-*` and renamed in one step.
+- A second region with the same shared sha256 values downloads only its tiles. Shared directories that no `offline_assets` row references are removed on delete, cancel and process-start recovery.
+- Archives are unpacked by `SafeUnzip`: entry names must be safe relative paths and their canonical target must stay inside the destination (zip-slip), with caps of 50,000 entries and 512 MiB. A violation fails the download with `invalid_archive`.
+- The offline style is the shared `style-light.json` with `{ROVA_TILES}`, `{ROVA_GLYPHS}` and `{ROVA_SPRITE}` replaced by local `pmtiles://file://` and `file://` URLs at render time. The dark style is stored but not yet selected (the resolver has no appearance input).
+
 ### Files
 
 | Path | Content |

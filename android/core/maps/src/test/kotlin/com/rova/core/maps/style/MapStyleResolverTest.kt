@@ -61,7 +61,7 @@ class MapStyleResolverTest {
     }
 
     private fun resolver(config: AppConfig, installed: InstalledPackage? = null) =
-        DefaultMapStyleResolver(config, FakeManager(installed), BundledMapAssets(context), Dispatchers.IO)
+        DefaultMapStyleResolver(config, FakeManager(installed), BundledMapAssets(context), com.rova.core.maps.offline.PackageFiles(temp.root), Dispatchers.IO)
 
     @Test
     fun `LIVE without a configured style is not configured, never a dev style`() = runTest {

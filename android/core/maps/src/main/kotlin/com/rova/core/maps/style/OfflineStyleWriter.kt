@@ -71,6 +71,38 @@ object OfflineStyleWriter {
 
     fun pmtilesUrl(absolutePath: String): String = "pmtiles://file://$absolutePath"
 
+    const val TILES_PLACEHOLDER = "{ROVA_TILES}"
+    const val GLYPHS_PLACEHOLDER = "{ROVA_GLYPHS}"
+    const val SPRITE_PLACEHOLDER = "{ROVA_SPRITE}"
+
+    /**
+     * Contract 0.3.0 shared styles (`style-light.json`, `style-dark.json`) carry placeholders
+     * (docs/backend/MAPS_PIPELINE.md §Android integration):
+     * `{ROVA_TILES}` → `pmtiles://file://<dir>/<tiles>`, `{ROVA_GLYPHS}` →
+     * `file://<dir>/glyphs/{fontstack}/{range}.pbf`, `{ROVA_SPRITE}` → `file://<dir>/sprites/<flavor>`.
+     * Replacement happens on JSON string values only, then [write] removes anything remote.
+     */
+    fun fillPlaceholders(style: String, tilesPath: String, glyphsUrl: String?, spriteUrl: String?, attribution: String): String {
+        val root = json.parseToJsonElement(style)
+        fun replace(element: JsonElement): JsonElement = when (element) {
+            is JsonObject -> JsonObject(element.mapValues { replace(it.value) })
+            is JsonArray -> JsonArray(element.map(::replace))
+            is JsonPrimitive -> if (element.isString) {
+                val value = element.content
+                when {
+                    value.contains(TILES_PLACEHOLDER) -> JsonPrimitive(value.replace(TILES_PLACEHOLDER, pmtilesUrl(tilesPath)))
+                    value.contains(GLYPHS_PLACEHOLDER) && glyphsUrl != null -> JsonPrimitive(value.replace(GLYPHS_PLACEHOLDER, glyphsUrl))
+                    value.contains(SPRITE_PLACEHOLDER) && spriteUrl != null -> JsonPrimitive(value.replace(SPRITE_PLACEHOLDER, spriteUrl))
+                    else -> element
+                }
+            } else {
+                element
+            }
+        }
+        val filled = json.encodeToString(JsonElement.serializer(), replace(root))
+        return write(filled, tilesPath, glyphsUrl, spriteUrl, attribution)
+    }
+
     private fun isRemote(url: String): Boolean {
         val lower = url.lowercase()
         return lower.startsWith("http://") || lower.startsWith("https://") || lower.startsWith("pmtiles://http")

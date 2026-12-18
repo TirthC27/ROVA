@@ -79,7 +79,18 @@ data class ManifestAsset(
      * (for example `Noto Sans Regular/0-255.pbf` or `sprite@2x.png`). Null for tiles and style.
      */
     val detailsPath: String?,
-)
+    /**
+     * Contract 0.3.0 `details.flavor` of a style asset (`light` or `dark`). Null for other roles
+     * and for single-style packages.
+     */
+    val flavor: String? = null,
+) {
+    /**
+     * Contract 0.3.0 ships the styles, `glyphs.zip` and `sprites.zip` as assets shared by every
+     * region (same SHA-256). They are stored once under `offline_maps/.shared/<sha256>/`.
+     */
+    val isShared: Boolean get() = ManifestValidation.installPath(this)?.let(ManifestValidation::isShared) == true
+}
 
 /** Supported client schema for [OfflinePackageManifest.minClientSchema]. */
 const val ROVA_OFFLINE_CLIENT_SCHEMA: Int = 1

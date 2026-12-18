@@ -136,6 +136,7 @@ fun PackageManifestWire.toDomain(): OfflinePackageManifest = OfflinePackageManif
             sha256 = asset.sha256.lowercase(),
             contentType = asset.contentType,
             detailsPath = (asset.details["path"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull,
+            flavor = (asset.details["flavor"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull,
         )
     },
     entitlementCheck = offlinePolicy.entitlementCheck,

@@ -67,7 +67,10 @@ class DefaultOfflineRegionManager(
             if (rows.any { it.state in IN_PROGRESS }) {
                 return@withLock DataResult.Success(DownloadRequestResult.AlreadyPresent)
             }
-            val alreadyOnDisk = sameVersion?.let { onDiskBytes(it) } ?: 0L
+            val sharedOnDisk = withContext(ioDispatcher) {
+                manifest.assets.filter { it.isShared && files.isSharedReady(it.sha256) }.sumOf { it.sizeBytes }
+            }
+            val alreadyOnDisk = (sameVersion?.let { onDiskBytes(it) } ?: 0L).coerceAtLeast(sharedOnDisk)
             val available = storage.availableBytes(files.root)
             val required = StorageRules.requiredBytes(manifest.totalSizeBytes - alreadyOnDisk)
             if (available < required) {
@@ -113,6 +116,7 @@ class DefaultOfflineRegionManager(
             dao.delete(row.key)
             withContext(ioDispatcher) { files.deleteStaging(row.regionId, row.version) }
         }
+        sweepShared()
     }
 
     override suspend fun retry(regionId: EntityId) = mutex.withLock {
@@ -132,6 +136,16 @@ class DefaultOfflineRegionManager(
             }
         }
         withContext(ioDispatcher) { files.deleteRegion(regionId) }
+        sweepShared()
+    }
+
+    /** Removes shared style/glyph/sprite assets that no remaining package refers to. */
+    private suspend fun sweepShared() {
+        val keep = dao.all().flatMap { dao.assets(it.key) }
+            .filter { ManifestValidation.isShared(it.installPath) }
+            .map { it.sha256 }
+            .toSet()
+        withContext(ioDispatcher) { files.sweepShared(keep) }
     }
 
     override suspend fun onLatestVersionKnown(regionId: EntityId, latestVersion: String) {
@@ -171,6 +185,7 @@ class DefaultOfflineRegionManager(
             scheduler.enqueue(row.regionId, row.key)
         }
         withContext(ioDispatcher) { files.sweepOrphans(rows.map { it.regionId to it.version }.toSet()) }
+        sweepShared()
     }
 
     private suspend fun activeRow(regionId: EntityId): OfflinePackageEntity? =
