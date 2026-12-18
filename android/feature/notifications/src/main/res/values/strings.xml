@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- INV-PRF-05 Notifications inbox -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_preferences">Notification preferences</string>
+    <string name="notifications_mark_all_read">Mark all as read</string>
+    <string name="notifications_today">Today</string>
+    <string name="notifications_earlier">Earlier</string>
+    <string name="notifications_yesterday">Yesterday</string>
+    <string name="notifications_unread">Unread</string>
+    <string name="notifications_load_more">Load older notifications</string>
+    <string name="notifications_empty_title">No notifications yet</string>
+    <string name="notifications_empty_message">Crowd alerts and account updates appear here.</string>
+    <string name="notifications_link_unavailable">This notification has no screen to open.</string>
+    <string name="notifications_mark_all_failed">Could not mark notifications as read. Try again.</string>
+    <string name="notifications_load_more_failed">Could not load older notifications. Try again.</string>
+    <string name="notifications_offline_action">You are offline. Connect to the internet and try again.</string>
+    <string name="notifications_permission_denied">ROVA is not allowed to show notifications. The inbox still works; allow notifications in system settings to get alerts.</string>
+    <string name="notifications_permission_disabled">Notifications are turned off for ROVA. The inbox still works; turn them on in system settings to get alerts.</string>
+    <string name="notifications_open_settings">Open system settings</string>
+
+    <!-- Notification preferences (no reference, A-INV-21) -->
+    <string name="notification_prefs_title">Notification preferences</string>
+    <string name="notification_prefs_push">Push notifications</string>
+    <string name="notification_prefs_push_hint">Deliver notifications to this device</string>
+    <string name="notification_prefs_crowd">Crowd alerts</string>
+    <string name="notification_prefs_crowd_hint">When a place you follow gets quiet or busy</string>
+    <string name="notification_prefs_community">Community activity</string>
+    <string name="notification_prefs_community_hint">Reactions to your footprints and tips</string>
+    <string name="notification_prefs_creator">Creator updates</string>
+    <string name="notification_prefs_creator_hint">Creator Programme applications and rewards</string>
+    <string name="notification_prefs_subscription">Subscription updates</string>
+    <string name="notification_prefs_subscription_hint">ROVA Plus renewals and changes</string>
+    <string name="notification_prefs_quiet_hours">Quiet hours: %1$s to %2$s</string>
+    <string name="notification_prefs_alerts_title">Crowd alert subscriptions</string>
+    <string name="notification_prefs_alerts_empty">No crowd alerts yet. Turn one on from a place\'s crowd details.</string>
+    <string name="notification_prefs_alert_low">Alert when it gets quiet</string>
+    <string name="notification_prefs_alert_high">Alert when it gets busy</string>
+    <string name="notification_prefs_alert_remove">Remove</string>
+    <string name="notification_prefs_save_failed">Could not save your preferences. Try again.</string>
+    <string name="notification_prefs_alert_remove_failed">Could not remove the alert. Try again.</string>
+</resources>

@@ -48,8 +48,8 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `EditProfileRoute` | none | feature/profile | Profile | back | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `MyFootprintsRoute` | none | feature/footprints | Profile | CommunityFootprintDetail | Account | NOT_STARTED |
 | `WishlistRoute` | none | feature/wishlist | Profile, QuietNearby (saved places) | Destination | Account | IMPLEMENTED (Agent 2 batch 3) |
-| `NotificationsRoute` | none | feature/notifications | Main header bell, deep link | validated deep-link targets, NotificationPreferences | Account | NOT_STARTED |
-| `NotificationPreferencesRoute` | none | feature/notifications | Notifications, Settings | back | Account | NOT_STARTED |
+| `NotificationsRoute` | none | feature/notifications | Main header bell, deep link | validated deep-link targets, NotificationPreferences | Account | IMPLEMENTED (Agent 2 batch 3) |
+| `NotificationPreferencesRoute` | none | feature/notifications | Notifications, Settings | back | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `SettingsRoute` | none | feature/settings | Profile | Privacy, Intro (replay), OfflineStorage, NotificationPreferences, SignIn (after logout) | Account | NOT_STARTED |
 | `PrivacyRoute` | none | feature/settings | Settings | back | Account | NOT_STARTED |
 | `HelpSupportRoute` | none | feature/support | Profile | email intent (configured address only) | Public | NOT_STARTED |

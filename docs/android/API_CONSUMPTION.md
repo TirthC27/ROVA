@@ -268,3 +268,20 @@ _Feature lanes add one section per screen using this template:_
 - States handled: loading (skeleton), content (2-column grid, pending-sync marker with icon and text), empty (INV-SYS-03 copy), no search matches, offline (Room copy with banner), sync failed (banner), session expired (sign in when nothing is cached).
 - Caching: Room through `observeWishlist` (offline-first in `:core:data`); query in `SavedStateHandle`.
 - Integration status: see INTEGRATION_MATRIX.md
+### Notifications inbox (`NotificationsRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /notifications?cursor= via `NotificationRepository.inbox` (first page, then "Load older" with `next_cursor`); POST /notifications/{id}/read via `markRead` (on tap, unread only); POST /notifications/read-all via `markAllRead`.
+- Required response fields: `id`, `type` (icon), `title`, `body`, `created_at` (Today / Earlier by local date; time today, "Yesterday", else medium date), `read_at`, `deep_link`, `next_cursor`.
+- Request fields sent: `cursor`.
+- Auth / entitlement: Account
+- States handled: loading, content, empty, offline (cached items with banner, or offline state), session expired, error; load-more failure keeps loaded rows. A tap marks read, then navigates only when `DeepLinks.parse(deep_link)` returns a route; otherwise a snackbar and the user stays on the inbox. Notification permission denied (Android 13+) or disabled: banner with "Open system settings" (`ACTION_APP_NOTIFICATION_SETTINGS`), re-checked on resume; the inbox keeps working (push is skipped in the demo).
+- Caching: repository (`CachedNotificationRepository`).
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Notification preferences (`NotificationPreferencesRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET/PATCH /notifications/preferences via `preferences`/`updatePreferences` (full desired state); GET /crowd-alerts via `CrowdRepository.observeAlertSubscriptions`; DELETE /crowd-alerts/{id} via `unsubscribeAlert`.
+- Required response fields: `push_enabled`, `crowd_alerts`, `community_activity`, `creator_updates`, `subscription_updates`, `quiet_hours_start/end`, `timezone`; alert `destination_name`, `trigger_level`.
+- Request fields sent: every `NotificationPrefs` field; quiet hours and time zone are sent back unchanged (no editor drawn; shown read-only when set).
+- Auth / entitlement: Account
+- States handled: loading, content, optimistic toggle reverted on failure (snackbar), offline, session expired, error; permission denied/disabled banner; empty alert list.
+- Caching: none in the ViewModel.
+- Integration status: see INTEGRATION_MATRIX.md
