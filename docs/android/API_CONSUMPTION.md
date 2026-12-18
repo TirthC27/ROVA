@@ -302,3 +302,11 @@ _Feature lanes add one section per screen using this template:_
 - States handled: loading, content, offline (cached consents read-only), session expired, error; consent failure keeps the server state with a snackbar; export summary (date, size) and share through a FileProvider (`${applicationId}.rova.dataexport`, cache `exports/`); deletion always behind a confirmation dialog; `subscription_notice` shown before sign-in.
 - Caching: none in the ViewModel.
 - Integration status: see INTEGRATION_MATRIX.md
+### Help and Support (`HelpSupportRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /support/contact via `SupportRepository.contact` (public); POST /support via `submit` (stable idempotency key per unchanged draft, kept in `SavedStateHandle`).
+- Required response fields: `support_email`, `travel_agency_email` (null = "not configured", B-06), `help_topics[]` (shown as plain rows, filtered locally; no answers in the contract, CC-17); `SupportCreated.id`.
+- Request fields sent: `category`, `subject` (3–120), `message` (10–4000), `contact_email` (only asked for when signed out), `app_version`.
+- Auth / entitlement: Public (form works signed in or out).
+- States handled: loading, content, offline / error with retry, support email or travel agency email not configured (disabled button / text), form validation, sending, sent (reference id), offline, rate limited, failed. Travel agencies are offered an email address only. Version line "ROVA v{versionName} (Android)" from `AppConfig`.
+- Caching: none.
+- Integration status: see INTEGRATION_MATRIX.md

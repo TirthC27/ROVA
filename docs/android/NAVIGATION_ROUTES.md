@@ -52,7 +52,7 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `NotificationPreferencesRoute` | none | feature/notifications | Notifications, Settings | back | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `SettingsRoute` | none | feature/settings | Profile | Privacy, Intro (replay), OfflineStorage, NotificationPreferences, SignIn (after logout) | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `PrivacyRoute` | none | feature/settings | Settings | back | Account | IMPLEMENTED (Agent 2 batch 3) |
-| `HelpSupportRoute` | none | feature/support | Profile | email intent (configured address only) | Public | NOT_STARTED |
+| `HelpSupportRoute` | none | feature/support | Profile | email intent (configured address only) | Public | IMPLEMENTED (Agent 2 batch 3) |
 | `PlusUpgradeRoute` (dialog) | `feature`: a PlusFeature name | feature/plus | Any locked Plus entry point | PlusPlans, TripPass | Account | NOT_STARTED |
 | `PlusPlansRoute` (dialog) | none | feature/plus | PlusUpgrade, Profile banner | Play purchase flow (feature/billing) | Account | NOT_STARTED |
 | `TripPassRoute` (dialog) | none | feature/plus | PlusUpgrade, PlusPlans | Play purchase flow (feature/billing) | Account | NOT_STARTED |
