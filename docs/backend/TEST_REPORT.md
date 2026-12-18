@@ -63,7 +63,8 @@ Load and concurrency testing at production scale has **not** been done.
 
 | Check | Result |
 |---|---|
-| Full suite (incl. optional `ingest` group + benchmark) | **110 passed** before the live-guard addition; demo/location/contract subsets re-run afterwards: 18 passed |
+| Full suite (incl. optional `ingest` group + benchmark) | **110 passed**, 0 warnings (final run, after the live-guard addition). The commit message of 85fe5cb says 111; 110 is correct |
+| GitHub CI (run 50306774487) | 107 passed, 1 skipped (optional pyosmium test), pip-audit clean, contract hash `fc58bc96…1c4a` |
 | `test_location_authorization.py` (6) | Location grant alone enables contribution (no other consent); no consent purpose `location_contribution` or `location` and none in the contract; outdated disclosure → 422, unconfigured → 503; disclosure change → `reauthorization_required` and observations refused until re-granted; revocation refuses new fixes, purges only that user's retained raw rows and is audited; dedup, no-coordinate storage and k = 5 suppression unchanged |
 | Contract test | `location_contribution` absent; consent enum = community_sharing, crowd_alerts, push_notifications; `/me/location-authorization` GET+PUT; `Me.location_authorization` required |
 | Demo test | Seeded traveller authorized under demo disclosure and can submit a fixed test coordinate; newcomer `not_granted` → 403 |
