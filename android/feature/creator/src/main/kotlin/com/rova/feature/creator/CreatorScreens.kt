@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,9 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -168,7 +167,6 @@ private fun audienceLabel(range: AudienceRange): String = stringResource(
     },
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreatorApplicationSheet(navigator: RovaNavigator, viewModel: CreatorApplicationViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -222,17 +220,18 @@ fun CreatorApplicationSheet(navigator: RovaNavigator, viewModel: CreatorApplicat
                 color = if (ApplicationField.SOCIAL_REQUIRED in errors) RovaTheme.semantic.error else RovaTheme.colors.textSecondary,
             )
             var expanded by remember { mutableStateOf(false) }
-            ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                OutlinedTextField(
-                    value = state.form.audience?.let { audienceLabel(it) }.orEmpty(),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(R.string.creator_field_audience)) },
-                    placeholder = { Text(stringResource(R.string.creator_field_audience_hint)) },
-                    isError = ApplicationField.AUDIENCE in errors,
-                    modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            Text(
+                stringResource(R.string.creator_field_audience),
+                style = RovaTheme.typography.label,
+                color = if (ApplicationField.AUDIENCE in errors) RovaTheme.semantic.error else RovaTheme.colors.textPrimary,
+            )
+            Box {
+                RovaSecondaryButton(
+                    state.form.audience?.let { audienceLabel(it) } ?: stringResource(R.string.creator_field_audience_hint),
+                    onClick = { expanded = true },
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     AudienceRange.entries.forEach { range ->
                         DropdownMenuItem(text = { Text(audienceLabel(range)) }, onClick = {
                             viewModel.onAudience(range)

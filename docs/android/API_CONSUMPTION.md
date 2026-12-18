@@ -337,3 +337,39 @@ _Feature lanes add one section per screen using this template:_
 - States handled: loading, content, offline / error with retry, support email or travel agency email not configured (disabled button / text), form validation, sending, sent (reference id), offline, rate limited, failed. Travel agencies are offered an email address only. Version line "ROVA v{versionName} (Android)" from `AppConfig`.
 - Caching: none.
 - Integration status: see INTEGRATION_MATRIX.md
+
+### ROVA Plus popups (`PlusUpgradeRoute`, `PlusPlansRoute`, `TripPassRoute`) — Agent 2 (batch 4), 2026-12-18
+- Endpoints: GET /plans via `PlansRepository.catalog()` (no market argument: the server decides, matching the catalogue `SimulatedBillingChannel` reads; no IN/INTL switch because plus.md has none); POST /billing/verify via `PurchaseRepository.verify(kind, productId, purchaseToken, idempotencyKey, provider)`; GET /entitlements via `PlusGate.refresh()` after every verification.
+- Required response fields: `plans[].code/kind/price{amount_minor,currency}/min_units/max_units/purchasable/unavailable_reason/provider_products[{provider,product_id}]`, `billing_account_id` (used by the store channel); `VerifyPurchaseResponse.result` (granted / already_processed / pending / not_entitled), `entitlements.tier/features/plus_until/simulated`.
+- Request fields sent: `provider` (`demo` when `BillingChannel.kind` is SIMULATED, `google_play` when PLAY), `kind` (`subscription` or `trip_pass`), `product_id` from the plan's provider product for that provider, `purchase_token` from the store event, `Idempotency-Key` (new UUID per purchase event; reused only when re-verifying the same token after offline/5xx/429 or session expiry). Trip Pass quantity = stepper days (min `min_units`, fallback 3; no maximum unless `max_units`).
+- Auth / entitlement: Account (signed-out users get a sign-in action). Nothing unlocks from a store event: only a granted/already_processed result whose entitlements are Plus shows success, and the period shown is `plus_until`.
+- States handled: plans loading, offline, error with retry, empty, no Trip Pass for the market, plan not purchasable, store not configured (LIVE `BillingChannel` NONE, missing provider product, or `PurchaseLaunchResult.NotConfigured`), in progress, cancelled (silent), pending (store or server), success (with simulated label), "Payment unsuccessful" (store failure, not_entitled, 403/409/422 such as `purchase_not_found`; Try again relaunches the store), transient failure (Try again re-verifies the kept token), `422 trip_pass_duration_invalid` (inline duration message), session expired (sign in, then verify again), restore result (restored / nothing / not available / failed).
+- Caching: none in the feature (the repository caches `/plans`).
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Your subscription (`SubscriptionRoute`) — Agent 2 (batch 4), 2026-12-18
+- Endpoints: GET /entitlements via `PlusGate.refresh()`; GET /plans via `PlansRepository.catalog()` for the plan line.
+- Required response fields: `plus_until`, `simulated`, `entitlements[].source/status/auto_renewing/plan_code`; `plans[].code/kind/price`.
+- Request fields sent: none.
+- Auth / entitlement: Account.
+- States handled: loading, content (Active and other status labels, Monthly price line, Trip pass / creator / support grant lines, next billing date only when auto-renewing, otherwise "until"), not Plus ("See plans"), offline with cached entitlements, session expired, error. Google Play "Manage subscription" and "Billing history" links appear only for Play purchases.
+- Caching: `PlusGate.entitlements` when offline.
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Hidden Gems (`HiddenGemsRoute`) — Agent 2 (batch 4), 2026-12-18
+- Endpoints: GET /explore/hidden-gems via `HiddenGemsRepository.hiddenGems(area, cursor)`; GET /entitlements via `PlusGate.access(HIDDEN_GEMS)` and `refresh()`.
+- Required response fields: `items[].id/name/distance_m/primary_photo{url,alt_text,attribution.text}`, `next_cursor`.
+- Request fields sent: manual area (`UserPreferencesRepository.areaSelection`) or the permitted device location (`LocationProvider`); cursor for the next page.
+- Auth / entitlement: Plus (HIDDEN_GEMS). The request is sent only when the gate grants access.
+- States handled: checking, locked (upgrade popup opened once, locked message with "See ROVA Plus"), server `403 plus_required` (locks, clears gems, refreshes entitlements), signed out, offline proof expired, unknown, no area, loading, empty, content with load more, error with retry. Gems open `DestinationRoute`.
+- Caching: none in the feature; cached gems are not shown after access ends.
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Creator Program (`CreatorProgramRoute`, `CreatorApplicationRoute`, `CreatorDashboardRoute`) — Agent 2 (batch 4), 2026-12-18
+- Endpoints: GET /creators/me via `CreatorRepository.overview()`; POST /creators/applications via `apply(draft, idempotencyKey)`; POST /creators/applications/{id}/withdraw via `withdraw`; dashboard via `dashboard()` (composed from /creators/me, /creators/referrals, /creators/rewards).
+- Required response fields: `application_status`, `application.id`, `creator.status/referral_code/plus_included`, `programme.capacity/is_full/terms_version/terms_url/trip_threshold`; dashboard `verifiedReferrals`, `pendingReferrals`, `activePayingSubscribers`, `tripEligibilityThreshold`, `remainingToThreshold`, `tripEligibleForReview`, `points`.
+- Request fields sent: `full_name` (2–120), `contact_email`, `instagram_handle` / `x_handle` (`^@?[A-Za-z0-9._]{1,30}$` or an instagram.com / x.com / twitter.com profile URL; at least one), `audience_range`, `accepted_terms_version` (from `programme.terms_version`), `Idempotency-Key` (kept per unchanged draft).
+- Auth / entitlement: Account; dashboard for creators (`403 not_a_creator` returns to the programme page).
+- States handled: programme loading/offline/error; apply, pending (withdraw), rejected (apply again; server decides), withdrawn, approved active (opens the dashboard), suspended/revoked; terms not published (Apply disabled, `503 creator_terms_not_published` explained, submit disabled); programme full; form validation and server field errors; `409 application_exists` / `already_creator` / `creator_capacity_reached`; `422 terms_version_mismatch` (reload terms, re-accept); offline. Dashboard: paid subscribers / threshold with progress bar, "{n} to go", "Eligible for review. Nothing is booked or paid automatically.", referral code copy and share (code only, no link: A-LINK-01), joined, paid conversions, points.
+- Caching: repository caches.
+- Integration status: see INTEGRATION_MATRIX.md
