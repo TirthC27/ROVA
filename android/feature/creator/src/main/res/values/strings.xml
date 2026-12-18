@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- INV-CR-01 Creator Program. Status, terms and eligibility copy is not drawn: interim (A-COPY-16). -->
+    <string name="creator_title_line1">Creator</string>
+    <string name="creator_title_line2">Program</string>
+    <string name="creator_tagline">Create. Inspire. Get away.</string>
+    <string name="creator_spots">%1$s creator spots</string>
+    <string name="creator_benefit_plus">Free ROVA Plus</string>
+    <string name="creator_benefit_trip">Sponsored trip for up to 4</string>
+    <string name="creator_threshold">Reach %1$s active paying subscribers to be eligible for a sponsored trip review.</string>
+    <string name="creator_apply">Apply now</string>
+    <string name="creator_terms_link">Program terms</string>
+    <string name="creator_status_pending">Your application is being reviewed.</string>
+    <string name="creator_withdraw">Withdraw application</string>
+    <string name="creator_withdraw_failed">We couldn\'t withdraw your application. Try again.</string>
+    <string name="creator_status_rejected">Your application wasn\'t approved.</string>
+    <string name="creator_status_suspended">Your creator account isn\'t active. Contact ROVA support.</string>
+    <string name="creator_terms_not_published">Applications open once the Creator Program terms are published.</string>
+    <string name="creator_programme_full">All creator spots are taken right now.</string>
+    <!-- INV-CR-02 Creator application -->
+    <string name="creator_apply_title_line1">Become a</string>
+    <string name="creator_apply_title_line2">creator</string>
+    <string name="creator_close">Close</string>
+    <string name="creator_apply_subtitle">Tell us a little about yourself.</string>
+    <string name="creator_field_name">Full name</string>
+    <string name="creator_field_name_hint">Your name</string>
+    <string name="creator_field_email">Email address</string>
+    <string name="creator_field_email_hint">you@example.com</string>
+    <string name="creator_field_instagram">Instagram profile (optional)</string>
+    <string name="creator_field_x">X profile (optional)</string>
+    <string name="creator_field_handle_hint">\@username or profile link</string>
+    <string name="creator_social_required">At least one social profile required.</string>
+    <string name="creator_field_audience">Total audience</string>
+    <string name="creator_field_audience_hint">Select follower range</string>
+    <string name="creator_audience_under_1k">&lt; 1K</string>
+    <string name="creator_audience_1k_10k">1K–10K</string>
+    <string name="creator_audience_10k_50k">10K–50K</string>
+    <string name="creator_audience_50k_100k">50K–100K</string>
+    <string name="creator_audience_100k_500k">100K–500K</string>
+    <string name="creator_audience_500k_plus">500K+</string>
+    <string name="creator_terms_agree">I agree to the creator program terms</string>
+    <string name="creator_submit">Submit application</string>
+    <string name="creator_error_already_applied">You\'ve already applied.</string>
+    <string name="creator_error_already_creator">You\'re already a ROVA creator.</string>
+    <string name="creator_error_terms_changed">The program terms changed. Review and accept them again.</string>
+    <string name="creator_error_offline">You\'re offline. Try again when you\'re connected.</string>
+    <string name="creator_error_failed">We couldn\'t submit your application. Try again.</string>
+    <!-- INV-CR-03 Creator Dashboard -->
+    <string name="creator_dashboard_line1">Creator</string>
+    <string name="creator_dashboard_line2">Dashboard</string>
+    <string name="creator_dashboard_tagline">Make every share count.</string>
+    <string name="creator_plus_active">ROVA Plus active</string>
+    <string name="creator_progress_count">%1$s / %2$s</string>
+    <string name="creator_paid_subscribers">Paid subscribers</string>
+    <string name="creator_to_go">%1$s to go</string>
+    <string name="creator_eligible_for_review">Eligible for review. Nothing is booked or paid automatically.</string>
+    <string name="creator_referral_code">Your referral code</string>
+    <string name="creator_copy_code">Copy code</string>
+    <string name="creator_share_code">Share referral code</string>
+    <string name="creator_joined">Joined: %1$s</string>
+    <string name="creator_paid_conversions">Paid conversions: %1$s</string>
+    <string name="creator_points">Points: %1$s</string>
+    <string name="creator_review_note">Rewards are reviewed manually. Nothing is booked or paid automatically.</string>
+</resources>

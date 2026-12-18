@@ -18,17 +18,17 @@ Owner: Kiro Local (Lane C maintains the shared sections, and feature lanes fill 
 | PATCH | `MeUpdate`, `PreferencesUpdate`, `NotificationPrefsUpdate` and `FootprintUpdate` use `PatchField`: `Absent` omits the field (unchanged), `Value(null)` sends an explicit `null` (clears it), `Value(x)` sets it. The backend uses `exclude_unset`. |
 | Auth | `AuthInterceptor` adds `Authorization: Bearer <token>` from `AuthTokenSource` whenever a token exists, including on `public`/`public+` endpoints. `/auth/google` and `/auth/refresh` use a separate auth client with no token, no authenticator and its own dispatcher. |
 | Token refresh | `TokenRefreshCoordinator` is single-flight (Mutex): concurrent 401s cause one `refreshAccessToken` call, and the waiting requests retry with the new token. Only `401 token_expired` (or a 401 without a readable code) refreshes. Other 401 codes, a failed refresh, or a rejected retry call `onSessionRevoked()` once and surface `RovaError.SessionExpired`. The same rules apply to 401s from environment interceptors (DEMO), which OkHttp's authenticator never sees. |
-| Errors | `{code, message, request_id, field_errors}` (and FastAPI's `{detail: [...]}`) → `RovaError`. 400/409/422 → `Validation(message, fieldErrors, code, requestId, httpStatus)`. 401 → `SessionExpired`, except the sign-in `id_token` codes → `Forbidden(code)`. 403 → `Forbidden(code)`. 404 → `NotFound`. 429 → `RateLimited(Retry-After)`. 503 `<dependency>_not_configured` → `NotConfigured("<dependency>")`, e.g. `google_sign_in`, `billing`; `creator_terms_not_published` → `NotConfigured("creator_terms")`. Other 5xx → `Server(status, code, message, requestId)`. `IOException` → `Offline`. An undecodable body → `Unknown`. |
+| Errors | `{code, message, request_id, field_errors}` (and FastAPI's `{detail: [...]}`) â†’ `RovaError`. 400/409/422 â†’ `Validation(message, fieldErrors, code, requestId, httpStatus)`. 401 â†’ `SessionExpired`, except the sign-in `id_token` codes â†’ `Forbidden(code)`. 403 â†’ `Forbidden(code)`. 404 â†’ `NotFound`. 429 â†’ `RateLimited(Retry-After)`. 503 `<dependency>_not_configured` â†’ `NotConfigured("<dependency>")`, e.g. `google_sign_in`, `billing`; `creator_terms_not_published` â†’ `NotConfigured("creator_terms")`. Other 5xx â†’ `Server(status, code, message, requestId)`. `IOException` â†’ `Offline`. An undecodable body â†’ `Unknown`. |
 | Request IDs | Each call sends `X-Request-ID` (UUID), shared by its retries. The echoed header is recorded in `RequestIdTracker.lastRequestId`; error results carry `request_id` from the body, or the header as a fallback. |
 | Idempotency | Only the five operations that declare `Idempotency-Key` (`@Idempotent`): `POST /local-awareness`, `/footprints`, `/support`, `/billing/verify`, `/creators/applications`. The key is added once per logical call, in an application interceptor, so OkHttp and auth retries reuse it. A caller-supplied key, for example from a pending-mutation queue, is never replaced. `PUT`/`DELETE` wishlist calls are idempotent by design and get no key. |
-| IDs / time / geo / money | Opaque UUID strings. UTC ISO 8601 → `Instant` (dates → `LocalDate`). WGS84 lat/lon; `BBox` → `GeoBounds`; the `bbox` query is `min_lon,min_lat,max_lon,max_lat`. Money is integer minor units plus an ISO 4217 currency. |
+| IDs / time / geo / money | Opaque UUID strings. UTC ISO 8601 â†’ `Instant` (dates â†’ `LocalDate`). WGS84 lat/lon; `BBox` â†’ `GeoBounds`; the `bbox` query is `min_lon,min_lat,max_lon,max_lat`. Money is integer minor units plus an ISO 4217 currency. |
 | Location in queries | Never assumed: `AreaSelection.None` fails with `Validation(code = "location_required")` without a request. Discovery queries round device coordinates to 3 decimals (about 110 m). A manual area sends `place_id` where accepted, otherwise its centre. Verification payloads (footprints, tips, crowd observations) are sent unrounded and never logged. |
-| Pagination | Opaque `cursor` → `next_cursor` (null or blank = end). `CursorPageDto.toPage { }` drops items that map to null. `collectAllPages` follows cursors up to a page limit and stops on a repeated cursor or the first failure. `PageLimits` holds the per-operation `limit` maxima. |
-| Freshness | The contract `Freshness` becomes the domain `Freshness`: `as_of` → `asOf`, `stale_after` → `validUntil`, plus `generatedAt` and `maxAgeSeconds`. `safeApiCall` fills `DataResult.Success.freshness` for every DTO that carries `freshness`. `cacheableUntil()` = `stale_after`, or `generated_at + max_age_seconds`. Crowd conditions keep their own `as_of` / `valid_until`. |
+| Pagination | Opaque `cursor` â†’ `next_cursor` (null or blank = end). `CursorPageDto.toPage { }` drops items that map to null. `collectAllPages` follows cursors up to a page limit and stops on a repeated cursor or the first failure. `PageLimits` holds the per-operation `limit` maxima. |
+| Freshness | The contract `Freshness` becomes the domain `Freshness`: `as_of` â†’ `asOf`, `stale_after` â†’ `validUntil`, plus `generatedAt` and `maxAgeSeconds`. `safeApiCall` fills `DataResult.Success.freshness` for every DTO that carries `freshness`. `cacheableUntil()` = `stale_after`, or `generated_at + max_age_seconds`. Crowd conditions keep their own `as_of` / `valid_until`. |
 | Crowd honesty | A missing crowd object, an `unavailable` status or an unknown status becomes `CrowdCondition.Unavailable`, never low. Requested destinations that are absent from `/crowds/conditions` are unavailable. `occupancyPercent` is always null: the contract has no denominator. `estimatedVisitors` is kept only for `observed`. |
 | Logging | `RedactingHttpLogger` is a network interceptor, DEBUG builds only. It logs method, host, path, status, duration and a header allowlist. Bodies, `Authorization`, cookies, coordinates, `q`, cursors, signed URL parameters and `/maps/files/{token}` tokens are never logged. DTOs that hold tokens, coordinates or emails redact `toString()`. |
 | User-Agent | `ROVA-Android/<versionName> (Android <release>)` plus `Accept: application/json`; no device model. |
-| OkHttp clients | `@BaseOkHttpClient` (shared): User-Agent → X-Request-ID → Idempotency-Key → `@EnvironmentInterceptors` (last), with no bearer token. API client = base + `AuthInterceptor` inserted **before** the environment interceptors + refresh authenticator. Auth client = base + its own dispatcher. Other modules derive from the base client with `newBuilder()` (ADR-A205). |
+| OkHttp clients | `@BaseOkHttpClient` (shared): User-Agent â†’ X-Request-ID â†’ Idempotency-Key â†’ `@EnvironmentInterceptors` (last), with no bearer token. API client = base + `AuthInterceptor` inserted **before** the environment interceptors + refresh authenticator. Auth client = base + its own dispatcher. Other modules derive from the base client with `newBuilder()` (ADR-A205). |
 | DI | `NetworkModule` provides `Json`, the three clients, `@ApiRetrofit` / `@AuthRetrofit` and every service. `AuthTokenSource` is bound by `:core:session` (Task 11); until then an app-level Hilt graph that injects a service does not validate. |
 
 ### Using `@BaseOkHttpClient` (other modules)
@@ -119,7 +119,7 @@ All **65** app-facing operations of contract 0.2.0 (every `/api/v1` operation ex
 | GET | `/api/v1/creators/rewards` | `CreatorService.getRewards` | - | RewardsDto | user | bearer |
 
 Notes:
-- `List<…Dto>` responses are top-level JSON arrays. `- (204)` means no body (`Response<Unit>`).
+- `List<â€¦Dto>` responses are top-level JSON arrays. `- (204)` means no body (`Response<Unit>`).
 - `GET /api/v1/maps/files/{token}` is `@Streaming` with an optional `Range` header, the only header not declared by the contract. Manifest asset URLs may also point at object storage, which the Lane D downloader fetches directly with `@BaseOkHttpClient`.
 - Query parameters: every contract query parameter has a nullable Retrofit parameter; null omits it, so the server default applies.
 
@@ -140,7 +140,7 @@ Shared rules (ADR-A270, ADR-A271):
 | `SearchRepository` | `NetworkSearchRepository` | `GET /search` | First page cached under a hash of type, query and whether `near` was sent; later pages network only |
 | `DestinationRepository` | `NetworkDestinationRepository` | `GET /destinations/{id}`, `GET /destinations` | Details cached (`destination/<id>`); `observeDestination` emits the copy, then the refresh (or the copy again as served-offline), then later refreshes. `nearby` is never cached |
 | `HiddenGemsRepository` | `NetworkHiddenGemsRepository` | `GET /explore/hidden-gems`, `GET /destinations/{id}` | First page cached per area; any `403` deletes every Hidden Gems copy. `hiddenGem(id)` shares the destination cache and is `NotFound` unless `is_hidden_gem` |
-| `CrowdRepository` | `NetworkCrowdRepository` | `/crowds/conditions`, `/crowds/heatmap`, `/crowds/predictions`, `/quiet-nearby`, `/crowd-alerts` | Crowd reads are live and never cached (offline → `Offline`; the UI shows crowd data as unavailable). More than 100 ids are split into several requests. Alert subscriptions are cached (`crowd-alerts/list`) and updated after subscribe and unsubscribe |
+| `CrowdRepository` | `NetworkCrowdRepository` | `/crowds/conditions`, `/crowds/heatmap`, `/crowds/predictions`, `/quiet-nearby`, `/crowd-alerts` | Crowd reads are live and never cached (offline â†’ `Offline`; the UI shows crowd data as unavailable). More than 100 ids are split into several requests. Alert subscriptions are cached (`crowd-alerts/list`) and updated after subscribe and unsubscribe |
 | `CrowdContributionRepository` | `NetworkCrowdContributionRepository` | `POST /crowds/observations` | Never cached. Sends nothing without the local consent flag or a session; drops fixes older than 10 minutes; batches of 20 (ADR-A281) |
 | `LocalAwarenessRepository` | `NetworkLocalAwarenessRepository` | `/local-awareness` (feed, post, vote, flag, delete) | First feed page cached per area and category filter. `tip(id)` from loaded or cached pages, expired tips `NotFound` (CC-21). `post` passes the caller's `Idempotency-Key` (generated when null). Votes update the loaded tip; delete drops cached feeds |
 | `FootprintRepository` | `NetworkFootprintRepository` | `/footprints`, `/footprints/community`, `/footprints/community/summary`, reactions, `GET /creators/rewards` | Community first page cached per scope and sort; summaries per destination; my first page; wallet first page (`rewards/first`). `communityFootprint(id)` from loaded or cached pages (CC-22). `create` passes the `Idempotency-Key`; create/update/delete drop my pages, summaries and rewards |
@@ -152,7 +152,7 @@ Shared rules (ADR-A270, ADR-A271):
 | `SupportRepository` | `NetworkSupportRepository` | `POST /support`, `GET /support/contact` | Contact cached (`support/contact`); submit passes the `Idempotency-Key` |
 | `PlansRepository` | `NetworkPlansRepository` | `GET /plans` | Cached per market for display only |
 | `PurchaseRepository` | `NetworkPurchaseRepository` | `POST /billing/verify` | Never cached; grants nothing locally. The caller refreshes `PlusGate` (ADR-A280) |
-| `CreatorRepository` | `NetworkCreatorRepository` | `/creators/me`, `/creators/applications`, `…/withdraw`, `/creators/referrals`, `/creators/rewards` | `me`, applications, referrals and rewards first pages cached. `dashboard()` composes the three reads (referrals only for creators; a `403` means none) and carries the oldest part's freshness |
+| `CreatorRepository` | `NetworkCreatorRepository` | `/creators/me`, `/creators/applications`, `â€¦/withdraw`, `/creators/referrals`, `/creators/rewards` | `me`, applications, referrals and rewards first pages cached. `dashboard()` composes the three reads (referrals only for creators; a `403` means none) and carries the oldest part's freshness |
 
 Integration hooks for the coordinator (not wired on this branch): `DataSync.start()` from `RovaApplication.onCreate()`, `DataSync.onSignedIn()` after sign-in, and `DataCleanup.onSignedOut()` / `onAccountDeleted()` from Lane C-session's cleanup hook (ADR-A273, ADR-A275).
 
@@ -171,7 +171,7 @@ _Feature lanes add one section per screen using this template:_
 - Integration status: see INTEGRATION_MATRIX.md
 ```
 
-### Explore home (`ExploreRoute`) — Agent 2, 2026-12-18
+### Explore home (`ExploreRoute`) â€” Agent 2, 2026-12-18
 - Endpoints: GET /explore (sections, `place`, `hidden_gems`, freshness) via `ExploreRepository.explore(area)`; GET /explore/hidden-gems (first item for the hero, Plus users only) via `HiddenGemsRepository.hiddenGems(area)`; GET /entitlements through `PlusGate.access(HIDDEN_GEMS)`.
 - Required response fields: `sections[].key/title/items[]` (`DestinationSummary.name`, `place.name`, `primary_photo` + `attribution.text`, `crowd`), `place.id/name`, `freshness`.
 - Request fields sent: `place_id` (manual area) or `lat`/`lon` (device fix from `LocationProvider`; the demo build returns the labelled simulated Palolem fix). With `AreaSelection.None` and no fix nothing is sent and the "Choose area" CTA opens `SearchRoute("area")`.
@@ -180,16 +180,16 @@ _Feature lanes add one section per screen using this template:_
 - Caching: repository read-through cache (C-impl); the ViewModel keeps the last content for the offline banner.
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Search (`SearchRoute`) — Agent 2, 2026-12-18
+### Search (`SearchRoute`) â€” Agent 2, 2026-12-18
 - Endpoints: GET /search via `SearchRepository.search(query, near = null, cursor, type)`.
 - Required response fields: `items[].type`, `destination.id`, `place {id, name, admin_name}`, `location`, `next_cursor`.
-- Request fields sent: `q` (2–100 chars, 300 ms debounce, stale requests cancelled), `type=destination` or `type=place`, `cursor`. Never `lat`/`lon` (no GPS request).
+- Request fields sent: `q` (2â€“100 chars, 300 ms debounce, stale requests cancelled), `type=destination` or `type=place`, `cursor`. Never `lat`/`lon` (no GPS request).
 - Auth / entitlement: Public
 - States handled: idle, loading, content, empty, offline, not configured, error; page-load failure keeps loaded rows.
 - Caching: none in the ViewModel; query kept in `SavedStateHandle`.
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Destination details (`DestinationRoute`) — Agent 2, 2026-12-18
+### Destination details (`DestinationRoute`) â€” Agent 2, 2026-12-18
 - Endpoints: GET /destinations/{id} via `DestinationRepository.observeDestination`/`refresh`; PUT/DELETE /wishlist/{destination_id} via `WishlistRepository.add`/`remove` (+ `observeIsWishlisted`).
 - Required response fields: `name`, `place.name`, `description` (nullable, card hidden), `description_attribution`, `photos[]`/`primary_photo` with `attribution`, `provenance.text`, `opening_hours` (unknown unless `verified` with `weekly[]`), `crowd` (`status`, `level`, `basis`, `as_of`, `valid_until`, `reason`), `related[]`, `navigation.geo_uri`.
 - Request fields sent: destination id only.
@@ -198,16 +198,16 @@ _Feature lanes add one section per screen using this template:_
 - Caching: repository cache; wishlist is offline-first in `:core:data`.
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Name setup (`SetupNameRoute`) — Agent 1 (batch 2), 2026-12-18
+### Name setup (`SetupNameRoute`) â€” Agent 1 (batch 2), 2026-12-18
 - Endpoints: GET /me via `ProfileRepository.observeProfile()` (cache) with `refreshProfile()` fallback for the pre-fill; PATCH /me `{display_name}` via `updateDisplayName`.
 - Required response fields: `Me.display_name`, `Me.setup_required` (cleared by the server once the name is set; read by the start gate).
-- Request fields sent: `display_name`, trimmed, 1–60 characters, no control characters (checked on the client before sending).
+- Request fields sent: `display_name`, trimmed, 1â€“60 characters, no control characters (checked on the client before sending).
 - Auth / entitlement: Account
 - States handled: pre-filled, empty (Continue disabled), too long, server `422` field error (server message or interim copy), saving, offline (error, Continue retries; no pending `/me` queue), other failure, session expired (`replaceAll(SignInRoute)`).
 - Caching: none in the ViewModel; typed value kept in `SavedStateHandle`. Step flag `nameConfirmed` in DataStore.
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Theme setup (`SetupThemeRoute`) — Agent 1 (batch 2), 2026-12-18
+### Theme setup (`SetupThemeRoute`) â€” Agent 1 (batch 2), 2026-12-18
 - Endpoints: PATCH /me/preferences via `ProfileRepository.syncPreferences` on Continue (best effort, 5 s cap).
 - Required response fields: none read on this screen.
 - Request fields sent: `travel_theme` and `appearance` (what `syncPreferences` sends). Consent is not sent here.
@@ -216,7 +216,7 @@ _Feature lanes add one section per screen using this template:_
 - Caching: DataStore (`visualTheme`, step flag `themeChosen`).
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Permission setup (`SetupPermissionsRoute`) — Agent 1 (batch 2), 2026-12-18
+### Permission setup (`SetupPermissionsRoute`) â€” Agent 1 (batch 2), 2026-12-18
 - Endpoints: PUT /me/consents/location_contribution via `ProfileRepository.setConsent(LOCATION_CONTRIBUTION, granted, PENDING_POLICY_VERSION)` only when the user flips the crowd-contribution switch; PATCH /me `{onboarding_completed: true}` via `completeOnboarding()` on finish (best effort, 5 s cap).
 - Required response fields: none read on this screen.
 - Request fields sent: `granted`, `policy_version` = `"pending-b13"` (constant `PENDING_POLICY_VERSION`, pending B-13).
@@ -224,22 +224,22 @@ _Feature lanes add one section per screen using this template:_
 - States handled: location not asked / granted precise / approximate only / denied / permanently denied (Settings link) / revoked; notifications not asked / granted / denied (Settings link) / not applicable below API 33 (shown as allowed); consent off by default, saving, offline or failed (switch keeps the confirmed value); finishing. Denying anything never blocks setup.
 - Caching: DataStore (`crowdContributionConsent` after a successful PUT, step flag `permissionsExplained`).
 
-### Quiet Nearby tab (`QuietNearbyRoute`) — Agent 2 (batch 2), 2026-12-18
-- Endpoints: GET /explore (`sections[key = nearby_favourites]`: item 0 is the interim hero, A-INV-12; items 1… are Nearby Favourites) via `ExploreRepository.explore(area)`; GET /quiet-nearby?destination_id={hero} (or the area point when there is no hero) via `CrowdRepository.quietNearby(area, heroId)`; GET /destinations/{id} for each shown alternative without a credited photo (`DestinationRepository.observeDestination`, CC-20); PUT/DELETE /wishlist/{destination_id} via `WishlistRepository` (+ `observeWishlist`); GET/POST /crowd-alerts and DELETE /crowd-alerts/{id} via `observeAlertSubscriptions`/`subscribeAlert(id, LOW)`/`unsubscribeAlert`.
+### Quiet Nearby tab (`QuietNearbyRoute`) â€” Agent 2 (batch 2), 2026-12-18
+- Endpoints: GET /explore (`sections[key = nearby_favourites]`: item 0 is the interim hero, A-INV-12; items 1â€¦ are Nearby Favourites) via `ExploreRepository.explore(area)`; GET /quiet-nearby?destination_id={hero} (or the area point when there is no hero) via `CrowdRepository.quietNearby(area, heroId)`; GET /destinations/{id} for each shown alternative without a credited photo (`DestinationRepository.observeDestination`, CC-20); PUT/DELETE /wishlist/{destination_id} via `WishlistRepository` (+ `observeWishlist`); GET/POST /crowd-alerts and DELETE /crowd-alerts/{id} via `observeAlertSubscriptions`/`subscribeAlert(id, LOW)`/`unsubscribeAlert`.
 - Required response fields: `DestinationSummary {id, name, place.name/admin_name, location, distance_m, primary_photo + attribution, crowd}`; `QuietNearbyResponse {origin_destination_id, origin_crowd, alternatives[] {destination_id, name, crowd, verification, reasons[].text, distance_m, distance_from_origin_m, primary_photo_url}, availability}`; `CrowdCondition {status, level, basis, confidence, as_of, valid_until, reason}`; `AlertSubscription {id, destination_id, trigger_level}`.
 - Request fields sent: `place_id` (saved manual area) or `lat`/`lon` (`LocationProvider` fix; the demo build's simulated Palolem fix is labelled "Simulated demo location"); `destination_id` for /quiet-nearby; `AlertCreate {destination_id, trigger_level = low}`. With no saved area and no fix nothing is sent and "Choose area" opens `SearchRoute("area")`.
-- Display rules: hero badge uses `origin_crowd` when it belongs to the hero; `basis = simulated` labelled "Simulated"; confidence and as-of shown; unavailable crowd shows "Crowd data unavailable" (+ known reason), never a level or "quiet". No percentages, travel minutes or "NN% less crowded" (CC-11). Alternative labels follow `verification`: `verified_quieter` → "Quieter Alternative" (only label that may carry the `less_crowded` reason), `verified_low` → "Low crowd now", `unverified` (or a verified flag without usable evidence) → "Nearby option, crowd not verified". Photos only with their credit, otherwise `PhotoUnavailable`. Best-time stat not shown on the tab (Plus value lives in Crowd insights).
-- Auth / entitlement: Public; bookmark and crowd alert need Account (alert toggle hidden when signed out; `403 consent_required` shows "Crowd alerts need your consent…"; an alert list that cannot be loaded disables the toggle).
+- Display rules: hero badge uses `origin_crowd` when it belongs to the hero; `basis = simulated` labelled "Simulated"; confidence and as-of shown; unavailable crowd shows "Crowd data unavailable" (+ known reason), never a level or "quiet". No percentages, travel minutes or "NN% less crowded" (CC-11). Alternative labels follow `verification`: `verified_quieter` â†’ "Quieter Alternative" (only label that may carry the `less_crowded` reason), `verified_low` â†’ "Low crowd now", `unverified` (or a verified flag without usable evidence) â†’ "Nearby option, crowd not verified". Photos only with their credit, otherwise `PhotoUnavailable`. Best-time stat not shown on the tab (Plus value lives in Crowd insights).
+- Auth / entitlement: Public; bookmark and crowd alert need Account (alert toggle hidden when signed out; `403 consent_required` shows "Crowd alerts need your consentâ€¦"; an alert list that cannot be loaded disables the toggle).
 - States handled: loading (skeleton), content, empty (no places and no alternatives), no area, offline (cached content with banner), stale (banner), session expired, not configured, error; alternatives `unverified_only`/`no_candidates`/request failure each have their own note; pull-to-refresh.
 - Caching: repository caches (explore, destination detail, crowd-alert list); wishlist offline-first. Mountain theme uses the same layout through theme tokens.
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Crowd insights (`CrowdInsightsRoute`) — Agent 2 (batch 2), 2026-12-18
+### Crowd insights (`CrowdInsightsRoute`) â€” Agent 2 (batch 2), 2026-12-18
 - Presentation: dialog destination drawn as a bottom sheet (scrim, handle, Close) over the screen that opened it.
 - Endpoints: GET /destinations/{id} (name, `opening_hours.timezone`, cached crowd); GET /crowds/conditions?destination_id= (current crowd, free) via `CrowdRepository.conditions`; GET /crowds/predictions?destination_id=&day=today|tomorrow (Plus) via `CrowdRepository.forecast`; GET /entitlements through `PlusGate.access(CROWD_PREDICTIONS)`.
 - Required response fields: `PredictionResponse {status, reason, windows[] {window_start, level}, best_time {start, end}}`; `CrowdCondition` as above.
 - Request fields sent: `destination_id`, `day` (selected day kept in `SavedStateHandle`). No prediction request unless the gate says Granted.
-- Auth / entitlement: current crowd Public; forecast Plus:CROWD_PREDICTIONS. Locked or signed-out → compact prompt → `PlusUpgradeRoute("CROWD_PREDICTIONS")`. A server `403 plus_required` while the gate says Granted locks the slot, triggers `PlusGate.refresh()` and stops re-requesting until Retry. Offline-expired / unknown access ask to go online (no paywall).
+- Auth / entitlement: current crowd Public; forecast Plus:CROWD_PREDICTIONS. Locked or signed-out â†’ compact prompt â†’ `PlusUpgradeRoute("CROWD_PREDICTIONS")`. A server `403 plus_required` while the gate says Granted locks the slot, triggers `PlusGate.refresh()` and stops re-requesting until Retry. Offline-expired / unknown access ask to go online (no paywall).
 - States handled: place loading/content/not found/offline/error; forecast checking, locked, loading, available (bars by level only, no invented intensities, times in the destination time zone or the device zone), `unavailable` with reason (`insufficient_history`, `failed_validation`, other), offline, session expired, error with retry.
 - Caching: destination detail from the repository cache; forecasts are not cached.
 - Integration status: see INTEGRATION_MATRIX.md
@@ -270,24 +270,24 @@ _Feature lanes add one section per screen using this template:_
 - Location dot only while `LocationPermissionController.state` is Granted (`LocationProvider.locationUpdates()`); nothing is requested from this screen.
 - States "offline map only, no turn-by-turn routing" (`offline_routing: false`).
 
-### Profile (`ProfileRoute`) — Agent 2 (batch 3), 2026-12-18
+### Profile (`ProfileRoute`) â€” Agent 2 (batch 3), 2026-12-18
 - Endpoints: GET /me via `ProfileRepository.observeProfile`/`refreshProfile`; GET /footprints (first page, count shown only when `next_cursor` is null because `FootprintPage` has no total, CC-17) via `FootprintRepository.mine`; GET /entitlements through `PlusGate.entitlements` (banner copy); POST /auth/logout via `SessionRepository.logout`. Saved-places count comes from the Room wishlist (`WishlistRepository.observeWishlist`).
 - Required response fields: `display_name`, `email`; `tier`.
 - Request fields sent: none.
 - Auth / entitlement: Account
-- States handled: loading, content, offline (cached `Me` with banner; sign out still clears local credentials), session expired (sign-in → `SignInRoute` via `replaceAll`), error. Avatar is initials only (no photo field, B-18).
+- States handled: loading, content, offline (cached `Me` with banner; sign out still clears local credentials), session expired (sign-in â†’ `SignInRoute` via `replaceAll`), error. Avatar is initials only (no photo field, B-18).
 - Caching: repository cache for `Me`; Room for the wishlist count.
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Edit profile (`EditProfileRoute`) — Agent 2 (batch 3), 2026-12-18
+### Edit profile (`EditProfileRoute`) â€” Agent 2 (batch 3), 2026-12-18
 - Endpoints: PATCH /me {display_name} via `ProfileRepository.updateDisplayName`.
 - Required response fields: `display_name`, `email` (shown masked: first three characters + "***@domain").
-- Request fields sent: `display_name` (trimmed, 1–60 characters; save disabled when unchanged or invalid).
+- Request fields sent: `display_name` (trimmed, 1â€“60 characters; save disabled when unchanged or invalid).
 - Auth / entitlement: Account
 - States handled: loading, saving, 422 field error (`display_name` field error or message), offline, session expired, error. No photo control (B-18). Draft kept in `SavedStateHandle`.
 - Caching: none in the ViewModel.
 - Integration status: see INTEGRATION_MATRIX.md
-### Wishlist (`WishlistRoute`) — Agent 2 (batch 3), 2026-12-18
+### Wishlist (`WishlistRoute`) â€” Agent 2 (batch 3), 2026-12-18
 - Endpoints: GET /wishlist?since= via `WishlistRepository.sync` (best effort on open and retry); DELETE /wishlist/{destination_id} via `remove` (optimistic, queued offline); PUT /wishlist/{destination_id} via `add` for Undo (idempotent).
 - Required response fields: `destination.id`, `name`, `place.name` (`regionName`), `primary_photo` (+ `attribution.text`), `pendingSync` (local).
 - Request fields sent: destination id only. Search filters the Room copy by name and place (no server search parameter).
@@ -295,7 +295,7 @@ _Feature lanes add one section per screen using this template:_
 - States handled: loading (skeleton), content (2-column grid, pending-sync marker with icon and text), empty (INV-SYS-03 copy), no search matches, offline (Room copy with banner), sync failed (banner), session expired (sign in when nothing is cached).
 - Caching: Room through `observeWishlist` (offline-first in `:core:data`); query in `SavedStateHandle`.
 - Integration status: see INTEGRATION_MATRIX.md
-### Notifications inbox (`NotificationsRoute`) — Agent 2 (batch 3), 2026-12-18
+### Notifications inbox (`NotificationsRoute`) â€” Agent 2 (batch 3), 2026-12-18
 - Endpoints: GET /notifications?cursor= via `NotificationRepository.inbox` (first page, then "Load older" with `next_cursor`); POST /notifications/{id}/read via `markRead` (on tap, unread only); POST /notifications/read-all via `markAllRead`.
 - Required response fields: `id`, `type` (icon), `title`, `body`, `created_at` (Today / Earlier by local date; time today, "Yesterday", else medium date), `read_at`, `deep_link`, `next_cursor`.
 - Request fields sent: `cursor`.
@@ -304,7 +304,7 @@ _Feature lanes add one section per screen using this template:_
 - Caching: repository (`CachedNotificationRepository`).
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Notification preferences (`NotificationPreferencesRoute`) — Agent 2 (batch 3), 2026-12-18
+### Notification preferences (`NotificationPreferencesRoute`) â€” Agent 2 (batch 3), 2026-12-18
 - Endpoints: GET/PATCH /notifications/preferences via `preferences`/`updatePreferences` (full desired state); GET /crowd-alerts via `CrowdRepository.observeAlertSubscriptions`; DELETE /crowd-alerts/{id} via `unsubscribeAlert`.
 - Required response fields: `push_enabled`, `crowd_alerts`, `community_activity`, `creator_updates`, `subscription_updates`, `quiet_hours_start/end`, `timezone`; alert `destination_name`, `trigger_level`.
 - Request fields sent: every `NotificationPrefs` field; quiet hours and time zone are sent back unchanged (no editor drawn; shown read-only when set).
@@ -312,46 +312,81 @@ _Feature lanes add one section per screen using this template:_
 - States handled: loading, content, optimistic toggle reverted on failure (snackbar), offline, session expired, error; permission denied/disabled banner; empty alert list.
 - Caching: none in the ViewModel.
 - Integration status: see INTEGRATION_MATRIX.md
-### Settings and Privacy (`SettingsRoute`) — Agent 2 (batch 3), 2026-12-18
-- Endpoints: PATCH /me/preferences {travel_theme, appearance} via `ProfileRepository.syncPreferences` (best effort, 5 s timeout, after the local DataStore write); POST /auth/logout via `SessionRepository.logout`; GET /entitlements through `PlusGate.entitlements` (Manage subscription → `SubscriptionRoute` for Plus, `PlusPlansRoute` otherwise).
+### Settings and Privacy (`SettingsRoute`) â€” Agent 2 (batch 3), 2026-12-18
+- Endpoints: PATCH /me/preferences {travel_theme, appearance} via `ProfileRepository.syncPreferences` (best effort, 5 s timeout, after the local DataStore write); POST /auth/logout via `SessionRepository.logout`; GET /entitlements through `PlusGate.entitlements` (Manage subscription â†’ `SubscriptionRoute` for Plus, `PlusPlansRoute` otherwise).
 - Required response fields: none beyond the synced preferences.
 - Request fields sent: `travel_theme`, `appearance`.
 - Auth / entitlement: Account
-- States handled: theme/appearance apply at once and stay applied offline or on sync failure; privacy policy row shows "Not configured yet" (A-INV-01, B-13); replay intro (`resetIntro` → `IntroRoute`); links to `NotificationPreferencesRoute`, `PrivacyRoute` (also Delete account), `OfflineStorageRoute`, system app details (location). App version from `AppConfig.versionName`. Demo section only when `Optional<DemoControls>` is present: dataset label, simulated-location switch, reset with confirmation → `resetDemoData` → `replaceAll(SignInRoute)` (reset revokes sessions).
+- States handled: theme/appearance apply at once and stay applied offline or on sync failure; privacy policy row shows "Not configured yet" (A-INV-01, B-13); replay intro (`resetIntro` â†’ `IntroRoute`); links to `NotificationPreferencesRoute`, `PrivacyRoute` (also Delete account), `OfflineStorageRoute`, system app details (location). App version from `AppConfig.versionName`. Demo section only when `Optional<DemoControls>` is present: dataset label, simulated-location switch, reset with confirmation â†’ `resetDemoData` â†’ `replaceAll(SignInRoute)` (reset revokes sessions).
 - Caching: DataStore (`UserPreferencesRepository`).
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Privacy (`PrivacyRoute`) — Agent 2 (batch 3), 2026-12-18
-- Endpoints: GET /me (consents) via `refreshProfile`; PUT /me/consents/{purpose} via `setConsent` (all four purposes, revocable; `location_contribution` also updates the local DataStore copy); GET /me/export via `exportData`; POST /me/delete via `deleteAccount`, then `SessionRepository.onAccountDeleted` → `replaceAll(SignInRoute)`.
+### Privacy (`PrivacyRoute`) â€” Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /me (consents) via `refreshProfile`; PUT /me/consents/{purpose} via `setConsent` (all four purposes, revocable; `location_contribution` also updates the local DataStore copy); GET /me/export via `exportData`; POST /me/delete via `deleteAccount`, then `SessionRepository.onAccountDeleted` â†’ `replaceAll(SignInRoute)`.
 - Required response fields: `consents[] {purpose, granted, policy_version}`; export `generated_at` + `data` (JSON text); deletion `subscription_notice`.
 - Request fields sent: `granted`, `policy_version` (interim `pending-b13` when granting, as setup does; revocation reuses the stored version, B-13); `{"confirm": "DELETE"}` (repository).
 - Auth / entitlement: Account
 - States handled: loading, content, offline (cached consents read-only), session expired, error; consent failure keeps the server state with a snackbar; export summary (date, size) and share through a FileProvider (`${applicationId}.rova.dataexport`, cache `exports/`); deletion always behind a confirmation dialog; `subscription_notice` shown before sign-in.
 - Caching: none in the ViewModel.
 - Integration status: see INTEGRATION_MATRIX.md
-### Help and Support (`HelpSupportRoute`) — Agent 2 (batch 3), 2026-12-18
+### Help and Support (`HelpSupportRoute`) â€” Agent 2 (batch 3), 2026-12-18
 - Endpoints: GET /support/contact via `SupportRepository.contact` (public); POST /support via `submit` (stable idempotency key per unchanged draft, kept in `SavedStateHandle`).
 - Required response fields: `support_email`, `travel_agency_email` (null = "not configured", B-06), `help_topics[]` (shown as plain rows, filtered locally; no answers in the contract, CC-17); `SupportCreated.id`.
-- Request fields sent: `category`, `subject` (3–120), `message` (10–4000), `contact_email` (only asked for when signed out), `app_version`.
+- Request fields sent: `category`, `subject` (3â€“120), `message` (10â€“4000), `contact_email` (only asked for when signed out), `app_version`.
 - Auth / entitlement: Public (form works signed in or out).
 - States handled: loading, content, offline / error with retry, support email or travel agency email not configured (disabled button / text), form validation, sending, sent (reference id), offline, rate limited, failed. Travel agencies are offered an email address only. Version line "ROVA v{versionName} (Android)" from `AppConfig`.
 - Caching: none.
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Local Awareness feed (`LocalAwarenessRoute`) — Agent 1 (batch 4), 2026-12-18
+### Local Awareness feed (`LocalAwarenessRoute`) â€” Agent 1 (batch 4), 2026-12-18
 - Endpoints: GET /local-awareness via `LocalAwarenessRepository.feed(area, categories, cursor)`; PUT /local-awareness/{id}/vote via `vote`; DELETE /local-awareness/{id}/vote via `removeVote`; POST /local-awareness via `post` (post-a-tip sheet); PUT /me/consents/community_sharing via `ProfileRepository.setConsent`.
-- Required response fields: `categories[] {code, label}` (filter menu; unknown codes not offered), `items[]` (`id`, `category_label`, `title`, `photo_url` (null → `PhotoUnavailable`), `author.display_name` (initials), `votes {up, down, my_vote}`, `is_mine`, `valid_until`), `next_cursor`, `freshness`.
-- Request fields sent: `place_id` (route `placeId` or manual area) or `lat`/`lon` (device fix), one `category` or none, `cursor`. Vote `{value: 1 | -1}`. Post: `category`, `title` (3–60), `body` (3–280), `location_label` (2–80), `lat`/`lon` = `current_lat`/`current_lon` (current fix), `current_accuracy_m` (≤ 500), `place_id` when known, `Idempotency-Key` per draft. No `photo_upload_id` (not in `LocalAwarenessTipDraft`).
+- Required response fields: `categories[] {code, label}` (filter menu; unknown codes not offered), `items[]` (`id`, `category_label`, `title`, `photo_url` (null â†’ `PhotoUnavailable`), `author.display_name` (initials), `votes {up, down, my_vote}`, `is_mine`, `valid_until`), `next_cursor`, `freshness`.
+- Request fields sent: `place_id` (route `placeId` or manual area) or `lat`/`lon` (device fix), one `category` or none, `cursor`. Vote `{value: 1 | -1}`. Post: `category`, `title` (3â€“60), `body` (3â€“280), `location_label` (2â€“80), `lat`/`lon` = `current_lat`/`current_lon` (current fix), `current_accuracy_m` (â‰¤ 500), `place_id` when known, `Idempotency-Key` per draft. No `photo_upload_id` (not in `LocalAwarenessTipDraft`).
 - Auth / entitlement: public+ feed; votes and posting need Account; posting needs `community_sharing` consent. No Plus gate, no item limit, no refresh gate (A-LA-01).
 - States handled: loading (skeleton cards), content, empty, filtered empty (clear filter), no area (Choose area), offline / stale (cached first page with as-of banner), session expired, not configured, error; vote failure revert, own tip, removed tip (404), sign in required; post: sign in, consent prompt, field validation, permission/services/accuracy problems, `location_not_verified`, `consent_required` (prompt again), rate limited, offline.
 - Caching: repository first-page cache per area and category; the client drops items past `valid_until`.
 - Integration status: see INTEGRATION_MATRIX.md
 
-### Local Awareness tip (`LocalAwarenessDetailRoute`) — Agent 1 (batch 4), 2026-12-18
+### Local Awareness tip (`LocalAwarenessDetailRoute`) â€” Agent 1 (batch 4), 2026-12-18
 - Endpoints: `LocalAwarenessRepository.tip(id)` (loaded pages only, CC-21); PUT/DELETE /local-awareness/{id}/vote; POST /local-awareness/{id}/flags via `flag(reason)`; DELETE /local-awareness/{id} via `delete` (own tips).
 - Required response fields: `category_label`, `title`, `location_label`, `created_at`, `body`, `author.display_name`, `location_verified`, `votes`, `is_mine`, `valid_until`.
 - Request fields sent: vote value; flag `reason` (`inaccurate`, `outdated`, `offensive`, `spam`, `personal_info`, `other`).
 - Auth / entitlement: public view; vote, report and delete need Account.
-- States handled: tip not cached (not found, never a fabricated card), voting, reported, deleting (confirm dialog), removed by moderation (closes), session expired → sign in, offline / failure notices.
+- States handled: tip not cached (not found, never a fabricated card), voting, reported, deleting (confirm dialog), removed by moderation (closes), session expired â†’ sign in, offline / failure notices.
 - Caching: none beyond the repository index.
+
+### ROVA Plus popups (`PlusUpgradeRoute`, `PlusPlansRoute`, `TripPassRoute`) â€” Agent 2 (batch 4), 2026-12-18
+- Endpoints: GET /plans via `PlansRepository.catalog()` (no market argument: the server decides, matching the catalogue `SimulatedBillingChannel` reads; no IN/INTL switch because plus.md has none); POST /billing/verify via `PurchaseRepository.verify(kind, productId, purchaseToken, idempotencyKey, provider)`; GET /entitlements via `PlusGate.refresh()` after every verification.
+- Required response fields: `plans[].code/kind/price{amount_minor,currency}/min_units/max_units/purchasable/unavailable_reason/provider_products[{provider,product_id}]`, `billing_account_id` (used by the store channel); `VerifyPurchaseResponse.result` (granted / already_processed / pending / not_entitled), `entitlements.tier/features/plus_until/simulated`.
+- Request fields sent: `provider` (`demo` when `BillingChannel.kind` is SIMULATED, `google_play` when PLAY), `kind` (`subscription` or `trip_pass`), `product_id` from the plan's provider product for that provider, `purchase_token` from the store event, `Idempotency-Key` (new UUID per purchase event; reused only when re-verifying the same token after offline/5xx/429 or session expiry). Trip Pass quantity = stepper days (min `min_units`, fallback 3; no maximum unless `max_units`).
+- Auth / entitlement: Account (signed-out users get a sign-in action). Nothing unlocks from a store event: only a granted/already_processed result whose entitlements are Plus shows success, and the period shown is `plus_until`.
+- States handled: plans loading, offline, error with retry, empty, no Trip Pass for the market, plan not purchasable, store not configured (LIVE `BillingChannel` NONE, missing provider product, or `PurchaseLaunchResult.NotConfigured`), in progress, cancelled (silent), pending (store or server), success (with simulated label), "Payment unsuccessful" (store failure, not_entitled, 403/409/422 such as `purchase_not_found`; Try again relaunches the store), transient failure (Try again re-verifies the kept token), `422 trip_pass_duration_invalid` (inline duration message), session expired (sign in, then verify again), restore result (restored / nothing / not available / failed).
+- Caching: none in the feature (the repository caches `/plans`).
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Your subscription (`SubscriptionRoute`) â€” Agent 2 (batch 4), 2026-12-18
+- Endpoints: GET /entitlements via `PlusGate.refresh()`; GET /plans via `PlansRepository.catalog()` for the plan line.
+- Required response fields: `plus_until`, `simulated`, `entitlements[].source/status/auto_renewing/plan_code`; `plans[].code/kind/price`.
+- Request fields sent: none.
+- Auth / entitlement: Account.
+- States handled: loading, content (Active and other status labels, Monthly price line, Trip pass / creator / support grant lines, next billing date only when auto-renewing, otherwise "until"), not Plus ("See plans"), offline with cached entitlements, session expired, error. Google Play "Manage subscription" and "Billing history" links appear only for Play purchases.
+- Caching: `PlusGate.entitlements` when offline.
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Hidden Gems (`HiddenGemsRoute`) â€” Agent 2 (batch 4), 2026-12-18
+- Endpoints: GET /explore/hidden-gems via `HiddenGemsRepository.hiddenGems(area, cursor)`; GET /entitlements via `PlusGate.access(HIDDEN_GEMS)` and `refresh()`.
+- Required response fields: `items[].id/name/distance_m/primary_photo{url,alt_text,attribution.text}`, `next_cursor`.
+- Request fields sent: manual area (`UserPreferencesRepository.areaSelection`) or the permitted device location (`LocationProvider`); cursor for the next page.
+- Auth / entitlement: Plus (HIDDEN_GEMS). The request is sent only when the gate grants access.
+- States handled: checking, locked (upgrade popup opened once, locked message with "See ROVA Plus"), server `403 plus_required` (locks, clears gems, refreshes entitlements), signed out, offline proof expired, unknown, no area, loading, empty, content with load more, error with retry. Gems open `DestinationRoute`.
+- Caching: none in the feature; cached gems are not shown after access ends.
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Creator Program (`CreatorProgramRoute`, `CreatorApplicationRoute`, `CreatorDashboardRoute`) â€” Agent 2 (batch 4), 2026-12-18
+- Endpoints: GET /creators/me via `CreatorRepository.overview()`; POST /creators/applications via `apply(draft, idempotencyKey)`; POST /creators/applications/{id}/withdraw via `withdraw`; dashboard via `dashboard()` (composed from /creators/me, /creators/referrals, /creators/rewards).
+- Required response fields: `application_status`, `application.id`, `creator.status/referral_code/plus_included`, `programme.capacity/is_full/terms_version/terms_url/trip_threshold`; dashboard `verifiedReferrals`, `pendingReferrals`, `activePayingSubscribers`, `tripEligibilityThreshold`, `remainingToThreshold`, `tripEligibleForReview`, `points`.
+- Request fields sent: `full_name` (2â€“120), `contact_email`, `instagram_handle` / `x_handle` (`^@?[A-Za-z0-9._]{1,30}$` or an instagram.com / x.com / twitter.com profile URL; at least one), `audience_range`, `accepted_terms_version` (from `programme.terms_version`), `Idempotency-Key` (kept per unchanged draft).
+- Auth / entitlement: Account; dashboard for creators (`403 not_a_creator` returns to the programme page).
+- States handled: programme loading/offline/error; apply, pending (withdraw), rejected (apply again; server decides), withdrawn, approved active (opens the dashboard), suspended/revoked; terms not published (Apply disabled, `503 creator_terms_not_published` explained, submit disabled); programme full; form validation and server field errors; `409 application_exists` / `already_creator` / `creator_capacity_reached`; `422 terms_version_mismatch` (reload terms, re-accept); offline. Dashboard: paid subscribers / threshold with progress bar, "{n} to go", "Eligible for review. Nothing is booked or paid automatically.", referral code copy and share (code only, no link: A-LINK-01), joined, paid conversions, points.
+- Caching: repository caches.
 - Integration status: see INTEGRATION_MATRIX.md

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- INV-HG-01 Hidden Nearby Gems. Locked, empty and area copy is not drawn: interim (A-COPY-13). -->
+    <string name="hidden_gems_title_line1">Hidden Nearby</string>
+    <string name="hidden_gems_title_line2">Gems</string>
+    <string name="hidden_gems_near_you">Near your current location</string>
+    <string name="hidden_gems_distance">%1$s km away</string>
+    <string name="hidden_gems_open">Open %1$s</string>
+    <string name="hidden_gems_load_more">Show more</string>
+    <string name="hidden_gems_empty">No hidden gems found in this area yet.</string>
+    <string name="hidden_gems_locked_title">Hidden nearby gems are part of ROVA Plus.</string>
+    <string name="hidden_gems_locked_message">Your account doesn\'t have ROVA Plus right now.</string>
+    <string name="hidden_gems_locked_action">See ROVA Plus</string>
+    <string name="hidden_gems_area_required_title">Choose an area</string>
+    <string name="hidden_gems_area_required_message">Allow location or choose an area in Explore to see hidden gems nearby.</string>
+    <string name="hidden_gems_retry">Try again</string>
+</resources>

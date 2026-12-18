@@ -35,7 +35,7 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `CommunityFootprintDetailRoute` | `footprintId` | feature/footprints | CommunityFootprints | Destination | Public | NOT_STARTED |
 | `LeaveFootprintRoute` | `destinationId?` | feature/footprints | CommunityFootprints, Destination | back | Account | NOT_STARTED |
 | `PointsWalletRoute` | none | feature/footprints | CommunityFootprints, Profile | none (redemption not built, B-20) | Account | NOT_STARTED |
-| `HiddenGemsRoute` | none | feature/hiddengems | Explore | Destination (gems are `DestinationSummary` items), PlusUpgrade(HIDDEN_GEMS) | Plus: HIDDEN_GEMS | NOT_STARTED |
+| `HiddenGemsRoute` | none | feature/hiddengems | Explore | Destination (gems are `DestinationSummary` items), PlusUpgrade(HIDDEN_GEMS) | Plus: HIDDEN_GEMS | IMPLEMENTED |
 | `DestinationRoute` | `destinationId` | feature/destination | Explore, Search, QuietNearby, MapDiscovery, Wishlist, notification | CrowdInsights, MapDiscovery, LeaveFootprint, external navigation intent | Public (wishlist toggle needs Account) | IMPLEMENTED (Agent 2, `android/lane-features`; 7 ViewModel tests pass, not built into `:app`) |
 | `CrowdInsightsRoute` | `destinationId` | feature/quietnearby | Destination, QuietNearby, notification | PlusUpgrade(CROWD_PREDICTIONS) | Public (predictions are Plus) | IMPLEMENTED (Agent 2; `dialog` destination drawn as a bottom sheet; 7 ViewModel tests pass, not built into `:app`) |
 | `MapDiscoveryRoute` | `focusDestinationId?`, `regionId?` | feature/destination | "View on Map" everywhere | Destination | Public | NOT_STARTED |
@@ -53,13 +53,13 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `SettingsRoute` | none | feature/settings | Profile | Privacy, Intro (replay), OfflineStorage, NotificationPreferences, SignIn (after logout) | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `PrivacyRoute` | none | feature/settings | Settings | back | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `HelpSupportRoute` | none | feature/support | Profile | email intent (configured address only) | Public | IMPLEMENTED (Agent 2 batch 3) |
-| `PlusUpgradeRoute` (dialog) | `feature`: a PlusFeature name | feature/plus | Any locked Plus entry point | PlusPlans, TripPass | Account | NOT_STARTED |
-| `PlusPlansRoute` (dialog) | none | feature/plus | PlusUpgrade, Profile banner | Play purchase flow (feature/billing) | Account | NOT_STARTED |
-| `TripPassRoute` (dialog) | none | feature/plus | PlusUpgrade, PlusPlans | Play purchase flow (feature/billing) | Account | NOT_STARTED |
-| `SubscriptionRoute` (bottom sheet) | none | feature/plus | Settings "Manage subscription", Profile Plus banner (Plus users) | Store subscription management | Account | NOT_STARTED |
-| `CreatorProgramRoute` | none | feature/creator | Explore referral card, Profile | CreatorApplication, CreatorDashboard | Account | NOT_STARTED |
-| `CreatorApplicationRoute` | none | feature/creator | CreatorProgram | CreatorDashboard (pending) | Account | NOT_STARTED |
-| `CreatorDashboardRoute` | none | feature/creator | CreatorProgram, deep link | back | Account | NOT_STARTED |
+| `PlusUpgradeRoute` (dialog) | `feature`: a PlusFeature name | feature/plus | Any locked Plus entry point | PlusPlans, TripPass | Account | IMPLEMENTED |
+| `PlusPlansRoute` (dialog) | none | feature/plus | PlusUpgrade, Profile banner | Play purchase flow (feature/billing) | Account | IMPLEMENTED |
+| `TripPassRoute` (dialog) | none | feature/plus | PlusUpgrade, PlusPlans | Play purchase flow (feature/billing) | Account | IMPLEMENTED |
+| `SubscriptionRoute` (dialog) | none | feature/billing | Settings "Manage subscription", Profile Plus banner (Plus users) | Store subscription management | Account | IMPLEMENTED |
+| `CreatorProgramRoute` | none | feature/creator | Explore referral card, Profile | CreatorApplication, CreatorDashboard | Account | IMPLEMENTED |
+| `CreatorApplicationRoute` (dialog) | none | feature/creator | CreatorProgram | CreatorDashboard (pending) | Account | IMPLEMENTED |
+| `CreatorDashboardRoute` | none | feature/creator | CreatorProgram, deep link | back | Account | IMPLEMENTED |
 | `DebugComponentCatalogRoute` | none | core/designsystem (debug source set) | Debug diagnostics | none | Debug builds only | NOT_STARTED |
 | `DebugDiagnosticsRoute` | none | app (debug source set) | Debug launcher shortcut | Debug component catalog | Debug builds only | NOT_STARTED |
 
