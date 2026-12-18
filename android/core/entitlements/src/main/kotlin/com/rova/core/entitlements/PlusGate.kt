@@ -19,7 +19,12 @@ sealed interface FeatureAccess {
     /** Signed out: Plus requires an account. */
     data object SignInRequired : FeatureAccess
 
-    /** Cached entitlement expired while offline (offline policy pending Kiro Cloud). */
+    /**
+     * The server could not confirm access (offline, 5xx, 429) and there is no valid signed offline
+     * proof for this Plus account: it expired (`exp` + 5 min, at most 7 days and never beyond
+     * paid access), does not verify, or belongs to another user (ADR-B009). Hide Plus-only
+     * offline content (keep downloaded files) and ask the user to go online; no paywall.
+     */
     data object OfflineExpired : FeatureAccess
 
     /** Entitlements could not be determined (server error). */
