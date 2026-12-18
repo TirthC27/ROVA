@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.3.0
+  version: 0.4.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -324,9 +324,9 @@ paths:
 
         `community_sharing` makes footprints private and removes Local Awareness posts; `crowd_alerts`
 
-        deletes alert subscriptions; `push_notifications` disables push; `location_contribution` stops
+        deletes alert subscriptions; `push_notifications` disables push. Location is not managed here: see
 
-        accepting crowd observations (none stored are linkable to the user).'
+        `/me/location-authorization`.'
       operationId: setConsent
       security:
       - BearerAuth: []
@@ -336,7 +336,6 @@ paths:
         required: true
         schema:
           enum:
-          - location_contribution
           - community_sharing
           - crowd_alerts
           - push_notifications
@@ -413,6 +412,74 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeleteAccountResult'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+  /api/v1/me/location-authorization:
+    get:
+      tags:
+      - profile
+      summary: Unified location authorization status and the disclosure version to show
+      operationId: getLocationAuthorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationAuthorization'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+    put:
+      tags:
+      - profile
+      summary: Record the result of the single disclosed location permission flow
+      description: 'Call after the permission screen (one user interaction) and whenever the OS location permission changes.
+
+        `granted: true` requires `disclosure_version` = `required_disclosure_version` (else 422
+
+        `disclosure_version_outdated`); it covers nearby discovery **and** anonymised crowd intelligence, so the app
+
+        then sends fixes to POST /crowds/observations automatically. `granted: false` stops acceptance immediately
+
+        and deletes the user''s retained raw observations.'
+      operationId: setLocationAuthorization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationAuthorizationUpdate'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationAuthorization'
         '401':
           description: Unauthorized
           content:
@@ -1248,8 +1315,12 @@ paths:
     post:
       tags:
       - crowds
-      summary: Contribute opted-in location fixes (anonymised)
-      description: 'Requires `location_contribution` consent. Each fix is matched to a destination geofence and reduced
+      summary: Location fixes for anonymised crowd intelligence (automatic while location is authorized)
+      description: 'Requires the unified location authorization (`GET/PUT /me/location-authorization`, status `granted` under
+
+        the current disclosure version); otherwise 403 `location_authorization_required`. There is no separate
+
+        contribution setting. Each fix is matched to a destination geofence and reduced
 
         to (destination, 15-minute window, per-day keyed contributor hash). Coordinates and user id are not
 
@@ -6018,7 +6089,6 @@ components:
         purpose:
           type: string
           enum:
-          - location_contribution
           - community_sharing
           - crowd_alerts
           - push_notifications
@@ -7546,6 +7616,82 @@ components:
       - down
       - my_vote
       title: LocalAwarenessVotes
+    LocationAuthorization:
+      properties:
+        status:
+          type: string
+          enum:
+          - granted
+          - not_granted
+          - revoked
+          - reauthorization_required
+          title: Status
+          description: 'granted: authorized under the current disclosure. not_granted: never granted. revoked: withdrawn.
+            reauthorization_required: granted under an older disclosure; show the current one.'
+        disclosure_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Disclosure Version
+          description: Disclosure version the user last accepted (null if never).
+        required_disclosure_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Required Disclosure Version
+          description: Disclosure version that must be shown and accepted now. Null = not configured on this server; location
+            authorization cannot be granted.
+        purposes:
+          items:
+            type: string
+            enum:
+            - nearby_discovery
+            - crowd_intelligence
+          type: array
+          title: Purposes
+          description: Purposes covered by the current disclosure.
+        crowd_contribution_active:
+          type: boolean
+          title: Crowd Contribution Active
+          description: True only when status is granted.
+        updated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Updated At
+      type: object
+      required:
+      - status
+      - disclosure_version
+      - required_disclosure_version
+      - purposes
+      - crowd_contribution_active
+      - updated_at
+      title: LocationAuthorization
+      description: 'Single disclosed location authorization covering nearby discovery and anonymised crowd intelligence.
+
+        There is no separate crowd-contribution setting: while `status` is `granted`, fixes the app sends to
+
+        POST /crowds/observations are accepted.'
+    LocationAuthorizationUpdate:
+      properties:
+        granted:
+          type: boolean
+          title: Granted
+          description: true when the user allowed location on the disclosed permission screen and the OS permission is granted;
+            false when the OS permission was denied or revoked.
+        disclosure_version:
+          type: string
+          maxLength: 32
+          minLength: 1
+          title: Disclosure Version
+          description: Version of the disclosure text the user was shown.
+      type: object
+      required:
+      - granted
+      - disclosure_version
+      title: LocationAuthorizationUpdate
     ManifestAsset:
       properties:
         role:
@@ -7739,6 +7885,9 @@ components:
             $ref: '#/components/schemas/Consent'
           type: array
           title: Consents
+          description: Optional consents (community sharing, crowd alerts, push).
+        location_authorization:
+          $ref: '#/components/schemas/LocationAuthorization'
       type: object
       required:
       - id
@@ -7751,6 +7900,7 @@ components:
       - is_creator
       - preferences
       - consents
+      - location_authorization
       title: Me
     MeUpdate:
       properties:

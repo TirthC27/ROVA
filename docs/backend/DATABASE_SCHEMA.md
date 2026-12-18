@@ -6,6 +6,7 @@ All geometry is WGS84 (SRID 4326) stored as `geography` (distances in metres). A
 | Migration | Content |
 |---|---|
 | `0001` initial schema | Extensions, `sensitive` schema, every table, FK, unique/check constraint, GiST and trigram index |
+| `0004` unified location authorization | `user_consents.purpose` `location_contribution` → `location`. Existing `location_contribution` rows are **deleted, not mapped** (granted under a different disclosure; history kept in `audit_events`) |
 | `0003` demo/live + media | `deployment_marker` (demo/live stamp), `data_sources.is_simulated`, provider `demo` allowed for identities / plan products / purchases (only creatable in demo mode), `media_uploads`, `footprint_flags`, `photo_upload_id` on footprints and Local Awareness, flag reason `inappropriate_photo` |
 | `0002` integrity + reference data | Append-only triggers, points reversal check, creator capacity trigger, self-referral trigger; reference data: destination categories, Local Awareness categories (Transport/Expenses/Food), plan catalogue (INR 499, USD 5, Trip Pass INR 100/day min 3), creator programme row (capacity 100, terms unset) |
 
@@ -65,7 +66,7 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `refresh_tokens` | session_id, token_hash (SHA-256, unique), expires_at, used_at | Raw tokens never stored. `used_at` set on rotation; reuse => session revoked |
 | `used_id_tokens` | token_hash (PK), expires_at | One-time Google ID token use; purged after expiry |
 | `user_preferences` | travel_theme (beach/mountain/null), appearance (light/dark/system), locale, distance_unit | |
-| `user_consents` | (user_id, purpose) PK, granted, policy_version | Purposes: location_contribution, community_sharing, crowd_alerts, push_notifications. Changes audited |
+| `user_consents` | (user_id, purpose) PK, granted, policy_version | Purposes: `location` (unified location authorization; `policy_version` = disclosure version; managed only via `/me/location-authorization`), community_sharing, crowd_alerts, push_notifications. Changes audited. _`location_contribution` was removed in 0004 (superseded)_ |
 | `user_roles` | (user_id, role) | admin, reviewer. Assigned by operators only (no API) |
 
 ### Discovery

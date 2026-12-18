@@ -1,7 +1,8 @@
 """Crowd engine: ingestion -> k-anonymous aggregation -> published conditions -> predictions -> alerts.
 
 Methodology (docs/backend/CROWD_METHODOLOGY.md):
-* Only opted-in contributors' fixes are accepted. A fix is matched to the nearest active destination
+* Only fixes from users with a current unified location authorization are accepted. A fix is matched to
+  the nearest active destination
   geofence; unmatched fixes are discarded, never stored. No coordinates or user ids are stored, only a
   per-day keyed contributor hash used to count distinct contributors per window.
 * Aggregates count distinct contributors per destination per window. Counts below the minimum cohort
@@ -26,7 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import utcnow
-from app.core.errors import ApiError, forbidden, not_configured
+from app.core.errors import ApiError, not_configured
 from app.core.geo import point
 from app.core.security import keyed_hash
 from app.domains.crowds.models import (
@@ -55,12 +56,9 @@ def window_floor(t: datetime, minutes: int) -> datetime:
 # --- Ingestion ----------------------------------------------------------------------------------
 
 
-async def ingest_observations(
-    session: AsyncSession, user_id: uuid.UUID, batch: ObservationBatch, has_consent: bool
-) -> ObservationResult:
+async def ingest_observations(session: AsyncSession, user_id: uuid.UUID, batch: ObservationBatch) -> ObservationResult:
+    """Caller must have verified location authorization (app.domains.users.location.require_authorized)."""
     s = get_settings()
-    if not has_consent:
-        raise forbidden("consent_required", "Location contribution consent is required to share crowd data.")
     secret = s.contributor_hash_secret.get_secret_value()
     if len(secret) < 32:
         raise not_configured("crowd_contributions")

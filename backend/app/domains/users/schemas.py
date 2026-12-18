@@ -8,7 +8,8 @@ from pydantic import Field, field_validator
 
 from app.core.schemas import ApiModel
 
-ConsentPurpose = Literal["location_contribution", "community_sharing", "crowd_alerts", "push_notifications"]
+ConsentPurpose = Literal["community_sharing", "crowd_alerts", "push_notifications"]
+LocationStatus = Literal["granted", "not_granted", "revoked", "reauthorization_required"]
 
 
 class Preferences(ApiModel):
@@ -42,6 +43,37 @@ class ConsentUpdate(ApiModel):
     )
 
 
+class LocationAuthorization(ApiModel):
+    """Single disclosed location authorization covering nearby discovery and anonymised crowd intelligence.
+    There is no separate crowd-contribution setting: while `status` is `granted`, fixes the app sends to
+    POST /crowds/observations are accepted."""
+
+    status: LocationStatus = Field(
+        description="granted: authorized under the current disclosure. not_granted: never granted. revoked: "
+        "withdrawn. reauthorization_required: granted under an older disclosure; show the current one."
+    )
+    disclosure_version: str | None = Field(description="Disclosure version the user last accepted (null if never).")
+    required_disclosure_version: str | None = Field(
+        description="Disclosure version that must be shown and accepted now. Null = not configured on this server; "
+        "location authorization cannot be granted."
+    )
+    purposes: list[Literal["nearby_discovery", "crowd_intelligence"]] = Field(
+        description="Purposes covered by the current disclosure."
+    )
+    crowd_contribution_active: bool = Field(description="True only when status is granted.")
+    updated_at: datetime | None
+
+
+class LocationAuthorizationUpdate(ApiModel):
+    granted: bool = Field(
+        description="true when the user allowed location on the disclosed permission screen and the "
+        "OS permission is granted; false when the OS permission was denied or revoked."
+    )
+    disclosure_version: str = Field(
+        min_length=1, max_length=32, description="Version of the disclosure text the user was shown."
+    )
+
+
 class Me(ApiModel):
     id: uuid.UUID
     display_name: str | None
@@ -52,7 +84,8 @@ class Me(ApiModel):
     roles: list[Literal["admin", "reviewer"]]
     is_creator: bool
     preferences: Preferences
-    consents: list[Consent]
+    consents: list[Consent] = Field(description="Optional consents (community sharing, crowd alerts, push).")
+    location_authorization: LocationAuthorization
 
 
 class MeUpdate(ApiModel):

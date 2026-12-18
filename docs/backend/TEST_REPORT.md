@@ -59,6 +59,20 @@ Load and concurrency testing at production scale has **not** been done.
 | Download through API | `scripts/verify_offline_download.py --region "South Goa" --account plus` | 6/6 assets SHA-256 OK via 1 MiB Range requests (incl. Plus terrain) |
 | Offline render | `scripts/render_offline_map.mjs` (headless Chromium, MapLibre GL JS 6.22) | 4 views rendered, **0 external requests, 0 errors**; screenshot `assets/goa-offline-render.png` |
 
+## Unified location authorization, contract 0.4.0 (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Full suite (incl. optional `ingest` group + benchmark) | **110 passed** before the live-guard addition; demo/location/contract subsets re-run afterwards: 18 passed |
+| `test_location_authorization.py` (6) | Location grant alone enables contribution (no other consent); no consent purpose `location_contribution` or `location` and none in the contract; outdated disclosure → 422, unconfigured → 503; disclosure change → `reauthorization_required` and observations refused until re-granted; revocation refuses new fixes, purges only that user's retained raw rows and is audited; dedup, no-coordinate storage and k = 5 suppression unchanged |
+| Contract test | `location_contribution` absent; consent enum = community_sharing, crowd_alerts, push_notifications; `/me/location-authorization` GET+PUT; `Me.location_authorization` required |
+| Demo test | Seeded traveller authorized under demo disclosure and can submit a fixed test coordinate; newcomer `not_granted` → 403 |
+| Live guard | `ROVA_MODE=live` + `DEMO…` disclosure rejected at config; leak check counts demo-version location grants |
+| Migration 0004 | up/down/up + `alembic check` clean; legacy `location_contribution` row deleted, `crowd_alerts` row kept |
+| Demo seed | 31 s; `location` grants under `DEMO-LOCATION-DISCLOSURE-v1` for 64 users (newcomer excluded) |
+| HTTP smoke | 10/10 (adds: traveller location `granted`, crowd observation 200) |
+| Isolation | 8/8 |
+
 ## Pre-merge regression: OpenStreetMap source → backend/initial (2026-12-17)
 
 | Check | Result |
