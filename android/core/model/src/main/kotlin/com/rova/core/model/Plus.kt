@@ -15,7 +15,14 @@ enum class PlanKind { MONTHLY, TRIP_PASS }
 enum class PlanMarket { IN, INTL }
 
 /** A store product for a plan (contract `ProviderProduct`, Google Play only). */
-data class StoreProductRef(val productId: String, val basePlanId: String?)
+/** Payment provider of a store product (contract `provider`). [DEMO] exists only on a demo backend. */
+enum class StoreProvider { GOOGLE_PLAY, DEMO }
+
+data class StoreProductRef(
+    val productId: String,
+    val basePlanId: String?,
+    val provider: StoreProvider = StoreProvider.GOOGLE_PLAY,
+)
 
 /**
  * A purchasable plan from the server catalog (/plans). Prices are never hard-coded on the
@@ -83,6 +90,8 @@ data class Entitlements(
      */
     val offlineProof: String? = null,
     val grants: List<EntitlementGrant> = emptyList(),
+    /** True when granted by a simulated (demo) payment; the UI labels it. */
+    val simulated: Boolean = false,
 ) {
     val isPlus: Boolean get() = tier == SubscriptionTier.PLUS && features.isNotEmpty()
 

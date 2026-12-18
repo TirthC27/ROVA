@@ -5,7 +5,6 @@ import com.rova.core.common.config.AppConfig
 import com.rova.core.common.config.AppMode
 import com.rova.core.common.config.BillingChannelKind
 import com.rova.core.common.config.BuildEnvironment
-import com.rova.core.common.config.DemoEnvironment
 import com.rova.core.common.config.PushProviderKind
 import dagger.Module
 import dagger.Provides
@@ -16,8 +15,9 @@ import javax.inject.Singleton
 /**
  * Maps BuildConfig fields (resolved from config.local.properties / env) to [AppConfig].
  *
- * DEMO (demoDebug only): the API base URL is the reserved demo host answered by the in-app
- * demo backend; billing is simulated and push is local. No live credentials are read.
+ * DEMO (demoDebug only): the API base URL is Kiro Cloud's demo backend (rova.api.baseUrl.demo,
+ * default http://127.0.0.1:8000 with adb reverse); billing is simulated and push is local.
+ * No live credentials are read.
  * LIVE: values come only from configuration; missing values stay null ("not configured").
  */
 @Module
@@ -35,9 +35,11 @@ object AppConfigModule {
         return when (mode) {
             AppMode.DEMO -> AppConfig(
                 environment = environment,
-                apiBaseUrl = DemoEnvironment.BASE_URL,
+                // Kiro Cloud's demo backend (docs/HANDOVER_KIRO_LOCAL.md); configured per build.
+                apiBaseUrl = BuildConfig.DEMO_API_BASE_URL.nullIfBlank(),
                 googleWebClientId = null,
-                mapStyleUrl = DemoEnvironment.MAP_STYLE_URL,
+                // Maps come from the backend's region packages (manifests), not a fixed style URL.
+                mapStyleUrl = null,
                 terrainSourceUrl = null,
                 billingChannel = BillingChannelKind.SIMULATED,
                 pushProvider = PushProviderKind.DEMO_LOCAL,

@@ -104,7 +104,7 @@ class MapperSemanticsTest {
         fun response(tier: String) = json.decodeFromString(
             EntitlementsResponseDto.serializer(),
             """{"tier":"$tier","plus_until":null,"features":{"hidden_gems":true,"terrain_3d":true,"crowd_predictions":false},
-               "entitlements":[],"offline_proof":"header.payload.sig","offline_valid_until":"2026-12-24T10:00:00Z",
+               "entitlements":[],"offline_proof":"header.payload.sig","offline_valid_until":"2026-12-24T10:00:00Z","simulated":false,
                "as_of":"2026-12-17T10:00:00Z"}""",
         ).toDomain()
         val plus = response("plus")

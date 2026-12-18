@@ -77,10 +77,11 @@ internal class NetworkPurchaseRepository @Inject constructor(
         productId: String,
         purchaseToken: String,
         idempotencyKey: String,
+        provider: com.rova.core.model.StoreProvider,
     ): DataResult<PurchaseVerification> {
         invalidIdempotencyKey(idempotencyKey)?.let { return it }
         if (productId.isBlank() || purchaseToken.isBlank()) return invalidInput("purchase_token", "Missing purchase details.")
-        return safeApiCall({ service.verifyPurchase(verifyPurchaseRequest(kind, productId, purchaseToken), idempotencyKey) }) {
+        return safeApiCall({ service.verifyPurchase(verifyPurchaseRequest(kind, productId, purchaseToken, provider), idempotencyKey) }) {
             it.toDomain()
         }
     }

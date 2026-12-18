@@ -1,3 +1,4 @@
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -29,6 +30,44 @@ fun rovaConfig(key: String): String {
 
 fun quoted(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
+/** Demo backend base URL (scheme + host + port, no path). */
+val demoApiBaseUrl: String = rovaConfig("api.baseUrl.demo").ifBlank { "http://127.0.0.1:8000" }.trimEnd('/')
+val demoApiHost: String = URI(demoApiBaseUrl).host ?: "127.0.0.1"
+
+/**
+ * Demo-only network security config (ADR-A416): cleartext HTTP to the demo backend's host plus the
+ * loopback forms used with adb reverse and the emulator. Live variants use the strict main config.
+ */
+abstract class DemoNetworkSecurityConfigTask : DefaultTask() {
+    @get:Input
+    abstract val hosts: ListProperty<String>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val xml = outputDirectory.get().file("xml/network_security_config.xml").asFile
+        xml.parentFile.mkdirs()
+        xml.writeText(
+            buildString {
+                appendLine("<?xml version=\"1.0\" encoding=\"utf-8\"?>")
+                appendLine("<!-- GENERATED for the demo flavour only: cleartext to the local demo backend (ADR-A416). -->")
+                appendLine("<network-security-config>")
+                appendLine("    <base-config cleartextTrafficPermitted=\"false\" />")
+                appendLine("    <domain-config cleartextTrafficPermitted=\"true\">")
+                hosts.get().forEach { appendLine("        <domain includeSubdomains=\"false\">$it</domain>") }
+                appendLine("    </domain-config>")
+                appendLine("</network-security-config>")
+            },
+        )
+    }
+}
+
+val generateDemoNetworkConfig = tasks.register<DemoNetworkSecurityConfigTask>("generateDemoNetworkSecurityConfig") {
+    hosts.set(listOf("127.0.0.1", "localhost", "10.0.2.2", demoApiHost).distinct())
+}
+
 android {
     namespace = "com.rova.app"
 
@@ -47,8 +86,8 @@ android {
         buildConfigField("String", "SUPPORT_EMAIL", quoted(rovaConfig("contact.supportEmail")))
         buildConfigField("String", "AGENCY_EMAIL", quoted(rovaConfig("contact.agencyEmail")))
         buildConfigField("String", "APP_MODE", quoted("LIVE"))
-        // Optional dev map server for demo downloads over the network (ADR-A014). Empty = bundled.
-        buildConfigField("String", "DEMO_MAP_SERVER_URL", quoted(""))
+        // Empty in LIVE; the demo flavour sets Kiro Cloud's demo backend URL.
+        buildConfigField("String", "DEMO_API_BASE_URL", quoted(""))
     }
 
     // ADR-A013: strictly separated environments. demo is the default for owner testing.
@@ -60,7 +99,11 @@ android {
             applicationIdSuffix = ".demo"
             versionNameSuffix = "-demo"
             buildConfigField("String", "APP_MODE", quoted("DEMO"))
-            buildConfigField("String", "DEMO_MAP_SERVER_URL", quoted(rovaConfig("demo.mapServerUrl")))
+            // Kiro Cloud's demo backend (docs/HANDOVER_KIRO_LOCAL.md §5). Default: the host laptop
+            // through `adb reverse tcp:8000 tcp:8000` (USB device or emulator). For a phone on
+            // Wi-Fi set rova.api.baseUrl.demo=http://<laptop-LAN-IP>:8000. Must equal the
+            // backend's ROVA_API_BASE_URL, because download and photo URLs are built from it.
+            buildConfigField("String", "DEMO_API_BASE_URL", quoted(demoApiBaseUrl))
         }
         create("live") {
             dimension = "mode"
@@ -103,6 +146,9 @@ android {
 
 // Demo exists only as demoDebug: no demo staging or release build can be produced (ADR-A013).
 androidComponents {
+    onVariants(selector().withFlavor("mode" to "demo")) { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(generateDemoNetworkConfig, DemoNetworkSecurityConfigTask::outputDirectory)
+    }
     beforeVariants { variant ->
         if (variant.productFlavors.any { it.second == "demo" } && variant.buildType != "debug") {
             variant.enable = false

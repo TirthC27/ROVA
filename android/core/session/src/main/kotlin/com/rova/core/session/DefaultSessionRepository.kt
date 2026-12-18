@@ -7,6 +7,9 @@ import com.rova.core.network.call.Timestamps
 import com.rova.core.network.call.safeApiCall
 import com.rova.core.network.call.safeApiCallNoContent
 import com.rova.core.network.dto.GoogleSignInRequestDto
+import com.rova.core.common.result.RovaError
+import com.rova.core.network.mapper.demoAccountKeyOrNull
+import com.rova.core.network.dto.DemoSignInRequestDto
 import com.rova.core.network.dto.RefreshRequestDto
 import com.rova.core.network.dto.SignInResponseDto
 import com.rova.core.network.dto.TokenPairDto
@@ -61,6 +64,8 @@ class DefaultSessionRepository(
     private val cleanups: () -> Set<SessionCleanup>,
     private val now: () -> Instant = Instant::now,
     private val logoutTimeoutMillis: Long = LOGOUT_TIMEOUT_MILLIS,
+    /** True only in the demo flavour (AppConfig.isDemo); guards [signInWithDemoAccount]. */
+    private val demoSignInAllowed: Boolean = false,
 ) : SessionRepository, AuthTokenSource {
     private val _state = MutableStateFlow<SessionState>(SessionState.Restoring)
     override val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -110,8 +115,19 @@ class DefaultSessionRepository(
      * `503 google_sign_in_not_configured` → `NotConfigured("google_sign_in")`, rejected ID tokens
      * → `Forbidden(code)`, no connectivity → `Offline`.
      */
-    override suspend fun signInWithGoogle(idToken: String): DataResult<SessionState.SignedIn> {
-        val result = safeApiCall({ authService.signInWithGoogle(GoogleSignInRequestDto(idToken = idToken)) }) { it.toStoredSession() }
+    override suspend fun signInWithGoogle(idToken: String): DataResult<SessionState.SignedIn> =
+        establish { authService.signInWithGoogle(GoogleSignInRequestDto(idToken = idToken)) }
+
+    override suspend fun signInWithDemoAccount(accountKey: String): DataResult<SessionState.SignedIn> {
+        if (!demoSignInAllowed) return DataResult.Failure(RovaError.NotConfigured("demo_sign_in"))
+        val key = demoAccountKeyOrNull(accountKey)
+            ?: return DataResult.Failure(RovaError.Validation("Unknown demo account.", mapOf("account" to "Unknown demo account.")))
+        return establish { authService.signInDemo(DemoSignInRequestDto(account = key)) }
+    }
+
+    /** Stores the session from a contract `SignInResponse` and publishes SignedIn. */
+    private suspend fun establish(call: suspend () -> retrofit2.Response<SignInResponseDto>): DataResult<SessionState.SignedIn> {
+        val result = safeApiCall({ call() }) { it.toStoredSession() }
         val session = when (result) {
             is DataResult.Failure -> return result
             is DataResult.Success -> result.data

@@ -70,6 +70,8 @@ data class FootprintCreateDto(
     @SerialName("experience_tags") val experienceTags: List<ExperienceTagDto> = emptyList(),
     @SerialName("review") val review: String? = null,
     @SerialName("share_with_community") val shareWithCommunity: Boolean = false,
+    /** Id from `POST /media` (0.3.0). */
+    @SerialName("photo_upload_id") val photoUploadId: String? = null,
 ) {
     override fun toString(): String = "FootprintCreateDto(destinationId=$destinationId, <redacted>)"
 }
@@ -81,6 +83,8 @@ data class FootprintUpdateDto(
     @SerialName("experience_tags") val experienceTags: PatchField<List<ExperienceTagDto>> = PatchField.Absent,
     @SerialName("review") val review: PatchField<String> = PatchField.Absent,
     @SerialName("share_with_community") val shareWithCommunity: PatchField<Boolean> = PatchField.Absent,
+    /** Id from `POST /media` (0.3.0); an explicit null removes the photo. */
+    @SerialName("photo_upload_id") val photoUploadId: PatchField<String> = PatchField.Absent,
 )
 
 /** Anonymous: no author identity, and only the visit date is exposed. */

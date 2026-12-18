@@ -32,6 +32,13 @@ interface SessionRepository {
     /** Exchanges a Google ID token from Credential Manager for a ROVA session. */
     suspend fun signInWithGoogle(idToken: String): DataResult<SessionState.SignedIn>
 
+    /**
+     * DEMO flavour only: signs in with a demo test account through `POST /auth/demo`
+     * ([accountKey] from `GET /environment`). Returns `NotConfigured("demo_sign_in")` without a
+     * request in LIVE builds; a live backend refuses the call as well.
+     */
+    suspend fun signInWithDemoAccount(accountKey: String): DataResult<SessionState.SignedIn>
+
     /** Revokes the session server-side when reachable and always clears local credentials. */
     suspend fun logout(): DataResult<Unit>
 

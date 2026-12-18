@@ -128,7 +128,7 @@ class ResponseDecodingTest {
         }
         println("Decoded $count generated responses; mappers refused ${refusedMinimal.size} minimal sample(s): $refusedMinimal")
         assertTrue("Response decoding problems:\n" + problems.joinToString("\n"), problems.isEmpty())
-        assertEquals("JSON response operations in 0.2.0", 54, jsonOperations)
+        assertEquals("JSON response operations in 0.3.0", 57, jsonOperations)
         assertEquals("decoded responses (2 per JSON response operation)", 2 * jsonOperations, count)
     }
 
@@ -242,6 +242,8 @@ class ResponseDecodingTest {
             is PlansResponseDto -> dto.toDomainOrNull()
             is EntitlementsResponseDto -> dto.toDomain()
             is JwksDto -> dto.toDomain()
+            is com.rova.core.network.dto.EnvironmentInfoDto -> dto.toDomain()
+            is com.rova.core.network.dto.MediaOutDto -> dto.toDomain()
             is VerifyPurchaseResponseDto -> dto.toDomain()
             is CreatorMeDto -> dto.toDomain()
             is ApplicationDto -> dto.toDomain()

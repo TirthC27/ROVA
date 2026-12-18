@@ -1,6 +1,0 @@
-{
-  "seed_version": 1,
-  "dataset_label": "Goa demo dataset v1",
-  "files": ["places.json", "destinations.json", "accounts.json", "community.json", "creator.json", "plans.json"],
-  "notes": "DEMO MODE ONLY (ADR-A013, ADR-A402). Real Goa places: names and coordinates from Wikidata (P625, CC0) or, where no Wikidata item exists, OpenStreetMap (ODbL); photos are the items' Wikidata P18 images on Wikimedia Commons with their licences. Descriptions, accounts, community content, notifications, purchases and crowd levels are simulated demo content written or generated for this dataset. Bump seed_version whenever any seed file changes: the demo backend reseeds on a version change."
-}

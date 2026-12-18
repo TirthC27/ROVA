@@ -48,6 +48,8 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class RepositoryModule {
+    @Binds abstract fun environment(impl: com.rova.core.data.account.NetworkEnvironmentRepository): com.rova.core.data.repository.EnvironmentRepository
+
     @Binds abstract fun explore(impl: NetworkExploreRepository): ExploreRepository
 
     @Binds abstract fun search(impl: NetworkSearchRepository): SearchRepository

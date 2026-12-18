@@ -1,5 +1,10 @@
 package com.rova.core.network.service
 
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import retrofit2.http.Multipart
+import retrofit2.http.Part
+
 import com.rova.core.network.dto.AlertCreateDto
 import com.rova.core.network.dto.AlertSubscriptionDto
 import com.rova.core.network.dto.ApplicationCreateDto
@@ -14,6 +19,10 @@ import com.rova.core.network.dto.ContactInfoDto
 import com.rova.core.network.dto.CreatorMeDto
 import com.rova.core.network.dto.DataExportDto
 import com.rova.core.network.dto.DeleteAccountRequestDto
+import com.rova.core.network.dto.DemoSignInRequestDto
+import com.rova.core.network.dto.EnvironmentInfoDto
+import com.rova.core.network.dto.FootprintFlagRequestDto
+import com.rova.core.network.dto.MediaOutDto
 import com.rova.core.network.dto.DeleteAccountResultDto
 import com.rova.core.network.dto.DestinationDetailDto
 import com.rova.core.network.dto.DestinationPageDto
@@ -101,6 +110,29 @@ interface AuthService {
 
     @POST("/api/v1/auth/refresh")
     suspend fun refreshSession(@Body body: RefreshRequestDto): Response<TokenPairDto>
+
+    /** Demo backend only (0.3.0). A live backend refuses it; only the demo flavour calls it. */
+    @POST("/api/v1/auth/demo")
+    suspend fun signInDemo(@Body body: DemoSignInRequestDto): Response<SignInResponseDto>
+}
+
+/** GET /environment (public, 0.3.0): demo/live mode, simulated-data flag and demo accounts. */
+interface EnvironmentService {
+    @GET("/api/v1/environment")
+    suspend fun getEnvironment(): Response<EnvironmentInfoDto>
+}
+
+/** Photo uploads for footprints and Local Awareness tips (0.3.0). */
+interface MediaService {
+    @Multipart
+    @POST("/api/v1/media")
+    suspend fun uploadPhoto(
+        @Part file: MultipartBody.Part,
+        @Part("purpose") purpose: RequestBody,
+    ): Response<MediaOutDto>
+
+    @GET("/api/v1/media/{media_id}")
+    suspend fun getPhoto(@Path("media_id") mediaId: String): Response<ResponseBody>
 }
 
 /** `/auth/logout` needs the bearer token, so it lives on the API client. */
@@ -344,6 +376,12 @@ interface FootprintsService {
     @GET("/api/v1/footprints/community/summary")
     suspend fun getCommunityFootprintSummary(@Query("destination_id") destinationId: String): Response<CommunitySummaryDto>
 
+    @POST("/api/v1/footprints/{footprint_id}/flags")
+    suspend fun flagFootprint(
+        @Path("footprint_id") footprintId: String,
+        @Body body: FootprintFlagRequestDto,
+    ): Response<Unit>
+
     @PUT("/api/v1/footprints/{footprint_id}/reactions/{kind}")
     suspend fun addFootprintReaction(
         @Path("footprint_id") footprintId: String,
@@ -467,5 +505,7 @@ object RovaApiServices {
         SupportService::class.java,
         BillingService::class.java,
         CreatorService::class.java,
+        EnvironmentService::class.java,
+        MediaService::class.java,
     )
 }

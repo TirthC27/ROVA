@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Strict config for every LIVE variant: HTTPS only, system CAs only, no user-installed CAs.
+  The demo flavour replaces this file with a generated one that also allows cleartext to the
+  local demo backend host (app/build.gradle.kts, generateDemoNetworkSecurityConfig, ADR-A416).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

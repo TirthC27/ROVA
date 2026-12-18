@@ -347,6 +347,7 @@ interface PurchaseRepository {
         productId: String,
         purchaseToken: String,
         idempotencyKey: String,
+        provider: com.rova.core.model.StoreProvider = com.rova.core.model.StoreProvider.GOOGLE_PLAY,
     ): DataResult<PurchaseVerification>
 }
 
@@ -387,4 +388,13 @@ interface CreatorRepository {
 
     /** POST /creators/referrals: apply a creator's code once, before any paid purchase. */
     suspend fun applyReferralCode(code: String): DataResult<ReferralAttribution>
+}
+
+/**
+ * `GET /environment` (contract 0.3.0): backend mode, simulated-data flag and demo test accounts.
+ * The shell shows a persistent "DEMO · simulated data" label while `simulatedData` is true.
+ */
+interface EnvironmentRepository {
+    val environment: kotlinx.coroutines.flow.StateFlow<com.rova.core.model.AppEnvironment?>
+    suspend fun refresh(): DataResult<com.rova.core.model.AppEnvironment>
 }

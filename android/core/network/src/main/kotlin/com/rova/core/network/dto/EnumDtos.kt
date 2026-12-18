@@ -3,7 +3,7 @@ package com.rova.core.network.dto
 import kotlinx.serialization.Serializable
 
 /*
- * Contract enums (inline `enum` lists in contracts/openapi.yaml 0.2.0). One Kotlin enum per
+ * Contract enums (inline `enum` lists in contracts/openapi.yaml 0.3.0). One Kotlin enum per
  * distinct value set; the conformance test checks that each DTO enum has exactly the contract's
  * values. See WireEnum for the UNKNOWN handling.
  */
@@ -34,7 +34,7 @@ enum class ConfidenceDto(override val wire: String) : WireEnum {
 @Serializable(with = CrowdBasisDto.Serializer::class)
 enum class CrowdBasisDto(override val wire: String) : WireEnum {
     AUTHORIZED_SOURCE("authorized_source"), ROVA_CONTRIBUTOR_SAMPLE("rova_contributor_sample"),
-    HISTORICAL_MODEL("historical_model"), UNKNOWN(UNKNOWN_WIRE);
+    HISTORICAL_MODEL("historical_model"), SIMULATED("simulated"), UNKNOWN(UNKNOWN_WIRE);
 
     object Serializer : WireEnumSerializer<CrowdBasisDto>("CrowdBasis", CrowdBasisDto.entries, CrowdBasisDto.UNKNOWN)
 }
@@ -153,7 +153,7 @@ enum class LocalAwarenessCategoryDto(override val wire: String) : WireEnum {
 @Serializable(with = FlagReasonDto.Serializer::class)
 enum class FlagReasonDto(override val wire: String) : WireEnum {
     INACCURATE("inaccurate"), OUTDATED("outdated"), OFFENSIVE("offensive"), SPAM("spam"),
-    PERSONAL_INFO("personal_info"), OTHER("other"), UNKNOWN(UNKNOWN_WIRE);
+    PERSONAL_INFO("personal_info"), INAPPROPRIATE_PHOTO("inappropriate_photo"), OTHER("other"), UNKNOWN(UNKNOWN_WIRE);
 
     object Serializer : WireEnumSerializer<FlagReasonDto>("FlagReason", FlagReasonDto.entries, FlagReasonDto.UNKNOWN)
 }
@@ -390,4 +390,47 @@ enum class ReferralStatusDto(override val wire: String) : WireEnum {
     JOINED("joined"), CONVERTED("converted"), REVERSED("reversed"), REJECTED("rejected"), UNKNOWN(UNKNOWN_WIRE);
 
     object Serializer : WireEnumSerializer<ReferralStatusDto>("ReferralStatus", ReferralStatusDto.entries, ReferralStatusDto.UNKNOWN)
+}
+
+/** `ProviderProduct.provider`, `VerifyPurchaseRequest.provider` (0.3.0 adds `demo`). */
+@Serializable(with = PaymentProviderDto.Serializer::class)
+enum class PaymentProviderDto(override val wire: String) : WireEnum {
+    GOOGLE_PLAY("google_play"), DEMO("demo"), UNKNOWN(UNKNOWN_WIRE);
+    object Serializer : WireEnumSerializer<PaymentProviderDto>("PaymentProvider", PaymentProviderDto.entries, PaymentProviderDto.UNKNOWN)
+}
+
+/** `EnvironmentInfo.mode` */
+@Serializable(with = EnvironmentModeDto.Serializer::class)
+enum class EnvironmentModeDto(override val wire: String) : WireEnum {
+    DEMO("demo"), LIVE("live"), UNKNOWN(UNKNOWN_WIRE);
+    object Serializer : WireEnumSerializer<EnvironmentModeDto>("EnvironmentMode", EnvironmentModeDto.entries, EnvironmentModeDto.UNKNOWN)
+}
+
+/** `DemoSignInRequest.account`, `DemoAccountInfo.key` */
+@Serializable(with = DemoAccountKeyDto.Serializer::class)
+enum class DemoAccountKeyDto(override val wire: String) : WireEnum {
+    TRAVELLER("traveller"), PLUS("plus"), CREATOR("creator"), NEWCOMER("newcomer"), ADMIN("admin"), UNKNOWN(UNKNOWN_WIRE);
+    object Serializer : WireEnumSerializer<DemoAccountKeyDto>("DemoAccountKey", DemoAccountKeyDto.entries, DemoAccountKeyDto.UNKNOWN)
+}
+
+/** `MediaOut.purpose`, upload `purpose` */
+@Serializable(with = MediaPurposeDto.Serializer::class)
+enum class MediaPurposeDto(override val wire: String) : WireEnum {
+    FOOTPRINT("footprint"), LOCAL_AWARENESS("local_awareness"), UNKNOWN(UNKNOWN_WIRE);
+    object Serializer : WireEnumSerializer<MediaPurposeDto>("MediaPurpose", MediaPurposeDto.entries, MediaPurposeDto.UNKNOWN)
+}
+
+/** `MediaOut.status` */
+@Serializable(with = MediaStatusDto.Serializer::class)
+enum class MediaStatusDto(override val wire: String) : WireEnum {
+    PENDING_REVIEW("pending_review"), APPROVED("approved"), REJECTED("rejected"), REMOVED("removed"), UNKNOWN(UNKNOWN_WIRE);
+    object Serializer : WireEnumSerializer<MediaStatusDto>("MediaStatus", MediaStatusDto.entries, MediaStatusDto.UNKNOWN)
+}
+
+/** `FootprintFlagRequest.reason` (no `outdated`, unlike Local Awareness flags). */
+@Serializable(with = FootprintFlagReasonDto.Serializer::class)
+enum class FootprintFlagReasonDto(override val wire: String) : WireEnum {
+    INACCURATE("inaccurate"), OFFENSIVE("offensive"), SPAM("spam"), PERSONAL_INFO("personal_info"),
+    INAPPROPRIATE_PHOTO("inappropriate_photo"), OTHER("other"), UNKNOWN(UNKNOWN_WIRE);
+    object Serializer : WireEnumSerializer<FootprintFlagReasonDto>("FootprintFlagReason", FootprintFlagReasonDto.entries, FootprintFlagReasonDto.UNKNOWN)
 }

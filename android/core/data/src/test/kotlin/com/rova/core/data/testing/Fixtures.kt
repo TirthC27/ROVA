@@ -132,7 +132,7 @@ object Fixtures {
 
     const val ENTITLEMENTS_PLUS =
         """{"tier":"plus","plus_until":"2027-01-17T00:00:00Z","features":{"hidden_gems":true,"terrain_3d":true,"crowd_predictions":true},""" +
-            """"entitlements":[],"offline_proof":"jwt","offline_valid_until":"2026-12-24T00:00:00Z","as_of":"2026-12-17T10:00:00Z"}"""
+            """"entitlements":[],"offline_proof":"jwt","offline_valid_until":"2026-12-24T00:00:00Z","as_of":"2026-12-17T10:00:00Z","simulated":false}"""
 
     const val VERIFY_GRANTED = """{"result":"granted","purchase_state":"purchased","entitlements":$ENTITLEMENTS_PLUS}"""
 

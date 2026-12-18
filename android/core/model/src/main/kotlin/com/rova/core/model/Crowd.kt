@@ -18,7 +18,8 @@ enum class CrowdLevel { LOW, MODERATE, HIGH, UNKNOWN }
 enum class ConfidenceLevel { LOW, MEDIUM, HIGH }
 
 /** Evidence behind a crowd value (contract `CrowdCondition.basis`). */
-enum class CrowdBasis { AUTHORIZED_SOURCE, ROVA_CONTRIBUTOR_SAMPLE, HISTORICAL_MODEL }
+/** [SIMULATED] only on a demo backend (0.3.0); the UI labels it as simulated, never as measured. */
+enum class CrowdBasis { AUTHORIZED_SOURCE, ROVA_CONTRIBUTOR_SAMPLE, HISTORICAL_MODEL, SIMULATED }
 
 /**
  * Crowd condition for a place at a point in time.

@@ -26,8 +26,8 @@ class ContractConformanceTest {
     private val transportHeaders = mapOf("downloadMapFile" to setOf(RovaHeaders.RANGE))
 
     @Test
-    fun pinnedContractIsCanonical020() {
-        assertEquals("0.2.0", contract.version)
+    fun pinnedContractIsCanonical030() {
+        assertEquals("0.3.0", contract.version)
         assertEquals(contract.version, contract.pinnedVersion)
         assertTrue(contract.sourceFile.path.replace('\\', '/').endsWith("contracts/openapi.yaml"))
     }
@@ -80,7 +80,7 @@ class ContractConformanceTest {
             "App-facing contract operations without a Retrofit method:\n" + missing.joinToString("\n") { " - $it (${it.id})" },
             missing.isEmpty(),
         )
-        assertEquals("app-facing operations in 0.2.0", 65, contract.appFacingOperations.size)
+        assertEquals("app-facing operations in 0.3.0", 70, contract.appFacingOperations.size)
         assertEquals("Retrofit methods", contract.appFacingOperations.size, methods.size)
     }
 
@@ -106,7 +106,7 @@ class ContractConformanceTest {
             val media = contract.jsonContent(response)
             val responseType = sm.responseType
             when {
-                media == null && (response["content"] as? Map<*, *>)?.containsKey("application/octet-stream") == true ->
+                media == null && (response["content"] as? Map<*, *>)?.keys?.any { it == "application/octet-stream" || it.toString().startsWith("image/") } == true ->
                     if (responseType != ResponseBody::class.java) checker.problems += "$sm: binary $code response must be ResponseBody"
                 media == null ->
                     if (responseType != Unit::class.java) checker.problems += "$sm: $code has no body, so the type must be Unit"

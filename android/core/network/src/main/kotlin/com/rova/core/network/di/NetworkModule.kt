@@ -15,6 +15,8 @@ import com.rova.core.network.service.AuthService
 import com.rova.core.network.service.BillingService
 import com.rova.core.network.service.CreatorService
 import com.rova.core.network.service.CrowdService
+import com.rova.core.network.service.EnvironmentService
+import com.rova.core.network.service.MediaService
 import com.rova.core.network.service.ExploreService
 import com.rova.core.network.service.FootprintsService
 import com.rova.core.network.service.LocalAwarenessService
@@ -118,6 +120,14 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideAuthService(@AuthRetrofit retrofit: RovaRetrofit): AuthService = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun provideEnvironmentService(@AuthRetrofit retrofit: RovaRetrofit): EnvironmentService = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun provideMediaService(@ApiRetrofit retrofit: RovaRetrofit): MediaService = retrofit.create()
 
     @Provides
     @Singleton

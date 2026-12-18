@@ -29,6 +29,7 @@ import com.rova.core.model.ReferralAttribution
 import com.rova.core.model.ReferralStats
 import com.rova.core.model.ReferralStatus
 import com.rova.core.model.StoreProductRef
+import com.rova.core.model.StoreProvider
 import com.rova.core.model.SubscriptionTier
 import com.rova.core.model.TripEligibility
 import com.rova.core.model.TripEligibilityStatus
@@ -51,6 +52,7 @@ import com.rova.core.network.dto.EntitlementsResponseDto
 import com.rova.core.network.dto.JwksDto
 import com.rova.core.network.dto.MarketDto
 import com.rova.core.network.dto.PlanKindDto
+import com.rova.core.network.dto.PaymentProviderDto
 import com.rova.core.network.dto.PlanOutDto
 import com.rova.core.network.dto.PlansResponseDto
 import com.rova.core.network.dto.ProgrammeDto
@@ -75,8 +77,19 @@ fun PlanMarket.toDto(): MarketDto = when (this) {
 /** The contract Trip Pass unit. */
 const val TRIP_PASS_UNIT_DAY = "day"
 
-/** The only billing provider in 0.2.0. */
+/** Live billing provider. A demo backend (0.3.0) also offers `demo` products. */
 const val PROVIDER_GOOGLE_PLAY = "google_play"
+
+fun PaymentProviderDto.toDomainOrNull(): StoreProvider? = when (this) {
+    PaymentProviderDto.GOOGLE_PLAY -> StoreProvider.GOOGLE_PLAY
+    PaymentProviderDto.DEMO -> StoreProvider.DEMO
+    PaymentProviderDto.UNKNOWN -> null
+}
+
+fun StoreProvider.toDto(): PaymentProviderDto = when (this) {
+    StoreProvider.GOOGLE_PLAY -> PaymentProviderDto.GOOGLE_PLAY
+    StoreProvider.DEMO -> PaymentProviderDto.DEMO
+}
 
 /**
  * Plans of an unknown kind or market are dropped. A plan the server marks not purchasable keeps
@@ -90,8 +103,9 @@ fun PlanOutDto.toDomainOrNull(): Plan? {
     }
     if (market == MarketDto.UNKNOWN) return null
     val money = price.toDomainOrNull()
-    val products = providerProducts.filter { it.provider == PROVIDER_GOOGLE_PLAY }
-        .map { StoreProductRef(productId = it.productId, basePlanId = it.basePlanId) }
+    val products = providerProducts.mapNotNull { product ->
+        product.provider.toDomainOrNull()?.let { StoreProductRef(productId = product.productId, basePlanId = product.basePlanId, provider = it) }
+    }
     val primary = products.firstOrNull()
     return Plan(
         id = code,
@@ -179,6 +193,7 @@ fun EntitlementsResponseDto.toDomain(): Entitlements {
         tier = if (isPlus) SubscriptionTier.PLUS else SubscriptionTier.FREE,
         offlineProof = offlineProof?.takeIf { it.isNotBlank() },
         grants = grants,
+        simulated = simulated,
     )
 }
 
@@ -192,9 +207,14 @@ fun PurchaseKind.toDto(): PlanKindDto = when (this) {
     PurchaseKind.TRIP_PASS -> PlanKindDto.TRIP_PASS
 }
 
-fun verifyPurchaseRequest(kind: PurchaseKind, productId: String, purchaseToken: String): VerifyPurchaseRequestDto =
+fun verifyPurchaseRequest(
+    kind: PurchaseKind,
+    productId: String,
+    purchaseToken: String,
+    provider: StoreProvider = StoreProvider.GOOGLE_PLAY,
+): VerifyPurchaseRequestDto =
     VerifyPurchaseRequestDto(
-        provider = VerifyPurchaseRequestDto.PROVIDER_GOOGLE_PLAY,
+        provider = provider.toDto(),
         kind = kind.toDto(),
         productId = productId,
         purchaseToken = purchaseToken,

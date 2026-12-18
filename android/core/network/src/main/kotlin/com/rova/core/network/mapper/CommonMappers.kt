@@ -93,6 +93,7 @@ private fun CrowdBasisDto?.toDomain(): CrowdBasis? = when (this) {
     CrowdBasisDto.AUTHORIZED_SOURCE -> CrowdBasis.AUTHORIZED_SOURCE
     CrowdBasisDto.ROVA_CONTRIBUTOR_SAMPLE -> CrowdBasis.ROVA_CONTRIBUTOR_SAMPLE
     CrowdBasisDto.HISTORICAL_MODEL -> CrowdBasis.HISTORICAL_MODEL
+    CrowdBasisDto.SIMULATED -> CrowdBasis.SIMULATED
     CrowdBasisDto.UNKNOWN, null -> null
 }
 

@@ -32,11 +32,13 @@ internal object SessionProvidesModule {
         authService: AuthService,
         sessionService: Lazy<SessionService>,
         cleanups: Provider<Set<@JvmSuppressWildcards SessionCleanup>>,
+        config: com.rova.core.common.config.AppConfig,
     ): DefaultSessionRepository = DefaultSessionRepository(
         tokenStore = tokenStore,
         authService = authService,
         sessionService = { sessionService.get() },
         cleanups = { cleanups.get() },
+        demoSignInAllowed = config.isDemo,
     )
 }
 @Module

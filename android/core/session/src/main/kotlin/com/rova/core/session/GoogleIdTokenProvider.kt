@@ -32,27 +32,14 @@ sealed interface GoogleIdTokenResult {
     data class Failure(val message: String?) : GoogleIdTokenResult
 }
 
-/** A demo test account. Fictional people; DEMO mode only. */
-data class DemoAccount(
-    val id: String,
-    val displayName: String,
-    val description: String,
-    val isPlus: Boolean,
-    val isCreator: Boolean,
-)
-
 /**
- * DEMO-only directory of test accounts that sign in through the same `POST /auth/google`
- * contract with a demo token accepted only by the in-app demo backend. Bound by :core:demo;
- * `Optional.empty()` in LIVE builds.
+ * DEMO-only directory of the demo backend's test accounts (`GET /environment`). Sign in with
+ * `SessionRepository.signInWithDemoAccount(option.key)`. Bound by :core:demo; `Optional.empty()`
+ * in LIVE builds, so no demo sign-in UI can appear there.
  */
 interface DemoAccountDirectory {
-    val accounts: List<DemoAccount>
-
-    /** A token the demo backend accepts as `id_token`; meaningless to any real server. */
-    fun idTokenFor(accountId: String): String
+    suspend fun accounts(): com.rova.core.common.result.DataResult<List<com.rova.core.model.DemoAccountOption>>
 }
-
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DemoAccountDirectoryOptionalModule {

@@ -9,8 +9,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 @SerialName("ProviderProduct")
 data class ProviderProductDto(
-    /** Always `google_play`. */
-    @SerialName("provider") val provider: String,
+    /** `google_play` in LIVE, `demo` on a demo backend (0.3.0). */
+    @SerialName("provider") val provider: PaymentProviderDto,
     @SerialName("product_id") val productId: String,
     @SerialName("base_plan_id") val basePlanId: String?,
 )
@@ -76,6 +76,8 @@ data class EntitlementsResponseDto(
     @SerialName("offline_proof") val offlineProof: String?,
     @SerialName("offline_valid_until") val offlineValidUntil: String?,
     @SerialName("as_of") val asOf: String,
+    /** True when granted by a simulated (demo) payment (0.3.0). */
+    @SerialName("simulated") val simulated: Boolean,
 ) {
     override fun toString(): String = "EntitlementsResponseDto(tier=$tier, features=$features, offlineProof=<redacted>)"
 }
@@ -102,8 +104,8 @@ data class JwksDto(
 @Serializable
 @SerialName("VerifyPurchaseRequest")
 data class VerifyPurchaseRequestDto(
-    /** Always [PROVIDER_GOOGLE_PLAY]. */
-    @SerialName("provider") val provider: String,
+    /** `google_play` in LIVE; `demo` only from the demo flavour (a live backend rejects it). */
+    @SerialName("provider") val provider: PaymentProviderDto,
     @SerialName("kind") val kind: PlanKindDto,
     @SerialName("product_id") val productId: String,
     @SerialName("purchase_token") val purchaseToken: String,
