@@ -8,5 +8,6 @@ android {
 
 dependencies {
     implementation(project(":core:session"))
+    implementation(project(":core:location"))
     implementation(libs.coil.compose)
 }
