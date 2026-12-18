@@ -170,3 +170,30 @@ _Feature lanes add one section per screen using this template:_
 - Caching: none | Room table <name> (TTL / freshness rule) | DataStore
 - Integration status: see INTEGRATION_MATRIX.md
 ```
+
+### Explore home (`ExploreRoute`) — Agent 2, 2026-12-18
+- Endpoints: GET /explore (sections, `place`, `hidden_gems`, freshness) via `ExploreRepository.explore(area)`; GET /explore/hidden-gems (first item for the hero, Plus users only) via `HiddenGemsRepository.hiddenGems(area)`; GET /entitlements through `PlusGate.access(HIDDEN_GEMS)`.
+- Required response fields: `sections[].key/title/items[]` (`DestinationSummary.name`, `place.name`, `primary_photo` + `attribution.text`, `crowd`), `place.id/name`, `freshness`.
+- Request fields sent: `place_id` (manual area) or `lat`/`lon` (device fix from `LocationProvider`; the demo build returns the labelled simulated Palolem fix). With `AreaSelection.None` and no fix nothing is sent and the "Choose area" CTA opens `SearchRoute("area")`.
+- Auth / entitlement: Public; hero content Plus:HIDDEN_GEMS (free and signed-out users get the blank teaser and `PlusUpgradeRoute("HIDDEN_GEMS")`).
+- States handled: loading (skeleton), content, empty sections hidden, offline (cached feed with banner), stale (banner), no area (`location_required` or no fix), not configured, error; pull-to-refresh.
+- Caching: repository read-through cache (C-impl); the ViewModel keeps the last content for the offline banner.
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Search (`SearchRoute`) — Agent 2, 2026-12-18
+- Endpoints: GET /search via `SearchRepository.search(query, near = null, cursor, type)`.
+- Required response fields: `items[].type`, `destination.id`, `place {id, name, admin_name}`, `location`, `next_cursor`.
+- Request fields sent: `q` (2–100 chars, 300 ms debounce, stale requests cancelled), `type=destination` or `type=place`, `cursor`. Never `lat`/`lon` (no GPS request).
+- Auth / entitlement: Public
+- States handled: idle, loading, content, empty, offline, not configured, error; page-load failure keeps loaded rows.
+- Caching: none in the ViewModel; query kept in `SavedStateHandle`.
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Destination details (`DestinationRoute`) — Agent 2, 2026-12-18
+- Endpoints: GET /destinations/{id} via `DestinationRepository.observeDestination`/`refresh`; PUT/DELETE /wishlist/{destination_id} via `WishlistRepository.add`/`remove` (+ `observeIsWishlisted`).
+- Required response fields: `name`, `place.name`, `description` (nullable, card hidden), `description_attribution`, `photos[]`/`primary_photo` with `attribution`, `provenance.text`, `opening_hours` (unknown unless `verified` with `weekly[]`), `crowd` (`status`, `level`, `basis`, `as_of`, `valid_until`, `reason`), `related[]`, `navigation.geo_uri`.
+- Request fields sent: destination id only.
+- Auth / entitlement: Public; wishlist needs Account (signed-out users get a sign-in prompt and no request is sent).
+- States handled: loading, content, offline (cached detail), not found / error, session expired, not configured; crowd unavailable (never shown as a level), crowd simulated (labelled), crowd stale (as-of).
+- Caching: repository cache; wishlist is offline-first in `:core:data`.
+- Integration status: see INTEGRATION_MATRIX.md
