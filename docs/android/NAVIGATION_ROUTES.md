@@ -36,7 +36,7 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `LeaveFootprintRoute` | `destinationId?` | feature/footprints | CommunityFootprints, Destination | back | Account | NOT_STARTED |
 | `PointsWalletRoute` | none | feature/footprints | CommunityFootprints, Profile | none (redemption not built, B-20) | Account | NOT_STARTED |
 | `HiddenGemsRoute` | none | feature/hiddengems | Explore | Destination (gems are `DestinationSummary` items), PlusUpgrade(HIDDEN_GEMS) | Plus: HIDDEN_GEMS | NOT_STARTED |
-| `DestinationRoute` | `destinationId` | feature/destination | Explore, Search, QuietNearby, MapDiscovery, Wishlist, notification | CrowdInsights, MapDiscovery, LeaveFootprint, external navigation intent | Public (wishlist toggle needs Account) | IMPLEMENTED (Agent 2, `android/lane-features`; not yet in `:app`) |
+| `DestinationRoute` | `destinationId` | feature/destination | Explore, Search, QuietNearby, MapDiscovery, Wishlist, notification | CrowdInsights, MapDiscovery, LeaveFootprint, external navigation intent | Public (wishlist toggle needs Account) | IN_PROGRESS (Agent 2, `android/lane-features`; written, not compiled) |
 | `CrowdInsightsRoute` | `destinationId` | feature/quietnearby | Destination, QuietNearby, notification | PlusUpgrade(CROWD_PREDICTIONS) | Public (predictions are Plus) | NOT_STARTED |
 | `MapDiscoveryRoute` | `focusDestinationId?`, `regionId?` | feature/destination | "View on Map" everywhere | Destination | Public | NOT_STARTED |
 | `OfflineSearchRoute` | none | feature/offlinemaps | OfflineMaps | OfflineRegion | Public | NOT_STARTED |
