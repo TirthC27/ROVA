@@ -165,10 +165,8 @@ Run from `android/` in the main checkout (lane mode off). No backend was called;
 | Step | Command | Result |
 |---|---|---|
 | 1 App shell | `./scripts/gw.ps1 -GradleArgs :app:compileLiveDebugKotlin, :app:assembleDemoDebug, :app:testDemoDebugUnitTest, --tests, com.rova.app.ui.StartGateTest` | BUILD SUCCESSFUL (8 min 41 s). `StartGateTest`: 8 tests (intro, signed out, expired, server `setupRequired`, local setup incomplete, server onboarding completed, all done, all done offline without a profile). |
-| 2 Sign-in | `./scripts/gw.ps1 -GradleArgs :feature:auth:testDebugUnitTest` | Started; result NOT confirmed at commit time (time limit). `SignInViewModelTest` (Robolectric, 12 tests). |
-| 3 Intro | `./scripts/gw.ps1 -GradleArgs :feature:onboarding:testDebugUnitTest` | Started; result NOT confirmed at commit time. `IntroViewModelTest`: 2 tests. |
-| 2 Sign-in | `./scripts/gw.ps1 -GradleArgs :feature:auth:testDebugUnitTest` | Started; result NOT confirmed at commit time (time limit). `SignInViewModelTest` (Robolectric, 12 tests: demo list ready/offline, LIVE without list, demo new user to setup, Google returning to Explore, local setup incomplete to setup, cancelled silent, not configured, offline, 503 `_not_configured`, 500, 401). |
-| 3 Intro | `./scripts/gw.ps1 -GradleArgs :feature:onboarding:testDebugUnitTest` | Started; result NOT confirmed at commit time. `IntroViewModelTest`: 2 tests. |
+| 2 Sign-in | `./scripts/gw.ps1 -GradleArgs :feature:auth:testDebugUnitTest` | BUILD SUCCESSFUL (6 min 51 s). `SignInViewModelTest` (Robolectric, sdk 36): 12 tests, 0 failures (demo list ready/offline, LIVE without list, demo new user to setup, Google returning user to Explore, local setup incomplete to setup, cancelled silent, not configured, offline, 503 `_not_configured`, 500, 401). |
+| 3 Intro | `./scripts/gw.ps1 -GradleArgs :feature:onboarding:testDebugUnitTest` | BUILD SUCCESSFUL (5 min 5 s). `IntroViewModelTest`: 2 tests, 0 failures (completion persisted once and signals navigation; three pages in approved order). |
 
 ## 2026-12-17: Integration of all lanes on `android/initial` (coordinator)
 
