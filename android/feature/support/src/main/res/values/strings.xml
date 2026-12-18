@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- INV-PRF-07 Help and Support -->
+    <string name="support_title">Help &amp; Support</string>
+    <string name="support_headline">How can we help?</string>
+    <string name="support_search_hint">Search help</string>
+    <string name="support_no_topics">No help topics are published yet.</string>
+    <string name="support_no_topic_matches">No help topics match your search.</string>
+    <string name="support_contact">Contact support</string>
+    <string name="support_contact_not_configured">Support email is not configured yet.</string>
+    <string name="support_contact_offline">You are offline. Help topics and contact addresses load when you reconnect.</string>
+    <string name="support_contact_error">Help topics and contact addresses could not be loaded.</string>
+    <string name="support_retry">Try again</string>
+    <string name="support_email_subject">ROVA support</string>
+    <string name="support_agency_title">Travel agencies</string>
+    <string name="support_agency_body">Travel agencies contact ROVA by email.</string>
+    <string name="support_agency_email">Email %1$s</string>
+    <string name="support_agency_not_configured">Travel agency email is not configured yet.</string>
+    <string name="support_form_title">Send a support request</string>
+    <string name="support_form_subject">Subject</string>
+    <string name="support_form_subject_error">Enter 3 to 120 characters.</string>
+    <string name="support_form_message">Message</string>
+    <string name="support_form_message_error">Enter 10 to 4000 characters.</string>
+    <string name="support_form_email">Your email</string>
+    <string name="support_form_email_error">Enter an email address so we can reply.</string>
+    <string name="support_form_send">Send request</string>
+    <string name="support_form_sending">Sending…</string>
+    <string name="support_form_sent">Request sent. Reference: %1$s</string>
+    <string name="support_form_offline">You are offline. Connect to the internet and send again.</string>
+    <string name="support_form_rate_limited">Too many requests. Try again later.</string>
+    <string name="support_form_failed">Your request could not be sent. Try again.</string>
+    <string name="support_category_account">Account</string>
+    <string name="support_category_billing">Billing</string>
+    <string name="support_category_maps">Maps</string>
+    <string name="support_category_crowds">Crowds</string>
+    <string name="support_category_content">Content</string>
+    <string name="support_category_privacy">Privacy</string>
+    <string name="support_category_creator">Creator</string>
+    <string name="support_category_other">Other</string>
+    <string name="support_version">ROVA v%1$s (Android)</string>
+</resources>

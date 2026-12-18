@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- INV-PRF-06 Settings and Privacy -->
+    <string name="settings_title">Settings &amp; Privacy</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_beach">Beach</string>
+    <string name="settings_theme_mountain">Mountain</string>
+    <string name="settings_appearance_light">Light</string>
+    <string name="settings_appearance_dark">Dark</string>
+    <string name="settings_appearance_system">System</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_location">Location access</string>
+    <string name="settings_privacy">Privacy and your data</string>
+    <string name="settings_privacy_hint">Consents, data export and account deletion</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_not_configured">Not configured yet</string>
+    <string name="settings_storage">Offline map storage</string>
+    <string name="settings_replay_intro">Replay intro</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_manage_subscription">Manage subscription</string>
+    <string name="settings_delete_account">Delete account</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_signing_out">Signing out…</string>
+    <string name="settings_version">ROVA v%1$s (Android)</string>
+    <string name="settings_cancel">Cancel</string>
+
+    <!-- Demo builds only (DemoControls present) -->
+    <string name="settings_demo">Demo</string>
+    <string name="settings_demo_dataset">Dataset</string>
+    <string name="settings_demo_simulated_location">Simulated location</string>
+    <string name="settings_demo_simulated_location_hint">Use the simulated Goa location instead of this device\'s location</string>
+    <string name="settings_demo_reset">Reset demo data</string>
+    <string name="settings_demo_resetting">Resetting demo data…</string>
+    <string name="settings_demo_reset_hint">Restores the seeded demo data and signs every demo account out</string>
+    <string name="settings_demo_reset_confirm_title">Reset demo data?</string>
+    <string name="settings_demo_reset_confirm_body">All demo changes are lost and every demo session is signed out. You will need to sign in again.</string>
+    <string name="settings_demo_reset_confirm">Reset</string>
+
+    <!-- Privacy (PrivacyRoute) -->
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_consents">Consents</string>
+    <string name="privacy_consents_hint">Each consent is optional and you can turn it off at any time.</string>
+    <string name="privacy_consent_location">Crowd data contribution</string>
+    <string name="privacy_consent_location_hint">Share anonymous location samples to help estimate crowds</string>
+    <string name="privacy_consent_community">Community sharing</string>
+    <string name="privacy_consent_community_hint">Share footprints and Local Awareness tips with the community</string>
+    <string name="privacy_consent_alerts">Crowd alerts</string>
+    <string name="privacy_consent_alerts_hint">Allow crowd alert subscriptions for places you follow</string>
+    <string name="privacy_consent_push">Push notifications</string>
+    <string name="privacy_consent_push_hint">Deliver notifications to this device. The inbox works without it.</string>
+    <string name="privacy_consent_failed">Could not change that consent. Try again.</string>
+    <string name="privacy_your_data">Your data</string>
+    <string name="privacy_export">Export my data</string>
+    <string name="privacy_exporting">Preparing your export…</string>
+    <string name="privacy_export_hint">A copy of your personal data as a JSON file</string>
+    <string name="privacy_export_summary">Export created %1$s, about %2$d KB.</string>
+    <string name="privacy_export_share">Share export file</string>
+    <string name="privacy_export_share_title">Share your ROVA data export</string>
+    <string name="privacy_export_failed">Could not create your export. Try again.</string>
+    <string name="privacy_delete">Delete account</string>
+    <string name="privacy_deleting">Deleting account…</string>
+    <string name="privacy_delete_hint">Permanently deletes your ROVA account and its data</string>
+    <string name="privacy_delete_confirm_title">Delete your account?</string>
+    <string name="privacy_delete_confirm_body">Your profile, wishlist, footprints and settings are deleted from ROVA. This cannot be undone. Downloaded offline maps stay on this device.</string>
+    <string name="privacy_delete_confirm">Delete account</string>
+    <string name="privacy_delete_failed">Your account could not be deleted. Try again.</string>
+    <string name="privacy_deleted_title">Account deleted</string>
+    <string name="privacy_deleted_ok">OK</string>
+    <string name="privacy_offline">You are offline. Connect to the internet and try again.</string>
+</resources>

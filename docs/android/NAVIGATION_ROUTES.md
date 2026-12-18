@@ -44,15 +44,15 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `OfflineViewerRoute` | `regionId` | feature/offlinemaps | OfflineMaps library | Terrain | Public, works offline | IMPLEMENTED |
 | `OfflineStorageRoute` | none | feature/offlinemaps | OfflineMaps, Settings | back | Public | IMPLEMENTED |
 | `TerrainRoute` | `regionId?` | feature/terrain | OfflineViewer, OfflineMaps | PlusUpgrade(TERRAIN_3D) | Plus: TERRAIN_3D | NOT_STARTED |
-| `ProfileRoute` | none | feature/profile | Main header avatar | EditProfile, MyFootprints, Wishlist, Notifications, Settings, HelpSupport, PlusPlans, CreatorProgram, PointsWallet | Account | NOT_STARTED |
-| `EditProfileRoute` | none | feature/profile | Profile | back | Account | NOT_STARTED |
+| `ProfileRoute` | none | feature/profile | Main header avatar | EditProfile, MyFootprints, Wishlist, Notifications, Settings, HelpSupport, PlusPlans, CreatorProgram, PointsWallet | Account | IMPLEMENTED (Agent 2 batch 3) |
+| `EditProfileRoute` | none | feature/profile | Profile | back | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `MyFootprintsRoute` | none | feature/footprints | Profile | CommunityFootprintDetail | Account | NOT_STARTED |
-| `WishlistRoute` | none | feature/wishlist | Profile, QuietNearby (saved places) | Destination | Account | NOT_STARTED |
-| `NotificationsRoute` | none | feature/notifications | Main header bell, deep link | validated deep-link targets, NotificationPreferences | Account | NOT_STARTED |
-| `NotificationPreferencesRoute` | none | feature/notifications | Notifications, Settings | back | Account | NOT_STARTED |
-| `SettingsRoute` | none | feature/settings | Profile | Privacy, Intro (replay), OfflineStorage, NotificationPreferences, SignIn (after logout) | Account | NOT_STARTED |
-| `PrivacyRoute` | none | feature/settings | Settings | back | Account | NOT_STARTED |
-| `HelpSupportRoute` | none | feature/support | Profile | email intent (configured address only) | Public | NOT_STARTED |
+| `WishlistRoute` | none | feature/wishlist | Profile, QuietNearby (saved places) | Destination | Account | IMPLEMENTED (Agent 2 batch 3) |
+| `NotificationsRoute` | none | feature/notifications | Main header bell, deep link | validated deep-link targets, NotificationPreferences | Account | IMPLEMENTED (Agent 2 batch 3) |
+| `NotificationPreferencesRoute` | none | feature/notifications | Notifications, Settings | back | Account | IMPLEMENTED (Agent 2 batch 3) |
+| `SettingsRoute` | none | feature/settings | Profile | Privacy, Intro (replay), OfflineStorage, NotificationPreferences, SignIn (after logout) | Account | IMPLEMENTED (Agent 2 batch 3) |
+| `PrivacyRoute` | none | feature/settings | Settings | back | Account | IMPLEMENTED (Agent 2 batch 3) |
+| `HelpSupportRoute` | none | feature/support | Profile | email intent (configured address only) | Public | IMPLEMENTED (Agent 2 batch 3) |
 | `PlusUpgradeRoute` (dialog) | `feature`: a PlusFeature name | feature/plus | Any locked Plus entry point | PlusPlans, TripPass | Account | NOT_STARTED |
 | `PlusPlansRoute` (dialog) | none | feature/plus | PlusUpgrade, Profile banner | Play purchase flow (feature/billing) | Account | NOT_STARTED |
 | `TripPassRoute` (dialog) | none | feature/plus | PlusUpgrade, PlusPlans | Play purchase flow (feature/billing) | Account | NOT_STARTED |

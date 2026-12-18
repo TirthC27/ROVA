@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- INV-PRF-04 Wishlist -->
+    <string name="wishlist_title">Wishlist</string>
+    <string name="wishlist_search_hint">Search saved places</string>
+    <string name="wishlist_no_matches">No saved places match \"%1$s\".</string>
+    <string name="wishlist_empty_title">No saved places yet</string>
+    <string name="wishlist_empty_message">Save a destination with the bookmark and it appears here, also offline.</string>
+    <string name="wishlist_offline">You are offline. Showing the saved copy on this device; changes sync later.</string>
+    <string name="wishlist_sync_failed">The wishlist could not be refreshed. Showing the saved copy.</string>
+    <string name="wishlist_retry">Try again</string>
+    <string name="wishlist_sign_in">Sign in</string>
+    <string name="wishlist_pending_sync">Waiting to sync</string>
+    <string name="wishlist_name_pending">Name not loaded yet</string>
+    <string name="wishlist_open">Open %1$s</string>
+    <string name="wishlist_remove">Remove %1$s from wishlist</string>
+    <string name="wishlist_removed">Removed from wishlist</string>
+    <string name="wishlist_undo">Undo</string>
+    <string name="wishlist_action_failed">That change could not be saved. Try again.</string>
+</resources>

@@ -269,3 +269,71 @@ _Feature lanes add one section per screen using this template:_
 - `RovaMap(MapSource.OfflinePackageSource(regionId))`: local `pmtiles://file://` style with no network; attribution overlay from the package.
 - Location dot only while `LocationPermissionController.state` is Granted (`LocationProvider.locationUpdates()`); nothing is requested from this screen.
 - States "offline map only, no turn-by-turn routing" (`offline_routing: false`).
+
+### Profile (`ProfileRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /me via `ProfileRepository.observeProfile`/`refreshProfile`; GET /footprints (first page, count shown only when `next_cursor` is null because `FootprintPage` has no total, CC-17) via `FootprintRepository.mine`; GET /entitlements through `PlusGate.entitlements` (banner copy); POST /auth/logout via `SessionRepository.logout`. Saved-places count comes from the Room wishlist (`WishlistRepository.observeWishlist`).
+- Required response fields: `display_name`, `email`; `tier`.
+- Request fields sent: none.
+- Auth / entitlement: Account
+- States handled: loading, content, offline (cached `Me` with banner; sign out still clears local credentials), session expired (sign-in → `SignInRoute` via `replaceAll`), error. Avatar is initials only (no photo field, B-18).
+- Caching: repository cache for `Me`; Room for the wishlist count.
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Edit profile (`EditProfileRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: PATCH /me {display_name} via `ProfileRepository.updateDisplayName`.
+- Required response fields: `display_name`, `email` (shown masked: first three characters + "***@domain").
+- Request fields sent: `display_name` (trimmed, 1–60 characters; save disabled when unchanged or invalid).
+- Auth / entitlement: Account
+- States handled: loading, saving, 422 field error (`display_name` field error or message), offline, session expired, error. No photo control (B-18). Draft kept in `SavedStateHandle`.
+- Caching: none in the ViewModel.
+- Integration status: see INTEGRATION_MATRIX.md
+### Wishlist (`WishlistRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /wishlist?since= via `WishlistRepository.sync` (best effort on open and retry); DELETE /wishlist/{destination_id} via `remove` (optimistic, queued offline); PUT /wishlist/{destination_id} via `add` for Undo (idempotent).
+- Required response fields: `destination.id`, `name`, `place.name` (`regionName`), `primary_photo` (+ `attribution.text`), `pendingSync` (local).
+- Request fields sent: destination id only. Search filters the Room copy by name and place (no server search parameter).
+- Auth / entitlement: Account
+- States handled: loading (skeleton), content (2-column grid, pending-sync marker with icon and text), empty (INV-SYS-03 copy), no search matches, offline (Room copy with banner), sync failed (banner), session expired (sign in when nothing is cached).
+- Caching: Room through `observeWishlist` (offline-first in `:core:data`); query in `SavedStateHandle`.
+- Integration status: see INTEGRATION_MATRIX.md
+### Notifications inbox (`NotificationsRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /notifications?cursor= via `NotificationRepository.inbox` (first page, then "Load older" with `next_cursor`); POST /notifications/{id}/read via `markRead` (on tap, unread only); POST /notifications/read-all via `markAllRead`.
+- Required response fields: `id`, `type` (icon), `title`, `body`, `created_at` (Today / Earlier by local date; time today, "Yesterday", else medium date), `read_at`, `deep_link`, `next_cursor`.
+- Request fields sent: `cursor`.
+- Auth / entitlement: Account
+- States handled: loading, content, empty, offline (cached items with banner, or offline state), session expired, error; load-more failure keeps loaded rows. A tap marks read, then navigates only when `DeepLinks.parse(deep_link)` returns a route; otherwise a snackbar and the user stays on the inbox. Notification permission denied (Android 13+) or disabled: banner with "Open system settings" (`ACTION_APP_NOTIFICATION_SETTINGS`), re-checked on resume; the inbox keeps working (push is skipped in the demo).
+- Caching: repository (`CachedNotificationRepository`).
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Notification preferences (`NotificationPreferencesRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET/PATCH /notifications/preferences via `preferences`/`updatePreferences` (full desired state); GET /crowd-alerts via `CrowdRepository.observeAlertSubscriptions`; DELETE /crowd-alerts/{id} via `unsubscribeAlert`.
+- Required response fields: `push_enabled`, `crowd_alerts`, `community_activity`, `creator_updates`, `subscription_updates`, `quiet_hours_start/end`, `timezone`; alert `destination_name`, `trigger_level`.
+- Request fields sent: every `NotificationPrefs` field; quiet hours and time zone are sent back unchanged (no editor drawn; shown read-only when set).
+- Auth / entitlement: Account
+- States handled: loading, content, optimistic toggle reverted on failure (snackbar), offline, session expired, error; permission denied/disabled banner; empty alert list.
+- Caching: none in the ViewModel.
+- Integration status: see INTEGRATION_MATRIX.md
+### Settings and Privacy (`SettingsRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: PATCH /me/preferences {travel_theme, appearance} via `ProfileRepository.syncPreferences` (best effort, 5 s timeout, after the local DataStore write); POST /auth/logout via `SessionRepository.logout`; GET /entitlements through `PlusGate.entitlements` (Manage subscription → `SubscriptionRoute` for Plus, `PlusPlansRoute` otherwise).
+- Required response fields: none beyond the synced preferences.
+- Request fields sent: `travel_theme`, `appearance`.
+- Auth / entitlement: Account
+- States handled: theme/appearance apply at once and stay applied offline or on sync failure; privacy policy row shows "Not configured yet" (A-INV-01, B-13); replay intro (`resetIntro` → `IntroRoute`); links to `NotificationPreferencesRoute`, `PrivacyRoute` (also Delete account), `OfflineStorageRoute`, system app details (location). App version from `AppConfig.versionName`. Demo section only when `Optional<DemoControls>` is present: dataset label, simulated-location switch, reset with confirmation → `resetDemoData` → `replaceAll(SignInRoute)` (reset revokes sessions).
+- Caching: DataStore (`UserPreferencesRepository`).
+- Integration status: see INTEGRATION_MATRIX.md
+
+### Privacy (`PrivacyRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /me (consents) via `refreshProfile`; PUT /me/consents/{purpose} via `setConsent` (all four purposes, revocable; `location_contribution` also updates the local DataStore copy); GET /me/export via `exportData`; POST /me/delete via `deleteAccount`, then `SessionRepository.onAccountDeleted` → `replaceAll(SignInRoute)`.
+- Required response fields: `consents[] {purpose, granted, policy_version}`; export `generated_at` + `data` (JSON text); deletion `subscription_notice`.
+- Request fields sent: `granted`, `policy_version` (interim `pending-b13` when granting, as setup does; revocation reuses the stored version, B-13); `{"confirm": "DELETE"}` (repository).
+- Auth / entitlement: Account
+- States handled: loading, content, offline (cached consents read-only), session expired, error; consent failure keeps the server state with a snackbar; export summary (date, size) and share through a FileProvider (`${applicationId}.rova.dataexport`, cache `exports/`); deletion always behind a confirmation dialog; `subscription_notice` shown before sign-in.
+- Caching: none in the ViewModel.
+- Integration status: see INTEGRATION_MATRIX.md
+### Help and Support (`HelpSupportRoute`) — Agent 2 (batch 3), 2026-12-18
+- Endpoints: GET /support/contact via `SupportRepository.contact` (public); POST /support via `submit` (stable idempotency key per unchanged draft, kept in `SavedStateHandle`).
+- Required response fields: `support_email`, `travel_agency_email` (null = "not configured", B-06), `help_topics[]` (shown as plain rows, filtered locally; no answers in the contract, CC-17); `SupportCreated.id`.
+- Request fields sent: `category`, `subject` (3–120), `message` (10–4000), `contact_email` (only asked for when signed out), `app_version`.
+- Auth / entitlement: Public (form works signed in or out).
+- States handled: loading, content, offline / error with retry, support email or travel agency email not configured (disabled button / text), form validation, sending, sent (reference id), offline, rate limited, failed. Travel agencies are offered an email address only. Version line "ROVA v{versionName} (Android)" from `AppConfig`.
+- Caching: none.
+- Integration status: see INTEGRATION_MATRIX.md
