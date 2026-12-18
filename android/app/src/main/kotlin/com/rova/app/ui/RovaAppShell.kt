@@ -1,5 +1,8 @@
 package com.rova.app.ui
 
+import android.util.Log
+import kotlinx.coroutines.flow.MutableSharedFlow
+
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,7 +61,8 @@ import kotlin.reflect.KClass
 @Composable
 fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel) {
     val navController = rememberNavController()
-    val navigator = remember(navController) { NavControllerNavigator(navController) }
+    val unavailable = remember { MutableSharedFlow<RovaRoute>(extraBufferCapacity = 4) }
+    val navigator = remember(navController) { NavControllerNavigator(navController) { unavailable.tryEmit(it) } }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val showBottomBar = TopLevelTab.entries.any { currentDestination.isOn(it.routeClass) }
@@ -70,6 +74,12 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel
     val sessionExpired by viewModel.sessionExpired.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val expiredMessage = stringResource(R.string.session_expired_message)
+    val unavailableMessage = stringResource(R.string.route_unavailable_message)
+
+    // A screen that is not part of this build yet must never crash the app (see NavControllerNavigator).
+    LaunchedEffect(Unit) {
+        unavailable.collect { snackbarHostState.showSnackbar(unavailableMessage) }
+    }
 
     // Start gate: leave StartRoute once the decision exists.
     LaunchedEffect(startRoute) {
@@ -159,9 +169,22 @@ private fun RovaBottomBar(currentDestination: NavDestination?, onSelect: (TopLev
 private fun NavDestination?.isOn(route: KClass<out RovaRoute>): Boolean =
     this?.hierarchy?.any { it.hasRoute(route) } == true
 
-internal class NavControllerNavigator(private val navController: NavHostController) : RovaNavigator {
+/**
+ * [onUnavailable] is called instead of crashing when [route] has no registered destination in this
+ * build (Navigation throws IllegalArgumentException). Every approved route gets a screen; the guard
+ * only keeps partially built builds usable.
+ */
+internal class NavControllerNavigator(
+    private val navController: NavHostController,
+    private val onUnavailable: (RovaRoute) -> Unit = {},
+) : RovaNavigator {
     override fun navigate(route: RovaRoute) {
-        navController.navigate(route)
+        try {
+            navController.navigate(route)
+        } catch (missing: IllegalArgumentException) {
+            Log.w("RovaNavigation", "No destination registered for ${route::class.simpleName}")
+            onUnavailable(route)
+        }
     }
 
     override fun navigateToTopLevel(destination: TopLevelDestination) {
