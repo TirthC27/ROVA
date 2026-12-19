@@ -18,7 +18,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rova.core.designsystem.component.RovaChoiceCard
-import com.rova.core.designsystem.component.RovaTopographicPattern
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.VisualTheme
 import com.rova.core.navigation.RovaNavigator
@@ -58,31 +57,24 @@ internal fun SetupThemeContent(
     ) {
         Text(
             stringResource(R.string.setup_theme_headline),
-            style = RovaTheme.typography.title,
+            style = RovaTheme.typography.title.copy(fontFamily = RovaTheme.typography.technical.fontFamily),
             color = RovaTheme.colors.textPrimary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = RovaTheme.spacing.lg).semantics { heading() },
-        )
-        Text(
-            stringResource(R.string.setup_theme_subtitle),
-            style = RovaTheme.typography.bodySmall,
-            color = RovaTheme.colors.textSecondary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = RovaTheme.spacing.xs),
+            modifier = Modifier.fillMaxWidth().padding(top = RovaTheme.spacing.sm).semantics { heading() },
         )
         Column(
-            Modifier.fillMaxWidth().padding(top = RovaTheme.spacing.lg).selectableGroup(),
+            Modifier.fillMaxWidth().padding(top = RovaTheme.spacing.sm).selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(RovaTheme.spacing.md),
         ) {
-            ThemeOption(VisualTheme.BEACH, R.string.setup_theme_beach, state, onSelect, seed = 2)
-            ThemeOption(VisualTheme.MOUNTAIN, R.string.setup_theme_mountain, state, onSelect, seed = 3)
+            ThemeOption(VisualTheme.BEACH, R.string.setup_theme_beach, state, onSelect)
+            ThemeOption(VisualTheme.MOUNTAIN, R.string.setup_theme_mountain, state, onSelect)
         }
         Text(
             stringResource(R.string.setup_theme_helper),
             style = RovaTheme.typography.labelSmall,
             color = RovaTheme.colors.textSecondary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(vertical = RovaTheme.spacing.lg),
+            modifier = Modifier.fillMaxWidth().padding(vertical = RovaTheme.spacing.sm),
         )
     }
 }
@@ -93,16 +85,23 @@ private fun ThemeOption(
     label: Int,
     state: SetupThemeUiState,
     onSelect: (VisualTheme) -> Unit,
-    seed: Int,
 ) {
     RovaChoiceCard(
         title = stringResource(label),
         selected = state.selected == theme,
         onClick = { onSelect(theme) },
         enabled = !state.continuing,
-        // Card artwork is not available as an asset (A-INV-04); decorative pattern until it is.
-        media = { RovaTopographicPattern(Modifier.fillMaxSize(), seed = seed) },
-        mediaAspectRatio = 2.1f,
+        media = {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(
+                    if (theme == VisualTheme.BEACH) com.rova.core.designsystem.R.drawable.scene_beach else com.rova.core.designsystem.R.drawable.scene_mountain,
+                ),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            )
+        },
+        mediaAspectRatio = if (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 760) 3.6f else 2.1f,
         modifier = Modifier.fillMaxWidth(),
     )
 }

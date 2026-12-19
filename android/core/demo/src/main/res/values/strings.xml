@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- DEMO MODE ONLY (ADR-A013). Strings of the simulated billing channel and demo controls. -->
 <resources>
-    <string name="demo_purchase_title">Simulated purchase. No payment is taken.</string>
+    <string name="demo_purchase_title">Confirm purchase</string>
     <!-- %1$s product name, %2$s price line -->
-    <string name="demo_purchase_message">%1$s\n%2$s\n\nThis is the ROVA demo environment. Confirming sends a simulated purchase to the demo backend, which verifies it.</string>
+    <string name="demo_purchase_message">%1$s\n%2$s\n\nNo payment will be taken.</string>
     <string name="demo_purchase_price_subscription">%1$s per month</string>
     <!-- %1$s price per day, %2$d number of days, %3$s total -->
     <string name="demo_purchase_price_trip_pass">%1$s per day × %2$d days = %3$s</string>

@@ -7,7 +7,7 @@
     <string name="support_no_topics">No help topics are published yet.</string>
     <string name="support_no_topic_matches">No help topics match your search.</string>
     <string name="support_contact">Contact support</string>
-    <string name="support_contact_not_configured">Support email is not configured yet.</string>
+    <string name="support_contact_not_configured">Support is unavailable right now.</string>
     <string name="support_contact_offline">You are offline. Help topics and contact addresses load when you reconnect.</string>
     <string name="support_contact_error">Help topics and contact addresses could not be loaded.</string>
     <string name="support_retry">Try again</string>
@@ -15,7 +15,7 @@
     <string name="support_agency_title">Travel agencies</string>
     <string name="support_agency_body">Travel agencies contact ROVA by email.</string>
     <string name="support_agency_email">Email %1$s</string>
-    <string name="support_agency_not_configured">Travel agency email is not configured yet.</string>
+    <string name="support_agency_not_configured">Travel enquiries are unavailable right now.</string>
     <string name="support_form_title">Send a support request</string>
     <string name="support_form_subject">Subject</string>
     <string name="support_form_subject_error">Enter 3 to 120 characters.</string>

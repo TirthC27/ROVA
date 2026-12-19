@@ -9,5 +9,5 @@
     <!-- INTERIM copy, owner approval pending (A-COPY-04): session expired or revoked. -->
     <string name="session_expired_message">You were signed out. Please sign in again.</string>
     <!-- Interim copy (A-COPY-04): shown instead of crashing when a screen is not in this build yet. -->
-    <string name="route_unavailable_message">This part of ROVA isn\'t available in this build yet.</string>
+    <string name="route_unavailable_message">This page is unavailable right now.</string>
 </resources>

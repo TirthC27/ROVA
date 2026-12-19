@@ -74,7 +74,6 @@ class SimulatedBillingChannel @Inject constructor(
                 .setTitle(R.string.demo_purchase_title)
                 .setMessage(activity.getString(R.string.demo_purchase_message, plan.title, priceLine))
                 .setPositiveButton(R.string.demo_purchase_confirm) { _, _ -> emit(account, productId, q, approved = true) }
-                .setNeutralButton(R.string.demo_purchase_decline) { _, _ -> emit(account, productId, q, approved = false) }
                 .setNegativeButton(R.string.demo_purchase_cancel) { _, _ -> events.tryEmit(StorePurchaseEvent.Cancelled) }
                 .setOnCancelListener { events.tryEmit(StorePurchaseEvent.Cancelled) }
                 .show()

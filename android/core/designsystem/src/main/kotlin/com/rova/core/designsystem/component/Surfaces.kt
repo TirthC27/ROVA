@@ -1,10 +1,12 @@
 package com.rova.core.designsystem.component
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -57,20 +59,25 @@ fun RovaCard(
 @Composable
 fun PhotoUnavailable(modifier: Modifier = Modifier) {
     val description = stringResource(R.string.rova_ds_photo_unavailable)
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .background(RovaTheme.colors.surfaceSecondary)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
+        // Thumbnails are too narrow for the label (it broke mid-word); they show the icon only and
+        // keep the label as the content description.
+        val showLabel = maxWidth >= 140.dp
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Filled.HideImage, contentDescription = null, tint = RovaTheme.colors.textSecondary)
-            Text(
-                description,
-                style = RovaTheme.typography.technical,
-                color = RovaTheme.colors.textSecondary,
-                textAlign = TextAlign.Center,
-            )
+            if (showLabel) {
+                Text(
+                    description,
+                    style = RovaTheme.typography.technical,
+                    color = RovaTheme.colors.textSecondary,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }
@@ -89,9 +96,10 @@ fun RovaProgressDots(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(count) { index ->
-            val active = index == activeIndex
+            if (index > 0) Box(Modifier.width(34.dp).height(1.dp).background(RovaTheme.colors.accentMuted))
+            val active = index <= activeIndex
             val motion = RovaTheme.motion
-            val width by animateDpAsState(if (active) 24.dp else 8.dp, animationSpec = motion.spec(), label = "dotWidth")
+            val width by animateDpAsState(if (active) 12.dp else 10.dp, animationSpec = motion.spec(), label = "dotWidth")
             val color by animateColorAsState(
                 if (active) RovaTheme.colors.primary else RovaTheme.colors.accentMuted,
                 animationSpec = motion.spec(),
@@ -140,8 +148,15 @@ fun RovaCompactDialog(
 
 /** Fills the screen with the theme background; use as the root of every screen. */
 @Composable
-fun RovaBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier = modifier.fillMaxSize().background(RovaTheme.colors.background)) { content() }
+fun RovaBackground(modifier: Modifier = Modifier, illustrated: Boolean = false, content: @Composable () -> Unit) {
+    val colors = RovaTheme.colors
+    val fill = if (illustrated) Modifier.background(Brush.verticalGradient(listOf(
+        colors.background, colors.surface.copy(alpha = .95f), colors.background, colors.surface.copy(alpha = .75f), colors.background,
+    ))) else Modifier
+    Box(modifier.fillMaxSize().background(colors.background).then(fill)) {
+        if (illustrated) CornerContours()
+        content()
+    }
 }
 
 /**
@@ -152,10 +167,11 @@ fun RovaBackground(modifier: Modifier = Modifier, content: @Composable () -> Uni
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RovaSectionHeader(text: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
+    // No horizontal padding of its own: every caller already sits inside screen padding, and
+    // adding it here doubled the inset ("Alternatives nearby" was indented 44 dp).
     FlowRow(
         modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = RovaTheme.spacing.screenHorizontal),
+            .fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(RovaTheme.spacing.xxs),
         itemVerticalAlignment = Alignment.CenterVertically,

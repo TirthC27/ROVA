@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- RovaMap states -->
-    <string name="rova_maps_not_configured_title">Map not configured</string>
-    <string name="rova_maps_not_configured_message">This build has no map style set up, so the map cannot be shown. Downloaded offline maps still work.</string>
+    <string name="rova_maps_not_configured_title">Map unavailable</string>
+    <string name="rova_maps_not_configured_message">You can still open downloaded maps.</string>
     <string name="rova_maps_unavailable_title">Map unavailable</string>
     <string name="rova_maps_offline_missing_message">This offline map is not downloaded on this device. Download it again from Offline Maps.</string>
     <string name="rova_maps_style_invalid_message">This offline map could not be opened. Delete it and download it again.</string>
@@ -19,4 +19,5 @@
     <string name="rova_maps_download_progress">%1$s of %2$s</string>
     <string name="rova_maps_download_starting">Starting download</string>
     <string name="rova_maps_download_region_fallback">ROVA</string>
+    <string name="rova_overlay_only">Geographic overlay · Base map unavailable</string>
 </resources>

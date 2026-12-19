@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
@@ -224,8 +226,8 @@ private fun PlusLabel(height: Dp, color: Color) {
 
 /**
  * Draws [geometry] exactly [height] tall and `height * aspectRatio` wide (aspect-preserving
- * fit, never cropped or stretched), tinted with [color]. Without geometry it draws the labelled
- * placeholder in the same reserved box. Has no semantics of its own.
+ * fit, never cropped or stretched), tinted with [color]. Without geometry it uses the approved
+ * brand board artwork in the same reserved box. Has no semantics of its own.
  */
 @Composable
 internal fun BrandArtwork(
@@ -249,7 +251,28 @@ internal fun BrandArtwork(
             colorFilter = ColorFilter.tint(color),
         )
     } else {
-        BrandPlaceholder(modifier = sized, height = height, color = color, label = placeholderLabel)
+        // The board's monochrome exports use brown ink on ivory. Convert the
+        // green channel (39..249) to coverage so the original contours can
+        // take the requested theme colour without an opaque rectangle.
+        val resource = when (vectorName) {
+            "RovaSymbol" -> R.drawable.rova_board_symbol
+            "RovaWordmark" -> R.drawable.rova_board_wordmark
+            else -> null
+        }
+        if (resource != null) {
+            val tint = remember(color) {
+                val scale = 255f * color.alpha / 210f
+                ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
+                    0f, 0f, 0f, 0f, color.red * 255f,
+                    0f, 0f, 0f, 0f, color.green * 255f,
+                    0f, 0f, 0f, 0f, color.blue * 255f,
+                    0f, -scale, 0f, 0f, 249f * scale,
+                )))
+            }
+            Image(painterResource(resource), null, sized, colorFilter = tint)
+        } else {
+            BrandPlaceholder(modifier = sized, height = height, color = color, label = placeholderLabel)
+        }
     }
 }
 

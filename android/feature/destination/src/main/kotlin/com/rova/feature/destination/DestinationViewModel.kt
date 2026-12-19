@@ -1,5 +1,6 @@
 package com.rova.feature.destination
 
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -68,6 +69,11 @@ class DestinationViewModel @Inject constructor(
     private val wishlist: WishlistRepository,
     private val session: SessionRepository,
 ) : ViewModel() {
+
+    @Inject internal lateinit var offlineRegions: com.rova.core.maps.OfflineRegionManager
+
+    internal suspend fun previewPackage(point: com.rova.core.model.Coordinates): String? =
+        offlineRegions.coverage(point)
 
     val destinationId: String = checkNotNull(savedStateHandle.get<String>("destinationId")) { "destinationId missing" }
 

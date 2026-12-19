@@ -60,6 +60,11 @@ fun RovaStateView(
     ) {
         if (kind == StateViewKind.LOADING && !RovaTheme.motion.reducedMotion) {
             CircularProgressIndicator(color = RovaTheme.colors.primary)
+        } else if (!RovaTheme.colors.isDark && (kind == StateViewKind.PERMISSION_DENIED || kind == StateViewKind.ERROR)) {
+            RovaArtwork(
+                if (kind == StateViewKind.ERROR) R.drawable.error_route else R.drawable.area_route,
+                Modifier.fillMaxWidth(.78f).height(162.dp), fit = true,
+            )
         } else {
             // Reduced motion: a static icon replaces the spinning indicator; the title still says "Loading".
             Icon(

@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,14 +32,14 @@ import com.rova.core.brand.RovaWordmark
 import com.rova.core.designsystem.component.RovaBackground
 import com.rova.core.designsystem.component.RovaPrimaryButton
 import com.rova.core.designsystem.component.RovaProgressDots
-import com.rova.core.designsystem.component.RovaTopographicPattern
+import com.rova.core.designsystem.component.TravelScene
 import com.rova.core.designsystem.theme.RovaTheme
 
 internal const val SETUP_STEP_COUNT = 3
 
 /**
  * Shared setup chrome (auth-setup.md "Setup screens: shared chrome"): back arrow, centred
- * canonical wordmark, step progress with the reference label, scrollable body and a primary
+ * canonical wordmark, step progress with the reference label, fixed body and a primary
  * pill anchored at the bottom. [footer] sits under the primary button (permissions "Not now").
  */
 @Composable
@@ -57,7 +55,7 @@ internal fun SetupScaffold(
     footer: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    RovaBackground(modifier) {
+    RovaBackground(modifier, illustrated = true) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             SetupHeader(onBack = onBack)
             Column(
@@ -76,7 +74,6 @@ internal fun SetupScaffold(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = RovaTheme.spacing.screenHorizontal),
                 content = content,
             )
@@ -137,13 +134,12 @@ private fun SetupHeader(onBack: () -> Unit) {
     }
 }
 
-/**
- * Decorative stand-in for the setup illustrations, which are not available as assets (A-INV-04).
- * Hidden from accessibility services.
- */
 @Composable
-internal fun SetupIllustrationPlaceholder(modifier: Modifier = Modifier, seed: Int = 0) {
-    Box(modifier.fillMaxWidth().height(120.dp)) {
-        RovaTopographicPattern(Modifier.fillMaxSize(), seed = seed)
-    }
+internal fun SetupIllustration(scene: TravelScene, modifier: Modifier = Modifier) {
+    val name = scene == TravelScene.NAME
+    androidx.compose.foundation.Image(
+        painter = androidx.compose.ui.res.painterResource(if (name) R.drawable.name_tag else R.drawable.coast),
+        contentDescription = null,
+        modifier = modifier.fillMaxWidth().heightIn(max = if (name) 174.dp else 144.dp),
+    )
 }

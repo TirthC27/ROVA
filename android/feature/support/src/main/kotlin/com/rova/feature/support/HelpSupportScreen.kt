@@ -1,5 +1,6 @@
 package com.rova.feature.support
 
+import com.rova.core.designsystem.component.CoastalHeader
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -91,7 +92,7 @@ internal fun HelpSupportContent(
     val spacing = RovaTheme.spacing
     RovaBackground {
         Column(Modifier.fillMaxSize().imePadding()) {
-            RovaToolbar(title = stringResource(R.string.support_title).uppercase(), onBack = onBack)
+            CoastalHeader(coast = R.drawable.help_coast, title = stringResource(R.string.support_title).uppercase(), onBack = onBack)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = spacing.md)) {
                 Text(
                     stringResource(R.string.support_headline),

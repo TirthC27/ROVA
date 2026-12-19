@@ -19,6 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,7 +98,7 @@ fun RovaToolbar(
         title = {
             Text(
                 text = title,
-                style = RovaTheme.typography.title,
+                style = if (title.isNotEmpty() && title == title.uppercase()) RovaTheme.typography.technical.copy(fontSize = 16.sp, letterSpacing = 1.sp) else RovaTheme.typography.title,
                 color = RovaTheme.colors.textPrimary,
                 modifier = Modifier.semantics { heading() },
             )
@@ -114,6 +115,6 @@ fun RovaToolbar(
             }
         },
         actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = RovaTheme.colors.background),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
     )
 }

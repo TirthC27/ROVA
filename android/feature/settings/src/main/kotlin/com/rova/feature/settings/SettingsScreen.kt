@@ -1,5 +1,12 @@
 package com.rova.feature.settings
 
+import com.rova.core.designsystem.component.RovaArtwork
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.rova.core.designsystem.component.CoastalHeader
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -51,6 +58,8 @@ import com.rova.core.designsystem.component.RovaCompactDialog
 import com.rova.core.designsystem.component.RovaSegmentOption
 import com.rova.core.designsystem.component.RovaSegmentedControl
 import com.rova.core.designsystem.component.RovaToolbar
+import com.rova.core.designsystem.component.TravelIllustration
+import com.rova.core.designsystem.component.TravelScene
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.Appearance
 import com.rova.core.model.VisualTheme
@@ -71,23 +80,26 @@ fun SettingsScreen(navigator: RovaNavigator, viewModel: SettingsViewModel = hilt
         viewModel.onNavigated()
         if (reset != null) navigator.replaceAll(reset) else if (push != null) navigator.navigate(push)
     }
-    var confirmReset by rememberSaveable { mutableStateOf(false) }
     val spacing = RovaTheme.spacing
     RovaBackground {
         Column(Modifier.fillMaxSize()) {
-            RovaToolbar(title = stringResource(R.string.settings_title).uppercase(), onBack = navigator::back)
+            CoastalHeader(coast = R.drawable.settings_cove, title = stringResource(R.string.settings_title).uppercase(), onBack = navigator::back)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = spacing.md)) {
                 SectionLabel(stringResource(R.string.settings_appearance))
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     RovaChoiceCard(
                         title = stringResource(R.string.settings_theme_beach),
                         selected = state.theme == VisualTheme.BEACH,
+                        media = { RovaArtwork(com.rova.core.designsystem.R.drawable.scene_beach, Modifier.fillMaxSize()) },
+                        mediaAspectRatio = 2.8f,
                         onClick = { viewModel.setTheme(VisualTheme.BEACH) },
                         modifier = Modifier.weight(1f),
                     )
                     RovaChoiceCard(
                         title = stringResource(R.string.settings_theme_mountain),
                         selected = state.theme == VisualTheme.MOUNTAIN,
+                        media = { RovaArtwork(com.rova.core.designsystem.R.drawable.scene_mountain, Modifier.fillMaxSize()) },
+                        mediaAspectRatio = 2.8f,
                         onClick = { viewModel.setTheme(VisualTheme.MOUNTAIN) },
                         modifier = Modifier.weight(1f),
                     )
@@ -109,11 +121,9 @@ fun SettingsScreen(navigator: RovaNavigator, viewModel: SettingsViewModel = hilt
                     navigator.navigate(NotificationPreferencesRoute)
                 }
                 SettingsRow(Icons.Outlined.LocationOn, stringResource(R.string.settings_location)) { openAppDetails(context) }
-                SettingsRow(Icons.Outlined.Shield, stringResource(R.string.settings_privacy), stringResource(R.string.settings_privacy_hint)) {
+                SettingsRow(Icons.Outlined.Shield, stringResource(R.string.settings_privacy)) {
                     navigator.navigate(PrivacyRoute)
                 }
-                // No privacy policy URL is configured (A-INV-01, B-13): honest informational row.
-                SettingsRow(Icons.Outlined.Shield, stringResource(R.string.settings_privacy_policy), stringResource(R.string.settings_not_configured), onClick = null)
                 SettingsRow(Icons.Outlined.Download, stringResource(R.string.settings_storage)) { navigator.navigate(OfflineStorageRoute) }
                 SettingsRow(Icons.Outlined.Replay, stringResource(R.string.settings_replay_intro), onClick = viewModel::replayIntro)
 
@@ -127,47 +137,14 @@ fun SettingsScreen(navigator: RovaNavigator, viewModel: SettingsViewModel = hilt
                     onClick = viewModel::signOut,
                 )
 
-                state.demo?.let { demo ->
-                    SectionLabel(stringResource(R.string.settings_demo))
-                    SettingsRow(Icons.Outlined.Science, stringResource(R.string.settings_demo_dataset), demo.datasetLabel, onClick = null)
-                    SettingsSwitchRow(
-                        Icons.Outlined.MyLocation,
-                        stringResource(R.string.settings_demo_simulated_location),
-                        stringResource(R.string.settings_demo_simulated_location_hint),
-                        checked = demo.simulatedLocation,
-                        enabled = !demo.resetting,
-                        onChange = viewModel::setSimulatedLocation,
-                    )
-                    SettingsRow(
-                        Icons.Outlined.RestartAlt,
-                        stringResource(if (demo.resetting) R.string.settings_demo_resetting else R.string.settings_demo_reset),
-                        stringResource(R.string.settings_demo_reset_hint),
-                        enabled = !demo.resetting,
-                    ) { confirmReset = true }
-                }
-
                 Text(
-                    stringResource(R.string.settings_version, state.versionName),
+                    stringResource(R.string.settings_version, state.versionName.substringBefore("-")),
                     style = RovaTheme.typography.labelSmall,
                     color = RovaTheme.colors.textSecondary,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = spacing.lg),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = spacing.sm),
                 )
             }
-        }
-    }
-    if (confirmReset) {
-        RovaCompactDialog(
-            title = stringResource(R.string.settings_demo_reset_confirm_title),
-            onDismiss = { confirmReset = false },
-            confirmLabel = stringResource(R.string.settings_demo_reset_confirm),
-            onConfirm = {
-                confirmReset = false
-                viewModel.resetDemoData()
-            },
-            dismissLabel = stringResource(R.string.settings_cancel),
-        ) {
-            Text(stringResource(R.string.settings_demo_reset_confirm_body), style = RovaTheme.typography.body, color = RovaTheme.colors.textPrimary)
         }
     }
 }

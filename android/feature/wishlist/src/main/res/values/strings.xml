@@ -17,4 +17,10 @@
     <string name="wishlist_removed">Removed from wishlist</string>
     <string name="wishlist_undo">Undo</string>
     <string name="wishlist_action_failed">That change could not be saved. Try again.</string>
+    <string name="wishlist_explore">Explore places</string>
+    <string name="saved_places">Saved Places</string>
+    <string name="saved_distance">%1$.1f km away</string>
+    <string name="saved_low">Low crowd</string>
+    <string name="saved_moderate">Moderate crowd</string>
+    <string name="saved_high">High crowd</string>
 </resources>

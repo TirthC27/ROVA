@@ -126,8 +126,8 @@ class AppShellViewModel @Inject constructor(
 /** Pure start-gate rule (Task 12), shared by the shell and its tests. */
 object StartGate {
     fun decide(onboarding: OnboardingProgress, session: SessionState, profile: UserProfile?): RovaRoute = when {
-        !onboarding.introCompleted -> IntroRoute
         session !is SessionState.SignedIn -> SignInRoute
+        !onboarding.introCompleted -> IntroRoute
         !isSetupComplete(onboarding, profile) -> SetupNameRoute
         else -> ExploreRoute
     }

@@ -79,6 +79,8 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun refresh() {
+        // A new session starts with an empty local wishlist. Refresh even if its screen was never opened.
+        viewModelScope.launch { wishlist.sync() }
         viewModelScope.launch {
             if (cached == null) _state.update { it.copy(profile = UiState.Loading) }
             when (val result = profiles.refreshProfile()) {

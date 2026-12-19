@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -70,6 +71,8 @@ internal class OfflineLibraryViewModel @Inject constructor(
         }
         viewModelScope.launch { _state.update { it.copy(availableBytes = manager.availableStorageBytes()) } }
     }
+
+    suspend fun previewBounds(id: String) = manager.installedPackage(id)?.bounds
 
     fun requestDelete(pkg: OfflinePackage) = _state.update { it.copy(pendingDelete = pkg) }
     fun dismissDelete() = _state.update { it.copy(pendingDelete = null) }
@@ -176,6 +179,7 @@ internal class OfflineSearchViewModel @Inject constructor(
 // ---- Region selection, download and progress (INV-OFF-03 / INV-OFF-04) -------------------------
 
 data class RegionState(
+    val coveringPackageId: String? = null,
     val region: UiState<MapRegion> = UiState.Loading,
     /** Running, paused, failed or installed package for this region (real bytes). */
     val pkg: OfflinePackage? = null,
@@ -228,6 +232,16 @@ internal class OfflineRegionViewModel @Inject constructor(
                 is DataResult.Failure -> r.error.toUiState()
             }
             _state.update { it.copy(region = region) }
+            // A wider installed package can supply real tiles before the selected region is downloaded.
+            if (region is UiState.Content) {
+                val target = region.data.bounds
+                val covering = manager.observePackages().first().firstOrNull { candidate ->
+                    if (candidate.regionId == id || !candidate.state.isInstalled()) return@firstOrNull false
+                    val b = manager.installedPackage(candidate.regionId)?.bounds ?: return@firstOrNull false
+                    b.south <= target.south && b.north >= target.north && b.west <= target.west && b.east >= target.east
+                }
+                _state.update { it.copy(coveringPackageId = covering?.regionId) }
+            }
         }
     }
 

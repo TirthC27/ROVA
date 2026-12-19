@@ -9,7 +9,7 @@
     <!-- Placeholder label for the artwork slot (A-ART-02). -->
     <string name="auth_artwork_pending">Artwork pending</string>
     <!-- A-AUTH-01 interim wording. -->
-    <string name="auth_not_configured">Sign-in not configured</string>
+    <string name="auth_not_configured">Sign-in is unavailable right now.</string>
     <!-- INTERIM copy, owner approval pending (A-COPY-04). -->
     <string name="auth_signing_in">Signing in…</string>
     <string name="auth_offline">You’re offline. Connect to the internet to sign in.</string>
@@ -19,7 +19,7 @@
     <string name="auth_server_error">Something went wrong. We couldn’t load this right now.</string>
     <string name="auth_try_again">Try again</string>
     <!-- DEMO flavour only: labelled demo affordance (DEMO_MODE.md). -->
-    <string name="auth_demo_accounts_title">Demo accounts</string>
+    <string name="auth_demo_accounts_title">Choose an account</string>
     <string name="auth_demo_accounts_note">Simulated test accounts from the demo backend.</string>
-    <string name="auth_demo_accounts_unavailable">Demo accounts are unavailable. Check the demo backend connection.</string>
+    <string name="auth_demo_accounts_unavailable">Accounts are unavailable. Please try again.</string>
 </resources>

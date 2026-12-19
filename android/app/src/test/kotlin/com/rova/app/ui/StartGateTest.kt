@@ -22,6 +22,8 @@ class StartGateTest {
     @Test fun introNotDone_goesToIntro() =
         assertEquals(IntroRoute, StartGate.decide(OnboardingProgress.Initial, signedIn, profile()))
 
+    @Test fun firstLaunchSignedOut_goesToSignInBeforeIntro() =
+        assertEquals(SignInRoute, StartGate.decide(OnboardingProgress.Initial, SessionState.SignedOut, null))
     @Test fun signedOut_goesToSignIn() =
         assertEquals(SignInRoute, StartGate.decide(introDone, SessionState.SignedOut, null))
 

@@ -32,6 +32,38 @@ fun crowdColor(level: CrowdLevel): Color = when (level) {
 }
 
 /**
+ * Bar gauge from the Quiet Nearby references. The number of filled bars follows the level only
+ * (no intensity field exists, CC-11): low 3, moderate 6, high 10 of 10. Unknown fills none.
+ * Decorative: always pair it with a text label.
+ */
+@Composable
+fun RovaCrowdMeter(
+    level: CrowdLevel,
+    modifier: Modifier = Modifier,
+    barWidth: androidx.compose.ui.unit.Dp = 4.dp,
+    maxHeight: androidx.compose.ui.unit.Dp = 14.dp,
+    emptyColor: Color = RovaTheme.colors.accentMuted.copy(alpha = 0.6f),
+) {
+    val filled = when (level) {
+        CrowdLevel.LOW -> 3
+        CrowdLevel.MODERATE -> 6
+        CrowdLevel.HIGH -> 10
+        CrowdLevel.UNKNOWN -> 0
+    }
+    val color = crowdColor(level)
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
+        repeat(10) { i ->
+            val h = maxHeight * (0.35f + 0.65f * i / 9f)
+            Box(
+                Modifier
+                    .size(width = barWidth, height = h)
+                    .background(if (i < filled) color else emptyColor, androidx.compose.foundation.shape.RoundedCornerShape(1.dp)),
+            )
+        }
+    }
+}
+
+/**
  * Crowd badge: semantic colour dot plus a text label (colour is never the only signal).
  * Unavailable/insufficient data is labelled as such, never as "Low".
  */

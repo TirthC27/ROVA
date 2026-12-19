@@ -1,23 +1,58 @@
 package com.rova.feature.offlinemaps
 
+import com.rova.core.designsystem.component.RovaArtwork
+import androidx.compose.runtime.produceState
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.graphics.Color
 import android.text.format.Formatter
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import com.rova.core.designsystem.theme.RovaTheme
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -90,27 +125,22 @@ internal fun OfflineLibraryRouteScreen(
     viewModel: OfflineLibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
-            MainTabHeader(onNotifications = onNotifications, onProfile = onProfile)
-            Text(
-                stringResource(R.string.offline_title),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
-            )
-            RovaPrimaryButton(
-                text = stringResource(R.string.offline_download_a_map),
-                onClick = onDownloadMap,
-                leadingIcon = Icons.Filled.Search,
-                modifier = Modifier.padding(horizontal = 18.dp).fillMaxWidth(),
-            )
-            state.notice?.let { RovaStatusBanner(text = noticeText(it), kind = StateViewKind.ERROR) }
-            PackageList(state, viewModel, onOpen, Modifier.weight(1f), emptyTitle = stringResource(R.string.offline_empty_title))
-            if (state.packages is UiState.Content) {
-                RovaSecondaryButton(
-                    text = stringResource(R.string.offline_storage_used, bytes(state.usedBytes)),
-                    onClick = onStorage,
-                    modifier = Modifier.padding(18.dp),
+            MainTabHeader(onProfile = onProfile)
+            LibraryTitle()
+            SearchPill(text = stringResource(R.string.offline_search_hint), onClick = onDownloadMap)
+            state.notice?.takeUnless { it == OfflineNotice.ENQUEUED }?.let { RovaStatusBanner(text = noticeText(it), kind = StateViewKind.ERROR) }
+            if (state.packages is UiState.Empty) {
+                EmptyLibrary(onDownloadMap)
+            } else {
+                PackageList(
+                    state,
+                    viewModel,
+                    onOpen,
+                    Modifier.weight(1f),
+                    emptyTitle = stringResource(R.string.offline_empty_title),
+                    footer = { StorageChip(bytes(state.usedBytes), onStorage) },
                 )
             }
         }
@@ -118,10 +148,88 @@ internal fun OfflineLibraryRouteScreen(
     DeleteDialog(state, viewModel)
 }
 
+/** Reference: bold "Offline Maps" with a short hand-drawn underline in the accent colour. */
+@Composable
+private fun LibraryTitle() {
+    val accent = RovaTheme.colors.primary
+    Column(Modifier.padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 16.dp)) {
+        Text(
+            stringResource(R.string.offline_title),
+            style = RovaTheme.typography.display,
+            color = RovaTheme.colors.textPrimary,
+            modifier = Modifier.semantics { heading() },
+        )
+        Canvas(Modifier.padding(top = 6.dp).size(width = 44.dp, height = 8.dp)) {
+            val path = Path().apply {
+                moveTo(0f, size.height * 0.4f)
+                cubicTo(size.width * 0.3f, size.height, size.width * 0.6f, size.height, size.width, size.height * 0.3f)
+            }
+            drawPath(path, accent, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+        }
+    }
+}
+
+/** Search-field look (reference) that opens the region search screen. */
+@Composable
+private fun SearchPill(text: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .padding(horizontal = 22.dp)
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .background(RovaTheme.colors.surfaceCard, RovaTheme.shapes.pill)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(Icons.Outlined.Search, contentDescription = null, tint = RovaTheme.colors.textPrimary)
+        Text(text, style = RovaTheme.typography.body, color = RovaTheme.colors.textSecondary)
+    }
+}
+
+@Composable
+private fun EmptyLibrary(onAddRegion: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 18.dp)) {
+        Column(
+            Modifier.fillMaxWidth().aspectRatio(1.46f).clip(RovaTheme.shapes.organic)
+                .background(RovaTheme.colors.surfaceCard).padding(vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
+                RovaArtwork(R.drawable.library_map, Modifier.size(104.dp).clip(RoundedCornerShape(32.dp)), fit = true)
+            }
+            RovaPrimaryButton(text = stringResource(R.string.offline_select_area), onClick = onAddRegion, modifier = Modifier.padding(bottom = 24.dp, top = 10.dp))
+        }
+        Column(Modifier.weight(1f).padding(start = 10.dp, top = 22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.offline_downloaded_heading), style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary)
+            Text(stringResource(R.string.offline_empty_title), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun StorageChip(used: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .padding(horizontal = 22.dp)
+            .heightIn(min = 48.dp)
+            .background(RovaTheme.colors.illustrationFoliage.copy(alpha = 0.2f), RovaTheme.shapes.pill)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(Icons.Outlined.Storage, contentDescription = null, tint = RovaTheme.semantic.success)
+        Text(stringResource(R.string.offline_storage_used, used), style = RovaTheme.typography.label, color = RovaTheme.colors.textPrimary)
+    }
+}
+
 @Composable
 internal fun OfflineStorageRouteScreen(onBack: () -> Unit, onOpen: (String) -> Unit, viewModel: OfflineLibraryViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
             RovaToolbar(title = stringResource(R.string.offline_storage_title), onBack = onBack)
             Text(stringResource(R.string.offline_storage_used, bytes(state.usedBytes)), modifier = Modifier.padding(horizontal = 18.dp))
@@ -153,6 +261,7 @@ private fun PackageList(
     onOpen: (String) -> Unit,
     modifier: Modifier,
     emptyTitle: String,
+    footer: (@Composable () -> Unit)? = null,
 ) {
     UiStateContent(
         state = state.packages,
@@ -160,34 +269,88 @@ private fun PackageList(
         emptyTitle = emptyTitle,
         emptyMessage = stringResource(R.string.offline_empty_body),
     ) { packages ->
-        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(packages, key = { it.regionId }) { pkg -> PackageCard(pkg, viewModel, onOpen) }
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = 20.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            items(packages, key = { it.regionId }) { pkg -> PackageCard(pkg, viewModel, onOpen, preview = pkg in packages.take(2)) }
+            footer?.let { item(key = "footer") { it() } }
         }
     }
 }
 
+/** Reference card: organic surface, real offline map thumbnail on the left, name with a check when ready. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PackageCard(pkg: OfflinePackage, viewModel: OfflineLibraryViewModel, onOpen: (String) -> Unit) {
-    RovaCard(
-        modifier = Modifier.padding(horizontal = 18.dp).fillMaxWidth(),
-        onClick = if (pkg.state.isInstalled()) ({ onOpen(pkg.regionId) }) else null,
+private fun PackageCard(pkg: OfflinePackage, viewModel: OfflineLibraryViewModel, onOpen: (String) -> Unit, preview: Boolean) {
+    val installed = pkg.state.isInstalled()
+    Row(
+        Modifier
+            .padding(horizontal = 12.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(36.dp))
+            .background(RovaTheme.colors.surfaceCard)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(pkg.regionName, style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.offline_package_meta, bytes(pkg.totalBytes), pkg.version))
-            Text(stateText(pkg), style = MaterialTheme.typography.bodySmall)
+        val thumbShape = RoundedCornerShape(topStart = 40.dp, topEnd = 24.dp, bottomEnd = 40.dp, bottomStart = 24.dp)
+        // Bound native previews to the two leading packages on long lists.
+        val bounds by produceState<GeoBounds?>(null, pkg.regionId, installed, preview) {
+            value = if (installed && preview) viewModel.previewBounds(pkg.regionId) else null
+        }
+        Box(
+            Modifier
+                .size(width = 126.dp, height = 134.dp)
+                .clip(thumbShape)
+                .background(RovaTheme.colors.illustrationWater.copy(alpha = 0.3f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            val area = bounds
+            if (area != null) {
+                RovaMap(
+                    content = RovaMapContent(source = MapSource.OfflinePackageSource(pkg.regionId)),
+                    camera = MapCamera.Fit(area, paddingDp = 0),
+                    adjacentAttribution = pkg.attribution,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Box(Modifier.fillMaxSize().clickable { onOpen(pkg.regionId) })
+            } else {
+                Icon(Icons.Outlined.Map, contentDescription = null, tint = RovaTheme.colors.textPrimary, modifier = Modifier.size(40.dp))
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (installed) {
+                    Icon(
+                        Icons.Filled.CheckCircle,
+                        contentDescription = stringResource(R.string.offline_state_installed),
+                        tint = RovaTheme.semantic.success,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Text(pkg.regionName, style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary, modifier = Modifier.weight(1f))
+                if (installed) PackageMenu(pkg, viewModel)
+            }
+            Text(bytes(pkg.totalBytes), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
+            if (!installed || pkg.state == OfflinePackageState.UPDATE_AVAILABLE) {
+                Text(stateText(pkg), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
+            }
             if (pkg.state.isActive() || pkg.state == OfflinePackageState.PAUSED) {
                 ProgressBlock(DownloadProgress(pkg.regionId, pkg.bytesDownloaded, pkg.totalBytes))
             }
-            if (pkg.attribution.isNotBlank()) Text(pkg.attribution, style = MaterialTheme.typography.labelSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (pkg.attribution.isNotBlank()) {
+                Text(pkg.attribution, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
-                    pkg.state.isInstalled() -> {
-                        RovaPrimaryButton(stringResource(R.string.offline_open_map), onClick = { onOpen(pkg.regionId) })
-                        if (pkg.state == OfflinePackageState.UPDATE_AVAILABLE) {
-                            RovaSecondaryButton(stringResource(R.string.offline_update), onClick = { viewModel.update(pkg) })
-                        }
-                        RovaSecondaryButton(stringResource(R.string.offline_delete), onClick = { viewModel.requestDelete(pkg) })
+                    installed -> {
+                        RovaPrimaryButton(
+                            stringResource(R.string.offline_open_map),
+                            onClick = { onOpen(pkg.regionId) },
+                            trailingIcon = Icons.AutoMirrored.Filled.ArrowForward,
+                        )
                     }
                     pkg.state == OfflinePackageState.PAUSED -> {
                         RovaPrimaryButton(stringResource(R.string.offline_resume), onClick = { viewModel.resume(pkg) })
@@ -207,11 +370,44 @@ private fun PackageCard(pkg: OfflinePackage, viewModel: OfflineLibraryViewModel,
     }
 }
 
+/** Overflow menu of an installed package (reference three-dot button): update when offered, delete. */
+@Composable
+private fun PackageMenu(pkg: OfflinePackage, viewModel: OfflineLibraryViewModel) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.offline_more_options, pkg.regionName), tint = RovaTheme.colors.textPrimary)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (pkg.state == OfflinePackageState.UPDATE_AVAILABLE) {
+                DropdownMenuItem(text = { Text(stringResource(R.string.offline_update)) }, onClick = { open = false; viewModel.update(pkg) })
+            }
+            DropdownMenuItem(text = { Text(stringResource(R.string.offline_delete)) }, onClick = { open = false; viewModel.requestDelete(pkg) })
+        }
+    }
+}
+
 @Composable
 private fun ProgressBlock(progress: DownloadProgress) {
     val percent = (progress.fraction * 100).toInt()
-    Text(stringResource(R.string.offline_progress, percent, bytes(progress.bytesDownloaded), bytes(progress.totalBytes)))
-    LinearProgressIndicator(progress = { progress.fraction }, modifier = Modifier.fillMaxWidth())
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.offline_progress, percent, bytes(progress.bytesDownloaded), bytes(progress.totalBytes)),
+            style = RovaTheme.typography.label,
+            color = RovaTheme.colors.textPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        Box(contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                progress = { progress.fraction },
+                modifier = Modifier.size(88.dp),
+                color = RovaTheme.colors.primaryStrong,
+                trackColor = RovaTheme.colors.outline,
+                strokeWidth = 6.dp,
+            )
+            Text("$percent%", style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary)
+        }
+    }
 }
 
 // ---- Search -----------------------------------------------------------------------------------
@@ -219,10 +415,17 @@ private fun ProgressBlock(progress: DownloadProgress) {
 @Composable
 internal fun OfflineSearchRouteScreen(onBack: () -> Unit, onRegion: (String) -> Unit, viewModel: OfflineSearchViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
             RovaToolbar(title = stringResource(R.string.offline_search_title), onBack = onBack)
             OutlinedTextField(
+                shape = RoundedCornerShape(32.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = RovaTheme.colors.surfaceCard,
+                    unfocusedContainerColor = RovaTheme.colors.surfaceCard,
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedBorderColor = RovaTheme.colors.outline,
+                ),
                 value = state.query,
                 onValueChange = viewModel::onQueryChange,
                 singleLine = true,
@@ -247,7 +450,7 @@ internal fun OfflineSearchRouteScreen(onBack: () -> Unit, onRegion: (String) -> 
                     onRetry = { viewModel.retry() },
                     emptyTitle = stringResource(R.string.offline_search_none),
                 ) { regions ->
-                    LazyColumn(Modifier.fillMaxSize()) {
+                    LazyColumn(Modifier.fillMaxWidth().background(RovaTheme.colors.surfaceCard.copy(alpha = .63f), RoundedCornerShape(bottomStart = 38.dp, bottomEnd = 38.dp)), contentPadding = PaddingValues(bottom = 18.dp)) {
                         item {
                             Text(stringResource(R.string.offline_search_results, regions.size), modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp))
                         }
@@ -261,15 +464,24 @@ internal fun OfflineSearchRouteScreen(onBack: () -> Unit, onRegion: (String) -> 
 
 @Composable
 private fun RegionRow(region: MapRegion, onClick: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClick = onClick).padding(horizontal = 22.dp, vertical = 8.dp),
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onClick).padding(horizontal = 22.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(region.name, style = MaterialTheme.typography.titleSmall)
-        val size = region.packages.firstOrNull { it.kind == com.rova.core.model.MapPackageKind.BASEMAP_2D }?.sizeBytes
-        Text(
-            if (size != null) stringResource(R.string.offline_region_size_line, bytes(size)) else stringResource(R.string.offline_region_no_package),
-            style = MaterialTheme.typography.bodySmall,
+        Icon(
+            Icons.Outlined.Place, contentDescription = null, tint = RovaTheme.colors.primary,
+            modifier = Modifier.background(RovaTheme.colors.surfaceSecondary, RoundedCornerShape(50)).padding(8.dp),
         )
+        Column(Modifier.weight(1f)) {
+            Text(region.name, style = RovaTheme.typography.titleSmall)
+            val size = region.packages.firstOrNull { it.kind == com.rova.core.model.MapPackageKind.BASEMAP_2D }?.sizeBytes
+            Text(
+                if (size != null) stringResource(R.string.offline_region_size_line, bytes(size)) else stringResource(R.string.offline_region_no_package),
+                style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary,
+            )
+        }
+        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -288,7 +500,7 @@ internal fun OfflineRegionRouteScreen(
     viewModel: OfflineRegionViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
             RovaToolbar(title = stringResource(R.string.offline_select_area), onBack = onBack)
             UiStateContent(
@@ -301,14 +513,19 @@ internal fun OfflineRegionRouteScreen(
                 Column(Modifier.fillMaxSize()) {
                     RovaMap(
                         content = RovaMapContent(
-                            source = MapSource.ConfiguredOnline,
+                            source = if (state.pkg?.state?.isInstalled() == true) {
+                                MapSource.OfflinePackageSource(region.id)
+                            } else state.coveringPackageId?.let { MapSource.OfflinePackageSource(it) }
+                                ?: MapSource.ConfiguredOnline,
                             regionOutlineGeoJson = region.boundaryGeoJson ?: boundsPolygon(region.bounds),
                         ),
                         camera = MapCamera.Fit(region.bounds),
-                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        modifier = Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(bottomStart = 46.dp, bottomEnd = 32.dp)),
                         contentDescription = stringResource(R.string.offline_region_map_cd, region.name),
                     )
-                    region.boundaryAttribution?.let { Text(it, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 18.dp)) }
+                    if (state.coveringPackageId == null && state.pkg?.state?.isInstalled() != true) {
+                        region.boundaryAttribution?.let { Text(it, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 18.dp)) }
+                    }
                     RegionPanel(region, state, viewModel, onSignIn, onOpen)
                 }
             }
@@ -321,10 +538,12 @@ internal fun OfflineRegionRouteScreen(
 
 @Composable
 private fun RegionPanel(region: MapRegion, state: RegionState, viewModel: OfflineRegionViewModel, onSignIn: () -> Unit, onOpen: (String) -> Unit) {
-    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(region.name, style = MaterialTheme.typography.titleLarge)
+    Column(Modifier.fillMaxWidth().background(RovaTheme.colors.surfaceCard, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+        .padding(horizontal = 22.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(RovaTheme.colors.outline, RovaTheme.shapes.pill))
+        Text(region.name, style = RovaTheme.typography.title)
         if (region.boundaryGeoJson == null) Text(stringResource(R.string.offline_bounds_only), style = MaterialTheme.typography.bodySmall)
-        state.notice?.let { notice ->
+        state.notice?.takeUnless { it == OfflineNotice.ENQUEUED && state.pkg != null }?.let { notice ->
             RovaStatusBanner(text = noticeText(notice), kind = StateViewKind.ERROR)
             if (notice == OfflineNotice.SIGN_IN_REQUIRED) RovaPrimaryButton(stringResource(R.string.offline_sign_in), onClick = onSignIn)
         }
@@ -335,15 +554,14 @@ private fun RegionPanel(region: MapRegion, state: RegionState, viewModel: Offlin
                 RovaPrimaryButton(stringResource(R.string.offline_open_map), onClick = { onOpen(pkg.regionId) })
             }
             pkg != null && pkg.state != OfflinePackageState.FAILED -> {
-                Text(stateText(pkg))
                 ProgressBlock(DownloadProgress(pkg.regionId, pkg.bytesDownloaded, pkg.totalBytes))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (pkg.state == OfflinePackageState.PAUSED) {
-                        RovaPrimaryButton(stringResource(R.string.offline_resume), onClick = { viewModel.resume() })
+                        RovaPrimaryButton(stringResource(R.string.offline_resume), onClick = { viewModel.resume() }, modifier = Modifier.weight(1f))
                     } else {
-                        RovaPrimaryButton(stringResource(R.string.offline_pause), onClick = { viewModel.pause() })
+                        RovaPrimaryButton(stringResource(R.string.offline_pause), onClick = { viewModel.pause() }, modifier = Modifier.weight(1f))
                     }
-                    RovaSecondaryButton(stringResource(R.string.offline_cancel), onClick = { viewModel.cancel() })
+                    RovaSecondaryButton(stringResource(R.string.offline_cancel), onClick = { viewModel.cancel() }, modifier = Modifier.weight(1f))
                 }
             }
             else -> {
@@ -375,7 +593,7 @@ private fun RegionPanel(region: MapRegion, state: RegionState, viewModel: Offlin
 @Composable
 internal fun OfflineViewerRouteScreen(onBack: () -> Unit, onDownload: (String) -> Unit, viewModel: OfflineViewerViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
             RovaToolbar(title = stringResource(R.string.offline_viewer_title), onBack = onBack)
             when (val content = state.content) {

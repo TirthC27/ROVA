@@ -18,7 +18,7 @@ import javax.inject.Inject
 internal class PlusFeatureEntry @Inject constructor() : FeatureEntry {
     override fun NavGraphBuilder.register(navigator: RovaNavigator) {
         dialog<PlusUpgradeRoute> { PlusUpgradeDialog(navigator) }
-        dialog<PlusPlansRoute> { PlusPlansDialog(navigator) }
+        dialog<PlusPlansRoute>(dialogProperties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) { PlusPlansDialog(navigator) }
         dialog<TripPassRoute> { TripPassDialog(navigator) }
     }
 }

@@ -4,6 +4,9 @@ import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
 import com.rova.core.common.ui.UiState
 import com.rova.core.data.repository.HiddenGemsRepository
+import com.rova.core.data.repository.WishlistRepository
+import com.rova.core.model.WishlistItem
+import kotlinx.coroutines.flow.map
 import com.rova.core.entitlements.FeatureAccess
 import com.rova.core.entitlements.PlusGate
 import com.rova.core.model.Area
@@ -54,6 +57,26 @@ private class Gems(val pages: MutableList<DataResult<Page<HiddenGem>>>) : Hidden
     override suspend fun hiddenGem(id: EntityId): DataResult<HiddenGem> = DataResult.Failure(RovaError.NotFound)
 }
 
+private class Wishes(saved: List<String> = emptyList(), private val fail: Boolean = false) : WishlistRepository {
+    val items = MutableStateFlow(saved.map { WishlistItem(gem(it).destination, Instant.EPOCH, pendingSync = false) })
+    val calls = mutableListOf<String>()
+    override fun observeWishlist(): Flow<List<WishlistItem>> = items
+    override fun observeIsWishlisted(destinationId: EntityId): Flow<Boolean> = items.map { l -> l.any { it.destination.id == destinationId } }
+    override suspend fun add(destinationId: EntityId): DataResult<Unit> {
+        calls += "add:$destinationId"
+        if (fail) return DataResult.Failure(RovaError.Offline)
+        items.value = items.value + WishlistItem(gem(destinationId).destination, Instant.EPOCH, pendingSync = true)
+        return DataResult.Success(Unit)
+    }
+    override suspend fun remove(destinationId: EntityId): DataResult<Unit> {
+        calls += "remove:$destinationId"
+        if (fail) return DataResult.Failure(RovaError.Offline)
+        items.value = items.value.filterNot { it.destination.id == destinationId }
+        return DataResult.Success(Unit)
+    }
+    override suspend fun sync(): DataResult<Unit> = DataResult.Success(Unit)
+}
+
 private val goa = AreaSelection.DeviceLocation(Coordinates(15.0, 74.0), 10f)
 
 class HiddenGemsViewModelTest {
@@ -62,7 +85,7 @@ class HiddenGemsViewModelTest {
     @Test
     fun grantedLoadsGemsFromServer() {
         val repo = Gems(mutableListOf(DataResult.Success(Page(listOf(gem("a"), gem("b")), "c2"))))
-        val vm = HiddenGemsViewModel(Gate(FeatureAccess.Granted), repo) { goa }
+        val vm = HiddenGemsViewModel(Gate(FeatureAccess.Granted), repo, Wishes()) { goa }
         val s = vm.state.value
         assertEquals(listOf("a", "b"), (s.gems as UiState.Content).data.map { it.id })
         assertEquals("c2", s.nextCursor)
@@ -73,7 +96,7 @@ class HiddenGemsViewModelTest {
     @Test
     fun lockedPromptsUpgradeOnceAndNeverCallsServer() {
         val repo = Gems(mutableListOf(DataResult.Success(Page(listOf(gem("a")), null))))
-        val vm = HiddenGemsViewModel(Gate(FeatureAccess.Locked), repo) { goa }
+        val vm = HiddenGemsViewModel(Gate(FeatureAccess.Locked), repo, Wishes()) { goa }
         assertTrue(vm.state.value.locked)
         assertTrue(vm.state.value.promptUpgrade)
         assertTrue(repo.cursors.isEmpty())
@@ -87,7 +110,7 @@ class HiddenGemsViewModelTest {
     fun server403PlusRequiredLocksAndRefreshesEntitlements() {
         val gate = Gate(FeatureAccess.Granted)
         val repo = Gems(mutableListOf(DataResult.Failure(RovaError.Forbidden("plus_required", "Plus required"))))
-        val vm = HiddenGemsViewModel(gate, repo) { goa }
+        val vm = HiddenGemsViewModel(gate, repo, Wishes()) { goa }
         assertTrue(vm.state.value.locked)
         assertTrue(vm.state.value.promptUpgrade)
         assertEquals(UiState.Empty, vm.state.value.gems)
@@ -97,7 +120,7 @@ class HiddenGemsViewModelTest {
     @Test
     fun lockingAfterGrantClearsCachedGems() {
         val gate = Gate(FeatureAccess.Granted)
-        val vm = HiddenGemsViewModel(gate, Gems(mutableListOf(DataResult.Success(Page(listOf(gem("a")), null))))) { goa }
+        val vm = HiddenGemsViewModel(gate, Gems(mutableListOf(DataResult.Success(Page(listOf(gem("a")), null)))), Wishes()) { goa }
         assertTrue(vm.state.value.gems is UiState.Content)
         gate.accessFlow.value = FeatureAccess.Locked
         assertEquals(UiState.Empty, vm.state.value.gems)
@@ -112,7 +135,7 @@ class HiddenGemsViewModelTest {
                 DataResult.Success(Page(listOf(gem("b"), gem("a")), null)),
             ),
         )
-        val vm = HiddenGemsViewModel(Gate(FeatureAccess.Granted), repo) { goa }
+        val vm = HiddenGemsViewModel(Gate(FeatureAccess.Granted), repo, Wishes()) { goa }
         vm.loadMore()
         assertEquals(listOf(null, "c2"), repo.cursors)
         assertEquals(listOf("a", "b"), (vm.state.value.gems as UiState.Content).data.map { it.id })
@@ -122,7 +145,7 @@ class HiddenGemsViewModelTest {
     @Test
     fun noAreaAsksForOne() {
         val repo = Gems(mutableListOf(DataResult.Success(Page(emptyList(), null))))
-        val vm = HiddenGemsViewModel(Gate(FeatureAccess.Granted), repo) { null }
+        val vm = HiddenGemsViewModel(Gate(FeatureAccess.Granted), repo, Wishes()) { null }
         assertTrue(vm.state.value.areaRequired)
         assertTrue(repo.cursors.isEmpty())
     }
@@ -130,14 +153,73 @@ class HiddenGemsViewModelTest {
     @Test
     fun manualAreaNameAndEmptyState() {
         val manual = AreaSelection.Manual(Area("p1", "Canacona", "Goa", null, null))
-        val vm = HiddenGemsViewModel(Gate(FeatureAccess.Granted), Gems(mutableListOf(DataResult.Success(Page(emptyList(), null))))) { manual }
+        val vm = HiddenGemsViewModel(Gate(FeatureAccess.Granted), Gems(mutableListOf(DataResult.Success(Page(emptyList(), null)))), Wishes()) { manual }
         assertEquals(UiState.Empty, vm.state.value.gems)
     }
 
     @Test
     fun signedOutAndOfflineExpiredAreHonest() {
-        assertEquals(UiState.SessionExpired, HiddenGemsViewModel(Gate(FeatureAccess.SignInRequired), Gems(mutableListOf())) { goa }.state.value.gems)
-        assertTrue(HiddenGemsViewModel(Gate(FeatureAccess.OfflineExpired), Gems(mutableListOf())) { goa }.state.value.gems is UiState.Offline)
+        assertEquals(UiState.SessionExpired, HiddenGemsViewModel(Gate(FeatureAccess.SignInRequired), Gems(mutableListOf()), Wishes()) { goa }.state.value.gems)
+        assertTrue(HiddenGemsViewModel(Gate(FeatureAccess.OfflineExpired), Gems(mutableListOf()), Wishes()) { goa }.state.value.gems is UiState.Offline)
+    }
+
+    private fun stack(wishes: Wishes, vararg ids: String) =
+        HiddenGemsViewModel(Gate(FeatureAccess.Granted), Gems(mutableListOf(DataResult.Success(Page(ids.map { gem(it) }, null)))), wishes) { goa }
+
+    @Test
+    fun skipAdvancesWithoutTouchingTheWishlist() {
+        val wishes = Wishes()
+        val vm = stack(wishes, "a", "b")
+        assertEquals("a", vm.state.value.front?.id)
+        assertEquals("b", vm.state.value.next?.id)
+        vm.skip()
+        assertEquals("b", vm.state.value.front?.id)
+        assertTrue(wishes.calls.isEmpty())
+    }
+
+    @Test
+    fun saveAddsFrontGemToWishlistAndAdvances() {
+        val wishes = Wishes()
+        val vm = stack(wishes, "a", "b")
+        vm.save()
+        assertEquals(listOf("add:a"), wishes.calls)
+        assertTrue("a" in vm.state.value.savedIds)
+        assertEquals("b", vm.state.value.front?.id)
+        assertEquals(GemsMessage.SAVED, vm.state.value.message)
+    }
+
+    @Test
+    fun unsaveRemovesASavedGemAndIgnoresAnUnsavedOne() {
+        val wishes = Wishes(saved = listOf("a"))
+        val vm = stack(wishes, "a", "b")
+        assertTrue("a" in vm.state.value.savedIds)
+        vm.unsave()
+        assertEquals(listOf("remove:a"), wishes.calls)
+        assertFalse("a" in vm.state.value.savedIds)
+        vm.unsave()
+        assertEquals("an unsaved gem is not sent to the server", listOf("remove:a"), wishes.calls)
+        assertEquals(GemsMessage.NOT_SAVED, vm.state.value.message)
+        assertTrue(vm.state.value.atEnd)
+        vm.restart()
+        assertEquals("a", vm.state.value.front?.id)
+    }
+
+    @Test
+    fun failedSaveRollsBackTheSavedState() {
+        val vm = stack(Wishes(fail = true), "a")
+        vm.save()
+        assertFalse("a" in vm.state.value.savedIds)
+        assertEquals(GemsMessage.SAVE_FAILED, vm.state.value.message)
+    }
+
+    @Test
+    fun toggleKeepsTheFrontCard() {
+        val wishes = Wishes()
+        val vm = stack(wishes, "a", "b")
+        vm.toggleFrontSaved()
+        vm.toggleFrontSaved()
+        assertEquals(listOf("add:a", "remove:a"), wishes.calls)
+        assertEquals("a", vm.state.value.front?.id)
     }
 
     @Test

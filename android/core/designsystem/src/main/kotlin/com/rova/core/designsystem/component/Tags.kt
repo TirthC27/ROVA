@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,7 +92,6 @@ fun RovaPointsBadge(
     PointsBadgeContent(
         text = text,
         description = description,
-        showPlusIcon = points >= 0,
         container = semantic.success,
         content = semantic.onSuccess,
         modifier = modifier,
@@ -104,7 +102,6 @@ fun RovaPointsBadge(
 private fun PointsBadgeContent(
     text: String,
     description: String,
-    showPlusIcon: Boolean,
     container: Color,
     content: Color,
     modifier: Modifier,
@@ -118,7 +115,6 @@ private fun PointsBadgeContent(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        if (showPlusIcon) Icon(Icons.Filled.Add, contentDescription = null, tint = content, modifier = Modifier.size(14.dp))
         Text(text = text, style = RovaTheme.typography.label, color = content)
     }
 }

@@ -38,8 +38,8 @@ object AppConfigModule {
                 // Kiro Cloud's demo backend (docs/HANDOVER_KIRO_LOCAL.md); configured per build.
                 apiBaseUrl = BuildConfig.DEMO_API_BASE_URL.nullIfBlank(),
                 googleWebClientId = null,
-                // Maps come from the backend's region packages (manifests), not a fixed style URL.
-                mapStyleUrl = null,
+                // Explicit private style only. Regional downloads remain available without a key.
+                mapStyleUrl = BuildConfig.MAP_STYLE_URL.nullIfBlank()?.takeIf { it.startsWith("https://") },
                 terrainSourceUrl = null,
                 billingChannel = BillingChannelKind.SIMULATED,
                 pushProvider = PushProviderKind.DEMO_LOCAL,

@@ -3,59 +3,68 @@ package com.rova.feature.destination
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import com.rova.core.designsystem.component.CrowdBadge
-import com.rova.core.designsystem.component.PhotoUnavailable
+import com.rova.core.brand.RovaWordmark
 import com.rova.core.designsystem.component.RovaBackground
 import com.rova.core.designsystem.component.RovaCard
 import com.rova.core.designsystem.component.RovaCompactDialog
-import com.rova.core.designsystem.component.RovaPillTag
-import com.rova.core.designsystem.component.RovaPrimaryButton
-import com.rova.core.designsystem.component.RovaSecondaryButton
-import com.rova.core.designsystem.component.RovaSectionHeader
-import com.rova.core.designsystem.component.RovaTagStyle
-import com.rova.core.designsystem.component.RovaToolbar
 import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.maps.MapCamera
+import com.rova.core.maps.MapPin
+import com.rova.core.maps.MapSource
+import com.rova.core.maps.RovaMapContent
+import com.rova.core.maps.ui.RovaMap
+import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdLevel
+import com.rova.core.model.CrowdCondition
 import com.rova.core.model.Destination
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.Photo
 import com.rova.core.ui.UiStateContent
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 data class DestinationActions(
     val onBack: () -> Unit,
@@ -72,9 +81,16 @@ fun DestinationRouteScreen(actions: DestinationActions, viewModel: DestinationVi
     val context = LocalContext.current
     val wishlistFailed = stringResource(R.string.destination_wishlist_failed)
     val noNavApp = stringResource(R.string.destination_no_navigation_app)
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
-            RovaToolbar(title = stringResource(R.string.destination_title), onBack = actions.onBack) {
+            Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = actions.onBack) {
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.go_back))
+                }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    RovaWordmark(height = 14.dp, clearSpace = 0.dp)
+                    Text(stringResource(R.string.destination_title), style = RovaTheme.typography.labelSmall)
+                }
                 IconButton(onClick = viewModel::toggleWishlist, enabled = !state.wishlistPending) {
                     Icon(
                         if (state.wishlisted) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
@@ -95,7 +111,11 @@ fun DestinationRouteScreen(actions: DestinationActions, viewModel: DestinationVi
                 }
             }
             UiStateContent(state = state.detail, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize()) { destination ->
+                val preview by androidx.compose.runtime.produceState<String?>(null, destination.location) {
+                    value = destination.location?.let { viewModel.previewPackage(it) }
+                }
                 DestinationContent(
+                    preview = preview,
                     destination = destination,
                     actions = actions,
                     onNavigate = { uri ->
@@ -126,62 +146,192 @@ fun DestinationRouteScreen(actions: DestinationActions, viewModel: DestinationVi
 }
 
 @Composable
-private fun DestinationContent(destination: Destination, actions: DestinationActions, onNavigate: (String) -> Unit) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        item { Photos(destination) }
-        item {
-            Column {
-                Text(destination.name, style = RovaTheme.typography.headline, color = RovaTheme.colors.textPrimary)
-                (destination.place?.name ?: destination.regionName)?.let {
-                    Text(it, style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
+private fun DestinationContent(preview: String?, destination: Destination, actions: DestinationActions, onNavigate: (String) -> Unit) {
+    val c = RovaTheme.colors
+    val t = RovaTheme.typography
+    val point = destination.location
+    val geo = safeGeoUri(destination.navigation?.geoUri)
+    var information by remember(destination.id) { mutableStateOf(false) }
+    val description = destination.description?.takeIf { it.isNotBlank() }
+    val hours = destination.openingHours
+    val hasInfo = destination.provenance != null || destination.descriptionAttribution != null ||
+        (hours.verified && hours.weekly.isNotEmpty()) || description != null
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = maxHeight < 700.dp
+        val gap = if (compact) 3.dp else 9.dp
+        val inner = Modifier.fillMaxWidth().padding(horizontal = 14.dp)
+        val cardWidth = (maxWidth - 38.dp) / 2
+        val heroHeight = minOf(maxWidth * .54f, maxHeight * (if (compact) .235f else .27f)).coerceAtLeast(128.dp)
+        val button = (heroHeight * .42f).coerceIn(60.dp, 84.dp)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(gap)) {
+            Box(Modifier.fillMaxWidth().height(heroHeight)) {
+                val shape = androidx.compose.foundation.shape.GenericShape { size, _ ->
+                    val w = size.width
+                    val h = size.height
+                    val r = h * .23f
+                    moveTo(0f, 0f)
+                    lineTo(w,0f)
+                    lineTo(w,h - r * 1.22f)
+                    cubicTo(w - r * .26f,h - r * 1.12f,w - r * .42f,h - r * 1.86f,w - r * 1.35f,h - r * 1.86f)
+                    cubicTo(w - r * 2.48f,h - r * 1.86f,w - r * 2.16f,h,w - r * 4.45f,h)
+                    lineTo(0f,h)
+                    close()
                 }
-            }
-        }
-        item { CrowdCard(destination, onInsights = { actions.onCrowdInsights(destination.id) }) }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val geo = safeGeoUri(destination.navigation?.geoUri)
+                Box(Modifier.fillMaxSize().padding(horizontal = 2.dp)
+                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).then(if (geo != null) Modifier.clip(shape) else Modifier)) {
+                    Photos(destination)
+                }
                 if (geo != null) {
-                    RovaPrimaryButton(text = stringResource(R.string.destination_navigate), onClick = { onNavigate(geo) }, modifier = Modifier.weight(1f))
-                }
-                RovaSecondaryButton(
-                    text = stringResource(R.string.destination_view_on_map),
-                    onClick = { actions.onViewOnMap(destination.id) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        destination.description?.let { description ->
-            item {
-                InfoCard(title = stringResource(R.string.destination_about)) {
-                    Text(description, style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textPrimary)
-                    destination.descriptionAttribution?.let { Credit(it.text) }
-                }
-            }
-        }
-        item { HoursCard(destination) }
-        destination.provenance?.let { provenance ->
-            item { Credit(stringResource(R.string.destination_source, provenance.text.ifBlank { provenance.sourceName })) }
-        }
-        item {
-            RovaSecondaryButton(
-                text = stringResource(R.string.destination_leave_footprint),
-                onClick = { actions.onLeaveFootprint(destination.id) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (destination.related.isNotEmpty()) {
-            item {
-                Column {
-                    RovaSectionHeader(stringResource(R.string.destination_related))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(destination.related, key = { it.id }) { RelatedCard(it, onClick = { actions.onRelated(it.id) }) }
+                    Column(Modifier.align(Alignment.BottomEnd).padding(end = 13.dp).offset(y = 8.dp)
+                        .size(button).clip(CircleShape).background(c.primaryStrong)
+                        .border(2.dp,c.surfaceCard,CircleShape).clickable { onNavigate(geo) },
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Icon(Icons.Outlined.NearMe, null, tint = c.onPrimary, modifier = Modifier.size(23.dp))
+                        Text(stringResource(R.string.destination_navigate), color = c.onPrimary, style = t.labelSmall)
                     }
                 }
+            }
+            Row(inner, verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) {
+                    Text(destination.name, style = t.headline, fontSize = if (compact) 23.sp else 26.sp,
+                        lineHeight = if (compact) 26.sp else 31.sp, color = c.textPrimary)
+                    (destination.regionName ?: destination.place?.name)?.let {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.LocationOn, null, Modifier.size(15.dp), tint = c.primaryStrong)
+                            Text(it, style = t.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                if (point != null) {
+                    Row(Modifier.height(48.dp).clickable { actions.onViewOnMap(destination.id) },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.background(c.primary.copy(alpha = .13f), RoundedCornerShape(12.dp)).padding(9.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Outlined.Map,null,Modifier.size(17.dp))
+                            Text(stringResource(R.string.destination_view_on_map), style = t.labelSmall)
+                        }
+                    }
+                }
+            }
+            Row(inner.height(if (compact) 126.dp else 148.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Column(Modifier.weight(1.25f).fillMaxHeight()) {
+                    Column(Modifier.fillMaxWidth().weight(1f).background(c.surfaceCard, RoundedCornerShape(14.dp))
+                        .padding(horizontal = 12.dp), verticalArrangement = Arrangement.SpaceEvenly) {
+                        Text(stringResource(R.string.destination_crowd_now), style = t.label)
+                        val level = crowdDisplay(destination.crowd).level
+                        Meter(level, Modifier.fillMaxWidth().height(if (compact) 15.dp else 20.dp))
+                        Text(if (level == null) LevelLabel(null) else stringResource(R.string.crowd_category, LevelLabel(level)),
+                            style = t.titleSmall, color = if (level == CrowdLevel.HIGH) RovaTheme.semantic.error else c.textPrimary)
+                        CrowdStatus(destination.crowd)
+                    }
+                    Row(Modifier.fillMaxWidth().height(48.dp).clickable { actions.onCrowdInsights(destination.id) },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().background(c.surfaceSecondary, RoundedCornerShape(12.dp)).padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Icon(Icons.Outlined.BarChart, null, Modifier.size(17.dp))
+                            Text(stringResource(R.string.destination_crowd_insights), style = t.labelSmall, maxLines = 1)
+                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(17.dp))
+                        }
+                    }
+                }
+                if (point != null) {
+                    Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp))) {
+                        val source = preview?.let { MapSource.OfflinePackageSource(it) } ?: MapSource.ConfiguredOnline
+                        DestinationMap(RovaMapContent(source = source, pins = listOf(MapPin(destination.id, point, destination.name,
+                            crowdDisplay(destination.crowd).level, true))), MapCamera.Center(point, 12.0), preview,
+                            onRetry = { actions.onViewOnMap(destination.id) },
+                            previewTap = { actions.onViewOnMap(destination.id) })
+                    }
+                }
+            }
+            Box(inner.height(if (compact) 49.dp else 56.dp).clip(RoundedCornerShape(15.dp)).background(c.primary.copy(alpha = .14f))
+                .clickable { actions.onLeaveFootprint(destination.id) }) {
+                Landscape(Modifier.align(Alignment.BottomEnd).fillMaxWidth(.62f).fillMaxHeight())
+                Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Footsteps()
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.destination_leave_footprint), style = t.titleSmall)
+                        Text(stringResource(R.string.visit,destination.name), style = t.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null)
+                }
+            }
+            if (hasInfo) {
+                Column(inner.clickable { information = true }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(if (description == null) R.string.place_information else R.string.destination_about), style = t.titleSmall)
+                        Icon(Icons.Outlined.Info, stringResource(R.string.place_information),Modifier.padding(start = 6.dp).size(14.dp))
+                    }
+                    description?.let {
+                        Text(it, style = t.bodySmall, fontSize = 13.sp, lineHeight = 16.sp,
+                            maxLines = if (compact) 2 else 3, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            if (destination.related.isNotEmpty()) {
+                Text(stringResource(R.string.destination_related), inner, style = t.titleSmall)
+                LazyRow(modifier = inner, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(destination.related, key = { it.id }) { RelatedDestinationCard(it, cardWidth, compact) { actions.onRelated(it.id) } }
+                }
+            }
+        }
+    }
+    if (information) {
+        androidx.compose.material3.AlertDialog(onDismissRequest = { information = false },
+            title = { Text(destination.name) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    description?.let { Text(it) }
+                    destination.descriptionAttribution?.let { Credit(it.text) }
+                    destination.provenance?.let { Credit(it.text.ifBlank { it.sourceName }) }
+                    if (hours.verified && hours.weekly.isNotEmpty()) HoursCard(destination)
+                }
+            }, confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { information = false }) { Text(stringResource(android.R.string.ok)) }
+            })
+    }
+}
+
+@Composable
+private fun Footsteps() {
+    val ink = RovaTheme.colors.primaryStrong
+    Canvas(Modifier.size(28.dp)) {
+        val u = size.width / 28
+        for (i in 0..1) {
+            val x = (3 + i * 12) * u
+            val y = (5 + i * 5) * u
+            drawOval(ink, Offset(x,y), Size(9*u,12*u))
+            drawCircle(ink, 3*u, Offset(x+4*u,y+15*u))
+            repeat(4) { toe ->
+                drawCircle(ink, (1.7f - .2f * toe)*u, Offset(x + (if (i == 0) 9 - toe*3 else toe*3)*u, y - (2.5f - toe*.55f)*u))
+            }
+        }
+    }
+}
+
+@Composable
+internal fun CrowdStatus(crowd: CrowdCondition?) {
+    if (crowdDisplay(crowd).level == null) return
+    val status = when {
+        crowdDisplay(crowd).stale -> R.string.crowd_stale
+        crowd?.classification == CrowdClassification.ESTIMATED -> R.string.crowd_estimate
+        crowd?.classification == CrowdClassification.PREDICTED -> R.string.crowd_prediction
+        else -> return
+    }
+    Text(stringResource(status), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
+}
+
+@Composable
+internal fun RelatedDestinationCard(item: DestinationSummary, width: androidx.compose.ui.unit.Dp, compact: Boolean, onClick: () -> Unit) {
+    val level = crowdDisplay(item.crowd).level
+    Column(Modifier.width(width).clip(RoundedCornerShape(14.dp)).background(RovaTheme.colors.surfaceCard).clickable(onClick = onClick)) {
+        PlacePhoto(item.coverPhoto, item.name, Modifier.fillMaxWidth().aspectRatio(if (compact) 2.03f else 1.76f).clip(RoundedCornerShape(14.dp)))
+        Column(Modifier.fillMaxWidth().height(53.dp).padding(horizontal = 9.dp), verticalArrangement = Arrangement.SpaceEvenly) {
+            Text(item.name, style = RovaTheme.typography.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Meter(level, Modifier.weight(1f).height(12.dp), 6)
+                LevelPill(level)
             }
         }
     }
@@ -191,48 +341,40 @@ private fun DestinationContent(destination: Destination, actions: DestinationAct
 private fun Photos(destination: Destination) {
     val photos = destination.photos.ifEmpty { listOfNotNull(destination.primaryPhoto) }
     if (photos.isEmpty()) {
-        // 178 OSM places have no photo: say so honestly.
-        PhotoUnavailable(Modifier.fillMaxWidth().height(220.dp))
+        PlacePhoto(null, destination.name, Modifier.fillMaxSize())
         return
     }
     val pager = rememberPagerState { photos.size }
-    HorizontalPager(state = pager) { page -> PhotoWithCredit(photos[page], destination.name) }
+    HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page -> PhotoWithCredit(photos[page], destination.name) }
 }
 
 @Composable
 private fun PhotoWithCredit(photo: Photo, name: String) {
-    Column {
-        AsyncImage(
-            model = photo.thumbnailUrl ?: photo.url,
-            contentDescription = photo.altText ?: name,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().height(220.dp),
-        )
-        val credit = listOfNotNull(photo.credit?.text ?: photo.attribution, photo.credit?.licenseName ?: photo.license).distinct()
-        if (credit.isNotEmpty()) Credit(credit.joinToString(" · "))
-    }
-}
-
-@Composable
-private fun CrowdCard(destination: Destination, onInsights: () -> Unit) {
-    val display = crowdDisplay(destination.crowd)
-    InfoCard(title = stringResource(R.string.destination_crowd_now)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (display.level != null) {
-                CrowdBadge(destination.crowd)
-            } else {
-                Text(stringResource(R.string.destination_crowd_unavailable), style = RovaTheme.typography.label, color = RovaTheme.colors.textPrimary)
+    Box {
+        PlacePhoto(photo, name, Modifier.fillMaxSize(), highQuality = true)
+        val attribution = photo.credit?.text ?: photo.attribution
+        val license = photo.credit?.licenseName ?: photo.license
+        val credit = listOfNotNull(attribution, license?.takeUnless { attribution?.contains(it) == true })
+        if (credit.isNotEmpty()) {
+            var open by remember(photo) { mutableStateOf(false) }
+            val label = stringResource(R.string.destination_photo_credit)
+            IconButton(onClick = { open = true }, modifier = Modifier.align(Alignment.BottomStart)) {
+                Icon(Icons.Outlined.Info, label, tint = Color.White,
+                    modifier = Modifier.background(Color(0x99000000), CircleShape).padding(5.dp))
             }
-            if (display.simulated) RovaPillTag(stringResource(R.string.destination_crowd_simulated), style = RovaTagStyle.Muted)
+            if (open) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { open = false },
+                    title = { Text(label) },
+                    text = { Text(credit.joinToString("\n"), Modifier.verticalScroll(rememberScrollState())) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = { open = false }) {
+                            Text(stringResource(android.R.string.ok))
+                        }
+                    },
+                )
+            }
         }
-        display.asOf?.let { asOf ->
-            Text(
-                stringResource(if (display.stale) R.string.destination_crowd_stale_as_of else R.string.destination_crowd_as_of, timeFormatter.format(asOf)),
-                style = RovaTheme.typography.labelSmall,
-                color = RovaTheme.colors.textSecondary,
-            )
-        }
-        RovaSecondaryButton(text = stringResource(R.string.destination_crowd_insights), onClick = onInsights, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -260,30 +402,9 @@ private fun stringArrayDays(): List<String> =
     java.time.DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) }
 
 @Composable
-private fun RelatedCard(item: DestinationSummary, onClick: () -> Unit) {
-    RovaCard(modifier = Modifier.width(180.dp), onClick = onClick) {
-        Box(Modifier.fillMaxWidth().height(100.dp)) {
-            val photo = item.coverPhoto
-            if (photo != null) {
-                AsyncImage(photo.thumbnailUrl ?: photo.url, photo.altText ?: item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            } else {
-                PhotoUnavailable(Modifier.fillMaxSize())
-            }
-        }
-        Column(Modifier.padding(10.dp)) {
-            Text(item.name, style = RovaTheme.typography.label, color = RovaTheme.colors.textPrimary)
-            item.coverPhoto?.let { p -> (p.credit?.text ?: p.attribution)?.let { Credit(it) } }
-            Spacer(Modifier.height(4.dp))
-            if (crowdDisplay(item.crowd).level != null) CrowdBadge(item.crowd)
-            else Text(stringResource(R.string.destination_crowd_unavailable), style = RovaTheme.typography.labelSmall)
-        }
-    }
-}
-
-@Composable
 private fun InfoCard(title: String, content: @Composable () -> Unit) {
     RovaCard(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary)
             content()
         }
@@ -294,9 +415,3 @@ private fun InfoCard(title: String, content: @Composable () -> Unit) {
 private fun Credit(text: String) {
     Text(text, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
 }
-
-private val timeFormatter: DateTimeFormatter =
-    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault())
-
-@Suppress("unused")
-private val levels = CrowdLevel.entries

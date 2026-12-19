@@ -1,5 +1,6 @@
 package com.rova.feature.profile
 
+import com.rova.core.designsystem.displayCopy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -66,7 +67,7 @@ internal fun EditProfileContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(Modifier.size(spacing.lg))
-                RovaAvatar(displayName = state.name.ifBlank { state.original }, size = 166.dp)
+                RovaAvatar(displayName = state.name.ifBlank { state.original }.displayCopy(), size = 166.dp)
                 Spacer(Modifier.size(spacing.xl))
                 Text(
                     stringResource(R.string.edit_profile_name_label),
@@ -76,7 +77,7 @@ internal fun EditProfileContent(
                 )
                 Spacer(Modifier.size(spacing.xs))
                 OutlinedTextField(
-                    value = state.name,
+                    value = if (state.name == state.original) state.name.displayCopy() else state.name,
                     onValueChange = onNameChange,
                     enabled = state.loaded && !state.saving,
                     singleLine = true,

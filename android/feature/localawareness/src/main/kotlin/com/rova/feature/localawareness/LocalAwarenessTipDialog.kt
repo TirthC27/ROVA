@@ -1,5 +1,6 @@
 package com.rova.feature.localawareness
 
+import com.rova.core.designsystem.displayCopy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -172,21 +173,39 @@ private fun TicketContent(
     onDelete: () -> Unit,
 ) {
     val colors = RovaTheme.colors
-    Column(Modifier.padding(22.dp)) {
+    val credit = tip.body.substringAfter("\n\nPhoto: ", "")
+    val credited = tip.photoUrl != null && credit.contains("\nhttps://commons.wikimedia.org/wiki/File:") &&
+        credit.contains("\nhttps://creativecommons.org/licenses/by-sa/")
+    var showCredit by remember(tip.id) { mutableStateOf(false) }
+    val creditLabel = stringResource(R.string.la_photo_credit)
+    if (showCredit) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showCredit = false },
+            title = { Text(creditLabel) },
+            text = { Text(credit) },
+            confirmButton = { TextButton(onClick = { showCredit = false }) { Text(stringResource(android.R.string.ok)) } },
+        )
+    }
+    Column(Modifier.padding(20.dp)) {
         Text(
             stringResource(R.string.la_title).uppercase(),
             style = RovaTheme.typography.labelSmall,
             color = colors.textSecondary,
         )
         Spacer(Modifier.height(18.dp))
-        Box(Modifier.fillMaxWidth().height(214.dp).clip(RoundedCornerShape(16.dp))) {
+        Box(Modifier.fillMaxWidth().height(if (tip.photoUrl == null) 60.dp else 214.dp).clip(RoundedCornerShape(16.dp))) {
             val photo = tip.photoUrl
             if (photo != null) {
-                AsyncImage(model = photo, contentDescription = null, modifier = Modifier.fillMaxSize())
-            } else {
-                PhotoUnavailable(Modifier.fillMaxSize())
+                AsyncImage(model = photo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (credited) TextButton(
+                onClick = { showCredit = true },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                    containerColor = colors.surfaceCard, contentColor = colors.textPrimary,
+                ),
+            ) { Text(creditLabel, style = RovaTheme.typography.labelSmall) }
             }
-            RovaAvatar(displayName = tip.authorDisplayName, size = 44.dp, modifier = Modifier.padding(10.dp))
+            RovaAvatar(displayName = tip.authorDisplayName?.displayCopy(), size = 44.dp, modifier = Modifier.padding(10.dp))
         }
         Spacer(Modifier.height(18.dp))
         Text(tip.category.label.uppercase(), style = RovaTheme.typography.labelSmall, color = colors.textSecondary)
@@ -198,20 +217,15 @@ private fun TicketContent(
         Spacer(Modifier.height(12.dp))
         HorizontalDivider(color = colors.outline)
         Spacer(Modifier.height(12.dp))
-        Text(tip.body, style = RovaTheme.typography.body, color = colors.textPrimary)
+        Text(if (credited) tip.body.substringBefore("\n\nPhoto: ") else tip.body, style = RovaTheme.typography.body, color = colors.textPrimary)
         Spacer(Modifier.height(12.dp))
         Text(
             if (tip.isMine) stringResource(R.string.la_your_tip)
-            else stringResource(R.string.la_contributor, tip.authorDisplayName ?: stringResource(R.string.la_contributor_unknown)),
+            else stringResource(R.string.la_contributor, tip.authorDisplayName?.displayCopy() ?: stringResource(R.string.la_contributor_unknown)),
             style = RovaTheme.typography.bodySmall,
             color = colors.textSecondary,
         )
         if (tip.locationVerified) MetaRow(Icons.Outlined.Verified, stringResource(R.string.la_location_verified))
-        Text(
-            stringResource(R.string.la_valid_until, formatInstant(tip.validUntil)),
-            style = RovaTheme.typography.bodySmall,
-            color = colors.textSecondary,
-        )
         Text(
             stringResource(R.string.la_vote_counts, tip.votes.up, tip.votes.down),
             style = RovaTheme.typography.bodySmall,

@@ -15,11 +15,12 @@
     <!-- Interim copy, pending A-COPY-06 / A-INV-09. -->
     <string name="explore_area_named">Area: %1$s</string>
     <string name="explore_area_device">Area: your current location</string>
-    <string name="explore_simulated_location">Simulated location (demo)</string>
+    <string name="explore_simulated_location">Simulated location</string>
     <string name="explore_change_area">Choose area</string>
     <string name="explore_search">Search</string>
     <string name="explore_no_area_title">Choose an area to explore</string>
     <string name="explore_no_area_message">ROVA does not know where you are. Allow location in Settings or choose an area.</string>
     <string name="explore_choose_area">Choose area</string>
     <string name="explore_crowd_simulated">Simulated</string>
+    <string name="explore_simulated_short">Simulated</string>
 </resources>

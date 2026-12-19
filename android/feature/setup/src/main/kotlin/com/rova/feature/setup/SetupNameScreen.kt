@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rova.core.designsystem.component.TravelScene
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.navigation.RovaNavigator
 
@@ -65,20 +66,13 @@ internal fun SetupNameContent(
         primaryEnabled = state.canSave,
         busy = state.saving,
     ) {
-        SetupIllustrationPlaceholder(Modifier.padding(top = RovaTheme.spacing.md), seed = 1)
+        SetupIllustration(TravelScene.NAME, Modifier.weight(1f, fill = false).padding(top = RovaTheme.spacing.sm))
         Text(
             stringResource(R.string.setup_name_headline),
-            style = RovaTheme.typography.headline,
+            style = RovaTheme.typography.headline.copy(fontFamily = RovaTheme.typography.technical.fontFamily),
             color = RovaTheme.colors.textPrimary,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = RovaTheme.spacing.lg).semantics { heading() },
-        )
-        Text(
-            stringResource(R.string.setup_name_subtitle),
-            style = RovaTheme.typography.bodySmall,
-            color = RovaTheme.colors.textPrimary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = RovaTheme.spacing.xs),
         )
         val fieldError = state.problem.toMessage()
         OutlinedTextField(

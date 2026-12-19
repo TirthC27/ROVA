@@ -22,6 +22,7 @@ import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression.exponential
+import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.expressions.Expression.get
 import org.maplibre.android.style.expressions.Expression.heatmapDensity
 import org.maplibre.android.style.expressions.Expression.interpolate
@@ -77,7 +78,29 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
 
     private val failListener = MapView.OnDidFailLoadingMapListener { styleListener?.onStyleFailed() }
 
+    // Allow partial coverage. Fall back only after repeated errors without a successful tile.
+    private var errors = 0
+    private val failedTiles = Runnable {
+        if (!destroyed && errors >= 3) styleListener?.onStyleFailed()
+    }
+    private val tileListener = MapView.OnTileActionListener { operation, _, _, _, _, _, _ ->
+        if (styleSpec is MapStyleSpec.Url && layers?.colors?.destinationPins == true) {
+            when (operation) {
+                org.maplibre.android.tile.TileOperation.Error -> {
+                    if (++errors == 3) mapView.postDelayed(failedTiles, 1800L)
+                }
+                org.maplibre.android.tile.TileOperation.LoadFromNetwork,
+                org.maplibre.android.tile.TileOperation.LoadFromCache -> {
+                    errors = 0
+                    mapView.removeCallbacks(failedTiles)
+                }
+                else -> Unit
+            }
+        }
+    }
+
     override fun onCreate() {
+        mapView.addOnTileActionListener(tileListener)
         mapView.onCreate(null)
         mapView.addOnDidFailLoadingMapListener(failListener)
         mapView.getMapAsync { ready ->
@@ -124,6 +147,8 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
         if (destroyed) return
         onStop()
         destroyed = true
+        mapView.removeCallbacks(failedTiles)
+        mapView.removeOnTileActionListener(tileListener)
         mapView.removeOnDidFailLoadingMapListener(failListener)
         map = null
         style = null
@@ -231,6 +256,7 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
     private fun apply(style: Style, data: MapLayerData) {
         if (imageColors != data.colors) {
             imageColors = data.colors
+            if (data.colors.destinationPins) installDestinationLayers(style, data.colors)
             PinShape.entries.forEach { shape ->
                 style.addImage(MapGeoJson.iconName(shape, false), pinBitmap(shape, data.colors, selected = false))
                 style.addImage(MapGeoJson.iconName(shape, true), pinBitmap(shape, data.colors, selected = true))
@@ -258,12 +284,55 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
         style.getSourceAs<GeoJsonSource>(SRC_USER)?.setGeoJson(FeatureCollection.fromJson(data.userLocation ?: MapGeoJson.EMPTY))
     }
 
+    // Point estimates stay local to each destination at every zoom. Separate layers keep
+    // the visible halo outside the hit target and preserve the map's label collision rules.
+    private fun installDestinationLayers(style: Style, colors: MapLayerColors) {
+        if (style.getLayer("rova-glow") == null) {
+            style.addLayerBelow(CircleLayer("rova-glow", SRC_PINS), LYR_PINS)
+            val font = style.layers.filterIsInstance<SymbolLayer>().firstNotNullOfOrNull { it.textFont.value }
+            val labels = SymbolLayer("rova-names", SRC_PINS).withProperties(
+                PropertyFactory.textField(get("title")),
+                PropertyFactory.textSize(12f),
+                PropertyFactory.textMaxWidth(7f),
+                PropertyFactory.textAnchor("left"),
+                PropertyFactory.textIgnorePlacement(false),
+                PropertyFactory.textOffset(arrayOf(1.2f, 0f)),
+                PropertyFactory.textHaloWidth(1.6f),
+                PropertyFactory.textOptional(true),
+            )
+            if (font != null) labels.setProperties(PropertyFactory.textFont(font))
+            style.addLayer(labels)
+        }
+        style.getLayer("rova-names")?.setProperties(
+            PropertyFactory.textColor(colors.selectedRing),
+            PropertyFactory.textHaloColor(colors.onCrowd),
+        )
+        style.getLayer("rova-glow")?.setProperties(
+            PropertyFactory.circleRadius(interpolate(linear(), zoom(), stop(7, 12f), stop(12, 34f), stop(16, 42f))),
+            PropertyFactory.circleBlur(.72f),
+            PropertyFactory.circleOpacity(.48f),
+            PropertyFactory.circleColor(Expression.match(get("crowd"), colorExpression(colors.crowdUnknown),
+                stop("low", colorExpression(colors.crowdLow)),
+                stop("moderate", colorExpression(colors.crowdModerate)),
+                stop("high", colorExpression(colors.crowdHigh)))),
+        )
+    }
+
     private fun handleClick(map: MapLibreMap, point: LatLng): Boolean {
         val listener = pinListener ?: return false
         val screen = map.projection.toScreenLocation(point)
         val slop = TAP_SLOP_DP * density
-        val hit = map.queryRenderedFeatures(RectF(screen.x - slop, screen.y - slop, screen.x + slop, screen.y + slop), LYR_PINS)
-            .firstNotNullOfOrNull { runCatching { it.getStringProperty("id") }.getOrNull() }
+        val hits = map.queryRenderedFeatures(RectF(screen.x - slop, screen.y - slop, screen.x + slop, screen.y + slop), LYR_PINS)
+        val ordered = if (layers?.colors?.destinationPins == true) {
+            hits.sortedBy { feature ->
+                val geo = feature.geometry() as? org.maplibre.geojson.Point ?: return@sortedBy Float.MAX_VALUE
+                val pixel = map.projection.toScreenLocation(LatLng(geo.latitude(), geo.longitude()))
+                val dx = pixel.x - screen.x
+                val dy = pixel.y - screen.y
+                dx * dx + dy * dy
+            }
+        } else hits
+        val hit = ordered.firstNotNullOfOrNull { runCatching { it.getStringProperty("id") }.getOrNull() }
             ?: return false
         listener(hit)
         return true
@@ -271,6 +340,30 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
 
     /** Distinct shapes per crowd level (circle, diamond, triangle, ring), white outline, larger when selected. */
     private fun pinBitmap(shape: PinShape, colors: MapLayerColors, selected: Boolean): Bitmap {
+        if (colors.destinationPins) {
+            val side = ((if (selected) 30 else 18) * density).toInt()
+            val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val r = side / 2f
+            val y = if (selected) r * .85f else r
+            val radius = if (selected) r * .78f else r * .71f
+            p.color = colors.onCrowd
+            if (selected) {
+                canvas.drawPath(Path().apply {
+                    moveTo(r - radius * .84f, r)
+                    lineTo(r, side.toFloat())
+                    lineTo(r + radius * .84f, r)
+                    close()
+                }, p)
+            }
+            canvas.drawCircle(r, y, radius, p)
+            p.color = colors.forShape(shape)
+            canvas.drawCircle(r, y, radius * .77f, p)
+            p.color = colors.onCrowd
+            canvas.drawCircle(r, y, radius * .32f, p)
+            return bitmap
+        }
         val sizeDp = if (selected) 34f else 24f
         val size = (sizeDp * density).toInt().coerceAtLeast(8)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)

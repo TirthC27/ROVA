@@ -19,6 +19,12 @@ import javax.inject.Inject
 /** Destination details (INV-QN-02). */
 internal class DestinationFeatureEntry @Inject constructor() : FeatureEntry {
     override fun NavGraphBuilder.register(navigator: RovaNavigator) {
+        composable<MapDiscoveryRoute> {
+            MapDiscoveryScreen(
+                onBack = navigator::back,
+                onDetails = { navigator.navigate(DestinationRoute(it)) },
+            )
+        }
         composable<DestinationRoute> {
             DestinationRouteScreen(
                 actions = DestinationActions(

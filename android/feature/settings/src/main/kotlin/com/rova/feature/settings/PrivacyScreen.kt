@@ -94,7 +94,17 @@ fun PrivacyScreen(navigator: RovaNavigator, viewModel: PrivacyViewModel = hiltVi
                         Text(stringResource(R.string.privacy_consents_hint), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
                         ConsentPurpose.entries.forEach { purpose ->
                             val (icon, title, hint) = when (purpose) {
-                                ConsentPurpose.LOCATION_CONTRIBUTION -> Triple(Icons.Outlined.BarChart, R.string.privacy_consent_location, R.string.privacy_consent_location_hint)
+                                ConsentPurpose.LOCATION_CONTRIBUTION -> {
+                                    // Preserve revocation for accounts with an existing grant.
+                                    if (state.granted(purpose)) {
+                                        SettingsRow(
+                                            Icons.Outlined.BarChart,
+                                            stringResource(R.string.privacy_revoke_contribution),
+                                            enabled = purpose !in state.updating && state.profile is com.rova.core.common.ui.UiState.Content,
+                                        ) { viewModel.setConsent(purpose, false) }
+                                    }
+                                    return@forEach
+                                }
                                 ConsentPurpose.COMMUNITY_SHARING -> Triple(Icons.Outlined.Groups, R.string.privacy_consent_community, R.string.privacy_consent_community_hint)
                                 ConsentPurpose.CROWD_ALERTS -> Triple(Icons.Outlined.NotificationsActive, R.string.privacy_consent_alerts, R.string.privacy_consent_alerts_hint)
                                 ConsentPurpose.PUSH_NOTIFICATIONS -> Triple(Icons.Outlined.Notifications, R.string.privacy_consent_push, R.string.privacy_consent_push_hint)

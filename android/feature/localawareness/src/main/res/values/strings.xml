@@ -79,4 +79,5 @@
     <string name="la_notice_post_failed">The tip could not be posted.</string>
     <string name="la_notice_location_not_verified">You need to be near the place you are reporting on to post.</string>
     <string name="la_notice_consent_failed">Community sharing could not be turned on.</string>
+    <string name="la_photo_credit">Photo credit</string>
 </resources>

@@ -2,6 +2,9 @@
 <resources>
     <string name="offline_title">Offline Maps</string>
     <string name="offline_download_a_map">Download a map</string>
+    <!-- Placeholder from the approved Offline Maps main-screen board (newest layout, INV-OFF-01). -->
+    <string name="offline_add_region">Add a region</string>
+    <string name="offline_more_options">More options for %1$s</string>
     <string name="offline_empty_title">No offline maps yet</string>
     <string name="offline_empty_body">Download a region to use its map without a connection.</string>
     <string name="offline_storage_used">%1$s used</string>
@@ -51,4 +54,5 @@
     <string name="offline_viewer_missing_title">Offline map not available</string>
     <string name="offline_viewer_missing_body">This map is not installed or its files are damaged. Download it again to use it offline.</string>
     <string name="offline_viewer_no_routing">Offline map only. Turn-by-turn routing is not available offline.</string>
+    <string name="offline_downloaded_heading">Downloaded maps</string>
 </resources>

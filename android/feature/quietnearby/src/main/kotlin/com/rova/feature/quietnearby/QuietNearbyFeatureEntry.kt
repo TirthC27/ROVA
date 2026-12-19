@@ -33,7 +33,6 @@ internal class QuietNearbyFeatureEntry @Inject constructor() : FeatureEntry {
                     onDestination = { id -> navigator.navigate(DestinationRoute(id)) },
                     onCrowdInsights = { id -> navigator.navigate(CrowdInsightsRoute(id)) },
                     onCrowdMap = { id -> navigator.navigate(MapDiscoveryRoute(focusDestinationId = id)) },
-                    onViewOnMap = { navigator.navigate(MapDiscoveryRoute()) },
                     onChooseArea = { navigator.navigate(SearchRoute(SearchPurpose.AREA)) },
                     onSignIn = { navigator.navigate(SignInRoute) },
                 ),

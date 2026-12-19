@@ -18,6 +18,7 @@ import com.rova.core.model.UserPreferences
 import com.rova.core.model.UserProfile
 import com.rova.core.model.VisualTheme
 import com.rova.core.navigation.ExploreRoute
+import com.rova.core.navigation.IntroRoute
 import com.rova.core.navigation.SetupNameRoute
 import com.rova.core.session.DemoAccountDirectory
 import com.rova.core.session.GoogleIdTokenProvider
@@ -101,6 +102,11 @@ class SignInViewModelTest {
         assertEquals(SetupNameRoute, model.state.value.destination)
     }
 
+    @Test fun firstSignInGoesToIntroBeforeSetup() {
+        val model = vm(session = FakeSession(googleResult = DataResult.Success(signedIn)), onboarding = OnboardingProgress.Initial)
+        googleCall(model)
+        assertEquals(IntroRoute, model.state.value.destination)
+    }
     @Test fun cancelledIsSilent() {
         val model = vm(google = GoogleIdTokenResult.Cancelled)
         googleCall(model)

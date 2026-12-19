@@ -88,4 +88,5 @@
     <string name="fp_notice_updated">Footprint updated.</string>
     <string name="fp_notice_consent_failed">Community sharing could not be turned on.</string>
     <string name="fp_notice_rate_limited">Too many requests. Try again later.</string>
+    <string name="fp_photo_credit">Photo credit</string>
 </resources>

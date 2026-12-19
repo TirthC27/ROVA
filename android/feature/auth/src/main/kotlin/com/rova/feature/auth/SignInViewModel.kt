@@ -10,6 +10,7 @@ import com.rova.core.data.repository.ProfileRepository
 import com.rova.core.data.repository.UserPreferencesRepository
 import com.rova.core.model.DemoAccountOption
 import com.rova.core.navigation.ExploreRoute
+import com.rova.core.navigation.IntroRoute
 import com.rova.core.navigation.RovaRoute
 import com.rova.core.navigation.SetupNameRoute
 import com.rova.core.session.DemoAccountDirectory
@@ -108,9 +109,13 @@ class SignInViewModel @Inject constructor(
                 val onboarding = preferences.onboarding.first()
                 val setupDone = profile?.setupRequired != true &&
                     (onboarding.setupCompleted || profile?.onboardingCompletedAt != null)
-                _state.update {
-                    it.copy(busy = false, busyTarget = null, destination = if (setupDone) ExploreRoute else SetupNameRoute)
+                // Sign-in comes first; the intro pages follow it, then setup.
+                val next = when {
+                    !onboarding.introCompleted -> IntroRoute
+                    setupDone -> ExploreRoute
+                    else -> SetupNameRoute
                 }
+                _state.update { it.copy(busy = false, busyTarget = null, destination = next) }
             }
         }
     }

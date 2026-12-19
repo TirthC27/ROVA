@@ -13,7 +13,7 @@
     <string name="settings_privacy">Privacy and your data</string>
     <string name="settings_privacy_hint">Consents, data export and account deletion</string>
     <string name="settings_privacy_policy">Privacy policy</string>
-    <string name="settings_not_configured">Not configured yet</string>
+    <string name="settings_not_configured">Unavailable</string>
     <string name="settings_storage">Offline map storage</string>
     <string name="settings_replay_intro">Replay intro</string>
     <string name="settings_account">Account</string>
@@ -67,4 +67,5 @@
     <string name="privacy_deleted_title">Account deleted</string>
     <string name="privacy_deleted_ok">OK</string>
     <string name="privacy_offline">You are offline. Connect to the internet and try again.</string>
+    <string name="privacy_revoke_contribution">Stop contributing location data to crowd estimates</string>
 </resources>

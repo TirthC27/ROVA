@@ -14,4 +14,18 @@
     <string name="hidden_gems_area_required_title">Choose an area</string>
     <string name="hidden_gems_area_required_message">Allow location or choose an area in Explore to see hidden gems nearby.</string>
     <string name="hidden_gems_retry">Try again</string>
+    <!-- Swipe stack actions: labels from the approved reference (INV-HG-01). -->
+    <string name="hidden_gems_skip">Skip</string>
+    <string name="hidden_gems_save">Save</string>
+    <string name="hidden_gems_unsave">Unsave</string>
+    <string name="hidden_gems_back">Back</string>
+    <string name="hidden_gems_save_cd">Save %1$s</string>
+    <string name="hidden_gems_unsave_cd">Remove %1$s from your wishlist</string>
+    <!-- Interim confirmation and end-of-stack copy (not drawn in the reference, A-COPY-13). -->
+    <string name="hidden_gems_saved">Saved to your wishlist.</string>
+    <string name="hidden_gems_unsaved">Removed from your wishlist.</string>
+    <string name="hidden_gems_not_saved">That place was not in your wishlist.</string>
+    <string name="hidden_gems_save_failed">Couldn\'t update your wishlist. Try again.</string>
+    <string name="hidden_gems_end_title">You\'ve seen every hidden gem nearby.</string>
+    <string name="hidden_gems_restart">Start again</string>
 </resources>

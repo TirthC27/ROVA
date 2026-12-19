@@ -1,5 +1,16 @@
 package com.rova.feature.quietnearby
 
+import com.rova.core.designsystem.component.RovaArtwork
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.layout.BoxWithConstraints
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -7,7 +18,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +26,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,10 +41,7 @@ import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.NorthEast
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -62,16 +68,29 @@ import com.rova.core.common.ui.UiState
 import com.rova.core.designsystem.component.PhotoUnavailable
 import com.rova.core.designsystem.component.RovaBackground
 import com.rova.core.designsystem.component.RovaCard
-import com.rova.core.designsystem.component.RovaChip
 import com.rova.core.designsystem.component.RovaCompactDialog
-import com.rova.core.designsystem.component.RovaDotMatrix
-import com.rova.core.designsystem.component.RovaOrganicImageCard
-import com.rova.core.designsystem.component.RovaPillTag
-import com.rova.core.designsystem.component.RovaSectionHeader
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import kotlinx.coroutines.launch
 import com.rova.core.designsystem.component.RovaSkeletonCard
 import com.rova.core.designsystem.component.RovaStateView
 import com.rova.core.designsystem.component.RovaStatusBanner
-import com.rova.core.designsystem.component.RovaTagStyle
 import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.DestinationSummary
@@ -86,7 +105,6 @@ data class QuietNearbyActions(
     val onDestination: (id: String) -> Unit,
     val onCrowdInsights: (id: String) -> Unit,
     val onCrowdMap: (focusDestinationId: String?) -> Unit,
-    val onViewOnMap: () -> Unit,
     val onChooseArea: () -> Unit,
     val onSignIn: () -> Unit,
 )
@@ -107,7 +125,17 @@ fun QuietNearbyRouteScreen(actions: QuietNearbyActions, viewModel: QuietNearbyVi
             try {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
             } catch (_: ActivityNotFoundException) {
-                viewModel.onNoNavigationApp()
+                // Only the chosen destination is handed off, never the user's location.
+                val destination = hero.location ?: return@QuietNearbyScreen
+                val directions = Uri.parse("https://www.google.com/maps/dir/").buildUpon()
+                    .appendQueryParameter("api", "1")
+                    .appendQueryParameter("destination", "${destination.latitude},${destination.longitude}")
+                    .build()
+                try {
+                    context.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW, directions), null))
+                } catch (_: ActivityNotFoundException) {
+                    viewModel.onNoNavigationApp()
+                }
             }
         },
         onMessageShown = viewModel::messageShown,
@@ -148,9 +176,15 @@ fun QuietNearbyScreen(
     onNavigate: (DestinationSummary) -> Unit,
     onMessageShown: () -> Unit,
 ) {
-    RovaBackground {
+    RovaBackground(illustrated = true) {
+        if (!RovaTheme.colors.isDark && RovaTheme.visualTheme == com.rova.core.model.VisualTheme.BEACH) {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                0f to Color.Transparent, .35f to Color(0x66F6DAD9),
+                .86f to Color(0x77F5D6D4), 1f to Color.Transparent)))
+        }
+        RidgeArtwork()
         Column(Modifier.fillMaxSize()) {
-            MainTabHeader(onNotifications = actions.onNotifications, onProfile = actions.onProfile)
+            MainTabHeader(onProfile = actions.onProfile)
             state.message?.let { message ->
                 RovaStatusBanner(text = messageText(message), kind = StateViewKind.ERROR)
                 LaunchedEffect(message) {
@@ -190,23 +224,21 @@ private fun messageText(message: QuietNearbyMessage): String = stringResource(
 
 @Composable
 private fun NoAreaState(onChooseArea: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize()) {
-        item {
-            RovaStateView(
-                kind = StateViewKind.PERMISSION_DENIED,
-                title = stringResource(R.string.qn_no_area_title),
-                message = stringResource(R.string.qn_no_area_message),
-                actionLabel = stringResource(R.string.qn_choose_area),
-                onAction = onChooseArea,
-            )
-        }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        RovaStateView(
+            kind = StateViewKind.PERMISSION_DENIED,
+            title = stringResource(R.string.qn_no_area_title),
+            message = stringResource(R.string.qn_no_area_message),
+            actionLabel = stringResource(R.string.qn_choose_area),
+            onAction = onChooseArea,
+        )
     }
 }
 
 @Composable
 private fun LoadingState() {
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(3) { RovaSkeletonCard(Modifier.fillMaxWidth()) }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        repeat(3) { RovaSkeletonCard(Modifier.fillMaxWidth().weight(1f)) }
     }
 }
 
@@ -219,123 +251,214 @@ private fun QuietNearbyContentList(
     onToggleAlert: (String) -> Unit,
     onNavigate: (DestinationSummary) -> Unit,
 ) {
-    LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { TitleBlock(content, actions.onChooseArea) }
-        content.hero?.let { hero ->
-            item(key = "hero") {
-                HeroSection(
-                    hero = hero,
-                    content = content,
-                    saved = state.isSaved(hero.id),
-                    savePending = hero.id in state.wishlistPending,
-                    actions = actions,
-                    onToggleSaved = { onToggleSaved(hero.id) },
-                    onNavigate = { onNavigate(hero) },
-                )
-            }
-            if (state.signedIn) {
-                item(key = "alert") { AlertRow(state, hero.id, onToggle = { onToggleAlert(hero.id) }) }
-            }
+    val pages = remember(content.hero, content.favourites) { content.carousel() }
+    val pager = rememberPagerState(pageCount = { pages.size })
+    val hero = pages.getOrNull(pager.currentPage)
+    val page = if (hero?.id == content.hero?.id) content else hero?.let { content.pages[it.id] }
+    val scope = rememberCoroutineScope()
+    val alerts = remember(hero?.id) { mutableStateOf(false) }
+    if (alerts.value && hero != null && state.signedIn) {
+        Dialog(onDismissRequest = { alerts.value = false }) {
+            AlertRow(state, hero.id, onToggle = { onToggleAlert(hero.id) })
         }
-        item(key = "alternatives") { AlternativesSection(content, actions.onDestination) }
-        if (content.favourites.isNotEmpty()) {
-            item(key = "favourites") { FavouritesSection(content.favourites, actions) }
-        }
-        item { Spacer(Modifier.height(96.dp)) }
     }
-}
-
-@Composable
-private fun TitleBlock(content: QuietNearbyContent, onChooseArea: () -> Unit) {
-    Column(Modifier.padding(start = 22.dp, end = 22.dp, top = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = buildAnnotatedString {
-                            append(stringResource(R.string.qn_title_lead))
-                            append(" ")
-                            withStyle(SpanStyle(color = RovaTheme.colors.primary)) { append(stringResource(R.string.qn_title_accent)) }
-                        },
-                        style = RovaTheme.typography.headline,
-                        color = RovaTheme.colors.textPrimary,
-                    )
-                    Icon(Icons.Outlined.NorthEast, contentDescription = null, tint = RovaTheme.colors.primary, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Units are pixels inside the 626 x 1365 approved phone. Extra height never stretches the image.
+        val u = maxWidth / 626f
+        val v = minOf(u, maxHeight / 1050f)
+        val compact = maxHeight < 535.dp
+        val colors = RovaTheme.colors
+        val favouriteList = page?.favourites ?: (listOfNotNull(content.hero) + content.favourites).filter { it.id != hero?.id }
+        val inset = u * 21
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth().height(v * 70).padding(horizontal = u * 39), verticalAlignment = Alignment.CenterVertically) {
+                Text(buildAnnotatedString {
+                    append(stringResource(R.string.qn_title_lead))
+                    append(" ")
+                    withStyle(SpanStyle(color = colors.primary)) { append(stringResource(R.string.qn_title_accent)) }
+                }, style = RovaTheme.typography.headline, color = colors.textPrimary,
+                    fontSize = if (compact) 24.sp else 33.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Icon(Icons.Outlined.NorthEast, null, tint = colors.primary, modifier = Modifier.size(23.dp))
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = inset).height(v * 61)
+                .clip(CircleShape).background(colors.surfaceCard.copy(alpha = .83f))
+                .clickable(onClickLabel = stringResource(R.string.qn_change_area), onClick = actions.onChooseArea)
+                .padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Icon(Icons.Outlined.Search, null, tint = colors.primary, modifier = Modifier.size(19.dp))
+                Text(stringResource(R.string.qn_search_area), style = RovaTheme.typography.bodySmall, color = colors.textSecondary)
+            }
+            Spacer(Modifier.height(v * 5))
+            if (hero != null) {
+                HorizontalPager(state = pager, key = { pages[it].id },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = inset).height(v * 320)) { index ->
+                    val place = pages[index]
+                    val condition = if (index == 0) content.heroCrowd else content.pages[place.id]?.heroCrowd ?: place.crowd
+                    DestinationFrame(place, condition, state, actions, index, pages.size, compact,
+                        onSave = { onToggleSaved(place.id) },
+                        onAlert = { if (state.signedIn) alerts.value = true else actions.onCrowdInsights(place.id) },
+                        onDot = { scope.launch { pager.animateScrollToPage(it) } })
                 }
-                Text(stringResource(R.string.qn_subtitle), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textPrimary)
+                Row(Modifier.fillMaxWidth().height(v * 88).padding(horizontal = u * 42),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Outlined.Route, null, tint = colors.primary, modifier = Modifier.size(19.dp))
+                        Column {
+                            hero.distanceMeters?.let {
+                                Text(stringResource(R.string.qn_distance_km, formatKm(it)), color = colors.textPrimary,
+                                    fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            }
+                            hero.travelMinutes?.let { Text(stringResource(R.string.qn_minutes, it), fontSize = 11.sp, color = colors.textSecondary) }
+                        }
+                    }
+                    Row(Modifier.clip(CircleShape).clickable { actions.onCrowdInsights(hero.id) }.padding(7.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Icon(Icons.Outlined.Groups, null, tint = colors.primary, modifier = Modifier.size(19.dp))
+                        Text(stringResource(R.string.qn_crowd_insights), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+                    }
+                    if (hero.location != null) {
+                        Box(Modifier.size(v * 76).clip(CircleShape).background(colors.primaryStrong)
+                            .clickable { onNavigate(hero) }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.NearMe, stringResource(R.string.qn_navigate, hero.name), tint = colors.onPrimary)
+                        }
+                    }
+                }
             }
-            RovaDotMatrix(columns = 6, rows = 6)
+            Box(Modifier.fillMaxWidth().height(v * 150).padding(horizontal = u * 32), contentAlignment = Alignment.Center) {
+                val alternatives = page?.alternatives.orEmpty().let { all ->
+                    all.filter { it.photo != null }.ifEmpty { all }
+                }
+                if (alternatives.isNotEmpty()) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(alternatives, key = { it.id }) { item ->
+                            Box(Modifier.fillParentMaxWidth()) {
+                                AlternativeCard(item, compact, hero?.name) { actions.onDestination(item.id) }
+                            }
+                        }
+                    }
+                } else if (page != null) {
+                    Note(stringResource(if (page.alternativesStatus == AlternativesStatus.UNAVAILABLE)
+                        R.string.qn_alternatives_unavailable else R.string.qn_alternatives_none))
+                } else RovaSkeletonCard()
+            }
+            if (favouriteList.isNotEmpty()) {
+                val map = { actions.onCrowdMap(hero?.id) }
+                Box(Modifier.fillMaxWidth().height(v * 101).padding(horizontal = inset), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val w = size.width
+                        val h = size.height
+                        repeat(8) { i ->
+                            val offset = h * (.095f * i + .05f)
+                            drawPath(Path().apply {
+                                moveTo(0f, offset + .22f * h)
+                                cubicTo(w*.27f,offset+h*.66f,w*.08f,offset-h*.46f,w*.43f,offset)
+                                cubicTo(w*.56f,offset+h*.2f,w*.72f,offset-h*.21f,w*.84f,offset-h*.22f)
+                            }, colors.primary.copy(alpha = .1f), style = Stroke(.55.dp.toPx()))
+                        }
+                    }
+                    Canvas(Modifier.fillMaxWidth(.41f).height(v * 46)) {
+                        val w = size.width
+                        val h = size.height
+                        val path = Path().apply {
+                            moveTo(w*.06f,h*.62f)
+                            cubicTo(w*.5f,-h*.35f,w*.16f,h*.76f,w*.51f,h*.66f)
+                            cubicTo(w*.73f,h*1.1f,w*.72f,h*.22f,w*.94f,h*.3f)
+                        }
+                        drawPath(path, colors.primary, style = Stroke(2.dp.toPx()))
+                        listOf(Offset(w*.06f,h*.62f),Offset(w*.94f,h*.3f)).forEach {
+                            drawCircle(colors.primary.copy(alpha = .12f), h*.52f, it)
+                            drawCircle(Color.White, h*.24f, it)
+                            drawCircle(colors.primary, h*.17f, it)
+                        }
+                    }
+                    Box(Modifier.align(Alignment.CenterEnd).size(v * 59).clip(RoundedCornerShape(12.dp))
+                        .background(colors.surfaceCard.copy(alpha = .66f)).clickable(onClick = map), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.Layers, stringResource(R.string.qn_crowd_map), tint = colors.primary, modifier = Modifier.size(17.dp))
+                    }
+                }
+                Row(Modifier.fillMaxWidth().height(v * 75).padding(start = u * 38, end = inset),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.AutoAwesome, null, tint = colors.primary, modifier = Modifier.size(16.dp))
+                    Text(stringResource(R.string.qn_favourites_title), modifier = Modifier.weight(1f).padding(start = 6.dp),
+                        fontWeight = FontWeight.Bold, fontSize = 16.sp, color = colors.textPrimary, maxLines = 1)
+                    Row(Modifier.clip(CircleShape).background(colors.surfaceCard.copy(alpha = .7f))
+                        .clickable(onClick = map).padding(horizontal = 11.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.qn_view_on_map), fontSize = 12.sp, color = colors.primary)
+                        Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = colors.primary, modifier = Modifier.size(16.dp))
+                    }
+                }
+                LazyRow(Modifier.fillMaxWidth().padding(horizontal = inset).height(v * 187),
+                    horizontalArrangement = Arrangement.spacedBy(u * 10)) {
+                    items(favouriteList, key = { it.id }) { place ->
+                        FavouriteCard(place, u * 187.95f, v * 187) { actions.onDestination(place.id) }
+                    }
+                }
+            }
         }
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = content.areaName?.let { stringResource(R.string.qn_area_named, it) } ?: stringResource(R.string.qn_area_device),
-                style = RovaTheme.typography.label,
-                color = RovaTheme.colors.textPrimary,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            if (content.simulatedLocation) RovaPillTag(stringResource(R.string.qn_simulated_location), style = RovaTagStyle.Muted)
-        }
-        RovaChip(text = stringResource(R.string.qn_change_area), onClick = onChooseArea)
+    }
+}
+
+private object DestinationShape : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val x = size.width / 584
+        val y = size.height / 318
+        return Outline.Generic(Path().apply {
+            moveTo(2*x,68*y)
+            cubicTo(2*x,40*y,18*x,23*y,46*x,23*y)
+            lineTo(227*x,23*y)
+            cubicTo(294*x,23*y,258*x,73*y,350*x,60*y)
+            cubicTo(435*x,51*y,404*x,2*y,480*x,2*y)
+            lineTo(540*x,2*y)
+            cubicTo(565*x,2*y,582*x,18*y,582*x,44*y)
+            lineTo(582*x,249*y)
+            cubicTo(582*x,274*y,565*x,289*y,544*x,289*y)
+            lineTo(499*x,289*y)
+            cubicTo(462*x,289*y,464*x,316*y,421*x,316*y)
+            lineTo(46*x,316*y)
+            cubicTo(18*x,316*y,2*x,298*y,2*x,273*y)
+            close()
+        })
     }
 }
 
 @Composable
-private fun HeroSection(
-    hero: DestinationSummary,
-    content: QuietNearbyContent,
-    saved: Boolean,
-    savePending: Boolean,
-    actions: QuietNearbyActions,
-    onToggleSaved: () -> Unit,
-    onNavigate: () -> Unit,
+private fun DestinationFrame(
+    place: DestinationSummary, crowd: com.rova.core.model.CrowdCondition?, state: QuietNearbyUiState,
+    actions: QuietNearbyActions, index: Int, count: Int, compact: Boolean,
+    onSave: () -> Unit, onAlert: () -> Unit, onDot: (Int) -> Unit,
 ) {
-    val photo = hero.coverPhoto?.takeIf { it.hasCredit() }
-    Column(Modifier.padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        RovaOrganicImageCard(
-            title = hero.name,
-            subtitle = hero.place?.adminName ?: hero.place?.name ?: hero.regionName,
-            onClick = { actions.onDestination(hero.id) },
-            onClickLabel = stringResource(R.string.qn_open_place, hero.name),
-            minHeight = 200.dp,
-            topEnd = {
-                FilledIconButton(
-                    onClick = onToggleSaved,
-                    enabled = !savePending,
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = RovaTheme.colors.scrim, contentColor = RovaTheme.colors.onScrim),
-                ) {
-                    Icon(
-                        if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                        contentDescription = stringResource(if (saved) R.string.qn_unsave else R.string.qn_save),
-                    )
-                }
-            },
-        ) {
-            if (photo != null) {
-                AsyncImage(photo.thumbnailUrl ?: photo.url, photo.altText ?: hero.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            } else {
-                PhotoUnavailable(Modifier.fillMaxSize())
+    BoxWithConstraints(Modifier.fillMaxSize().clip(DestinationShape).border(2.dp, Color.White.copy(alpha = .82f), DestinationShape)
+        .clickable(onClickLabel = stringResource(R.string.qn_open_place, place.name)) { actions.onDestination(place.id) }) {
+        val u = maxWidth / 584f
+        val v = maxHeight / 318f
+        PhotoOrPlaceholder(place.coverPhoto?.takeIf { it.hasCredit() }, place.name)
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+            0f to Color.Black.copy(alpha = .66f), .37f to Color.Black.copy(alpha = .29f), .73f to Color.Transparent,
+            1f to Color.Black.copy(alpha = .24f))))
+        Row(Modifier.padding(start = u * 34, top = v * 49).fillMaxWidth(.67f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(Icons.Outlined.Place, null, tint = Color.White, modifier = Modifier.size(19.dp))
+            Column {
+                Text(place.name, color = Color.White, fontSize = if (compact) 15.sp else 17.sp,
+                    fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                place.regionName?.let { Text(it, color = Color.White, fontSize = 11.sp, maxLines = 1) }
             }
         }
-        photo?.creditText()?.let { Credit(stringResource(R.string.qn_photo_credit, it)) }
-        CrowdSummary(content.heroCrowd)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            hero.distanceMeters?.let { meters ->
-                Icon(Icons.Outlined.Route, contentDescription = null, tint = RovaTheme.colors.primary)
-                Text(stringResource(R.string.qn_distance_km, formatKm(meters)), style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary)
-            }
-            Spacer(Modifier.weight(1f))
-            RovaChip(text = stringResource(R.string.qn_crowd_insights), onClick = { actions.onCrowdInsights(hero.id) })
-            OutlinedIconButton(onClick = { actions.onCrowdMap(hero.id) }) {
-                Icon(Icons.Outlined.Layers, contentDescription = stringResource(R.string.qn_crowd_map), tint = RovaTheme.colors.primary)
-            }
-            if (hero.location != null) {
-                FilledIconButton(
-                    onClick = onNavigate,
-                    modifier = Modifier.size(52.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = RovaTheme.colors.primaryStrong, contentColor = RovaTheme.colors.onPrimary),
-                ) {
-                    Icon(Icons.Outlined.NearMe, contentDescription = stringResource(R.string.qn_navigate, hero.name))
+        val saved = state.isSaved(place.id)
+        Box(Modifier.align(Alignment.TopEnd).padding(top = v * 28, end = u * 22).size(u * 61)
+            .clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = .43f))
+            .border(1.dp, Color.White.copy(alpha = .68f), RoundedCornerShape(12.dp))
+            .clickable(enabled = place.id !in state.wishlistPending, onClick = onSave), contentAlignment = Alignment.Center) {
+            Icon(if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                stringResource(if (saved) R.string.qn_unsave else R.string.qn_save), tint = Color.White, modifier = Modifier.size(19.dp))
+        }
+        Box(Modifier.align(Alignment.BottomEnd).padding(end = u * 18, bottom = v * 60).clickable(onClick = onAlert)) {
+            HeroCrowdBadge(crowd, compact)
+        }
+        if (count > 1) Row(Modifier.align(Alignment.BottomStart).padding(start = u * 31, bottom = v * 10)) {
+            repeat(count) { dot ->
+                Box(Modifier.size(u * 32, v * 44).clickable(onClickLabel = stringResource(R.string.qn_show_page, dot + 1)) { onDot(dot) },
+                    contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(u * 13).background(Color.White.copy(alpha = if (index == dot) 1f else .55f), CircleShape))
                 }
             }
         }
@@ -346,7 +469,7 @@ private fun HeroSection(
 private fun AlertRow(state: QuietNearbyUiState, destinationId: String, onToggle: () -> Unit) {
     val subscribed = state.quietAlertFor(destinationId) != null
     val enabled = state.alertsStatus == AlertsStatus.READY && !state.alertPending
-    RovaCard(Modifier.padding(horizontal = 22.dp).fillMaxWidth()) {
+    RovaCard(Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
         Row(
             Modifier
                 .padding(16.dp)
@@ -367,45 +490,21 @@ private fun AlertRow(state: QuietNearbyUiState, destinationId: String, onToggle:
 }
 
 @Composable
-private fun AlternativesSection(content: QuietNearbyContent, onDestination: (String) -> Unit) {
-    Column(Modifier.padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        RovaSectionHeader(stringResource(R.string.qn_alternatives_title))
-        when (content.alternativesStatus) {
-            AlternativesStatus.UNVERIFIED_ONLY -> Note(stringResource(R.string.qn_alternatives_unverified_only))
-            AlternativesStatus.NONE -> Note(stringResource(R.string.qn_alternatives_none))
-            AlternativesStatus.UNAVAILABLE -> Note(stringResource(R.string.qn_alternatives_unavailable))
-            AlternativesStatus.AVAILABLE -> Unit
-        }
-        content.alternatives.forEach { item ->
-            AlternativeCard(item, referenceName = content.hero?.name, onClick = { onDestination(item.id) })
-        }
-    }
-}
-
-@Composable
-private fun AlternativeCard(item: AlternativeItem, referenceName: String?, onClick: () -> Unit) {
-    RovaCard(Modifier.fillMaxWidth(), onClick = onClick) {
-        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(width = 82.dp, height = 70.dp).background(RovaTheme.colors.surfaceSecondary, RoundedCornerShape(14.dp))) {
+private fun AlternativeCard(item: AlternativeItem, compact: Boolean, referenceName: String?, onClick: () -> Unit) {
+    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(RovaTheme.colors.surfaceCard.copy(alpha = .54f)).border(1.dp, Color.White.copy(alpha = .7f), RoundedCornerShape(22.dp)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (item.photo != null) Box(Modifier.size(width = if (compact) 65.dp else 86.dp, height = if (compact) 57.dp else 75.dp).clip(RoundedCornerShape(14.dp)).background(RovaTheme.colors.surfaceSecondary)) {
                 PhotoOrPlaceholder(item.photo, item.name)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 AlternativeLabelRow(item.label)
-                Text(item.name, style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary)
-                if (item.reasons.isNotEmpty()) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(Icons.Outlined.Groups, contentDescription = null, modifier = Modifier.size(14.dp), tint = RovaTheme.colors.textSecondary)
-                        Text(item.reasons.joinToString(" • "), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textPrimary)
-                    }
-                }
+                Text(item.name, style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val distance = item.distanceMeters?.let { stringResource(R.string.qn_distance_km, formatKm(it)) }
                     ?: item.distanceFromReferenceMeters?.takeIf { referenceName != null }
                         ?.let { stringResource(R.string.qn_distance_from, formatKm(it), referenceName!!) }
-                distance?.let { Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary) }
-                CrowdSummary(item.crowd)
-                item.photo?.creditText()?.let { Credit(stringResource(R.string.qn_photo_credit, it)) }
+                distance?.let { Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
-            Icon(Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null, tint = RovaTheme.semantic.success)
+            Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = RovaTheme.semantic.success, modifier = Modifier.size(32.dp).background(RovaTheme.semantic.success.copy(alpha = .17f), CircleShape).padding(6.dp))
         }
     }
 }
@@ -427,38 +526,22 @@ private fun AlternativeLabelRow(label: AlternativeLabel) {
 }
 
 @Composable
-private fun FavouritesSection(favourites: List<DestinationSummary>, actions: QuietNearbyActions) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        RovaSectionHeader(
-            text = stringResource(R.string.qn_favourites_title),
-            modifier = Modifier.padding(horizontal = 22.dp),
-        ) {
-            RovaChip(
-                text = stringResource(R.string.qn_view_on_map),
-                onClick = actions.onViewOnMap,
-                trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward,
-            )
+private fun FavouriteCard(place: DestinationSummary, width: Dp, height: Dp, onClick: () -> Unit) {
+    val colors = RovaTheme.colors
+    val shape = RoundedCornerShape(16.dp)
+    Column(Modifier.size(width, height).clip(shape).background(colors.surfaceCard.copy(alpha = .5f))
+        .border(1.dp, Color.White.copy(alpha = .76f), shape).clickable(onClick = onClick).padding(5.dp),
+        verticalArrangement = Arrangement.SpaceBetween) {
+        Box(Modifier.fillMaxWidth().height(height * .43f).clip(RoundedCornerShape(12.dp))) {
+            PhotoOrPlaceholder(place.coverPhoto?.takeIf { it.hasCredit() }, place.name)
         }
-        LazyRow(contentPadding = PaddingValues(horizontal = 22.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(favourites, key = { it.id }) { place -> FavouriteCard(place, onClick = { actions.onDestination(place.id) }) }
-        }
-    }
-}
-
-@Composable
-private fun FavouriteCard(place: DestinationSummary, onClick: () -> Unit) {
-    val photo = place.coverPhoto?.takeIf { it.hasCredit() }
-    RovaCard(Modifier.width(160.dp), onClick = onClick) {
-        Box(Modifier.fillMaxWidth().height(72.dp)) { PhotoOrPlaceholder(photo, place.name) }
-        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(place.name, style = RovaTheme.typography.label, color = RovaTheme.colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            photo?.creditText()?.let { Credit(it) }
-            CrowdSummary(place.crowd)
-            place.distanceMeters?.let {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Outlined.Route, contentDescription = null, modifier = Modifier.size(14.dp), tint = RovaTheme.colors.textSecondary)
-                    Text(stringResource(R.string.qn_distance_km, formatKm(it)), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textPrimary)
-                }
+        Text(place.name, color = colors.textPrimary, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        CompactCrowd(place.crowd)
+        place.distanceMeters?.let {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(Icons.Outlined.Route, null, modifier = Modifier.size(12.dp), tint = colors.textSecondary)
+                Text(stringResource(R.string.qn_distance_km, formatKm(it)), fontSize = 11.sp, lineHeight = 12.sp, color = colors.textPrimary)
             }
         }
     }
@@ -467,7 +550,16 @@ private fun FavouriteCard(place: DestinationSummary, onClick: () -> Unit) {
 @Composable
 private fun PhotoOrPlaceholder(photo: Photo?, name: String) {
     if (photo != null) {
-        AsyncImage(photo.thumbnailUrl ?: photo.url, photo.altText ?: name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        // Only the private variant packages credited Commons files. Match the source file, never a place name.
+        val assets = LocalContext.current.assets
+        val model = remember(assets, photo) {
+            val uri = Uri.parse(photo.url)
+            val file = uri.lastPathSegment
+            if (uri.host == "upload.wikimedia.org" && file != null && assets.list("nearby")?.contains(file) == true) {
+                "file:///android_asset/nearby/$file"
+            } else photo.thumbnailUrl ?: photo.url
+        }
+        AsyncImage(model, name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
     } else {
         PhotoUnavailable(Modifier.fillMaxSize())
     }
@@ -479,7 +571,22 @@ private fun Note(text: String) {
 }
 
 @Composable
-internal fun Credit(text: String) {
-    Text(text, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
+internal fun Credit(text: String, compact: Boolean = false) {
+    Text(text, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary, maxLines = if (compact) 1 else 3, overflow = TextOverflow.Ellipsis)
 }
 
+
+@Composable
+private fun RidgeArtwork() {
+    val colors = RovaTheme.colors
+    if (colors.isDark) return
+    val mountain = RovaTheme.visualTheme == com.rova.core.model.VisualTheme.MOUNTAIN
+    Box(Modifier.fillMaxWidth().height(218.dp)) {
+        RovaArtwork(if (mountain) R.drawable.pine_ridge else R.drawable.quiet_ridge, Modifier.matchParentSize())
+        Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+            0f to colors.background, .45f to Color.Transparent, .76f to Color.Transparent, 1f to colors.background,
+        )).background(androidx.compose.ui.graphics.Brush.horizontalGradient(
+            0f to colors.background, .42f to colors.background.copy(alpha = .68f), 1f to Color.Transparent,
+        )))
+    }
+}

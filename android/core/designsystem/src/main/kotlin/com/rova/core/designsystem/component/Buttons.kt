@@ -34,6 +34,7 @@ fun RovaPrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
 ) {
     Button(
         onClick = onClick,
@@ -47,6 +48,10 @@ fun RovaPrimaryButton(
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
     ) {
         ButtonContent(text = text, leadingIcon = leadingIcon)
+        if (trailingIcon != null) {
+            Spacer(Modifier.width(8.dp))
+            Icon(trailingIcon, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
     }
 }
 

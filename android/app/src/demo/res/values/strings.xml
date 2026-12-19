@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- DEMO flavour launcher label: clearly identifies the simulated environment (ADR-A013). -->
-    <string name="app_name">ROVA Demo</string>
+    <string name="app_name">ROVA</string>
 </resources>

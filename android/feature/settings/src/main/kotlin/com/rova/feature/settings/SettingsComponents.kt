@@ -52,7 +52,7 @@ internal fun SettingsRow(
     val clickable = if (onClick != null) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else Modifier
     Row(
         Modifier.fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = 2.dp)
             .heightIn(min = RovaTheme.spacing.minTouchTarget)
             .border(BorderStroke(1.dp, RovaTheme.colors.outline), RowShape)
             .then(clickable)

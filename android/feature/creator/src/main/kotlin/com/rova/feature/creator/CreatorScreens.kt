@@ -1,10 +1,19 @@
 package com.rova.feature.creator
 
+import com.rova.core.designsystem.component.RovaArtwork
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.outlined.FlightTakeoff
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,10 +74,17 @@ private fun grouped(n: Int): String = NumberFormat.getIntegerInstance().format(n
 
 @Composable
 private fun TwoColourTitle(first: String, second: String) {
-    Column(Modifier.padding(horizontal = 24.dp).semantics(mergeDescendants = true) { heading() }) {
-        Text(first, style = RovaTheme.typography.headline, color = RovaTheme.colors.textPrimary)
-        Text(second, style = RovaTheme.typography.headline, color = RovaTheme.colors.primary)
-    }
+    Text(
+        androidx.compose.ui.text.buildAnnotatedString {
+            append(first)
+            append(" ")
+            pushStyle(androidx.compose.ui.text.SpanStyle(color = RovaTheme.colors.primaryStrong))
+            append(second)
+            pop()
+        },
+        style = RovaTheme.typography.headline, color = RovaTheme.colors.textPrimary,
+        modifier = Modifier.padding(horizontal = 20.dp).semantics { heading() },
+    )
 }
 
 @Composable
@@ -98,21 +114,41 @@ fun CreatorProgramScreen(navigator: RovaNavigator, viewModel: CreatorProgramView
             navigator.navigate(CreatorDashboardRoute)
         }
     }
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
             RovaToolbar(title = "", onBack = navigator::back)
             UiStateContent(state = state.overview, onRetry = viewModel::load, onSignIn = { navigator.navigate(SignInRoute) }) { overview ->
                 Column(
-                    Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
+                    Modifier.fillMaxSize().padding(bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     TwoColourTitle(stringResource(R.string.creator_title_line1), stringResource(R.string.creator_title_line2))
-                    Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Line(stringResource(R.string.creator_tagline), secondary = true)
-                        Line(stringResource(R.string.creator_spots, grouped(overview.programme.capacity)))
-                        Line(stringResource(R.string.creator_benefit_plus))
-                        Line(stringResource(R.string.creator_benefit_trip))
-                        Line(stringResource(R.string.creator_threshold, grouped(overview.programme.tripThreshold)), secondary = true)
+                    Column(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
+                        Box(Modifier.fillMaxWidth().heightIn(max = 310.dp).weight(1f, fill = false).clip(RovaTheme.shapes.organic)) {
+                            RovaArtwork(R.drawable.creator_village, Modifier.fillMaxSize())
+                            Text(
+                                stringResource(R.string.creator_spots, grouped(overview.programme.capacity)),
+                                color = Color.White, style = RovaTheme.typography.label,
+                                modifier = Modifier.align(Alignment.TopEnd).padding(top = 42.dp, end = 16.dp)
+                                    .background(Color(0x80391A14), RovaTheme.shapes.pill).padding(14.dp, 8.dp),
+                            )
+                        }
+                        RovaCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    listOf(
+                                    Icons.Outlined.WorkspacePremium to R.string.creator_benefit_plus,
+                                    Icons.Outlined.FlightTakeoff to R.string.creator_benefit_trip,
+                                ).forEach { (icon, label) ->
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                        Icon(icon, null, tint = RovaTheme.colors.primaryStrong, modifier = Modifier.size(26.dp))
+                                        Text(stringResource(label), style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary)
+                                    }
+                                }
+                                }
+                            }
+                        }
+                        Text(stringResource(R.string.creator_threshold, grouped(overview.programme.tripThreshold)), modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = RovaTheme.typography.label, color = RovaTheme.colors.textPrimary)
                         Spacer(Modifier.height(8.dp))
                         when (state.action) {
                             ProgramAction.PENDING -> {
@@ -174,102 +210,107 @@ fun CreatorApplicationSheet(navigator: RovaNavigator, viewModel: CreatorApplicat
     LaunchedEffect(state.submitted) { if (state.submitted) navigator.back() }
     val errors = state.fieldErrors
     Surface(shape = RovaTheme.shapes.large, color = RovaTheme.colors.surfaceCard, modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
-                    Text(stringResource(R.string.creator_apply_title_line1), style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary)
-                    Text(stringResource(R.string.creator_apply_title_line2), style = RovaTheme.typography.title, color = RovaTheme.colors.primary)
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+            Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
+                        Text(stringResource(R.string.creator_apply_title_line1), style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary)
+                        Text(stringResource(R.string.creator_apply_title_line2), style = RovaTheme.typography.title, color = RovaTheme.colors.primary)
+                    }
+                    TextButton(onClick = navigator::back, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.creator_close)) }
                 }
-                TextButton(onClick = navigator::back, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.creator_close)) }
-            }
-            Line(stringResource(R.string.creator_apply_subtitle), secondary = true)
-            if (state.termsVersion == null && state.terms !is com.rova.core.common.ui.UiState.Loading) {
-                Line(stringResource(R.string.creator_terms_not_published))
-            }
-            OutlinedTextField(
-                value = state.form.fullName, onValueChange = viewModel::onFullName, singleLine = true,
-                label = { Text(stringResource(R.string.creator_field_name)) },
-                placeholder = { Text(stringResource(R.string.creator_field_name_hint)) },
-                isError = ApplicationField.FULL_NAME in errors || "full_name" in state.serverFieldErrors,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = state.form.email, onValueChange = viewModel::onEmail, singleLine = true,
-                label = { Text(stringResource(R.string.creator_field_email)) },
-                placeholder = { Text(stringResource(R.string.creator_field_email_hint)) },
-                isError = ApplicationField.EMAIL in errors || "contact_email" in state.serverFieldErrors,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = state.form.instagram, onValueChange = viewModel::onInstagram, singleLine = true,
-                label = { Text(stringResource(R.string.creator_field_instagram)) },
-                placeholder = { Text(stringResource(R.string.creator_field_handle_hint)) },
-                isError = ApplicationField.INSTAGRAM in errors || "instagram_handle" in state.serverFieldErrors,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = state.form.x, onValueChange = viewModel::onX, singleLine = true,
-                label = { Text(stringResource(R.string.creator_field_x)) },
-                placeholder = { Text(stringResource(R.string.creator_field_handle_hint)) },
-                isError = ApplicationField.X in errors || "x_handle" in state.serverFieldErrors,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                stringResource(R.string.creator_social_required),
-                style = RovaTheme.typography.bodySmall,
-                color = if (ApplicationField.SOCIAL_REQUIRED in errors) RovaTheme.semantic.error else RovaTheme.colors.textSecondary,
-            )
-            var expanded by remember { mutableStateOf(false) }
-            Text(
-                stringResource(R.string.creator_field_audience),
-                style = RovaTheme.typography.label,
-                color = if (ApplicationField.AUDIENCE in errors) RovaTheme.semantic.error else RovaTheme.colors.textPrimary,
-            )
-            Box {
-                RovaSecondaryButton(
-                    state.form.audience?.let { audienceLabel(it) } ?: stringResource(R.string.creator_field_audience_hint),
-                    onClick = { expanded = true },
+            RovaArtwork(R.drawable.creator_flight, Modifier.fillMaxWidth().height(86.dp).clip(RovaTheme.shapes.large), fit = false)
+                if (state.termsVersion == null && state.terms !is com.rova.core.common.ui.UiState.Loading) {
+                    Line(stringResource(R.string.creator_terms_not_published))
+                }
+                OutlinedTextField(
+                    value = state.form.fullName, onValueChange = viewModel::onFullName, singleLine = true,
+                    label = { Text(stringResource(R.string.creator_field_name)) },
+                    placeholder = { Text(stringResource(R.string.creator_field_name_hint)) },
+                    isError = ApplicationField.FULL_NAME in errors || "full_name" in state.serverFieldErrors,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    AudienceRange.entries.forEach { range ->
-                        DropdownMenuItem(text = { Text(audienceLabel(range)) }, onClick = {
-                            viewModel.onAudience(range)
-                            expanded = false
-                        })
+                OutlinedTextField(
+                    value = state.form.email, onValueChange = viewModel::onEmail, singleLine = true,
+                    label = { Text(stringResource(R.string.creator_field_email)) },
+                    placeholder = { Text(stringResource(R.string.creator_field_email_hint)) },
+                    isError = ApplicationField.EMAIL in errors || "contact_email" in state.serverFieldErrors,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = state.form.instagram, onValueChange = viewModel::onInstagram, singleLine = true,
+                    label = { Text(stringResource(R.string.creator_field_instagram)) },
+                    placeholder = { Text(stringResource(R.string.creator_field_handle_hint)) },
+                    isError = ApplicationField.INSTAGRAM in errors || "instagram_handle" in state.serverFieldErrors,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = state.form.x, onValueChange = viewModel::onX, singleLine = true,
+                    label = { Text(stringResource(R.string.creator_field_x)) },
+                    placeholder = { Text(stringResource(R.string.creator_field_handle_hint)) },
+                    isError = ApplicationField.X in errors || "x_handle" in state.serverFieldErrors,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    stringResource(R.string.creator_social_required),
+                    style = RovaTheme.typography.bodySmall,
+                    color = if (ApplicationField.SOCIAL_REQUIRED in errors) RovaTheme.semantic.error else RovaTheme.colors.textSecondary,
+                )
+                var expanded by remember { mutableStateOf(false) }
+                Text(
+                    stringResource(R.string.creator_field_audience),
+                    style = RovaTheme.typography.label,
+                    color = if (ApplicationField.AUDIENCE in errors) RovaTheme.semantic.error else RovaTheme.colors.textPrimary,
+                )
+                Box {
+                    RovaSecondaryButton(
+                        state.form.audience?.let { audienceLabel(it) } ?: stringResource(R.string.creator_field_audience_hint),
+                        onClick = { expanded = true },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        AudienceRange.entries.forEach { range ->
+                            DropdownMenuItem(text = { Text(audienceLabel(range)) }, onClick = {
+                                viewModel.onAudience(range)
+                                expanded = false
+                            })
+                        }
                     }
                 }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = state.form.termsAccepted, onCheckedChange = viewModel::onTermsAccepted)
-                Text(
-                    stringResource(R.string.creator_terms_agree),
-                    style = RovaTheme.typography.body,
-                    color = if (ApplicationField.TERMS in errors) RovaTheme.semantic.error else RovaTheme.colors.textPrimary,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            state.termsUrl?.let { url ->
-                TextButton(onClick = { openUrl(context, url) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.creator_terms_link), textDecoration = TextDecoration.Underline, color = RovaTheme.colors.textAccent)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = state.form.termsAccepted, onCheckedChange = viewModel::onTermsAccepted)
+                    Text(
+                        stringResource(R.string.creator_terms_agree),
+                        style = RovaTheme.typography.body,
+                        color = if (ApplicationField.TERMS in errors) RovaTheme.semantic.error else RovaTheme.colors.textPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
-            }
-            state.submitError?.let { error ->
-                Text(
-                    stringResource(
-                        when (error) {
-                            SubmitError.TERMS_NOT_PUBLISHED -> R.string.creator_terms_not_published
-                            SubmitError.ALREADY_APPLIED -> R.string.creator_error_already_applied
-                            SubmitError.ALREADY_CREATOR -> R.string.creator_error_already_creator
-                            SubmitError.PROGRAMME_FULL -> R.string.creator_programme_full
-                            SubmitError.TERMS_CHANGED -> R.string.creator_error_terms_changed
-                            SubmitError.OFFLINE -> R.string.creator_error_offline
-                            SubmitError.FAILED -> R.string.creator_error_failed
-                        },
-                    ),
-                    color = RovaTheme.semantic.error,
-                    style = RovaTheme.typography.bodySmall,
-                )
+                state.termsUrl?.let { url ->
+                    TextButton(onClick = { openUrl(context, url) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.creator_terms_link), textDecoration = TextDecoration.Underline, color = RovaTheme.colors.textAccent)
+                    }
+                }
+                state.submitError?.let { error ->
+                    Text(
+                        stringResource(
+                            when (error) {
+                                SubmitError.TERMS_NOT_PUBLISHED -> R.string.creator_terms_not_published
+                                SubmitError.ALREADY_APPLIED -> R.string.creator_error_already_applied
+                                SubmitError.ALREADY_CREATOR -> R.string.creator_error_already_creator
+                                SubmitError.PROGRAMME_FULL -> R.string.creator_programme_full
+                                SubmitError.TERMS_CHANGED -> R.string.creator_error_terms_changed
+                                SubmitError.OFFLINE -> R.string.creator_error_offline
+                                SubmitError.FAILED -> R.string.creator_error_failed
+                            },
+                        ),
+                        color = RovaTheme.semantic.error,
+                        style = RovaTheme.typography.bodySmall,
+                    )
+                }
             }
             RovaPrimaryButton(
                 stringResource(R.string.creator_submit),
@@ -294,29 +335,32 @@ fun CreatorDashboardScreen(navigator: RovaNavigator, viewModel: CreatorDashboard
             navigator.navigate(CreatorProgramRoute)
         }
     }
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
             RovaToolbar(title = "", onBack = navigator::back)
             UiStateContent(state = state.dashboard, onRetry = viewModel::load, onSignIn = { navigator.navigate(SignInRoute) }) { d ->
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxSize().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     TwoColourTitle(stringResource(R.string.creator_dashboard_line1), stringResource(R.string.creator_dashboard_line2))
-                    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Line(stringResource(R.string.creator_dashboard_tagline), secondary = true)
+                    Column(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         if (d.overview?.creator?.plusIncluded == true) Line(stringResource(R.string.creator_plus_active))
-                        RovaCard(Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.fillMaxWidth().heightIn(max = 286.dp).weight(1f, fill = false).clip(RovaTheme.shapes.organic)) {
+                            RovaArtwork(R.drawable.creator_coast, Modifier.fillMaxSize())
+                            Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                listOf(Color(0xBB381917), Color.Transparent),
+                            )))
+                            Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(
                                     stringResource(R.string.creator_progress_count, grouped(d.activePayingSubscribers), grouped(d.tripEligibilityThreshold)),
                                     style = RovaTheme.typography.headline,
-                                    color = RovaTheme.colors.textPrimary,
+                                    color = Color.White,
                                 )
-                                Line(stringResource(R.string.creator_paid_subscribers), secondary = true)
-                                LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth().height(10.dp))
+                                Text(stringResource(R.string.creator_paid_subscribers), color = Color.White)
+                                LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth(.7f).height(10.dp))
                                 state.remaining?.let { remaining ->
                                     if (d.tripEligibleForReview || remaining <= 0) {
-                                        Line(stringResource(R.string.creator_eligible_for_review))
+                                        Text(stringResource(R.string.creator_eligible_for_review), color = Color.White)
                                     } else {
-                                        Line(stringResource(R.string.creator_to_go, grouped(remaining)), secondary = true)
+                                        Text(stringResource(R.string.creator_to_go, grouped(remaining)), color = Color.White)
                                     }
                                 }
                             }
@@ -341,9 +385,11 @@ fun CreatorDashboardScreen(navigator: RovaNavigator, viewModel: CreatorDashboard
                             }, modifier = Modifier.fillMaxWidth())
                         }
                         RovaCard(Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                state.joined?.let { Line(stringResource(R.string.creator_joined, grouped(it))) }
-                                Line(stringResource(R.string.creator_paid_conversions, grouped(d.verifiedReferrals)))
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    state.joined?.let { Box(Modifier.weight(1f)) { Line(stringResource(R.string.creator_joined, grouped(it))) } }
+                                    Box(Modifier.weight(1f)) { Line(stringResource(R.string.creator_paid_conversions, grouped(d.verifiedReferrals))) }
+                                }
                                 Line(stringResource(R.string.creator_points, grouped(d.points)))
                             }
                         }

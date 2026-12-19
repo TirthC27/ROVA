@@ -7,6 +7,9 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -45,6 +48,9 @@ import com.rova.core.maps.MapCamera
 import com.rova.core.maps.R
 import com.rova.core.maps.RovaMapContent
 import com.rova.core.maps.maplibre.MapLibreSetup
+import com.rova.core.common.config.AppConfig
+import com.rova.core.common.config.AppMode
+import com.rova.core.maps.style.MapStyleSpec
 import com.rova.core.maps.style.MapStyleResolver
 import com.rova.core.maps.style.ResolvedMapStyle
 import com.rova.core.maps.style.UnavailableReason
@@ -78,6 +84,12 @@ fun RovaMap(
     clipShape: Shape = RectangleShape,
     onPinSelected: (EntityId) -> Unit = {},
     contentDescription: String? = null,
+    // A small preview can display the same source credit alongside the map.
+    adjacentAttribution: String? = null,
+    destinationPins: Boolean = false,
+    creditInset: androidx.compose.ui.unit.Dp = 0.dp,
+    onMapFailure: (() -> Unit)? = null,
+    onPreviewTap: (() -> Unit)? = null,
 ) {
     if (LocalInspectionMode.current) {
         Box(modifier.graphicsLayer { shape = clipShape; clip = true }.background(RovaTheme.colors.surfaceSecondary))
@@ -98,12 +110,19 @@ fun RovaMap(
         styleResolver = entryPoint.mapStyleResolver(),
         hostFactory = hostFactory,
         hasLocationPermission = ::hasLocationPermission,
+        destinationPins = destinationPins,
+        creditInset = creditInset,
+        onMapFailure = onMapFailure,
+        onPreviewTap = onPreviewTap,
+        demoOverlay = !destinationPins && entryPoint.config().mode == AppMode.DEMO,
+        adjacentAttribution = adjacentAttribution,
     )
 }
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface RovaMapEntryPoint {
+    fun config(): AppConfig
     fun mapStyleResolver(): MapStyleResolver
     fun mapLibreSetup(): MapLibreSetup
 }
@@ -122,6 +141,12 @@ internal fun RovaMapLayout(
     styleResolver: MapStyleResolver,
     hostFactory: MapHostFactory,
     hasLocationPermission: (Context) -> Boolean,
+    demoOverlay: Boolean = false,
+    adjacentAttribution: String? = null,
+    destinationPins: Boolean = false,
+    creditInset: androidx.compose.ui.unit.Dp = 0.dp,
+    onMapFailure: (() -> Unit)? = null,
+    onPreviewTap: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var resolved by remember { mutableStateOf<ResolvedMapStyle?>(null) }
@@ -131,7 +156,18 @@ internal fun RovaMapLayout(
     var hostCreated by remember { mutableStateOf(false) }
     var loadedAttribution by remember { mutableStateOf<String?>(null) }
     var styleFailed by remember { mutableStateOf(false) }
-    val current = resolved
+    // When demo tiles are unavailable, keep the real geographic overlays interactive.
+    // No roads, labels, or terrain are inferred from the outline.
+    val hasGeometry = content.regionOutlineGeoJson != null || content.pins.isNotEmpty()
+    val current = if (demoOverlay && hasGeometry && resolved is ResolvedMapStyle.NotConfigured) {
+        val color = "#%06x".format(RovaTheme.colors.surfaceSecondary.toArgb() and 0xffffff)
+        ResolvedMapStyle.Ready(
+            MapStyleSpec.Json("""{"version":8,"sources":{},"layers":[{"id":"base","type":"background","paint":{"background-color":"$color"}}]}"""),
+            stringResource(R.string.rova_overlay_only),
+        )
+    } else resolved
+    val failed = styleFailed || current is ResolvedMapStyle.NotConfigured || current is ResolvedMapStyle.Unavailable
+    LaunchedEffect(failed) { if (failed) onMapFailure?.invoke() }
     val showHost = hostCreated || current is ResolvedMapStyle.Ready
     SideEffect { if (current is ResolvedMapStyle.Ready) hostCreated = true }
 
@@ -143,6 +179,7 @@ internal fun RovaMapLayout(
         onCrowd = RovaTheme.semantic.onCrowd.toArgb(),
         selectedRing = RovaTheme.colors.textPrimary.toArgb(),
         outline = RovaTheme.colors.primary.toArgb(),
+        destinationPins = destinationPins,
         userDot = RovaTheme.colors.primaryStrong.toArgb(),
     )
     val showDot = content.showUserLocation && content.userLocation != null && hasLocationPermission(context)
@@ -207,9 +244,21 @@ internal fun RovaMapLayout(
                 message = stringResource(R.string.rova_maps_load_failed_message),
             )
         }
+        // Keep the preview hit area below the interactive attribution links.
+        if (onPreviewTap != null) Box(Modifier.matchParentSize().clickable(onClick = onPreviewTap))
         val attribution = (current as? ResolvedMapStyle.Ready)?.let { it.attribution ?: loadedAttribution }
-        if (current is ResolvedMapStyle.Ready && !styleFailed && !attribution.isNullOrBlank()) {
-            MapAttribution(attribution, Modifier.align(Alignment.BottomStart))
+        if (current is ResolvedMapStyle.Ready && !styleFailed && !attribution.isNullOrBlank() && attribution != adjacentAttribution) {
+            val hybrid = (current.spec as? MapStyleSpec.Url)?.url?.startsWith("https://api.maptiler.com/") == true
+            Column(Modifier.align(Alignment.BottomStart).padding(bottom = creditInset)) {
+                if (hybrid) {
+                    val handler = androidx.compose.ui.platform.LocalUriHandler.current
+                    Image(androidx.compose.ui.res.painterResource(R.drawable.maptiler_attribution), "MapTiler",
+                        Modifier.clickable { handler.openUri("https://www.maptiler.com/") }.padding(horizontal = 8.dp))
+                    MapAttribution(attribution, Modifier.clickable { handler.openUri("https://www.maptiler.com/copyright/") }, true)
+                } else {
+                    MapAttribution(attribution, Modifier, destinationPins)
+                }
+            }
         }
     }
 }
@@ -301,10 +350,10 @@ private fun MapHostView(
 }
 
 @Composable
-private fun MapAttribution(text: String, modifier: Modifier) {
+private fun MapAttribution(text: String, modifier: Modifier, compact: Boolean) {
     Text(
         text = text,
-        style = RovaTheme.typography.label,
+        style = if (compact) RovaTheme.typography.labelSmall else RovaTheme.typography.label,
         color = RovaTheme.colors.textPrimary,
         modifier = modifier
             .padding(6.dp)

@@ -1,32 +1,62 @@
 package com.rova.feature.hiddengems
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -34,10 +64,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.rova.core.designsystem.component.PhotoUnavailable
 import com.rova.core.designsystem.component.RovaBackground
-import com.rova.core.designsystem.component.RovaOrganicImageCard
-import com.rova.core.designsystem.component.RovaSecondaryButton
+import com.rova.core.designsystem.component.RovaPrimaryButton
 import com.rova.core.designsystem.component.RovaStateView
-import com.rova.core.designsystem.component.RovaToolbar
+import com.rova.core.designsystem.component.RovaStatusBanner
 import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.HiddenGem
@@ -47,7 +76,10 @@ import com.rova.core.navigation.PlusUpgradeRoute
 import com.rova.core.navigation.RovaNavigator
 import com.rova.core.navigation.SignInRoute
 import com.rova.core.ui.UiStateContent
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Locale
+import kotlin.math.abs
 
 internal fun distanceKm(meters: Double): String = String.format(Locale.getDefault(), "%.1f", meters / 1000.0)
 
@@ -61,9 +93,9 @@ fun HiddenGemsScreen(navigator: RovaNavigator, viewModel: HiddenGemsViewModel = 
             openUpgrade()
         }
     }
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
-            RovaToolbar(title = "", onBack = navigator::back)
+            TopBar(state, onBack = navigator::back, onToggleSaved = viewModel::toggleFrontSaved)
             Text(
                 buildAnnotatedString {
                     append(stringResource(R.string.hidden_gems_title_line1))
@@ -72,8 +104,18 @@ fun HiddenGemsScreen(navigator: RovaNavigator, viewModel: HiddenGemsViewModel = 
                 },
                 style = RovaTheme.typography.display,
                 color = RovaTheme.colors.textPrimary,
-                modifier = Modifier.padding(horizontal = 30.dp).semantics { heading() },
+                modifier = Modifier.padding(horizontal = 26.dp).semantics { heading() },
             )
+            state.message?.let { message ->
+                RovaStatusBanner(
+                    text = stringResource(message.textRes()),
+                    kind = if (message == GemsMessage.SAVE_FAILED) StateViewKind.ERROR else StateViewKind.EMPTY,
+                )
+                LaunchedEffect(message) {
+                    delay(2_500)
+                    viewModel.messageShown()
+                }
+            }
             when {
                 state.locked -> RovaStateView(
                     kind = StateViewKind.EMPTY,
@@ -94,14 +136,15 @@ fun HiddenGemsScreen(navigator: RovaNavigator, viewModel: HiddenGemsViewModel = 
                     onRetry = viewModel::load,
                     onSignIn = { navigator.navigate(SignInRoute) },
                     emptyMessage = stringResource(R.string.hidden_gems_empty),
-                ) { gems ->
-                    GemList(
-                        gems = gems,
-                        areaName = state.manualAreaName,
-                        hasMore = state.nextCursor != null,
-                        loadingMore = state.loadingMore,
+                    modifier = Modifier.weight(1f),
+                ) { _ ->
+                    GemStack(
+                        state = state,
                         onOpen = { navigator.navigate(DestinationRoute(it.destination.id)) },
-                        onLoadMore = viewModel::loadMore,
+                        onSkip = viewModel::skip,
+                        onSave = viewModel::save,
+                        onUnsave = viewModel::unsave,
+                        onRestart = viewModel::restart,
                     )
                 }
             }
@@ -109,60 +152,215 @@ fun HiddenGemsScreen(navigator: RovaNavigator, viewModel: HiddenGemsViewModel = 
     }
 }
 
+private fun GemsMessage.textRes(): Int = when (this) {
+    GemsMessage.SAVED -> R.string.hidden_gems_saved
+    GemsMessage.UNSAVED -> R.string.hidden_gems_unsaved
+    GemsMessage.NOT_SAVED -> R.string.hidden_gems_not_saved
+    GemsMessage.SAVE_FAILED -> R.string.hidden_gems_save_failed
+}
+
+/** Back arrow and the save toggle for the front card (reference heart; bookmark for app consistency). */
 @Composable
-private fun GemList(
-    gems: List<HiddenGem>,
-    areaName: String?,
-    hasMore: Boolean,
-    loadingMore: Boolean,
-    onOpen: (HiddenGem) -> Unit,
-    onLoadMore: () -> Unit,
-) {
-    LazyColumn(
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier.fillMaxSize(),
+private fun TopBar(state: HiddenGemsUiState, onBack: () -> Unit, onToggleSaved: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.MyLocation, contentDescription = null, tint = RovaTheme.colors.textPrimary, modifier = Modifier.size(22.dp))
-                Spacer(Modifier.size(10.dp))
-                Text(areaName ?: stringResource(R.string.hidden_gems_near_you), style = RovaTheme.typography.body, color = RovaTheme.colors.textPrimary)
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.hidden_gems_back), tint = RovaTheme.colors.textPrimary)
+        }
+        Spacer(Modifier.weight(1f))
+        val front = state.front
+        if (front != null) {
+            val saved = front.destination.id in state.savedIds
+            IconButton(onClick = onToggleSaved) {
+                Icon(
+                    if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    contentDescription = stringResource(if (saved) R.string.hidden_gems_unsave_cd else R.string.hidden_gems_save_cd, front.destination.name),
+                    tint = RovaTheme.colors.textPrimary,
+                )
             }
         }
-        items(gems, key = { it.id }) { gem ->
-            val destination = gem.destination
-            val photo = destination.coverPhoto
-            RovaOrganicImageCard(
-                title = destination.name,
-                subtitle = destination.distanceMeters?.let { stringResource(R.string.hidden_gems_distance, distanceKm(it)) },
-                onClick = { onOpen(gem) },
-                onClickLabel = stringResource(R.string.hidden_gems_open, destination.name),
-                minHeight = 260.dp,
-            ) {
-                if (photo != null) {
-                    AsyncImage(
-                        model = photo.thumbnailUrl ?: photo.url,
-                        contentDescription = photo.altText,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    PhotoUnavailable(Modifier.fillMaxSize())
+    }
+}
+
+@Composable
+private fun GemStack(
+    state: HiddenGemsUiState,
+    onOpen: (HiddenGem) -> Unit,
+    onSkip: () -> Unit,
+    onSave: () -> Unit,
+    onUnsave: () -> Unit,
+    onRestart: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(horizontal = 30.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.MyLocation, contentDescription = null, tint = RovaTheme.colors.textPrimary, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.size(10.dp))
+            Text(state.manualAreaName ?: stringResource(R.string.hidden_gems_near_you), style = RovaTheme.typography.body, color = RovaTheme.colors.textPrimary)
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
+            val front = state.front
+            when {
+                front != null -> {
+                    state.next?.let { BackCard(it) }
+                    // key: a fresh drag state per card, so the next card never inherits an offset.
+                    androidx.compose.runtime.key(front.id) {
+                        FrontCard(front, onOpen = { onOpen(front) }, onSkip = onSkip, onSave = onSave, onUnsave = onUnsave)
+                    }
+                }
+                state.loadingMore -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                else -> EndOfStack(onRestart)
+            }
+        }
+        ActionRow(enabled = state.front != null, onSkip = onSkip, onSave = onSave, onUnsave = onUnsave)
+    }
+}
+
+private val CardShape = RoundedCornerShape(36.dp)
+
+/** The next gem peeking out behind the front card (reference). */
+@Composable
+private fun BoxScope.BackCard(gem: HiddenGem) {
+    Box(
+        Modifier
+            .matchParentSize()
+            .padding(top = 18.dp, bottom = 18.dp, start = 28.dp)
+            .graphicsLayer { translationX = 14.dp.toPx(); rotationZ = 2f }
+            .clip(CardShape)
+            .background(RovaTheme.colors.surfaceSecondary),
+    ) { GemPhoto(gem) }
+}
+
+@Composable
+private fun BoxScope.FrontCard(gem: HiddenGem, onOpen: () -> Unit, onSkip: () -> Unit, onSave: () -> Unit, onUnsave: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val offset = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
+    val threshold = with(LocalDensity.current) { 110.dp.toPx() }
+    val skipLabel = stringResource(R.string.hidden_gems_skip)
+    val saveLabel = stringResource(R.string.hidden_gems_save)
+    val unsaveLabel = stringResource(R.string.hidden_gems_unsave)
+    Box(
+        Modifier
+            .matchParentSize()
+            .padding(end = 18.dp)
+            .graphicsLayer {
+                translationX = offset.value.x
+                translationY = offset.value.y
+                rotationZ = offset.value.x / 40f
+            }
+            .border(1.dp, Color.White.copy(alpha = 0.7f), CardShape)
+            .clip(CardShape)
+            .background(RovaTheme.colors.surfaceSecondary)
+            .pointerInput(gem.id) {
+                detectDragGestures(
+                    onDragEnd = {
+                        val (x, y) = offset.value
+                        when {
+                            x < -threshold && abs(x) > abs(y) -> onSkip()
+                            y < -threshold -> onSave()
+                            y > threshold -> onUnsave()
+                            else -> scope.launch { offset.animateTo(Offset.Zero) }
+                        }
+                    },
+                    onDragCancel = { scope.launch { offset.animateTo(Offset.Zero) } },
+                ) { change, drag ->
+                    change.consume()
+                    scope.launch { offset.snapTo(offset.value + drag) }
                 }
             }
-            photo?.attribution?.let {
-                Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary, modifier = Modifier.padding(top = 4.dp))
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.hidden_gems_open, gem.destination.name), onClick = onOpen)
+            // Gestures are optional: every swipe also exists as an accessibility action and a button.
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(skipLabel) { onSkip(); true },
+                    CustomAccessibilityAction(saveLabel) { onSave(); true },
+                    CustomAccessibilityAction(unsaveLabel) { onUnsave(); true },
+                )
+            },
+    ) {
+        GemPhoto(gem)
+        Column(
+            Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.78f))))
+                .padding(start = 24.dp, end = 20.dp, top = 58.dp, bottom = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            val onPhoto = RovaTheme.colors.onScrim
+            Text(gem.destination.name, style = RovaTheme.typography.headline, color = onPhoto, modifier = Modifier.semantics { heading() })
+            gem.destination.distanceMeters?.let {
+                Text(stringResource(R.string.hidden_gems_distance, distanceKm(it)), style = RovaTheme.typography.body, color = onPhoto)
+            }
+            (gem.summary ?: gem.whyHidden)?.let {
+                Text(it, style = RovaTheme.typography.body.copy(fontStyle = FontStyle.Italic), color = onPhoto, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (hasMore) {
-            item {
-                if (loadingMore) {
-                    CircularProgressIndicator(Modifier.fillMaxWidth().padding(8.dp).size(24.dp))
-                } else {
-                    RovaSecondaryButton(stringResource(R.string.hidden_gems_load_more), onClick = onLoadMore, modifier = Modifier.fillMaxWidth())
-                }
-            }
-        }
+    }
+}
+
+@Composable
+private fun GemPhoto(gem: HiddenGem) {
+    val photo = gem.destination.coverPhoto
+    if (photo != null) {
+        AsyncImage(
+            model = photo.thumbnailUrl ?: photo.url,
+            contentDescription = gem.destination.name,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+    } else {
+        PhotoUnavailable(Modifier.fillMaxSize())
+    }
+}
+
+@Composable
+private fun BoxScope.EndOfStack(onRestart: () -> Unit) {
+    Column(
+        Modifier.align(Alignment.Center).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(R.string.hidden_gems_end_title), style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary)
+        RovaPrimaryButton(text = stringResource(R.string.hidden_gems_restart), onClick = onRestart)
+    }
+}
+
+/** Reference action bar: ← Skip | ↑ Save | ↓ Unsave, matching the swipe directions. */
+@Composable
+private fun ActionRow(enabled: Boolean, onSkip: () -> Unit, onSave: () -> Unit, onUnsave: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        ActionButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.hidden_gems_skip), enabled, onSkip)
+        Divider()
+        ActionButton(Icons.Outlined.ArrowUpward, stringResource(R.string.hidden_gems_save), enabled, onSave)
+        Divider()
+        ActionButton(Icons.Outlined.ArrowDownward, stringResource(R.string.hidden_gems_unsave), enabled, onUnsave)
+    }
+}
+
+@Composable
+private fun Divider() {
+    Box(Modifier.width(1.dp).height(28.dp).background(RovaTheme.colors.outline))
+}
+
+@Composable
+private fun ActionButton(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    val color = if (enabled) RovaTheme.colors.textPrimary else RovaTheme.colors.textSecondary.copy(alpha = 0.5f)
+    Row(
+        Modifier
+            .heightIn(min = 48.dp)
+            .clip(RovaTheme.shapes.pill)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = color)
+        Text(label, style = RovaTheme.typography.body, color = color)
     }
 }

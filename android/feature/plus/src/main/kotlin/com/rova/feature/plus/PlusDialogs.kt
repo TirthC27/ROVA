@@ -1,5 +1,12 @@
 package com.rova.feature.plus
 
+import androidx.compose.foundation.layout.safeDrawingPadding
+import com.rova.core.designsystem.component.RovaArtwork
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -16,10 +23,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -104,7 +109,7 @@ internal fun PlusDialogSurface(
         color = RovaTheme.colors.surfaceCard,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (title != null) {
                     Text(
@@ -139,13 +144,14 @@ private fun featureIcon(feature: PlusFeature): ImageVector = when (feature) {
 }
 
 @Composable
-private fun FeatureRows(first: PlusFeature?) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 12.dp)) {
+private fun FeatureRows(first: PlusFeature?, onArt: Boolean = false) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 12.dp)) {
         orderedFeatures(first).forEach { feature ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(featureIcon(feature), contentDescription = null, tint = RovaTheme.colors.textAccent, modifier = Modifier.size(24.dp))
-                Spacer(Modifier.size(16.dp))
-                Text(featureLabel(feature), style = RovaTheme.typography.body, color = RovaTheme.colors.textPrimary)
+                Icon(featureIcon(feature), contentDescription = null, tint = if (onArt) Color.White else RovaTheme.colors.textAccent, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.size(14.dp))
+                Text(featureLabel(feature), style = if (onArt) RovaTheme.typography.technical else RovaTheme.typography.body,
+                    color = if (onArt) Color.White else RovaTheme.colors.textPrimary)
             }
         }
     }
@@ -229,11 +235,32 @@ fun PlusPlansDialog(navigator: RovaNavigator, viewModel: PlusPlansViewModel = hi
     ) {
         return
     }
-    PlusDialogSurface(onClose = close) {
-        RovaPlusLockup(height = 24.dp)
-        Spacer(Modifier.height(8.dp))
-        Body(stringResource(R.string.plus_tagline))
-        FeatureRows(null)
+    Column(
+        Modifier.fillMaxSize().background(RovaTheme.colors.background).safeDrawingPadding().padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = close) {
+                Icon(Icons.Filled.Close, stringResource(R.string.plus_close), tint = RovaTheme.colors.textPrimary)
+            }
+            Spacer(Modifier.weight(1f))
+            if (state.signedIn) {
+                TextButton(onClick = viewModel::restore, enabled = !state.restoring) {
+                    Text(stringResource(R.string.plus_restore), color = RovaTheme.colors.textPrimary)
+                }
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().clip(RovaTheme.shapes.large)) {
+            RovaArtwork(R.drawable.plus_coast, Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                0f to RovaTheme.colors.background, .34f to Color.Transparent,
+            )))
+            Box(Modifier.align(Alignment.TopCenter).padding(top = 8.dp)) { RovaPlusLockup(height = 24.dp) }
+            Box(Modifier.align(Alignment.BottomCenter).padding(5.dp).fillMaxWidth()
+                .background(Color(0xDB422615), RovaTheme.shapes.medium).padding(horizontal = 18.dp)) {
+                FeatureRows(null, onArt = true)
+            }
+        }
         UiStateContent(
             state = state.plans,
             onRetry = viewModel::load,
@@ -241,10 +268,24 @@ fun PlusPlansDialog(navigator: RovaNavigator, viewModel: PlusPlansViewModel = hi
             emptyMessage = stringResource(R.string.plus_plans_empty),
         ) { options ->
             Column {
-                options.forEach { option ->
-                    PlanCard(option, selected = option.kind == state.selected, onSelect = { viewModel.select(option.kind) })
-                    Spacer(Modifier.height(10.dp))
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    if (options.size == 2 && maxWidth >= 268.dp && LocalDensity.current.fontScale <= 1.1f) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            options.forEach { option ->
+                                Box(Modifier.weight(1f)) {
+                                    PlanCard(option, option.kind == state.selected, { viewModel.select(option.kind) }, compact = true)
+                                }
+                            }
+                        }
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            options.forEach { option ->
+                                PlanCard(option, option.kind == state.selected, { viewModel.select(option.kind) })
+                            }
+                        }
+                    }
                 }
+                Spacer(Modifier.height(10.dp))
                 val selected = state.selectedOption
                 when {
                     !state.signedIn -> {
@@ -274,9 +315,6 @@ fun PlusPlansDialog(navigator: RovaNavigator, viewModel: PlusPlansViewModel = hi
                     }
                 }
                 if (state.purchase == PurchaseStatus.InProgress) InProgressRow()
-                if (state.signedIn) {
-                    LinkButton(stringResource(R.string.plus_restore), onClick = viewModel::restore, enabled = !state.restoring)
-                }
                 state.restore?.let { result ->
                     Body(
                         stringResource(
@@ -296,15 +334,15 @@ fun PlusPlansDialog(navigator: RovaNavigator, viewModel: PlusPlansViewModel = hi
 }
 
 @Composable
-private fun PlanCard(option: PlanOption, selected: Boolean, onSelect: () -> Unit) {
+private fun PlanCard(option: PlanOption, selected: Boolean, onSelect: () -> Unit, compact: Boolean = false) {
     val title = if (option.kind == PlanKind.MONTHLY) stringResource(R.string.plus_plan_monthly) else stringResource(R.string.plus_plan_trip_pass)
     Surface(
         shape = RovaTheme.shapes.medium,
-        color = RovaTheme.colors.surface,
-        border = BorderStroke(1.dp, if (selected) RovaTheme.colors.primary else RovaTheme.colors.outline),
+        color = if (selected) RovaTheme.colors.surfaceSecondary else RovaTheme.colors.surface,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) RovaTheme.colors.primary else RovaTheme.colors.outline),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 72.dp)
+            .heightIn(min = if (compact) 96.dp else 72.dp)
             .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton),
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -320,7 +358,7 @@ private fun PlanCard(option: PlanOption, selected: Boolean, onSelect: () -> Unit
                 }
                 option.minDays?.let { Text(stringResource(R.string.plus_min_days, it), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary) }
             }
-            RadioButton(selected = selected, onClick = null)
+            if (!compact) RadioButton(selected = selected, onClick = null)
         }
     }
 }
@@ -430,7 +468,6 @@ internal fun PurchaseResult(
         PurchaseStatus.Idle, PurchaseStatus.InProgress, PurchaseStatus.DurationInvalid -> return false
         is PurchaseStatus.Granted -> ResultSurface(onClose, Icons.Filled.Check, RovaTheme.semantic.success, stringResource(R.string.purchase_success_title)) {
             status.plusUntil?.let { Body(stringResource(R.string.purchase_success_until, formatDate(it)), center = true) }
-            if (status.simulated) Body(stringResource(R.string.purchase_simulated_label), center = true)
             Spacer(Modifier.height(16.dp))
             RovaPrimaryButton(stringResource(R.string.purchase_success_start), onClick = onClose, modifier = Modifier.fillMaxWidth())
         }
@@ -470,7 +507,7 @@ private fun ResultSurface(
     PlusDialogSurface(onClose = onClose) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             Box(
-                Modifier.size(48.dp).background(tint.copy(alpha = 0.2f), CircleShape),
+                Modifier.size(52.dp).background(tint.copy(alpha = 0.16f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))

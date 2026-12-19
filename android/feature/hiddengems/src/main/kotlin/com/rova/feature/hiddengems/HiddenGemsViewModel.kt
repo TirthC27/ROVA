@@ -7,6 +7,7 @@ import com.rova.core.common.result.RovaError
 import com.rova.core.common.ui.UiState
 import com.rova.core.data.repository.HiddenGemsRepository
 import com.rova.core.data.repository.UserPreferencesRepository
+import com.rova.core.data.repository.WishlistRepository
 import com.rova.core.entitlements.FeatureAccess
 import com.rova.core.entitlements.PlusGate
 import com.rova.core.location.LocationFix
@@ -66,7 +67,19 @@ data class HiddenGemsUiState(
     val areaRequired: Boolean = false,
     /** Name of the manual area for the location row; null means "near your current location". */
     val manualAreaName: String? = null,
-)
+    /** Position of the front card in the swipe stack (INV-HG-01). Equal to the size at the end of the stack. */
+    val index: Int = 0,
+    /** Destination ids in the user's wishlist (Save / Unsave state of each card). */
+    val savedIds: Set<String> = emptySet(),
+    /** One-shot result of the last Save/Unsave, for a short confirmation. */
+    val message: GemsMessage? = null,
+) {
+    val front: HiddenGem? get() = (gems as? UiState.Content)?.data?.getOrNull(index)
+    val next: HiddenGem? get() = (gems as? UiState.Content)?.data?.getOrNull(index + 1)
+    val atEnd: Boolean get() = gems is UiState.Content && front == null
+}
+
+enum class GemsMessage { SAVED, UNSAVED, NOT_SAVED, SAVE_FAILED }
 
 /**
  * HiddenGemsRoute (INV-HG-01). Content loads only when `PlusGate` grants HIDDEN_GEMS; the server
@@ -77,6 +90,7 @@ data class HiddenGemsUiState(
 class HiddenGemsViewModel @Inject constructor(
     private val gate: PlusGate,
     private val repository: HiddenGemsRepository,
+    private val wishlist: WishlistRepository,
     private val areaSource: GemsAreaSource,
 ) : ViewModel() {
     private val _state = MutableStateFlow(HiddenGemsUiState())
@@ -88,6 +102,62 @@ class HiddenGemsViewModel @Inject constructor(
         viewModelScope.launch {
             gate.access(PlusFeature.HIDDEN_GEMS).distinctUntilChanged().collect(::onAccess)
         }
+        viewModelScope.launch {
+            wishlist.observeWishlist().collect { items -> _state.update { it.copy(savedIds = items.map { i -> i.destination.id }.toSet()) } }
+        }
+    }
+
+    /** Skip: the front card moves away without changing the wishlist. */
+    fun skip() = advance()
+
+    /** Save: adds the front gem to the wishlist (offline-first, synced later) and shows the next card. */
+    fun save() = changeWishlist(add = true)
+
+    /** Unsave: removes the front gem from the wishlist when it is saved, then shows the next card. */
+    fun unsave() = changeWishlist(add = false)
+
+    /** Heart on the toolbar: toggles the front card without moving the stack. */
+    fun toggleFrontSaved() {
+        val gem = _state.value.front ?: return
+        val id = gem.destination.id
+        val add = id !in _state.value.savedIds
+        viewModelScope.launch { applyWishlist(id, add) }
+    }
+
+    /** End of the stack: start again from the first card. */
+    fun restart() = _state.update { it.copy(index = 0) }
+
+    fun messageShown() = _state.update { it.copy(message = null) }
+
+    private fun changeWishlist(add: Boolean) {
+        val gem = _state.value.front ?: return
+        val id = gem.destination.id
+        advance()
+        viewModelScope.launch {
+            if (!add && id !in _state.value.savedIds) {
+                _state.update { it.copy(message = GemsMessage.NOT_SAVED) }
+            } else {
+                applyWishlist(id, add)
+            }
+        }
+    }
+
+    private suspend fun applyWishlist(id: String, add: Boolean) {
+        val before = _state.value.savedIds
+        _state.update { it.copy(savedIds = if (add) before + id else before - id) }
+        when (if (add) wishlist.add(id) else wishlist.remove(id)) {
+            is DataResult.Success -> _state.update { it.copy(message = if (add) GemsMessage.SAVED else GemsMessage.UNSAVED) }
+            is DataResult.Failure -> _state.update { it.copy(savedIds = before, message = GemsMessage.SAVE_FAILED) }
+        }
+    }
+
+    private fun advance() {
+        val current = _state.value
+        val size = (current.gems as? UiState.Content)?.data?.size ?: return
+        if (current.index >= size) return
+        _state.update { it.copy(index = it.index + 1) }
+        // Fetch the next page before the stack runs out.
+        if (size - (current.index + 1) <= PREFETCH_REMAINING && current.nextCursor != null) loadMore()
     }
 
     private fun onAccess(access: FeatureAccess) {
@@ -129,6 +199,7 @@ class HiddenGemsViewModel @Inject constructor(
                         gems = if (result.data.items.isEmpty()) UiState.Empty else UiState.Content(result.data.items, result.freshness),
                         nextCursor = result.data.nextCursor,
                         manualAreaName = manualName,
+                        index = 0,
                     )
                 }
                 is DataResult.Failure -> onFailure(result.error)
@@ -171,3 +242,6 @@ class HiddenGemsViewModel @Inject constructor(
 internal fun RovaError.isPlusRequired(): Boolean = this is RovaError.Forbidden && (code == null || code == PLUS_REQUIRED)
 
 internal const val PLUS_REQUIRED = "plus_required"
+
+/** Load the next page when this many cards or fewer are left behind the front card. */
+internal const val PREFETCH_REMAINING = 2

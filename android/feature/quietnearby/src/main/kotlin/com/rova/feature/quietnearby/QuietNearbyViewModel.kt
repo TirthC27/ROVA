@@ -82,6 +82,7 @@ data class QuietNearbyContent(
     val alternatives: List<AlternativeItem>,
     val alternativesStatus: AlternativesStatus,
     val favourites: List<DestinationSummary>,
+    val pages: Map<EntityId, QuietNearbyContent> = emptyMap(),
 )
 
 enum class QuietNearbyMessage { WISHLIST_FAILED, ALERT_CONSENT_REQUIRED, ALERT_FAILED, NO_NAVIGATION_APP }
@@ -186,13 +187,15 @@ class QuietNearbyViewModel @Inject constructor(
             }
             val feed = (feedResult as DataResult.Success).data
             val nearby = feed.nearbyFavouriteItems()
-            val hero = nearby.firstOrNull()
+            // The reference hero is a photo card: prefer the top-ranked favourite with a credited
+            // photo, otherwise the top favourite (shown with the honest "photo unavailable" state).
+            val hero = nearby.firstOrNull { it.coverPhoto?.hasCredit() == true } ?: nearby.firstOrNull()
             val quiet = crowd.quietNearby(area, hero?.id)
             val content = buildContent(
                 areaName = feed.place?.name ?: (area as? AreaSelection.Manual)?.area?.name ?: feed.area?.name,
                 simulated = simulated,
                 hero = hero,
-                favourites = nearby.drop(1),
+                favourites = nearby.filter { it.id != hero?.id },
                 quiet = quiet,
             )
             _state.update {
@@ -203,7 +206,20 @@ class QuietNearbyViewModel @Inject constructor(
                     isRefreshing = false,
                 )
             }
-            enrichAlternativePhotos(content)
+            val first = withPhotos(content, nearby)
+            publishPage(first)
+            first.carousel().drop(1).map { place ->
+                async {
+                    val page = buildContent(
+                        areaName = first.areaName,
+                        simulated = simulated,
+                        hero = place,
+                        favourites = nearby.filter { it.id != place.id },
+                        quiet = crowd.quietNearby(area, place.id),
+                    )
+                    publishPage(withPhotos(page, nearby))
+                }
+            }.awaitAll()
         }
     }
 
@@ -217,9 +233,9 @@ class QuietNearbyViewModel @Inject constructor(
      * alternatives, the destination detail is read to get a credited `primary_photo`; without one
      * the card keeps `PhotoUnavailable`.
      */
-    private suspend fun enrichAlternativePhotos(content: QuietNearbyContent) {
-        val missing = content.alternatives.filter { it.photo == null }
-        if (missing.isEmpty()) return
+    private suspend fun withPhotos(content: QuietNearbyContent, nearby: List<DestinationSummary>): QuietNearbyContent {
+        val photos = nearby.associate { it.id to it.coverPhoto?.takeIf { photo -> photo.hasCredit() } }
+        val missing = content.alternatives.filter { it.photo == null && photos[it.id] == null }
         val found = kotlinx.coroutines.coroutineScope {
             missing.map { item ->
                 async {
@@ -231,10 +247,31 @@ class QuietNearbyViewModel @Inject constructor(
                 }
             }.awaitAll().mapNotNull { (id, photo) -> photo?.let { id to it } }.toMap()
         }
-        if (found.isEmpty()) return
+        val enriched = content.alternatives.map { item ->
+            item.copy(photo = item.photo ?: photos[item.id] ?: found[item.id])
+        }.sortedByDescending { it.photo != null }
+        // An already quiet origin may have no strictly quieter match. A nearby, currently
+        // low favourite is a useful non-comparative option without changing verification.
+        val other = if (content.alternativesStatus == AlternativesStatus.UNVERIFIED_ONLY &&
+            enriched.none { it.photo != null }) content.favourites.firstOrNull { place ->
+            val facts = crowdFacts(place.crowd)
+            facts.level == CrowdLevel.LOW && !facts.stale && photos[place.id] != null && place.distanceMeters != null
+        } else null
+        if (other == null) return content.copy(alternatives = enriched)
+        val low = AlternativeItem(
+            id = other.id, name = other.name, label = AlternativeLabel.LOW_NOW,
+            reasons = emptyList(), crowd = other.crowd, distanceMeters = other.distanceMeters,
+            distanceFromReferenceMeters = null, photo = photos[other.id],
+        )
+        return content.copy(alternatives = listOf(low) + enriched.filterNot { it.id == other.id })
+    }
+
+    private fun publishPage(page: QuietNearbyContent) {
+        val id = page.hero?.id ?: return
         _state.update { current ->
             val data = (current.content as? UiState.Content)?.data ?: return@update current
-            val updated = data.copy(alternatives = data.alternatives.map { a -> found[a.id]?.let { a.copy(photo = it) } ?: a })
+            val updated = if (data.hero?.id == id) page.copy(pages = data.pages)
+                else data.copy(pages = data.pages + (id to page))
             current.copy(content = (current.content as UiState.Content).copy(data = updated))
         }
     }
@@ -342,6 +379,9 @@ class QuietNearbyViewModel @Inject constructor(
 private fun RovaError.isLocationRequired(): Boolean =
     this is RovaError.Validation && code == QuietNearbyViewModel.LOCATION_REQUIRED
 
+internal fun QuietNearbyContent.carousel(): List<DestinationSummary> =
+    (listOfNotNull(hero) + favourites.filter { it.coverPhoto?.hasCredit() == true }).distinctBy { it.id }.take(3)
+
 internal fun ExploreFeed.nearbyFavouriteItems(): List<DestinationSummary> =
     sections.firstOrNull { it.key == ExploreSectionKey.NEARBY_FAVOURITES }?.items ?: nearbyFavourites
 
@@ -392,6 +432,9 @@ internal fun QuietAlternative.toItem(): AlternativeItem {
     }
     val reasonTexts = reasons
         .filter { it.code != QuietReasonCode.LESS_CROWDED || label == AlternativeLabel.QUIETER }
+        // The label already says the crowd is not verified, and the card shows the distance itself.
+        .filter { it.code != QuietReasonCode.UNVERIFIED_CROWD || label != AlternativeLabel.UNVERIFIED }
+        .filter { it.code != QuietReasonCode.NEARBY || destination.distanceMeters == null }
         .map { it.text.trim() }
         .filter { it.isNotEmpty() }
         .distinct()

@@ -31,6 +31,27 @@ fun rovaConfig(key: String): String {
 fun quoted(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 /** Demo backend base URL (scheme + host + port, no path). */
+// Private MapLibre style. Never use the production style or credentials here.
+val privateMaps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+fun privateMapSetting(name: String) =
+    providers.environmentVariable(name).orNull ?: privateMaps.getProperty(name).orEmpty()
+
+val privateMapStyle = run {
+    val key = privateMapSetting("MAPTILER_API_KEY").trim()
+    val template = privateMapSetting("MAPTILER_STYLE_URL").trim()
+        .ifBlank { "https://api.maptiler.com/maps/hybrid/style.json?key=YOUR_API_KEY" }
+    if (key.isBlank()) "" else {
+        require(key.matches(Regex("[A-Za-z0-9_-]+")) &&
+            template.matches(Regex("https://api[.]maptiler[.]com/maps/[A-Za-z0-9_-]+/style[.]json[?]key=YOUR_API_KEY"))) {
+            "Check the private MapTiler configuration"
+        }
+        template.replace("YOUR_API_KEY", key)
+    }
+}
+
 val demoApiBaseUrl: String = rovaConfig("api.baseUrl.demo").ifBlank { "http://127.0.0.1:8000" }.trimEnd('/')
 val demoApiHost: String = URI(demoApiBaseUrl).host ?: "127.0.0.1"
 
@@ -104,6 +125,7 @@ android {
             // Wi-Fi set rova.api.baseUrl.demo=http://<laptop-LAN-IP>:8000. Must equal the
             // backend's ROVA_API_BASE_URL, because download and photo URLs are built from it.
             buildConfigField("String", "DEMO_API_BASE_URL", quoted(demoApiBaseUrl))
+            buildConfigField("String", "MAP_STYLE_URL", quoted(privateMapStyle))
         }
         create("live") {
             dimension = "mode"
@@ -210,6 +232,7 @@ dependencies {
     // :core:testing is test-only. It used to be debugImplementation, which packaged Robolectric
     // (android-all jars, CJK fonts, ICU data) into the demo APK: 248 MB, too big for the emulator.
     testImplementation(project(":core:testing"))
-    androidTestImplementation(project(":core:testing"))
+    // Device tests need Android's looper, not the host-side Robolectric shadows.
+    androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }

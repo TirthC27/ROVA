@@ -6,7 +6,7 @@
     <string name="qn_subtitle">Popular places around you with real-time crowd insight.</string>
     <string name="qn_area_named">Area: %1$s</string>
     <string name="qn_area_device">Area: your location</string>
-    <string name="qn_simulated_location">Simulated demo location</string>
+    <string name="qn_simulated_location">Simulated location</string>
     <string name="qn_change_area">Change area</string>
     <string name="qn_no_area_title">Choose an area</string>
     <string name="qn_no_area_message">ROVA needs your location or a chosen area to show crowd insight. Nothing is assumed.</string>
@@ -24,7 +24,7 @@
     <string name="qn_crowd_confidence_high">High confidence</string>
     <string name="qn_crowd_as_of">As of %1$s</string>
     <string name="qn_crowd_stale_as_of">Out of date, as of %1$s</string>
-    <string name="qn_crowd_unavailable">Crowd data unavailable</string>
+    <string name="qn_crowd_unavailable">Crowd unavailable</string>
     <string name="qn_crowd_reason_insufficient">Not enough recent evidence.</string>
     <string name="qn_crowd_reason_no_recent">No recent data.</string>
     <string name="qn_crowd_reason_stale">The last value is out of date.</string>
@@ -45,7 +45,7 @@
     <string name="qn_alternatives_title">Alternatives nearby</string>
     <string name="qn_label_quieter">Quieter Alternative</string>
     <string name="qn_label_low_now">Low crowd now</string>
-    <string name="qn_label_unverified">Nearby option, crowd not verified</string>
+    <string name="qn_label_unverified">Crowd unavailable</string>
     <string name="qn_alternatives_unverified_only">No verified quieter place right now. These nearby places have no current crowd evidence.</string>
     <string name="qn_alternatives_none">No alternatives found nearby.</string>
     <string name="qn_alternatives_unavailable">Alternatives could not be loaded.</string>
@@ -82,4 +82,11 @@
     <string name="ci_forecast_error">The forecast could not be loaded.</string>
     <string name="ci_retry">Retry</string>
     <string name="ci_sign_in_again">Your session has expired. Sign in again to see forecasts.</string>
+    <string name="qn_simulated_short">Simulated</string>
+    <string name="qn_search_area">Search places or areas</string>
+    <string name="qn_minutes">(%1$d min)</string>
+    <string name="qn_show_page">Show destination %1$d</string>
+    <string name="qn_short_high">High</string>
+    <string name="qn_short_moderate">Moderate</string>
+    <string name="qn_short_low">Low</string>
 </resources>

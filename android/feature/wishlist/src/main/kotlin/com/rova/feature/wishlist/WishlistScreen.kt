@@ -1,5 +1,8 @@
 package com.rova.feature.wishlist
 
+import com.rova.core.designsystem.component.RovaArtwork
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,9 +19,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.rova.core.designsystem.component.RovaCrowdMeter
+import com.rova.core.designsystem.component.crowdColor
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -41,7 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -59,7 +65,9 @@ import com.rova.core.designsystem.component.RovaToolbar
 import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.WishlistItem
+import com.rova.core.navigation.TopLevelDestination
 import com.rova.core.navigation.DestinationRoute
+import com.rova.core.designsystem.component.RovaPrimaryButton
 import com.rova.core.navigation.RovaNavigator
 import com.rova.core.navigation.SignInRoute
 
@@ -77,6 +85,7 @@ fun WishlistScreen(navigator: RovaNavigator, viewModel: WishlistViewModel = hilt
         onUndoDismissed = viewModel::onUndoDismissed,
         onActionFailureShown = viewModel::onActionFailureShown,
         onRetry = viewModel::sync,
+        onExplore = { navigator.navigateToTopLevel(TopLevelDestination.EXPLORE) },
         onSignIn = { navigator.replaceAll(SignInRoute) },
     )
 }
@@ -93,6 +102,7 @@ internal fun WishlistContent(
     onActionFailureShown: () -> Unit,
     onRetry: () -> Unit,
     onSignIn: () -> Unit,
+    onExplore: () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val removedMessage = stringResource(R.string.wishlist_removed)
@@ -108,10 +118,20 @@ internal fun WishlistContent(
         onActionFailureShown()
         snackbar.showSnackbar(failedMessage)
     }
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
-                RovaToolbar(title = stringResource(R.string.wishlist_title).uppercase(), onBack = onBack)
+                var searching by rememberSaveable { mutableStateOf(false) }
+                val populated = !state.items.isNullOrEmpty()
+                RovaToolbar(
+                    title = if (populated) stringResource(R.string.saved_places) else stringResource(R.string.wishlist_title).uppercase(),
+                    onBack = onBack,
+                ) {
+                    if (populated) IconButton(onClick = {
+                        searching = !searching
+                        if (!searching) onQueryChange("")
+                    }) { Icon(Icons.Outlined.Search, stringResource(R.string.wishlist_search_hint)) }
+                }
                 when (state.sync) {
                     WishlistSyncStatus.OFFLINE -> RovaStatusBanner(stringResource(R.string.wishlist_offline))
                     WishlistSyncStatus.FAILED -> RovaStatusBanner(stringResource(R.string.wishlist_sync_failed), kind = StateViewKind.ERROR)
@@ -123,19 +143,29 @@ internal fun WishlistContent(
                         RovaStateView(StateViewKind.SESSION_EXPIRED, actionLabel = stringResource(R.string.wishlist_sign_in), onAction = onSignIn)
                     items == null -> LoadingGrid()
                     items.isEmpty() && state.sync == WishlistSyncStatus.SYNCING -> LoadingGrid()
+                    items.isEmpty() && state.sync != WishlistSyncStatus.OFFLINE && state.sync != WishlistSyncStatus.FAILED -> {
+                        Column(
+                            Modifier.fillMaxSize().padding(horizontal = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                        ) {
+                    RovaArtwork(R.drawable.empty_bookmark, Modifier.fillMaxWidth(.74f).height(180.dp), fit = true)
+                            Text(stringResource(R.string.wishlist_empty_title), textAlign = TextAlign.Center,
+                                style = RovaTheme.typography.title.copy(fontFamily = RovaTheme.typography.technical.fontFamily))
+                            Text(stringResource(R.string.wishlist_empty_message), textAlign = TextAlign.Center,
+                                style = RovaTheme.typography.technical, color = RovaTheme.colors.textSecondary)
+                            RovaPrimaryButton(stringResource(R.string.wishlist_explore), onClick = onExplore, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
                     items.isEmpty() -> RovaStateView(
                         StateViewKind.EMPTY,
                         title = stringResource(R.string.wishlist_empty_title),
                         message = stringResource(R.string.wishlist_empty_message),
-                        actionLabel = if (state.sync == WishlistSyncStatus.OFFLINE || state.sync == WishlistSyncStatus.FAILED) {
-                            stringResource(R.string.wishlist_retry)
-                        } else {
-                            null
-                        },
+                        actionLabel = stringResource(R.string.wishlist_retry),
                         onAction = onRetry,
                     )
                     else -> {
-                        SearchField(state.query, onQueryChange)
+                        if (searching || state.query.isNotEmpty()) SearchField(state.query, onQueryChange)
                         val visible = state.visible
                         if (visible.isEmpty()) {
                             Text(
@@ -145,15 +175,13 @@ internal fun WishlistContent(
                                 modifier = Modifier.padding(RovaTheme.spacing.md),
                             )
                         } else {
-                            LazyVerticalGrid(
-                                columns = GridCells.Adaptive(minSize = 150.dp),
+                            LazyColumn(
                                 contentPadding = PaddingValues(12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                 modifier = Modifier.fillMaxSize(),
                             ) {
-                                items(visible, key = { it.destination.id }) { item ->
-                                    WishlistCard(item, onOpen = { onOpen(item) }, onRemove = { onRemove(item) })
+                                itemsIndexed(visible, key = { _, item -> item.destination.id }) { index, item ->
+                                    WishlistCard(item, featured = index == 0, onOpen = { onOpen(item) }, onRemove = { onRemove(item) })
                                 }
                             }
                         }
@@ -181,69 +209,70 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
         singleLine = true,
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
         placeholder = { Text(stringResource(R.string.wishlist_search_hint)) },
-        shape = RoundedCornerShape(12.dp),
+        shape = RovaTheme.shapes.pill,
         modifier = Modifier.fillMaxWidth().padding(horizontal = RovaTheme.spacing.md, vertical = RovaTheme.spacing.sm),
     )
 }
 
 @Composable
-private fun WishlistCard(item: WishlistItem, onOpen: () -> Unit, onRemove: () -> Unit) {
+private fun WishlistCard(item: WishlistItem, featured: Boolean, onOpen: () -> Unit, onRemove: () -> Unit) {
     val destination = item.destination
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(if (featured) 32.dp else 24.dp)
     val name = destination.name.ifBlank { stringResource(R.string.wishlist_name_pending) }
-    Column(
-        Modifier
-            .clip(shape)
-            .border(BorderStroke(1.dp, RovaTheme.colors.outline), shape)
-            .background(RovaTheme.colors.surfaceCard)
-            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.wishlist_open, name), onClick = onOpen)
-            .alpha(if (item.pendingSync) 0.75f else 1f),
-    ) {
-        Box(Modifier.fillMaxWidth().height(164.dp)) {
+    @Composable fun cover(modifier: Modifier) {
+        Box(modifier.clip(shape)) {
             val photo = destination.coverPhoto
             if (photo != null) {
-                AsyncImage(
-                    model = photo.thumbnailUrl ?: photo.url,
-                    contentDescription = photo.altText,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                PhotoUnavailable(Modifier.fillMaxSize())
-            }
-            IconButton(onClick = onRemove, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)) {
-                Box(
-                    Modifier.size(34.dp).background(Color.White, RoundedCornerShape(8.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Filled.Bookmark,
-                        contentDescription = stringResource(R.string.wishlist_remove, name),
-                        tint = RovaTheme.colors.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
+                AsyncImage(com.rova.core.ui.destinationImage(photo.url, photo.thumbnailUrl), photo.altText,
+                    contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else PhotoUnavailable(Modifier.fillMaxSize())
         }
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-            Text(name, style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            destination.regionName?.let { region ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = RovaTheme.colors.primary, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(region, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(shape)
+            .border(BorderStroke(1.dp, RovaTheme.colors.outline), shape)
+            .background(RovaTheme.colors.surfaceCard.copy(alpha = .68f))
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.wishlist_open, name), onClick = onOpen)
+            .alpha(if (item.pendingSync) .75f else 1f),
+    ) {
+        if (featured) cover(Modifier.fillMaxWidth().height(160.dp))
+        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!featured) cover(Modifier.size(width = 114.dp, height = 98.dp))
+            Column(Modifier.weight(1f).padding(start = 10.dp, top = 6.dp, bottom = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(name, style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                destination.regionName?.let {
+                    Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
+                }
+                destination.distanceMeters?.let {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.LocationOn, null, tint = RovaTheme.colors.primary, modifier = Modifier.size(16.dp))
+                        Text(stringResource(R.string.saved_distance, it / 1000),
+                            style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textPrimary)
+                    }
+                }
+                destination.crowd?.takeIf { it.isUsable && it.level != com.rova.core.model.CrowdLevel.UNKNOWN && !it.isStaleAt(java.time.Instant.now()) }?.let {
+                    Row(Modifier.background(crowdColor(it.level).copy(alpha = .13f), RovaTheme.shapes.pill)
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        RovaCrowdMeter(it.level, barWidth = 2.dp, maxHeight = 10.dp)
+                        Text(stringResource(when (it.level) {
+                            com.rova.core.model.CrowdLevel.LOW -> R.string.saved_low
+                            com.rova.core.model.CrowdLevel.MODERATE -> R.string.saved_moderate
+                            else -> R.string.saved_high
+                        }), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textPrimary)
+                    }
+                }
+                if (item.pendingSync) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.CloudUpload, null, modifier = Modifier.size(16.dp))
+                        Text(stringResource(R.string.wishlist_pending_sync), style = RovaTheme.typography.labelSmall)
+                    }
                 }
             }
-            destination.coverPhoto?.attribution?.let {
-                Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            if (item.pendingSync) {
-                // Text plus icon: the dimmed card is never the only signal.
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                    Icon(Icons.Outlined.CloudUpload, contentDescription = null, tint = RovaTheme.colors.textSecondary, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.wishlist_pending_sync), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
-                }
+            IconButton(onClick = onRemove, modifier = Modifier.align(Alignment.Top)) {
+                Icon(Icons.Filled.Bookmark, stringResource(R.string.wishlist_remove, name), tint = RovaTheme.colors.primary)
             }
         }
     }

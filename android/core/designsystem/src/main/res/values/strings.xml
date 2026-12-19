@@ -11,7 +11,7 @@
     <string name="rova_ds_state_session">Your session has ended</string>
     <string name="rova_ds_state_session_message">Sign in again to continue.</string>
     <string name="rova_ds_state_not_configured">Not available yet</string>
-    <string name="rova_ds_state_not_configured_message">This service is not configured in this build.</string>
+    <string name="rova_ds_state_not_configured_message">Please try again later.</string>
     <string name="rova_ds_state_error">Something went wrong</string>
     <string name="rova_ds_state_error_message">Please try again.</string>
     <string name="rova_ds_crowd_low">Low crowd</string>

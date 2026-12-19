@@ -1,5 +1,7 @@
 package com.rova.feature.notifications
 
+import com.rova.core.designsystem.component.CoastalHeader
+import com.rova.core.designsystem.displayCopy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -123,7 +125,7 @@ internal fun NotificationsContent(
     RovaBackground {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
-                RovaToolbar(title = stringResource(R.string.notifications_title).uppercase(), onBack = onBack) {
+                CoastalHeader(coast = R.drawable.inbox_palm, title = stringResource(R.string.notifications_title).uppercase(), onBack = onBack) {
                     IconButton(onClick = onPreferences) {
                         Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.notifications_preferences))
                     }
@@ -251,7 +253,7 @@ private fun NotificationCard(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(notification.title, style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary)
-            notification.body?.let { Text(it, style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textPrimary) }
+            notification.body?.let { Text(it.displayCopy(), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textPrimary) }
             if (!notification.isRead) {
                 // Text for screen readers and a dot: colour is never the only signal.
                 Text(unreadLabel, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textAccent)

@@ -87,6 +87,7 @@ fun RowScope.RovaNavigationItem(
     modifier: Modifier = Modifier,
     selectedIcon: ImageVector = icon,
 ) {
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 340
     val colors = RovaTheme.colors
     val motion = RovaTheme.motion
     val container by animateColorAsState(
@@ -102,7 +103,7 @@ fun RowScope.RovaNavigationItem(
             .clip(ItemShape)
             .background(container)
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = if (narrow) 1.dp else 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -115,7 +116,7 @@ fun RowScope.RovaNavigationItem(
         Spacer(Modifier.height(2.dp))
         Text(
             text = label,
-            style = RovaTheme.typography.label.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
+            style = (if (narrow) RovaTheme.typography.labelSmall else RovaTheme.typography.label).copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
             color = content,
             textAlign = TextAlign.Center,
         )

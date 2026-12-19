@@ -1,0 +1,24 @@
+These Wikimedia Commons thumbnails are bundled only in the private demo build.
+They are unmodified downloads. The destination cards crop them for display.
+
+Butterflybeach.jpg by Ashi ashlesh
+https://commons.wikimedia.org/wiki/File:Butterflybeach.jpg
+https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Butterflybeach.jpg/1280px-Butterflybeach.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+Nanda Lake Curchorem.jpg by JosephAssisFernandes
+https://commons.wikimedia.org/wiki/File:Nanda_Lake_Curchorem.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+Grande Island, Vasco-da-Gama.jpg by Goan VR
+https://commons.wikimedia.org/wiki/File:Grande_Island,_Vasco-da-Gama.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+Fort Aguada Goa.JPG by Drmarathe
+https://commons.wikimedia.org/wiki/File:Fort_Aguada_Goa.JPG
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Rajbagh view Goa.JPG by NILESH WARADKAR
+https://commons.wikimedia.org/wiki/File:Rajbagh_view_Goa.JPG
+https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Rajbagh_view_Goa.JPG/1280px-Rajbagh_view_Goa.JPG
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/

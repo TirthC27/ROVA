@@ -101,7 +101,7 @@ class QuietNearbyViewModelTest {
     }
 
     @Test
-    fun `hero is the first favourite and quiet nearby is asked for it`() = runTest {
+    fun `each photo page requests its own alternatives and keeps its own crowd`() = runTest {
         prefs.area.value = AreaSelection.Manual(manualArea)
         explore.result = DataResult.Success(feed(palolem, agonda))
         crowd.quiet = quiet(QuietNearbyAvailability.NO_CANDIDATES)
@@ -109,7 +109,12 @@ class QuietNearbyViewModelTest {
         val content = (vm.state.value.content as UiState.Content).data
         assertEquals("hero", content.hero?.id)
         assertEquals(listOf("fav1"), content.favourites.map { it.id })
-        assertEquals("hero", crowd.quietRequests.single().second)
+        assertEquals(listOf("hero", "fav1"), crowd.quietRequests.map { it.second })
+        assertEquals(listOf("hero", "fav1"), content.carousel().map { it.id })
+        val second = content.pages.getValue("fav1")
+        assertEquals("fav1", second.hero?.id)
+        assertEquals(agonda.crowd, second.heroCrowd)
+        assertEquals(listOf("hero"), second.favourites.map { it.id })
         // origin_crowd belongs to the hero, so it is the badge value.
         assertEquals(CrowdLevel.MODERATE, content.heroCrowd?.level)
         assertEquals(AlternativesStatus.NONE, content.alternativesStatus)

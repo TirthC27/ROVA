@@ -34,7 +34,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             val look by shellViewModel.appearance.collectAsStateWithLifecycle()
             RovaTheme(visualTheme = look.visualTheme, appearance = look.appearance) {
-                RovaAppShell(featureEntries = featureEntries, viewModel = shellViewModel)
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.rova.core.designsystem.LocalPrivatePreview provides (BuildConfig.APP_MODE == "DEMO"),
+                ) {
+                    RovaAppShell(featureEntries = featureEntries, viewModel = shellViewModel)
+                }
             }
         }
     }

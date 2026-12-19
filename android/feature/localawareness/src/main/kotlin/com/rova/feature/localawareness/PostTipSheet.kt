@@ -130,9 +130,6 @@ private fun PostForm(
         modifier = Modifier.fillMaxWidth(),
     )
     Text(stringResource(R.string.la_post_location_note), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
-    if (state.simulatedLocation) {
-        RovaPillTag(stringResource(R.string.la_post_location_note_simulated), style = RovaTagStyle.Muted)
-    }
     state.locationProblem?.let { problem ->
         RovaStatusBanner(
             stringResource(

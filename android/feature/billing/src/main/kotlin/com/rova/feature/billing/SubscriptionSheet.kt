@@ -152,10 +152,6 @@ fun SubscriptionSheet(navigator: RovaNavigator, viewModel: SubscriptionViewModel
                             color = RovaTheme.colors.textPrimary,
                         )
                     }
-                    if (summary.simulated) {
-                        Spacer(Modifier.height(6.dp))
-                        Text(stringResource(R.string.subscription_simulated), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
-                    }
                     val product = summary.playProductId
                     if (product != null) {
                         HorizontalDivider(Modifier.padding(top = 14.dp), color = RovaTheme.colors.outline)

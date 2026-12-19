@@ -1,5 +1,7 @@
 package com.rova.feature.setup
 
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -21,15 +23,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,11 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -53,6 +49,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rova.core.designsystem.component.TravelScene
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.location.LocationPermissionAction
 import com.rova.core.location.LocationPermissionState
@@ -109,7 +106,6 @@ fun SetupPermissionsScreen(navigator: RovaNavigator, viewModel: SetupPermissions
             if (notificationsNeedPrompt) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         },
         onOpenSettings = openSettings,
-        onCrowdContributionChange = viewModel::setCrowdContribution,
         onFinish = viewModel::finish,
         onBack = navigator::back,
     )
@@ -122,7 +118,6 @@ internal fun SetupPermissionsContent(
     onRequestLocation: () -> Unit,
     onRequestNotifications: () -> Unit,
     onOpenSettings: () -> Unit,
-    onCrowdContributionChange: (Boolean) -> Unit,
     onFinish: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -146,18 +141,12 @@ internal fun SetupPermissionsContent(
             }
         },
     ) {
-        SetupIllustrationPlaceholder(Modifier.padding(top = RovaTheme.spacing.md), seed = 4)
+        SetupIllustration(TravelScene.PERMISSIONS, Modifier.weight(1f, fill = false).padding(top = RovaTheme.spacing.sm))
         Text(
             stringResource(R.string.setup_permissions_headline),
-            style = RovaTheme.typography.headline,
+            style = RovaTheme.typography.headline.copy(fontFamily = RovaTheme.typography.technical.fontFamily),
             color = RovaTheme.colors.textPrimary,
             modifier = Modifier.padding(top = RovaTheme.spacing.lg).semantics { heading() },
-        )
-        Text(
-            stringResource(R.string.setup_permissions_subtitle),
-            style = RovaTheme.typography.bodySmall,
-            color = RovaTheme.colors.textSecondary,
-            modifier = Modifier.padding(top = RovaTheme.spacing.xs),
         )
         Column(
             Modifier.fillMaxWidth().padding(top = RovaTheme.spacing.lg),
@@ -182,13 +171,6 @@ internal fun SetupPermissionsContent(
                 modifier = Modifier.padding(start = RovaTheme.spacing.sm),
             )
         }
-        CrowdContributionCard(
-            checked = state.crowdContribution,
-            saving = state.consentSaving,
-            enabled = !state.finishing,
-            error = state.consentError,
-            onChange = onCrowdContributionChange,
-        )
     }
 }
 
@@ -292,75 +274,5 @@ private fun SmallOutlinedAction(label: String, a11yLabel: String?, onClick: () -
             .then(if (a11yLabel != null) Modifier.semantics { contentDescription = a11yLabel } else Modifier),
     ) {
         Text(label, style = RovaTheme.typography.label, color = RovaTheme.colors.primary)
-    }
-}
-
-/** Separate, optional crowd-contribution consent (onboarding rules §6). Off by default. */
-@Composable
-private fun CrowdContributionCard(
-    checked: Boolean,
-    saving: Boolean,
-    enabled: Boolean,
-    error: ConsentSaveError?,
-    onChange: (Boolean) -> Unit,
-) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = RovaTheme.spacing.md, bottom = RovaTheme.spacing.md)
-            .background(RovaTheme.colors.surfaceCard, RovaTheme.shapes.medium)
-            .padding(RovaTheme.spacing.md),
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .toggleable(value = checked, enabled = enabled && !saving, role = Role.Switch, onValueChange = onChange),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.setup_consent_title),
-                style = RovaTheme.typography.titleSmall,
-                color = RovaTheme.colors.textPrimary,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-                enabled = enabled && !saving,
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = RovaTheme.colors.primaryStrong,
-                    checkedThumbColor = RovaTheme.colors.onPrimary,
-                ),
-            )
-        }
-        Text(
-            stringResource(R.string.setup_consent_body),
-            style = RovaTheme.typography.bodySmall,
-            color = RovaTheme.colors.textSecondary,
-            modifier = Modifier.padding(top = RovaTheme.spacing.xs),
-        )
-        Text(
-            stringResource(R.string.setup_consent_revoke),
-            style = RovaTheme.typography.bodySmall,
-            color = RovaTheme.colors.textSecondary,
-            modifier = Modifier.padding(top = RovaTheme.spacing.xs),
-        )
-        if (saving) {
-            Text(
-                stringResource(R.string.setup_saving),
-                style = RovaTheme.typography.labelSmall,
-                color = RovaTheme.colors.textPrimary,
-                modifier = Modifier.padding(top = RovaTheme.spacing.xs).semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
-        if (error != null) {
-            Text(
-                stringResource(if (error == ConsentSaveError.OFFLINE) R.string.setup_consent_offline else R.string.setup_consent_error),
-                style = RovaTheme.typography.bodySmall,
-                color = RovaTheme.semantic.error,
-                modifier = Modifier.padding(top = RovaTheme.spacing.xs).semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
     }
 }

@@ -1,5 +1,10 @@
 package com.rova.feature.profile
 
+import com.rova.core.designsystem.component.RovaArtwork
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.rova.core.designsystem.displayCopy
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,9 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
@@ -91,9 +94,13 @@ internal fun ProfileContent(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
 ) {
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
-            RovaToolbar(title = stringResource(R.string.profile_title).uppercase(), onBack = onBack)
+            RovaToolbar(title = stringResource(R.string.profile_title).uppercase(), onBack = onBack) {
+                androidx.compose.material3.IconButton(onClick = { onNavigate(SettingsRoute) }) {
+                    Icon(Icons.Outlined.Settings, stringResource(R.string.profile_menu_settings))
+                }
+            }
             UiStateContent(
                 state = state.profile,
                 modifier = Modifier.fillMaxSize(),
@@ -115,28 +122,32 @@ private fun ProfileBody(
 ) {
     val spacing = RovaTheme.spacing
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = spacing.md, vertical = spacing.md),
+        Modifier.fillMaxSize().padding(horizontal = spacing.lg, vertical = spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // No photo in the contract (B-18): initials only.
-        RovaAvatar(displayName = profile.displayName, size = 116.dp)
-        Spacer(Modifier.size(spacing.sm))
-        Text(
-            profile.displayName ?: stringResource(R.string.profile_name_missing),
-            style = RovaTheme.typography.title,
-            color = RovaTheme.colors.textPrimary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
-        )
-        profile.email?.let {
-            Text(it, style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary, textAlign = TextAlign.Center)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            RovaAvatar(displayName = profile.displayName?.displayCopy(), size = 80.dp)
+            Spacer(Modifier.width(spacing.md))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    profile.displayName?.displayCopy() ?: stringResource(R.string.profile_name_missing),
+                    style = RovaTheme.typography.title.copy(fontFamily = RovaTheme.typography.technical.fontFamily),
+                    color = RovaTheme.colors.textPrimary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() },
+                )
+                profile.email?.let {
+                    Text(it, style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary, textAlign = TextAlign.Center)
+                }
+                Spacer(Modifier.size(spacing.sm))
+                RovaSecondaryButton(
+                    text = stringResource(R.string.profile_edit),
+                    onClick = { onNavigate(EditProfileRoute) },
+                    leadingIcon = Icons.Outlined.Edit,
+                )
+            }
         }
-        Spacer(Modifier.size(spacing.sm))
-        RovaSecondaryButton(
-            text = stringResource(R.string.profile_edit),
-            onClick = { onNavigate(EditProfileRoute) },
-            leadingIcon = Icons.Outlined.Edit,
-        )
         Spacer(Modifier.size(spacing.md))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
             StatCard(
@@ -157,11 +168,7 @@ private fun ProfileBody(
         Spacer(Modifier.size(spacing.sm))
         PlusBanner(isPlus = state.isPlus, onClick = { onNavigate(PlusPlansRoute) })
         Spacer(Modifier.size(spacing.sm))
-        Column(
-            Modifier.fillMaxWidth()
-                .border(BorderStroke(1.dp, RovaTheme.colors.outline), RoundedCornerShape(12.dp))
-                .background(RovaTheme.colors.surfaceCard, RoundedCornerShape(12.dp)),
-        ) {
+        Column(Modifier.fillMaxWidth().weight(1f)) {
             MenuRow(Icons.AutoMirrored.Outlined.DirectionsWalk, stringResource(R.string.profile_menu_footprints)) { onNavigate(MyFootprintsRoute) }
             HorizontalDivider(color = RovaTheme.colors.outline)
             MenuRow(Icons.Outlined.BookmarkBorder, stringResource(R.string.profile_menu_wishlist)) { onNavigate(WishlistRoute) }
@@ -186,7 +193,7 @@ private fun ProfileBody(
 private fun StatCard(icon: ImageVector, count: Int?, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .heightIn(min = 60.dp)
+            .heightIn(min = 56.dp)
             .border(BorderStroke(1.dp, RovaTheme.colors.outline), RoundedCornerShape(12.dp))
             .background(RovaTheme.colors.surfaceCard, RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onClick)
@@ -207,38 +214,40 @@ private fun StatCard(icon: ImageVector, count: Int?, label: String, onClick: () 
 
 @Composable
 private fun PlusBanner(isPlus: Boolean, onClick: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth()
-            .background(RovaTheme.colors.surfaceSecondary, RoundedCornerShape(16.dp))
-            .padding(18.dp),
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick),
     ) {
-        RovaPlusLockup(decorative = false)
-        Spacer(Modifier.size(RovaTheme.spacing.xs))
-        Text(
-            stringResource(if (isPlus) R.string.profile_plus_active else R.string.profile_plus_tagline),
-            style = RovaTheme.typography.bodySmall,
-            color = RovaTheme.colors.textPrimary,
-        )
-        Spacer(Modifier.size(RovaTheme.spacing.sm))
-        RovaPrimaryButton(
-            text = stringResource(if (isPlus) R.string.profile_plus_view else R.string.profile_plus_explore),
-            onClick = onClick,
-        )
+        RovaArtwork(R.drawable.profile_sunset, Modifier.matchParentSize())
+        Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
+            0f to Color(0xED40261A), .5f to Color(0xAA40261A), 1f to Color.Transparent,
+        )))
+        Column(Modifier.fillMaxWidth(.72f).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            RovaPlusLockup(height = 18.dp, treatment = com.rova.core.brand.RovaBrandTreatment.Reversed, decorative = false)
+            Text(
+                stringResource(if (isPlus) R.string.profile_plus_active else R.string.profile_plus_tagline),
+                style = RovaTheme.typography.technical, color = Color.White,
+            )
+            Text(
+                stringResource(if (isPlus) R.string.profile_plus_view else R.string.profile_plus_explore),
+                color = Color(0xFF933F28), style = RovaTheme.typography.technical,
+                modifier = Modifier.background(Color(0xFFFFF3E6), RoundedCornerShape(24.dp)).padding(14.dp, 8.dp),
+            )
+        }
     }
 }
 
 @Composable
-private fun MenuRow(icon: ImageVector, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+private fun androidx.compose.foundation.layout.ColumnScope.MenuRow(icon: ImageVector, label: String, enabled: Boolean = true, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
-            .heightIn(min = RovaTheme.spacing.minTouchTarget)
+            .weight(1f)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = RovaTheme.spacing.md, vertical = RovaTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = RovaTheme.colors.textPrimary, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(RovaTheme.spacing.md))
-        Text(label, style = RovaTheme.typography.body, color = RovaTheme.colors.textPrimary, modifier = Modifier.weight(1f))
+        Text(label, style = RovaTheme.typography.technical, color = RovaTheme.colors.textPrimary, modifier = Modifier.weight(1f))
         Box(Modifier.size(22.dp)) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = RovaTheme.colors.textSecondary)
         }

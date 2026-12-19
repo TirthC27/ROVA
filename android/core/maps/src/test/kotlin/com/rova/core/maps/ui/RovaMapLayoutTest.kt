@@ -86,6 +86,7 @@ class RovaMapLayoutTest {
         clip: () -> Shape = { RectangleShape },
         resolver: MapStyleResolver = this.resolver,
         permission: Boolean = true,
+        onFailure: (() -> Unit)? = null,
         onPin: (EntityId) -> Unit = {},
     ) {
         compose.setContent {
@@ -99,6 +100,8 @@ class RovaMapLayoutTest {
                     contentDescription = null,
                     styleResolver = resolver,
                     hostFactory = factory,
+                    destinationPins = onFailure != null,
+                    onMapFailure = onFailure,
                     hasLocationPermission = { permission },
                 )
             }
@@ -175,10 +178,38 @@ class RovaMapLayoutTest {
     }
 
     @Test
+    fun `destination style failure notifies caller without remounting`() {
+        var failures = 0
+        setMap(content = { RovaMapContent() }, onFailure = { failures++ })
+        compose.waitForIdle()
+        compose.runOnIdle { hosts.single().listener!!.onStyleFailed() }
+        compose.waitForIdle()
+        assertEquals(1, failures)
+        assertEquals(1, hosts.size)
+    }
+
+    @Test
+    fun `retry after unavailable style resolves the newly installed package`() {
+        var source by mutableStateOf<MapSource>(MapSource.ConfiguredOnline)
+        var failures = 0
+        setMap(
+            content = { RovaMapContent(source = source) },
+            resolver = { if (it == MapSource.ConfiguredOnline) ResolvedMapStyle.NotConfigured else offline },
+            onFailure = { failures++ },
+        )
+        compose.waitForIdle()
+        assertEquals(1, failures)
+        assertTrue(hosts.isEmpty())
+        source = MapSource.OfflinePackageSource("goa")
+        compose.waitForIdle()
+        assertEquals(listOf<MapStyleSpec>(offline.spec), hosts.single().styles)
+    }
+
+    @Test
     fun `not configured shows an honest state and creates no map`() {
         setMap(content = { RovaMapContent() }, resolver = { ResolvedMapStyle.NotConfigured })
         compose.waitForIdle()
-        compose.onNodeWithText("Map not configured").assertIsDisplayed()
+        compose.onNodeWithText("Map unavailable").assertIsDisplayed()
         assertTrue(hosts.isEmpty())
     }
 

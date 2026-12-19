@@ -1,5 +1,7 @@
 package com.rova.feature.localawareness
 
+import com.rova.core.designsystem.displayCopy
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -153,7 +155,7 @@ internal fun LocalAwarenessContent(
             snackbar.showSnackbar(noticeText)
         }
     }
-    RovaBackground {
+    RovaBackground(illustrated = true) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
                 RovaToolbar(title = "", onBack = actions.onBack, actions = {
@@ -168,19 +170,6 @@ internal fun LocalAwarenessContent(
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
                 AreaRow(state, actions.onChooseArea, onSelectCategory)
-                if (state.simulatedLocation) {
-                    RovaPillTag(
-                        stringResource(R.string.la_simulated_location),
-                        style = RovaTagStyle.Muted,
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                    )
-                }
-                Text(
-                    stringResource(R.string.la_disclosure),
-                    style = RovaTheme.typography.bodySmall,
-                    color = RovaTheme.colors.textSecondary,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                )
                 when {
                     state.areaRequired -> RovaStateView(
                         StateViewKind.PERMISSION_DENIED,
@@ -274,7 +263,12 @@ private fun FilterButton(state: LocalAwarenessUiState, onSelectCategory: (LocalA
                 )
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            shape = RoundedCornerShape(20.dp),
+            containerColor = RovaTheme.colors.surfaceCard,
+        ) {
             state.categories.forEach { category ->
                 val selected = category.code == state.selectedCategory
                 DropdownMenuItem(
@@ -356,18 +350,21 @@ private fun TipCard(tip: LocalAwarenessTip, votingEnabled: Boolean, onOpen: () -
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(216.dp)
+                .aspectRatio(if (tip.photoUrl == null) 3.5f else 1.54f)
                 .clickable(role = Role.Button, onClick = onOpen)
                 .semantics { contentDescription = description },
         ) {
             val photo = tip.photoUrl
             if (photo != null) {
-                AsyncImage(model = photo, contentDescription = null, modifier = Modifier.fillMaxSize())
+                AsyncImage(model = photo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
-                PhotoUnavailable(Modifier.fillMaxSize())
+                Row(Modifier.fillMaxSize().padding(start = 70.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(tip.body, style = RovaTheme.typography.bodySmall, color = colors.textSecondary,
+                        maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
             }
             RovaAvatar(
-                displayName = tip.authorDisplayName,
+                displayName = tip.authorDisplayName?.displayCopy(),
                 size = 48.dp,
                 modifier = Modifier.padding(12.dp),
             )

@@ -5,6 +5,16 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import com.rova.core.brand.RovaBrandMark
+import com.rova.core.brand.RovaWordmark
+import com.rova.core.designsystem.component.RovaBackground
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +43,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.rova.app.R
-import com.rova.core.designsystem.component.RovaDemoRibbon
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.SideEffect
+import androidx.core.view.WindowCompat
 import com.rova.core.designsystem.component.RovaNavigationBar
 import com.rova.core.designsystem.component.RovaNavigationItem
 import com.rova.core.designsystem.component.RovaStatusBanner
@@ -68,7 +84,17 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel
     val showBottomBar = TopLevelTab.entries.any { currentDestination.isOn(it.routeClass) }
 
     val startRoute by viewModel.startRoute.collectAsStateWithLifecycle()
-    val showRibbon by viewModel.showDemoRibbon.collectAsStateWithLifecycle()
+    val fullBleed = currentDestination.isOn(SignInRoute::class)
+    val view = LocalView.current
+    val lightSurface = !fullBleed && RovaTheme.colors.background.luminance() > 0.5f
+    SideEffect {
+        val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = lightSurface
+            isAppearanceLightNavigationBars = lightSurface
+        }
+    }
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     val pendingDeepLink by viewModel.pendingDeepLink.collectAsStateWithLifecycle()
     val sessionExpired by viewModel.sessionExpired.collectAsStateWithLifecycle()
@@ -105,7 +131,7 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel
 
     Scaffold(
         containerColor = RovaTheme.colors.background,
-        topBar = { if (showRibbon) RovaDemoRibbon() },
+        contentWindowInsets = if (fullBleed) WindowInsets(0, 0, 0, 0) else WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
@@ -113,8 +139,8 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            if (!isOnline && startRoute != null) {
+        Column(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) {
+            if (!fullBleed && !isOnline && startRoute != null) {
                 RovaStatusBanner(
                     text = stringResource(R.string.offline_banner_title),
                     kind = StateViewKind.OFFLINE,
@@ -127,8 +153,28 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel
                 modifier = Modifier.weight(1f),
             ) {
                 // Blank while the system splash is kept on screen (setKeepOnScreenCondition).
-                composable<StartRoute> { Box(Modifier.fillMaxSize()) }
+                composable<StartRoute> { StartupArtwork() }
                 featureEntries.forEach { entry -> with(entry) { register(navigator) } }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun StartupArtwork() {
+    RovaBackground {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                RovaBrandMark(height = 72.dp, clearSpace = 0.dp)
+                RovaWordmark(Modifier.padding(top = 22.dp), height = 34.dp, clearSpace = 0.dp, decorative = false)
+            }
+            Row(Modifier.padding(top = 240.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                repeat(5) { index ->
+                    val distance = kotlin.math.abs(index - 2)
+                    Box(Modifier.size((7 - distance * 2).dp)
+                        .background(RovaTheme.colors.primary.copy(alpha = 1f - distance * .36f), CircleShape))
+                }
             }
         }
     }

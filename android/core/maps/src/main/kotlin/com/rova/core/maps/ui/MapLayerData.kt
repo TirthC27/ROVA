@@ -47,6 +47,7 @@ data class MapLayerColors(
     val selectedRing: Int,
     val outline: Int,
     val userDot: Int,
+    val destinationPins: Boolean = false,
 ) {
     fun forShape(shape: PinShape): Int = when (shape) {
         PinShape.CIRCLE -> crowdLow

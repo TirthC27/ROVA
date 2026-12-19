@@ -45,8 +45,12 @@ fun RovaOrganicImageCard(
     onClickLabel: String? = null,
     shape: RovaOrganicShape = RovaTheme.shapes.organic,
     minHeight: Dp = 220.dp,
+    compact: Boolean = false,
     topStart: @Composable () -> Unit = {},
     topEnd: @Composable () -> Unit = {},
+    /** Optional trailing element on the scrim band, for example the crowd badge. */
+    bottomEnd: (@Composable () -> Unit)? = null,
+    titleAtTop: Boolean = false,
     image: @Composable BoxScope.() -> Unit,
 ) {
     val colors = RovaTheme.colors
@@ -55,7 +59,8 @@ fun RovaOrganicImageCard(
     } else {
         Modifier
     }
-    val fadePx = with(LocalDensity.current) { ScrimFade.toPx() }
+    val fade = if (compact) 10.dp else ScrimFade
+    val fadePx = with(LocalDensity.current) { fade.toPx() }
     // A clickable card already merges its text into one focusable node; only a static card
     // needs its own merge boundary (a nested boundary would split the label from the action).
     val textSemantics = if (onClick == null) Modifier.semantics(mergeDescendants = true) { } else Modifier
@@ -79,7 +84,20 @@ fun RovaOrganicImageCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top,
             ) {
-                Box(Modifier.padding(top = shape.startTopInset + RovaTheme.spacing.sm)) { topStart() }
+                Row(Modifier.weight(1f).padding(top = shape.startTopInset + RovaTheme.spacing.sm)) {
+                    topStart()
+                    if (titleAtTop) {
+                        Column(Modifier.weight(1f).then(textSemantics)) {
+                            Text(title, style = RovaTheme.typography.titleSmall, color = colors.onScrim,
+                                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                modifier = Modifier.semantics { heading() })
+                            if (subtitle != null && !compact) {
+                                Text(subtitle, style = RovaTheme.typography.labelSmall, color = colors.onScrim,
+                                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
                 Box(Modifier.padding(top = shape.endTopInset + RovaTheme.spacing.sm)) { topEnd() }
             }
             Column(
@@ -92,17 +110,24 @@ fun RovaOrganicImageCard(
                             endY = fadePx,
                         ),
                     )
-                    .padding(start = RovaTheme.spacing.md, end = RovaTheme.spacing.md, top = ScrimFade, bottom = RovaTheme.spacing.md)
+                    .padding(start = RovaTheme.spacing.md, end = RovaTheme.spacing.md, top = fade, bottom = if (compact) 8.dp else RovaTheme.spacing.md)
                     .then(textSemantics),
             ) {
-                Text(
-                    text = title,
-                    style = RovaTheme.typography.headline,
-                    color = colors.onScrim,
-                    modifier = Modifier.semantics { heading() },
-                )
-                if (subtitle != null) {
-                    Text(text = subtitle, style = RovaTheme.typography.body, color = colors.onScrim)
+                if (titleAtTop) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomEnd) { bottomEnd?.invoke() }
+                } else Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RovaTheme.spacing.sm)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = title,
+                            style = if (compact) RovaTheme.typography.titleSmall else RovaTheme.typography.headline,
+                            color = colors.onScrim,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        if (subtitle != null) {
+                            Text(text = subtitle, style = RovaTheme.typography.body, color = colors.onScrim)
+                        }
+                    }
+                    bottomEnd?.invoke()
                 }
             }
         }

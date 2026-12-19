@@ -1,23 +1,38 @@
 package com.rova.feature.onboarding
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Dp
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,17 +42,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.rova.core.brand.RovaWordmark
-import com.rova.core.designsystem.component.RovaBackground
-import com.rova.core.designsystem.component.RovaNextButton
-import com.rova.core.designsystem.component.RovaProgressDots
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.navigation.RovaNavigator
-import com.rova.core.navigation.SignInRoute
 import kotlinx.coroutines.launch
 
 internal data class IntroPage(@StringRes val headline: Int, @StringRes val body: Int)
@@ -51,8 +60,8 @@ internal val introPages = listOf(
 /** INV-ONB-01..03. User-controlled pager only: no auto-advance (onboarding rules §5). */
 @Composable
 fun IntroScreen(navigator: RovaNavigator, viewModel: IntroViewModel = hiltViewModel()) {
-    val completed by viewModel.completed.collectAsStateWithLifecycle()
-    LaunchedEffect(completed) { if (completed) navigator.replaceAll(SignInRoute) }
+    val destination by viewModel.destination.collectAsStateWithLifecycle()
+    LaunchedEffect(destination) { destination?.let { navigator.replaceAll(it) } }
     IntroContent(onComplete = viewModel::complete)
 }
 
@@ -62,76 +71,89 @@ internal fun IntroContent(onComplete: () -> Unit) {
     val scope = rememberCoroutineScope()
     val reducedMotion = RovaTheme.motion.reducedMotion
     fun goTo(page: Int) {
-        scope.launch { if (reducedMotion) pagerState.scrollToPage(page) else pagerState.animateScrollToPage(page) }
+        scope.launch { if (reducedMotion) pagerState.scrollToPage(page) else pagerState.animateScrollToPage(page, animationSpec = tween(300)) }
     }
     // System back on pages 2 and 3 returns to the previous page; on page 1 it exits.
     BackHandler(enabled = pagerState.currentPage > 0) { goTo(pagerState.currentPage - 1) }
 
-    RovaBackground {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = RovaTheme.spacing.md, vertical = RovaTheme.spacing.xs)) {
-                RovaWordmark(Modifier.align(Alignment.Center), decorative = false)
-                TextButton(onClick = onComplete, modifier = Modifier.align(Alignment.CenterEnd)) {
-                    Text(
-                        stringResource(R.string.intro_skip).uppercase(),
-                        style = RovaTheme.typography.label,
-                        color = RovaTheme.colors.textPrimary,
-                    )
-                }
-            }
-            HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { index ->
-                IntroPageContent(introPages[index])
-            }
+    val ink = Color(0xFF391B12)
+    val rust = Color(0xFFBE5B32)
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFFFCF2E6))) {
+        val unit = maxWidth / 504
+        val header = maxOf(maxHeight * .078f, 52.dp)
+        val footer = maxOf(maxHeight * .135f, 64.dp)
+        Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = RovaTheme.spacing.screenHorizontal, vertical = RovaTheme.spacing.lg),
+                Modifier.fillMaxWidth().height(header).padding(start = unit * 39, end = unit * 29),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                RovaProgressDots(count = introPages.size, activeIndex = pagerState.currentPage)
-                val last = pagerState.currentPage == introPages.lastIndex
-                RovaNextButton(
-                    onClick = { if (last) onComplete() else goTo(pagerState.currentPage + 1) },
-                    contentDescription = stringResource(if (last) R.string.intro_next_last_a11y else R.string.intro_next_a11y),
+                Image(painterResource(R.drawable.intro_wordmark), "ROVA", Modifier.size(unit * 114, unit * 28))
+                Text(
+                    stringResource(R.string.intro_skip).uppercase(),
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onComplete).padding(8.dp, 12.dp),
+                    fontFamily = FontFamily.Monospace, fontSize = (unit.value * 21).sp,
+                    letterSpacing = (unit.value * 1.6f).sp, color = ink,
                 )
+            }
+            HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { index ->
+                IntroPageContent(index, introPages[index], unit, ink)
+            }
+            Row(
+                Modifier.fillMaxWidth().height(footer).padding(start = unit * 41, end = unit * 34),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(unit * 18)) {
+                    repeat(introPages.size) { i ->
+                        val dot = Modifier.size(unit * 18)
+                        Box(if (pagerState.currentPage == i) dot.background(rust, CircleShape)
+                            else dot.border(unit * 2.3f, ink, CircleShape))
+                    }
+                }
+                val last = pagerState.currentPage == introPages.lastIndex
+                val label = stringResource(if (last) R.string.intro_next_last_a11y else R.string.intro_next_a11y)
+                Canvas(
+                    Modifier.size(unit * 70).background(rust, CircleShape)
+                        .semantics { contentDescription = label }
+                        .clickable(role = Role.Button) { if (last) onComplete() else goTo(pagerState.currentPage + 1) },
+                ) {
+                    val k = size.width / 70
+                    fun segment(x: Float, y: Float) = drawLine(
+                        Color.White, Offset(x * k, y * k), Offset(50 * k, 35 * k), 3.6f * k, StrokeCap.Round,
+                    )
+                    segment(20f, 35f)
+                    segment(40f, 25f)
+                    segment(40f, 45f)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun IntroPageContent(page: IntroPage) {
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = RovaTheme.spacing.screenHorizontal),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        // Illustration slot (A-ART-01): static placeholder until the approved art exists.
-        Box(
-            Modifier
-                .fillMaxWidth(0.8f)
-                .aspectRatio(1f)
-                .background(RovaTheme.colors.surfaceSecondary, RovaTheme.shapes.large),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                stringResource(R.string.intro_illustration_pending),
-                style = RovaTheme.typography.labelSmall,
-                color = RovaTheme.colors.textSecondary,
-            )
+private fun IntroPageContent(index: Int, page: IntroPage, unit: Dp, ink: Color) {
+    val artwork = when (index) {
+        0 -> R.drawable.intro_1
+        1 -> R.drawable.intro_2
+        else -> R.drawable.intro_3
+    }
+    Column(Modifier.fillMaxSize()) {
+        Image(painterResource(artwork), null, Modifier.fillMaxWidth().weight(1f))
+        val titleSize = unit.value * when (index) {
+            0 -> 37.5f
+            1 -> 33.5f
+            else -> 36f
         }
         Text(
-            stringResource(page.headline),
-            style = RovaTheme.typography.headline,
-            color = RovaTheme.colors.textPrimary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = RovaTheme.spacing.xl).semantics { heading() },
+            stringResource(page.headline), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+            fontSize = titleSize.sp, lineHeight = (unit.value * 48).sp, color = ink,
+            modifier = Modifier.padding(start = unit * (if (index == 1) 31 else 37)).semantics { heading() },
         )
         Text(
-            stringResource(page.body),
-            style = RovaTheme.typography.body,
-            color = RovaTheme.colors.textSecondary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = RovaTheme.spacing.sm, bottom = 8.dp),
+            stringResource(page.body), fontFamily = FontFamily.Monospace, color = ink,
+            fontSize = (unit.value * 25).sp, lineHeight = (unit.value * 33).sp,
+            modifier = Modifier.padding(horizontal = unit * 40, vertical = unit * 17),
         )
     }
 }
