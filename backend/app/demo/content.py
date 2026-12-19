@@ -140,3 +140,17 @@ FAMOUS = {
     "Se Cathedral",
     "Reis Magos Fort",
 }
+
+# Places saved by several simulated community users (Explore "Nearby Favourites", Quiet Nearby hero).
+COMMUNITY_FAVOURITES = [
+    "Palolem Beach",
+    "Patnem Beach",
+    "Agonda Beach",
+    "Butterfly Beach",
+    "Cola Beach",
+    "Cabo de Rama",
+    "Baga Beach",
+    "Arambol Beach",
+    "Fort Aguada",
+    "Chapora Fort",
+]

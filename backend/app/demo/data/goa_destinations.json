@@ -337,7 +337,18 @@
    "source": "wikidata",
    "opening_hours": null,
    "hours_source": null,
-   "photo": null
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Nanda_Lake_Curchorem.jpg",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Nanda_Lake_Curchorem.jpg/960px-Nanda_Lake_Curchorem.jpg",
+    "width": 4000,
+    "height": 1868,
+    "author": "JosephAssisFernandes",
+    "license_name": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution_text": "Nanda Lake Curchorem.jpg / JosephAssisFernandes / CC BY-SA 4.0 / Wikimedia Commons",
+    "source_ref": "Nanda Lake Curchorem.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Nanda_Lake_Curchorem.jpg"
+   }
   },
   {
    "qid": "Q116290785",
@@ -1047,7 +1058,18 @@
    "source": "wikidata",
    "opening_hours": null,
    "hours_source": null,
-   "photo": null
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Grande_Island%2C_Vasco-da-Gama.jpg",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Grande_Island%2C_Vasco-da-Gama.jpg/960px-Grande_Island%2C_Vasco-da-Gama.jpg",
+    "width": 3280,
+    "height": 1840,
+    "author": "Goan VR",
+    "license_name": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution_text": "Grande Island, Vasco-da-Gama.jpg / Goan VR / CC BY-SA 4.0 / Wikimedia Commons",
+    "source_ref": "Grande Island, Vasco-da-Gama.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Grande_Island%2C_Vasco-da-Gama.jpg"
+   }
   },
   {
    "qid": "Q26788229",
@@ -1197,7 +1219,18 @@
    "source": "wikidata",
    "opening_hours": null,
    "hours_source": null,
-   "photo": null
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Arambol_beach.jpg",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Arambol_beach.jpg/960px-Arambol_beach.jpg",
+    "width": 4496,
+    "height": 3000,
+    "author": "Danysh ahmad",
+    "license_name": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution_text": "Arambol beach / Danysh ahmad / CC BY-SA 4.0 / Wikimedia Commons",
+    "source_ref": "Arambol beach.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Arambol_beach.jpg"
+   }
   },
   {
    "qid": "Q26794543",
@@ -4759,7 +4792,18 @@
    "source": "osm-destinations",
    "opening_hours": null,
    "hours_source": null,
-   "photo": null
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Rajbagh_view_Goa.JPG",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Rajbagh_view_Goa.JPG/1280px-Rajbagh_view_Goa.JPG",
+    "width": 4608,
+    "height": 3456,
+    "author": "NILESH WARADKAR",
+    "license_name": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution_text": "Rajbagh view Goa / NILESH WARADKAR / CC BY-SA 4.0 / Wikimedia Commons",
+    "source_ref": "Rajbagh view Goa.JPG",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Rajbagh_view_Goa.JPG"
+   }
   },
   {
    "qid": "way/1326440843",
@@ -5515,7 +5559,18 @@
    "source": "osm-destinations",
    "opening_hours": null,
    "hours_source": null,
-   "photo": null
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Butterflybeach.jpg",
+    "thumbnail_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Butterflybeach.jpg/1280px-Butterflybeach.jpg",
+    "width": 9248,
+    "height": 6936,
+    "author": "Ashi ashlesh",
+    "license_name": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution_text": "Butterflybeach.jpg / Ashi ashlesh / CC BY-SA 4.0 / Wikimedia Commons",
+    "source_ref": "Butterflybeach.jpg",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Butterflybeach.jpg"
+   }
   },
   {
    "qid": "way/409239168",

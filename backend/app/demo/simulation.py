@@ -94,18 +94,31 @@ async def tick(session: AsyncSession, now: datetime | None = None) -> int:
     since = now - timedelta(days=7)
     sims = (
         await session.execute(
-            select(Destination.id, Destination.category, func.max(CrowdAggregate.contributor_count))
+            select(Destination.id, Destination.name, Destination.category, func.max(CrowdAggregate.contributor_count))
             .join(CrowdAggregate, CrowdAggregate.destination_id == Destination.id)
             .where(CrowdAggregate.window_start > since)
-            .group_by(Destination.id, Destination.category)
+            .group_by(Destination.id, Destination.name, Destination.category)
         )
     ).all()
     inserted = 0
-    for dest_id, cat, peak in sims:
+    # Stagger South Goa activity so the nearby beaches do not all peak together.
+    # Only observations are seeded. The normal privacy and ranking rules compute the levels.
+    activity = {
+        "Butterfly Beach": 44,
+        "Agonda Beach": 38,
+        "Cola Beach": 8,
+        "Cabo de Rama": 7,
+        "Palolem Beach": 85,
+        "Patnem Beach": 12,
+        "Rajbag Beach": 6,
+    }
+    for dest_id, name, cat, peak in sims:
         popularity = min(1.5, max(0.1, (peak or 10) / 90))
         for back in range(3):
             ws = window_floor(now, wm) - timedelta(minutes=wm * back)
             n = simulated_count(dest_id, cat, popularity, ws)
+            if name in activity:
+                n = round(activity[name] * (0.94 + 0.12 * _curve(cat, ws.astimezone(IST).hour)))
             if n == 0:
                 continue
             values = [

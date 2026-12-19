@@ -18,7 +18,7 @@ import uuid
 from datetime import timedelta
 from pathlib import Path
 
-from sqlalchemy import select, text, update
+from sqlalchemy import func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -48,6 +48,12 @@ from app.domains.notifications.service import create_notification
 from app.domains.users.models import AuthIdentity, User, UserConsent, UserPreferences, UserRole
 
 DATA = Path(__file__).parent / "data"
+TIP_MEDIA = {
+    "Cash only here": ("Palolem_Shops_(87405919).jpeg", "Alexandre Ultré", "3.0"),
+    "Taxi overcharge": ("Madgaon_Railway_station_Entrance.jpg", "iMahesh", "4.0"),
+    "Shacks open late": ("Cola_Beach_Bay_South_Goa_Jan19_DSC06186.jpg", "Timothy A. Gonsalves", "4.0"),
+    "ATM queue at weekends": ("Sunset_at_Agonda_Beach.jpg", "Mahabalaindia", "4.0"),
+}
 KEEP = {
     "alembic_version",
     "plans",
@@ -178,6 +184,25 @@ async def _user(
 
 def _token(user_id: uuid.UUID, product: str, qty: int, nonce: str) -> str:
     return f"demo:{billing_account_id(user_id)}:{product}:{qty}:{nonce}"
+
+
+async def attach_tip_photo(session: AsyncSession, report: LocalAwarenessReport) -> None:
+    """Attach licensed local photos only to the matching private seed reports."""
+    from app.domains.media.service import store_upload
+
+    fixture = TIP_MEDIA.get(report.title)
+    if not fixture or report.photo_upload_id or not get_settings().is_demo:
+        return
+    filename, author, version = fixture
+    upload = await store_upload(
+        session, report.author_user_id, "local_awareness", (DATA / "awareness" / filename).read_bytes()
+    )
+    report.photo_upload_id = upload.id
+    report.body += (
+        f"\n\nPhoto: {author} · CC BY-SA {version}"
+        f"\nhttps://commons.wikimedia.org/wiki/File:{filename}"
+        f"\nhttps://creativecommons.org/licenses/by-sa/{version}/"
+    )
 
 
 async def seed(session: AsyncSession, with_maps: bool = False, build_date: str = "20261216") -> dict:
@@ -348,6 +373,7 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
             valid_until=utcnow() - timedelta(hours=hours) + timedelta(days=30),
         )
         session.add(rep)
+        await attach_tip_photo(session, rep)
         await session.flush()
         for uid in rng.sample(community[:45], rng.randint(2, 14)):
             session.add(LocalAwarenessVote(report_id=rep.id, user_id=uid, value=1 if rng.random() < 0.85 else -1))
@@ -358,10 +384,29 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
         downvotes = (select count(*) from local_awareness_votes v where v.report_id=r.id and v.value=-1)""")
     )
 
+    # Personal history for the returning Plus account. No public review or points award.
+    for index, place in enumerate(("Agonda Beach", "Cola Beach")):
+        if place in dest_ids:
+            session.add(Footprint(
+                user_id=acc["plus"], destination_id=dest_ids[place],
+                visited_at=utcnow() - timedelta(days=4 + index * 5),
+                location_verified=False, visibility="private", experience_tags=["peaceful"],
+            ))
+
     # Wishlist + alerts for the traveller
     for n in ["Cola Beach", "Agonda Beach", "Dudhsagar Falls", "Cabo de Rama", "Butterfly Beach", "Arambol Beach"]:
         if n in dest_ids:
             session.add(WishlistItem(user_id=acc["traveller"], destination_id=dest_ids[n]))
+    for key in ("plus", "creator"):
+        for name in ("Cola Beach", "Agonda Beach", "Palolem Beach"):
+            if name in dest_ids:
+                session.add(WishlistItem(user_id=acc[key], destination_id=dest_ids[name]))
+    # Community saves for well-known places, so Explore "Nearby Favourites" (>= community_min_cohort distinct
+    # users) and the Quiet Nearby hero have real community signal in both South and North Goa.
+    for n in content.COMMUNITY_FAVOURITES:
+        if n in dest_ids:
+            for uid in rng.sample(community, rng.randint(4, 12)):
+                session.add(WishlistItem(user_id=uid, destination_id=dest_ids[n]))
     for n, lvl in (("Cola Beach", "low"), ("Baga Beach", "high")):
         if n in dest_ids:
             session.add(CrowdAlertSubscription(user_id=acc["traveller"], destination_id=dest_ids[n], trigger_level=lvl))
@@ -373,10 +418,15 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
         for n in names
         if cats[dest_ids[n]] in ("beach", "fort", "religious_site", "waterfall", "island", "heritage_site", "museum")
     ]
+    # Famous places and community favourites always have simulated data; the honest gaps fall elsewhere.
+    keep = content.FAMOUS | set(content.COMMUNITY_FAVOURITES)
+    sim_names = [n for n in sim_names if n in keep] + [n for n in sim_names if n not in keep]
     profiles = {
         dest_ids[n]: (cats[dest_ids[n]], 1.2 if n in content.FAMOUS else rng.uniform(0.25, 0.8))
         for n in sim_names[: max(1, int(len(sim_names) * 0.7))]
     }  # ~30% kept without data (honest gaps)
+    if "Rajbag Beach" in dest_ids:
+        profiles[dest_ids["Rajbag Beach"]] = ("beach", 0.85)
     hist = await simulation.seed_history(session, profiles)
     trained = {"ready": 0}
     for d in profiles:
@@ -436,7 +486,7 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
         "prediction_models": trained,
         "conditions": conditions,
         "local_awareness": len(content.LOCAL_AWARENESS),
-        "footprints": len(fps) + 5,
+        "footprints": int(await session.scalar(select(func.count()).select_from(Footprint))),
         "referrals_joined": 40,
         "referrals_paid_monthly": 26,
         "map_packages": maps,
