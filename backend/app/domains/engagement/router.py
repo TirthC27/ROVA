@@ -185,6 +185,7 @@ async def _footprint_out(session: AsyncSession, rows: list[FootprintRow]) -> lis
                 visibility=r.visibility,
                 experience_tags=r.experience_tags,
                 review=r.review,
+                sticker_id=r.sticker_id,
                 photo_url=media.photo_url(photos.get(r.photo_upload_id), r.user_id),
                 points_awarded=e[0] if e and e[1] == str(r.id) else 0,
                 same_experience_count=r.same_experience_count,
@@ -265,6 +266,7 @@ async def create_footprint(
             visibility="community" if body.share_with_community else "private",
             experience_tags=list(dict.fromkeys(body.experience_tags)),
             review=body.review.strip() if body.review else None,
+            sticker_id=body.sticker_id,
             photo_upload_id=await media.claim_for(session, body.photo_upload_id, p.user_id, "footprint"),
         )
         session.add(fp)
@@ -434,6 +436,7 @@ async def community(
             destination=sums[r.destination_id],
             experience_tags=r.experience_tags,
             review=r.review,
+            sticker_id=r.sticker_id,
             photo_url=media.photo_url(photos.get(r.photo_upload_id), p.user_id if p else None),
             verified=r.location_verified,
             visited_on=r.visited_at.date(),

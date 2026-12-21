@@ -107,6 +107,7 @@ data class CommunityFootprintsUiState(
     val signedIn: Boolean = false,
     /** Server `points_balance`; null when signed out or not loaded. Never a client value. */
     val pointsBalance: Int? = null,
+    val loadingPoints: Boolean = false,
     val reacting: Set<EntityId> = emptySet(),
     val notice: FpNotice? = null,
     val signInRequested: Boolean = false,
@@ -145,8 +146,11 @@ class CommunityFootprintsViewModel @Inject constructor(
     }
 
     private suspend fun loadBalance() {
+        _state.update { it.copy(loadingPoints = true) }
         val result = footprints.wallet()
-        if (result is DataResult.Success) _state.update { it.copy(pointsBalance = result.data.balance) }
+        _state.update { state ->
+            state.copy(loadingPoints = false, pointsBalance = (result as? DataResult.Success)?.data?.balance?.takeIf { state.signedIn })
+        }
     }
 
     private suspend fun applyArea(selection: AreaSelection) {
@@ -247,6 +251,7 @@ class CommunityFootprintsViewModel @Inject constructor(
 
     /** After the detail screen: re-read reaction counts from the repository's loaded pages. */
     fun syncFromRepository() {
+        if (_state.value.signedIn && !_state.value.loadingPoints) viewModelScope.launch { loadBalance() }
         val content = _state.value.feed as? UiState.Content ?: return
         viewModelScope.launch {
             val updated = content.data.items.mapNotNull { item ->
@@ -343,6 +348,8 @@ data class LeaveFootprintUiState(
     val choices: List<DestinationSummary> = emptyList(),
     val tags: Set<ExperienceTag> = emptySet(),
     val review: String = "",
+    val stickerId: String? = null,
+    val photoUploadId: String? = null,
     val share: Boolean = false,
     val signedIn: Boolean = false,
     val consentGranted: Boolean = false,
@@ -425,6 +432,10 @@ class LeaveFootprintViewModel @Inject constructor(
         it.copy(tags = next)
     }
 
+    fun onMedia(sticker: String?, photo: String?) = edit {
+        it.copy(stickerId = sticker, photoUploadId = photo)
+    }
+
     fun onReview(value: String) = edit { it.copy(review = value.take(REVIEW_MAX)) }
 
     fun setShare(share: Boolean) {
@@ -474,6 +485,8 @@ class LeaveFootprintViewModel @Inject constructor(
                 accuracyMeters = accuracy.toDouble(),
                 observedAt = Instant.ofEpochMilli(fix.timeMillis).takeIf { fix.timeMillis > 0 } ?: Instant.now(),
                 experienceTags = s.tags,
+                stickerId = s.stickerId,
+                photoUploadId = s.photoUploadId,
                 review = s.review.trim().ifEmpty { null },
                 shareWithCommunity = s.share,
             )
@@ -499,7 +512,7 @@ class LeaveFootprintViewModel @Inject constructor(
 
     internal companion object {
         const val MAX_TAGS = 6
-        const val REVIEW_MAX = 200
+        const val REVIEW_MAX = 100
         const val MAX_ACCURACY_M = 200f
         const val NEARBY_RADIUS_M = 2_000
         const val MAX_CHOICES = 5

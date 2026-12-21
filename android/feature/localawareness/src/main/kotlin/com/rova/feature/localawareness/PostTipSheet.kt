@@ -41,6 +41,7 @@ internal fun PostTipSheet(
     onCategory: (LocalAwarenessCategoryCode) -> Unit,
     onTitle: (String) -> Unit,
     onBody: (String) -> Unit,
+    onMedia: (String?, String?) -> Unit,
     onLocationLabel: (String) -> Unit,
     onGrantConsent: () -> Unit,
     onSignIn: () -> Unit,
@@ -72,7 +73,7 @@ internal fun PostTipSheet(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                null -> PostForm(state, categories.orEmpty(), onCategory, onTitle, onBody, onLocationLabel, onSubmit)
+                null -> PostForm(state, categories.orEmpty(), onCategory, onTitle, onBody, onMedia, onLocationLabel, onSubmit)
             }
         }
     }
@@ -86,6 +87,7 @@ private fun PostForm(
     onCategory: (LocalAwarenessCategoryCode) -> Unit,
     onTitle: (String) -> Unit,
     onBody: (String) -> Unit,
+    onMedia: (String?, String?) -> Unit,
     onLocationLabel: (String) -> Unit,
     onSubmit: () -> Unit,
 ) {
@@ -129,6 +131,7 @@ private fun PostForm(
         supportingText = { Counter(state.locationLabel.length, PostTipViewModel.LABEL_MAX) },
         modifier = Modifier.fillMaxWidth(),
     )
+    com.rova.core.ui.ContributionMedia("local_awareness", state.stickerId, state.photoUploadId, !state.submitting, onMedia)
     Text(stringResource(R.string.la_post_location_note), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
     state.locationProblem?.let { problem ->
         RovaStatusBanner(
@@ -147,14 +150,14 @@ private fun PostForm(
     RovaPrimaryButton(
         stringResource(R.string.la_post_submit),
         onClick = onSubmit,
-        enabled = !state.submitting && categories.isNotEmpty(),
+        enabled = !state.submitting && categories.isNotEmpty() && (state.stickerId != null || state.photoUploadId != null),
         modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
     )
 }
 
 @Composable
 private fun Counter(length: Int, max: Int) {
-    Text(stringResource(R.string.la_post_counter, length, max))
+    Text("${max - length} remaining")
 }
 
 @Composable

@@ -304,4 +304,17 @@ class LocalAwarenessViewModelsTest {
         vm.submit(null)
         assertEquals(PostGate.CONSENT, vm.state.value.gate)
     }
+
+    @Test
+    fun stickerReplacementAndPhotoPrecedence() {
+        val vm = postVm()
+        vm.onMedia("bus", null)
+        vm.onMedia("taxi", null)
+        assertEquals("taxi", vm.state.value.stickerId)
+        vm.onMedia(null, "uploaded-id")
+        assertNull(vm.state.value.stickerId)
+        assertEquals("uploaded-id", vm.state.value.photoUploadId)
+        vm.onBody("x".repeat(81))
+        assertEquals(80, vm.state.value.body.length)
+    }
 }

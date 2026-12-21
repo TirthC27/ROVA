@@ -29,6 +29,7 @@ data class Footprint(
     val sameExperienceCount: Int,
     val helpfulCount: Int,
     val createdAt: Instant,
+    val stickerId: String? = null,
 )
 
 /**
@@ -46,6 +47,7 @@ data class CommunityFootprint(
     val sameExperienceCount: Int,
     val helpfulCount: Int,
     val myReactions: Set<ReactionKind>,
+    val stickerId: String? = null,
 )
 
 /** A client-composed preview of community footprints for the Explore screen. */
@@ -89,6 +91,8 @@ data class FootprintDraft(
     val review: String? = null,
     /** Requires the `community_sharing` consent and a verified location. */
     val shareWithCommunity: Boolean = false,
+    val stickerId: String? = null,
+    val photoUploadId: String? = null,
 ) {
     override fun toString(): String = "FootprintDraft(destinationId=$destinationId, location=<redacted>)"
 }

@@ -1,5 +1,7 @@
 # Screen spec: Profile, Wishlist, Notifications, Settings and Privacy, Help and Support
 
+> [Owner UI rules](../OWNER_UI.md) take precedence over older design notes below. The private APK uses consumer-facing copy with no environment indicators.
+
 Owner modules (Lane H): `feature/profile` (Profile, Edit Profile), `feature/wishlist`, `feature/notifications`, `feature/settings` (Settings and Privacy, consents, account deletion), `feature/support`. My Footprints is drawn on the profile board and lives in `feature/footprints` (Lane F).
 
 Inventory IDs:

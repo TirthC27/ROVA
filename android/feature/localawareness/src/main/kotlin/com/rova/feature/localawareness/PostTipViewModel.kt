@@ -37,6 +37,8 @@ data class PostTipUiState(
     val category: LocalAwarenessCategoryCode? = null,
     val title: String = "",
     val body: String = "",
+    val stickerId: String? = null,
+    val photoUploadId: String? = null,
     val locationLabel: String = "",
     val signedIn: Boolean = false,
     /** Null until the profile is known. */
@@ -95,6 +97,10 @@ class PostTipViewModel @Inject constructor(
     fun onCategory(code: LocalAwarenessCategoryCode) = edit { it.copy(category = code, invalidFields = it.invalidFields - TipField.CATEGORY) }
 
     fun onTitle(value: String) = edit { it.copy(title = value.take(TITLE_MAX), invalidFields = it.invalidFields - TipField.TITLE) }
+
+    fun onMedia(sticker: String?, photo: String?) = edit {
+        it.copy(stickerId = sticker, photoUploadId = photo)
+    }
 
     fun onBody(value: String) = edit { it.copy(body = value.take(BODY_MAX), invalidFields = it.invalidFields - TipField.BODY) }
 
@@ -161,6 +167,8 @@ class PostTipViewModel @Inject constructor(
             val draft = LocalAwarenessTipDraft(
                 category = s.category!!,
                 title = s.title.trim(),
+                stickerId = s.stickerId,
+                photoUploadId = s.photoUploadId,
                 body = s.body.trim(),
                 locationLabel = s.locationLabel.trim(),
                 subjectLocation = fix.coordinates,
@@ -206,7 +214,7 @@ class PostTipViewModel @Inject constructor(
         const val TITLE_MIN = 3
         const val TITLE_MAX = 60
         const val BODY_MIN = 3
-        const val BODY_MAX = 280
+        const val BODY_MAX = 80
         const val LABEL_MIN = 2
         const val LABEL_MAX = 80
         const val MAX_ACCURACY_M = 500f

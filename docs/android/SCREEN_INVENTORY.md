@@ -1,5 +1,7 @@
 # Reference-to-screen inventory
 
+> [Owner UI rules](OWNER_UI.md) take precedence over older design notes below. The private APK uses consumer-facing copy with no environment indicators.
+
 Owner: Kiro Local (Lane B). This file maps every approved reference in `ROVA_UI/` (read-only) to its target route and composable, owning module, states and status, together with discrepancies and how they are resolved. Detailed per-screen specs are in `docs/android/screen-specs/`. Data fields use the canonical contract `contracts/openapi.yaml` **0.2.0** (SHA-256 `dbd8af62…f640`).
 
 Spec files: `onboarding.md`, `auth-setup.md`, `system-states.md`, `explore.md`, `quiet-nearby-destination.md`, `offline-maps.md`, `local-awareness.md`, `community-footprints.md`, `hidden-gems.md`, `profile-settings.md`, `plus.md`, `creator.md`. Local Awareness monetization research: `research/LOCAL_AWARENESS_REQUIREMENTS.md`.
@@ -13,7 +15,7 @@ Resolution rules:
 6. Mockup data (distances, percentages, times, prices, counts, people, photos, "Simulated" labels) is illustrative only. Real values come from the server. Percentages appear only if the server provides them.
 7. Plus: Hidden Gems, advanced 3D terrain and future crowd predictions only, shown through compact popups. Prices come from the server catalogue (INR 499/month India, USD 5/month international, Trip Pass INR 100/day with a minimum of 3 days). No yearly plan (B-21). Points redemption is not built (B-20).
 
-One UI serves both DEMO and LIVE modes (`DEMO_MODE.md`). Demo data flows through the same contract; nothing in these specs is demo-only except the demo ribbon and the Settings → Demo section.
+Both variants share consumer-facing screens. Environment selection is internal. Private account selection is available from sign-in.
 
 State abbreviations used in the table: L loading, E empty, O offline, S stale, PD permission denied, SX session expired, NC not configured, ER error.
 
@@ -168,10 +170,10 @@ Build: three tabs Explore / Quiet Nearby / Offline with the house, compass and d
 
 | Surface | Drawn header | Build |
 |---|---|---|
-| Explore, Quiet Nearby (Beach and Mountain) | Mark + wordmark at the left, bell in a rounded square, avatar | `RovaMainHeader`: canonical lockup, bell (unread dot from `unread_count`), avatar |
-| Offline Maps tab (main board) | Dot-matrix wordmark only | Shared main header with bell and avatar (A-INV-14) |
+| Explore, Quiet Nearby (Beach and Mountain) | Owner revision | Shared symbol, independently centered wordmark, avatar |
+| Offline Maps tab (main board) | Dot-matrix wordmark only | Shared main header with centered wordmark and avatar |
 | Offline flow boards | Back blob + wordmark + location blob (search); back + wordmark (select); wordmark + person blob (progress); wordmark + overflow (empty) | Standard back toolbar without logo on inner screens; person and overflow buttons not built (A-INV-14, A-INV-17) |
-| Community Footprints (all five boards) | Full main header (mark, "Simulated", bell, avatar) on inner screens, back arrow on a second row (except the feed) | Kept as drawn, back added to the feed (A-INV-14) |
+| Community Footprints | Inner screens | Back navigation, no testing labels or bell |
 | Local Awareness feed, Creator screens | Back arrow + lockup, no title | Back + canonical lockup |
 | Destination details, Crowd map | Lockup row above a back + title toolbar | As drawn with canonical lockup (A-INV-14) |
 | Saved Places (superseded), Route preview | Centred mark + wordmark | Not built / blocked |
@@ -182,7 +184,7 @@ Build: three tabs Explore / Quiet Nearby / Offline with the house, compass and d
 ### How Profile and Notifications are reached
 
 - **Profile:** the avatar in the main header on Explore and Quiet Nearby (and on the Community Footprints boards). The older download-progress board draws a person button instead (not built). Profile has a back arrow, so it is an inner screen pushed over the current tab, not a tab. From Profile: Edit profile (button), My Footprints, Wishlist, Notifications, Settings & Privacy, Help & Support, Sign out (menu rows), Explore Plus (banner), and, interim, the two stat cards.
-- **Notifications:** the bell in the main header (unread dot) and the Profile menu row "Notifications". Settings "Notifications" leads to notification **preferences**, not the inbox. The inbox has no preferences entry drawn.
+- Notifications open from the Profile menu. Settings contains notification preferences.
 - **Wishlist:** Profile menu row and Profile "Saved places" stat card. NAVIGATION_ROUTES also lists Quiet Nearby; no Quiet Nearby control opens it in the references (the bookmarks toggle items).
 - **Points wallet:** Community Footprints FP chip only.
 - **Creator Programme:** Explore "Refer a Friend" card only.
@@ -194,7 +196,7 @@ Build: three tabs Explore / Quiet Nearby / Offline with the house, compass and d
 |---|---|---|---|
 | G-01 | Mockup logos and marks (angular "M", two triangles, dot-matrix wordmark, spaced "R O V A", two-peak mountain, swash wordmark, mountain-wave mark, "ROVA PLUS⁺") | nearly all | Canonical `core/brand` components only; masters missing (A-BRAND-01) |
 | G-02 | Spelling "Rove", "ROVE", "Rova" | main screens, Local Awareness, Community Footprints, Creator, Offline | "ROVA" / "ROVA Plus" in all copy (rule 5, B-23) |
-| G-03 | "Simulated", "Demo map", "Demo download", "example result" labels | Quiet Nearby, Community Footprints, Offline | Removed (rule 6, B-24). The real demo mode has its own permanent ribbon (DEMO_MODE.md). |
+| G-03 | Environment labels | All screens | Suppressed in both variants |
 | G-04 | Group tab | Offline flow boards, Offline README | Removed (KIRO_LOCAL, B-22) |
 | G-05 | Typography: geometric sans (main, Quiet Nearby, Local Awareness, Footprints, Hidden Gems, Creator) vs technical monospace (onboarding, setup, states, profile, settings, Plus) | — | A-INV-07, A-BRAND-03 |
 | G-06 | Inner-screen header patterns differ (see "Header actions") | — | Each screen follows its reference; one pattern needs owner approval (A-INV-14) |

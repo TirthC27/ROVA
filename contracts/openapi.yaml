@@ -860,7 +860,9 @@ paths:
       summary: Local Awareness feed for a place or area, newest first
       description: 'Scope by `place_id` (uses the place boundary when available, else `radius_m` around it) or by
 
-        `lat`/`lon` + `radius_m`. Filter with one or more `category` values (transport, expenses, food).'
+        `lat`/`lon` + `radius_m`. Filter with one or more `category` values (transport, expenses, food).
+
+        Free feeds contain the five most recent active entries in the area before filtering. Plus has no such cap.'
       operationId: getLocalAwareness
       security:
       - BearerAuth: []
@@ -5911,6 +5913,11 @@ components:
           - type: string
           - type: 'null'
           title: Review
+        sticker_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sticker Id
         photo_url:
           anyOf:
           - type: string
@@ -6885,6 +6892,11 @@ components:
           - type: string
           - type: 'null'
           title: Review
+        sticker_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sticker Id
         photo_url:
           anyOf:
           - type: string
@@ -6963,13 +6975,59 @@ components:
         review:
           anyOf:
           - type: string
-            maxLength: 200
+            maxLength: 100
           - type: 'null'
           title: Review
         share_with_community:
           type: boolean
           title: Share With Community
           default: false
+        sticker_id:
+          anyOf:
+          - type: string
+            enum:
+            - beach_shack
+            - cash_payment
+            - card_payment
+            - mobile_signal
+            - wifi
+            - water_bottle
+            - coffee
+            - local_food
+            - bus
+            - scooter
+            - taxi
+            - ferry
+            - bicycle
+            - walking_shoes
+            - trail_sign
+            - parking
+            - mountains
+            - forest
+            - beach
+            - waterfall
+            - lake
+            - sunset
+            - rain
+            - sunshine
+            - footprints
+            - map
+            - compass
+            - binoculars
+            - backpack
+            - camping
+            - camera
+            - picnic
+            - restroom
+            - first_aid
+            - accessibility
+            - waste_bin
+            - eco_friendly
+            - opening_hours
+            - crowd
+            - quiet_place
+          - type: 'null'
+          title: Sticker Id
         photo_upload_id:
           anyOf:
           - type: string
@@ -7342,7 +7400,7 @@ components:
           title: Title
         body:
           type: string
-          maxLength: 280
+          maxLength: 80
           minLength: 3
           title: Body
         location_label:
@@ -7392,6 +7450,52 @@ components:
             format: uuid
           - type: 'null'
           title: Destination Id
+        sticker_id:
+          anyOf:
+          - type: string
+            enum:
+            - beach_shack
+            - cash_payment
+            - card_payment
+            - mobile_signal
+            - wifi
+            - water_bottle
+            - coffee
+            - local_food
+            - bus
+            - scooter
+            - taxi
+            - ferry
+            - bicycle
+            - walking_shoes
+            - trail_sign
+            - parking
+            - mountains
+            - forest
+            - beach
+            - waterfall
+            - lake
+            - sunset
+            - rain
+            - sunshine
+            - footprints
+            - map
+            - compass
+            - binoculars
+            - backpack
+            - camping
+            - camera
+            - picnic
+            - restroom
+            - first_aid
+            - accessibility
+            - waste_bin
+            - eco_friendly
+            - opening_hours
+            - crowd
+            - quiet_place
+          - type: 'null'
+          title: Sticker Id
         photo_upload_id:
           anyOf:
           - type: string
@@ -7481,6 +7585,11 @@ components:
             format: uuid
           - type: 'null'
           title: Destination Id
+        sticker_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sticker Id
         photo_url:
           anyOf:
           - type: string

@@ -41,6 +41,7 @@ data class LocalAwarenessTip(
     /** Tips expire after 30 days. */
     val validUntil: Instant,
     val isMine: Boolean,
+    val stickerId: String? = null,
 )
 
 /** Contract `LocalAwarenessFeed`. */
@@ -67,6 +68,8 @@ data class LocalAwarenessTipDraft(
     val currentAccuracyMeters: Double,
     val placeId: EntityId? = null,
     val destinationId: EntityId? = null,
+    val stickerId: String? = null,
+    val photoUploadId: String? = null,
 ) {
     override fun toString(): String = "LocalAwarenessTipDraft(category=$category, location=<redacted>)"
 }

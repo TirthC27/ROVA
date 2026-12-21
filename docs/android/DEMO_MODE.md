@@ -1,5 +1,7 @@
 # Demo and live modes (Android)
 
+> [Owner UI rules](OWNER_UI.md) take precedence over older design notes below. The private APK uses consumer-facing copy with no environment indicators.
+
 Owner: Kiro Local. Decision records: ADR-A013 (separated modes), ADR-A415 (demo flavour uses Kiro Cloud's demo backend) and ADR-A416 (demo-only cleartext config), all in `docs/ARCHITECTURE_DECISIONS.md`. Backend side: `docs/HANDOVER_KIRO_LOCAL.md`.
 
 | | DEMO (default) | LIVE |
@@ -9,12 +11,12 @@ Owner: Kiro Local. Decision records: ADR-A013 (separated modes), ADR-A415 (demo 
 | Application ID | `com.rova.app.demo.debug`, label "ROVA Demo" | `com.rova.app` (`.debug`, `.staging`) |
 | API | `rova.api.baseUrl.demo`, default `http://127.0.0.1:8000` (adb reverse). Same contract 0.3.0. | `rova.api.baseUrl.*`. If unset, the app shows honest not-configured states. |
 | Sign-in | Demo account picker: accounts from `GET /environment`, sign-in through `POST /auth/demo` | Google through Credential Manager |
-| Purchases | Simulated (`provider: demo`). The dialog says "Simulated purchase. No payment is taken." and has a "Simulate declined payment" option. Verified by `POST /billing/verify`. | Google Play Billing, verified by the backend |
-| Crowd data | The backend's simulated crowds (`basis: simulated`), labelled in the UI | Backend data only |
-| Location | Simulated Palolem Beach fix (switchable to device GPS in Settings → Demo), labelled | Device location only |
+| Purchases | Private confirmation with no charge | Play Billing |
+| Crowd data | Seeded levels with normal availability handling | Backend data only |
+| Location | Existing isolated location provider | Device location only |
 | Offline maps | Real PMTiles packages for Goa, North Goa, South Goa and Kushavati, from backend manifests with signed Range URLs | Same code path with live manifests |
 | Network | Cleartext HTTP only to `127.0.0.1`, `localhost`, `10.0.2.2` and the configured demo host (generated demo-only network security config) | HTTPS only, system CAs |
-| Visibility | A permanent "DEMO · simulated data" ribbon | None |
+| Visibility | Private installation only, no environment UI | No environment UI |
 
 The earlier **in-app demo backend** (`:core:demo` with seed data, contract 0.2.0) was retired on 2026-12-18 so that only Kiro Cloud's demo backend exists (ADR-A415). It is preserved at git tag `android/embedded-demo-backend-0.2.0`. `:core:demo` now holds only demo-only providers: the account directory, the simulated billing channel, the simulated location and the demo controls.
 
@@ -40,11 +42,11 @@ The `admin` account is a moderator tool and is never shown in the app.
 ## Reset demo data
 
 - **Backend:** `uv run python -m app.demo.seed --reset` (see the handover). This recreates all users, so existing app sessions become invalid. The app then returns to demo sign-in (`401 session_revoked` / `invalid_token`).
-- **App:** Settings → Demo → Reset demo data, or `adb shell pm clear com.rova.app.demo.debug`. This clears only the demo app's local data.
+- Keep existing accounts and seeds intact. Reset controls are excluded from consumer settings.
 
 ## Simulated purchases
 
-The app builds the token `demo:<billing_account_id>:<product_id>:<quantity>:<nonce>`, using the `demo` product IDs and the `billing_account_id` from `GET /plans`. It then calls `POST /billing/verify` with `provider: demo`. Trip Pass quantity is the number of days, and anything below 3 is rejected with `422 trip_pass_duration_invalid`. "Simulate declined payment" sends a nonce that starts with `fail`. Plus unlocks only from the server's entitlements.
+The app builds the token `demo:<billing_account_id>:<product_id>:<quantity>:<nonce>`, using the `demo` product IDs and the `billing_account_id` from `GET /plans`. It then calls `POST /billing/verify` with `provider: demo`. Trip Pass quantity is the number of days, and anything below 3 is rejected with `422 trip_pass_duration_invalid`. The decline scenario remains a backend test case. Plus unlocks only from the server's entitlements.
 
 ## Switch to the live environment
 

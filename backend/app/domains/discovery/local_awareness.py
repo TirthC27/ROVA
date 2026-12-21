@@ -8,7 +8,7 @@ voted on, and are hidden pending review after repeated flags. It is not presente
 from __future__ import annotations
 
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Header, Query, Request, Response
@@ -23,6 +23,7 @@ from app.core.geo import distance_m, lat_expr, lon_expr, point, snap, within_rad
 from app.core.idempotency import run_idempotent
 from app.core.ratelimit import Limit, enforce
 from app.core.schemas import GeoPoint, decode_cursor, encode_cursor
+from app.domains.billing.service import has_active_plus
 from app.domains.discovery.models import (
     LocalAwarenessCategory,
     LocalAwarenessFlag,
@@ -101,6 +102,7 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
                 if pl
                 else None,
                 destination_id=rep.destination_id,
+                sticker_id=rep.sticker_id,
                 photo_url=media.photo_url(photos.get(rep.photo_upload_id), viewer),
                 author=LocalAwarenessAuthor(display_name=name),
                 location_verified=rep.location_verified,
@@ -141,7 +143,8 @@ async def feed(
     cursor: str | None = None,
 ) -> LocalAwarenessFeed:
     """Scope by `place_id` (uses the place boundary when available, else `radius_m` around it) or by
-    `lat`/`lon` + `radius_m`. Filter with one or more `category` values (transport, expenses, food)."""
+    `lat`/`lon` + `radius_m`. Filter with one or more `category` values (transport, expenses, food).
+    Free feeds contain the five most recent active entries in the area before filtering. Plus has no such cap."""
     cats = (
         await session.scalars(
             select(LocalAwarenessCategory)
@@ -171,14 +174,28 @@ async def feed(
         q = q.where(within_radius(LocalAwarenessReport.location, lat, lon, radius_m))
     else:
         raise ApiError(422, "location_required", "Provide place_id or lat/lon.")
+    # Apply the regional allowance before filters and cursors, so neither can
+    # reveal older posts outside the same five-entry window.
+    if not p or not await has_active_plus(session, p.user_id):
+        allowed = (
+            q.with_only_columns(LocalAwarenessReport.id)
+            .order_by(LocalAwarenessReport.created_at.desc(), LocalAwarenessReport.id.desc())
+            .limit(5)
+        )
+        q = q.where(LocalAwarenessReport.id.in_(allowed))
     if category:
         q = q.where(LocalAwarenessReport.category.in_(category))
     c = decode_cursor(cursor)
     if c:
+        try:
+            stamp = datetime.fromisoformat(c["t"])
+            last_id = uuid.UUID(c["id"])
+        except (KeyError, ValueError, TypeError, AttributeError) as exc:
+            raise ApiError(422, "invalid_cursor", "Invalid cursor.") from exc
         q = q.where(
             or_(
-                LocalAwarenessReport.created_at < c["t"],
-                and_(LocalAwarenessReport.created_at == c["t"], LocalAwarenessReport.id < uuid.UUID(c["id"])),
+                LocalAwarenessReport.created_at < stamp,
+                and_(LocalAwarenessReport.created_at == stamp, LocalAwarenessReport.id < last_id),
             )
         )
     rows = list(
@@ -249,6 +266,7 @@ async def create(
             title=body.title.strip(),
             body=body.body.strip(),
             location_verified=True,
+            sticker_id=body.sticker_id,
             photo_upload_id=await media.claim_for(session, body.photo_upload_id, p.user_id, "local_awareness"),
             valid_until=utcnow() + VALIDITY,
         )

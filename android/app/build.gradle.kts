@@ -233,6 +233,7 @@ dependencies {
     // (android-all jars, CJK fonts, ICU data) into the demo APK: 248 MB, too big for the emulator.
     testImplementation(project(":core:testing"))
     // Device tests need Android's looper, not the host-side Robolectric shadows.
+    androidTestImplementation(project(":core:ui"))
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }

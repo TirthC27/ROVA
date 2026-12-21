@@ -11,6 +11,8 @@ Inventory IDs:
 - INV-QN-05 Route preview to a destination
 - INV-QN-06 Crowd map (map discovery)
 
+
+
 References (all 1024 × 1536 boards, phone screen about 620 px wide, about 0.58 dp per px at 360 dp):
 - `ROVA_UI/main_screen/Quiet Nearby at Cola Beach-3.png` (Beach tab)
 - `ROVA_UI/Mountain Theme/Mountain theme.png` (Mountain tab, dated 2026-12-17 16:31, the newest reference that shows a main tab; the Setup boards at 16:59 and the logo preview at 17:03 are newer but show no main tab)
@@ -19,7 +21,7 @@ References (all 1024 × 1536 boards, phone screen about 620 px wide, about 0.58 
 - `ROVA_UI/Quiet Nearby UI/ROVA saved beaches in South Goa-3.png`
 - `ROVA_UI/Quiet Nearby UI/ROVA route to Cola Beach-1.png`
 - `ROVA_UI/Quiet Nearby UI/ROVA South Goa crowd map-1.png`
-
+ 
 Model sources: `android/core/model/.../Crowd.kt` (`CrowdCondition`, `CrowdLevel` LOW/MODERATE/HIGH/UNKNOWN, `CrowdClassification` OBSERVED/ESTIMATED/PREDICTED/UNAVAILABLE, `ConfidenceLevel`, `QuietAlternative`, `QuietNearbyResult`, `CrowdPrediction`, `CrowdHeatCell`, `CrowdAlertSubscription`) and `Destinations.kt` (`DestinationSummary`, `Destination`, `WishlistItem`).
 
 ### Canonical contract mapping (0.2.0, revised 2026-12-17)

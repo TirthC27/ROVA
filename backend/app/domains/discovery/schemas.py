@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import Field
 
 from app.core.schemas import ApiModel, Availability, Freshness, GeoPoint, Latitude, Longitude
+from app.core.stickers import StickerId
 from app.domains.crowds.schemas import CrowdCondition
 
 
@@ -155,6 +156,7 @@ class LocalAwarenessItem(ApiModel):
     location: GeoPoint = Field(description="Subject location, coarsened to ~110 m.")
     place: PlaceRef | None
     destination_id: uuid.UUID | None
+    sticker_id: str | None = None
     photo_url: str | None
     author: LocalAwarenessAuthor
     location_verified: bool = Field(description="Author's device was near the subject when posting.")
@@ -177,7 +179,7 @@ class LocalAwarenessFeed(ApiModel):
 class LocalAwarenessCreate(ApiModel):
     category: LocalAwarenessCategoryCode
     title: str = Field(min_length=3, max_length=60)
-    body: str = Field(min_length=3, max_length=280)
+    body: str = Field(min_length=3, max_length=80)
     location_label: str = Field(min_length=2, max_length=80, description="e.g. 'Margao station'")
     lat: Latitude = Field(description="Location of the subject of the report.")
     lon: Longitude
@@ -188,6 +190,7 @@ class LocalAwarenessCreate(ApiModel):
     current_accuracy_m: float = Field(gt=0, le=500)
     place_id: uuid.UUID | None = None
     destination_id: uuid.UUID | None = None
+    sticker_id: StickerId | None = None
     photo_upload_id: uuid.UUID | None = Field(default=None, description="From POST /media (purpose local_awareness)")
 
 

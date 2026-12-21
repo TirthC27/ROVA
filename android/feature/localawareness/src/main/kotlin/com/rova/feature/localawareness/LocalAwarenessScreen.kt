@@ -1,6 +1,7 @@
 package com.rova.feature.localawareness
 
 import com.rova.core.designsystem.displayCopy
+import com.rova.core.ui.*
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.FilterAlt
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -125,6 +126,7 @@ fun LocalAwarenessRouteScreen(
             onCategory = postViewModel::onCategory,
             onTitle = postViewModel::onTitle,
             onBody = postViewModel::onBody,
+            onMedia = postViewModel::onMedia,
             onLocationLabel = postViewModel::onLocationLabel,
             onGrantConsent = postViewModel::grantConsent,
             onSignIn = {
@@ -158,18 +160,18 @@ internal fun LocalAwarenessContent(
     RovaBackground(illustrated = true) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
-                RovaToolbar(title = "", onBack = actions.onBack, actions = {
-                    IconButton(onClick = onPost) {
-                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.la_post))
+                val area = state.areaName ?: stringResource(
+                    if (state.usingDeviceLocation) R.string.la_area_near_you else R.string.la_area_unknown)
+                FeedHeader(stringResource(R.string.la_title), actions.onBack, onPost) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        FeedLocation(area, actions.onChooseArea)
+                        FilterButton(state, onSelectCategory)
                     }
-                })
-                Text(
-                    stringResource(R.string.la_title),
-                    style = RovaTheme.typography.headline,
-                    color = RovaTheme.colors.textPrimary,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
-                AreaRow(state, actions.onChooseArea, onSelectCategory)
+                }
+                Text(if (state.areaName == null) "Local advice" else "Local advice for $area",
+                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = RovaTheme.typography.title,
+                    color = RovaTheme.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 when {
                     state.areaRequired -> RovaStateView(
                         StateViewKind.PERMISSION_DENIED,
@@ -184,7 +186,7 @@ internal fun LocalAwarenessContent(
                         actionLabel = stringResource(R.string.la_clear_filter),
                         onAction = { onSelectCategory(null) },
                     )
-                    state.feed is UiState.Loading -> LoadingCards()
+                    state.feed is UiState.Loading -> ContributionLoading(false)
                     else -> UiStateContent(
                         state = state.feed,
                         onRetry = onRetry,
@@ -198,41 +200,6 @@ internal fun LocalAwarenessContent(
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
-    }
-}
-
-@Composable
-private fun AreaRow(state: LocalAwarenessUiState, onChooseArea: () -> Unit, onSelectCategory: (LocalAwarenessCategoryCode?) -> Unit) {
-    val areaName = state.areaName
-        ?: if (state.usingDeviceLocation) stringResource(R.string.la_area_near_you) else stringResource(R.string.la_area_unknown)
-    val changeDescription = stringResource(R.string.la_area_change, areaName)
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            Modifier
-                .weight(1f)
-                .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(role = Role.Button, onClick = onChooseArea)
-                .semantics(mergeDescendants = true) { contentDescription = changeDescription }
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = RovaTheme.colors.textPrimary)
-            Spacer(Modifier.width(8.dp))
-            Text(
-                areaName,
-                style = RovaTheme.typography.body,
-                color = RovaTheme.colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = RovaTheme.colors.textPrimary)
-        }
-        FilterButton(state, onSelectCategory)
     }
 }
 
@@ -251,13 +218,13 @@ private fun FilterButton(state: LocalAwarenessUiState, onSelectCategory: (LocalA
         ) {
             Box(
                 Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .background(if (active || open) colors.primary else colors.surfaceSecondary),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Outlined.FilterAlt,
+                    Icons.Outlined.Tune,
                     contentDescription = null,
                     tint = if (active || open) colors.onPrimary else colors.textPrimary,
                 )
@@ -290,13 +257,6 @@ private fun FilterButton(state: LocalAwarenessUiState, onSelectCategory: (LocalA
 }
 
 @Composable
-private fun LoadingCards() {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        repeat(3) { RovaSkeletonCard(Modifier.fillMaxWidth().height(268.dp)) }
-    }
-}
-
-@Composable
 private fun TipList(
     feed: TipFeed,
     voting: Set<String>,
@@ -316,12 +276,19 @@ private fun TipList(
     }
     LazyColumn(
         state = listState,
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(start = ContributionSizes.inset, end = ContributionSizes.inset, top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(ContributionSizes.gap),
         modifier = Modifier.fillMaxSize(),
     ) {
         items(feed.tips, key = { it.id }) { tip ->
-            TipCard(tip, votingEnabled = tip.id !in voting && !tip.isMine, onOpen = { onOpen(tip.id) }, onVote = { onVote(tip, it) })
+            Box(Modifier.animateItem()) {
+                val enabled = tip.id !in voting && !tip.isMine
+                if (tip.photoUrl.isNullOrBlank()) {
+                    LocalAwarenessStickerCard(tip, enabled, { onOpen(tip.id) }) { onVote(tip, it) }
+                } else {
+                    LocalAwarenessPhotoCard(tip, enabled, { onOpen(tip.id) }) { onVote(tip, it) }
+                }
+            }
         }
         if (feed.loadingMore) {
             item { RovaSkeletonCard(Modifier.fillMaxWidth().height(120.dp)) }
@@ -333,59 +300,6 @@ private fun TipList(
                     RovaSecondaryButton(stringResource(R.string.la_retry), onClick = onLoadMore)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun TipCard(tip: LocalAwarenessTip, votingEnabled: Boolean, onOpen: () -> Unit, onVote: (VoteValue) -> Unit) {
-    val colors = RovaTheme.colors
-    val description = stringResource(R.string.la_card_description, tip.title, tip.category.label)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.surfaceCard),
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(if (tip.photoUrl == null) 3.5f else 1.54f)
-                .clickable(role = Role.Button, onClick = onOpen)
-                .semantics { contentDescription = description },
-        ) {
-            val photo = tip.photoUrl
-            if (photo != null) {
-                AsyncImage(model = photo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            } else {
-                Row(Modifier.fillMaxSize().padding(start = 70.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(tip.body, style = RovaTheme.typography.bodySmall, color = colors.textSecondary,
-                        maxLines = 3, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            RovaAvatar(
-                displayName = tip.authorDisplayName?.displayCopy(),
-                size = 48.dp,
-                modifier = Modifier.padding(12.dp),
-            )
-        }
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 52.dp)
-                .background(colors.surfaceSecondary)
-                .padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                tip.title,
-                style = RovaTheme.typography.titleSmall,
-                color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).clickable(onClick = onOpen),
-            )
-            VotePill(tip.votes, enabled = votingEnabled, onVote = onVote)
         }
     }
 }

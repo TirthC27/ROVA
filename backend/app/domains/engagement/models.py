@@ -48,6 +48,7 @@ class Footprint(Base):
     visibility: Mapped[str] = mapped_column(String(12), default="private", server_default="private")
     experience_tags: Mapped[list[str]] = mapped_column(ARRAY(String(24)), default=list, server_default=text("'{}'"))
     review: Mapped[str | None] = mapped_column(String(200))
+    sticker_id: Mapped[str | None] = mapped_column(String(32))
     photo_upload_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_uploads.id", ondelete="SET NULL"))
     flag_count: Mapped[int] = mapped_column(default=0, server_default="0")
     moderation_status: Mapped[str] = mapped_column(String(24), default="visible", server_default="visible")

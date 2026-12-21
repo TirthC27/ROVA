@@ -145,6 +145,7 @@ class LocalAwarenessReport(Base):
     location = mapped_column(Geography("POINT", srid=4326, spatial_index=True), nullable=False)
     title: Mapped[str] = mapped_column(String(60))
     body: Mapped[str] = mapped_column(String(280))
+    sticker_id: Mapped[str | None] = mapped_column(String(32))
     photo_upload_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_uploads.id", ondelete="SET NULL"))
     location_verified: Mapped[bool] = mapped_column(Boolean)
     status: Mapped[str] = mapped_column(String(24), default="published", server_default="published")

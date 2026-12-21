@@ -1,0 +1,207 @@
+﻿[
+ [
+  "Sign-in",
+  "auth",
+  "Status and navigation bars overlay the reconstructed sunset. Terms and Privacy still lack configured URLs."
+ ],
+ [
+  "Community Footprints",
+  "community",
+  "Native feed with seeded reviews and counts. Card grouping, heading and the background differ."
+ ],
+ [
+  "Leave a footprint",
+  "leave",
+  "The form keeps location verification, sharing consent and the existing submission flow. No photo-upload field is available."
+ ],
+ [
+  "Footprint details",
+  "footdetail",
+  "Live review and reactions. Anonymous identity and consent text remain. The compact credit control opens the source text."
+ ],
+ [
+  "FP Wallet",
+  "wallet",
+  "Points and transaction history use the server balance. The contribution breakdown and rewards link are absent."
+ ],
+ [
+  "Rewards",
+  "",
+  "No offer catalogue, eligibility or redemption endpoint is present. No offer was invented."
+ ],
+ [
+  "Hidden Gems",
+  "hidden",
+  "The Plus account shows a real seeded destination. Counters and contributor overlays differ."
+ ],
+ [
+  "Local Awareness",
+  "awareness",
+  "The tips in this account have no uploaded photos. Text and avatars replace empty image areas."
+ ],
+ [
+  "Category filter",
+  "filter",
+  "The category popup uses the available feed categories. Typography and row dimensions differ."
+ ],
+ [
+  "Tip detail",
+  "ticket",
+  "The native ticket shows the author, location, timing, voting and reporting. No photo was present for the selected tip."
+ ],
+ [
+  "Explore",
+  "free explore shortExplore",
+  "Locked and unlocked entries with the revised header. The compact view omits the points descriptions. Decorative art and font metrics differ."
+ ],
+ [
+  "Quiet Nearby",
+  "beach shortQuiet",
+  "Availability follows backend data. The short layout uses icon actions. No thumbnail was available for the alternative. The divider, image shape and action row differ."
+ ],
+ [
+  "Offline home",
+  "library",
+  "Two packages are installed. Navigation follows the three-tab app."
+ ],
+ [
+  "Mountain theme",
+  "mountain",
+  "Isolated Mountain theme with seeded Goa destinations. System insets and bottom navigation differ in this capture."
+ ],
+ [
+  "Empty library",
+  "offline",
+  "Folded map illustration and search are native screen elements. The action opens the region picker."
+ ],
+ [
+  "Region search",
+  "search",
+  "Search for Goa returns three regions and their actual package sizes."
+ ],
+ [
+  "Select area",
+  "region",
+  "The shape and map use a covering offline package. Map selection and toolbar differ from the board."
+ ],
+ [
+  "Download progress",
+  "southprogress",
+  "Real download captured during transfer. Progress, map labels and controls reflect the installed package."
+ ],
+ [
+  "Downloaded library",
+  "library",
+  "Two local packages are shown. A package thumbnail may be unavailable."
+ ],
+ [
+  "Quiet onboarding",
+  "intro1",
+  "Original illustration. Native heading, page dots and arrow differ in rendering."
+ ],
+ [
+  "Discovery onboarding",
+  "intro2",
+  "Original illustration and copy. Font metrics and baselines differ."
+ ],
+ [
+  "Offline onboarding",
+  "intro3",
+  "Original illustration. Position and typeface differ."
+ ],
+ [
+  "Profile board",
+  "profile edit my saved",
+  "Account photo, saved places and contact fields depend on the account. This board contains four separate states."
+ ],
+ [
+  "Destination details",
+  "destination credit",
+  "The native information control opens the credit. Related data and action placement differ."
+ ],
+ [
+  "Crowd insights",
+  "insights",
+  "The chart and confidence values use the forecast available at capture time. Bar count and layout vary."
+ ],
+ [
+  "Route preview",
+  "",
+  "Navigation uses the existing external app. No internal provider returns the line, mode-specific duration and routing data."
+ ],
+ [
+  "Saved places",
+  "populated saved",
+  "Isolated populated list from nearby results and an empty account in the normal app flow. The account was not modified. Place names, photos, type and card metrics differ."
+ ],
+ [
+  "Crowd map",
+  "crowdmap",
+  "Real offline tiles and pins. Map coverage, cartography and marker geometry differ."
+ ],
+ [
+  "Creator application",
+  "application",
+  "Native fields, audience choice and agreement. No application was submitted."
+ ],
+ [
+  "Creator dashboard",
+  "dashboard",
+  "Live progress, copy and sharing controls. The reference activity layout differs."
+ ],
+ [
+  "Creator program",
+  "program",
+  "Decorative village illustration and live capacity. The threshold and benefits reflect the existing contract."
+ ],
+ [
+  "Brand preview",
+  "explore auth",
+  "Asset comparison only. The approved board provides raster marks. Original vector masters remain unavailable."
+ ],
+ [
+  "Plus dialogs",
+  "trip success failure",
+  "Trip duration was opened normally. Purchase results use isolated native test states. No payment was submitted."
+ ],
+ [
+  "Plus plans",
+  "plus",
+  "The restored full-screen composition uses the actual available plans. The feature list follows existing entitlements."
+ ],
+ [
+  "Profile",
+  "profile",
+  "The profile includes an illustrated Plus banner and an initials avatar when no photo is available."
+ ],
+ [
+  "Account tools",
+  "inbox settings help",
+  "The three screens use coastal art. Android permission and account-specific rows vary."
+ ],
+ [
+  "Name setup",
+  "name",
+  "Isolated setup form. The test name is local and never submitted."
+ ],
+ [
+  "Permissions",
+  "permission",
+  "Isolated setup form. No permission or consent was changed."
+ ],
+ [
+  "Startup and empty states",
+  "startup cur empty",
+  "Isolated startup plus in-app loading and empty views. Canonical marks replace the older lockup. Contours and skeleton contrast differ."
+ ],
+ [
+  "Offline, location and error",
+  "offlineState location error",
+  "Isolated state components. No network failure or permission revocation was induced."
+ ],
+ [
+  "Theme setup",
+  "theme",
+  "Isolated native choice cards. Selection is local to the test."
+ ]
+]

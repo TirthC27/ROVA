@@ -38,6 +38,7 @@ data class FootprintDto(
     @SerialName("visibility") val visibility: FootprintVisibilityDto,
     @SerialName("experience_tags") val experienceTags: List<ExperienceTagDto>,
     @SerialName("review") val review: String?,
+    @SerialName("sticker_id") val stickerId: String? = null,
     @SerialName("photo_url") val photoUrl: String?,
     /** 0 or 1. */
     @SerialName("points_awarded") val pointsAwarded: Int,
@@ -71,6 +72,7 @@ data class FootprintCreateDto(
     @SerialName("review") val review: String? = null,
     @SerialName("share_with_community") val shareWithCommunity: Boolean = false,
     /** Id from `POST /media` (0.3.0). */
+    @SerialName("sticker_id") val stickerId: String? = null,
     @SerialName("photo_upload_id") val photoUploadId: String? = null,
 ) {
     override fun toString(): String = "FootprintCreateDto(destinationId=$destinationId, <redacted>)"
@@ -95,6 +97,7 @@ data class CommunityFootprintDto(
     @SerialName("destination") val destination: DestinationSummaryDto,
     @SerialName("experience_tags") val experienceTags: List<ExperienceTagDto>,
     @SerialName("review") val review: String?,
+    @SerialName("sticker_id") val stickerId: String? = null,
     @SerialName("photo_url") val photoUrl: String?,
     @SerialName("verified") val verified: Boolean,
     /** ISO 8601 date. */

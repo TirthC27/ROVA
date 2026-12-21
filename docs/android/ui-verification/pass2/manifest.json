@@ -1,0 +1,248 @@
+[
+ [
+  0,
+  "Sign in",
+  "auth",
+  "The private account chooser is an additional control below the legal links. The crop and headline placement differ."
+ ],
+ [
+  1,
+  "Community",
+  "community",
+  "Mixed media and text-only posts. Totals belong to the signed-in user."
+ ],
+ [
+  2,
+  "Leave a footprint",
+  "leave",
+  "The location and consent checks remain active. No review submitted."
+ ],
+ [
+  3,
+  "Footprint details",
+  "footdetail",
+  "Location verification and anonymity are preserved."
+ ],
+ [
+  4,
+  "Wallet",
+  "old-wallet",
+  "Previous capture. Unchanged."
+ ],
+ [
+  5,
+  "Rewards",
+  "old-wallet",
+  "Wallet only. Redemption deferred by owner."
+ ],
+ [
+  6,
+  "Hidden Gems",
+  "hidden gem2",
+  "Unverified contributor and vote counters are omitted."
+ ],
+ [
+  7,
+  "Local Awareness",
+  "awareness",
+  "Licensed location photographs on seeded reports."
+ ],
+ [
+  8,
+  "Filters",
+  "filter",
+  "Categories come from the feed."
+ ],
+ [
+  9,
+  "Tip",
+  "ticket credit",
+  "Credit and reporting controls remain accessible."
+ ],
+ [
+  10,
+  "Explore",
+  "explore latest shortExplore",
+  "The owner header replaces the left lockup. Cards are capped at the board’s width ratios. No appended feed. The third device is 720 by 1280."
+ ],
+ [
+  11,
+  "Quiet Nearby",
+  "quiet-low quiet-moderate quiet-high",
+  "Earlier corrected layout. Preserved in this pass."
+ ],
+ [
+  12,
+  "Offline home",
+  "library",
+  "Installed Goa package with its real map thumbnail."
+ ],
+ [
+  13,
+  "Mountain theme",
+  "old-mountain",
+  "Previous theme capture."
+ ],
+ [
+  14,
+  "Empty library",
+  "empty",
+  "The single map action opens region search."
+ ],
+ [
+  15,
+  "Search",
+  "search",
+  "Real results and package sizes."
+ ],
+ [
+  16,
+  "Select area",
+  "select",
+  "The map uses real local Goa coverage. An offshore tile is absent at the lower left. Region selection and unsupported 3D controls differ from the reference."
+ ],
+ [
+  17,
+  "Download",
+  "progress done",
+  "Real transfer. Progress depends on local bandwidth."
+ ],
+ [
+  18,
+  "Library",
+  "downloaded",
+  "Package state reflects local downloads."
+ ],
+ [
+  19,
+  "Quiet onboarding",
+  "old-intro1",
+  "Previous capture."
+ ],
+ [
+  20,
+  "Discovery onboarding",
+  "old-intro2",
+  "Previous capture."
+ ],
+ [
+  21,
+  "Offline onboarding",
+  "old-intro3",
+  "Previous capture."
+ ],
+ [
+  22,
+  "Profile views",
+  "profile edit mine saved",
+  "Different account details and fallback initials. The gallery uses separate screens for this multi-panel reference."
+ ],
+ [
+  23,
+  "Destination Details",
+  "details",
+  "Destination attributes and map coverage vary."
+ ],
+ [
+  24,
+  "Crowd Insights",
+  "old-insights",
+  "Previous capture."
+ ],
+ [
+  25,
+  "Route",
+  "details",
+  "Launch point only. External directions retained by request."
+ ],
+ [
+  26,
+  "Saved Places",
+  "saved creatorsaved plussaved",
+  "Traveller, creator and Plus lists have six, five and two entries respectively."
+ ],
+ [
+  27,
+  "Crowd map",
+  "old-crowdmap",
+  "Previous capture."
+ ],
+ [
+  28,
+  "Application",
+  "apply",
+  "Form captured without submitting."
+ ],
+ [
+  29,
+  "Dashboard",
+  "dashboard",
+  "Counters and sharing use the account data."
+ ],
+ [
+  30,
+  "Creator Programme",
+  "program",
+  "Current programme capacity and benefits."
+ ],
+ [
+  31,
+  "Brand preview",
+  "auth explore",
+  "Brand placement only."
+ ],
+ [
+  32,
+  "Plus",
+  "trip subscription success failure",
+  "Purchase results are isolated native renders on the emulator. No payment was initiated."
+ ],
+ [
+  33,
+  "Plus plans",
+  "plans",
+  "The available plans and benefits use existing entitlements."
+ ],
+ [
+  34,
+  "Profile",
+  "profile creatorprofile plusprofile",
+  "Traveller, creator and Plus accounts. The account API has no avatar URL. Fallback initials are native."
+ ],
+ [
+  35,
+  "Account",
+  "inbox settings help",
+  "Permissions and preferences follow the device and account. Support contact and policy links have no configured endpoints."
+ ],
+ [
+  36,
+  "Name setup",
+  "name",
+  "Isolated setup, no profile write."
+ ],
+ [
+  37,
+  "Permissions",
+  "permission",
+  "Isolated device view. No permissions changed."
+ ],
+ [
+  38,
+  "Startup and empty states",
+  "old-startup old-loading old-empty",
+  "Previous state renders."
+ ],
+ [
+  39,
+  "System states",
+  "old-offlineState old-location old-error",
+  "Previous state renders."
+ ],
+ [
+  40,
+  "Theme setup",
+  "theme",
+  "Isolated native device view. No preference write."
+ ]
+]

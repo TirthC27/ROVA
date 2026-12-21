@@ -63,6 +63,7 @@ fun LocalAwarenessItemDto.toDomainOrNull(): LocalAwarenessTip? {
         place = place?.toDomain(),
         destinationId = destinationId,
         photoUrl = photoUrl,
+        stickerId = stickerId,
         authorDisplayName = author.displayName,
         locationVerified = locationVerified,
         votes = votes.toDomain(),
@@ -92,6 +93,8 @@ fun LocalAwarenessTipDraft.toDtoOrNull(): LocalAwarenessCreateDto? {
         currentLat = currentLocation.latitude,
         currentLon = currentLocation.longitude,
         currentAccuracyM = currentAccuracyMeters,
+        stickerId = stickerId,
+        photoUploadId = photoUploadId,
         placeId = placeId,
         destinationId = destinationId,
     )

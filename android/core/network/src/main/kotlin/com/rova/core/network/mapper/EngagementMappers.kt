@@ -104,6 +104,7 @@ fun FootprintDto.toDomain(): Footprint = Footprint(
     experienceTags = experienceTags.mapNotNull { it.toDomainOrNull() }.toSet(),
     review = review,
     photoUrl = photoUrl,
+    stickerId = stickerId,
     pointsAwarded = pointsAwarded,
     sameExperienceCount = sameExperienceCount,
     helpfulCount = helpfulCount,
@@ -116,6 +117,7 @@ fun CommunityFootprintDto.toDomain(): CommunityFootprint = CommunityFootprint(
     experienceTags = experienceTags.mapNotNull { it.toDomainOrNull() }.toSet(),
     review = review,
     photoUrl = photoUrl,
+    stickerId = stickerId,
     verified = verified,
     visitedOn = Timestamps.parseDate(visitedOn, "CommunityFootprint.visited_on"),
     sameExperienceCount = sameExperienceCount,
@@ -147,6 +149,8 @@ fun FootprintDraft.toDto(): FootprintCreateDto = FootprintCreateDto(
     experienceTags = experienceTags.sortedBy { it.ordinal }.take(MAX_EXPERIENCE_TAGS).map { it.toDto() },
     review = review,
     shareWithCommunity = shareWithCommunity,
+    stickerId = stickerId,
+    photoUploadId = photoUploadId,
 )
 
 const val MAX_EXPERIENCE_TAGS = 6

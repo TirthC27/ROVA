@@ -1,0 +1,45 @@
+﻿# ROVA private visual review
+
+Each image pairs the approved board on the left with real Android emulator captures on the right. The native captures use 720 by 1600 at 300 dpi unless noted. Each panel preserves its aspect ratio. Mockup frames and the system bars are retained. The approved designs vary in aspect ratio. No pixel match is certified. Captures span incremental builds. The old and quiet prefixes identify earlier review images. See [measurements](MEASUREMENTS.md) for remaining differences.
+
+- [Sign in](01-auth.jpg) The private account chooser is an additional control below the legal links. The crop and headline placement differ.
+- [Community](02-community.jpg) Mixed media and text-only posts. Totals belong to the signed-in user.
+- [Leave a footprint](03-leave.jpg) The location and consent checks remain active. No review submitted.
+- [Footprint details](04-footdetail.jpg) Location verification and anonymity are preserved.
+- [Wallet](05-old-wallet.jpg) Previous capture. Unchanged.
+- [Rewards](06-old-wallet.jpg) Wallet only. Redemption deferred by owner.
+- [Hidden Gems](07-hidden.jpg) Unverified contributor and vote counters are omitted.
+- [Local Awareness](08-awareness.jpg) Licensed location photographs on seeded reports.
+- [Filters](09-filter.jpg) Categories come from the feed.
+- [Tip](10-ticket.jpg) Credit and reporting controls remain accessible.
+- [Explore](11-explore.jpg) The owner header replaces the left lockup. Cards are capped at the board’s width ratios. No appended feed. The third device is 720 by 1280.
+- [Quiet Nearby](12-quiet-low.jpg) Earlier corrected layout. Preserved in this pass.
+- [Offline home](13-library.jpg) Installed Goa package with its real map thumbnail.
+- [Mountain theme](14-old-mountain.jpg) Previous theme capture.
+- [Empty library](15-empty.jpg) The single map action opens region search.
+- [Search](16-search.jpg) Real results and package sizes.
+- [Select area](17-select.jpg) The map uses real local Goa coverage. An offshore tile is absent at the lower left. Region selection and unsupported 3D controls differ from the reference.
+- [Download](18-progress.jpg) Real transfer. Progress depends on local bandwidth.
+- [Library](19-downloaded.jpg) Package state reflects local downloads.
+- [Quiet onboarding](20-old-intro1.jpg) Previous capture.
+- [Discovery onboarding](21-old-intro2.jpg) Previous capture.
+- [Offline onboarding](22-old-intro3.jpg) Previous capture.
+- [Profile views](23-profile.jpg) Different account details and fallback initials. The gallery uses separate screens for this multi-panel reference.
+- [Destination Details](24-details.jpg) Destination attributes and map coverage vary.
+- [Crowd Insights](25-old-insights.jpg) Previous capture.
+- [Route](26-details.jpg) Launch point only. External directions retained by request.
+- [Saved Places](27-saved.jpg) Traveller, creator and Plus lists have six, five and two entries respectively.
+- [Crowd map](28-old-crowdmap.jpg) Previous capture.
+- [Application](29-apply.jpg) Form captured without submitting.
+- [Dashboard](30-dashboard.jpg) Counters and sharing use the account data.
+- [Creator Programme](31-program.jpg) Current programme capacity and benefits.
+- [Brand preview](32-auth.jpg) Brand placement only.
+- [Plus](33-trip.jpg) Purchase results are isolated native renders on the emulator. No payment was initiated.
+- [Plus plans](34-plans.jpg) The available plans and benefits use existing entitlements.
+- [Profile](35-profile.jpg) Traveller, creator and Plus accounts. The account API has no avatar URL. Fallback initials are native.
+- [Account](36-inbox.jpg) Permissions and preferences follow the device and account. Support contact and policy links have no configured endpoints.
+- [Name setup](37-name.jpg) Isolated setup, no profile write.
+- [Permissions](38-permission.jpg) Isolated device view. No permissions changed.
+- [Startup and empty states](39-old-startup.jpg) Previous state renders.
+- [System states](40-old-offlineState.jpg) Previous state renders.
+- [Theme setup](41-theme.jpg) Isolated native device view. No preference write.

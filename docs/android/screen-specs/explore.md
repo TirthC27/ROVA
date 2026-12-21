@@ -1,5 +1,7 @@
 # Screen spec: Explore tab
 
+> [Owner UI rules](../OWNER_UI.md) take precedence over older design notes below. The private APK uses consumer-facing copy with no environment indicators.
+
 Owner modules: `feature/explore` (home), `feature/search` (search), Lane F. Hidden Gems entry routes into `feature/hiddengems` (Lane I). Referral entry routes into `feature/creator` (Lane I).
 
 Inventory IDs: INV-EXP-01 (Explore home), INV-NAV-01 (main header and bottom bar, shared by all tabs).
@@ -16,16 +18,7 @@ Sources: Explore, Quiet Nearby (Beach) and Quiet Nearby (Mountain) main referenc
 
 ### Main header
 
-Height about 56 dp, top about 20 dp below the status bar, 22 dp side inset.
-
-| Slot | Reference | Implementation |
-|---|---|---|
-| Left | Explore: a dot-matrix "R" glyph and "Rova" in bold terracotta sans. Quiet Nearby Beach: an angular double-chevron "M" mark and "Rove". Mountain: the same angular mark in green and "ROVA". | All three are mockup marks and two are misspelled. Brand rules §5: "Approved standalone symbol upper-left; approved wordmark centered if following the chosen header layout. If existing approved compact header uses adjacent lockup, use the canonical lockup without changing its geometry." The references show an adjacent left lockup, not a centred wordmark. Use `RovaBrandLockup` at the upper left. Whether the centred-wordmark variant is wanted instead is an owner decision recorded under A-BRAND-01. |
-| Centre-right | Quiet Nearby only: "Simulated" in small monospace, grey. | **Removed.** Mockup data label (rule 6). |
-| Right 1 | Bell icon in a 40 dp rounded-square container (12 dp corners, blush fill #F1E0DA), 22 dp outline bell. Explore shows a red unread dot (about 7 dp) at the top right of the container. | `Icons.Outlined.Notifications`. Unread dot only when `NotificationPage.unread_count > 0` (`GET /api/v1/notifications?unread_only=true&limit=1`, signed in only). Accessible label includes the unread state. → `NotificationsRoute`. |
-| Right 2 | 40 dp circular avatar photo with no border. Explore: a person's photo. Quiet Nearby: a mountain photo. | The canonical `Me` schema has **no photo field**. Use the Google account photo URI from the Credential Manager sign-in result (`GoogleIdTokenCredential.profilePictureUri`), stored locally with the session (CC-17). Fallback: initials from `Me.display_name`, then `Icons.Outlined.AccountCircle`. Signed out: `Icons.Outlined.AccountCircle`, tap → `SignInRoute`. The mockup photos never ship. → `ProfileRoute`. |
-
-Inner screens differ across references: destination details (`Quiet Nearby UI/Cola Beach destination details-2.png`) shows the lockup above a back-and-title toolbar, Saved Places (`Quiet Nearby UI/ROVA saved beaches in South Goa-3.png`) shows a centred wordmark above a back arrow and a large title, and the newer Setup state boards (16:59) show a toolbar with no logo. Interim: each inner screen follows its own reference, and screens with no reference use `RovaToolbar` (back and title) with no logo. Owner to confirm whether one inner-screen header should be used everywhere (A-INV-14).
+Use MainTabHeader with symbol at start, independently centered wordmark and avatar at end. Profile provides access to notifications.
 
 ### Bottom navigation
 
@@ -56,7 +49,6 @@ Route `ExploreRoute`. Composable `ExploreScreen`.
 1. **Main header** (INV-NAV-01).
 2. **Title block**, about 40 dp below the header, 22 dp inset.
    - Title: "Explore" in espresso and "ROVA" in terracotta, same line, bold sans about 28 sp.
-   - Subtitle, two lines, regular about 14 sp, warm grey (#6E5C55).
    - Decorative 5 × 4 terracotta dot grid at the right of the title block (about 44 × 32 dp).
 3. **Hero card: Hidden Gems**, about 30 dp below. About 340 × 229 dp, 20 dp corner radius on all corners (rounded rectangle, not organic). Full-bleed photo, dark bottom gradient for text.
    - Top left, 16 dp inset: white pill chip (about 96 × 22 dp, 90% opacity) with a filled pin icon 14 dp and the label "Hidden Gems" about 12 sp espresso.
@@ -67,7 +59,6 @@ Route `ExploreRoute`. Composable `ExploreScreen`.
    - Right column, bottom: **Refer a Friend** card, about 167 × 108 dp, 20 dp corners, sage fill (#E5E6D6). Gift icon badge (sage tint), title terracotta bold about 16 sp, body about 11 sp two lines, dot grid, "+10" chip in the same dark green.
 5. **Bottom navigation** (INV-NAV-01), Explore selected.
 
-The reference has no search entry, no Nearby Favourites section and no Local Awareness section on Explore. See discrepancies.
 
 ### Strings
 
@@ -105,7 +96,6 @@ The reference has no search entry, no Nearby Favourites section and no Local Awa
 | Element | Component |
 |---|---|
 | Root | `RovaBackground`, vertical scroll (`LazyColumn`) |
-| Header | `RovaMainHeader` with `RovaBrandLockup`, bell and avatar actions |
 | Title block | Feature-local `ExploreTitle` (two-colour title). Uses theme type roles only. |
 | Hero | `RovaCard` image variant with chip. No registry entry for chips. Proposed `RovaChip` (Lane B). |
 | Grid cards | `RovaCard` tinted variant with `RovaIconBadge` (proposed) and `RovaPointsChip` (proposed) |
@@ -119,7 +109,6 @@ The reference has no search entry, no Nearby Favourites section and no Local Awa
 | Background | `background` | #F9EFEB (blush-ivory) | #EEF1ED |
 | Title "Explore", body text | `onBackground` | #3A1F17 | #263D32 |
 | Title "ROVA", card titles | `primary` | #B0392E (drawn), approved #A9433E | #25493F |
-| Subtitle | `onSurfaceVariant` | #6E5C55 | #5C6B60 (derived) |
 | Footprints card | `primaryContainer` (blush) | #F5DAD6 | #DEE5DB |
 | Referral card | `tertiaryContainer` (sage) | #E5E6D6 | #E3E8DC (derived) |
 | Points chips | `tertiary` (dark green) | #3F5A2E | #25493F. **Check:** chips must stay distinguishable from the Mountain primary. Not a semantic crowd colour. |
@@ -134,7 +123,6 @@ The reference has no search entry, no Nearby Favourites section and no Local Awa
 | Footprints badge | No Material Icons match. Material Symbols "footprint". Use the Symbols font or vector. |
 | Referral badge | `Icons.Outlined.CardGiftcard` |
 | Points chip plus | `Icons.Filled.Add` |
-| Bell, avatar, tabs | See INV-NAV-01 |
 
 ### Interactions
 
@@ -144,7 +132,6 @@ The reference has no search entry, no Nearby Favourites section and no Local Awa
 | Local Awareness card | | | `LocalAwarenessRoute(regionId)` |
 | Community Footprints card | | | `CommunityFootprintsRoute` |
 | Refer a Friend card | | | `CreatorProgramRoute` (per `NAVIGATION_ROUTES.md` "Explore referral card"). **Ambiguous:** the card reads as open to every user, but `KIRO_LOCAL.md` ties verified referrals to the Creator Programme and only approved creators have codes. See `creator.md` (CC-12, A-INV-22). |
-| Bell | | | `NotificationsRoute` |
 | Avatar | | | `ProfileRoute` |
 
 ### Contract data (canonical 0.2.0)
@@ -161,7 +148,6 @@ The reference has no search entry, no Nearby Favourites section and no Local Awa
 | Local Awareness card | No preview in `ExploreResponse`. Optional `GET /local-awareness?limit=1` | CC-14; photos null (B-18) |
 | Footprints card | Static copy only | None |
 | Points chip values | Static per KIRO_LOCAL (1 and 10). The contract has no reward-rate field. | CC-02 resolved for the wallet; rates stay static |
-| Bell dot | `NotificationPage.unread_count` | None (CC-07 resolved) |
 | Avatar | No `Me` photo field; Google account photo held locally | CC-17 |
 | Referral card visibility | `Me.is_creator`, `GET /creators/me` | Audience undecided (CC-12) |
 | Nearby Favourites section | `sections[key = nearby_favourites]` | Drawn on Quiet Nearby, not on Explore (A-INV-08) |
@@ -184,7 +170,7 @@ The reference has no search entry, no Nearby Favourites section and no Local Awa
 | Stale | No | Banner with as-of time |
 | Hero photo unavailable | No | `PhotoUnavailable` |
 | Not entitled (Hidden Gems) | No (chip has no lock) | Tap opens the Plus popup. Whether to show a lock glyph on the chip is not in the reference. Do not add one without approval. |
-| Session expired | No | Explore is public. Account-only actions (bell, avatar destinations) route to `SignInRoute`. |
+| Session expired | No | Explore is public. Account-only actions (avatar destinations) route to `SignInRoute`. |
 | Error | No | INV-SYS-06 |
 
 ### Mountain theme notes
@@ -196,7 +182,6 @@ No Mountain Explore reference. Apply tokens only (see colour table). Destination
 | Discrepancy | Resolution |
 |---|---|
 | "Rova" header mark and "Explore Rova" title | Canonical lockup; "Explore ROVA" |
-| Subtitle mentions local experiences | Deletion-only interim, A-COPY-01 |
 | Local Experiences card | Removed. Slot becomes Local Awareness, title only. A-COPY-01. |
 | No city/destination search entry on Explore, although `KIRO_LOCAL.md` requires search | No approved search entry point or search screen layout in any reference. A-INV-09. Interim proposal: a search icon action in the main header (header actions already exist) opening `SearchRoute`, with the result list modelled on the Offline Maps search reference (`Offline_Maps/02-search-destination.png`). Needs owner approval before shipping. |
 | `KIRO_LOCAL.md` lists Nearby Favourites under Explore, but the references show it on the Quiet Nearby tab | Latest approved layout wins: Nearby Favourites is built on Quiet Nearby only. A-INV-08. |

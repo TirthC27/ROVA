@@ -1,5 +1,7 @@
 # Screen spec: Offline Maps
 
+> [Owner UI rules](../OWNER_UI.md) take precedence over older design notes below. The private APK uses consumer-facing copy with no environment indicators.
+
 Owner module: `feature/offlinemaps` (library, search, region selection, download, viewer, storage). Map rendering and package management in `core/maps` (MapLibre). Advanced 3D terrain is `feature/terrain` and Plus-only.
 
 Inventory IDs:

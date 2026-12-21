@@ -1,5 +1,7 @@
 # Screen spec: Google sign-in and first-run setup
 
+> [Owner UI rules](../OWNER_UI.md) take precedence over older design notes below. The private APK uses consumer-facing copy with no environment indicators.
+
 Owner modules: `feature/auth` (sign-in) and `feature/setup` (name, theme, permissions), Lane E.
 Inventory IDs: INV-AUTH-01, INV-SET-01 to INV-SET-03.
 

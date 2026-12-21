@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import Field
 
 from app.core.schemas import ApiModel, Freshness, Latitude, Longitude
+from app.core.stickers import StickerId
 from app.domains.discovery.schemas import DestinationSummary
 
 ExperienceTag = Literal[
@@ -34,8 +35,9 @@ class FootprintCreate(ApiModel):
     accuracy_m: float = Field(gt=0, le=200)
     observed_at: datetime = Field(description="Time of the device fix (UTC).")
     experience_tags: list[ExperienceTag] = Field(default_factory=list, max_length=6)
-    review: str | None = Field(default=None, max_length=200)
+    review: str | None = Field(default=None, max_length=100)
     share_with_community: bool = False
+    sticker_id: StickerId | None = None
     photo_upload_id: uuid.UUID | None = Field(default=None, description="From POST /media (purpose footprint)")
 
 
@@ -54,6 +56,7 @@ class Footprint(ApiModel):
     visibility: Literal["private", "community"]
     experience_tags: list[ExperienceTag]
     review: str | None
+    sticker_id: str | None = None
     photo_url: str | None
     points_awarded: int = Field(description="Points credited for this footprint (0 or 1).")
     same_experience_count: int
@@ -73,6 +76,7 @@ class CommunityFootprint(ApiModel):
     destination: DestinationSummary
     experience_tags: list[ExperienceTag]
     review: str | None
+    sticker_id: str | None = None
     photo_url: str | None
     verified: bool
     visited_on: date

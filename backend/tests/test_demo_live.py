@@ -269,3 +269,36 @@ async def test_photo_upload_strips_exif_and_moderation(client, session):
     assert not local_path(key).exists()
     assert await f.raw(session, "select count(*) from media_uploads") == [(0,)]
     _ = uuid
+
+
+async def test_local_photo_author_visibility_and_legacy_sticker(client, session):
+    owner = await sign_in(client, "tip-photo")
+    await consent(client, owner, "community_sharing")
+    headers = owner["headers"]
+    upload = await client.post(
+        "/api/v1/media",
+        headers=headers,
+        data={"purpose": "local_awareness"},
+        files={"file": ("tip.jpg", _jpeg_with_gps(), "image/jpeg")},
+    )
+    assert upload.status_code == 201
+    post = {
+        "category": "transport",
+        "title": "Bus stop",
+        "body": "The bus stops near the market.",
+        "location_label": "Margao",
+        "lat": 15.274,
+        "lon": 73.959,
+        "current_lat": 15.274,
+        "current_lon": 73.959,
+        "current_accuracy_m": 20,
+        "photo_upload_id": upload.json()["id"],
+    }
+    created = await client.post("/api/v1/local-awareness", json=post, headers=headers)
+    assert created.status_code == 201, created.text
+    assert created.json()["photo_url"] and created.json()["sticker_id"] is None
+    params = {"lat": post["lat"], "lon": post["lon"]}
+    public = await client.get("/api/v1/local-awareness", params=params)
+    assert public.json()["items"][0]["photo_url"] is None
+    own = await client.get("/api/v1/local-awareness", params=params, headers=headers)
+    assert own.json()["items"][0]["photo_url"] == created.json()["photo_url"]

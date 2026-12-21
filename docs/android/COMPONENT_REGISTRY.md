@@ -1,5 +1,7 @@
 # Component registry
 
+> [Owner UI rules](OWNER_UI.md) take precedence over older design notes below. The private APK uses consumer-facing copy with no environment indicators.
+
 Owner: Kiro Local (Lane B owns `core/designsystem` and `core/brand`). Every shared UI component is listed here with its module, purpose and status. Features use these components and do not create parallel versions.
 
 Status values: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED`, `BLOCKED`. `IMPLEMENTED` here means the component exists and its JVM tests (Robolectric) and screenshot goldens pass; no component has been checked on a device yet, so none is `VERIFIED`. Test evidence: `docs/android/TEST_REPORT.md`, section "Lane B".
@@ -28,9 +30,8 @@ Paths below are relative to `android/core/designsystem/src/main/kotlin/com/rova/
 | `RovaTheme`, `RovaTheme.colors/semantic/typography/spacing/shapes/motion/visualTheme/approval` | `theme/RovaTheme.kt` | Root theme. Beach/Mountain × light/dark/system are independent settings. New optional parameters: `tokens`, `reducedMotion` default from the system | IMPLEMENTED |
 | `RovaPrimaryButton`, `RovaSecondaryButton` | `Buttons.kt` | Pill buttons, 48 dp minimum, optional `leadingIcon`. Primary container is `primaryStrong` | IMPLEMENTED |
 | `RovaNextButton` | `Buttons.kt` | Circular onboarding next-arrow button (56 dp) | IMPLEMENTED |
-| `RovaMainHeader` | `Chrome.kt` | Main tab header: brand slot left (pass `RovaBrandLockup` or `RovaBrandMark`), actions right | IMPLEMENTED |
+| MainTabHeader | core/ui/MainTabHeader.kt | Symbol left, wordmark centered on the viewport, avatar right | IMPLEMENTED |
 | `RovaToolbar` | `Chrome.kt` | Inner-screen title and back toolbar | IMPLEMENTED |
-| `RovaDemoRibbon` | `Chrome.kt` | "DEMO · simulated data" ribbon for the demo flavour (ADR-A013). Lane A decides where the shell shows it; never in LIVE | IMPLEMENTED |
 | `RovaHeaderIconButton` | `HeaderControls.kt` | 48 dp rounded-square header action with optional unread dot; the dot state is announced through `stateDescription` | IMPLEMENTED |
 | `RovaNotificationButton` | `HeaderControls.kt` | Bell. Label "Notifications"; when `hasUnread` the state "Unread notifications" is announced | IMPLEMENTED |
 | `RovaAvatar`, `avatarInitials()` | `HeaderControls.kt` | Circular avatar. `image` slot only for the user's own photo, otherwise initials, otherwise a neutral person icon. Clickable avatars are labelled "Profile" | IMPLEMENTED |
@@ -90,7 +91,7 @@ Not provided by Lane B yet (NOT_STARTED; the requesting feature lane may build t
 
 ## Brand (`android/core/brand/src/main/kotlin/com/rova/core/brand/`)
 
-All brand components render a labelled "BRAND ASSET PENDING" placeholder until the owner-approved masters exist (A-BRAND-01). Geometry is identical in every theme; only the colour treatment changes.
+The shared brand components use the approved brand board rasters until the canonical vector masters are supplied.
 
 | Component | File | Purpose | Status |
 |---|---|---|---|

@@ -67,7 +67,7 @@ data class LocalAwarenessUiState(
 /**
  * INV-LA-01/02. Area-scoped community tips (`GET /local-awareness`): the route `placeId` wins,
  * otherwise the saved area, otherwise the current device fix; with none of them the screen asks
- * for an area and sends no request. No item limit, refresh gate or Plus gate (A-LA-01).
+ * for an area and sends no request. The server applies the free regional limit before filtering and pagination.
  */
 @HiltViewModel
 class LocalAwarenessViewModel @Inject constructor(
@@ -252,6 +252,12 @@ class LocalAwarenessViewModel @Inject constructor(
 
     /** A tip was posted from this screen: show it first without another request. */
     fun onTipPosted(tip: LocalAwarenessTip) {
+        val state = _state.value
+        if (state.selectedCategory != null || ((state.feed as? UiState.Content)?.data?.tips?.size ?: 0) >= 5) {
+            _state.update { it.copy(notice = TipNotice(TipNoticeKind.POSTED)) }
+            load()
+            return
+        }
         _state.update { current ->
             val feed = (current.feed as? UiState.Content)?.data
             val tips = listOf(tip) + feed?.tips.orEmpty().filterNot { it.id == tip.id }

@@ -132,6 +132,7 @@ async def test_local_awareness_flow(client, session):
     post = {
         "category": "transport",
         "title": "Taxi overcharge",
+        "sticker_id": "taxi",
         "body": "Taxi asked 800. Bus was 50.",
         "location_label": "Margao station",
         "lat": 15.2736,
@@ -143,12 +144,18 @@ async def test_local_awareness_flow(client, session):
     r = await client.post("/api/v1/local-awareness", json=post, headers=author["headers"])
     assert r.status_code == 403 and r.json()["code"] == "consent_required"
     await consent(client, author, "community_sharing")
+    for invalid in ({"sticker_id": "unknown"}, {"body": "x" * 81}):
+        invalid_response = await client.post(
+            "/api/v1/local-awareness", json={**post, **invalid}, headers=author["headers"]
+        )
+        assert invalid_response.status_code == 422
     far = {**post, "current_lat": 18.5, "current_lon": 73.8}
     r = await client.post("/api/v1/local-awareness", json=far, headers=author["headers"])
     assert r.status_code == 422 and r.json()["code"] == "location_not_verified"
     r = await client.post("/api/v1/local-awareness", json=post, headers=author["headers"])
     assert r.status_code == 201, r.text
     item = r.json()
+    assert item["sticker_id"] == "taxi"
     assert item["place"]["id"] == str(pid) and item["author"]["display_name"] == "Ravi"
     assert item["location"] == {"lat": 15.274, "lon": 73.958}  # coarsened
     assert "current_lat" not in item
@@ -215,3 +222,37 @@ async def test_local_awareness_idempotent_post(client, session):
     assert r3.status_code == 422 and r3.json()["code"] == "idempotency_key_reused"
     rows = await f.raw(session, "select count(*) from local_awareness_reports")
     assert rows[0][0] == 1
+
+
+async def test_awareness_free_region_window_precedes_filters_and_paging(client, session, monkeypatch):
+    author = await sign_in(client, "regional-author")
+    await consent(client, author, "community_sharing")
+    for i in range(6):
+        tip = {
+            "category": "food" if i == 0 else "transport",
+            "title": f"Regional advice {i}",
+            "body": "x" * 80,
+            "location_label": "Margao station",
+            "lat": 15.2736,
+            "lon": 73.9580,
+            "current_lat": 15.2740,
+            "current_lon": 73.9590,
+            "current_accuracy_m": 20,
+        }
+        result = await client.post("/api/v1/local-awareness", json=tip, headers=author["headers"])
+        assert result.status_code == 201, result.text
+    params = {"lat": 15.2740, "lon": 73.9590}
+    url = "/api/v1/local-awareness"
+    first = (await client.get(url, params={**params, "limit": 3})).json()
+    last = (await client.get(url, params={**params, "cursor": first["next_cursor"]})).json()
+    assert len(first["items"]) == 3 and len(last["items"]) == 2
+    assert last["next_cursor"] is None
+    assert not (await client.get(url, params={**params, "category": "food"})).json()["items"]
+    assert not (await client.get(url, params={"lat": 18.5, "lon": 73.8})).json()["items"]
+
+    async def plus(*args):
+        return True
+
+    monkeypatch.setattr("app.domains.discovery.local_awareness.has_active_plus", plus)
+    full = await client.get(url, params=params, headers=author["headers"])
+    assert len(full.json()["items"]) == 6

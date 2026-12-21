@@ -66,6 +66,8 @@ async def test_footprint_verification_and_privacy(client, session):
     assert r.status_code == 201 and r.json()["visibility"] == "community" and r.json()["location_verified"]
     r2 = await client.post("/api/v1/footprints", json={**body, **fix(15.2, 74.2)}, headers=h)
     assert r2.status_code == 422 and r2.json()["code"] == "location_not_verified"
+    for invalid in ({"sticker_id": "not_in_registry"}, {"review": "x" * 101}):
+        assert (await client.post("/api/v1/footprints", json={**body, **invalid}, headers=h)).status_code == 422
     bad = await client.post("/api/v1/footprints", json={**body, "experience_tags": ["group_trip"]}, headers=h)
     assert bad.status_code == 422
     cols = {
@@ -83,7 +85,14 @@ async def test_community_feed_is_anonymous_and_reactions(client, session):
     await consent(client, author, "community_sharing")
     r = await client.post(
         "/api/v1/footprints",
-        json={"destination_id": str(d), **fix(), "share_with_community": True, "experience_tags": ["hidden_gem"]},
+        json={
+            "destination_id": str(d),
+            **fix(),
+            "share_with_community": True,
+            "experience_tags": ["hidden_gem"],
+            "sticker_id": "beach",
+            "review": "x" * 100,
+        },
         headers=author["headers"],
     )
     fid = r.json()["id"]
@@ -92,11 +101,21 @@ async def test_community_feed_is_anonymous_and_reactions(client, session):
     txt = feed.text
     assert "Secret Name" not in txt and author["user"]["id"] not in txt
     item = feed.json()["items"][0]
+    assert item["sticker_id"] == "beach" and len(item["review"]) == 100
     assert item["verified"] is True and len(item["visited_on"]) == 10  # date only
     disc = (
         await client.get("/api/v1/footprints/community", params={"lat": COLA[0], "lon": COLA[1], "sort": "discoveries"})
     ).json()
     assert len(disc["items"]) == 1
+    for sort in ("nearby", "recent"):
+        response = await client.get(
+            "/api/v1/footprints/community", params={"lat": COLA[0], "lon": COLA[1], "sort": sort}
+        )
+        assert response.json()["items"][0]["id"] == fid
+    same = f"/api/v1/footprints/{fid}/reactions/same_experience"
+    for _ in range(2):
+        assert (await client.put(same, headers=reader["headers"])).json()["same_experience_count"] == 1
+    assert (await client.delete(same, headers=reader["headers"])).json()["same_experience_count"] == 0
     rr = await client.put(f"/api/v1/footprints/{fid}/reactions/helpful", headers=reader["headers"])
     assert rr.json() == {"same_experience_count": 0, "helpful_count": 1, "my_reactions": ["helpful"]}
     await client.put(f"/api/v1/footprints/{fid}/reactions/helpful", headers=reader["headers"])
