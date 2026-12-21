@@ -19,7 +19,11 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, created_at_col, uuid_pk
 
-CONSENT_PURPOSES = ("location_contribution", "community_sharing", "crowd_alerts", "push_notifications")
+# Optional consents managed through PUT /me/consents/{purpose}.
+CONSENT_PURPOSES = ("community_sharing", "crowd_alerts", "push_notifications")
+# Unified location authorization (nearby discovery + anonymised crowd intelligence). Stored in user_consents with
+# policy_version = disclosure version, but managed only through /me/location-authorization (no separate toggle).
+LOCATION_PURPOSE = "location"
 
 
 class User(Base):
@@ -77,7 +81,7 @@ class UserConsent(Base):
     )
     __table_args__ = (
         CheckConstraint(
-            "purpose in ('location_contribution','community_sharing','crowd_alerts','push_notifications')",
+            "purpose in ('location','community_sharing','crowd_alerts','push_notifications')",
             name="purpose",
         ),
     )

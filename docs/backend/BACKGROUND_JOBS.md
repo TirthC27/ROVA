@@ -16,8 +16,8 @@ Redis or a separate broker is not required (ADR-005).
 
 | Job | Period | What it does |
 |---|---|---|
-| `crowd_aggregate` | 5 min | Aggregates the last two completed 15-min windows of opted-in observations into k-anonymous counts, assigns relative levels, and refreshes `crowd_conditions` (sources + contributor sample) |
-| `crowd_alerts` | 5 min | Evaluates opted-in alert subscriptions against valid current conditions. Throttled to once per 3 h per subscription and deduplicated per evidence window |
+| `crowd_aggregate` | 5 min | Aggregates the last two completed 15-min windows of location-authorized observations into k-anonymous counts, assigns relative levels, and refreshes `crowd_conditions` (sources + contributor sample) |
+| `crowd_alerts` | 5 min | Evaluates alert subscriptions (users who enabled crowd alerts) against valid current conditions. Throttled to once per 3 h per subscription and deduplicated per evidence window |
 | `crowd_purge` | 1 h | Deletes `sensitive.crowd_observations` older than 48 h and aggregates older than 400 days |
 | `crowd_train` | 1 day | Retrains per-destination prediction models with a 14-day hold-out. Publishes predictions only if accuracy ≥ 0.6, beats the majority baseline, and has enough history |
 | `billing_reconcile` | 6 h | Re-fetches Play state for purchases not verified in 24 h or expiring within 6 h (skipped with a warning when billing is not configured) |

@@ -104,8 +104,11 @@ ERRORS = """
 | 401 | `invalid_refresh_token` / `refresh_token_reused` | Refresh failed (reuse revokes the session) |
 | 401 | `invalid_service_key` / `service_key_required` | Ingestion auth failed |
 | 401 | `invalid_webhook_signature` | Billing webhook push token invalid |
+| 403 | `location_authorization_required` | Crowd observation without a current unified location authorization (not granted, revoked, or granted under an older disclosure) |
+| 422 | `disclosure_version_outdated` | Location grant sent with a disclosure version other than `required_disclosure_version` |
+| 503 | `location_disclosure_not_configured` | No approved location disclosure version configured (`ROVA_LOCATION_DISCLOSURE_VERSION`) |
 | 403 | `plus_required` | Plus feature without an active entitlement |
-| 403 | `consent_required` | The optional consent for this action is not granted |
+| 403 | `consent_required` | The optional consent for this action is not granted (community sharing, crowd alerts) |
 | 403 | `admin_required` / `reviewer_required` / `scope_required` | Missing role/scope |
 | 403 | `account_suspended` | Account suspended |
 | 403 | `purchase_account_mismatch` | Purchase obfuscated account id is not this user's |

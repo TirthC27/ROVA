@@ -61,6 +61,12 @@ class Settings(BaseSettings):
     fcm_project_id: str | None = None
     fcm_service_account_json: SecretStr = SecretStr("")
 
+    # --- Unified location authorization (nearby discovery + anonymised crowd intelligence) -----------
+    # Version id of the owner-approved location disclosure text shown on the permission screen. Grants are
+    # valid only for this version; changing it requires users to see the new disclosure again. Unset in live
+    # means no location authorization can be granted (and so no crowd observations are accepted).
+    location_disclosure_version: str | None = None
+
     # --- Crowd engine ----------------------------------------------------------------------
     crowd_min_cohort: int = 5  # k-anonymity threshold for any published aggregate.
     crowd_window_minutes: int = 15
@@ -115,11 +121,19 @@ class Settings(BaseSettings):
     def _mode_guards(self) -> Settings:
         if self.mode == "demo" and self.environment == "production":
             raise ValueError("ROVA_MODE=demo is not allowed when ROVA_ENVIRONMENT=production")
+        if self.mode == "live" and (self.location_disclosure_version or "").upper().startswith("DEMO"):
+            raise ValueError("A DEMO location disclosure version cannot be used in live mode")
         return self
 
     @property
     def is_demo(self) -> bool:
         return self.mode == "demo"
+
+    @property
+    def required_location_disclosure(self) -> str | None:
+        if self.location_disclosure_version:
+            return self.location_disclosure_version
+        return "DEMO-LOCATION-DISCLOSURE-v1" if self.is_demo else None
 
     @property
     def is_production(self) -> bool:
@@ -151,6 +165,7 @@ class Settings(BaseSettings):
         need("push", bool(self.fcm_project_id), "ROVA_FCM_PROJECT_ID")
         need("push", bool(self.fcm_service_account_json.get_secret_value()), "ROVA_FCM_SERVICE_ACCOUNT_JSON")
         need("crowds", bool(self.contributor_hash_secret.get_secret_value()), "ROVA_CONTRIBUTOR_HASH_SECRET")
+        need("location", bool(self.required_location_disclosure), "ROVA_LOCATION_DISCLOSURE_VERSION")
         need("maps", bool(self.download_signing_key.get_secret_value()), "ROVA_DOWNLOAD_SIGNING_KEY")
         need("support", bool(self.support_email), "ROVA_SUPPORT_EMAIL")
         need("support", bool(self.travel_agency_contact_email), "ROVA_TRAVEL_AGENCY_CONTACT_EMAIL")

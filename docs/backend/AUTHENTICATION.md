@@ -70,13 +70,27 @@ Every user-owned resource is queried with `user_id = <token subject>`. Anything 
 `404 not_found`, the same response as a missing resource, so IDs cannot be probed. Covered by tests for
 wishlist, footprints, notifications, alerts, Local Awareness deletion and creator applications.
 
+## Unified location authorization (2026-12-17; supersedes the `location_contribution` consent)
+
+One disclosed location permission covers nearby discovery **and** anonymised crowd intelligence. There is no
+separate crowd-contribution opt-in, approval or toggle.
+
+| Step | Behaviour |
+|---|---|
+| Disclosure | The app shows the approved location disclosure (version = `required_disclosure_version` from `GET /me/location-authorization`), then the Android permission dialog. One interaction |
+| Record | `PUT /me/location-authorization {granted, disclosure_version}`. Stored in `user_consents` (purpose `location`) and audited as `location_authorization.updated` |
+| Grant validity | Only for the currently required disclosure version. Other versions get `422 disclosure_version_outdated`. A grant made under an older disclosure has status `reauthorization_required` and does **not** authorize observations. Unset version (live default) gives `503 location_disclosure_not_configured` |
+| Crowd contribution | Automatic while status is `granted`. `POST /crowds/observations` otherwise returns `403 location_authorization_required` |
+| Revocation | `granted: false` (app reports when the OS permission is revoked). New observations are refused immediately, and the user's raw observations still in the 48 h retention window are deleted |
+| Discovery | Endpoints taking `lat/lon` never store them and do not require this record |
+| Isolation | A `DEMO…` disclosure version is rejected in live config, and the live leak check counts demo-version location grants |
+
 ## Consents
 
-All consents are optional and revocable (`PUT /me/consents/{purpose}`). Revocation applies immediately:
+Optional consents (`PUT /me/consents/{purpose}`, purposes `community_sharing`, `crowd_alerts`, `push_notifications`) are revocable, and revocation applies immediately. Location is **not** one of them (see above):
 
 | Purpose | Required for | On revocation |
 |---|---|---|
-| `location_contribution` | `POST /crowds/observations` | No further fixes accepted. Stored observations were never linked to the user |
 | `community_sharing` | Community footprints, Local Awareness posts | Footprints become private; Local Awareness posts are removed |
 | `crowd_alerts` | `POST /crowd-alerts` | Subscriptions deleted; preference turned off |
 | `push_notifications` | Push delivery (inbox still works) | Push disabled |

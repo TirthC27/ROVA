@@ -3,7 +3,7 @@
 Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
 recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-_Last backend update: 2026-12-17, branch `backend/initial`, contract 0.3.0._
+_Last backend update: 2026-12-17, branch `backend/initial`, contract **0.4.0** (breaking; see INTEGRATION_MATRIX.md)._
 
 > Owner instruction: test through the **demo** environment and demo APK only. No live-mode testing or production
 > deployment until explicitly authorised. PR #1 stays a draft.
@@ -29,7 +29,7 @@ _Last backend update: 2026-12-17, branch `backend/initial`, contract 0.3.0._
 | Auth / users / privacy | Google-only sign-in with full ID-token verification and one-time use; rotating refresh tokens with reuse detection; logout; profile and name setup; theme + appearance preferences; optional revocable consents with immediate effects; data export; account deletion |
 | Destinations / search | PostGIS radius and bbox queries, nearest-first keyset pagination, trigram search over places and destinations, details with licensed photo attribution, provenance, verified hours, related destinations and a navigation hand-off URI; Explore (Nearby Favourites with k-anonymity, theme-aware discovery, no assumed location); Hidden Gems (Plus) |
 | Local Awareness | Community tips by area with Transport/Expenses/Food filter; consent + location-verified posting; coarsened location; votes; flags with auto-hide; 30-day validity; moderation API |
-| Crowds / Quiet Nearby | Opted-in contributions minimised at ingestion; k = 5 suppression; relative levels; authorized-source ingestion; conditions, heatmap, staleness; Quiet Nearby with verified/unverified alternatives and reasons; Plus predictions with hold-out validation and best time; opt-in throttled alerts; retention purge |
+| Crowds / Quiet Nearby | Contributions from location-authorized users (unified location authorization, ADR-B020) minimised at ingestion; k = 5 suppression; relative levels; authorized-source ingestion; conditions, heatmap, staleness; Quiet Nearby with verified/unverified alternatives and reasons; Plus predictions with hold-out validation and best time; opt-in throttled alerts; retention purge |
 | Offline maps / terrain | Region search with boundary preview; versioned PMTiles package registry with computed size + SHA-256; signed resumable downloads (local) and S3/R2 SigV4 presigning; Plus terrain manifests; offline entitlement policy |
 | Wishlist / footprints | Wishlist with tombstone sync; location-verified footprints; anonymous community feed (Nearby/Recent/Discoveries), reactions, small-cohort summaries |
 | Notifications / support | Inbox, read state, preferences, push token lifecycle (bound to session), FCM HTTP v1 adapter with retries and invalid-token handling, deep-link allow-list; support requests; owner-configured contact addresses (travel agencies by email) |
@@ -48,6 +48,13 @@ _Last backend update: 2026-12-17, branch `backend/initial`, contract 0.3.0._
 | Photo uploads | Re-encode (EXIF/GPS removed), private until approved, report-to-hide, moderator API, file deletion with the account |
 | Owner decisions applied | Footprint points creators-only; Trip Pass excluded from 2,500; Play multi-quantity verified (TRIP_PASS_PLAY_BILLING.md); creator terms drafted, not published; Local Awareness checked against references (no Plus gate) |
 | Credentials guide | docs/backend/CREDENTIALS_SETUP.md (Google OAuth, Play, Pub/Sub RTDN, FCM, R2/S3) |
+
+### Unified location authorization (2026-12-17, owner requirement)
+
+The separate crowd-contribution consent was removed. One disclosed location permission
+(`/me/location-authorization`, versioned disclosure) now authorizes nearby discovery and automatic, anonymised
+crowd contribution. Revocation stops acceptance and purges retained raw fixes. Migration 0004; contract 0.4.0.
+Disclosure text drafted for approval (LOCATION_DISCLOSURE_DRAFT.md); live stays disabled until it is approved.
 
 ### Handover
 
@@ -93,7 +100,7 @@ and test-only clients (B-01 to B-04).
 
 ### Contract
 
-`contracts/openapi.yaml` **0.3.0**, 87 paths, generated from code. Hash: see `contracts/openapi.sha256`.
+`contracts/openapi.yaml` **0.4.0**, 88 paths, generated from code. Hash: see `contracts/openapi.sha256`.
 
 ## Android
 

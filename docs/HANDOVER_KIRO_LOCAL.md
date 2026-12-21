@@ -4,27 +4,54 @@ _Published 2026-12-17 on branch `backend/initial`; updated the same day after me
 destination source (contract unchanged). Owner-approved scope: **demo environment only**. No live
 mode, no production deployment. PR #1 stays a draft._
 
+## 0. Notice to Kiro Local: contract 0.4.0 is available (2026-12-17, BREAKING)
+
+Owner requirement: **one disclosed location permission** now drives anonymised crowd contribution. The
+separate crowd-contribution consent is gone. Android must:
+
+1. **Remove** any use of consent purpose `location_contribution` (`PUT /me/consents/location_contribution` now
+   returns 422, and `Me.consents` no longer lists it). Show **no** crowd-contribution screen, toggle or approval.
+2. On the approved permission screen (Setup 3 of 3), show the location disclosure whose version is
+   `GET /api/v1/me/location-authorization` → `required_disclosure_version`. Then request the Android permission.
+3. Report the result once: `PUT /api/v1/me/location-authorization {"granted": true|false, "disclosure_version": "<shown version>"}`.
+   Report it again whenever the OS permission changes (check on app start/resume). A grant with another version
+   gives `422 disclosure_version_outdated`.
+4. While `status == "granted"` (`crowd_contribution_active: true`), send foreground fixes to
+   `POST /api/v1/crowds/observations` automatically. Statuses `not_granted`, `revoked` or
+   `reauthorization_required` → send nothing. The server would return `403 location_authorization_required`
+   (previously `consent_required`). For `reauthorization_required`, show the new disclosure again.
+5. `Me` has a new required field `location_authorization` (same `LocationAuthorization` model).
+6. Nearby discovery keeps working without location (manual place selection); keep that path available.
+
+Demo: the disclosure version is `DEMO-LOCATION-DISCLOSURE-v1`. `traveller`, `plus`, `creator` and `admin` are
+already `granted`; `newcomer` is `not_granted`, so it exercises the flow. In the emulator, a fixed test
+coordinate (e.g. Cola Beach `15.0469, 73.9750`, accuracy ≤ 100 m, `observed_at` within 10 min) is enough. No live
+tracking is needed. Draft disclosure text: `docs/LOCATION_DISCLOSURE_DRAFT.md` (not approved for live).
+
 ## 1. Contract
 
 | Item | Value |
 |---|---|
 | File | `contracts/openapi.yaml` (OpenAPI **3.1.0**, generated from backend code; do not edit by hand) |
-| Version | **0.3.0** (`info.version`) |
-| SHA-256 | `58e4fbb9e2fb529d346fead6433705bb73dec74d23f7c2dcb64ad2db2e625b62` (also in `contracts/openapi.sha256`) |
-| Size | 87 paths, all under `/api/v1` |
+| Version | **0.4.0** (`info.version`), breaking vs 0.3.0, see §0 |
+| SHA-256 | `fc58bc96f37c4d34250c0cffc08fec62705ed995556732abf967309b3f491c4a` (also in `contracts/openapi.sha256`) |
+| Previous | 0.3.0 `58e4fbb9e2fb529d346fead6433705bb73dec74d23f7c2dcb64ad2db2e625b62` (superseded) |
+| Size | 88 paths, all under `/api/v1` |
 | Human-readable | `docs/backend/API_ROUTES.md` (access level, rate limit, error codes, deep links per route) |
 | Live copy | `GET /api/v1/openapi.json` on a running backend, which should be identical |
 
 Verify your pinned copy:
 
 ```bash
-sha256sum contracts/openapi.yaml    # must print 58e4fbb9…5b62
+sha256sum contracts/openapi.yaml    # must print fc58bc96…1c4a
 ```
 
 Notes for typed-client generation:
 
 * Nullable fields are expressed as `anyOf: [<type>, {type: null}]` (OpenAPI 3.1). Check that your generator
   handles this, or pre-process the file. Every field marked nullable can really be `null`.
+* 0.4.0: `ConsentPurpose` is now `community_sharing | crowd_alerts | push_notifications`; new
+  `LocationAuthorization.status` enum `granted | not_granted | revoked | reauthorization_required`.
 * Enums that grew in 0.3.0 and must be accepted: `CrowdCondition.basis` += `simulated`; payment `provider` +=
   `demo`; flag `reason` += `inappropriate_photo`. Treat unknown enum values defensively.
 * Errors always have `{code, message, request_id, field_errors}`. Branch on `code`, not on `message`.
@@ -53,6 +80,7 @@ export ROVA_DOWNLOAD_SIGNING_KEY=$(python -c "import secrets;print(secrets.token
 export ROVA_ENTITLEMENT_SIGNING_KEY_PEM="$(openssl genpkey -algorithm ed25519)"   # offline Plus proof
 export ROVA_LOCAL_STORAGE_DIR=$PWD/var/storage
 export ROVA_MEDIA_AUTO_APPROVE=true
+export ROVA_LOCATION_DISCLOSURE_VERSION=DEMO-LOCATION-DISCLOSURE-v1   # demo default if unset
 export ROVA_API_BASE_URL=http://127.0.0.1:8000     # see section 5
 export PMTILES_BIN=/path/to/pmtiles
 uv run alembic upgrade head
@@ -85,10 +113,12 @@ docker compose up api-demo worker-demo
 ```bash
 scripts/smoke_demo_http.sh     # same env vars as above; starts uvicorn itself unless SMOKE_BASE_URL is set
 # ok readyz mode / environment simulated / served contract == contracts/openapi.yaml / demo sign-in /
+# demo traveller location authorized / crowd observation accepted /
 # trip pass 0 and 2 days rejected / trip pass 14 days granted / ranged map download    -> exit 0
 ```
 
-Verified on 2026-12-17 against the seeded `rova_demo` database (8/8 checks).
+Verified on 2026-12-17 against the seeded `rova_demo` database (10/10 checks, including the location
+authorization status and an accepted crowd observation).
 
 ### Health checks
 
@@ -132,7 +162,7 @@ The response is the normal `SignInResponse` (`access_token` 15 min, `refresh_tok
 | `traveller` | Free tier: Explore, Quiet Nearby, wishlist (6 saved), footprints (5), 2 crowd alerts, unread notifications, Plus gates (403 `plus_required`), simulated Trip Pass / monthly purchase |
 | `plus` | Plus via simulated monthly subscription: Hidden Gems, crowd predictions + best time, 3D terrain manifest, offline proof |
 | `creator` | Approved creator: complimentary Plus, referral code, 40 joined / 26 paid monthly referrals (4 Trip Pass, not counted), points |
-| `newcomer` | Fresh user: `setup_required: true`, onboarding not complete, no consents (name, theme and permission setup flow) |
+| `newcomer` | Fresh user: `setup_required: true`, onboarding not complete, no consents, location `not_granted` (name, theme and unified location permission flow) |
 | `admin` | Moderator: `/api/v1/internal/admin/*` (5 pending creator applications, media moderation). Not part of the Android app |
 
 ### Simulated checkout (demo APK only)
@@ -244,7 +274,8 @@ Panaji `15.4989, 73.8278`; Margao `15.2736, 73.9580`.
 | Avatars | No profile photos in the data model | Show initials |
 | Trip Pass | Demo: any 3-999 days in one purchase. Live Play limits (max 10 per transaction, quantity chosen in the Play cart) are **deferred** by the owner | Demo stepper may use any value ≥ 3 |
 | Rate limits | In-process (single API instance) | Back off on 429 using `Retry-After` |
-| Live | Live mode, Google Play, Pub/Sub, FCM and creator terms are out of scope until owner authorisation | — |
+| Location | Contribution is automatic only while location is authorized under the current disclosure; foreground only. Android "approximate" fixes (> 100 m) are discarded server-side | Request precise location for crowd contribution; discovery works with approximate or none |
+| Live | Live mode, live location disclosure text, Google Play, Pub/Sub, FCM and creator terms are out of scope until owner authorisation | — |
 
 ## 7. Getting fixes from Kiro Cloud
 

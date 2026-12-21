@@ -10,7 +10,7 @@ from app.core.db import utcnow
 from app.domains.crowds import engine
 from app.domains.crowds.models import CrowdAggregate, CrowdObservation
 from tests import factories as f
-from tests.conftest import consent, sign_in
+from tests.conftest import authorize_location, consent, sign_in
 
 COLA = (15.0469, 73.9750)
 AGONDA = (15.0419, 73.9867)
@@ -26,8 +26,8 @@ async def test_observations_require_consent_and_store_no_coordinates(client, ses
     d = await f.destination(session, "Cola", *COLA)
     u = await sign_in(client, "c1")
     r = await client.post("/api/v1/crowds/observations", json={"observations": [obs(*COLA)]}, headers=u["headers"])
-    assert r.status_code == 403 and r.json()["code"] == "consent_required"
-    await consent(client, u, "location_contribution")
+    assert r.status_code == 403 and r.json()["code"] == "location_authorization_required"
+    await authorize_location(client, u)
     first = obs(*COLA)
     duplicate = {**first, "accuracy_m": 30}  # same fix time => same window regardless of wall-clock boundaries
     batch = {
