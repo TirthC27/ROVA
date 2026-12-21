@@ -125,6 +125,8 @@ internal fun PackageManifestDto.toOfflinePackageManifest(): OfflinePackageManife
             AssetRoleDto.TILES -> AssetRole.TILES
             AssetRoleDto.STYLE -> AssetRole.STYLE
             AssetRoleDto.GLYPHS -> AssetRole.GLYPHS
+            AssetRoleDto.RELIEF -> AssetRole.RELIEF
+        AssetRoleDto.ROUTING -> AssetRole.ROUTING
             AssetRoleDto.SPRITE -> AssetRole.SPRITE
             AssetRoleDto.UNKNOWN -> return@mapNotNull null
         }

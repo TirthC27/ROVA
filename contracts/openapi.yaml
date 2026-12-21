@@ -3644,6 +3644,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+  /api/v1/creators/rewards/catalogue:
+    get:
+      tags:
+      - creators
+      summary: Catalogue
+      operationId: getRewardCatalogue
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalogue'
+      security:
+      - BearerAuth: []
+  /api/v1/creators/rewards/orders:
+    post:
+      tags:
+      - creators
+      summary: Redeem
+      operationId: redeemReward
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestOrder'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalogue'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/creators/me:
     get:
       tags:
@@ -4112,6 +4162,76 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+  /api/v1/internal/admin/rewards/orders/{order_id}/production:
+    get:
+      tags:
+      - internal-admin
+      summary: Production Details
+      description: Authorized manual fulfilment. Never return private content in the catalogue or ledger.
+      operationId: getRewardProductionDetails
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Getrewardproductiondetails
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/internal/admin/rewards/orders/{order_id}:
+    patch:
+      tags:
+      - internal-admin
+      summary: Fulfil
+      operationId: updateRewardFulfilment
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Update'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+                title: Response Updaterewardfulfilment
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/internal/admin/creators/applications:
     get:
       tags:
@@ -5835,6 +5955,8 @@ components:
           - style
           - glyphs
           - sprite
+          - routing
+          - relief
           title: Role
         storage_key:
           type: string
@@ -5959,6 +6081,31 @@ components:
       - file
       - purpose
       title: Body_uploadPhoto
+    Catalogue:
+      properties:
+        balance:
+          type: integer
+          title: Balance
+        reserved:
+          type: integer
+          title: Reserved
+        items:
+          items:
+            $ref: '#/components/schemas/Item'
+          type: array
+          title: Items
+        history:
+          items:
+            $ref: '#/components/schemas/History'
+          type: array
+          title: History
+      type: object
+      required:
+      - balance
+      - reserved
+      - items
+      - history
+      title: Catalogue
     CommunityFootprint:
       properties:
         id:
@@ -7333,6 +7480,33 @@ components:
       - cells
       - freshness
       title: HeatmapResponse
+    History:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        title:
+          type: string
+          title: Title
+        status:
+          type: string
+          title: Status
+        price:
+          type: integer
+          title: Price
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - title
+      - status
+      - price
+      - created_at
+      title: History
     IngestIn:
       properties:
         bbox:
@@ -7350,6 +7524,31 @@ components:
       required:
       - bbox
       title: IngestIn
+    Item:
+      properties:
+        code:
+          type: string
+          title: Code
+        title:
+          type: string
+          title: Title
+        price:
+          type: integer
+          title: Price
+        conditions:
+          type: string
+          title: Conditions
+        available:
+          type: boolean
+          title: Available
+      type: object
+      required:
+      - code
+      - title
+      - price
+      - conditions
+      - available
+      title: Item
     Jwk:
       properties:
         kty:
@@ -7810,6 +8009,8 @@ components:
           - style
           - glyphs
           - sprite
+          - routing
+          - relief
           title: Role
         url:
           type: string
@@ -9482,6 +9683,46 @@ components:
       - items
       - next_cursor
       title: RegionPage
+    RequestOrder:
+      properties:
+        code:
+          type: string
+          enum:
+          - plus
+          - bag
+          - book
+          - hotel
+          title: Code
+        price:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Price
+        conditions:
+          type: string
+          title: Conditions
+        shipping:
+          anyOf:
+          - type: string
+            maxLength: 600
+          - type: 'null'
+          title: Shipping
+        pages:
+          anyOf:
+          - items:
+              items:
+                type: string
+              type: array
+            type: array
+            maxItems: 25
+          - type: 'null'
+          title: Pages
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - price
+      - conditions
+      title: RequestOrder
     RewardReview:
       properties:
         status:
@@ -9868,6 +10109,22 @@ components:
       - refresh_token
       - refresh_expires_at
       title: TokenPair
+    Update:
+      properties:
+        status:
+          type: string
+          enum:
+          - pending_confirmation
+          - confirmed
+          - processing
+          - fulfilled
+          - cancelled
+          - failed
+          title: Status
+      type: object
+      required:
+      - status
+      title: Update
     ValidationError:
       properties:
         loc:

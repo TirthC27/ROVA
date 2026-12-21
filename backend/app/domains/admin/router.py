@@ -559,7 +559,7 @@ async def create_region(body: RegionIn, p: AdminUser, session: DB, request: Requ
 
 
 class AssetIn(ApiModel):
-    role: Literal["tiles", "style", "glyphs", "sprite"]
+    role: Literal["tiles", "style", "glyphs", "sprite", "routing", "relief"]
     storage_key: str
     content_type: str
     size_bytes: int | None = Field(default=None, gt=0, description="Required for s3; computed for local storage")

@@ -149,7 +149,7 @@ fun FootprintDraft.toDto(): FootprintCreateDto = FootprintCreateDto(
     experienceTags = experienceTags.sortedBy { it.ordinal }.take(MAX_EXPERIENCE_TAGS).map { it.toDto() },
     review = review,
     shareWithCommunity = shareWithCommunity,
-    stickerId = stickerId,
+    stickerId = stickerId?.let { id -> com.rova.core.network.dto.StickerDto.entries.first { it.wire == id } },
     photoUploadId = photoUploadId,
 )
 

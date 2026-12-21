@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rova.core.designsystem.component.RovaStateView
 import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.maps.style.themed
 import com.rova.core.maps.MapCamera
 import com.rova.core.maps.R
 import com.rova.core.maps.RovaMapContent
@@ -87,6 +88,7 @@ fun RovaMap(
     // A small preview can display the same source credit alongside the map.
     adjacentAttribution: String? = null,
     destinationPins: Boolean = false,
+    controls: MapControls? = null,
     creditInset: androidx.compose.ui.unit.Dp = 0.dp,
     onMapFailure: (() -> Unit)? = null,
     onPreviewTap: (() -> Unit)? = null,
@@ -111,6 +113,7 @@ fun RovaMap(
         hostFactory = hostFactory,
         hasLocationPermission = ::hasLocationPermission,
         destinationPins = destinationPins,
+        controls = controls,
         creditInset = creditInset,
         onMapFailure = onMapFailure,
         onPreviewTap = onPreviewTap,
@@ -144,14 +147,19 @@ internal fun RovaMapLayout(
     demoOverlay: Boolean = false,
     adjacentAttribution: String? = null,
     destinationPins: Boolean = false,
+    controls: MapControls? = null,
     creditInset: androidx.compose.ui.unit.Dp = 0.dp,
     onMapFailure: (() -> Unit)? = null,
     onPreviewTap: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var resolved by remember { mutableStateOf<ResolvedMapStyle?>(null) }
-    LaunchedEffect(content.source, styleResolver) {
-        resolved = styleResolver.resolve(content.source)
+    val theme = RovaTheme.visualTheme
+    LaunchedEffect(content.source, styleResolver, theme, content.quietLabels) {
+        val base = styleResolver.resolve(content.source)
+        resolved = if (content.source is com.rova.core.maps.MapSource.OfflinePackageSource) {
+            base.themed(context, theme, content.quietLabels)
+        } else base
     }
     var hostCreated by remember { mutableStateOf(false) }
     var loadedAttribution by remember { mutableStateOf<String?>(null) }
@@ -175,15 +183,16 @@ internal fun RovaMapLayout(
         crowdLow = RovaTheme.semantic.crowdLow.toArgb(),
         crowdModerate = RovaTheme.semantic.crowdModerate.toArgb(),
         crowdHigh = RovaTheme.semantic.crowdHigh.toArgb(),
-        crowdUnknown = RovaTheme.semantic.crowdUnknown.toArgb(),
+        crowdUnknown = if (controls != null) RovaTheme.colors.primary.toArgb() else RovaTheme.semantic.crowdUnknown.toArgb(),
         onCrowd = RovaTheme.semantic.onCrowd.toArgb(),
         selectedRing = RovaTheme.colors.textPrimary.toArgb(),
         outline = RovaTheme.colors.primary.toArgb(),
         destinationPins = destinationPins,
+        endpointColor = if (content.route.isEmpty()) null else com.rova.core.designsystem.theme.RovaPalettes.BeachLight.primaryStrong.toArgb(),
         userDot = RovaTheme.colors.primaryStrong.toArgb(),
     )
     val showDot = content.showUserLocation && content.userLocation != null && hasLocationPermission(context)
-    val layers = remember(content.pins, content.heatCells, content.regionOutlineGeoJson, showDot, content.userLocation, content.userLocationAccuracyMeters, colors) {
+    val layers = remember(content.route, theme, content.pins, content.heatCells, content.regionOutlineGeoJson, showDot, content.userLocation, content.userLocationAccuracyMeters, colors) {
         MapGeoJson.layerData(
             pins = content.pins,
             heatCells = content.heatCells,
@@ -191,7 +200,7 @@ internal fun RovaMapLayout(
             userLocation = if (showDot) content.userLocation else null,
             accuracyMeters = content.userLocationAccuracyMeters,
             colors = colors,
-        )
+        ).copy(route = content.route, routeColor = if (theme == com.rova.core.model.VisualTheme.MOUNTAIN) 0xff123d30.toInt() else 0xffa9433e.toInt())
     }
     val description = contentDescription
         ?: pluralStringResource(R.plurals.rova_maps_a11y_map, content.pins.size, content.pins.size)
@@ -209,6 +218,7 @@ internal fun RovaMapLayout(
                 style = current as? ResolvedMapStyle.Ready,
                 layers = layers,
                 camera = camera,
+                controls = controls,
                 hostFactory = hostFactory,
                 onPinSelected = onPinSelected,
                 onStyleLoaded = { attribution ->
@@ -268,6 +278,7 @@ private fun MapHostView(
     style: ResolvedMapStyle.Ready?,
     layers: MapLayerData,
     camera: MapCamera?,
+    controls: MapControls?,
     hostFactory: MapHostFactory,
     onPinSelected: (EntityId) -> Unit,
     onStyleLoaded: (String) -> Unit,
@@ -285,12 +296,14 @@ private fun MapHostView(
             hostFactory.create(ctx).also { host ->
                 host.onCreate()
                 host.setOnPinClickListener { id -> latestPinSelected(id) }
+                (host as? MapLibreMapHost)?.attach(controls)
                 holder.host = host
             }.view
         },
         modifier = Modifier.fillMaxSize().testTag(MAP_HOST_TAG),
         update = { holder.host?.render(layers) },
         onRelease = {
+            controls?.map = null
             holder.host?.onDestroy()
             holder.host = null
         },

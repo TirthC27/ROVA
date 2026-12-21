@@ -267,9 +267,9 @@ No reference. Mountain `primary` for the region fill, ring and Pause button.
 
 ---
 
-## Offline viewer, storage and terrain (no reference)
+## Offline viewer, storage and terrain
 
-- `OfflineViewerRoute(regionId)`: no reference draws the offline map viewer. KIRO_LOCAL requires a "genuine offline rendering and GPS positioning". Interim: full-screen MapLibre map of the installed package with the standard back toolbar, the device location dot when permitted, and the map attribution. No other controls are added (A-INV-17).
+- `OfflineViewerRoute(regionId)` follows final Design 02 (middle), superseding A-INV-17 and older viewer designs. Show a full-bleed installed map with floating search, brand and downloaded region, 2D and Plus controls, compass, zoom, GPS, attribution and a curved destination sheet. Viewer search is local. [Verification and limits](../offline-viewer-verification.md).
 - `OfflineStorageRoute`: no reference. Interim reach: the storage chip (INV-OFF-01). Layout not drawn (A-INV-17).
 - `TerrainRoute(regionId)`: no reference shows a 3D terrain view. The 2D/3D toggle (INV-OFF-03) is the only drawn control. Advanced 3D terrain is not a trekking feature: no trail, elevation profile or breadcrumb UI (KIRO_LOCAL).
 

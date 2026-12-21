@@ -86,7 +86,9 @@ class DefaultMapStyleResolver @Inject constructor(
                     )
                 }
             }.getOrNull() ?: return@withContext ResolvedMapStyle.Unavailable(UnavailableReason.STYLE_INVALID)
-            ResolvedMapStyle.Ready(MapStyleSpec.Json(json), AttributionText.plain(installed.attribution))
+            val relief = File(dir, "relief.geojson")
+            val enriched = if (relief.isFile) withRelief(json, android.net.Uri.fromFile(relief).toString()) else json
+            ResolvedMapStyle.Ready(MapStyleSpec.Json(enriched), AttributionText.plain(installed.attribution))
         }
     }
 

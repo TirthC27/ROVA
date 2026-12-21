@@ -86,7 +86,7 @@ data class LocalAwarenessCreateDto(
     @SerialName("place_id") val placeId: String? = null,
     @SerialName("destination_id") val destinationId: String? = null,
     /** Id from `POST /media` (0.3.0). */
-    @SerialName("sticker_id") val stickerId: String? = null,
+    @SerialName("sticker_id") val stickerId: StickerDto? = null,
     @SerialName("photo_upload_id") val photoUploadId: String? = null,
 ) {
     override fun toString(): String = "LocalAwarenessCreateDto(category=$category, <redacted>)"

@@ -63,7 +63,7 @@ fun MeDto.toDomain(): UserProfile = UserProfile(
         }
     }.toSet(),
     isCreator = isCreator,
-    consents = consents.mapNotNull { it.toDomainOrNull() },
+    consents = consents.mapNotNull { it.toDomainOrNull() } + listOfNotNull(locationAuthorization.toContribution()),
     accountPreferences = preferences.toDomain(),
 )
 
@@ -116,7 +116,6 @@ fun displayNameUpdate(name: String): MeUpdateDto = MeUpdateDto(displayName = Pat
 fun onboardingCompletedUpdate(): MeUpdateDto = MeUpdateDto(onboardingCompleted = PatchField.of(true))
 
 fun ConsentPurposeDto.toDomainOrNull(): ConsentPurpose? = when (this) {
-    ConsentPurposeDto.LOCATION_CONTRIBUTION -> ConsentPurpose.LOCATION_CONTRIBUTION
     ConsentPurposeDto.COMMUNITY_SHARING -> ConsentPurpose.COMMUNITY_SHARING
     ConsentPurposeDto.CROWD_ALERTS -> ConsentPurpose.CROWD_ALERTS
     ConsentPurposeDto.PUSH_NOTIFICATIONS -> ConsentPurpose.PUSH_NOTIFICATIONS
@@ -124,7 +123,7 @@ fun ConsentPurposeDto.toDomainOrNull(): ConsentPurpose? = when (this) {
 }
 
 fun ConsentPurpose.toDto(): ConsentPurposeDto = when (this) {
-    ConsentPurpose.LOCATION_CONTRIBUTION -> ConsentPurposeDto.LOCATION_CONTRIBUTION
+    ConsentPurpose.LOCATION_CONTRIBUTION -> error("Use the separate location authorization endpoint")
     ConsentPurpose.COMMUNITY_SHARING -> ConsentPurposeDto.COMMUNITY_SHARING
     ConsentPurpose.CROWD_ALERTS -> ConsentPurposeDto.CROWD_ALERTS
     ConsentPurpose.PUSH_NOTIFICATIONS -> ConsentPurposeDto.PUSH_NOTIFICATIONS
@@ -238,3 +237,11 @@ fun ContactInfoDto.toDomain(): SupportContact = SupportContact(
     travelAgencyEmail = travelAgencyEmail?.takeIf { it.isNotBlank() },
     helpTopics = helpTopics,
 )
+
+fun com.rova.core.network.dto.LocationAuthorizationDto.toContribution(): Consent? =
+    if (status == com.rova.core.network.dto.AuthorizationStatusDto.UNKNOWN) null else Consent(
+        ConsentPurpose.LOCATION_CONTRIBUTION,
+        active && status == com.rova.core.network.dto.AuthorizationStatusDto.GRANTED,
+        version,
+        Timestamps.parseOrNull(updatedAt),
+    )

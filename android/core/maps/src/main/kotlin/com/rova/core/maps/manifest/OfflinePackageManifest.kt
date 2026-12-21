@@ -51,6 +51,8 @@ enum class AssetRole(val wire: String) {
     STYLE("style"),
     GLYPHS("glyphs"),
     SPRITE("sprite"),
+    ROUTING("routing"),
+    RELIEF("relief"),
     ;
 
     companion object {

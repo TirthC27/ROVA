@@ -1,7 +1,7 @@
 # Pinned canonical API contract (owner: Kiro Cloud). Android never edits ../contracts/.
 # verifyContractPin fails the build if the file at `source` (CRLF normalised to LF) does not match `sha256`.
 source=../contracts/openapi.yaml
-version=0.3.0
-sha256=58e4fbb9e2fb529d346fead6433705bb73dec74d23f7c2dcb64ad2db2e625b62
-published_by=Kiro Cloud, branch backend/initial, commit ef00627 (docs/HANDOVER_KIRO_LOCAL.md)
-pinned_at=2026-12-18
+version=0.4.0
+sha256=fd6a002d26c5a75ddc3c9207ef7c7f13680339b55bcb172c804c477795488186
+published_by=ROVA backend scripts/export_openapi.py (rewards and map assets)
+pinned_at=2026-12-21

@@ -603,7 +603,7 @@ fun MyFootprintsScreen(onBack: () -> Unit, onSignIn: () -> Unit, viewModel: MyFo
 
 /** INV-FP-04. No redemption (B-20); values only from `GET /creators/rewards`. */
 @Composable
-fun PointsWalletScreen(onBack: () -> Unit, onSignIn: () -> Unit, viewModel: PointsWalletViewModel = hiltViewModel()) {
+fun PointsLedgerScreen(onBack: () -> Unit, onSignIn: () -> Unit, viewModel: PointsWalletViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     Screen(stringResource(R.string.fp_wallet_title), onBack, snackbar) {

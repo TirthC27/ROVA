@@ -226,7 +226,7 @@ enum class TileEncodingDto(override val wire: String) : WireEnum {
 
 @Serializable(with = AssetRoleDto.Serializer::class)
 enum class AssetRoleDto(override val wire: String) : WireEnum {
-    TILES("tiles"), STYLE("style"), GLYPHS("glyphs"), SPRITE("sprite"), UNKNOWN(UNKNOWN_WIRE);
+    TILES("tiles"), STYLE("style"), GLYPHS("glyphs"), SPRITE("sprite"), ROUTING("routing"), RELIEF("relief"), UNKNOWN(UNKNOWN_WIRE);
 
     object Serializer : WireEnumSerializer<AssetRoleDto>("AssetRole", AssetRoleDto.entries, AssetRoleDto.UNKNOWN)
 }
@@ -248,7 +248,7 @@ enum class AvailabilityDto(override val wire: String) : WireEnum {
 
 @Serializable(with = ConsentPurposeDto.Serializer::class)
 enum class ConsentPurposeDto(override val wire: String) : WireEnum {
-    LOCATION_CONTRIBUTION("location_contribution"), COMMUNITY_SHARING("community_sharing"),
+    COMMUNITY_SHARING("community_sharing"),
     CROWD_ALERTS("crowd_alerts"), PUSH_NOTIFICATIONS("push_notifications"), UNKNOWN(UNKNOWN_WIRE);
 
     object Serializer : WireEnumSerializer<ConsentPurposeDto>("ConsentPurpose", ConsentPurposeDto.entries, ConsentPurposeDto.UNKNOWN)
@@ -433,4 +433,71 @@ enum class FootprintFlagReasonDto(override val wire: String) : WireEnum {
     INACCURATE("inaccurate"), OFFENSIVE("offensive"), SPAM("spam"), PERSONAL_INFO("personal_info"),
     INAPPROPRIATE_PHOTO("inappropriate_photo"), OTHER("other"), UNKNOWN(UNKNOWN_WIRE);
     object Serializer : WireEnumSerializer<FootprintFlagReasonDto>("FootprintFlagReason", FootprintFlagReasonDto.entries, FootprintFlagReasonDto.UNKNOWN)
+}
+
+@Serializable(with = AuthorizationStatusDto.Serializer::class)
+enum class AuthorizationStatusDto(override val wire: String) : WireEnum {
+    GRANTED("granted"),
+    NOT_GRANTED("not_granted"),
+    REVOKED("revoked"),
+    REAUTHORIZATION_REQUIRED("reauthorization_required"),
+    UNKNOWN(UNKNOWN_WIRE);
+
+    object Serializer : WireEnumSerializer<AuthorizationStatusDto>("AuthorizationStatus", AuthorizationStatusDto.entries, AuthorizationStatusDto.UNKNOWN)
+}
+
+@Serializable(with = LocationPurposeDto.Serializer::class)
+enum class LocationPurposeDto(override val wire: String) : WireEnum {
+    NEARBY_DISCOVERY("nearby_discovery"),
+    CROWD_INTELLIGENCE("crowd_intelligence"),
+    UNKNOWN(UNKNOWN_WIRE);
+
+    object Serializer : WireEnumSerializer<LocationPurposeDto>("LocationPurpose", LocationPurposeDto.entries, LocationPurposeDto.UNKNOWN)
+}
+
+@Serializable(with = StickerDto.Serializer::class)
+enum class StickerDto(override val wire: String) : WireEnum {
+    BEACH_SHACK("beach_shack"),
+    CASH_PAYMENT("cash_payment"),
+    CARD_PAYMENT("card_payment"),
+    MOBILE_SIGNAL("mobile_signal"),
+    WIFI("wifi"),
+    WATER_BOTTLE("water_bottle"),
+    COFFEE("coffee"),
+    LOCAL_FOOD("local_food"),
+    BUS("bus"),
+    SCOOTER("scooter"),
+    TAXI("taxi"),
+    FERRY("ferry"),
+    BICYCLE("bicycle"),
+    WALKING_SHOES("walking_shoes"),
+    TRAIL_SIGN("trail_sign"),
+    PARKING("parking"),
+    MOUNTAINS("mountains"),
+    FOREST("forest"),
+    BEACH("beach"),
+    WATERFALL("waterfall"),
+    LAKE("lake"),
+    SUNSET("sunset"),
+    RAIN("rain"),
+    SUNSHINE("sunshine"),
+    FOOTPRINTS("footprints"),
+    MAP("map"),
+    COMPASS("compass"),
+    BINOCULARS("binoculars"),
+    BACKPACK("backpack"),
+    CAMPING("camping"),
+    CAMERA("camera"),
+    PICNIC("picnic"),
+    RESTROOM("restroom"),
+    FIRST_AID("first_aid"),
+    ACCESSIBILITY("accessibility"),
+    WASTE_BIN("waste_bin"),
+    ECO_FRIENDLY("eco_friendly"),
+    OPENING_HOURS("opening_hours"),
+    CROWD("crowd"),
+    QUIET_PLACE("quiet_place"),
+    UNKNOWN(UNKNOWN_WIRE);
+
+    object Serializer : WireEnumSerializer<StickerDto>("Sticker", StickerDto.entries, StickerDto.UNKNOWN)
 }

@@ -72,7 +72,7 @@ data class FootprintCreateDto(
     @SerialName("review") val review: String? = null,
     @SerialName("share_with_community") val shareWithCommunity: Boolean = false,
     /** Id from `POST /media` (0.3.0). */
-    @SerialName("sticker_id") val stickerId: String? = null,
+    @SerialName("sticker_id") val stickerId: StickerDto? = null,
     @SerialName("photo_upload_id") val photoUploadId: String? = null,
 ) {
     override fun toString(): String = "FootprintCreateDto(destinationId=$destinationId, <redacted>)"

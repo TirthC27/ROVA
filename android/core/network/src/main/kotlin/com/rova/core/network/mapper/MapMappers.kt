@@ -113,6 +113,8 @@ private fun ManifestAssetDto.toDomainOrNull(): MapPackageAsset? {
         AssetRoleDto.STYLE -> MapAssetRole.STYLE
         AssetRoleDto.GLYPHS -> MapAssetRole.GLYPHS
         AssetRoleDto.SPRITE -> MapAssetRole.SPRITE
+        AssetRoleDto.RELIEF -> MapAssetRole.RELIEF
+        AssetRoleDto.ROUTING -> MapAssetRole.ROUTING
         AssetRoleDto.UNKNOWN -> return null
     }
     return MapPackageAsset(

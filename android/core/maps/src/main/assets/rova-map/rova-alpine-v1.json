@@ -1,0 +1,16 @@
+{
+  "land": "#F0EBDD",
+  "forest": "#72937C",
+  "trees": "#B7C9AA",
+  "grass": "#C7D2AD",
+  "scrub": "#8FA688",
+  "urban": "#E9E1D0",
+  "minor": "#FAF7ED",
+  "major": "#E4CBA4",
+  "water": "#92BCCA",
+  "contour": "#708873",
+  "label": "#243B30",
+  "route": "#123D30",
+  "sand": "#E8D8BC",
+  "building": "#D7CCB8"
+}

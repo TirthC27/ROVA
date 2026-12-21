@@ -45,7 +45,7 @@ class RegionPage(ApiModel):
 
 
 class ManifestAsset(ApiModel):
-    role: Literal["tiles", "style", "glyphs", "sprite"]
+    role: Literal["tiles", "style", "glyphs", "sprite", "routing", "relief"]
     url: str = Field(description="Short-lived signed URL. Supports HTTP Range for resumable download.")
     url_expires_at: datetime
     size_bytes: int

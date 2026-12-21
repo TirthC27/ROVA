@@ -591,12 +591,17 @@ private fun RegionPanel(region: MapRegion, state: RegionState, viewModel: Offlin
 // ---- Viewer -----------------------------------------------------------------------------------
 
 @Composable
-internal fun OfflineViewerRouteScreen(onBack: () -> Unit, onDownload: (String) -> Unit, viewModel: OfflineViewerViewModel = hiltViewModel()) {
+internal fun OfflineViewerRouteScreen(onPlus: () -> Unit, onBack: () -> Unit, onDownload: (String) -> Unit, viewModel: OfflineViewerViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val ready = state.content as? ViewerContent.Ready
+    if (ready != null) {
+        OfflineViewer(ready.pkg, state, viewModel, onBack, onPlus)
+        return
+    }
     RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
             RovaToolbar(title = stringResource(R.string.offline_viewer_title), onBack = onBack)
-            when (val content = state.content) {
+            when (state.content) {
                 ViewerContent.Loading -> RovaStateView(StateViewKind.LOADING)
                 ViewerContent.Missing -> RovaStateView(
                     kind = StateViewKind.ERROR,
@@ -605,24 +610,7 @@ internal fun OfflineViewerRouteScreen(onBack: () -> Unit, onDownload: (String) -
                     actionLabel = stringResource(R.string.offline_download),
                     onAction = { onDownload(state.regionId) },
                 )
-                is ViewerContent.Ready -> {
-                    RovaMap(
-                        content = RovaMapContent(
-                            source = MapSource.OfflinePackageSource(content.pkg.regionId),
-                            showUserLocation = state.locationPermitted,
-                            userLocation = state.userLocation,
-                            userLocationAccuracyMeters = state.accuracyMeters,
-                        ),
-                        camera = content.pkg.bounds?.let { MapCamera.Fit(it) },
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        contentDescription = stringResource(R.string.offline_viewer_title),
-                    )
-                    Text(
-                        stringResource(R.string.offline_viewer_no_routing),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
-                    )
-                }
+                is ViewerContent.Ready -> Unit
             }
         }
     }

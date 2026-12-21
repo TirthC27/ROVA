@@ -28,6 +28,7 @@ import com.rova.core.network.dto.LocalAwarenessFeedDto
 import com.rova.core.network.dto.LocalAwarenessItemDto
 import com.rova.core.network.dto.LocalAwarenessVotesDto
 import com.rova.core.network.dto.MapRegionDetailDto
+import com.rova.core.network.mapper.toContribution
 import com.rova.core.network.dto.MeDto
 import com.rova.core.network.dto.NotificationPageDto
 import com.rova.core.network.dto.NotificationPrefsDto
@@ -128,7 +129,7 @@ class ResponseDecodingTest {
         }
         println("Decoded $count generated responses; mappers refused ${refusedMinimal.size} minimal sample(s): $refusedMinimal")
         assertTrue("Response decoding problems:\n" + problems.joinToString("\n"), problems.isEmpty())
-        assertEquals("JSON response operations in 0.3.0", 57, jsonOperations)
+        assertEquals("JSON response operations in 0.4.0", 61, jsonOperations)
         assertEquals("decoded responses (2 per JSON response operation)", 2 * jsonOperations, count)
     }
 
@@ -249,6 +250,11 @@ class ResponseDecodingTest {
             is ApplicationDto -> dto.toDomain()
             is ReferralAppliedDto -> dto.toDomain()
             is ReferralStatsDto -> dto.toDomain()
+            is com.rova.core.network.dto.LocationAuthorizationDto -> dto.toContribution()
+            is com.rova.core.network.dto.RewardCatalogueDto -> {
+                check(dto.items.all { it.code.isNotBlank() && it.title.isNotBlank() })
+                check(dto.history.all { it.id.isNotBlank() && it.status.isNotBlank() })
+            }
             is RewardsDto -> {
                 dto.toDomain()
                 dto.toWallet()

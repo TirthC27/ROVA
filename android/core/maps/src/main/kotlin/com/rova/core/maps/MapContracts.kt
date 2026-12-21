@@ -68,6 +68,8 @@ data class RovaMapContent(
      * (docs/android/research/TERRAIN_RENDERER.md); RovaMap ignores this flag.
      */
     val terrain3d: Boolean = false,
+    val route: List<Coordinates> = emptyList(),
+    val quietLabels: Boolean = false,
 )
 
 /** Download progress for an offline package. Values reflect real bytes only. */

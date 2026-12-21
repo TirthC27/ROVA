@@ -56,6 +56,7 @@ GOOGLE_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 GOOGLE_KID = "test-google-kid"
 CLIENT_ID = "rova-test-client.apps.googleusercontent.com"
 KEEP = {
+    "reward_catalogue",
     "alembic_version",
     "plans",
     "destination_categories",

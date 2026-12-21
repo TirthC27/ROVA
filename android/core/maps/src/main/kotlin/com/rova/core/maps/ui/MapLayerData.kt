@@ -48,6 +48,7 @@ data class MapLayerColors(
     val outline: Int,
     val userDot: Int,
     val destinationPins: Boolean = false,
+    val endpointColor: Int? = null,
 ) {
     fun forShape(shape: PinShape): Int = when (shape) {
         PinShape.CIRCLE -> crowdLow
@@ -65,6 +66,8 @@ data class MapLayerData(
     /** Null hides the location dot. */
     val userLocation: String?,
     val colors: MapLayerColors,
+    val route: List<com.rova.core.model.Coordinates> = emptyList(),
+    val routeColor: Int = 0,
 )
 
 object MapGeoJson {

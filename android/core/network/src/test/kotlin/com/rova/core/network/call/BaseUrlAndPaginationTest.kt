@@ -96,9 +96,9 @@ class BaseUrlAndPaginationTest {
         safeApiCall({ api.service<BillingService>().listPlans(MarketDto.INTL) })
         assertEquals("INTL", server.takeRequest().url.queryParameter("market"))
         server.enqueue(json(200, "{}"))
-        safeApiCall({ api.service<ProfileService>().setConsent(ConsentPurposeDto.LOCATION_CONTRIBUTION, ConsentUpdateDto(true, "2026-12")) })
+        safeApiCall({ api.service<ProfileService>().setConsent(ConsentPurposeDto.COMMUNITY_SHARING, ConsentUpdateDto(true, "2026-12")) })
         val consent = server.takeRequest()
-        assertEquals("/api/v1/me/consents/location_contribution", consent.url.encodedPath)
+        assertEquals("/api/v1/me/consents/community_sharing", consent.url.encodedPath)
         assertEquals("""{"granted":true,"policy_version":"2026-12"}""", consent.body?.utf8())
     }
 
