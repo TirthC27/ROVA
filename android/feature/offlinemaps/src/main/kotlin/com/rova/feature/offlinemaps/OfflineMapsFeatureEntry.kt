@@ -9,6 +9,7 @@ import com.rova.core.navigation.OfflineRegionRoute
 import com.rova.core.navigation.OfflineSearchRoute
 import com.rova.core.navigation.OfflineStorageRoute
 import com.rova.core.navigation.OfflineViewerRoute
+import com.rova.core.navigation.PlusUpgradeRoute
 import com.rova.core.navigation.ProfileRoute
 import com.rova.core.navigation.RovaNavigator
 import com.rova.core.navigation.SignInRoute
@@ -46,7 +47,7 @@ internal class OfflineMapsFeatureEntry @Inject constructor() : FeatureEntry {
             )
         }
         composable<OfflineViewerRoute> {
-            OfflineViewerRouteScreen(onBack = navigator::back, onDownload = { id -> navigator.navigate(OfflineRegionRoute(id)) })
+            OfflineViewerRouteScreen(onPlus = { navigator.navigate(PlusUpgradeRoute("TERRAIN_3D")) }, onBack = navigator::back, onDownload = { id -> navigator.navigate(OfflineRegionRoute(id)) })
         }
     }
 }

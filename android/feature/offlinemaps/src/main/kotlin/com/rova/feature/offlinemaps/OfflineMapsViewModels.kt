@@ -290,6 +290,7 @@ sealed interface ViewerContent {
 }
 
 data class ViewerState(
+    val regionName: String = "",
     val regionId: String = "",
     val content: ViewerContent = ViewerContent.Loading,
     val locationPermitted: Boolean = false,
@@ -302,17 +303,21 @@ internal class OfflineViewerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val manager: OfflineRegionManager,
     private val permission: LocationPermissionController,
-    private val location: LocationProvider,
+    @com.rova.core.location.DeviceLocation private val location: LocationProvider,
 ) : ViewModel() {
     private val regionId: String = savedStateHandle.get<String>("regionId").orEmpty()
     private val _state = MutableStateFlow(ViewerState(regionId = regionId))
     val state: StateFlow<ViewerState> = _state.asStateFlow()
+    @Inject lateinit var plusGate: com.rova.core.entitlements.PlusGate
     private var updates: Job? = null
 
     init {
         viewModelScope.launch {
             val installed = if (regionId.isEmpty()) null else manager.installedPackage(regionId)
             _state.update { it.copy(content = installed?.let { p -> ViewerContent.Ready(p) } ?: ViewerContent.Missing) }
+            if (installed != null) manager.observePackage(regionId).collect { pkg ->
+                _state.update { it.copy(regionName = pkg?.regionName.orEmpty()) }
+            }
         }
         viewModelScope.launch {
             permission.state.collect { p ->
@@ -330,7 +335,7 @@ internal class OfflineViewerViewModel @Inject constructor(
             location.locationUpdates().collect { fix ->
                 if (fix is LocationFix.Available) {
                     _state.update { it.copy(userLocation = fix.coordinates, accuracyMeters = fix.accuracyMeters) }
-                }
+                } else _state.update { it.copy(userLocation = null, accuracyMeters = null) }
             }
         }
     }

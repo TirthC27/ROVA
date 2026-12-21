@@ -59,6 +59,7 @@ import com.rova.core.navigation.ExploreRoute
 import com.rova.core.navigation.FeatureEntry
 import com.rova.core.navigation.IntroRoute
 import com.rova.core.navigation.OfflineMapsRoute
+import com.rova.core.navigation.OfflineViewerRoute
 import com.rova.core.navigation.QuietNearbyRoute
 import com.rova.core.navigation.RovaNavigator
 import com.rova.core.navigation.RovaRoute
@@ -84,7 +85,7 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel
     val showBottomBar = TopLevelTab.entries.any { currentDestination.isOn(it.routeClass) }
 
     val startRoute by viewModel.startRoute.collectAsStateWithLifecycle()
-    val fullBleed = currentDestination.isOn(SignInRoute::class)
+    val fullBleed = currentDestination.isOn(SignInRoute::class) || currentDestination.isOn(OfflineViewerRoute::class)
     val view = LocalView.current
     val lightSurface = !fullBleed && RovaTheme.colors.background.luminance() > 0.5f
     SideEffect {

@@ -87,6 +87,7 @@ fun RovaMap(
     // A small preview can display the same source credit alongside the map.
     adjacentAttribution: String? = null,
     destinationPins: Boolean = false,
+    controls: MapControls? = null,
     creditInset: androidx.compose.ui.unit.Dp = 0.dp,
     onMapFailure: (() -> Unit)? = null,
     onPreviewTap: (() -> Unit)? = null,
@@ -111,6 +112,7 @@ fun RovaMap(
         hostFactory = hostFactory,
         hasLocationPermission = ::hasLocationPermission,
         destinationPins = destinationPins,
+        controls = controls,
         creditInset = creditInset,
         onMapFailure = onMapFailure,
         onPreviewTap = onPreviewTap,
@@ -144,6 +146,7 @@ internal fun RovaMapLayout(
     demoOverlay: Boolean = false,
     adjacentAttribution: String? = null,
     destinationPins: Boolean = false,
+    controls: MapControls? = null,
     creditInset: androidx.compose.ui.unit.Dp = 0.dp,
     onMapFailure: (() -> Unit)? = null,
     onPreviewTap: (() -> Unit)? = null,
@@ -175,7 +178,7 @@ internal fun RovaMapLayout(
         crowdLow = RovaTheme.semantic.crowdLow.toArgb(),
         crowdModerate = RovaTheme.semantic.crowdModerate.toArgb(),
         crowdHigh = RovaTheme.semantic.crowdHigh.toArgb(),
-        crowdUnknown = RovaTheme.semantic.crowdUnknown.toArgb(),
+        crowdUnknown = if (controls != null) RovaTheme.colors.primary.toArgb() else RovaTheme.semantic.crowdUnknown.toArgb(),
         onCrowd = RovaTheme.semantic.onCrowd.toArgb(),
         selectedRing = RovaTheme.colors.textPrimary.toArgb(),
         outline = RovaTheme.colors.primary.toArgb(),
@@ -209,6 +212,7 @@ internal fun RovaMapLayout(
                 style = current as? ResolvedMapStyle.Ready,
                 layers = layers,
                 camera = camera,
+                controls = controls,
                 hostFactory = hostFactory,
                 onPinSelected = onPinSelected,
                 onStyleLoaded = { attribution ->
@@ -268,6 +272,7 @@ private fun MapHostView(
     style: ResolvedMapStyle.Ready?,
     layers: MapLayerData,
     camera: MapCamera?,
+    controls: MapControls?,
     hostFactory: MapHostFactory,
     onPinSelected: (EntityId) -> Unit,
     onStyleLoaded: (String) -> Unit,
@@ -285,12 +290,14 @@ private fun MapHostView(
             hostFactory.create(ctx).also { host ->
                 host.onCreate()
                 host.setOnPinClickListener { id -> latestPinSelected(id) }
+                (host as? MapLibreMapHost)?.attach(controls)
                 holder.host = host
             }.view
         },
         modifier = Modifier.fillMaxSize().testTag(MAP_HOST_TAG),
         update = { holder.host?.render(layers) },
         onRelease = {
+            controls?.map = null
             holder.host?.onDestroy()
             holder.host = null
         },

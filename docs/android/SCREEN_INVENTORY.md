@@ -95,7 +95,7 @@ These are required by KIRO_LOCAL or NAVIGATION_ROUTES but no reference draws the
 |---|---|---|---|
 | `SearchRoute(purpose)` | KIRO_LOCAL search and manual area | Offline search layout reused (A-INV-09) | `explore.md` |
 | `NotificationPreferencesRoute` | KIRO_LOCAL notification preferences, alert controls | Settings row-with-switch pattern; labels missing (A-INV-21, A-COPY-14) | `profile-settings.md` |
-| `OfflineViewerRoute(regionId)` | KIRO_LOCAL offline viewer | Full-screen map with toolbar and attribution (A-INV-17) | `offline-maps.md` |
+| `OfflineViewerRoute(regionId)` | Final Design 02 (middle), ROVA_UI/Offline_Maps/README.md | Full-bleed offline map, floating search and controls, attribution, collapsed or selected curved sheet, Plus dialog | `offline-maps.md` |
 | `OfflineStorageRoute` | KIRO_LOCAL storage management | Reached from the storage chip; layout not drawn (A-INV-17) | `offline-maps.md` |
 | `TerrainRoute(regionId?)` | KIRO_LOCAL advanced 3D terrain | 2D/3D toggle is the only drawn control | `offline-maps.md` |
 | `PrivacyRoute` | NAVIGATION_ROUTES | Unused: the Settings and Privacy screen holds the privacy controls (A-INV-21) | `profile-settings.md` |

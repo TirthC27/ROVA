@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:entitlements"))
     implementation(project(":core:brand"))
     implementation(project(":core:maps"))
     implementation(project(":core:location"))

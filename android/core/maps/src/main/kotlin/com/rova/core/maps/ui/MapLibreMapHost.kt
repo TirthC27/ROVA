@@ -99,6 +99,22 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
         }
     }
 
+    private var controls: MapControls? = null
+
+    internal fun attach(controller: MapControls?) {
+        controls = controller
+        map?.let { connectControls(it) }
+    }
+
+    private fun connectControls(ready: MapLibreMap) {
+        val controller = controls ?: return
+        ready.uiSettings.setCompassEnabled(false)
+        controller.map = ready
+        ready.addOnCameraMoveListener {
+            controller.bearing = ready.cameraPosition.bearing.toFloat()
+        }
+    }
+
     override fun onCreate() {
         mapView.addOnTileActionListener(tileListener)
         mapView.onCreate(null)
@@ -111,6 +127,7 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
                 isLogoEnabled = false
                 setCompassEnabled(true)
             }
+            connectControls(ready)
             ready.addOnMapClickListener { point -> handleClick(ready, point) }
             loadStyleIfNeeded()
             pendingCamera?.let { (camera, animate) -> moveCamera(camera, animate) }
