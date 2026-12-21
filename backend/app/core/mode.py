@@ -23,6 +23,8 @@ DEMO_CHECKS = {
     "demo_purchases": "select count(*) from purchases where provider = 'demo'",
     "demo_plan_products": "select count(*) from plan_provider_products where provider = 'demo'",
     "demo_crowd_basis": "select count(*) from crowd_conditions where basis = 'simulated'",
+    "demo_location_disclosure": "select count(*) from user_consents where purpose = 'location' "
+    "and upper(policy_version) like 'DEMO%'",
 }
 
 

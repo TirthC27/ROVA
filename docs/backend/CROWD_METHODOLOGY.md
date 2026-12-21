@@ -5,13 +5,13 @@
 | Status | Source | Claim | Never claimed |
 |---|---|---|---|
 | `observed` | Authorized source with real counts (operator gate counts, etc.) | Level from count/capacity (or the source's level); `estimated_visitors` = the reported count | Counts for places the source does not cover |
-| `estimated` | Opted-in ROVA contributors | **Relative busyness at this place compared with its own recent history** | Visitor numbers, percentages of capacity, whole-venue attendance |
+| `estimated` | ROVA users with a current location authorization | **Relative busyness at this place compared with its own recent history** | Visitor numbers, percentages of capacity, whole-venue attendance |
 | `predicted` | Validated historical model (Plus) | Expected level per hour plus best time to visit | Predictions for places without enough validated history |
 | `unavailable` | — | "We don't have reliable information right now" | **Quiet, empty or zero visitors** |
 
 ## Pipeline
 
-1. **Consent**: only users with `location_contribution` consent can submit fixes. Consent is optional and revocable.
+1. **Authorization**: fixes are accepted only from users whose unified location authorization is `granted` under the current disclosure version (AUTHENTICATION.md). Contribution is automatic while location is authorized; revoking location stops it and deletes retained raw fixes. _(Superseded 2026-12-17: the separate optional `location_contribution` consent.)_
 2. **Validation**: fixes older than 10 min, more than 1 min in the future, or with accuracy worse than 100 m are discarded.
 3. **Minimisation**: each fix is matched to the nearest active destination whose geofence contains it. Unmatched
    fixes are discarded and never stored. What is stored is `(destination, 15-min window, HMAC(secret, user id, date))`.
@@ -31,7 +31,7 @@
 
 ## Sampling bias and calibration
 
-* ROVA contributors are not a random sample. They skew toward smartphone users who installed ROVA and opted in,
+* ROVA contributors are not a random sample. They skew toward smartphone users who installed ROVA and allowed location,
   and adoption varies by place and season. That is why the engine publishes only relative levels against the
   same place's own history, never absolute numbers.
 * Growth in ROVA adoption inflates recent counts relative to older history, which biases levels upward over time.
@@ -63,7 +63,7 @@ See `app/domains/crowds/quiet.py`. In short:
 
 ## Coverage
 
-No claim of national coverage is made. Conditions exist only where enough opted-in contributors or an
+No claim of national coverage is made. Conditions exist only where enough location-authorized contributors or an
 authorized source report data.
 
 ## Demo simulation

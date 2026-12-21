@@ -28,7 +28,7 @@ own section. Append only. To supersede an ADR, add a new one that references it.
 * **Why**: Correct distances anywhere without per-region projections, and index-backed queries
   (benchmark in TEST_REPORT.md).
 
-### ADR-B004: Crowd data minimisation by construction
+### ADR-B004: Crowd data minimisation by construction _(consent rule superseded by ADR-B020)_
 * **Decision**: Opted-in fixes are reduced at ingestion to (destination, window, per-day HMAC contributor hash).
   No coordinates or user id are stored. Raw rows live in a separate `sensitive` schema for 48 h. Published
   aggregates require k ≥ 5. Levels are relative to each place's own baseline. `unavailable` is a first-class status.
@@ -550,3 +550,14 @@ was removed.
 
 ### ADR-A416: Demo-only cleartext network security config
 * **Decision**: The main `network_security_config.xml` is HTTPS only and trusts system CAs only. The demo flavour gets a generated config (`generateDemoNetworkSecurityConfig`) that allows cleartext only to `127.0.0.1`, `localhost`, `10.0.2.2` and the host of `rova.api.baseUrl.demo`. Live variants never receive it.
+### ADR-B020: Unified location authorization drives crowd contribution (supersedes the consent part of ADR-B004)
+* **Status**: Accepted 2026-12-17 (owner requirement). **Supersedes** the "only opted-in contributors" rule of
+  ADR-B004 and the separate `location_contribution` consent. All other ADR-B004 protections stay in force:
+  minimisation, per-day HMAC, 48 h retention, k = 5 suppression, relative levels.
+* **Decision**: A single disclosed location permission covers nearby discovery and anonymised crowd intelligence.
+  The server stores the grant with its disclosure version and accepts observations only for the currently
+  required version, so a permission given under an older or general-purpose disclosure is never reused for a
+  newly disclosed purpose. Revocation refuses new fixes and deletes retained raw fixes. No contribution toggle exists.
+* **Contract**: 0.4.0 (breaking, see INTEGRATION_MATRIX.md).
+* **Risk accepted by owner, pending legal review**: bundled purposes (DPDP/GDPR specificity). The app must stay
+  usable without location. See LOCATION_DISCLOSURE_DRAFT.md.

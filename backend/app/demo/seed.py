@@ -45,7 +45,14 @@ from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.engagement.models import Footprint, FootprintReaction, WishlistItem
 from app.domains.maps import osm_regions
 from app.domains.notifications.service import create_notification
-from app.domains.users.models import AuthIdentity, User, UserConsent, UserPreferences, UserRole
+from app.domains.users.models import (
+    LOCATION_PURPOSE,
+    AuthIdentity,
+    User,
+    UserConsent,
+    UserPreferences,
+    UserRole,
+)
 
 DATA = Path(__file__).parent / "data"
 TIP_MEDIA = {
@@ -79,7 +86,7 @@ ACCOUNTS = [  # key, display name, plus?, creator?, onboarding done?
     ("newcomer", None, False, False, False),
     ("admin", "Moderator (demo)", False, False, True),
 ]
-CONSENTS = ("location_contribution", "community_sharing", "crowd_alerts", "push_notifications")
+CONSENTS = ("community_sharing", "crowd_alerts", "push_notifications")
 
 
 class SeedRefused(RuntimeError):
@@ -178,6 +185,15 @@ async def _user(
     if onboarded:
         for p in CONSENTS:
             session.add(UserConsent(user_id=u.id, purpose=p, granted=True, policy_version="demo"))
+        # Unified location authorization under the current (demo) disclosure; `newcomer` goes through the flow.
+        session.add(
+            UserConsent(
+                user_id=u.id,
+                purpose=LOCATION_PURPOSE,
+                granted=True,
+                policy_version=get_settings().required_location_disclosure,
+            )
+        )
     await session.flush()
     return u.id
 

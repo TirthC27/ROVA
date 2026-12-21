@@ -67,6 +67,20 @@ def test_no_excluded_features_in_routes_or_schemas():
         assert word not in schemas, word
 
 
+def test_location_authorization_contract():
+    """0.4.0: crowd contribution follows the unified location authorization; no separate consent purpose."""
+    doc = yaml.safe_load(CONTRACT.read_text())
+    assert "location_contribution" not in CONTRACT.read_text()
+    assert set(doc["components"]["schemas"]["ConsentUpdate"]["properties"]) == {"granted", "policy_version"}
+    purpose = next(
+        p for p in doc["paths"]["/api/v1/me/consents/{purpose}"]["put"]["parameters"] if p["name"] == "purpose"
+    )
+    assert purpose["schema"]["enum"] == ["community_sharing", "crowd_alerts", "push_notifications"]
+    assert {"get", "put"} <= set(doc["paths"]["/api/v1/me/location-authorization"])
+    assert "location_authorization" in doc["components"]["schemas"]["Me"]["required"]
+    assert "location_authorization_required" in doc["paths"]["/api/v1/crowds/observations"]["post"]["description"]
+
+
 def test_no_excluded_tables():
     import app.models  # noqa: F401
     from app.core.db import Base

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import audit
 from app.core.db import utcnow
 from app.core.errors import not_found
+from app.domains.users.location import status as location_status
 from app.domains.users.models import (
     CONSENT_PURPOSES,
     AuthIdentity,
@@ -72,6 +73,7 @@ async def build_me(session: AsyncSession, user_id: uuid.UUID) -> Me:
         created_at=user.created_at,
         roles=roles,
         is_creator=is_creator,
+        location_authorization=await location_status(session, user_id),
         preferences=Preferences.model_validate(prefs),
         consents=consents,
     )

@@ -10,13 +10,15 @@ from app.core.db import utcnow
 from app.core.deps import DB, CurrentUser
 from app.core.errors import ErrorResponse
 from app.core.schemas import ApiModel
-from app.domains.users import service
+from app.domains.users import location, service
 from app.domains.users.models import User
 from app.domains.users.schemas import (
     ConsentPurpose,
     ConsentUpdate,
     DataExport,
     DeleteAccountRequest,
+    LocationAuthorization,
+    LocationAuthorizationUpdate,
     Me,
     MeUpdate,
     Preferences,
@@ -90,8 +92,8 @@ async def set_consent(
 ) -> Me:
     """All consents are optional and revocable. Revocation applies immediately:
     `community_sharing` makes footprints private and removes Local Awareness posts; `crowd_alerts`
-    deletes alert subscriptions; `push_notifications` disables push; `location_contribution` stops
-    accepting crowd observations (none stored are linkable to the user)."""
+    deletes alert subscriptions; `push_notifications` disables push. Location is not managed here: see
+    `/me/location-authorization`."""
     await service.set_consent(
         session, p.user_id, purpose, body.granted, body.policy_version, getattr(request.state, "request_id", None)
     )
@@ -135,3 +137,36 @@ async def delete_account(
         else None
     )
     return DeleteAccountResult(deleted=True, subscription_notice=notice)
+
+
+@router.get(
+    "/location-authorization",
+    response_model=LocationAuthorization,
+    responses=E,
+    operation_id="getLocationAuthorization",
+    summary="Unified location authorization status and the disclosure version to show",
+)
+async def get_location_authorization(p: CurrentUser, session: DB) -> LocationAuthorization:
+    return await location.status(session, p.user_id)
+
+
+@router.put(
+    "/location-authorization",
+    response_model=LocationAuthorization,
+    responses=E,
+    operation_id="setLocationAuthorization",
+    summary="Record the result of the single disclosed location permission flow",
+)
+async def set_location_authorization(
+    body: LocationAuthorizationUpdate, p: CurrentUser, session: DB, request: Request
+) -> LocationAuthorization:
+    """Call after the permission screen (one user interaction) and whenever the OS location permission changes.
+    `granted: true` requires `disclosure_version` = `required_disclosure_version` (else 422
+    `disclosure_version_outdated`); it covers nearby discovery **and** anonymised crowd intelligence, so the app
+    then sends fixes to POST /crowds/observations automatically. `granted: false` stops acceptance immediately
+    and deletes the user's retained raw observations."""
+    out = await location.set_authorization(
+        session, p.user_id, body.granted, body.disclosure_version, getattr(request.state, "request_id", None)
+    )
+    await session.commit()
+    return out

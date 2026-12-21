@@ -32,6 +32,7 @@ from app.domains.crowds.schemas import (
     SourceReadingBatch,
 )
 from app.domains.discovery.models import Destination
+from app.domains.users import location
 from app.domains.users.service import ensure_preferences, has_consent
 
 router = APIRouter(tags=["crowds"])
@@ -58,16 +59,18 @@ def _fresh(as_of: datetime | None) -> Freshness:
     response_model=ObservationResult,
     responses=E,
     operation_id="submitCrowdObservations",
-    summary="Contribute opted-in location fixes (anonymised)",
+    summary="Location fixes for anonymised crowd intelligence (automatic while location is authorized)",
 )
 async def submit_observations(body: ObservationBatch, p: CurrentUser, session: DB) -> ObservationResult:
-    """Requires `location_contribution` consent. Each fix is matched to a destination geofence and reduced
+    """Requires the unified location authorization (`GET/PUT /me/location-authorization`, status `granted` under
+    the current disclosure version); otherwise 403 `location_authorization_required`. There is no separate
+    contribution setting. Each fix is matched to a destination geofence and reduced
     to (destination, 15-minute window, per-day keyed contributor hash). Coordinates and user id are not
     stored; unmatched fixes are discarded. Duplicate submissions in the same window are ignored.
     Limit: 60 fixes per user per hour."""
     await enforce(Limit("crowd_obs", 60, 3600), str(p.user_id))
-    consent = await has_consent(session, p.user_id, "location_contribution")
-    return await engine.ingest_observations(session, p.user_id, body, consent)
+    await location.require_authorized(session, p.user_id)
+    return await engine.ingest_observations(session, p.user_id, body)
 
 
 @router.get(

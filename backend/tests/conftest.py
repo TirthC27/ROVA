@@ -41,6 +41,7 @@ os.environ.update(
         "ROVA_API_BASE_URL": "http://test",
         "ROVA_LOG_LEVEL": "WARNING",
         "ROVA_CROWD_MIN_BASELINE_WINDOWS": "12",
+        "ROVA_LOCATION_DISCLOSURE_VERSION": "test-location-v1",
     }
 )
 
@@ -202,6 +203,18 @@ async def consent(client: httpx.AsyncClient, user: dict, purpose: str, granted: 
         f"/api/v1/me/consents/{purpose}", json={"granted": granted, "policy_version": "test-1"}, headers=user["headers"]
     )
     assert r.status_code == 200, r.text
+
+
+async def authorize_location(
+    client: httpx.AsyncClient, user: dict, granted: bool = True, version: str = "test-location-v1"
+) -> dict:
+    r = await client.put(
+        "/api/v1/me/location-authorization",
+        json={"granted": granted, "disclosure_version": version},
+        headers=user["headers"],
+    )
+    assert r.status_code == 200, r.text
+    return r.json()
 
 
 @pytest.fixture

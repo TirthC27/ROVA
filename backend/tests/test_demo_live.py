@@ -50,6 +50,10 @@ def test_demo_mode_forbidden_in_production(monkeypatch):
 
     with pytest.raises(ValidationError):
         Settings(mode="demo", environment="production")
+    with pytest.raises(ValidationError):  # demo location disclosure must never authorize in live
+        Settings(mode="live", location_disclosure_version="DEMO-LOCATION-DISCLOSURE-v1")
+    assert Settings(mode="live", location_disclosure_version=None).required_location_disclosure is None
+    assert Settings(mode="demo", location_disclosure_version=None).required_location_disclosure.startswith("DEMO")
 
 
 async def test_mode_stamp_and_live_leak_guard(session, monkeypatch):
@@ -97,6 +101,22 @@ async def test_demo_seed_end_to_end(client, session, demo_mode):
     assert any(c["status"] == "unavailable" for c in conds["items"])  # honest gaps remain in demo
     qn = (await client.get("/api/v1/quiet-nearby", params={"lat": COLA[0], "lon": COLA[1]}, headers=h)).json()
     assert qn["alternatives"]
+    # unified location flow in demo: seeded accounts are authorized under the demo disclosure; newcomer is not.
+    # A fixed test coordinate exercises ingestion; no live tracking is needed.
+    loc = (await client.get("/api/v1/me/location-authorization", headers=h)).json()
+    assert loc["status"] == "granted" and loc["required_disclosure_version"] == "test-location-v1"
+    from datetime import UTC, datetime
+
+    obs = {
+        "observations": [
+            {"lat": COLA[0], "lon": COLA[1], "accuracy_m": 10, "observed_at": datetime.now(UTC).isoformat()}
+        ]
+    }
+    assert (await client.post("/api/v1/crowds/observations", json=obs, headers=h)).status_code == 200
+    rn = (await client.post("/api/v1/auth/demo", json={"account": "newcomer"})).json()
+    nh = {"Authorization": f"Bearer {rn['access_token']}"}
+    assert (await client.get("/api/v1/me/location-authorization", headers=nh)).json()["status"] == "not_granted"
+    assert (await client.post("/api/v1/crowds/observations", json=obs, headers=nh)).status_code == 403
     la = (await client.get("/api/v1/local-awareness", params={"lat": 15.27, "lon": 73.96, "radius_m": 50000})).json()
     assert any(i["title"] == "Taxi overcharge" for i in la["items"])
     assert (await client.get("/api/v1/wishlist", headers=h)).json()["items"]
