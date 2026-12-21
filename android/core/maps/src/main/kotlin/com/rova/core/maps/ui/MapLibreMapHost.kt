@@ -226,6 +226,7 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
             addRovaLayers(loaded)
             layers?.let { apply(loaded, it) }
             val attribution = AttributionText.combine(loaded.sources.mapNotNull { it.attribution })
+            controls?.let { it.styleGeneration++ }
             styleListener?.onStyleLoaded(attribution)
         }
     }
@@ -234,6 +235,7 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
         style.addSource(GeoJsonSource(SRC_OUTLINE, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
         style.addSource(GeoJsonSource(SRC_HEAT, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
         style.addSource(GeoJsonSource(SRC_PINS, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
+        style.addSource(GeoJsonSource("rova-route", FeatureCollection.fromJson(MapGeoJson.EMPTY)))
         style.addSource(GeoJsonSource(SRC_USER, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
 
         style.addLayer(FillLayer(LYR_OUTLINE_FILL, SRC_OUTLINE).withProperties(PropertyFactory.fillOpacity(0.08f)))
@@ -295,6 +297,22 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
                 ),
             )
         }
+        if (data.route.size >= 2 && style.getLayer("rova-route-line") == null) {
+            listOf("rova-route-casing" to 10f, "rova-route-line" to 6f).forEach { (id, width) ->
+                style.addLayerBelow(LineLayer(id, "rova-route").withProperties(
+                    PropertyFactory.lineCap("round"), PropertyFactory.lineJoin("round"),
+                    PropertyFactory.lineWidth(width), PropertyFactory.lineColor(
+                        if (width == 10f) 0xfffaf3e7.toInt() else data.routeColor)
+                ), LYR_PINS)
+            }
+        }
+        if (style.getLayer("rova-route-line") != null) {
+            val line = if (data.route.size < 2) MapGeoJson.EMPTY else {
+                val coords = data.route.joinToString(",") { "[" + it.longitude + "," + it.latitude + "]" }
+                """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[$coords]}}]}"""
+            }
+            style.getSourceAs<GeoJsonSource>("rova-route")?.setGeoJson(FeatureCollection.fromJson(line))
+        }
         style.getSourceAs<GeoJsonSource>(SRC_OUTLINE)?.setGeoJson(FeatureCollection.fromJson(data.outline))
         style.getSourceAs<GeoJsonSource>(SRC_HEAT)?.setGeoJson(FeatureCollection.fromJson(data.heat))
         style.getSourceAs<GeoJsonSource>(SRC_PINS)?.setGeoJson(FeatureCollection.fromJson(data.pins))
@@ -327,7 +345,7 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
         style.getLayer("rova-glow")?.setProperties(
             PropertyFactory.circleRadius(interpolate(linear(), zoom(), stop(7, 12f), stop(12, 34f), stop(16, 42f))),
             PropertyFactory.circleBlur(.72f),
-            PropertyFactory.circleOpacity(.48f),
+            PropertyFactory.circleOpacity(if (colors.endpointColor != null) .1f else .48f),
             PropertyFactory.circleColor(Expression.match(get("crowd"), colorExpression(colors.crowdUnknown),
                 stop("low", colorExpression(colors.crowdLow)),
                 stop("moderate", colorExpression(colors.crowdModerate)),
@@ -375,7 +393,7 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
                 }, p)
             }
             canvas.drawCircle(r, y, radius, p)
-            p.color = colors.forShape(shape)
+            p.color = if (selected) colors.endpointColor ?: colors.forShape(shape) else colors.forShape(shape)
             canvas.drawCircle(r, y, radius * .77f, p)
             p.color = colors.onCrowd
             canvas.drawCircle(r, y, radius * .32f, p)

@@ -99,7 +99,7 @@ object Fixtures {
     fun me(name: String? = "Asha", contributionGranted: Boolean = false, theme: String? = "beach") =
         """{"id":"u1","display_name":${q(name)},"email":"asha@example.com","setup_required":false,"onboarding_completed_at":null,""" +
             """"created_at":"2026-12-01T00:00:00Z","roles":[],"is_creator":false,"preferences":${preferences(theme)},""" +
-            """"consents":[{"purpose":"location_contribution","granted":$contributionGranted,"policy_version":"2026-12","updated_at":"2026-12-17T09:00:00Z"}]}"""
+            """"consents":[],"location_authorization":{"required_disclosure_version":null,"purposes":[],"updated_at":null,"status":"${if (contributionGranted) "granted" else "revoked"}","crowd_contribution_active":$contributionGranted,"disclosure_version":"2026-12"}}"""
 
     private const val SHA = "0000000000000000000000000000000000000000000000000000000000000000"
 

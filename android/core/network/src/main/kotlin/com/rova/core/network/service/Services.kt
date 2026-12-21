@@ -142,6 +142,12 @@ interface SessionService {
 }
 
 interface ProfileService {
+    @GET("/api/v1/me/location-authorization")
+    suspend fun getLocationAuthorization(): Response<com.rova.core.network.dto.LocationAuthorizationDto>
+
+    @PUT("/api/v1/me/location-authorization")
+    suspend fun setLocationAuthorization(@Body body: com.rova.core.network.dto.LocationAuthorizationUpdateDto): Response<com.rova.core.network.dto.LocationAuthorizationDto>
+
     @GET("/api/v1/me")
     suspend fun getMe(): Response<MeDto>
 
@@ -457,6 +463,16 @@ interface BillingService {
 }
 
 interface CreatorService {
+    @GET("/api/v1/creators/rewards/catalogue")
+    suspend fun getRewardCatalogue(): Response<com.rova.core.network.dto.RewardCatalogueDto>
+
+    @POST("/api/v1/creators/rewards/orders")
+    @Idempotent
+    suspend fun redeemReward(
+        @Header(RovaHeaders.IDEMPOTENCY_KEY) key: String,
+        @Body order: com.rova.core.network.dto.RewardOrderDto,
+    ): Response<com.rova.core.network.dto.RewardCatalogueDto>
+
     @GET("/api/v1/creators/me")
     suspend fun getCreatorMe(): Response<CreatorMeDto>
 

@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rova.core.designsystem.component.RovaStateView
 import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.maps.style.themed
 import com.rova.core.maps.MapCamera
 import com.rova.core.maps.R
 import com.rova.core.maps.RovaMapContent
@@ -153,8 +154,12 @@ internal fun RovaMapLayout(
 ) {
     val context = LocalContext.current
     var resolved by remember { mutableStateOf<ResolvedMapStyle?>(null) }
-    LaunchedEffect(content.source, styleResolver) {
-        resolved = styleResolver.resolve(content.source)
+    val theme = RovaTheme.visualTheme
+    LaunchedEffect(content.source, styleResolver, theme, content.quietLabels) {
+        val base = styleResolver.resolve(content.source)
+        resolved = if (content.source is com.rova.core.maps.MapSource.OfflinePackageSource) {
+            base.themed(context, theme, content.quietLabels)
+        } else base
     }
     var hostCreated by remember { mutableStateOf(false) }
     var loadedAttribution by remember { mutableStateOf<String?>(null) }
@@ -183,10 +188,11 @@ internal fun RovaMapLayout(
         selectedRing = RovaTheme.colors.textPrimary.toArgb(),
         outline = RovaTheme.colors.primary.toArgb(),
         destinationPins = destinationPins,
+        endpointColor = if (content.route.isEmpty()) null else com.rova.core.designsystem.theme.RovaPalettes.BeachLight.primaryStrong.toArgb(),
         userDot = RovaTheme.colors.primaryStrong.toArgb(),
     )
     val showDot = content.showUserLocation && content.userLocation != null && hasLocationPermission(context)
-    val layers = remember(content.pins, content.heatCells, content.regionOutlineGeoJson, showDot, content.userLocation, content.userLocationAccuracyMeters, colors) {
+    val layers = remember(content.route, theme, content.pins, content.heatCells, content.regionOutlineGeoJson, showDot, content.userLocation, content.userLocationAccuracyMeters, colors) {
         MapGeoJson.layerData(
             pins = content.pins,
             heatCells = content.heatCells,
@@ -194,7 +200,7 @@ internal fun RovaMapLayout(
             userLocation = if (showDot) content.userLocation else null,
             accuracyMeters = content.userLocationAccuracyMeters,
             colors = colors,
-        )
+        ).copy(route = content.route, routeColor = if (theme == com.rova.core.model.VisualTheme.MOUNTAIN) 0xff123d30.toInt() else 0xffa9433e.toInt())
     }
     val description = contentDescription
         ?: pluralStringResource(R.plurals.rova_maps_a11y_map, content.pins.size, content.pins.size)

@@ -13,7 +13,7 @@ Resolution rules:
 4. Excluded features shown in references are removed, not built. Gaps left by removed copy are recorded as A-COPY-* blockers. Only deletion-only variants of approved sentences are used in the interim.
 5. "Rove" or "Rova" spellings become "ROVA" and "ROVA Plus".
 6. Mockup data (distances, percentages, times, prices, counts, people, photos, "Simulated" labels) is illustrative only. Real values come from the server. Percentages appear only if the server provides them.
-7. Plus: Hidden Gems, advanced 3D terrain and future crowd predictions only, shown through compact popups. Prices come from the server catalogue (INR 499/month India, USD 5/month international, Trip Pass INR 100/day with a minimum of 3 days). No yearly plan (B-21). Points redemption is not built (B-20).
+7. Plus: Hidden Gems, advanced 3D terrain and future crowd predictions only, shown through compact popups. Prices come from the server catalogue (INR 499/month India, USD 5/month international, Trip Pass INR 100/day with a minimum of 3 days). No yearly plan (B-21). INV-FP-05 supersedes B-20 for the four catalogue rewards.
 
 Both variants share consumer-facing screens. Environment selection is internal. Private account selection is available from sign-in.
 
@@ -47,7 +47,7 @@ Status values: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED` (as NAVIG
 | INV-QN-02 | `Quiet Nearby UI/Cola Beach destination details-2.png` | Destination details | `DestinationRoute(destinationId)` / `DestinationScreen` | feature/destination | Loaded, LOW crowd | L, not found, crowd unavailable, crowd stale, O, PD, SX, NC, ER | Lockup above toolbar is a mockup mark (A-BRAND-01, A-INV-14). `DestinationDetail` has no travel time, no free best time; `opening_hours`, `related`, `provenance` not drawn (not shown except required attribution, A-INV-04). Navigate fires `navigation.geo_uri`. "View on map" casing (A-COPY-07). | NOT_STARTED |
 | INV-QN-03 | `Quiet Nearby UI/ROVA crowd insights for Cola Beach-2.png` | Crowd insights (bottom sheet) | `CrowdInsightsRoute(destinationId)` as bottom sheet / `CrowdInsightsSheet` | feature/quietnearby | Plus user, Today, LOW | L, no forecast (`status = unavailable`), free user locked slot, current crowd unavailable/stale, O, ER, SX, NC | Forecast part Plus-only (`GET /crowds/predictions`, `403 plus_required`); locked-slot copy missing (A-COPY-08). Bar heights by level only (no intensity field, CC-11). Older Quiet Nearby layout behind the scrim is superseded by INV-QN-01. | NOT_STARTED |
 | INV-QN-04 | `Quiet Nearby UI/ROVA saved beaches in South Goa-3.png` | Wishlist "Saved Places" (list layout) | `WishlistRoute` | feature/wishlist | Populated list | — | **Superseded** by INV-PRF-04 (profile board 16:51, grid with search) under rule 2. "Saved Places" title and spaced wordmark not used. | SUPERSEDED |
-| INV-QN-05 | `Quiet Nearby UI/ROVA route to Cola Beach-1.png` | Route preview | Proposed `RoutePreviewRoute(destinationId, mode)` / `RoutePreviewScreen` | feature/destination | Drive selected, LOW crowd at destination | L, no route, PD (not offered), O (not offered), ER | No routing endpoint in 0.2.0 (`Navigation.geo_uri` only, `offline_routing_available = false`). Screen unreachable until CC-13 / A-INV-15; Navigate opens the external app directly. | BLOCKED (CC-13) |
+| INV-QN-05 | Final Route Preview Design 01 | Route Preview | OfflineViewerRoute / RoutePanels | feature/offlinemaps | Driving and walking | No graph, missing GPS, no path, map follow | See catalogue-route-architecture.md. Earlier preview superseded. | IMPLEMENTED |
 | INV-QN-06 | `Quiet Nearby UI/ROVA South Goa crowd map-1.png` | Crowd map (map discovery) | `MapDiscoveryRoute(focusDestinationId?, regionId?)` / `MapDiscoveryScreen` | feature/destination | Loaded with heat layer and selected place | L, no crowd data, stale cells, O, PD, ER | Heat from `GET /crowds/heatmap?bbox=` (venue points, no radius); pins from `GET /destinations?lat&lon&radius_m`. Duplicate locate buttons, layers options, "Near you" chip (A-INV-12). Chip icon dot vs people (A-INV-12). | NOT_STARTED |
 | INV-OFF-01 | `main_screen/Rove Offline Maps_ South Goa-1.png` | Offline Maps tab, library with a region | `OfflineMapsRoute` / `OfflineMapsScreen` | feature/offlinemaps | One installed region | Downloading card, update available, corrupt, low storage, ER | Dot-matrix mark (A-BRAND-01). "Demo map" removed. No bell/avatar drawn: shared header (A-INV-14). Overflow options, storage chip, info button not drawn (A-COPY-09, A-INV-17). Manifest path is `/maps/regions/{id}/manifest`. | IN_PROGRESS (scaffold destination only) |
 | INV-OFF-02 | `Offline_Maps/02-search-destination.png` | Offline region search | `OfflineSearchRoute` / `OfflineSearchScreen` | feature/offlinemaps | Results for a query | Idle, L, no results, O, location denied, ER | Example distance shown only with permitted location (README). "example result", "Demo map" removed. `MapRegion` has no parent name (CC-18). Location button opt-in only. Group tab removed. | NOT_STARTED |
@@ -61,8 +61,8 @@ Status values: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED` (as NAVIG
 | INV-FP-01 | `community footprints/ROVA_01_Community_Footprints.png` | Community Footprints feed | `CommunityFootprintsRoute` / `CommunityFootprintsScreen` | feature/footprints | Nearby tab, featured + compact row | L, E, no area, Nearby without location, O, S, signed out, ER | "Rove community" → "ROVA community". "Simulated" removed (B-24). FP chip naming vs "ROVA Points" (A-COPY-12) and scope (B-14). Bookmark = wishlist (A-INV-19). Inner screen with main header and no back arrow drawn: back added (A-INV-14). | NOT_STARTED |
 | INV-FP-02 | `community footprints/ROVA_02_Leave_a_Footprint.png` | Leave a footprint | `LeaveFootprintRoute(destinationId?)` / `LeaveFootprintScreen` | feature/footprints | Form with two tags and a photo | Acquiring location, PD, low accuracy, submitting, success, not verified, O, SX, ER | Tags match the contract enum exactly. "Verified location" chip cannot be known before submit (CC-15). Photo section hidden (B-18). Share-with-community toggle and consent not drawn: footprints stay private (A-INV-19, A-COPY-11). | NOT_STARTED |
 | INV-FP-03 | `community footprints/ROVA_03_Footprint_Details.png` | Footprint details | `CommunityFootprintDetailRoute(footprintId)` / `CommunityFootprintDetailScreen` | feature/footprints | Verified, anonymous | Not in cache, removed, O, ER | "Anonymous" matches the contract. No fetch-by-id (CC-15). Pager dots hidden (one photo). Relative date from `visited_on` (date only). | NOT_STARTED |
-| INV-FP-04 | `community footprints/ROVA_04_FP_Wallet.png` | FP Wallet | `PointsWalletRoute` / `PointsWalletScreen` | feature/footprints | Balance, stats, three transactions | L, E, balance 0 (B-14), O, SX, ER | +50/+5/+1 and two reason types not in spec (B-19). Contributions/verified-visits counts and row subjects have no fields (CC-16). Labels for referral/reversal/adjustment missing (A-COPY-12). "View rewards" removed (B-20). | NOT_STARTED |
-| INV-FP-05 | `community footprints/ROVA_05_Rewards.png` | Rewards (redemption catalogue) | `RewardsRoute` → proposed removal | — | Catalogue | — | Redemption not in spec (B-20); "Local experience" excluded; Plus for points bypasses the catalogue. Nothing built. | NOT_BUILT |
+| INV-FP-04 | ROVA_04_FP_Wallet.png | Points ledger | PointsLedgerScreen | feature/footprints | Balance and ledger | Empty and unavailable | Access from Rewards history | IMPLEMENTED |
+| INV-FP-05 | Final Rewards Catalogue Mountain reference | Rewards | PointsWalletRoute / RewardCatalogue | feature/footprints | Four rewards | Loading, offline, details, redeem, fulfilment history | Supersedes ROVA_05_Rewards.png and B-20 | IMPLEMENTED |
 | INV-HG-01 | `hidden gems/Hidden Nearby Gem_ Cola Beach.png` | Hidden Nearby Gems (swipe stack) | `HiddenGemsRoute` / `HiddenGemsScreen` | feature/hiddengems | Front card with peek | L, not entitled (popup), E, end of stack, no area, photo missing, O (offline proof), SX, ER | Named contributor and avatar removed (anonymous footprints, A-COPY-13). Vote counts have no field (CC-19). Skip/Save/Unsave and heart semantics (A-INV-20). Heart → bookmark for consistency. `HiddenGemDetailRoute` proposed for removal. | NOT_STARTED |
 | INV-PRF-01 | `profile boarding/ROVA beach travel app screens-2.png`, panel 1 | Profile (main) | `ProfileRoute` / `ProfileScreen` | feature/profile | Populated, free user banner | L, O, SX, ER, Plus-user banner | Typed "ROVA PLUS" → `RovaPlusLockup`. No `Me` photo field (CC-17). Footprint count has no total field (CC-17). Rows below 48 dp: extend targets. | NOT_STARTED |
 | INV-PRF-02 | `profile boarding/ROVA beach travel app screens-2.png`, panel 2 | Edit profile | `EditProfileRoute` / `EditProfileScreen` | feature/profile | Populated | Saving, validation error, O, SX, ER | "Change photo" removed (no contract photo, B-18, CC-17). Email masked client-side. | NOT_STARTED |
@@ -85,7 +85,7 @@ Status values: `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `VERIFIED` (as NAVIG
 
 <!-- INVENTORY_TABLE_END -->
 
-Totals: 55 rows. 52 rows are screen panels (the other three are the shared chrome INV-NAV-01, the Mountain variant INV-QN-01M and the brand board INV-BRAND-01). Of the 52 panels, 3 are superseded (INV-QN-04, INV-OFF-05, INV-PRF-08), 3 are not built (INV-FP-05, INV-PLUS-01, INV-PLUS-06 as pages) and 1 is blocked (INV-QN-05). 45 panels are build targets.
+Final viewer, catalogue and route decisions are tracked in catalogue-route-architecture.md.
 
 ## Required screens with no reference
 
@@ -114,7 +114,7 @@ These are required by KIRO_LOCAL or NAVIGATION_ROUTES but no reference draws the
 
 | Proposed route | Arguments | Presentation | Owner (feature / Lane) | Reached from | Reason | Blocked by |
 |---|---|---|---|---|---|---|
-| `RoutePreviewRoute` | `destinationId: String`, `mode: String = "drive"` (`"drive"` \| `"walk"`) | Screen | feature/destination, Lane G | Navigate on INV-QN-01/02 (only once routing exists) | INV-QN-05 has no route | CC-13 (no routing endpoint). Do not register before then. |
+| `OfflineViewerRoute` | regionId | In-place preview | feature/offlinemaps | Directions | Local graph | Reuses mounted viewer |
 | `SubscriptionRoute` | none | Bottom-sheet dialog | feature/plus, Lane I | Settings "Manage subscription" (Plus users), Profile Plus banner (Plus users) | INV-PLUS-03 has no route | — |
 | `CreatorReferralActivityRoute` | none | Screen | feature/creator, Lane I | Creator Dashboard "Referral activity" | Row in the approved layout leads nowhere | Target layout and status labels (A-INV-22). Register only with an approved layout. |
 
@@ -134,7 +134,7 @@ These are required by KIRO_LOCAL or NAVIGATION_ROUTES but no reference draws the
 | Route | Owner | Reason |
 |---|---|---|
 | `HiddenGemDetailRoute(gemId)` | Lane A with Lane I | The contract has no gem entity: Hidden Gems are `DestinationSummary` items (`is_hidden_gem = true`). Cards open `DestinationRoute(destinationId)`. |
-| `RewardsRoute` | Lane A with Lane F | INV-FP-05 (redemption) is not built (B-20). No other screen needs it. |
+| `RewardsRoute` | feature/footprints | Uses PointsWalletRoute to keep existing links. |
 
 ### Deep links (A-INV-10)
 
@@ -176,7 +176,8 @@ Build: three tabs Explore / Quiet Nearby / Offline with the house, compass and d
 | Community Footprints | Inner screens | Back navigation, no testing labels or bell |
 | Local Awareness feed, Creator screens | Back arrow + lockup, no title | Back + canonical lockup |
 | Destination details, Crowd map | Lockup row above a back + title toolbar | As drawn with canonical lockup (A-INV-14) |
-| Saved Places (superseded), Route preview | Centred mark + wordmark | Not built / blocked |
+| Saved Places (superseded) | Centred mark + wordmark | Superseded |
+| Route preview | Centred ROVA lockup | Implemented in INV-QN-05 |
 | Hidden Gems | Back chevron + heart, no logo | As drawn (bookmark icon) |
 | Profile board, Settings board, trio Wishlist, setup state boards | Back arrow + uppercase monospace title, no logo | `RovaToolbar` |
 | Plus dialogs | Text heading and close only | As drawn; `RovaPlusLockup` only in the composed plans sheet |
@@ -236,7 +237,7 @@ Every file under `ROVA_UI/` (read-only) with its modification time and inventory
 | `community footprints/ROVA_02_Leave_a_Footprint.png` | 2026-12-17 01:01 | INV-FP-02 |
 | `community footprints/ROVA_03_Footprint_Details.png` | 2026-12-17 01:01 | INV-FP-03 |
 | `community footprints/ROVA_04_FP_Wallet.png` | 2026-12-17 01:01 | INV-FP-04 |
-| `community footprints/ROVA_05_Rewards.png` | 2026-12-17 01:01 | INV-FP-05 |
+| `community footprints/ROVA_05_Rewards.png` | 2026-12-17 01:01 | Superseded by INV-FP-05 |
 | `hidden gems/Hidden Nearby Gem_ Cola Beach.png` | 2026-12-17 15:11 | INV-HG-01 |
 | `local awareness/ROVA_Local_Awareness_01_Feed.png` | 2026-12-17 14:30 | INV-LA-01 |
 | `local awareness/ROVA_Local_Awareness_02_Filter.png` | 2026-12-17 14:30 | INV-LA-02 |

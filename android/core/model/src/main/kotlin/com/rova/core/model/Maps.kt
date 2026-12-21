@@ -44,7 +44,7 @@ data class MapRegion(
     val boundaryAttribution: String? = null,
 )
 
-enum class MapAssetRole { TILES, STYLE, GLYPHS, SPRITE }
+enum class MapAssetRole { TILES, STYLE, GLYPHS, SPRITE, ROUTING, RELIEF }
 
 /**
  * One file of a package (contract `ManifestAsset`). [url] is short-lived and supports HTTP Range;

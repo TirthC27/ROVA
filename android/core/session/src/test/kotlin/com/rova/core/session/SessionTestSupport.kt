@@ -129,7 +129,7 @@ internal object Fixtures {
         """{"id":"$id","display_name":${name.q()},"email":${email.q()},"setup_required":false,
             |"onboarding_completed_at":null,"created_at":"2026-12-01T09:00:00Z","roles":[],"is_creator":false,
             |"preferences":{"travel_theme":"beach","appearance":"system","locale":null,"distance_unit":"km","updated_at":"2026-12-01T09:00:00Z"},
-            |"consents":[]}""".trimMargin()
+            |"consents":[],"location_authorization":{"required_disclosure_version":null,"purposes":[],"updated_at":null,"disclosure_version":null,"status":"not_granted","crowd_contribution_active":false}}""".trimMargin()
     fun signIn(access: String, refresh: String, accessExpiresAt: Instant, user: String = me()): String =
         """{"token_type":"Bearer","access_token":"$access","access_expires_at":"$accessExpiresAt",
             |"refresh_token":"$refresh","refresh_expires_at":"${accessExpiresAt.plus(Duration.ofDays(60))}",

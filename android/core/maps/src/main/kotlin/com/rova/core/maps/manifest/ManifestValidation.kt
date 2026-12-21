@@ -48,6 +48,8 @@ object ManifestValidation {
      */
     fun installPath(asset: ManifestAsset): String? = when (asset.role) {
         AssetRole.TILES -> TILES_FILE
+        AssetRole.RELIEF -> "relief.geojson"
+        AssetRole.ROUTING -> "routes.tsv"
         // Contract 0.3.0: `style-light.json` and `style-dark.json`, told apart by `details.flavor`.
         AssetRole.STYLE -> when (val flavor = asset.flavor) {
             null -> STYLE_FILE

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -48,6 +48,7 @@ async def reverse(session: AsyncSession, original_key: str, reason_note: str, ac
     orig = await session.scalar(select(PointsLedgerEntry).where(PointsLedgerEntry.idempotency_key == original_key))
     if orig is None:
         return None
+    await session.execute(text("SELECT id FROM users WHERE id=:uid FOR UPDATE"), {"uid": orig.user_id})
     res = await session.execute(
         insert(PointsLedgerEntry)
         .values(

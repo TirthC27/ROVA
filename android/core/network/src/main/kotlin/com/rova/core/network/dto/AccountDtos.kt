@@ -65,6 +65,7 @@ data class MeDto(
     @SerialName("is_creator") val isCreator: Boolean,
     @SerialName("preferences") val preferences: PreferencesDto,
     @SerialName("consents") val consents: List<ConsentDto>,
+    @SerialName("location_authorization") val locationAuthorization: LocationAuthorizationDto,
 ) {
     override fun toString(): String = "MeDto(id=$id, <redacted>)"
 }
@@ -142,3 +143,18 @@ data class DeleteAccountResultDto(
     @SerialName("deleted") val deleted: Boolean,
     @SerialName("subscription_notice") val subscriptionNotice: String?,
 )
+
+@Serializable
+@SerialName("LocationAuthorization")
+data class LocationAuthorizationDto(
+    val status: AuthorizationStatusDto,
+    @SerialName("disclosure_version") val version: String?,
+    @SerialName("required_disclosure_version") val requiredVersion: String?,
+    val purposes: List<LocationPurposeDto>,
+    @SerialName("crowd_contribution_active") val active: Boolean,
+    @SerialName("updated_at") val updatedAt: String?,
+)
+
+@Serializable
+@SerialName("LocationAuthorizationUpdate")
+data class LocationAuthorizationUpdateDto(val granted: Boolean, @SerialName("disclosure_version") val version: String)

@@ -112,11 +112,21 @@ internal class NetworkProfileRepository @Inject constructor(
         val body = runCatching { consentUpdate(granted, policyVersion) }
             .getOrElse { return invalidInput("policy_version", "Policy version must be 1 to 32 characters.") }
         val contribution = purpose == ConsentPurpose.LOCATION_CONTRIBUTION
-        if (contribution && !granted) setLocalContributionConsent(false)
+        if (contribution) {
+            if (!granted) setLocalContributionConsent(false)
+            // Never substitute the server's current version for the disclosure the caller presented.
+            val update = com.rova.core.network.dto.LocationAuthorizationUpdateDto(granted, policyVersion)
+            val result = safeApiCall({ service.setLocationAuthorization(update) }) { it }
+            if (result is DataResult.Failure) return result
+            val refreshed = refreshProfile()
+            if (granted && refreshed is DataResult.Success) {
+                setLocalContributionConsent(refreshed.data.consent(purpose)?.granted == true)
+            }
+            return refreshed
+        }
         val result = safeApiCall({ service.setConsent(purpose.toDto(), body) }) { it }
         if (result is DataResult.Success) {
             cache.put(meKey, MeDto.serializer(), result.data)
-            if (contribution && granted) setLocalContributionConsent(true)
         }
         return result.mapSafely { it.toDomain() }
     }

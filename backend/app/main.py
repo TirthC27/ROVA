@@ -17,6 +17,7 @@ from app.domains.admin.router import router as admin_router
 from app.domains.auth.demo import router as demo_router
 from app.domains.auth.router import router as auth_router
 from app.domains.billing.router import router as billing_router
+from app.domains.creators.catalogue import admin_router as reward_admin_router
 from app.domains.creators.router import router as creators_router
 from app.domains.crowds.router import router as crowds_router
 from app.domains.discovery.local_awareness import router as local_awareness_router
@@ -90,6 +91,7 @@ def create_app() -> FastAPI:
         support_router,
         billing_router,
         creators_router,
+        reward_admin_router,
         admin_router,
     ):
         app.include_router(r, prefix=API_PREFIX)

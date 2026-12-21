@@ -11,8 +11,17 @@ import org.maplibre.android.maps.MapLibreMap
 /** Remember alongside a single RovaMap. Commands never replace its style or view. */
 class MapControls {
     internal var map: MapLibreMap? = null
+    var styleGeneration by androidx.compose.runtime.mutableIntStateOf(0)
+        internal set
     var bearing by mutableFloatStateOf(0f)
         internal set
+
+    fun frame(path: List<Coordinates>, side: Int, top: Int, bottom: Int) {
+        if (path.distinct().size < 2) return
+        val bounds = org.maplibre.android.geometry.LatLngBounds.Builder()
+            .includes(path.map { LatLng(it.latitude, it.longitude) }).build()
+        map?.easeCamera(CameraUpdateFactory.newLatLngBounds(bounds, side, top, side, bottom), 450)
+    }
 
     fun north() = map?.resetNorth()
     fun zoom(delta: Double) = map?.easeCamera(CameraUpdateFactory.zoomBy(delta), 300)

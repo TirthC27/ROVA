@@ -16,7 +16,7 @@ from app.core.idempotency import run_idempotent
 from app.core.ratelimit import Limit, enforce
 from app.core.schemas import ApiModel, decode_cursor, encode_cursor
 from app.domains.billing.service import has_active_plus
-from app.domains.creators import points, service
+from app.domains.creators import catalogue, points, service
 from app.domains.creators.models import (
     Creator,
     CreatorApplication,
@@ -26,6 +26,7 @@ from app.domains.creators.models import (
 )
 
 router = APIRouter(prefix="/creators", tags=["creators"])
+router.include_router(catalogue.router)
 E = {
     401: {"model": ErrorResponse},
     403: {"model": ErrorResponse},

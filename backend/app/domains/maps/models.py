@@ -94,7 +94,7 @@ class MapPackageAsset(Base):
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))
     __table_args__ = (
         UniqueConstraint("package_id", "role", "storage_key", name="uq_asset"),
-        CheckConstraint("role in ('tiles','style','glyphs','sprite')", name="role"),
+        CheckConstraint("role in ('tiles','style','glyphs','sprite','routing','relief')", name="role"),
         CheckConstraint("size_bytes > 0", name="size"),
         CheckConstraint("sha256 ~ '^[0-9a-f]{64}$'", name="sha256"),
     )

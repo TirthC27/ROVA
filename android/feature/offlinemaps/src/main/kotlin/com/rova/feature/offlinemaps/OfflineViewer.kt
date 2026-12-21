@@ -61,6 +61,7 @@ internal fun OfflineViewer(pkg: InstalledPackage, state: ViewerState, vm: Offlin
     val focus = LocalFocusManager.current
     var query by remember { mutableStateOf("") }
     var selected by remember(pkg) { mutableStateOf<LocalPlace?>(null) }
+    var preview by remember { mutableStateOf<RouteSession?>(null) }
     var locating by remember { mutableStateOf(false) }
     val access by remember(vm) { vm.plusGate.access(PlusFeature.TERRAIN_3D) }
         .collectAsStateWithLifecycle(FeatureAccess.Checking)
@@ -93,31 +94,19 @@ internal fun OfflineViewer(pkg: InstalledPackage, state: ViewerState, vm: Offlin
         focus.clearFocus()
         query = ""
     }
-    BackHandler(query.isNotEmpty() || selected != null) {
+    BackHandler(preview == null && (query.isNotEmpty() || selected != null)) {
         if (query.isNotEmpty()) clearSearch() else selected = null
     }
     val sheetHeight = if (selected == null) 42.dp else 124.dp
     val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-    val bottom = WindowInsets.systemBars.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
-    Box(Modifier.fillMaxSize()) {
-        RovaMap(
-            content = RovaMapContent(
-                source = MapSource.OfflinePackageSource(pkg.regionId),
-                pins = listOfNotNull(selected?.let { MapPin(pkg.regionId, it.point, it.name, null, true) }),
-                showUserLocation = state.locationPermitted,
-                userLocation = state.userLocation,
-                userLocationAccuracyMeters = state.accuracyMeters,
-            ),
-            camera = pkg.bounds?.let { MapCamera.Fit(it) },
-            controls = controls,
-            destinationPins = true,
-            creditInset = maxOf(keyboard, bottom + sheetHeight - 12.dp),
-            modifier = Modifier.fillMaxSize(),
-            contentDescription = state.regionName,
-        )
+    fun locate() {
+        if (state.locationPermitted) locating = true
+        else permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+    }
+    OfflineMapSurface(pkg, state, controls, preview, selected, sheetHeight, ::locate, { preview = null }) {
         DestinationSheet(Modifier.align(Alignment.BottomCenter), selected, state.userLocation, sheetHeight,
             collapse = { selected = null },
-            directions = { message("Offline routing is unavailable for this download.") })
+            directions = { selected?.let { preview = RouteSession(null, it) } })
         if (keyboard == 0.dp) Column(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 9.dp, bottom = 164.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val colors = RovaTheme.colors
@@ -165,7 +154,7 @@ internal fun OfflineViewer(pkg: InstalledPackage, state: ViewerState, vm: Offlin
 }
 
 @Composable
-private fun Control(label: String, click: () -> Unit, floating: Boolean = true, content: @Composable () -> Unit) {
+internal fun Control(label: String, click: () -> Unit, floating: Boolean = true, content: @Composable () -> Unit) {
     val colors = RovaTheme.colors
     Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = click).semantics { contentDescription = label },
         contentAlignment = Alignment.Center) {
@@ -229,7 +218,7 @@ private fun ViewerHeader(pkg: InstalledPackage, region: String, query: String, c
 }
 
 @Composable
-private fun SearchResults(pkg: InstalledPackage, query: String, select: (LocalPlace) -> Unit) {
+internal fun SearchResults(pkg: InstalledPackage, query: String, select: (LocalPlace) -> Unit) {
     val colors = RovaTheme.colors
     val type = RovaTheme.typography
     var failed by remember(pkg) { mutableStateOf(false) }

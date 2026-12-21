@@ -93,7 +93,7 @@ fun LocalAwarenessTipDraft.toDtoOrNull(): LocalAwarenessCreateDto? {
         currentLat = currentLocation.latitude,
         currentLon = currentLocation.longitude,
         currentAccuracyM = currentAccuracyMeters,
-        stickerId = stickerId,
+        stickerId = stickerId?.let { id -> com.rova.core.network.dto.StickerDto.entries.first { it.wire == id } },
         photoUploadId = photoUploadId,
         placeId = placeId,
         destinationId = destinationId,
