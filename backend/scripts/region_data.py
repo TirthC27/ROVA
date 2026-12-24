@@ -66,20 +66,14 @@ async def cmd_import(region: str) -> None:
     print(json.dumps({"places": {k: str(v) for k, v in ids.items()}, "ingestion": stats}))
 
 
-async def cmd_import_osm(region: str, pbf: str) -> None:
-    """Secondary source. Needs `uv sync --group ingest` (pyosmium) and a Geofabrik .osm.pbf covering the region."""
-    from app.domains.discovery import osm_ingestion
+async def cmd_import_osm(region: str, pbf: str | None) -> None:
+    """Delegates to the single OSM venue pipeline (scripts/venue_ingest.py). Needs `uv sync --group ingest`."""
+    from app.domains.discovery.venues import pipeline
 
-    feats = await asyncio.to_thread(osm_ingestion.extract_features, pbf, BBOX[region])
-    async with get_sessionmaker()() as s:
-        region_id = await s.scalar(
-            select(Place.id).where(Place.source_ref == f"relation/{osm_regions.REGIONS[region][0].osm_relation}")
-        )
-        if region_id is None:
-            raise SystemExit("import region boundaries first (region_data.py import)")
-        stats = await osm_ingestion.ingest_features(s, feats, region_id)
-        await s.commit()
-    print(json.dumps({"osm": stats}))
+    res = await pipeline.run(
+        pipeline.Options(extract=pipeline.registry().regions[region].extract, region=region, pbf=pbf)
+    )
+    print(json.dumps({"osm": {k: res.get(k) for k in ("status", "run_id", "counters", "staging")}}, default=str))
 
 
 async def cmd_verify(region: str) -> dict:
@@ -271,7 +265,7 @@ async def cmd_snapshot(region: str) -> None:
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=["import", "import-osm", "verify", "snapshot"])
-    ap.add_argument("--pbf", help="Geofabrik .osm.pbf for import-osm")
+    ap.add_argument("--pbf", help="optional local Geofabrik .osm.pbf for import-osm (downloaded otherwise)")
     ap.add_argument("--region", default="goa", choices=sorted(osm_regions.REGIONS))
     ap.add_argument("--report")
     a = ap.parse_args()

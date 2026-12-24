@@ -1,0 +1,112 @@
+# ROVA country registry for venue ingestion.
+#
+# One generic pipeline processes every entry. Adding a country means adding a `countries` entry (and an
+# `extracts` entry if no existing extract covers it). No code changes and no schema changes.
+#
+# extracts:  OpenStreetMap regional extracts from Geofabrik (ODbL 1.0, © OpenStreetMap contributors).
+#            `countries` lists the target countries inside the extract; venues in other countries that the
+#            extract happens to contain are dropped (they belong to that country's own extract).
+# countries: ISO 3166-1 alpha-2 code -> settings.
+#   admin.region / admin.district / admin.locality: OSM `boundary=administrative` admin_level values used for
+#            state/region, district and city/locality attribution, most specific first. Country conventions
+#            differ, so the levels are configuration. If no boundary contains a venue the value stays null
+#            (the importer never guesses a name). Locality falls back to the venue's own `addr:city` tag.
+#   timezone: IANA zone for single-zone countries; null where a country spans several zones and no
+#            per-region override applies (opening-hours `open_now` is then null rather than guessed).
+#   languages: localized names stored in addition to `name` and `name:en`.
+#   refresh_days: minimum days between scheduled refreshes of the country's extract.
+version: 1
+
+extracts:
+  india:
+    url: https://download.geofabrik.de/asia/india/india-latest.osm.pbf
+    updates: https://download.geofabrik.de/asia/india/updates
+    countries: [IN]
+  us:
+    url: https://download.geofabrik.de/north-america/us/us-latest.osm.pbf
+    updates: https://download.geofabrik.de/north-america/us/updates
+    countries: [US]
+  united-kingdom:
+    url: https://download.geofabrik.de/europe/united-kingdom/united-kingdom-latest.osm.pbf
+    updates: https://download.geofabrik.de/europe/united-kingdom/updates
+    countries: [GB]
+  canada:
+    url: https://download.geofabrik.de/north-america/canada/canada-latest.osm.pbf
+    updates: https://download.geofabrik.de/north-america/canada/updates
+    countries: [CA]
+  australia:
+    url: https://download.geofabrik.de/australia-oceania/australia/australia-latest.osm.pbf
+    updates: https://download.geofabrik.de/australia-oceania/australia/updates
+    countries: [AU]
+  gcc-states:             # QA, AE, OM, BH, KW; only AE is a target
+    url: https://download.geofabrik.de/asia/gcc-states/gcc-states-latest.osm.pbf
+    updates: https://download.geofabrik.de/asia/gcc-states/updates
+    countries: [AE]
+  malaysia-singapore-brunei:
+    url: https://download.geofabrik.de/asia/malaysia-singapore-brunei/malaysia-singapore-brunei-latest.osm.pbf
+    updates: https://download.geofabrik.de/asia/malaysia-singapore-brunei/updates
+    countries: [MY, SG]
+  philippines:
+    url: https://download.geofabrik.de/asia/philippines/philippines-latest.osm.pbf
+    updates: https://download.geofabrik.de/asia/philippines/updates
+    countries: [PH]
+  france:
+    url: https://download.geofabrik.de/europe/france/france-latest.osm.pbf
+    updates: https://download.geofabrik.de/europe/france/updates
+    countries: [FR]
+  germany:
+    url: https://download.geofabrik.de/europe/germany/germany-latest.osm.pbf
+    updates: https://download.geofabrik.de/europe/germany/updates
+    countries: [DE]
+  netherlands:
+    url: https://download.geofabrik.de/europe/netherlands/netherlands-latest.osm.pbf
+    updates: https://download.geofabrik.de/europe/netherlands/updates
+    countries: [NL]
+  spain:
+    url: https://download.geofabrik.de/europe/spain/spain-latest.osm.pbf
+    updates: https://download.geofabrik.de/europe/spain/updates
+    countries: [ES]
+  italy:
+    url: https://download.geofabrik.de/europe/italy/italy-latest.osm.pbf
+    updates: https://download.geofabrik.de/europe/italy/updates
+    countries: [IT]
+
+# Sub-country validation regions: a country extract plus an admin region name (OSM `name` of the region
+# boundary). A country extract is required: Geofabrik sub-country extracts (e.g. India's western zone) cut the
+# national and state boundary relations, which then cannot be assembled into polygons.
+regions:
+  goa: {country: IN, extract: india, admin_region: Goa}
+
+countries:
+  IN: {name: India, extract: india, timezone: Asia/Kolkata, languages: [hi, mr, kok, kn, ta, te, ml, bn, gu, pa, ur], admin: {region: [4], district: [5], locality: [8]}, refresh_days: 7}
+  US: {name: United States, extract: us, timezone: null, languages: [es], admin: {region: [4], district: [6], locality: [8]}, refresh_days: 14}
+  GB: {name: United Kingdom, extract: united-kingdom, timezone: Europe/London, languages: [cy, gd], admin: {region: [4], district: [6], locality: [8]}, refresh_days: 14}
+  CA: {name: Canada, extract: canada, timezone: null, languages: [fr], admin: {region: [4], district: [6], locality: [8]}, refresh_days: 14}
+  AU: {name: Australia, extract: australia, timezone: null, languages: [], admin: {region: [4], district: [6], locality: [10, 9]}, refresh_days: 14}
+  AE: {name: United Arab Emirates, extract: gcc-states, timezone: Asia/Dubai, languages: [ar], admin: {region: [4], district: [], locality: [6, 8]}, refresh_days: 14}
+  SG: {name: Singapore, extract: malaysia-singapore-brunei, timezone: Asia/Singapore, languages: [zh, ms, ta], admin: {region: [6], district: [], locality: [8]}, refresh_days: 14}
+  MY: {name: Malaysia, extract: malaysia-singapore-brunei, timezone: Asia/Kuala_Lumpur, languages: [ms, zh, ta], admin: {region: [4], district: [6], locality: [8]}, refresh_days: 14}
+  PH: {name: Philippines, extract: philippines, timezone: Asia/Manila, languages: [tl, fil], admin: {region: [4], district: [], locality: [6]}, refresh_days: 14}
+  FR:
+    name: France
+    extract: france
+    timezone: Europe/Paris
+    timezone_by_region: {Guadeloupe: America/Guadeloupe, Martinique: America/Martinique, Guyane: America/Cayenne, La Réunion: Indian/Reunion, Mayotte: Indian/Mayotte}
+    languages: [fr]
+    admin: {region: [4], district: [6], locality: [8]}
+    refresh_days: 14
+  DE: {name: Germany, extract: germany, timezone: Europe/Berlin, languages: [de], admin: {region: [4], district: [6], locality: [8]}, refresh_days: 14}
+  NL: {name: Netherlands, extract: netherlands, timezone: Europe/Amsterdam, languages: [nl, fy], admin: {region: [4], district: [], locality: [8]}, refresh_days: 14}
+  ES:
+    name: Spain
+    extract: spain
+    timezone: Europe/Madrid
+    timezone_by_region: {Canarias: Atlantic/Canary}
+    languages: [es, ca, eu, gl]
+    admin: {region: [4], district: [6], locality: [8]}
+    refresh_days: 14
+  IT: {name: Italy, extract: italy, timezone: Europe/Rome, languages: [it, de], admin: {region: [4], district: [6], locality: [8]}, refresh_days: 14}
+
+# Countries that must never be configured. The loader refuses them.
+excluded_countries:
+  CN: Explicitly out of scope for ROVA.

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field
 
@@ -37,11 +37,21 @@ class PlaceRef(ApiModel):
     kind: str
 
 
+BoundaryType = Literal["mapped", "associated", "none"]
+BOUNDARY_TYPE_DOC = (
+    "mapped: the venue's own OpenStreetMap polygon (Type A). associated: a building or site outline linked to a "
+    "point venue by containment plus name or building-type evidence (Type B). none: point only, no reliable "
+    "boundary (Type C). A boundary is mapped data, not a verified entrance, operating perimeter or geofence."
+)
+
+
 class DestinationSummary(ApiModel):
     id: uuid.UUID
     name: str
     category: str
     category_label: str
+    subcategory: str | None = Field(default=None, description="Finer type from the source, e.g. temple, church.")
+    boundary_type: BoundaryType = Field(default="none", description=BOUNDARY_TYPE_DOC)
     location: GeoPoint
     place: PlaceRef | None
     country_code: str
@@ -76,6 +86,56 @@ class Navigation(ApiModel):
     )
 
 
+class BoundaryInfo(ApiModel):
+    type: BoundaryType = Field(description=BOUNDARY_TYPE_DOC)
+    confidence: Literal["high", "medium", "low"] | None = Field(
+        description="high: valid mapped polygon used as-is. medium: mapped polygon repaired or with several parts, "
+        "or associated by name. low: associated by building type only. Null when type is none."
+    )
+    source_ref: str | None = Field(description="OSM object the geometry comes from, e.g. way/123.")
+    source_url: str | None
+    area_m2: float | None
+    flags: list[str] = Field(description="Validation notes, e.g. repaired, multi_component, oversized.")
+    updated_at: datetime | None = Field(description="When the stored geometry last changed.")
+
+
+class OsmObjectRef(ApiModel):
+    osm_type: Literal["node", "way", "relation"]
+    osm_id: int
+    role: Literal["primary", "merged"] = Field(description="merged: a duplicate OSM object folded into this venue.")
+    url: str
+
+
+class VenueInfo(ApiModel):
+    """Normalized venue catalogue fields. Values come from the source as mapped; missing values are null."""
+
+    subcategory: str | None
+    alt_names: list[str]
+    localized_names: dict[str, str] = Field(description="Language code -> name, e.g. {'hi': '…'}.")
+    admin_region: str | None = Field(description="State or region from OSM boundaries; null if not resolved.")
+    locality: str | None = Field(description="City or locality from OSM boundaries or the venue's address.")
+    website: str | None
+    opening_hours_raw: str | None = Field(
+        description="OSM opening_hours value as mapped, unverified. See opening_hours for parsed, verified hours."
+    )
+    osm: list[OsmObjectRef]
+    boundary: BoundaryInfo
+    source_updated_at: datetime | None = Field(description="Last edit of the primary OSM object.")
+    last_synced_at: datetime | None = Field(description="Last import that confirmed this venue in the source.")
+
+
+class DestinationBoundary(ApiModel):
+    destination_id: uuid.UUID
+    boundary: BoundaryInfo
+    geometry: dict[str, Any] | None = Field(
+        description="GeoJSON Polygon or MultiPolygon (WGS84). Null when boundary.type is none."
+    )
+    detail: Literal["simplified", "full"]
+    tolerance_m: float | None = Field(description="Simplification tolerance applied (approximate metres).")
+    vertex_count: int | None
+    attribution: Attribution
+
+
 class DestinationDetail(DestinationSummary):
     description: str | None
     description_attribution: Attribution | None
@@ -86,6 +146,9 @@ class DestinationDetail(DestinationSummary):
     navigation: Navigation
     in_wishlist: bool | None = Field(description="Null for anonymous requests.")
     updated_at: datetime
+    venue: VenueInfo | None = Field(
+        default=None, description="Venue catalogue fields (OpenStreetMap-derived venues and linked destinations)."
+    )
 
 
 class DestinationPage(ApiModel):

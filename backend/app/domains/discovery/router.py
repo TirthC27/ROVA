@@ -9,12 +9,13 @@ from sqlalchemy import select
 from app.core.config import get_settings
 from app.core.deps import DB, OptionalUser, PlusUser
 from app.core.errors import ApiError, ErrorResponse, FieldError, not_found
-from app.core.geo import validate_radius
+from app.core.geo import parse_bbox, validate_radius
 from app.core.schemas import Availability, GeoPoint, decode_cursor, encode_cursor
 from app.domains.billing.service import has_active_plus
 from app.domains.discovery import service
 from app.domains.discovery.models import DestinationCategory
 from app.domains.discovery.schemas import (
+    DestinationBoundary,
     DestinationDetail,
     DestinationPage,
     ExploreResponse,
@@ -174,11 +175,15 @@ async def hidden_gems(
 
 
 async def _page(session: DB, rows: list, limit: int) -> DestinationPage:
+    """rows: (Destination, lat, lon, distance[, order_distance]); the cursor uses the ordering distance."""
     nxt = None
     if len(rows) > limit:
         rows = rows[:limit]
-        nxt = encode_cursor({"d": rows[-1][3], "id": str(rows[-1][0].id)})
-    return DestinationPage(items=await service.summaries(session, rows), next_cursor=nxt, freshness=service.freshness())
+        last = rows[-1]
+        nxt = encode_cursor({"d": last[4] if len(last) > 4 else last[3], "id": str(last[0].id)})
+    return DestinationPage(
+        items=await service.summaries(session, [r[:4] for r in rows]), next_cursor=nxt, freshness=service.freshness()
+    )
 
 
 @router.get(
@@ -186,7 +191,7 @@ async def _page(session: DB, rows: list, limit: int) -> DestinationPage:
     response_model=DestinationPage,
     responses=E,
     operation_id="listDestinations",
-    summary="Destinations near a point (map and list views), nearest first",
+    summary="Destinations near a point or inside a map viewport (bbox), nearest first",
 )
 async def list_destinations(
     session: DB,
@@ -194,10 +199,24 @@ async def list_destinations(
     lon: Lon = None,
     radius_m: Radius = 10_000,
     category: Annotated[list[str] | None, Query()] = None,
+    bbox: Annotated[
+        str | None,
+        Query(
+            description="Map viewport `min_lon,min_lat,max_lon,max_lat` (at most 4 deg², no antimeridian "
+            "crossing). Replaces the radius filter. Results are ordered by distance from lat/lon when given, "
+            "otherwise from the box centre; distance_m is only reported when lat/lon are given."
+        ),
+    ] = None,
     limit: Limit = 20,
     cursor: str | None = None,
 ) -> DestinationPage:
-    lat, lon = _need_point(lat, lon)
+    """Point mode needs `lat` and `lon` (`radius_m` 50-50,000). Viewport mode needs `bbox`. Both use the GiST
+    index on `destinations.location`. Items carry `boundary_type`; polygons are served only by
+    GET /destinations/{id}/boundary."""
+    if bbox is None:
+        lat, lon = _need_point(lat, lon)
+    elif (lat is None) != (lon is None):
+        _need_point(lat, lon)
     if category:
         known = set((await session.scalars(select(DestinationCategory.code))).all())
         bad = [c for c in category if c not in known]
@@ -209,10 +228,41 @@ async def list_destinations(
                 [FieldError(field="category", code="unknown", message=", ".join(bad))],
             )
     c = decode_cursor(cursor)
-    rows = await service.nearby(
-        session, lat, lon, radius_m, limit + 1, (c["d"], c["id"]) if c else None, categories=category
-    )
+    after = (float(c["d"]), str(c["id"])) if c and "d" in c and "id" in c else None
+    if c and after is None:
+        raise ApiError(400, "invalid_cursor", "The pagination cursor is invalid.")
+    if bbox is not None:
+        b = parse_bbox(bbox)
+        has_point = lat is not None and lon is not None
+        olat, olon = (lat, lon) if has_point else ((b[1] + b[3]) / 2, (b[0] + b[2]) / 2)
+        rows = await service.nearby(
+            session, olat, olon, radius_m, limit + 1, after, categories=category, bbox=b, report_distance=has_point
+        )
+    else:
+        assert lat is not None and lon is not None
+        rows = await service.nearby(session, lat, lon, radius_m, limit + 1, after, categories=category)
     return await _page(session, rows, limit)
+
+
+@router.get(
+    "/destinations/{destination_id}/boundary",
+    response_model=DestinationBoundary,
+    responses=E,
+    operation_id="getDestinationBoundary",
+    summary="Destination boundary geometry (GeoJSON) with classification, confidence and provenance",
+)
+async def get_destination_boundary(
+    destination_id: uuid.UUID,
+    session: DB,
+    detail: Literal["simplified", "full"] = "simplified",
+    tolerance_m: Annotated[float, Query(ge=0.5, le=1000, description="Simplification tolerance, metres")] = 5.0,
+) -> DestinationBoundary:
+    """`simplified` (default) is meant for mobile display; `full` returns the stored source geometry. A
+    `boundary.type` of `none` returns `geometry: null`: the venue is point-only and no shape is invented."""
+    b = await service.destination_boundary(session, destination_id, detail, tolerance_m)
+    if b is None:
+        raise not_found("destination")
+    return b
 
 
 @router.get(
