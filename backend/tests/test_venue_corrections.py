@@ -197,7 +197,7 @@ def test_rule_additions_stay_conservative(tags):
 
 
 def test_rules_version_bumped():
-    assert rules().version == 3 and pipeline.Options(extract="x").mode == "full"
+    assert rules().version == 4 and pipeline.Options(extract="x").mode == "full"
 
 
 @pytest.mark.parametrize(
@@ -231,6 +231,72 @@ def test_heritage2_keeps_specific_categories(tags, category, sensitive):
 )
 def test_heritage2_excludes_functional_buildings(tags):
     assert not isinstance(k.classify(tags, rules()), k.Venue)
+
+
+NRHP = {"heritage": "2", "heritage:operator": "nrhp", "wikipedia": "en:X", "name": "TEST"}
+MH = {"heritage": "2", "heritage:operator": "mhs", "wikipedia": "fr:X", "name": "TEST"}  # French monument historique
+
+
+@pytest.mark.parametrize(
+    "tags",
+    [
+        # v4, US and France audit (docs/backend/venues/HERITAGE2_AUDIT.md)
+        {**NRHP, "building": "yes"},  # plain National Register building (mostly private houses and offices)
+        {**NRHP, "building": "yes", "boundary": "protected_area", "protection_title": "protected_site"},
+        {**NRHP, "place": "town"},  # settlements and districts are places, not venues
+        {**NRHP, "boundary": "protected_area", "protected_area": "historic_district"},
+        {**NRHP, "landuse": "residential"},
+        {"heritage": "2", "wikipedia": "fr:X", "landuse": "farmyard", "name": "TEST Ferme"},
+        {**NRHP, "highway": "residential", "bridge": "yes", "tiger:name_base": "Mill"},  # "Mill Street" segment
+        {"heritage": "2", "wikipedia": "fr:X", "highway": "unclassified", "name": "TEST Rue Voie Romaine"},
+        {**NRHP, "demolished": "yes"},
+        {**NRHP, "building": "yes", "demolished:building": "yes"},
+        {"heritage": "2", "wikipedia": "fr:X", "destroyed:building": "church", "name": "TEST"},
+        {"heritage": "2", "wikipedia": "en:X", "building": "yes", "club": "social", "name": "TEST Club"},
+        {"heritage": "2", "wikipedia": "fr:X", "building": "yes", "healthcare": "yes", "name": "TEST Hôpital"},
+        {**NRHP, "building": "yes", "amenity": "social_facility", "social_facility": "nursing_home"},
+        {"heritage": "2", "wikipedia": "fr:X", "tourism": "information", "information": "office", "name": "TEST"},
+    ],
+)
+def test_heritage2_v4_exclusions(tags):
+    assert not isinstance(k.classify(tags, rules()), k.Venue)
+
+
+@pytest.mark.parametrize(
+    "tags,category",
+    [
+        ({**NRHP, "building": "yes", "amenity": "theatre"}, "heritage_site"),  # e.g. Ryman Auditorium
+        ({**NRHP, "building": "yes", "man_made": "observatory"}, "heritage_site"),
+        ({**NRHP, "building": "yes", "attraction": "carousel"}, "heritage_site"),
+        ({**NRHP, "building": "yes", "opening_hours": "Tu-Su 10:00-16:00"}, "heritage_site"),
+        ({**NRHP, "building": "yes", "tourism": "attraction"}, "heritage_site"),
+        ({**NRHP, "landuse": "cemetery"}, "heritage_site"),
+        ({**NRHP, "man_made": "bridge"}, "heritage_site"),
+        ({**NRHP, "highway": "residential", "bridge": "covered", "name": "TEST Covered Bridge"}, "heritage_site"),
+        ({**MH, "building": "yes"}, "heritage_site"),  # hôtel particulier, half-timbered house
+        ({**MH, "highway": "secondary", "bridge": "yes"}, "heritage_site"),  # "Pont Vieux"
+        ({**MH, "highway": "pedestrian", "area": "yes"}, "heritage_site"),  # public square
+        ({**NRHP, "landuse": "farmland", "tourism": "attraction"}, "tourist_attraction"),  # falls through
+    ],
+)
+def test_heritage2_v4_keeps_visitor_destinations(tags, category):
+    v = k.classify(tags, rules())
+    assert isinstance(v, k.Venue) and v.category == category
+
+
+def test_absent_value_semantics_and_validation():
+    from app.domains.discovery.venues.config import _norm_match, _norm_unless, matches
+
+    entry = _norm_unless([{"building": "yes", "amenity": "!*"}], "t")[0]
+    assert matches({"building": "yes"}, entry)
+    assert not matches({"building": "yes", "amenity": "theatre"}, entry)
+    assert not matches({"amenity": "theatre"}, entry)
+    with pytest.raises(ValueError, match="only allowed"):
+        _norm_match({"amenity": "!*"}, "rule 1")  # not in `match`: the C++ pre-filter needs present keys
+    with pytest.raises(ValueError, match="only allowed"):
+        _norm_unless([{"building": "yes", "amenity": ["!*", "bar"]}], "t")
+    with pytest.raises(ValueError, match="at least one key"):
+        _norm_unless([{"amenity": "!*"}], "t")
 
 
 async def test_cross_border_never_takes_a_venue_of_another_configured_country(session, tmp_path):

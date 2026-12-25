@@ -54,7 +54,10 @@ country** = one `countries` entry (plus an `extracts` entry if no existing extra
 change.
 
 In `venue_rules.yaml`, a rule's `unless` is either one tag match or a list of tag matches. A list means any-of:
-the rule does not apply if any entry matches (used by the `heritage=2` rule, [Classification](#classification)).
+the rule does not apply if any entry matches (used by the `heritage=2` rule, [Classification](#classification)). Inside
+a rule's `unless` entries (rules version 4), `"!*"` means "key absent": `{building: "yes", amenity: "!*"}` is a
+building without an `amenity` tag. Loading rejects `"!*"` in `match`, in lists, in exclusions and in an entry
+with no present key.
 
 Per-country options that changed in the Sprint 1 corrections:
 
@@ -68,14 +71,14 @@ Per-country options that changed in the Sprint 1 corrections:
 
 Rules are evaluated top to bottom and the first match wins. A rule matches tags (`key: value`, `key: [a, b]`,
 `key: "*"`), can have `unless` (one match or an any-of list), and can require a **notability signal**
-(`require_any`). Categories in rule set version 3 (`version: 3` in `venue_rules.yaml`). Rules added in version 2
-are marked *v2*; *v3* marks what version 3 changed:
+(`require_any`). Categories in rule set version 4 (`version: 4` in `venue_rules.yaml`). Rules added in version 2
+are marked *v2*; *v3* and *v4* mark what versions 3 and 4 changed:
 
 | Group | Categories (OSM tags, abbreviated) |
 |---|---|
 | Natural | beach (`natural=beach`), waterfall, lake (named water + notability), viewpoint, park, garden (public only), national_park (`boundary=national_park`, `protected_area` + `protect_class=2`), nature_reserve, picnic_site, natural_attraction (hot spring, geyser, arch; dunes/rocks/gorges with notability; *v2*: `natural=wetland` and `natural=cape` with notability), mountain_peak and cave (notability), bay and island (notability), *v2*: mountain_pass (`natural=saddle` or `mountain_pass=yes`, with notability), *v2*: valley (`natural=valley` with notability) |
 | Attractions | tourist_attraction (`tourism=attraction`, business names excluded), landmark (lighthouse; windmill/obelisk with notability; *v2*: `tourism=artwork` with `artwork_type` statue/sculpture and a `wikipedia` tag, *v3*: `wikipedia` is the only accepted signal), observation_deck, monument (`historic=monument`; memorials of type war_memorial/statue/obelisk/monument/sculpture; *v2*: other `historic=memorial` with `wikipedia` or `tourism=attraction`, never plaques, stolpersteine, ghost bikes, benches, stones, crosses or graves), recreation_area |
-| Heritage and culture | fort (`historic=fort`, fortress-type castles), castle/palace, museum, art_gallery, historic_site (selected `historic=*` with notability; *v2*: `historic=tomb` with `wikipedia` or `tourism=attraction`, subcategory `tomb`), heritage_site (`heritage=1`; *v2*: `heritage=2` with `wikipedia` or `tourism=attraction`, *v3*: evaluated last, with exclusions, see below), archaeological_site, cultural_attraction (arts centre, planetarium) |
+| Heritage and culture | fort (`historic=fort`, fortress-type castles), castle/palace, museum, art_gallery, historic_site (selected `historic=*` with notability; *v2*: `historic=tomb` with `wikipedia` or `tourism=attraction`, subcategory `tomb`), heritage_site (`heritage=1`; *v2*: `heritage=2` with `wikipedia` or `tourism=attraction`, *v3*: evaluated last, with exclusions, *v4*: more exclusions from the US and France audit, see below), archaeological_site, cultural_attraction (arts centre, planetarium) |
 | Religious | religious_site with subcategory temple/church/mosque/gurdwara/synagogue/shrine/monastery (`amenity=place_of_worship` only with notability: wikidata, wikipedia, tourism, historic, heritage, pilgrimage, cathedral/basilica, **or a mapped footprint ≥ 2,000 m²**) |
 | Entertainment | zoo, aquarium, theme_park, water_park |
 | Shopping | shopping_mall, market (`amenity=marketplace`), shopping_district (`landuse=retail` with notability) |
@@ -91,9 +94,20 @@ Every more specific rule is tried first, so a museum, park, lighthouse or war me
 |---|---|
 | `historic` | wayside_shrine, wayside_cross, boundary_stone, milestone, grave, stone, plaque, district |
 | `memorial` | plaque, blue_plaque, stolperstein, bench, grave |
-| `amenity` | school, college, university, kindergarten, bank, townhall, courthouse, hospital, clinic, police, post_office, library, fire_station, pub, bar, restaurant, cafe, fuel |
+| `amenity` | school, college, university, kindergarten, bank, townhall, courthouse, hospital, clinic, police, post_office, library, fire_station, pub, bar, restaurant, cafe, fuel; *v4*: social_facility, studio |
 | `railway`, `public_transport` | any value |
-| `building` | house, residential, apartments, detached, semidetached_house, terrace, farm, farm_auxiliary, barn, school, hospital, train_station, office, commercial, industrial, retail |
+| `building` | house, residential, apartments, detached, semidetached_house, terrace, farm, farm_auxiliary, barn, school, hospital, train_station, office, commercial, industrial, retail; *v4*: warehouse |
+| *v4*: `healthcare`, `club`, `demolished`, `demolished:building`, `destroyed:building` | any value |
+| *v4*: `tourism` + `information` | information + office (tourist offices) |
+| *v4*: `place` | city, town, village, hamlet, suburb, quarter, neighbourhood, city_block, isolated_dwelling, farm, allotments (settlements are places, not venues) |
+| *v4*: `protected_area` | historic_district |
+| *v4*: `landuse` | residential, farmyard, farmland, orchard, allotments |
+| *v4*: `highway` (motorway … service, track, road, busway) | when the way is not a bridge, or carries a US Census street name (`tiger:name_base`) |
+| *v4*: `heritage:operator` nrhp/nhl + `building=yes` | when the building has none of `amenity`, `tourism`, `attraction`, `leisure`, `man_made`, `opening_hours`, `fee` (Wikipedia covers nearly every US National Register listing, so `wikipedia` is no evidence of a visitor destination there) |
+
+Version 4 came from the US and France audit ([HERITAGE2_AUDIT.md](HERITAGE2_AUDIT.md)) and was applied to the
+development database without a re-import (181 venues deactivated, 2 reclassified). It uses the `"!*"`
+("key absent") value, which is allowed only inside a rule's `unless` entries.
 
 **Excluded** (reason code in reports): `private_access` (access=private/no/military), `military`, `disused`,
 `private_residence` (house-type buildings unless a museum/attraction), `office`, `industrial`, `restricted`
@@ -284,6 +298,9 @@ creating a duplicate.
   through the content hash. All 13 extracts carry rule set version 3 data with digest `2aea78427cb7`: India,
   Malaysia/Singapore and Great Britain since runs 87–89, the other 10 since the B-33 refresh through
   `scripts/venue_refresh.sh` (runs 90–96, 130, 131, 134; [b33_refresh_measurements.json](b33_refresh_measurements.json)).
+  Rules version 4 (digest `b49e59a72c6f`, 2026-12-25) changed only the `heritage=2` exclusions. Its result was
+  applied to the affected rows directly ([HERITAGE2_AUDIT.md](HERITAGE2_AUDIT.md)), so the runs still record
+  version 3. The next scheduled refresh of each extract re-processes it with version 4.
 * **Why not minutely/daily `.osc` diffs**: applying diffs needs a persistent node-location store for the whole
   extract and re-assembly of every affected polygon and relation, i.e. a second ingestion path. Refreshing a
   whole extract costs 1.5–25 minutes per country (measured) and is safe to run every 7–14 days. Limitation:
@@ -392,11 +409,11 @@ Recommended PostgreSQL settings for import hosts (used for the measurements): `m
   streaming parser would remove it.
 * **Overlapping timezone polygons.** Where polygons overlap, the alphabetically first `tzid` wins
   (`staging.lookup_timezones`). The country or region fallback is not used as a tie-break.
-* **`heritage=2` audited in three countries only.** The version 3 exclusions were checked in India,
-  Malaysia/Singapore and Great Britain. A functional building with `heritage=2` and `wikipedia` that carries none
-  of the excluded tags (for example a private house mapped only as `building=yes`) can still be imported. The
-  other 10 extracts were re-processed in B-33 without that audit; run `scripts/venue_audit.py` on the United
-  States and France.
+* **`heritage=2` residual errors (v4).** Audited in India, Malaysia/Singapore, Great Britain (v3), the United
+  States and France (v4); the v4 effect was measured on every country's `heritage_site` venues. Known residual
+  errors that tags cannot separate: road segments carrying a street name without `tiger:name_base`, and French
+  buildings named after their current occupant. Under-tagged US house museums mapped as plain buildings are
+  excluded on purpose. Lists and trade-offs: [HERITAGE2_AUDIT.md](HERITAGE2_AUDIT.md).
 * **Importer not in the API image.** See [Running it](#running-it): it runs from a backend checkout on the worker
   host.
 * **tz database in the image tracks the base image.** Verified (tzdb 2026f) in CI run 51778480986

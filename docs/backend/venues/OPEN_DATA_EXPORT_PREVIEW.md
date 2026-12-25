@@ -6,17 +6,25 @@ contain if it were published from today's development catalogue. The export was 
 upload exists. Background: [OSM_LICENSING.md](OSM_LICENSING.md) (why ROVA must offer this database under the
 ODbL) and [OPEN_DATA_EXPORT.md](OPEN_DATA_EXPORT.md) (how to run the export). Blocker: B-31.
 
+**Update 2026-12-25 18:48 UTC (rules v4).** The export was regenerated after the `heritage=2` correction
+([HERITAGE2_AUDIT.md](HERITAGE2_AUDIT.md)): 181 venues are now inactive (`source_removed`) and 2 changed
+category to `tourist_attraction`. Totals: 1,199,680 venues (1,199,222 active, 458 inactive), 176,142 places,
+31 data files. The validator result is again **ok, 0 failed checks**, with counts equal to the database for all
+14 countries (149 s). Geometry statistics are unchanged (964,476 MultiPolygon, 411,346 Point, 1,394,771 rings,
+288,172 holes). § 1 shows the new files; §§ 5–7 describe the first validation and are unchanged except where noted.
+The repository URL is now `https://github.com/TirthC27/ROVA-OpenData`. The contact e-mail is still a placeholder.
+
 ## In short
 
 | | |
 |---|---|
-| Content | 1,199,680 venues (1,199,403 active, 277 inactive) and 176,142 administrative places, 14 countries |
+| Content | 1,199,680 venues (1,199,222 active, 458 inactive) and 176,142 administrative places, 14 countries |
 | Format | GeoJSON Lines, gzip, one file per country and kind; US and Canada venues split into 90 MiB parts |
-| Release size | 37 release assets, 972,132,893 bytes (927.1 MiB); data files 972,074,033 bytes; largest file 94,299,421 bytes (89.93 MiB) |
+| Release size | 37 release assets, 972,135,984 bytes (927.1 MiB); data files 972,076,311 bytes; largest file 94,299,663 bytes (89.93 MiB) |
 | Repository size | 8 documents, 46,905 bytes, plus `manifest.json` (16,143 bytes) per release. No data in git |
 | Licence | ODbL 1.0 (official text, SHA-256 pinned); contents DbCL 1.0; © OpenStreetMap contributors |
 | Validation | `backend/scripts/ci/open_data_validate.py`: every check passed, counts equal the database (below) |
-| Needs before publishing | Founder approval, GitHub owner and repository, public contact e-mail (§ 8) |
+| Needs before publishing | Founder approval and the official public contact e-mail (§ 9). GitHub owner decided: `TirthC27` |
 
 ## 1. What would be published
 
@@ -27,25 +35,25 @@ byte-identical to the copies the export wrote into the release.
 
 ```
 ROVA-OpenData/
-  .gitignore           156 B  975a334866f27124b59ed09e6cc27b2467d5e8e1cf9dc94a58696fad787ecce1  (blocks *.gz and data/*)
-  ATTRIBUTION.md     1,799 B  7ac329d1748f86551f8791ac81e7575bd2f3e8d12139e9d700979591c788d6b8
-  CHANGELOG.md         754 B  957936531162355d08ce4e2eaf290b7525fd6fa4a92922e08a42f55ab31d8ae2
-  LICENSE           26,324 B  2567c5c46ac676f566bee875f6b192269a6f339583eb617fe3473af72f5e0c45
-  PUBLISHING.md      5,671 B  33a296239bdd6cb3c3dd797a3ef43031b34f9f1db802dafa8df854511b382b11
-  README.md          4,211 B  464074aaa7bc23a898b4b9699727d55a5b28c86244e2f9dd5fb6087b7e980cf7
-  SCHEMA.md          7,218 B  864b83d26e121de9166b6a270af20957894848f538d536038ab34c738e2c3ae0
-  data/README.md       772 B  3b2f81701c3c9fdc1e969fb8b6a1640e0bfe18465434d6554a34c67dd0ac0273
-  manifest.json     16,143 B  (copied from the release at publication; the hash changes with every export)
+  .gitignore          156 B  975a334866f27124b59ed09e6cc27b2467d5e8e1cf9dc94a58696fad787ecce1  (blocks *.gz and data/*)
+  ATTRIBUTION.md    1,799 B  7ac329d1748f86551f8791ac81e7575bd2f3e8d12139e9d700979591c788d6b8
+  CHANGELOG.md        754 B  957936531162355d08ce4e2eaf290b7525fd6fa4a92922e08a42f55ab31d8ae2
+  LICENSE          26,324 B  2567c5c46ac676f566bee875f6b192269a6f339583eb617fe3473af72f5e0c45
+  PUBLISHING.md     5,676 B  1f9d5d80f44227eac0d77b02e3f233032df908e690e8278679453a2bca1b75bb
+  README.md         4,213 B  cbf20fec9fee31d738932433a388ac5040410384a23480ff0bab9c92db15ddc0
+  SCHEMA.md         7,218 B  864b83d26e121de9166b6a270af20957894848f538d536038ab34c738e2c3ae0
+  data/README.md      772 B  3b2f81701c3c9fdc1e969fb8b6a1640e0bfe18465434d6554a34c67dd0ac0273
+  manifest.json    16,954 B  (copied from the release at publication; the hash changes with every export)
 ```
 
-`README.md` still contains the placeholders `https://github.com/<OWNER>/ROVA-OpenData` and
-`<CONTACT EMAIL: to be provided by the ROVA founder before publication>`. Regenerating the documents with the real
-URL and contact changes the hashes of `README.md` (and the `repository` field of `manifest.json`), nothing else.
+`README.md` contains the repository URL `https://github.com/TirthC27/ROVA-OpenData` (owner decided) and still
+the placeholder `<CONTACT EMAIL: to be provided by the ROVA founder before publication>`. Adding the contact
+changes the hash of `README.md` only.
 
 ### 1.2 Release assets (GitHub release `vYYYY.MM.DD`)
 
 Release asset names are the export paths with `/` replaced by `-`. Hashes and sizes are those of the validated
-export (exported 2026-12-25 16:01 UTC). `manifest.json` and `SHA256SUMS` contain the export time, so their hashes
+export (exported 2026-12-25 18:48 UTC, after the rules v4 `heritage=2` correction). `manifest.json` and `SHA256SUMS` contain the export time, so their hashes
 change on every run; every other file is byte-identical for an unchanged database.
 
 | Release asset | Features | Bytes | MiB | sha256 |
@@ -69,23 +77,23 @@ change on every run; every other file is byte-identical for an unchanged databas
 | `venues-CA-part-0001.geojsonl.gz` | 41,041 | 94,205,451 | 89.84 | `3e50ef6144be418e3e8e510b7d7c1a1ad749df232857f81d80bc4c5e25382a40` |
 | `venues-CA-part-0002.geojsonl.gz` | 32,711 | 80,694,124 | 76.96 | `34ff9daaaa37df628c299705f70e590c6f1901388e7a0ded29e672375b9d5fb2` |
 | `venues-DE.geojsonl.gz` | 171,174 | 58,976,620 | 56.24 | `a3362de2e33062a7359f86a8818a72e63350a0e010437aa21467322ad722a28a` |
-| `venues-ES.geojsonl.gz` | 99,129 | 37,445,376 | 35.71 | `7964c7bb4937658a261397984dfc7e61eb41cc1ce6d9c283e4ef6718cd8ff792` |
-| `venues-FR.geojsonl.gz` | 149,672 | 48,468,048 | 46.22 | `3ce1b46d7deaed38394cd1ae4fdc9d8f4780763db56d5b7409d40d69f468b316` |
-| `venues-GB.geojsonl.gz` | 83,981 | 37,761,725 | 36.01 | `1d19e0c395133a9d01d4184e219356aaefcfc7c2f5375fb10bb2a9b634721523` |
-| `venues-IN.geojsonl.gz` | 34,592 | 12,163,685 | 11.60 | `fd151f4c1fd74fac44b7c179690cb797803f189c03e3e8944b90a6a44e43154a` |
+| `venues-ES.geojsonl.gz` | 99,129 | 37,445,445 | 35.71 | `db36f6f9b785e85020716ffb15de8785a644195df94009b453196d0cf924f19d` |
+| `venues-FR.geojsonl.gz` | 149,672 | 48,468,293 | 46.22 | `2848f4c424bc93c8f795c8750a426cd14427bce11cc3f7e3b93a26eb02fae8e7` |
+| `venues-GB.geojsonl.gz` | 83,981 | 37,762,036 | 36.01 | `550aa34b155e0c2b4569010f138cb89126c3d2f33afaf6c82fabebaab4be68c0` |
+| `venues-IN.geojsonl.gz` | 34,592 | 12,163,691 | 11.60 | `f3ed599d987391404cf3ccb260ddec60a26b2e88442c3fdb783cf2d6bbe86dac` |
 | `venues-IT.geojsonl.gz` | 115,270 | 38,239,314 | 36.47 | `50ddaeb17b52bd1b27e350127ee56b71834cceed10553005038036b3ff8af715` |
 | `venues-MY.geojsonl.gz` | 8,643 | 7,481,201 | 7.13 | `47c73d60e7690fc7fc022dbb731090f5c0451531fb0b94a95cb5b43c3228d004` |
-| `venues-NL.geojsonl.gz` | 18,671 | 12,109,470 | 11.55 | `69a81009398fa7a52d73dc2159793d6f20e093cde74840250e6dbac9225b9c85` |
+| `venues-NL.geojsonl.gz` | 18,671 | 12,109,485 | 11.55 | `5b38ad2a18f525b3136567b172f77e99780f2f365172872b3148c7337e97e2f3` |
 | `venues-PH.geojsonl.gz` | 13,082 | 8,856,475 | 8.45 | `3c3a0fa70c5950937176cb0f5ca2943386a446cc076a8d6bb5313fa8ff237117` |
 | `venues-SG.geojsonl.gz` | 1,974 | 685,626 | 0.65 | `8f6845c54236035f2bce9826ebd92fa624ec6d1d962c93b9023c399fead1539f` |
-| `venues-US-part-0001.geojsonl.gz` | 147,657 | 94,299,421 | 89.93 | `cae58c44545571d94ab4365da15270c58df143dc7ba37c7fce3d7fb68aea26ef` |
-| `venues-US-part-0002.geojsonl.gz` | 146,823 | 93,872,873 | 89.52 | `3f275cb423a25cac5445db943ca72f96bc102a011b74c52cfc2d7ebc68555d7d` |
-| `venues-US-part-0003.geojsonl.gz` | 64,534 | 43,478,230 | 41.46 | `c8e24cc1f86bda6f4199e9c783bdf70de4591ffaf5f51804517f8dc0e808822e` |
-| `manifest.json` | – | 16,143 | 0.02 | `d183e3a4e5048f3cd971b78d7a5ca01223077875005078fe33656cdf8874eff9` |
-| `SHA256SUMS` | – | 3,165 | 0.00 | `b0c81ef34db9eea89746ab231f532859de9edb9edea8b2e3fc48f7b796012b5e` |
+| `venues-US-part-0001.geojsonl.gz` | 147,657 | 94,299,663 | 89.93 | `2fac506e1bef192e103c6b2527df52b9427140e5a3fdc9806768d442ea9b1cd6` |
+| `venues-US-part-0002.geojsonl.gz` | 146,823 | 93,873,933 | 89.53 | `4f9a97ed660d8ad546f25fefd1f448360d257b85c69a470bc4f5a6c2a3c3036b` |
+| `venues-US-part-0003.geojsonl.gz` | 64,534 | 43,478,560 | 41.46 | `b0df4ebcd90b46f4d8620e8019df61c9e015fb3612c048a4027c70b759c24df6` |
+| `manifest.json` | – | 16,954 | 0.02 | `be8a9e56a5e192fd80b1448d63e99fde1ef98ba529d00054655f58949c64fc95` |
+| `SHA256SUMS` | – | 3,165 | 0.00 | `84584b1df4deb432e028ca3d51f1430ea25d635658d765e97f5e82912da68819` |
 | `LICENSE` | – | 26,324 | 0.03 | `2567c5c46ac676f566bee875f6b192269a6f339583eb617fe3473af72f5e0c45` |
 | `ATTRIBUTION.md` | – | 1,799 | 0.00 | `7ac329d1748f86551f8791ac81e7575bd2f3e8d12139e9d700979591c788d6b8` |
-| `README.md` | – | 4,211 | 0.00 | `464074aaa7bc23a898b4b9699727d55a5b28c86244e2f9dd5fb6087b7e980cf7` |
+| `README.md` | – | 4,213 | 0.00 | `cbf20fec9fee31d738932433a388ac5040410384a23480ff0bab9c92db15ddc0` |
 | `SCHEMA.md` | – | 7,218 | 0.01 | `864b83d26e121de9166b6a270af20957894848f538d536038ab34c738e2c3ae0` |
 
 `venues-*` files hold the venues, `places-*` files the administrative areas (country, states, districts, cities,
@@ -99,17 +107,17 @@ areas). Users verify downloads with `sha256sum -c SHA256SUMS --ignore-missing`.
 | AU | 68,661 | 68,660 | 1 | 1 | 53.1 | 16,269 | 27.3 |
 | CA | 73,752 | 73,752 | 0 | 2 | 166.8 | 7,148 | 16.8 |
 | DE | 171,174 | 171,169 | 5 | 1 | 56.2 | 11,246 | 24.9 |
-| ES | 99,129 | 99,119 | 10 | 1 | 35.7 | 8,237 | 15.0 |
-| FR | 149,672 | 149,657 | 15 | 1 | 46.2 | 34,857 | 50.1 |
-| GB | 83,981 | 83,903 | 78 | 1 | 36.0 | 376 | 6.1 |
-| IN | 34,592 | 34,455 | 137 | 1 | 11.6 | 58,319 | 40.6 |
+| ES | 99,129 | 99,115 | 14 | 1 | 35.7 | 8,237 | 15.0 |
+| FR | 149,672 | 149,645 | 27 | 1 | 46.2 | 34,857 | 50.1 |
+| GB | 83,981 | 83,896 | 85 | 1 | 36.0 | 376 | 6.1 |
+| IN | 34,592 | 34,454 | 138 | 1 | 11.6 | 58,319 | 40.6 |
 | IT | 115,270 | 115,267 | 3 | 1 | 36.5 | 8,024 | 17.2 |
 | MY | 8,643 | 8,627 | 16 | 1 | 7.1 | 199 | 1.5 |
-| NL | 18,671 | 18,670 | 1 | 1 | 11.5 | 354 | 0.7 |
+| NL | 18,671 | 18,669 | 2 | 1 | 11.5 | 354 | 0.7 |
 | PH | 13,082 | 13,079 | 3 | 1 | 8.4 | 960 | 2.4 |
 | SG | 1,974 | 1,967 | 7 | 1 | 0.7 | 56 | 0.0 |
-| US | 359,014 | 359,014 | 0 | 3 | 220.9 | 29,715 | 32.6 |
-| **Total** | **1,199,680** | 1,199,403 | 277 | 17 | 691.7 | **176,142** | 235.4 |
+| US | 359,014 | 358,858 | 156 | 3 | 220.9 | 29,715 | 32.6 |
+| **Total** | **1,199,680** | 1,199,222 | 458 | 17 | 691.7 | **176,142** | 235.4 |
 
 Feature counts are identical to the database rows that the export is defined to contain (validation, § 5).
 
@@ -460,13 +468,13 @@ server excluded; Kiro Cloud sandbox, 8 CPUs. Parts: only Canada (2 parts: 89.84 
 
 1. **Founder approval** of the content above (OSM_LICENSING.md, open item 1). A legal review is recommended
    before the first release (PUBLISHING.md).
-2. **GitHub owner and repository creation** (personal account or organisation), public, named `ROVA-OpenData`
-   (command in PUBLISHING.md, "One-time setup").
-3. **Public contact e-mail** for `README.md` (replaces `<CONTACT EMAIL: …>`), and the real repository URL
-   (replaces `<OWNER>`): regenerate the documents with `--docs-only --repo-url …`.
+2. **Repository creation** under the decided owner `TirthC27`: public, named `ROVA-OpenData` (command in
+   PUBLISHING.md, "One-time setup"). Not created yet.
+3. **Official public contact e-mail**: replace the `<CONTACT EMAIL: …>` placeholder in `README.md` of the
+   repository and of the release (PUBLISHING.md step 3).
 4. Export from the **production** database (not this development copy) into a new directory, run
    `scripts/ci/open_data_validate.py <dir> --database-url …`, then create the release with the 37 assets and
    commit the documents, `manifest.json` and a CHANGELOG entry.
-5. Set `ROVA_OPEN_DATA_URL=https://github.com/<OWNER>/ROVA-OpenData` in production so the API returns
+5. Set `ROVA_OPEN_DATA_URL=https://github.com/TirthC27/ROVA-OpenData` in production so the API returns
    `attributions[].database_url` (today `null`, confirmed by the restore smoke test).
 6. No manual cleanup: migration 0010 removes the 224 synthetic places on any database (§ 6).

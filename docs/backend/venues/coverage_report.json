@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T16:22:08.960242+00:00",
+ "generated_at": "2026-12-25T18:50:37.636256+00:00",
  "host": {
   "cpus": 8,
   "memory_bytes": 33093271552,
@@ -25,8 +25,8 @@
    "run_id": 87,
    "source_sequence": 5007,
    "source_timestamp": "2026-12-24T21:21:14+00:00",
-   "total_imported_venues": 34455,
-   "mapped_boundaries": 21846,
+   "total_imported_venues": 34454,
+   "mapped_boundaries": 21845,
    "associated_boundaries": 110,
    "point_only_venues": 12499,
    "boundary_coverage_pct": 63.7,
@@ -49,12 +49,12 @@
     "private_residence": 24
    },
    "rejected_invalid_geometry": 27,
-   "inactive_venues": 137,
+   "inactive_venues": 138,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 36.5,
    "with_timezone_pct": 100.0,
    "rules_version": 3,
-   "row_bytes": 29428910,
+   "row_bytes": 29428156,
    "import_duration_s": 375.6,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T10:39:06.672889+00:00",
@@ -69,22 +69,22 @@
    "run_id": 134,
    "source_sequence": 2483,
    "source_timestamp": "2026-12-24T21:21:14+00:00",
-   "total_imported_venues": 359014,
-   "mapped_boundaries": 247589,
+   "total_imported_venues": 358858,
+   "mapped_boundaries": 247455,
    "associated_boundaries": 453,
-   "point_only_venues": 110972,
+   "point_only_venues": 110950,
    "boundary_coverage_pct": 69.1,
    "duplicates_merged": 3823,
    "rejected_by_rules": null,
    "rejected_counted_over": "whole extract",
    "rejected_by_reason": {},
    "rejected_invalid_geometry": 381,
-   "inactive_venues": 0,
+   "inactive_venues": 156,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 66.6,
    "with_timezone_pct": 100.0,
    "rules_version": 3,
-   "row_bytes": 520825636,
+   "row_bytes": 520718994,
    "import_duration_s": 1299.2,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T14:45:42.057210+00:00",
@@ -99,8 +99,8 @@
    "run_id": 89,
    "source_sequence": 1125,
    "source_timestamp": "2026-12-24T21:21:14+00:00",
-   "total_imported_venues": 83903,
-   "mapped_boundaries": 58496,
+   "total_imported_venues": 83896,
+   "mapped_boundaries": 58489,
    "associated_boundaries": 200,
    "point_only_venues": 25207,
    "boundary_coverage_pct": 70.0,
@@ -123,12 +123,12 @@
     "private_residence": 712
    },
    "rejected_invalid_geometry": 211,
-   "inactive_venues": 78,
+   "inactive_venues": 85,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 53.3,
    "with_timezone_pct": 100.0,
    "rules_version": 3,
-   "row_bytes": 91102422,
+   "row_bytes": 91097064,
    "import_duration_s": 504.9,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T10:48:58.218534+00:00",
@@ -404,22 +404,22 @@
    "run_id": 130,
    "source_sequence": 5009,
    "source_timestamp": "2026-12-24T21:21:14+00:00",
-   "total_imported_venues": 149657,
-   "mapped_boundaries": 100253,
+   "total_imported_venues": 149645,
+   "mapped_boundaries": 100243,
    "associated_boundaries": 207,
-   "point_only_venues": 49197,
+   "point_only_venues": 49195,
    "boundary_coverage_pct": 67.1,
    "duplicates_merged": 1181,
    "rejected_by_rules": null,
    "rejected_counted_over": "whole extract",
    "rejected_by_reason": {},
    "rejected_invalid_geometry": 722,
-   "inactive_venues": 15,
+   "inactive_venues": 27,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 98.7,
    "with_timezone_pct": 100.0,
    "rules_version": 3,
-   "row_bytes": 126936202,
+   "row_bytes": 126923002,
    "import_duration_s": 525.1,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T13:00:31.081527+00:00",
@@ -478,10 +478,10 @@
    "run_id": 93,
    "source_sequence": 5009,
    "source_timestamp": "2026-12-24T21:21:14+00:00",
-   "total_imported_venues": 18670,
+   "total_imported_venues": 18669,
    "mapped_boundaries": 11575,
    "associated_boundaries": 112,
-   "point_only_venues": 6983,
+   "point_only_venues": 6982,
    "boundary_coverage_pct": 62.6,
    "duplicates_merged": 189,
    "rejected_by_rules": 108786,
@@ -501,12 +501,12 @@
     "private_residence": 2127
    },
    "rejected_invalid_geometry": 183,
-   "inactive_venues": 1,
+   "inactive_venues": 2,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 99.6,
    "with_timezone_pct": 100.0,
    "rules_version": 3,
-   "row_bytes": 28693556,
+   "row_bytes": 28693202,
    "import_duration_s": 351.4,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T11:48:23.185217+00:00",
@@ -521,11 +521,11 @@
    "run_id": 94,
    "source_sequence": 5008,
    "source_timestamp": "2026-12-24T21:21:14+00:00",
-   "total_imported_venues": 99119,
+   "total_imported_venues": 99115,
    "mapped_boundaries": 56227,
    "associated_boundaries": 220,
-   "point_only_venues": 42672,
-   "boundary_coverage_pct": 56.9,
+   "point_only_venues": 42668,
+   "boundary_coverage_pct": 57.0,
    "duplicates_merged": 841,
    "rejected_by_rules": 412104,
    "rejected_counted_over": "whole extract",
@@ -545,12 +545,12 @@
     "private_residence": 1146
    },
    "rejected_invalid_geometry": 140,
-   "inactive_venues": 10,
+   "inactive_venues": 14,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 98.9,
    "with_timezone_pct": 100.0,
    "rules_version": 3,
-   "row_bytes": 90707774,
+   "row_bytes": 90706222,
    "import_duration_s": 432.4,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T11:55:50.097418+00:00",
@@ -604,13 +604,13 @@
  "timezones_by_country": [
   {
    "country_code": "IN",
-   "venues": 34455,
+   "venues": 34454,
    "distinct_timezones": 7,
    "without_timezone": 0,
    "top_zones": [
     {
      "timezone": "Asia/Kolkata",
-     "venues": 34355
+     "venues": 34354
     },
     {
      "timezone": "Asia/Dhaka",
@@ -632,25 +632,25 @@
   },
   {
    "country_code": "US",
-   "venues": 359014,
+   "venues": 358858,
    "distinct_timezones": 35,
    "without_timezone": 0,
    "top_zones": [
     {
      "timezone": "America/New_York",
-     "venues": 150268
+     "venues": 150188
     },
     {
      "timezone": "America/Chicago",
-     "venues": 85853
+     "venues": 85806
     },
     {
      "timezone": "America/Los_Angeles",
-     "venues": 59002
+     "venues": 58992
     },
     {
      "timezone": "America/Denver",
-     "venues": 29409
+     "venues": 29397
     },
     {
      "timezone": "America/Detroit",
@@ -660,13 +660,13 @@
   },
   {
    "country_code": "GB",
-   "venues": 83903,
+   "venues": 83896,
    "distinct_timezones": 2,
    "without_timezone": 0,
    "top_zones": [
     {
      "timezone": "Europe/London",
-     "venues": 83869
+     "venues": 83862
     },
     {
      "timezone": "Europe/Dublin",
@@ -796,13 +796,13 @@
   },
   {
    "country_code": "FR",
-   "venues": 149657,
+   "venues": 149645,
    "distinct_timezones": 8,
    "without_timezone": 0,
    "top_zones": [
     {
      "timezone": "Europe/Paris",
-     "venues": 148721
+     "venues": 148709
     },
     {
      "timezone": "Europe/Madrid",
@@ -852,13 +852,13 @@
   },
   {
    "country_code": "NL",
-   "venues": 18670,
+   "venues": 18669,
    "distinct_timezones": 2,
    "without_timezone": 0,
    "top_zones": [
     {
      "timezone": "Europe/Amsterdam",
-     "venues": 18587
+     "venues": 18586
     },
     {
      "timezone": "Europe/Brussels",
@@ -868,13 +868,13 @@
   },
   {
    "country_code": "ES",
-   "venues": 99119,
+   "venues": 99115,
    "distinct_timezones": 5,
    "without_timezone": 0,
    "top_zones": [
     {
      "timezone": "Europe/Madrid",
-     "venues": 98872
+     "venues": 98868
     },
     {
      "timezone": "Africa/Ceuta",
@@ -968,8 +968,8 @@
    "category": "tourist_attraction",
    "label": "Tourist attraction",
    "group": "attraction",
-   "venues": 58439,
-   "mapped": 16588,
+   "venues": 58441,
+   "mapped": 16590,
    "associated": 198,
    "point_only": 41653,
    "boundary_coverage_pct": 28.7,
@@ -1276,11 +1276,11 @@
    "category": "heritage_site",
    "label": "Heritage site",
    "group": "heritage",
-   "venues": 2375,
-   "mapped": 1883,
+   "venues": 2192,
+   "mapped": 1729,
    "associated": 0,
-   "point_only": 492,
-   "boundary_coverage_pct": 79.3,
+   "point_only": 463,
+   "boundary_coverage_pct": 78.9,
    "not_crowd_contribution_eligible": 4
   },
   {
@@ -3428,5 +3428,6 @@
     "avg_rows": 18.8
    }
   }
- }
+ },
+ "note": "Counts regenerated after the rules v4 heritage=2 correction (docs/backend/venues/HERITAGE2_AUDIT.md). The query benchmark was measured on 2026-12-25T16:22:08.960242+00:00 (1,199,403 active venues) and not re-run: 181 fewer venues (0.015 %) do not change the query plans or timings."
 }

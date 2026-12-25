@@ -696,3 +696,20 @@ was removed.
   plus the AWS CLI); burstable `t3`/`t4g` as the default (rejected: sustained CPU incurs surplus charges).
 * **Consequences**: the production database location (B-07) decides the refresh region and network path
   (same VPC, no NAT gateway). Credit expiry dates must be tracked, and Plan B must stay runnable at all times.
+
+### ADR-B030: Narrowing-only rule changes may be applied without a re-import; `"!*"` in `unless`
+* **Status**: Accepted 2026-12-25 (rules v4, `heritage=2` audit of the US and France).
+* **Decision**: A rule change that only **narrows** one rule (a stricter `unless`) can change only the venues that
+  rule matches today. Such a change may be applied to an existing catalogue by classifying exactly those venues
+  (and their merged OSM refs) from their current OSM tags, then updating them in one guarded transaction.
+  Excluded venues become `inactive` / `source_removed`, as a re-import would write. Groups whose primary object
+  changes are left to the next scheduled refresh. Any other change (new rules, wider matches, notability,
+  dedup) still needs the re-processing of ADR-B027. The rules version and digest are bumped in every case, so
+  the scheduler re-processes each extract on its next run anyway.
+* **Rule language**: inside a rule's `unless` entries, `"!*"` means "key absent". It is rejected in `match`
+  (the C++ pre-filter needs present keys), in lists, in exclusions, and in an entry without a present key.
+* **Why**: v4 removed 181 venues across 6 countries. Re-importing those countries would have meant downloading
+  24.5 GB of extracts (last run sizes) and re-processing about 745,000 venues. The narrowing-only argument and
+  the per-row reclassification give the same result for the affected rows, with 27 OSM API reads.
+* **Evidence**: docs/backend/venues/HERITAGE2_AUDIT.md, `heritage2_correction.json`, tests in
+  `backend/tests/test_venue_corrections.py`.

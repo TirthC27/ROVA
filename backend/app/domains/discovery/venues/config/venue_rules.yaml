@@ -6,11 +6,13 @@
 # Matching semantics
 #   match:   every key must match. A string value is an exact match; a list is "any of"; "*" means
 #            "key present with any value".
-#   unless:  same syntax; when it matches, the rule (or exclusion) does not apply.
+#   unless:  same syntax; when it matches, the rule (or exclusion) does not apply. A rule's `unless` may be a list
+#            (any-of). In a rule's `unless` entries only, "!*" means "key absent" (v4), e.g.
+#            {building: "yes", amenity: "!*"} is a building with no amenity tag.
 #   require_any: the object must also carry at least one of these signals (key, or key=value). Used to keep
 #            ordinary, non-tourist objects (a neighbourhood church, an unnamed rock) out of discovery.
 #   Rules are evaluated top to bottom and the first match wins, so more specific rules come first.
-version: 3
+version: 4
 
 # Signals that an object is a destination people travel to, rather than an everyday local facility.
 # (`tourism` counts only with attraction values: tourism=hotel is not a notability signal.)
@@ -182,16 +184,37 @@ rules:
   # National-level heritage (e.g. ASI monuments in India) that no more specific rule above covers (India audit,
   # v2; placed last in v3 so museums, memorials, parks and lighthouses keep their own category and sensitivity).
   # Wikidata alone is not enough: most British listed buildings (heritage=2) carry one (GB check, v2).
+  # v4 (US and France audit, docs/backend/venues/HERITAGE2_AUDIT.md): settlements and districts, residential
+  # areas and working farms, roads, demolished objects, care homes, clubs, hospitals, tourist offices and plain
+  # National Register (NRHP) buildings are not venues. Wikipedia covers nearly every NRHP listing, so for NRHP a
+  # Wikipedia article is no evidence of a visitor destination (the GB wikidata finding again); a plain NRHP
+  # building needs a visitor or function tag (amenity, tourism, attraction, leisure, man_made, opening_hours or
+  # fee), else it is excluded.
   - category: heritage_site
     match: {heritage: "2"}
     require_any: [wikipedia, "tourism=attraction"]
     unless:
       - {historic: [wayside_shrine, wayside_cross, boundary_stone, milestone, grave, stone, plaque, district]}
       - {memorial: [plaque, blue_plaque, stolperstein, bench, grave]}
-      - {amenity: [school, college, university, kindergarten, bank, townhall, courthouse, hospital, clinic, police, post_office, library, fire_station, pub, bar, restaurant, cafe, fuel]}
+      - {amenity: [school, college, university, kindergarten, bank, townhall, courthouse, hospital, clinic, police, post_office, library, fire_station, pub, bar, restaurant, cafe, fuel, social_facility, studio]}
       - {railway: "*"}
       - {public_transport: "*"}
-      - {building: [house, residential, apartments, detached, semidetached_house, terrace, farm, farm_auxiliary, barn, school, hospital, train_station, office, commercial, industrial, retail]}
+      - {building: [house, residential, apartments, detached, semidetached_house, terrace, farm, farm_auxiliary, barn, school, hospital, train_station, office, commercial, industrial, retail, warehouse]}
+      - {healthcare: "*"}
+      - {club: "*"}
+      - {tourism: information, information: office}
+      - {place: [city, town, village, hamlet, suburb, quarter, neighbourhood, city_block, isolated_dwelling, farm, allotments]}
+      - {protected_area: historic_district}
+      - {landuse: [residential, farmyard, farmland, orchard, allotments]}
+      # A road that is not a bridge, or a road segment named with a US Census (TIGER) street name ("Mill Street"
+      # on a listed bridge). Bridges named as bridges ("Pont Vieux", "Eads Bridge"), footways, paths and pedestrian
+      # areas (old footbridges, squares) stay.
+      - {highway: &vehicular [motorway, motorway_link, trunk, trunk_link, primary, primary_link, secondary, secondary_link, tertiary, tertiary_link, unclassified, residential, living_street, service, track, road, busway], bridge: "!*"}
+      - {highway: *vehicular, "tiger:name_base": "*"}
+      - {demolished: "*"}
+      - {"demolished:building": "*"}
+      - {"destroyed:building": "*"}
+      - {"heritage:operator": [nrhp, "nrhp;nhl", "nhl;nrhp", nhl], building: "yes", amenity: "!*", tourism: "!*", attraction: "!*", leisure: "!*", man_made: "!*", opening_hours: "!*", fee: "!*"}
   - {category: tourist_attraction, match: {tourism: attraction}, exclude_name_words: [resort, resorts, hotel, hotels, homestay, guesthouse, guest, villa, villas, restaurant, cafe, shack, bar, inn, lodge, hostel, spa, cottages]}
 
 # Deduplication (conservative). Names are "compatible" only when one of the normalized name keys of each

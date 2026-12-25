@@ -1,6 +1,6 @@
 # Venue coverage report
 
-Generated 2026-12-25 16:22 UTC by `scripts/venue_ingest.py report` from the database. Source: OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0) via Geofabrik extracts. Machine-readable copy: `coverage_report.json`.
+Generated 2026-12-25 18:50 UTC by `scripts/venue_ingest.py report` from the database. Source: OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0) via Geofabrik extracts. Machine-readable copy: `coverage_report.json`.
 
 Environment: 8 vCPU, 33,093.3 MB RAM, PostgreSQL 16.10 on x86_64-conda-linux-gnu, PostGIS 3.4.3 (Kiro Cloud sandbox, local disk; not a production server).
 
@@ -10,21 +10,21 @@ Environment: 8 vCPU, 33,093.3 MB RAM, PostgreSQL 16.10 on x86_64-conda-linux-gnu
 
 | Country | Code | Import status | Venues | Mapped | Associated | Point-only | Boundary coverage % | Timezone % | Duplicates merged | Rejected by rules | Invalid geometry | Venue rows (MB) | Import duration (s) | Last successful update (UTC) | Rules version |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| India | IN | imported | 34,455 | 21,846 | 110 | 12,499 | 63.7 | 100.0 | 513 | 186,905¹ | 27 | 29.4 | 375.6 | 2026-12-25 10:39 | 3 |
-| United States | US | imported | 359,014 | 247,589 | 453 | 110,972 | 69.1 | 100.0 | 3,823 | —¹ | 381 | 520.8 | 1,299.2 | 2026-12-25 14:45 | 3 |
-| United Kingdom | GB | imported | 83,903 | 58,496 | 200 | 25,207 | 70.0 | 100.0 | 813 | 484,815¹ | 211 | 91.1 | 504.9 | 2026-12-25 10:48 | 3 |
+| India | IN | imported | 34,454 | 21,845 | 110 | 12,499 | 63.7 | 100.0 | 513 | 186,905¹ | 27 | 29.4 | 375.6 | 2026-12-25 10:39 | 3 |
+| United States | US | imported | 358,858 | 247,455 | 453 | 110,950 | 69.1 | 100.0 | 3,823 | —¹ | 381 | 520.7 | 1,299.2 | 2026-12-25 14:45 | 3 |
+| United Kingdom | GB | imported | 83,896 | 58,489 | 200 | 25,207 | 70.0 | 100.0 | 813 | 484,815¹ | 211 | 91.1 | 504.9 | 2026-12-25 10:48 | 3 |
 | Canada | CA | imported | 73,752 | 58,086 | 65 | 15,601 | 78.8 | 100.0 | 699 | 1,767,557¹ | 143 | 374.2 | 1,557.8 | 2026-12-25 13:28 | 3 |
 | Australia | AU | imported | 68,660 | 51,439 | 75 | 17,146 | 75.0 | 99.9 | 499 | 284,209¹ | 27 | 124.7 | 424.2 | 2026-12-25 11:42 | 3 |
 | United Arab Emirates | AE | imported | 2,064 | 1,092 | 6 | 966 | 53.2 | 100.0 | 62 | 65,559¹ | 20 | 2.0 | 102.5 | 2026-12-25 11:32 | 3 |
 | Singapore | SG | imported | 1,967 | 1,361 | 7 | 599 | 69.5 | 100.0 | 24 | 2,330 | — | 1.8 | 84.5 (shared) | 2026-12-25 10:40 | 3 |
 | Malaysia | MY | imported | 8,627 | 4,750 | 24 | 3,853 | 55.3 | 100.0 | 43 | 28,388 | — | 17.7 | 84.5 (shared) | 2026-12-25 10:40 | 3 |
 | Philippines | PH | imported | 13,079 | 7,062 | 23 | 5,994 | 54.2 | 100.0 | 141 | 79,162¹ | 12 | 20.1 | 142.6 | 2026-12-25 11:35 | 3 |
-| France | FR | imported | 149,657 | 100,253 | 207 | 49,197 | 67.1 | 100.0 | 1,181 | —¹ | 722 | 126.9 | 525.1 | 2026-12-25 13:00 | 3 |
+| France | FR | imported | 149,645 | 100,243 | 207 | 49,195 | 67.1 | 100.0 | 1,181 | —¹ | 722 | 126.9 | 525.1 | 2026-12-25 13:00 | 3 |
 | Germany | DE | imported | 171,169 | 95,962 | 898 | 74,309 | 56.6 | 100.0 | 2,118 | 556,737¹ | 980 | 142.6 | 1,124.3 | 2026-12-25 12:23 | 3 |
-| Netherlands | NL | imported | 18,670 | 11,575 | 112 | 6,983 | 62.6 | 100.0 | 189 | 108,786¹ | 183 | 28.7 | 351.4 | 2026-12-25 11:48 | 3 |
-| Spain | ES | imported | 99,119 | 56,227 | 220 | 42,672 | 56.9 | 100.0 | 841 | 412,104¹ | 140 | 90.7 | 432.4 | 2026-12-25 11:55 | 3 |
+| Netherlands | NL | imported | 18,669 | 11,575 | 112 | 6,982 | 62.6 | 100.0 | 189 | 108,786¹ | 183 | 28.7 | 351.4 | 2026-12-25 11:48 | 3 |
+| Spain | ES | imported | 99,115 | 56,227 | 220 | 42,668 | 57.0 | 100.0 | 841 | 412,104¹ | 140 | 90.7 | 432.4 | 2026-12-25 11:55 | 3 |
 | Italy | IT | imported | 115,267 | 69,410 | 601 | 45,256 | 60.7 | 100.0 | 944 | 377,030¹ | 275 | 93.5 | 510.3 | 2026-12-25 12:04 | 3 |
-| **All** | | | **1,199,403** | 785,148 | 3,001 | 411,254 | 65.7 | | | | | | | | | |
+| **All** | | | **1,199,222** | 784,996 | 3,001 | 411,225 | 65.7 | | | | | | | | | |
 
 * *Rejected by rules*: candidate objects filtered by `venue_rules.yaml` (no name, not notable, private access, military, residential, business names…). ¹ Counted over the whole extract (single-country extracts include a border margin; rejected objects are not staged per country there). A dash means the count was not recorded because the run resumed from filter checkpoints of an interrupted run.
 * *Invalid geometry*: relations without assemblable geometry and invalid coordinates (not split by country for the shared Malaysia/Singapore extract).
@@ -36,19 +36,19 @@ Environment: 8 vCPU, 33,093.3 MB RAM, PostgreSQL 16.10 on x86_64-conda-linux-gnu
 
 | Code | With state/region % | With locality % | Timezone % | Inactive (removed/merged) | Rules version |
 |---|---:|---:|---:|---:|---:|
-| IN | 100.0 | 36.5 | 100.0 | 137 | 3 |
-| US | 100.0 | 66.6 | 100.0 | 0 | 3 |
-| GB | 100.0 | 53.3 | 100.0 | 78 | 3 |
+| IN | 100.0 | 36.5 | 100.0 | 138 | 3 |
+| US | 100.0 | 66.6 | 100.0 | 156 | 3 |
+| GB | 100.0 | 53.3 | 100.0 | 85 | 3 |
 | CA | 100.0 | 77.4 | 100.0 | 0 | 3 |
 | AU | 99.9 | 96.8 | 99.9 | 1 | 3 |
 | AE | 100.0 | 63.7 | 100.0 | 1 | 3 |
 | SG | 99.9 | 99.9 | 100.0 | 7 | 3 |
 | MY | 100.0 | 32.1 | 100.0 | 16 | 3 |
 | PH | 100.0 | 73.2 | 100.0 | 3 | 3 |
-| FR | 100.0 | 98.7 | 100.0 | 15 | 3 |
+| FR | 100.0 | 98.7 | 100.0 | 27 | 3 |
 | DE | 100.0 | 87.3 | 100.0 | 5 | 3 |
-| NL | 100.0 | 99.6 | 100.0 | 1 | 3 |
-| ES | 100.0 | 98.9 | 100.0 | 10 | 3 |
+| NL | 100.0 | 99.6 | 100.0 | 2 | 3 |
+| ES | 100.0 | 98.9 | 100.0 | 14 | 3 |
 | IT | 99.9 | 99.1 | 100.0 | 3 | 3 |
 
 ### Timezones by country (top zones)
@@ -57,19 +57,19 @@ Active venues per IANA timezone, the 5 most frequent zones per country.
 
 | Code | Venues | Distinct zones | Without timezone | Top zones (venues) |
 |---|---:|---:|---:|---|
-| IN | 34,455 | 7 | 0 | Asia/Kolkata (34,355), Asia/Dhaka (36), Asia/Shanghai (24), Asia/Kathmandu (20), Asia/Karachi (9) |
-| US | 359,014 | 35 | 0 | America/New_York (150,268), America/Chicago (85,853), America/Los_Angeles (59,002), America/Denver (29,409), America/Detroit (16,490) |
-| GB | 83,903 | 2 | 0 | Europe/London (83,869), Europe/Dublin (34) |
+| IN | 34,454 | 7 | 0 | Asia/Kolkata (34,354), Asia/Dhaka (36), Asia/Shanghai (24), Asia/Kathmandu (20), Asia/Karachi (9) |
+| US | 358,858 | 35 | 0 | America/New_York (150,188), America/Chicago (85,806), America/Los_Angeles (58,992), America/Denver (29,397), America/Detroit (16,490) |
+| GB | 83,896 | 2 | 0 | Europe/London (83,862), Europe/Dublin (34) |
 | CA | 73,752 | 28 | 0 | America/Toronto (33,874), America/Vancouver (13,716), America/Edmonton (6,365), America/Halifax (6,259), America/Winnipeg (2,786) |
 | AU | 68,660 | 15 | 72 | Australia/Sydney (18,317), Australia/Melbourne (16,292), Australia/Brisbane (13,345), Australia/Perth (8,669), Australia/Adelaide (5,673) |
 | AE | 2,064 | 2 | 0 | Asia/Dubai (2,063), Asia/Muscat (1) |
 | SG | 1,967 | 1 | 0 | Asia/Singapore (1,967) |
 | MY | 8,627 | 4 | 0 | Asia/Kuala_Lumpur (7,695), Asia/Kuching (922), Asia/Bangkok (5), Asia/Pontianak (5) |
 | PH | 13,079 | 1 | 0 | Asia/Manila (13,079) |
-| FR | 149,657 | 8 | 0 | Europe/Paris (148,721), Europe/Madrid (325), Europe/Rome (221), Europe/Zurich (132), Europe/Berlin (115) |
+| FR | 149,645 | 8 | 0 | Europe/Paris (148,709), Europe/Madrid (325), Europe/Rome (221), Europe/Zurich (132), Europe/Berlin (115) |
 | DE | 171,169 | 10 | 0 | Europe/Berlin (170,211), Europe/Vienna (322), Europe/Prague (209), Europe/Zurich (160), Europe/Warsaw (119) |
-| NL | 18,670 | 2 | 0 | Europe/Amsterdam (18,587), Europe/Brussels (83) |
-| ES | 99,119 | 5 | 0 | Europe/Madrid (98,872), Africa/Ceuta (127), Europe/Lisbon (104), Europe/Andorra (15), Africa/Casablanca (1) |
+| NL | 18,669 | 2 | 0 | Europe/Amsterdam (18,586), Europe/Brussels (83) |
+| ES | 99,115 | 5 | 0 | Europe/Madrid (98,868), Africa/Ceuta (127), Europe/Lisbon (104), Europe/Andorra (15), Africa/Casablanca (1) |
 | IT | 115,267 | 4 | 0 | Europe/Rome (114,686), Europe/Zurich (288), Europe/Vienna (179), Europe/Ljubljana (114) |
 
 ## Categories (all countries)
@@ -80,7 +80,7 @@ Active venues per IANA timezone, the 5 most frequent zones per country.
 | Religious site (`religious_site`) | religious | 185,473 | 177,461 | 1,438 | 6,574 | 96.5 | 185,473 |
 | Nature reserve (`nature_reserve`) | natural | 79,031 | 76,915 | 4 | 2,112 | 97.3 | 0 |
 | Mountain peak (`mountain_peak`) | natural | 72,351 | 4 | 8 | 72,339 | 0.0 | 0 |
-| Tourist attraction (`tourist_attraction`) | attraction | 58,439 | 16,588 | 198 | 41,653 | 28.7 | 0 |
+| Tourist attraction (`tourist_attraction`) | attraction | 58,441 | 16,590 | 198 | 41,653 | 28.7 | 0 |
 | Monument (`monument`) | attraction | 51,969 | 5,869 | 92 | 46,008 | 11.5 | 32,101 |
 | Museum (`museum`) | heritage | 45,284 | 21,660 | 346 | 23,278 | 48.6 | 2 |
 | Historic site (`historic_site`) | heritage | 44,044 | 28,907 | 108 | 15,029 | 65.9 | 11 |
@@ -108,7 +108,7 @@ Active venues per IANA timezone, the 5 most frequent zones per country.
 | Theme / amusement park (`theme_park`) | entertainment | 2,855 | 2,084 | 6 | 765 | 73.2 | 0 |
 | Mountain pass (`mountain_pass`) | natural | 2,687 | 0 | 0 | 2,687 | 0.0 | 0 |
 | Observation deck (`observation_deck`) | attraction | 2,652 | 1,156 | 13 | 1,483 | 44.1 | 0 |
-| Heritage site (`heritage_site`) | heritage | 2,375 | 1,883 | 0 | 492 | 79.3 | 4 |
+| Heritage site (`heritage_site`) | heritage | 2,192 | 1,729 | 0 | 463 | 78.9 | 4 |
 | Valley (`valley`) | natural | 1,596 | 22 | 0 | 1,574 | 1.4 | 0 |
 | Shopping district (`shopping_district`) | shopping | 730 | 729 | 0 | 1 | 99.9 | 0 |
 | Aquarium (`aquarium`) | entertainment | 581 | 290 | 1 | 290 | 50.1 | 0 |
@@ -142,6 +142,8 @@ Active venues per IANA timezone, the 5 most frequent zones per country.
 Linear projection from the measured bytes per venue (table, TOAST, indexes, alias rows; places excluded because they scale with admin areas). Estimated backup uses the measured ratio of a compressed pg_dump (-Fc) to on-disk size, 57 % (1,605 MB dump for 2,764 MB of venue, alias, place and run tables, 2026-12-25).
 
 ## Query benchmark (measured on the imported data)
+
+Measured on 2026-12-25 16:22 UTC with 1,199,403 active venues, before the rules v4 `heritage=2` correction (181 venues deactivated, 0.015 %); not re-run because that change does not affect the query plans or timings.
 
 300 random existing venue locations per query shape, after 20 warm-up queries. Database: SQL executed through asyncpg on a local socket. API: full FastAPI request through the ASGI app in-process (includes summaries, category labels, photo and crowd-condition lookups; no network). Two passes over the same points run back to back; the first starts from the cache state at report time (cold after a restart or a large unrelated workload).
 

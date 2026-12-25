@@ -19,24 +19,31 @@ CONFIG_DIR = Path(__file__).resolve().parent / "config"
 ISO2 = re.compile(r"^[A-Z]{2}$")
 CODE = re.compile(r"^[a-z][a-z0-9_]{0,31}$")  # category codes and building values are used in SQL VALUES lists
 
-TagMatch = dict[str, Any]  # key -> str | list[str] | "*"
+TagMatch = dict[str, Any]  # key -> str | list[str] | "*" | ABSENT (unless entries only)
+ABSENT = "!*"  # in an `unless` entry: the key must not be present
 
 
-def _norm_match(m: dict[str, Any] | None, where: str) -> TagMatch:
+def _norm_match(m: dict[str, Any] | None, where: str, allow_absent: bool = False) -> TagMatch:
     out: TagMatch = {}
     for k, v in (m or {}).items():
         if isinstance(v, bool) or v is None:
             raise ValueError(f"{where}: value for {k!r} must be quoted (YAML turned it into {v!r})")
+        vals = v if isinstance(v, list) else [v]
+        if ABSENT in [str(x) for x in vals] and not (allow_absent and not isinstance(v, list)):
+            raise ValueError(f"{where}: {ABSENT!r} (key absent) is only allowed as the single value in an unless entry")
         out[str(k)] = [str(x) for x in v] if isinstance(v, list) else str(v)
+    if allow_absent and out and all(v == ABSENT for v in out.values()):
+        raise ValueError(f"{where}: an unless entry needs at least one key that must be present")
     return out
 
 
 def _norm_unless(u: Any, where: str) -> list[TagMatch] | None:
-    """`unless` is one tag match or a list of them (any-of)."""
+    """`unless` is one tag match or a list of them (any-of). Within an entry every key must match; ABSENT ("!*")
+    requires the key to be missing (e.g. a plain building: `{building: "yes", amenity: "!*"}`)."""
     if not u:
         return None
     items = u if isinstance(u, list) else [u]
-    return [_norm_match(x, where) for x in items] or None
+    return [_norm_match(x, where, allow_absent=True) for x in items] or None
 
 
 def matches_any(tags: Any, ms: list[TagMatch] | None) -> bool:
@@ -47,6 +54,10 @@ def matches(tags: Any, m: TagMatch) -> bool:
     """`tags` is any mapping-like object with `get` (dict or osmium TagList)."""
     for k, want in m.items():
         have = tags.get(k)
+        if want == ABSENT:
+            if have is not None:
+                return False
+            continue
         if have is None:
             return False
         if want == "*":
