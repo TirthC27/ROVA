@@ -11,7 +11,10 @@
 #            state/region, district and city/locality attribution, most specific first. Country conventions
 #            differ, so the levels are configuration. If no boundary contains a venue the value stays null
 #            (the importer never guesses a name). Locality falls back to the venue's own `addr:city` tag.
-#   timezone: IANA zone for single-zone countries; null where a country spans several zones and no
+#   locality_places: OSM place polygon types used as locality where no admin boundary contains the venue
+#            (default city, town, village, municipality; containment only, place nodes are never used).
+#   timezone: fallback only. Venue timezones come from the IANA timezone polygons (timezone_areas); this value is
+#            used when no polygon is loaded or none lies within 25 km. IANA zone for single-zone countries; null where a country spans several zones and no
 #            per-region override applies (opening-hours `open_now` is then null rather than guessed).
 #   languages: localized names stored in addition to `name` and `name:en`.
 #   refresh_days: minimum days between scheduled refreshes of the country's extract.
@@ -78,14 +81,14 @@ regions:
   goa: {country: IN, extract: india, admin_region: Goa}
 
 countries:
-  IN: {name: India, extract: india, timezone: Asia/Kolkata, languages: [hi, mr, kok, kn, ta, te, ml, bn, gu, pa, ur], admin: {region: [4], district: [5], locality: [8]}, refresh_days: 7}
+  IN: {name: India, extract: india, timezone: Asia/Kolkata, languages: [hi, mr, kok, kn, ta, te, ml, bn, gu, pa, ur], admin: {region: [4], district: [5], locality: [8, 10, 9]}, refresh_days: 7}
   US: {name: United States, extract: us, timezone: null, languages: [es], admin: {region: [4], district: [6], locality: [8]}, refresh_days: 14}
   GB: {name: United Kingdom, extract: united-kingdom, timezone: Europe/London, languages: [cy, gd], admin: {region: [4], district: [6], locality: [8]}, refresh_days: 14}
   CA: {name: Canada, extract: canada, timezone: null, languages: [fr], admin: {region: [4], district: [6], locality: [8]}, refresh_days: 14}
   AU: {name: Australia, extract: australia, timezone: null, languages: [], admin: {region: [4], district: [6], locality: [10, 9]}, refresh_days: 14}
   AE: {name: United Arab Emirates, extract: gcc-states, timezone: Asia/Dubai, languages: [ar], admin: {region: [4], district: [], locality: [6, 8]}, refresh_days: 14}
   SG: {name: Singapore, extract: malaysia-singapore-brunei, timezone: Asia/Singapore, languages: [zh, ms, ta], admin: {region: [6], district: [], locality: [8]}, refresh_days: 14}
-  MY: {name: Malaysia, extract: malaysia-singapore-brunei, timezone: Asia/Kuala_Lumpur, languages: [ms, zh, ta], admin: {region: [4], district: [6], locality: [8]}, refresh_days: 14}
+  MY: {name: Malaysia, extract: malaysia-singapore-brunei, timezone: Asia/Kuala_Lumpur, languages: [ms, zh, ta], admin: {region: [4], district: [6], locality: [7, 8]}, refresh_days: 14}
   PH: {name: Philippines, extract: philippines, timezone: Asia/Manila, languages: [tl, fil], admin: {region: [4], district: [], locality: [6]}, refresh_days: 14}
   FR:
     name: France

@@ -37,6 +37,7 @@ class PassStats:
     geometry_errors: Counter = field(default_factory=Counter)
     records: Counter = field(default_factory=Counter)
     reused_checkpoints: int = 0
+    place_areas: int = 0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -49,6 +50,7 @@ class PassStats:
             "geometry_errors": dict(self.geometry_errors),
             "records": dict(self.records),
             "reused_checkpoints": self.reused_checkpoints,
+            "place_areas": self.place_areas,
         }
 
 
@@ -56,6 +58,10 @@ def _closed_or_mp(o: Any) -> bool:
     if o.is_way():
         return o.is_closed()
     return o.is_relation() and o.tags.get("type") in ("multipolygon", "boundary")
+
+
+PLACE_LEVEL = 100  # pseudo admin level for place polygons in staging
+WAY_OFFSET, REL_OFFSET = 10**13, 2 * 10**13  # place polygon ids in the admin staging table
 
 
 def filter_pass(
@@ -67,6 +73,7 @@ def filter_pass(
     stats: PassStats,
     progress: Callable[[str], None] = print,
     stage_rejected: bool = True,
+    place_types: tuple[str, ...] = (),
 ) -> list[str]:
     """`stage_rejected`: also write rejected candidates (with geometry) so rejections can be attributed to a
     country/region. Off for single-country extracts, where rejections are counted per extract instead (this
@@ -91,8 +98,12 @@ def filter_pass(
 
     def venue_pass(o: Any, w: Any, skip_pairs: bool) -> None:
         tags = o.tags
-        if skip_pairs and any((k, tags.get(k)) in pair_set for k in pair_keys):
+        if skip_pairs and (any((k, tags.get(k)) in pair_set for k in pair_keys) or tags.get("place") in place_types):
             return  # handled by the exact-pair pass
+        if tags.get("place") in place_types and tags.get("name") and _closed_or_mp(o):
+            w.add(o)  # locality polygon (may also be a venue; pass B decides both)
+            stats.place_areas += 1
+            return
         if o.is_relation() and tags.get("boundary") == "administrative":
             if not skip_pairs and tags.get("admin_level") in admin_levels:
                 w.add(o)
@@ -132,7 +143,9 @@ def filter_pass(
 
     plan = [
         (
-            osmium.FileProcessor(src).with_filter(F.TagFilter(*pairs, ("boundary", "administrative"))),
+            osmium.FileProcessor(src).with_filter(
+                F.TagFilter(*pairs, ("boundary", "administrative"), *[("place", p) for p in place_types])
+            ),
             lambda o, w: venue_pass(o, w, False),
         ),
         (osmium.FileProcessor(src).with_filter(F.KeyFilter(*star)), lambda o, w: venue_pass(o, w, True)),
@@ -174,7 +187,13 @@ def filter_pass(
 
 
 def geometry_pass(
-    path: str, rules: Rules, admin_levels: set[str], languages: list[str], stats: PassStats, batch: int = 5000
+    path: str,
+    rules: Rules,
+    admin_levels: set[str],
+    languages: list[str],
+    stats: PassStats,
+    batch: int = 5000,
+    place_types: tuple[str, ...] = (),
 ) -> Iterator[tuple[str, list[tuple]]]:
     """Yields ("venue"|"assoc"|"admin"|"member", records) batches."""
     import osmium
@@ -267,6 +286,20 @@ def geometry_pass(
                     continue
                 res = classify(tags, rules, languages)
                 geom = bytes.fromhex(wkb.create_multipolygon(o))
+                if tags.get("place") in place_types and tags.get("name"):
+                    pid = (WAY_OFFSET if o.from_way() else REL_OFFSET) + oid
+                    yield from push(
+                        "admin",
+                        (
+                            pid,
+                            PLACE_LEVEL,
+                            tags.get("name")[:200],
+                            None,
+                            (tags.get("name:en") or "")[:200] or None,
+                            None,
+                            geom,
+                        ),
+                    )
                 if (
                     isinstance(res, Rejected)
                     and res.reason == "not_notable"

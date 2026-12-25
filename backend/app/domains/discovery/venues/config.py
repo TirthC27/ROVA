@@ -155,6 +155,9 @@ class Country:
     district_levels: list[int]
     locality_levels: list[int]
     refresh_days: int
+    # OSM place polygons (closed ways/multipolygons tagged place=…) used as locality when no configured
+    # admin boundary contains the venue. Containment only; place *nodes* are never used (that would be a guess).
+    locality_places: tuple[str, ...] = ("city", "town", "village", "municipality")
 
     def timezone_for(self, region: str | None) -> str | None:
         if region and region in self.timezone_by_region:
@@ -289,6 +292,7 @@ def load_registry(path: Path | None = None) -> Registry:
             district_levels=[int(x) for x in adm.get("district") or []],
             locality_levels=[int(x) for x in adm.get("locality") or []],
             refresh_days=int(c.get("refresh_days", 14)),
+            locality_places=tuple(c.get("locality_places", ["city", "town", "village", "municipality"])),
         )
     for e in extracts.values():
         for code in e.countries:

@@ -43,6 +43,7 @@ from app.domains.discovery.models import (  # noqa: F401
     LocalAwarenessReport,
     LocalAwarenessVote,
     Place,
+    TimezoneArea,
     VenueIngestionRun,
 )
 from app.domains.engagement.models import Footprint, FootprintFlag, FootprintReaction, WishlistItem  # noqa: F401

@@ -35,7 +35,7 @@ from sqlalchemy import select  # noqa: E402
 from app.core.db import dispose_engine, get_sessionmaker, utcnow  # noqa: E402
 from app.domains.discovery.models import VenueIngestionRun  # noqa: E402
 from app.domains.discovery.venues import pipeline, report  # noqa: E402
-from app.domains.discovery.venues.config import registry  # noqa: E402
+from app.domains.discovery.venues.config import registry, rules  # noqa: E402
 
 
 def _extracts(a: argparse.Namespace) -> list[str]:
@@ -95,17 +95,20 @@ async def cmd_scheduled(a: argparse.Namespace) -> int:
     async with get_sessionmaker()() as s:
         for ex in reg.extracts_for(codes):
             days = min(reg.countries[c].refresh_days for c in ex.countries if c in reg.countries)
-            last = await s.scalar(
-                select(VenueIngestionRun.finished_at)
-                .where(
-                    VenueIngestionRun.extract_key == ex.key,
-                    VenueIngestionRun.region_key.is_(None),
-                    VenueIngestionRun.status == "succeeded",
+            last_row = (
+                await s.execute(
+                    select(VenueIngestionRun.finished_at, VenueIngestionRun.rules_version)
+                    .where(
+                        VenueIngestionRun.extract_key == ex.key,
+                        VenueIngestionRun.region_key.is_(None),
+                        VenueIngestionRun.status == "succeeded",
+                    )
+                    .order_by(VenueIngestionRun.finished_at.desc())
+                    .limit(1)
                 )
-                .order_by(VenueIngestionRun.finished_at.desc())
-                .limit(1)
-            )
-            if last is None or utcnow() - last >= timedelta(days=days):
+            ).first()
+            stale_rules = last_row is not None and last_row[1] != rules().version
+            if last_row is None or stale_rules or utcnow() - last_row[0] >= timedelta(days=days):
                 due.append(ex.key)
     print(json.dumps({"due": due}))
     if not due:
@@ -127,6 +130,18 @@ async def cmd_status(_: argparse.Namespace) -> int:
             f"{r.id:>5} {r.extract_key:<28} {r.region_key or '-':<6} {r.mode:<8} {r.status:<10} "
             f"seq={r.source_sequence} {r.started_at:%Y-%m-%d %H:%M} total={tot}s {(r.error or '')[:80]}"
         )
+    return 0
+
+
+async def cmd_timezones(a: argparse.Namespace) -> int:
+    """Load an IANA timezone polygon release and set destinations.timezone from it."""
+    from app.core.db import get_engine
+    from app.domains.discovery.venues import timezones
+
+    async with get_engine().connect() as conn:
+        if a.zip:
+            await timezones.load(conn, Path(a.zip), a.release)
+        print(json.dumps(await timezones.backfill(conn)))
     return 0
 
 
@@ -156,6 +171,9 @@ async def main() -> int:
         p.add_argument("--allow-mass-deactivation", action="store_true")
         p.add_argument("--keep-staging", action="store_true", help="keep staging tables for inspection")
     sub.add_parser("status")
+    p = sub.add_parser("timezones", help="load timezone polygons (optional) and set destination timezones")
+    p.add_argument("--zip", help="timezone-boundary-builder timezones.geojson.zip")
+    p.add_argument("--release", default="unknown", help="release tag, e.g. 2026f")
     p = sub.add_parser("report")
     p.add_argument("--out-dir", default="../docs/backend/venues")
     p.add_argument("--benchmark", action="store_true", help="also benchmark geospatial queries")
@@ -164,9 +182,13 @@ async def main() -> int:
         a.region = a.extract = a.country = None
         a.all = False
     try:
-        return await {"run": cmd_run, "scheduled": cmd_scheduled, "status": cmd_status, "report": cmd_report}[
-            a.command
-        ](a)
+        return await {
+            "run": cmd_run,
+            "scheduled": cmd_scheduled,
+            "status": cmd_status,
+            "report": cmd_report,
+            "timezones": cmd_timezones,
+        }[a.command](a)
     finally:
         await dispose_engine()
 

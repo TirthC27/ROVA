@@ -180,7 +180,7 @@ def _select(run: int, osm_src: Any, bsrc: Any, lo: int, hi: int) -> str:
     v, tz = t(run, "v"), t(run, "tz")
     return f"""
         SELECT x.dest_id, left(x.name, 200), x.category, geography(x.rep), x.country,
-          coalesce((SELECT z.tz FROM {tz} z WHERE z.cc = x.country AND z.region = x.region),
+          coalesce(x.tz, (SELECT z.tz FROM {tz} z WHERE z.cc = x.country AND z.region = x.region),
                    (SELECT z.tz FROM {tz} z WHERE z.cc = x.country AND z.region IS NULL
                       AND (NOT z.multi OR x.region IS NOT NULL))),
           (SELECT p.id FROM places p WHERE p.source_id = '{bsrc}' AND p.source_ref = 'relation/' ||
@@ -274,6 +274,7 @@ async def write_destinations(
         UPDATE destinations d SET osm_type = x.osm_type, osm_id = x.osm_id, osm_version = x.version,
           subcategory = coalesce(d.subcategory, x.subcategory), alt_names = x.alt_names,
           localized_names = x.localized, admin_region = x.region, locality = x.locality,
+          timezone = coalesce(x.tz, d.timezone),
           website = coalesce(d.website, x.website), opening_hours_raw = x.hours_raw,
           opening_hours = coalesce(d.opening_hours, x.hours),
           hours_source_id = CASE WHEN d.opening_hours IS NULL AND x.hours IS NOT NULL THEN '{osm_src}'::uuid

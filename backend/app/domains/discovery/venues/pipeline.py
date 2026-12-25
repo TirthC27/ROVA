@@ -341,6 +341,7 @@ async def run(
                     and prev.source_sequence is not None
                     and remote.get("sequence") is not None
                     and remote["sequence"] <= prev.source_sequence
+                    and prev.rules_version == rs.version  # a new rule set always re-processes the extract
                 ):
                     await conn.execute(
                         VenueIngestionRun.__table__.insert().values(
@@ -432,10 +433,11 @@ async def run(
                     }
                     langs = sorted({lang for c in countries for lang in c.languages})
                     stage_rejected = region is not None or len(ex.countries) > 1
+                    place_types = tuple(sorted({p for c in countries for p in c.locality_places}))
                     # Checkpoint name: same source file + same rules/admin levels => same filtered files.
                     fp = hashlib.sha256(
                         f"{pbf.name}|{size}|{int(pbf.stat().st_mtime)}|{_rules_digest()}|{sorted(admin_levels)}|"
-                        f"{langs}|{stage_rejected}".encode()
+                        f"{langs}|{stage_rejected}|{place_types}".encode()
                     ).hexdigest()[:12]
                     prefix = work / f"{ex.key}-{fp}.filtered"
                     created_files += [Path(f"{prefix}.{n}.osm.pbf") for n in ("a1", "a1s", "a2", "a3")]
@@ -443,7 +445,16 @@ async def run(
                     staging.SLOW.clear()
                     t0 = time.monotonic()
                     filtered = await asyncio.to_thread(
-                        filter_pass, str(pbf), str(prefix), rs, admin_levels, langs, ps, progress, stage_rejected
+                        filter_pass,
+                        str(pbf),
+                        str(prefix),
+                        rs,
+                        admin_levels,
+                        langs,
+                        ps,
+                        progress,
+                        stage_rejected,
+                        place_types,
                     )
                     timings["pass_a_filter"] = time.monotonic() - t0
                     filtered_bytes = sum(Path(f).stat().st_size for f in filtered)
@@ -456,7 +467,7 @@ async def run(
                     await conn.commit()
                     n = 0
                     for fpath in filtered:
-                        it = geometry_pass(fpath, rs, admin_levels, langs, ps)
+                        it = geometry_pass(fpath, rs, admin_levels, langs, ps, place_types=place_types)
                         while (item := await _next_batch(it)) is not None:
                             kind, records = item
                             await staging.copy(conn, run_id, kind, records)
@@ -478,7 +489,7 @@ async def run(
                         ),
                         ("deduplicate", lambda: staging.deduplicate(conn, run_id, rs, st)),
                         ("associate", lambda: staging.associate(conn, run_id, rs, st)),
-                        ("finalize", lambda: staging.finalize(conn, run_id, countries)),
+                        ("finalize", lambda: staging.finalize(conn, run_id, countries, st)),
                     ):
                         t0 = time.monotonic()
                         await step()

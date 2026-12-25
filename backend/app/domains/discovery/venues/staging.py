@@ -17,6 +17,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.domains.discovery.venues.config import Country, Rules
+from app.domains.discovery.venues.extract import PLACE_LEVEL
 
 log = logging.getLogger("rova.venues")
 S = "venue_staging"
@@ -102,7 +103,7 @@ async def create(conn: AsyncConnection, run: int) -> None:
           geom geometry, rep geometry, boundary geometry, area_m2 float8, flags text[] NOT NULL DEFAULT '{{}}',
           b_type text NOT NULL DEFAULT 'none', b_conf text, b_ref text,
           country text, region text, region_ref bigint, district text, district_ref bigint, locality text,
-          locality_ref bigint, primary_sid bigint, merge_kind text, reject text, dest_id uuid, link_kind text,
+          locality_ref bigint, tz text, primary_sid bigint, merge_kind text, reject text, dest_id uuid, link_kind text,
           content_hash text)""")
     )
     await conn.execute(
@@ -288,7 +289,12 @@ async def prepare_geometry(conn: AsyncConnection, run: int, rules: Rules, st: Co
 
 
 async def assign_admin(
-    conn: AsyncConnection, run: int, countries: list[Country], region: str | None, st: Counter
+    conn: AsyncConnection,
+    run: int,
+    countries: list[Country],
+    region: str | None,
+    st: Counter,
+    configured: list[str] | None = None,
 ) -> None:
     """Country by OSM admin_level=2 boundary (ISO3166-1); region/district/locality by the configured levels."""
     v, adm, admp = t(run, "v"), t(run, "adm"), t(run, "admp")
@@ -357,6 +363,30 @@ async def assign_admin(
         WHERE x.sid = c.sid""",
         t=targets,
     )
+    # Cross-border areas (e.g. Pangong Tso, India/China): the interior point lies in a country that no extract
+    # serves, but part of the polygon is in a target country. The venue is kept for that country and its point
+    # is moved into the target part; the full mapped boundary is kept. Never applied when the point lies in a
+    # configured country (that country's own extract imports it).
+    st["cross_border_relocated"] = await _x(
+        conn,
+        f"""
+        UPDATE {v} x SET country = c.iso, rep = c.pt, flags = x.flags || '{{cross_border}}' FROM (
+          SELECT DISTINCT ON (i.sid) i.sid, i.iso, {S}.try_point(i.part) AS pt,
+                 sum(ST_Area(i.part)) OVER (PARTITION BY i.sid, i.iso) / nullif(ST_Area(i.boundary), 0) AS share
+          FROM (SELECT x.sid, x.boundary, a2.iso,
+                       ST_Intersection(x.boundary, p.geom) AS part
+                FROM {v} x JOIN {admp} p ON p.level = 2 AND ST_Intersects(p.geom, x.boundary)
+                JOIN {adm} a2 ON a2.osm_id = p.osm_id AND a2.iso = ANY(:t)
+                WHERE x.reject IS NULL AND x.boundary IS NOT NULL
+                  AND (x.country IS NULL OR NOT x.country = ANY(:cfg))) i
+          ORDER BY i.sid, ST_Area(i.part) DESC) c
+        -- At least 25 % of the area must lie in the target country: slivers from imprecise borders, and features
+        -- in neighbouring countries whose own boundary is not in the extract, are not enough. (Mostly-marine
+        -- parks with a small land share are therefore not imported; see the venue README.)
+        WHERE x.sid = c.sid AND c.pt IS NOT NULL AND c.share >= 0.25""",
+        t=targets,
+        cfg=configured or targets,
+    )
     st["outside_target_countries"] = await _x(
         conn,
         f"""
@@ -404,6 +434,27 @@ async def assign_admin(
                 lv=levels,
                 cc=c.code,
             )
+    st["locality_from_admin_boundary"] = int(
+        (await _rows(conn, f"SELECT count(*) FROM {v} WHERE reject IS NULL AND locality IS NOT NULL"))[0][0]
+    )
+    # OSM place polygons (place=city/town/village/…, configured per country): containment only. locality_ref stays
+    # null, so place_id still points at an imported admin area.
+    for c in countries:
+        if not c.locality_places:
+            continue
+        st["locality_from_place_polygon"] += await _x(
+            conn,
+            f"""
+            UPDATE {v} x SET locality = s.name FROM (
+              SELECT DISTINCT ON (x.sid) x.sid, a.name FROM {v} x
+              JOIN {admp} p ON p.level = :pl AND ST_Intersects(p.geom, x.rep)
+              JOIN {adm} a ON a.osm_id = p.osm_id AND a.country = :cc AND a.name IS NOT NULL
+              WHERE x.reject IS NULL AND x.country = :cc AND x.locality IS NULL
+              ORDER BY x.sid, a.area_m2) s
+            WHERE x.sid = s.sid""",
+            pl=PLACE_LEVEL,
+            cc=c.code,
+        )
     st["locality_from_addr_city"] = await _x(
         conn,
         f"""
@@ -599,8 +650,42 @@ async def associate(conn: AsyncConnection, run: int, rules: Rules, st: Counter) 
     await _x(conn, f"UPDATE {v} SET boundary = ST_Multi(boundary) WHERE b_type = 'associated'")
 
 
-async def finalize(conn: AsyncConnection, run: int, countries: list[Country]) -> None:
+TZ_NEAREST_M = 25_000  # venues just offshore of the land timezone polygons (beaches, islets, piers)
+
+
+async def lookup_timezones(conn: AsyncConnection, table: str, id_col: str, geom_sql: str, where: str) -> dict[str, int]:
+    """Set `tz` from IANA timezone polygons (`timezone_areas`): containing polygon, else nearest within 25 km.
+    Returns counts by method. Empty dict when no timezone release is loaded."""
+    if not (await _rows(conn, "SELECT EXISTS (SELECT 1 FROM timezone_areas)"))[0][0]:
+        return {}
+    contained = await _x(
+        conn,
+        f"""UPDATE {table} x SET tz = z.tzid FROM (
+              SELECT DISTINCT ON (x.{id_col}) x.{id_col} AS k, a.tzid FROM {table} x
+              JOIN timezone_areas a ON ST_Intersects(a.geom, {geom_sql}) WHERE {where}
+              ORDER BY x.{id_col}, a.tzid) z
+            WHERE x.{id_col} = z.k""",
+    )
+    nearest = await _x(
+        conn,
+        f"""UPDATE {table} x SET tz = z.tzid FROM (
+              SELECT x.{id_col} AS k, n.tzid FROM {table} x
+              CROSS JOIN LATERAL (SELECT a.tzid, a.geom FROM timezone_areas a
+                                  WHERE ST_DWithin(a.geom, {geom_sql}, 0.3)
+                                  ORDER BY a.geom <-> {geom_sql} LIMIT 1) n
+              WHERE {where} AND x.tz IS NULL
+                AND ST_DWithin(geography(n.geom), geography({geom_sql}), :m)) z
+            WHERE x.{id_col} = z.k""",
+        m=TZ_NEAREST_M,
+    )
+    return {"timezone_from_polygon": contained, "timezone_from_nearest_polygon": nearest}
+
+
+async def finalize(conn: AsyncConnection, run: int, countries: list[Country], st: Counter | None = None) -> None:
     v, tz = t(run, "v"), t(run, "tz")
+    res = await lookup_timezones(conn, v, "sid", "x.rep", "x.reject IS NULL AND x.primary_sid IS NULL")
+    if st is not None:
+        st.update(res or {"timezone_polygons_not_loaded": 1})
     await _x(conn, f"CREATE UNLOGGED TABLE {tz} (cc text, region text, tz text, multi bool)")
     rows = []
     for c in countries:
@@ -612,7 +697,7 @@ async def finalize(conn: AsyncConnection, run: int, countries: list[Country]) ->
         f"""
         UPDATE {v} SET content_hash = md5(concat_ws('|', category, subcategory, sensitive, name, localized::text,
           array_to_string(alt_names, ';'), website, hours_raw, wikidata, region, district, locality, b_type,
-          b_conf, b_ref, array_to_string(flags, ','), country, version,
+          b_conf, b_ref, array_to_string(flags, ','), country, version, tz,
           encode(ST_AsBinary(ST_SnapToGrid(rep, 1e-7)), 'hex'),
           md5(coalesce(encode(ST_AsBinary(boundary), 'hex'), ''))))
         WHERE reject IS NULL AND primary_sid IS NULL""",

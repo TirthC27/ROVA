@@ -229,6 +229,15 @@ async def test_update_mode_skips_unchanged_source(session, tmp_path, monkeypatch
     (work / "test-101.osm.pbf").write_bytes(base.read_bytes())
     third = await pipeline.run(opts, progress=lambda _m: None, reg=reg)
     assert third["status"] == "succeeded" and third["counters"]["unchanged"] == first["counters"]["inserted"]
+    # Same source sequence but a newer rule set: the extract is processed again.
+    import dataclasses
+
+    from app.domains.discovery.venues.config import rules as current_rules
+
+    (work / "test-101.osm.pbf").write_bytes(base.read_bytes())
+    newer = dataclasses.replace(current_rules(), version=current_rules().version + 1)
+    fourth = await pipeline.run(opts, progress=lambda _m: None, reg=reg, rs=newer)
+    assert fourth["status"] == "succeeded"
     assert list(work.glob("test-*.osm.pbf")) == []  # importer-created extracts are removed after success
 
 

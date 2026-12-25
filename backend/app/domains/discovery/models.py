@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from geoalchemy2 import Geography
+from geoalchemy2 import Geography, Geometry
 from sqlalchemy import (
     BigInteger,
     Boolean,
@@ -183,6 +183,17 @@ class VenueIngestionRun(Base):
         CheckConstraint("status in ('running','succeeded','failed','skipped','dry_run')", name="status"),
         Index("ix_venue_ingestion_runs_extract", "extract_key", "status", "finished_at"),
     )
+
+
+class TimezoneArea(Base):
+    """IANA timezone polygons (timezone-boundary-builder, ODbL), stored subdivided for fast point lookups.
+    Reference data loaded by `scripts/venue_ingest.py timezones`; one release at a time."""
+
+    __tablename__ = "timezone_areas"
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    tzid: Mapped[str] = mapped_column(String(64))
+    release: Mapped[str] = mapped_column(String(16))
+    geom = mapped_column(Geometry("GEOMETRY", srid=4326, spatial_index=True), nullable=False)
 
 
 class DestinationPhoto(Base):
