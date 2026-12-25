@@ -197,7 +197,7 @@ def test_rule_additions_stay_conservative(tags):
 
 
 def test_rules_version_bumped():
-    assert rules().version == 4 and pipeline.Options(extract="x").mode == "full"
+    assert rules().version == 5 and pipeline.Options(extract="x").mode == "full"
 
 
 @pytest.mark.parametrize(
@@ -282,6 +282,43 @@ def test_heritage2_v4_exclusions(tags):
 def test_heritage2_v4_keeps_visitor_destinations(tags, category):
     v = k.classify(tags, rules())
     assert isinstance(v, k.Venue) and v.category == category
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"wikidata": "Q3185521"},  # Joseph Priestley House (official visitor page, v5 curated review)
+        {"wikidata": "Q679366"},  # Muscle Shoals Sound Studio
+        {"wikipedia": "en:Arvada Flour Mill"},  # no wikidata tag in OSM
+    ],
+)
+def test_heritage2_v5_restores_only_verified_public_sites(extra):
+    v = k.classify({**NRHP, "building": "yes", **extra}, rules())
+    assert isinstance(v, k.Venue) and v.category == "heritage_site"
+
+
+def test_heritage2_v5_keeps_the_general_nrhp_exclusion():
+    # An unreviewed plain NRHP building (private house) stays excluded; the curated list is not a wildcard.
+    assert not isinstance(k.classify({**NRHP, "building": "yes", "wikidata": "Q99999999"}, rules()), k.Venue)
+    # Verified ids only apply to heritage=2 objects.
+    assert not isinstance(k.classify({"building": "house", "name": "TEST", "wikidata": "Q3185521"}, rules()), k.Venue)
+
+
+@pytest.mark.parametrize(
+    "tags",
+    [
+        {**NRHP, "highway": "trunk", "bridge": "yes", "bridge:name": "Adams Avenue Bridge", "wikidata": "Q4680294"},
+        {**MH, "building": "yes", "wikidata": "Q15953427"},  # "Tribunal de commerce"
+    ],
+)
+def test_heritage2_v5_curated_unsuitable_are_rejected(tags):
+    r = k.classify(tags, rules())
+    assert isinstance(r, k.Rejected) and r.reason == "curated_unsuitable"
+
+
+def test_curated_exclusion_does_not_touch_other_objects_with_the_id():
+    museum = {"tourism": "museum", "name": "TEST", "wikidata": "Q15953427"}  # no heritage=2: not covered
+    assert isinstance(k.classify(museum, rules()), k.Venue)
 
 
 def test_absent_value_semantics_and_validation():

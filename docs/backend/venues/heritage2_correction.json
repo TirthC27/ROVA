@@ -8,7 +8,7 @@
  "method": "OSM tags fetched with the OSM API 0.6 multi-fetch (27 requests, 8,322 objects): every active heritage_site row (2,375; all have the same OSM version as the database), their 71 merged refs, and the 5,877 merged refs of active venues in dedup-compatible categories. Classified with rules v3 (reproduces every stored category) and v4; rows whose result changed were updated in one guarded transaction. See HERITAGE2_AUDIT.md.",
  "deactivated_count": 181,
  "reclassified_count": 2,
- "left_for_next_refresh_count": 2,
+ "left_for_next_refresh_count": 0,
  "deactivated": [
   {
    "id": "c6b03bb7-4990-428e-9abc-adf1082ed811",
@@ -1299,38 +1299,270 @@
    "note": "group category came from merged node/158812499 (heritage=2), which v4 excludes; the primary way is tourism=attraction"
   }
  ],
- "left_for_next_refresh": [
-  {
-   "id": "7e6e3f5e-32bb-4b54-bc94-ecc8a811a917",
-   "country_code": "FR",
-   "osm_type": "way",
-   "osm_id": "305880268",
-   "name": "Château de la Chipaudière",
-   "merged": [
-    [
-     "way/94684671",
-     "castle"
-    ]
-   ]
-  },
-  {
-   "id": "22786d3e-a879-4ef0-a1f1-513ea706d994",
-   "country_code": "GB",
-   "osm_type": "way",
-   "osm_id": "835440208",
-   "name": "Houblon’s Almshouses",
-   "merged": [
-    [
-     "node/1634148645",
-     "monument"
-    ]
-   ]
-  }
- ],
+ "left_for_next_refresh": [],
  "possible_boundary_additions_on_next_refresh": [
   "Archway (US)",
   "Warner House Museum (US)",
   "Robeby Museum (US)",
   "Rokeby Museum Special Collections Library (US)"
- ]
+ ],
+ "v5": {
+  "applied_on": "2026-12-25",
+  "rules_version": 5,
+  "rules_digest": "1b98e37ef4f3",
+  "restored": [
+   {
+    "id": "ab13ad66-c07a-49d0-963d-b6243a4a6b92",
+    "name": "Joseph Priestley House",
+    "verdict": "verified_public",
+    "operator": "Friends of Joseph Priestley House (site owned by Pennsylvania Historical and Museum Commission)",
+    "official_url": "https://joseph-priestley-house.org/visit/",
+    "evidence": "Visit page: 'We've reopenned! Beginning March 2026, the Joseph Priestley House is once again offering weekend tours.' Tours Sat & Sun at 1, 2 and 3 pm, March 8 to November 15; walk-ins welcome. PHMC page lists admission: adult $8, seniors $6, youth $4.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "3bf0460a-1e61-44af-8cde-cfd1c0be4201",
+    "name": "Governor's Mansion",
+    "verdict": "verified_public",
+    "operator": "Texas State Preservation Board (tours); Office of the Texas Governor",
+    "official_url": "https://gov.texas.gov/first-lady/tours",
+    "evidence": "Free guided tours offered throughout December; reservations must be made at least one week in advance; walk-up tours not available; tours last about 25-30 minutes. Book via the State Preservation Board, (512) 305-8524 or Mansion.Tours@tspb.texas.gov.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "a79af016-7a01-4391-aa8e-b3bf0c76711c",
+    "name": "Jackson / Rockport Bridge",
+    "verdict": "verified_public",
+    "operator": "Parke County, Indiana (county road bridge); promoted by Parke County Convention & Visitors Commission / Parke County Inc.",
+    "official_url": "https://www.coveredbridges.com/covered-bridges-list/jackson-covered-bridge-28",
+    "evidence": "The county tourism site lists Jackson Covered Bridge (#28, built 1861, 207 ft) as one of the county's 31 covered bridges for visitors. It is on the 'Blue Route' driving tour, 2.5 miles NW of Annapolis at the former town of Rockport. The bridges page says 'Download our map and visit'.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "bffdb896-f344-4a0f-900b-93b201e09fed",
+    "name": "Boyhood Home of Sinclair Lewis",
+    "verdict": "verified_public",
+    "operator": "Sauk Centre Area History Museum & Research Center (transferred from Sinclair Lewis Foundation)",
+    "official_url": "https://www.sinclairlewisfoundation.org/boyhood-home",
+    "evidence": "The foundation has transferred the Boyhood Home to the Sauk Centre Area History Museum & Research Center, which will operate it and offer tours. Summer hours are Friday & Saturday 10 am to 3 pm, other times by appointment, phone (320) 351-8777.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "0e3edaa0-17e8-46c0-a9df-260df7f7c001",
+    "name": "Muscle Shoals Sound Studio",
+    "verdict": "verified_public",
+    "operator": "Muscle Shoals Music Foundation (nonprofit)",
+    "official_url": "https://muscleshoalssoundstudio.org/pages/visit",
+    "evidence": "Plan Your Visit lists ticket prices (adult $25, senior $22.50, children $12, 5 & under free) and daily tour times 10:30 AM–3:30 PM; the operator's tours page states the studio is open Tuesday–Saturday 10am–4pm.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "e6e9db49-2c06-49ab-99c1-8ea9f93f1937",
+    "name": "Historic General Dodge House",
+    "verdict": "verified_public",
+    "operator": "Historic General Dodge House (nonprofit museum)",
+    "official_url": "https://www.dodgehouse.org/visit-tours-admissions/",
+    "evidence": "Regular hours February–December, Tuesday–Saturday 10am–5pm (December adds Sunday 1–5pm); last tour by 4pm; tours on demand. General admission adults $15, seniors/veterans $12, youth $5. 605 Third St, Council Bluffs IA.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "d603ee37-d931-46dc-8498-a87735900f80",
+    "name": "Arvada Flour Mill",
+    "verdict": "verified_public",
+    "operator": "Arvada Historical Society",
+    "official_url": "https://historyarvada.org/visit-us/",
+    "evidence": "Mill at 5590 Olde Wadsworth Blvd: tours by appointment when a volunteer is available (email to schedule); tickets $10 (over 12); regular weekly tours on Sundays June–September at 10am and 11am.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "83ca5c32-fc0e-42ca-9618-2af637835a60",
+    "name": "Buccleuch Mansion",
+    "verdict": "verified_public",
+    "operator": "Jersey Blue Chapter, NSDAR (house museum); building owned by City of New Brunswick",
+    "official_url": "https://www.jerseybluedar.org/visit.html",
+    "evidence": "Open house tours available to the public on designated Sundays; 2026 dates listed April 19 through December 6, 1pm–4pm; suggested donation at the door. Private tours only for school/scout groups of 6+, booked a month ahead.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "8411b888-2933-4dd9-9701-25535ed371af",
+    "name": "Alexander Campbell Mansion",
+    "verdict": "verified_public",
+    "operator": "Disciples of Christ Historical Society (Historic Bethany), Bethany, WV",
+    "official_url": "https://discipleshistory.org/about/tour-campbell-mansion/",
+    "evidence": "Tours of the Disciples of Christ Historical Society and Historic Bethany (Campbell Mansion) are available by reservation only, at least 24 hours in advance; schedule online or call (304) 829-6027.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "2db199f2-d5c6-4777-bd67-e8e32a6e5322",
+    "name": "Wentworth-Gardner House",
+    "verdict": "verified_public",
+    "operator": "Wentworth-Gardner Historic House Association",
+    "official_url": "https://www.wentworth-gardner.org/visit",
+    "evidence": "Hours: 2025 season May 22 until October 13, Thursday through Monday 11 a.m.–4 p.m., last tour 3:30 p.m. Admission: adults $8, students under 18 $3, children under 7 free.",
+    "checked_at": "2026-12-25"
+   }
+  ],
+  "excluded_curated_unsuitable": [
+   {
+    "id": "9a53a9bd-7386-4b43-a988-06d3d607d8a7",
+    "country_code": "FR",
+    "osm": "relation/2089489",
+    "name": "Hôtel de la Préfecture",
+    "wikidata": "Q3146100",
+    "wikipedia": "fr:Hôtel de préfecture du Calvados"
+   },
+   {
+    "id": "9bf37628-6ff2-4712-8e0e-6abcc7537f6a",
+    "country_code": "FR",
+    "osm": "way/35378763",
+    "name": "Rue Saint-Antoine",
+    "wikidata": "Q3396714",
+    "wikipedia": "fr:Pont Saint-Antoine (Clisson)"
+   },
+   {
+    "id": "d79cf4cc-5297-4138-b66d-7f830ce961f4",
+    "country_code": "FR",
+    "osm": "way/39609222",
+    "name": "Hôtel de la Préfecture",
+    "wikidata": "Q2377788",
+    "wikipedia": "fr:Hôtel de Klinglin"
+   },
+   {
+    "id": "8bb489e5-742c-45f5-9f44-7c7ce7c01f2d",
+    "country_code": "FR",
+    "osm": "way/40280903",
+    "name": "Haras national de Strasbourg",
+    "wikidata": "Q14628585",
+    "wikipedia": "fr:Haras national de Strasbourg"
+   },
+   {
+    "id": "73181ee6-944d-4b3e-915d-19c95ffc00ca",
+    "country_code": "FR",
+    "osm": "way/62264552",
+    "name": "France 3 Alsace",
+    "wikidata": "Q14628590",
+    "wikipedia": "fr:Maison de la Radio (Strasbourg)"
+   },
+   {
+    "id": "b4016d10-5ccd-4c86-95ba-e429b3221628",
+    "country_code": "FR",
+    "osm": "way/74179638",
+    "name": "Conseil Départemental des Deux-Sèvres",
+    "wikidata": "Q22975612",
+    "wikipedia": "fr:Caserne Duguesclin"
+   },
+   {
+    "id": "1311ce49-dfa5-4256-9833-23da364a730a",
+    "country_code": "FR",
+    "osm": "way/74630231",
+    "name": "Hôtel de Police",
+    "wikidata": "Q22923952",
+    "wikipedia": "fr:Quartier de Noailles (Versailles)"
+   },
+   {
+    "id": "0160be10-8319-4b95-ad3e-e63bedf262dc",
+    "country_code": "FR",
+    "osm": "way/79758303",
+    "name": "Chambre de commerce et d'industrie (CCI)",
+    "wikidata": "Q17347074",
+    "wikipedia": "fr:Hôtel de la Bourse"
+   },
+   {
+    "id": "02e0f66d-46b5-4102-ab6e-1d4d1cde5e66",
+    "country_code": "FR",
+    "osm": "way/124979471",
+    "name": "Tribunal de commerce",
+    "wikidata": "Q15953427",
+    "wikipedia": "fr:Tribunal de commerce"
+   },
+   {
+    "id": "e3be714d-4ad9-40bf-917b-a8c061c82867",
+    "country_code": "FR",
+    "osm": "way/153704783",
+    "name": "Service Inter-régional de Traitement de l'Information",
+    "wikidata": "Q51796734",
+    "wikipedia": "fr:Service inter-régional de traitement de l'information"
+   },
+   {
+    "id": "1dacf81e-1203-41c8-8947-965ead77a71b",
+    "country_code": "US",
+    "osm": "way/49820094",
+    "name": "Adams Avenue",
+    "wikidata": "Q4680294",
+    "wikipedia": "en:Adams Avenue Bridge"
+   },
+   {
+    "id": "84d6744f-ff54-4ff4-af3f-0e90e786f321",
+    "country_code": "US",
+    "osm": "way/55743514",
+    "name": "Gray Hill Road",
+    "wikidata": "Q5428764",
+    "wikipedia": "en:Factory Bridge"
+   },
+   {
+    "id": "cf7f6d63-d998-4e09-aef6-bb5da0d90e2e",
+    "country_code": "US",
+    "osm": "way/258798285",
+    "name": "Battle Creek Road",
+    "wikidata": "Q5180049",
+    "wikipedia": "en:Coyote Creek Bridge"
+   },
+   {
+    "id": "9eaaf5e3-d196-4ba4-8108-4d11ee7a755d",
+    "country_code": "US",
+    "osm": "way/487161370",
+    "name": "Main Street",
+    "wikidata": "Q29468824",
+    "wikipedia": "en:Bridge No. 2305"
+   },
+   {
+    "id": "ebc8800f-3467-4faf-8851-dcb713ec6dff",
+    "country_code": "US",
+    "osm": "way/512992279",
+    "name": "South Street",
+    "wikidata": "Q25247919",
+    "wikipedia": "en:South Street Bridge (Poultney, Vermont)"
+   },
+   {
+    "id": "e8ea30bc-d313-4aab-9c54-a4eda7aba269",
+    "country_code": "US",
+    "osm": "way/756455789",
+    "name": "US Highway 281",
+    "wikidata": "Q7875823",
+    "wikipedia": "en:US 281 Bridge at the Brazos River"
+   }
+  ],
+  "primary_object_corrections": [
+   {
+    "id": "7e6e3f5e-32bb-4b54-bc94-ecc8a811a917",
+    "before": {
+     "name": "Château de la Chipaudière",
+     "category": "heritage_site",
+     "primary": "way/305880268"
+    },
+    "after": {
+     "name": "Malouinière de la Chipaudière",
+     "category": "castle",
+     "subcategory": "manor",
+     "primary": "way/94684671",
+     "boundary": "mapped"
+    }
+   },
+   {
+    "id": "22786d3e-a879-4ef0-a1f1-513ea706d994",
+    "before": {
+     "name": "Houblon’s Almshouses",
+     "category": "heritage_site",
+     "primary": "way/835440208"
+    },
+    "after": {
+     "category": "monument",
+     "primary": "node/1634148645",
+     "boundary": "none"
+    }
+   }
+  ],
+  "active_venues_after": 1199216
+ },
+ "left_for_next_refresh_note": "Both rows were corrected directly in v5 (see v5.primary_object_corrections)."
 }

@@ -71,8 +71,8 @@ Per-country options that changed in the Sprint 1 corrections:
 
 Rules are evaluated top to bottom and the first match wins. A rule matches tags (`key: value`, `key: [a, b]`,
 `key: "*"`), can have `unless` (one match or an any-of list), and can require a **notability signal**
-(`require_any`). Categories in rule set version 4 (`version: 4` in `venue_rules.yaml`). Rules added in version 2
-are marked *v2*; *v3* and *v4* mark what versions 3 and 4 changed:
+(`require_any`). Categories in rule set version 5 (`version: 5` in `venue_rules.yaml`). Rules added in version 2
+are marked *v2*; *v3* and *v4* mark what versions 3 and 4 changed (version 5 adds only the curated entries below):
 
 | Group | Categories (OSM tags, abbreviated) |
 |---|---|
@@ -108,6 +108,13 @@ Every more specific rule is tried first, so a museum, park, lighthouse or war me
 Version 4 came from the US and France audit ([HERITAGE2_AUDIT.md](HERITAGE2_AUDIT.md)) and was applied to the
 development database without a re-import (181 venues deactivated, 2 reclassified). It uses the `"!*"`
 ("key absent") value, which is allowed only inside a rule's `unless` entries.
+
+**Curated entries (version 5).** Two lists keyed by Wikidata id, limited to `heritage=2` objects: a rule placed
+before the `heritage=2` rule restores 10 sites that v4 excluded but whose operator publishes public access
+(museum hours, public tours, a county visitor route), and an exclusion (`curated_unsuitable`) removes 16 road
+segments and occupant-named buildings whose suitability could not be established. Each id has its evidence in
+[HERITAGE2_AUDIT.md](HERITAGE2_AUDIT.md) ("Curated review"). Add an id only with an official source; the general
+exclusions stay as they are.
 
 **Excluded** (reason code in reports): `private_access` (access=private/no/military), `military`, `disused`,
 `private_residence` (house-type buildings unless a museum/attraction), `office`, `industrial`, `restricted`
@@ -298,9 +305,10 @@ creating a duplicate.
   through the content hash. All 13 extracts carry rule set version 3 data with digest `2aea78427cb7`: India,
   Malaysia/Singapore and Great Britain since runs 87–89, the other 10 since the B-33 refresh through
   `scripts/venue_refresh.sh` (runs 90–96, 130, 131, 134; [b33_refresh_measurements.json](b33_refresh_measurements.json)).
-  Rules version 4 (digest `b49e59a72c6f`, 2026-12-25) changed only the `heritage=2` exclusions. Its result was
-  applied to the affected rows directly ([HERITAGE2_AUDIT.md](HERITAGE2_AUDIT.md)), so the runs still record
-  version 3. The next scheduled refresh of each extract re-processes it with version 4.
+  Rules versions 4 (digest `b49e59a72c6f`) and 5 (digest `1b98e37ef4f3`, 2026-12-25) changed only the `heritage=2`
+  exclusions and added curated entries. Their result was applied to the affected rows directly
+  ([HERITAGE2_AUDIT.md](HERITAGE2_AUDIT.md)), so the runs still record version 3. The next scheduled refresh of each
+  extract re-processes it with version 5.
 * **Why not minutely/daily `.osc` diffs**: applying diffs needs a persistent node-location store for the whole
   extract and re-assembly of every affected polygon and relation, i.e. a second ingestion path. Refreshing a
   whole extract costs 1.5–25 minutes per country (measured) and is safe to run every 7–14 days. Limitation:
@@ -409,11 +417,10 @@ Recommended PostgreSQL settings for import hosts (used for the measurements): `m
   streaming parser would remove it.
 * **Overlapping timezone polygons.** Where polygons overlap, the alphabetically first `tzid` wins
   (`staging.lookup_timezones`). The country or region fallback is not used as a tie-break.
-* **`heritage=2` residual errors (v4).** Audited in India, Malaysia/Singapore, Great Britain (v3), the United
-  States and France (v4); the v4 effect was measured on every country's `heritage_site` venues. Known residual
-  errors that tags cannot separate: road segments carrying a street name without `tiger:name_base`, and French
-  buildings named after their current occupant. Under-tagged US house museums mapped as plain buildings are
-  excluded on purpose. Lists and trade-offs: [HERITAGE2_AUDIT.md](HERITAGE2_AUDIT.md).
+* **`heritage=2` (v4/v5).** Audited in India, Malaysia/Singapore, Great Britain (v3), the United States and France
+  (v4); the v4 effect was measured on every country's `heritage_site` venues, and the v5 curated review handled the
+  known residual errors. Unreviewed plain NRHP buildings stay excluded even when some are museums; `heritage=1`
+  (UNESCO) admits a few whole towns. Details: [HERITAGE2_AUDIT.md](HERITAGE2_AUDIT.md).
 * **Importer not in the API image.** See [Running it](#running-it): it runs from a backend checkout on the worker
   host.
 * **tz database in the image tracks the base image.** Verified (tzdb 2026f) in CI run 51778480986

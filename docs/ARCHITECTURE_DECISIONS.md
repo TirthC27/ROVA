@@ -713,3 +713,8 @@ was removed.
   the per-row reclassification give the same result for the affected rows, with 27 OSM API reads.
 * **Evidence**: docs/backend/venues/HERITAGE2_AUDIT.md, `heritage2_correction.json`, tests in
   `backend/tests/test_venue_corrections.py`.
+* **Addendum (rules v5, same day)**: curated, evidence-backed lists are allowed as a last resort when tags cannot
+  separate good from bad objects: keyed by Wikidata id (or `wikipedia` when OSM has no `wikidata`), limited to the
+  tag class they correct (`heritage=2`), each id documented with its official source in HERITAGE2_AUDIT.md. They
+  never replace a general rule. v5 restored 10 verified public sites and excluded 16 unsuitable ones; the impact
+  check on all 8,322 fetched objects showed exactly those 26 changes.

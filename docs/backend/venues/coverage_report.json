@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T18:50:37.636256+00:00",
+ "generated_at": "2026-12-25T19:49:12.278882+00:00",
  "host": {
   "cpus": 8,
   "memory_bytes": 33093271552,
@@ -69,22 +69,22 @@
    "run_id": 134,
    "source_sequence": 2483,
    "source_timestamp": "2026-12-24T21:21:14+00:00",
-   "total_imported_venues": 358858,
-   "mapped_boundaries": 247455,
+   "total_imported_venues": 358862,
+   "mapped_boundaries": 247464,
    "associated_boundaries": 453,
-   "point_only_venues": 110950,
+   "point_only_venues": 110945,
    "boundary_coverage_pct": 69.1,
    "duplicates_merged": 3823,
    "rejected_by_rules": null,
    "rejected_counted_over": "whole extract",
    "rejected_by_reason": {},
    "rejected_invalid_geometry": 381,
-   "inactive_venues": 156,
+   "inactive_venues": 152,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 66.6,
    "with_timezone_pct": 100.0,
    "rules_version": 3,
-   "row_bytes": 520718994,
+   "row_bytes": 520722368,
    "import_duration_s": 1299.2,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T14:45:42.057210+00:00",
@@ -100,9 +100,9 @@
    "source_sequence": 1125,
    "source_timestamp": "2026-12-24T21:21:14+00:00",
    "total_imported_venues": 83896,
-   "mapped_boundaries": 58489,
+   "mapped_boundaries": 58488,
    "associated_boundaries": 200,
-   "point_only_venues": 25207,
+   "point_only_venues": 25208,
    "boundary_coverage_pct": 70.0,
    "duplicates_merged": 813,
    "rejected_by_rules": 484815,
@@ -128,7 +128,7 @@
    "with_locality_pct": 53.3,
    "with_timezone_pct": 100.0,
    "rules_version": 3,
-   "row_bytes": 91097064,
+   "row_bytes": 91096839,
    "import_duration_s": 504.9,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T10:48:58.218534+00:00",
@@ -404,22 +404,22 @@
    "run_id": 130,
    "source_sequence": 5009,
    "source_timestamp": "2026-12-24T21:21:14+00:00",
-   "total_imported_venues": 149645,
-   "mapped_boundaries": 100243,
+   "total_imported_venues": 149635,
+   "mapped_boundaries": 100234,
    "associated_boundaries": 207,
-   "point_only_venues": 49195,
+   "point_only_venues": 49194,
    "boundary_coverage_pct": 67.1,
    "duplicates_merged": 1181,
    "rejected_by_rules": null,
    "rejected_counted_over": "whole extract",
    "rejected_by_reason": {},
    "rejected_invalid_geometry": 722,
-   "inactive_venues": 27,
+   "inactive_venues": 37,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 98.7,
    "with_timezone_pct": 100.0,
    "rules_version": 3,
-   "row_bytes": 126923002,
+   "row_bytes": 126912125,
    "import_duration_s": 525.1,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T13:00:31.081527+00:00",
@@ -632,7 +632,7 @@
   },
   {
    "country_code": "US",
-   "venues": 358858,
+   "venues": 358862,
    "distinct_timezones": 35,
    "without_timezone": 0,
    "top_zones": [
@@ -642,15 +642,15 @@
     },
     {
      "timezone": "America/Chicago",
-     "venues": 85806
+     "venues": 85809
     },
     {
      "timezone": "America/Los_Angeles",
-     "venues": 58992
+     "venues": 58991
     },
     {
      "timezone": "America/Denver",
-     "venues": 29397
+     "venues": 29398
     },
     {
      "timezone": "America/Detroit",
@@ -796,13 +796,13 @@
   },
   {
    "country_code": "FR",
-   "venues": 149645,
+   "venues": 149635,
    "distinct_timezones": 8,
    "without_timezone": 0,
    "top_zones": [
     {
      "timezone": "Europe/Paris",
-     "venues": 148709
+     "venues": 148699
     },
     {
      "timezone": "Europe/Madrid",
@@ -979,10 +979,10 @@
    "category": "monument",
    "label": "Monument",
    "group": "attraction",
-   "venues": 51969,
+   "venues": 51970,
    "mapped": 5869,
    "associated": 92,
-   "point_only": 46008,
+   "point_only": 46009,
    "boundary_coverage_pct": 11.5,
    "not_crowd_contribution_eligible": 32101
   },
@@ -1045,8 +1045,8 @@
    "category": "castle",
    "label": "Castle / Palace",
    "group": "heritage",
-   "venues": 28876,
-   "mapped": 22766,
+   "venues": 28877,
+   "mapped": 22767,
    "associated": 111,
    "point_only": 5999,
    "boundary_coverage_pct": 79.2,
@@ -1276,11 +1276,11 @@
    "category": "heritage_site",
    "label": "Heritage site",
    "group": "heritage",
-   "venues": 2192,
-   "mapped": 1729,
+   "venues": 2184,
+   "mapped": 1727,
    "associated": 0,
-   "point_only": 463,
-   "boundary_coverage_pct": 78.9,
+   "point_only": 457,
+   "boundary_coverage_pct": 79.1,
    "not_crowd_contribution_eligible": 4
   },
   {
@@ -1331,9 +1331,9 @@
    "venue_ingestion_runs_total": 425984
   },
   "venues_total_rows": 1199680,
-  "venues_with_boundary": 788334,
+  "venues_with_boundary": 788333,
   "osm_ref_rows": 1211545,
-  "boundary_bytes_total": 1165023647,
+  "boundary_bytes_total": 1165023287,
   "avg_boundary_bytes": 1478,
   "avg_row_bytes_all": 1388,
   "avg_row_bytes_with_boundary": 1910,
@@ -3429,5 +3429,5 @@
    }
   }
  },
- "note": "Counts regenerated after the rules v4 heritage=2 correction (docs/backend/venues/HERITAGE2_AUDIT.md). The query benchmark was measured on 2026-12-25T16:22:08.960242+00:00 (1,199,403 active venues) and not re-run: 181 fewer venues (0.015 %) do not change the query plans or timings."
+ "note": "Counts regenerated after the rules v4/v5 heritage=2 corrections (docs/backend/venues/HERITAGE2_AUDIT.md). The query benchmark was measured on 2026-12-25T16:22 UTC (1,199,403 active venues) and not re-run: 187 fewer venues (0.016 %) do not change the query plans or timings."
 }

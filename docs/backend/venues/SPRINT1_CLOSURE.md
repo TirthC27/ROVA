@@ -1,8 +1,9 @@
 # Sprint 1 closure: global venue discovery and boundaries
 
 Date: 2026-12-25. Branch: `backend/sprint1-venue-discovery` (from `main` 87d76dc), PR #4 (open, base `main`).
-This file is the single closure report for Sprint 1. § 11 lists the final technical corrections made after the
-first closure (contract 0.7.0, Hidden Gems credit, `heritage=2` audit, Pillow re-verification). It supersedes the status lines of
+This file is the single closure report for Sprint 1. § 11 and § 12 list the final technical corrections made after
+the first closure (contract 0.7.0, Hidden Gems credits, `heritage=2` audit and curated review, Pillow
+re-verification, export clean-up). § 13 is the final status; § 9 lists what still needs the founder or a lawyer. It supersedes the status lines of
 [SPRINT1_REPORT.md](SPRINT1_REPORT.md) (original Sprint 1 state, commit `774797d`) and
 [SPRINT1_CORRECTIONS.md](SPRINT1_CORRECTIONS.md) (owner corrections, commits `e8f7e57`, `73e0a75`). Those files
 keep their detailed history.
@@ -22,13 +23,13 @@ MB = 10^6 bytes, MiB = 2^20 bytes.
 
 | Area | Status |
 |---|---|
-| Venue catalogue (14 countries, development database `rova`) | Implemented and verified in development. All 13 extracts imported with venue rules v3 (digest `2aea78427cb7`); the rules v4 `heritage=2` correction (digest `b49e59a72c6f`) applied to the affected rows without a re-import. **1,199,222 active venues** (was 1,199,403). Live database untouched and still empty (standing owner instruction) |
+| Venue catalogue (14 countries, development database `rova`) | Implemented and verified in development. All 13 extracts imported with venue rules v3 (digest `2aea78427cb7`); the `heritage=2` corrections of rules v4 and v5 (digest `1b98e37ef4f3`) applied to the affected rows without a re-import. **1,199,216 active venues** (1,199,403 before the corrections). Live database untouched and still empty (standing owner instruction) |
 | Backend tests | Local (final): **311 passed, 0 failed, 0 skipped, 2 deselected** (perf and live, as before). CI on `121905c`: 311 passed, 2 deselected, audit "No known vulnerabilities found, 1 ignored" (backend 51833524389, 51833529157) |
 | Android tests | Full suite at the first closure: 761 unit tests, 0 failed, 3 skipped (pre-existing, `:core:maps`). Final corrections: the 7 affected modules re-run, 181 tests, 0 failed, 0 skipped; `verifyContractPin` 0.7.0 PASS (§ 4.2) |
 | Contract | **0.7.0** (additive: `attributions` on `QuietNearbyResponse`), SHA-256 `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed05429`; API docs up to date; Android pins 0.7.0 |
 | Docker image timezones (B-34) | Closed: GitHub Actions run 51778480986 passed |
 | Scheduled refresh (B-32) | Mechanism validated in the sandbox only. **Production scheduling is not operational** (no host chosen) |
-| OSM licensing (B-31) | Technical requirements implemented, including Quiet Nearby (contract 0.7.0) and the Hidden Gems credit. **Legal sign-off outstanding.** ROVA-OpenData regenerated after the v4 correction, validated, ready for publication, **not published** (awaiting the founder's final approval and the official contact e-mail; owner `TirthC27` decided) |
+| OSM licensing (B-31) | Technical requirements implemented, including Quiet Nearby (contract 0.7.0) and the Hidden Gems venue and photo credits. **Legal sign-off outstanding.** ROVA-OpenData regenerated after the v5 corrections, validated, reproduced, ready for publication, **not published** (awaiting the founder's final approval and the official contact e-mail; owner `TirthC27` decided) |
 | Infrastructure | Nothing provisioned or purchased. **$0 actual spend.** Production is not operational. Plan A and Plan B both maintained; AWS Activate not assumed; R2 preferred subject to validation on a real bucket; **no database backups on R2** until the privacy and storage-location review |
 | Commits and CI | All work committed and pushed to `backend/sprint1-venue-discovery` (PR #4). Final corrections `a7da7a0`…`121905c`; CI green on `121905c`: backend 51833524389 (push) and 51833529157 (pull_request). Earlier: backend 51818912126 and 51818905614 on `f30aacb`; docker-timezones 51817980033 on `5faf7bf` |
 
@@ -42,7 +43,7 @@ actions.
 
 | Item | What was done | Evidence | Verified implementation | Pending deployment | Pending publication or legal approval |
 |---|---|---|---|---|---|
-| **B-31** OSM licensing, attribution, ODbL share-alike offer | API attribution on lists and details (contract 0.6.0: `attributions`, `attribution_url`, `license_notice`, `database_url`; 0.7.0: `attributions` on Quiet Nearby). Android venue credit on Quiet Nearby (server sources) and Hidden Gems (§ 11). ROVA-OpenData exporter (`backend/scripts/venue_open_data_export.py`, `app/domains/discovery/venues/open_data.py`) and independent validator (`backend/scripts/ci/open_data_validate.py`). Android credits on map, lists, detail and an "Open data & licences" screen. 224 synthetic `country` places found by the validator, excluded from the export, no longer created by the importer, and deleted from the dev DB by migration 0010 | Final export `/projects/sandbox/ROVA-OpenData-export/` (not published, regenerated 18:48 UTC after rules v4): 1,199,680 venues (1,199,222 active, 458 inactive), 176,142 places, 31 data files, 37 release assets, 972,135,984 bytes; validator `ok=true`, 0 failed checks, counts equal to the database in all 14 countries; export 490 s, validation 149 s. Manifest `url_source` = `registry (local copy imported)` for IN, Goa, MY/SG/BN, GB, `run` for the rest. Tests: `tests/test_venue_open_data.py` 7 passed. Restore smoke test: detail `attributions` = OpenStreetMap, ODbL 1.0, `database_url` null. Android: `OpenDataAttributionTest`, `SourceCreditsTest`, `DestinationProvenanceTest`, `OpenDataLicencesScreenTest` pass (TEST_REPORT.md, 2026-12-25) | Yes, in development and Android unit tests | `ROVA_OPEN_DATA_URL` unset in every environment; export from the production database not done (production DB does not exist); Android credit rendering not checked on a device | **Founder's final approval to publish**; repository `TirthC27/ROVA-OpenData` to be created on approval; **official public contact e-mail**; **formal legal review** (OSM_LICENSING.md § 7 items 2–3). Status: OPEN (founder/legal) |
+| **B-31** OSM licensing, attribution, ODbL share-alike offer | API attribution on lists and details (contract 0.6.0: `attributions`, `attribution_url`, `license_notice`, `database_url`; 0.7.0: `attributions` on Quiet Nearby). Android venue credit on Quiet Nearby (server sources) and Hidden Gems (§ 11). ROVA-OpenData exporter (`backend/scripts/venue_open_data_export.py`, `app/domains/discovery/venues/open_data.py`) and independent validator (`backend/scripts/ci/open_data_validate.py`). Android credits on map, lists, detail and an "Open data & licences" screen. 224 synthetic `country` places found by the validator, excluded from the export, no longer created by the importer, and deleted from the dev DB by migration 0010 | Final export `/projects/sandbox/ROVA-OpenData-export/` (not published, regenerated 19:46 UTC after rules v5): 1,199,680 venues (1,199,216 active, 464 inactive), 176,142 places, 31 data files, 37 release assets, 972,135,632 bytes; validator `ok=true`, 0 failed checks, counts equal to the database in all 14 countries; FR/GB/SG re-export byte-identical; export 498 s, validation 151 s. Superseded exports deleted, manifests kept in `open_data_history/`. Manifest `url_source` = `registry (local copy imported)` for IN, Goa, MY/SG/BN, GB, `run` for the rest. Tests: `tests/test_venue_open_data.py` 7 passed. Restore smoke test: detail `attributions` = OpenStreetMap, ODbL 1.0, `database_url` null. Android: `OpenDataAttributionTest`, `SourceCreditsTest`, `DestinationProvenanceTest`, `OpenDataLicencesScreenTest` pass (TEST_REPORT.md, 2026-12-25) | Yes, in development and Android unit tests | `ROVA_OPEN_DATA_URL` unset in every environment; export from the production database not done (production DB does not exist); Android credit rendering not checked on a device | **Founder's final approval to publish**; repository `TirthC27/ROVA-OpenData` to be created on approval; **official public contact e-mail**; **formal legal review** (OSM_LICENSING.md § 7 items 2–3). Status: OPEN (founder/legal) |
 | **B-32** Host for scheduled venue refreshes | One entry point for every host: `backend/scripts/venue_refresh.sh` (host lock, retries, JSON log, `nice`/`ionice`), systemd/cron units in `deploy/venue-refresh/`, Plan A templates in `deploy/aws/` (NOT DEPLOYED) | `scheduler_validation.json`: 16 wrapper invocations, 14 JSONL summary lines; 3 interrupted runs (France 97, US 132 and 133) recovered by the next invocation with checkpoint reuse; `nothing_due` run exit 0; lock test: second wrapper exits `already_running`, 0 pipeline runs created. `tests/test_venue_refresh.py` 6 passed | Yes, sandbox only | **No production host.** No timer or schedule is enabled anywhere outside the sandbox | Founder: Plan A or Plan B and the host (depends on B-07) |
 | **B-33** Refresh the 10 extracts still on rules v1 | `venue_refresh.sh --max-extracts 1`, one extract per invocation, runs 90–96, 130, 131, 134 | `b33_refresh_measurements.json`: all 13 extracts rules v3, digest `2aea78427cb7`; 1,185,813 → 1,199,403 active (+13,590); 13,628 new ids; 0 baseline rows missing; 38 newly inactive; 44 ids changed primary OSM ref; 0 OSM objects shared by two active destinations; 35.93 GB downloaded; 2.84 h wrapper wall time | Yes, development database | Not run on a production database (none exists) | None. The `heritage=2` follow-up for the US and France is done (§ 11, HERITAGE2_AUDIT.md) |
 | **B-34** tz database in the Docker image | Workflow `.github/workflows/docker-timezones.yml` and helpers `backend/scripts/ci/` | Run [51778480986](https://github.com/TirthC27/ROVA/actions/runs/51778480986), commit `cf7d986`, PASS: image tzdb 2026f (Debian `tzdata 2026f-0+deb13u1`), all 419 dataset tzids load, 145 DST/offset checks, 36 TEST venues across zones, 4 remote-island points null, backup/restore fingerprints identical, API `open_now` checks pass. No Dockerfile change needed | Yes, CI | Image not deployed anywhere. Workflow has no schedule; base tag `python:3.12-slim` floats | None |
@@ -57,26 +58,26 @@ actions.
 
 ## 3. Per-country final state
 
-Rules v3 imports everywhere, with the rules v4 `heritage=2` correction applied (IN, US, GB, FR, NL, ES changed). Venues are active venues. Baseline = Sprint 1 report commit `774797d` (rules v1). Run = the
+Rules v3 imports everywhere, with the rules v4/v5 `heritage=2` corrections applied (IN, US, GB, FR, NL, ES changed). Venues are active venues. Baseline = Sprint 1 report commit `774797d` (rules v1). Run = the
 `venue_ingestion_runs` id of the last successful run for the country.
 
 | Country | Code | Run | Venues | Sprint 1 | Δ | Mapped | Associated | Point-only | Boundary % | Timezone % | Locality % (Sprint 1) | Inactive |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | India | IN | 87 | 34,454 | 34,308 | +146 | 21,845 | 110 | 12,499 | 63.7 | 100.0 | 36.5 (30.4) | 138 |
-| United States | US | 134 | 358,858 | 352,997 | +5,861 | 247,455 | 453 | 110,950 | 69.1 | 100.0 | 66.6 (66.6) | 156 |
-| United Kingdom | GB | 89 | 83,896 | 83,111 | +785 | 58,489 | 200 | 25,207 | 70.0 | 100.0 | 53.3 (51.6) | 85 |
+| United States | US | 134 | 358,862 | 352,997 | +5,865 | 247,464 | 453 | 110,945 | 69.1 | 100.0 | 66.6 (66.6) | 152 |
+| United Kingdom | GB | 89 | 83,896 | 83,111 | +785 | 58,488 | 200 | 25,208 | 70.0 | 100.0 | 53.3 (51.6) | 85 |
 | Canada | CA | 131 | 73,752 | 73,336 | +416 | 58,086 | 65 | 15,601 | 78.8 | 100.0 | 77.4 (77.2) | 0 |
 | Australia | AU | 92 | 68,660 | 68,348 | +312 | 51,439 | 75 | 17,146 | 75.0 | 99.9 | 96.8 (96.8) | 1 |
 | United Arab Emirates | AE | 90 | 2,064 | 2,063 | +1 | 1,092 | 6 | 966 | 53.2 | 100.0 | 63.7 (60.9) | 1 |
 | Singapore | SG | 88 | 1,967 | 1,965 | +2 | 1,361 | 7 | 599 | 69.5 | 100.0 | 99.9 (23.5) | 7 |
 | Malaysia | MY | 88 | 8,627 | 8,599 | +28 | 4,750 | 24 | 3,853 | 55.3 | 100.0 | 32.1 (17.8) | 16 |
 | Philippines | PH | 91 | 13,079 | 12,974 | +105 | 7,062 | 23 | 5,994 | 54.2 | 100.0 | 73.2 (73.1) | 3 |
-| France | FR | 130 | 149,645 | 147,792 | +1,853 | 100,243 | 207 | 49,195 | 67.1 | 100.0 | 98.7 (98.8) | 27 |
+| France | FR | 130 | 149,635 | 147,792 | +1,843 | 100,234 | 207 | 49,194 | 67.1 | 100.0 | 98.7 (98.8) | 37 |
 | Germany | DE | 96 | 171,169 | 168,958 | +2,211 | 95,962 | 898 | 74,309 | 56.6 | 100.0 | 87.3 (87.3) | 5 |
 | Netherlands | NL | 93 | 18,669 | 17,958 | +711 | 11,575 | 112 | 6,982 | 62.6 | 100.0 | 99.6 (99.6) | 2 |
 | Spain | ES | 94 | 99,115 | 98,286 | +829 | 56,227 | 220 | 42,668 | 57.0 | 100.0 | 98.9 (98.9) | 14 |
 | Italy | IT | 95 | 115,267 | 114,149 | +1,118 | 69,410 | 601 | 45,256 | 60.7 | 100.0 | 99.1 (99.1) | 3 |
-| **Total** | | | **1,199,222** | **1,184,844** | **+14,378** | **784,996** | **3,001** | **411,225** | **65.7** | **99.99** | | **458** |
+| **Total** | | | **1,199,216** | **1,184,844** | **+14,372** | **784,995** | **3,001** | **411,220** | **65.7** | **99.99** | | **464** |
 
 Malaysia and Singapore share one extract and one run (88). Australia's 99.9 % timezone coverage is the 72
 documented exceptions. Admin region coverage is 99.9–100.0 % in every country. *Mapped* and *associated* boundaries
@@ -86,13 +87,13 @@ are OSM geometry, not verified geofences.
 
 | Measure | Sprint 1 (`774797d`) | Closure | Note |
 |---|---:|---:|---|
-| Active venues | 1,184,844 | 1,199,222 | +14,378 (B-33: +13,590; rules v4 correction: −181) |
+| Active venues | 1,184,844 | 1,199,216 | +14,372 (B-33: +13,590; rules v4: −181; v5: −6) |
 | Destination rows (active + inactive) | 1,184,871 | 1,199,680 | |
-| Inactive venues | 27 | 458 | Kept, never deleted (`source_removed`, `merged`); 181 from the v4 correction |
-| Mapped / associated / point-only | 782,003 / 2,990 / 399,851 | 784,996 / 3,001 / 411,225 | Most new venues are OSM nodes (passes, valleys, memorials) |
+| Inactive venues | 27 | 464 | Kept, never deleted (`source_removed`, `merged`); 187 net from the v4/v5 corrections |
+| Mapped / associated / point-only | 782,003 / 2,990 / 399,851 | 784,995 / 3,001 / 411,220 | Most new venues are OSM nodes (passes, valleys, memorials) |
 | Boundary coverage | 66.3 % | 65.7 % | |
 | Timezone coverage | 58.2 % | 99.99 % | US, CA, AU were null; 72 AU venues null by design |
-| Venue rules | v1 (all extracts) | v3 imports (all 13 extracts) + v4 correction | Digests `2aea78427cb7` → `b49e59a72c6f`; the next refresh of each extract runs v4 |
+| Venue rules | v1 (all extracts) | v3 imports (all 13 extracts) + v4/v5 corrections | Digests `2aea78427cb7` → `b49e59a72c6f` → `1b98e37ef4f3`; the next refresh of each extract runs v5 |
 | OSM alias rows | 1,196,456 | 1,211,545 | |
 | `places` rows | — | 176,142 | 176,366 before migration 0010 removed 224 synthetic rows |
 | Database size (`rova`) | 2,788 MB | 4,790.5 MB | Includes dead space from re-imports; a restored copy of the same catalogue is 3,056 MB |
@@ -196,7 +197,7 @@ controlled A/B replay on the 359,014 US rows found no difference from idle (near
 |---|---|
 | Sprint 1 full import (14 countries, rules v1) | 40.2 GB download; about 2.7 h processing; peak RSS 2.7 GB; peak temporary disk 12.7 GB (US); peak staging 9.5 GB (US) |
 | B-33 refresh (10 extracts, rules v3) | 35.93 GB download; 2.84 h wrapper wall time; 3.09 importer CPU-hours (incomplete: runs 97 and 132 were killed before CPU was recorded; PostgreSQL server CPU not included); peak RSS 3.53 GB (US), 3.22 GB (Canada); peak temporary disk 12.72 GB (US); peak staging 8.63 GB (US) |
-| Open-data export | After rules v4: 490 s, validation 149 s, release 972,135,984 bytes. Earlier: 499 s; full run 495.9 s and 179.8 MiB peak RSS; validation 116.4 s, 211.5 MiB |
+| Open-data export | After rules v5: 498 s, validation 151 s, release 972,135,632 bytes; FR/GB/SG reproducibility re-export 71 s. After v4: 490 s. Earlier: 499 s; full run 495.9 s and 179.8 MiB peak RSS; validation 116.4 s, 211.5 MiB |
 | Backup / restore (path B) | Dump 1,796,676,157 bytes in 169.2 s; restore 138.7 s; peak free disk 4.85 GB (dump + restored database) |
 | Backend test suite | 230 s, peak RSS 1,040 MiB |
 | Database | 4,790.5 MB on disk (`rova`, with dead space); restored copy 3,056 MB |
@@ -221,7 +222,7 @@ granted); a Plan B production host about $24–56/month (INFRASTRUCTURE_COST_POL
 |---|---|
 | ODbL technical requirements (attribution in API, Android, map; ODbL notice; open-data export with LICENSE, ATTRIBUTION, SCHEMA, manifest, SHA256SUMS) | **Technically implemented** and tested (OSM_LICENSING.md § 4–6) |
 | Legal confirmation | **Outstanding.** No lawyer has reviewed it. ROVA must not describe its OSM use as legally compliant (OSM_LICENSING.md § 7 item 2; questions 3a–3g) |
-| ROVA-OpenData | **Ready for publication, not published.** Documents staged in `/projects/sandbox/ROVA-OpenData/` (repository URL `https://github.com/TirthC27/ROVA-OpenData` filled in); data regenerated after rules v4 and validated in `/projects/sandbox/ROVA-OpenData-export/`. No repository, release or upload exists |
+| ROVA-OpenData | **Ready for publication, not published.** Documents staged in `/projects/sandbox/ROVA-OpenData/` (repository URL `https://github.com/TirthC27/ROVA-OpenData` filled in); data regenerated after rules v5, validated and reproduced in `/projects/sandbox/ROVA-OpenData-export/` (superseded v3/v4 exports deleted; manifests in `docs/backend/venues/open_data_history/`). No repository, release or upload exists |
 | Blocking inputs | Founder's final approval; **official public contact e-mail** (README placeholder `<CONTACT EMAIL: …>`); then an export from the production database and `ROVA_OPEN_DATA_URL` in production. GitHub owner decided: `TirthC27` |
 
 ## 8. Infrastructure status
@@ -236,31 +237,24 @@ granted); a Plan B production host about $24–56/month (INFRASTRUCTURE_COST_POL
 | Credits | **Not assumed.** AWS Activate is not applied for or not confirmed; no AWS account exists in the records |
 | Importer packaging | The API image (`backend/Dockerfile`) contains neither `scripts/` nor the `ingest` group; the refresh runs from a backend checkout with `uv sync --group ingest` |
 
-## 9. Remaining founder decisions
+## 9. Open items: founder approval or external legal review only
 
-1. **Publish ROVA-OpenData:** final approval of the content in OPEN_DATA_EXPORT_PREVIEW.md (owner `TirthC27`
-   decided; the repository is created only after approval).
-2. **Official public contact e-mail** for the ROVA-OpenData README (and, separately, `ROVA_SUPPORT_EMAIL` /
-   `ROVA_TRAVEL_AGENCY_CONTACT_EMAIL`, B-06).
-3. **Legal review:** appoint a lawyer for the ODbL questions in OSM_LICENSING.md § 7 (Produced Work vs
-   database, terms-of-service wording, contents licence, update period). Formal sign-off is outstanding.
-4. **Plan A or Plan B:** apply for AWS Activate and report the outcome (amount, expiry), or choose Plan B. Both
-   plans stay maintained; credits are not assumed.
-5. **Production API and database host** (B-07). Preference `ap-south-1` is recorded; the concrete host,
-   database option (RDS, self-managed, or outside AWS) and spend limit are open. No paid production
-   infrastructure is provisioned without authorization.
-6. **Object storage:** approve the R2 steps in R2_STORAGE_EVALUATION.md § 10 (Cloudflare account, subscription
-   checkout with a payment method, one private bucket with location hint `apac`, bucket-scoped tokens, acceptance
-   run).
-7. **Database backups on R2:** not allowed until the privacy (DPDP) and storage-location review is done; the
-   review itself is a founder/legal action.
-8. **Refresh host** (B-32): existing worker host, authorized developer machine, or temporary VM.
-9. **Live catalogue load:** when the live database may receive the venue catalogue, and by which path (A: re-import,
-   new ids; B: restore, development ids). The live database stays empty until then.
-10. **`heritage=2` trade-off (optional):** v4 drops about 20 under-tagged US house museums together with about 85
-    private houses and offices (HERITAGE2_AUDIT.md). Keep (default) or reverse.
+1. **ROVA-OpenData publication:** final approval of OPEN_DATA_EXPORT_PREVIEW.md and the **official public contact
+   e-mail** for its README (owner `TirthC27` decided; the repository is created only after approval).
+2. **Legal review (external):** a lawyer's sign-off on the ODbL questions in OSM_LICENSING.md § 7. Until then ROVA
+   must not describe its OpenStreetMap use as legally compliant.
+3. **Hosting plan and host (B-07, B-32):** AWS Activate outcome, then Plan A or Plan B, the production API/database
+   host in `ap-south-1` (preferred) and its spend limit, and the refresh host. No paid infrastructure until approved.
+4. **Cloudflare R2:** account, subscription checkout (payment method), private bucket and tokens, acceptance run
+   (R2_STORAGE_EVALUATION.md § 10).
+5. **Database backups off-host (privacy/legal):** whether production backups may ever be stored on R2 or S3 needs
+   the DPDP and storage-location review; not allowed until then.
+6. **Live catalogue load:** when the live database may receive the venue catalogue, and by which path (A: re-import,
+   new ids; B: restore, development ids).
+7. **Contact addresses for the app (B-06):** `ROVA_SUPPORT_EMAIL` / `ROVA_TRAVEL_AGENCY_CONTACT_EMAIL`.
 
-Decided on 2026-12-25 and no longer open: GitHub owner `TirthC27`; onboarding copy "Discover hidden gems." (A-COPY-02).
+Decided on 2026-12-25: GitHub owner `TirthC27`; onboarding copy "Discover hidden gems." (A-COPY-02); both AWS
+strategies maintained, credits not assumed; R2 preferred subject to validation; no database backups on R2 for now.
 
 ## 9a. Security finding during closure
 
@@ -282,10 +276,9 @@ format. The exception stays, with explicit removal and re-assessment conditions 
 
 **Data**
 
-* `heritage=2` (v4): residual errors that tags cannot separate (7 road segments with a street name, about 9 French
-  buildings named after their occupant), and about 20 under-tagged US house museums excluded on purpose
-  (HERITAGE2_AUDIT.md). Two venues (Château de la Chipaudière, Houblon's Almshouses) get their v4 primary object
-  on the next refresh. `heritage=1` admits a few whole towns (not audited).
+* `heritage=2` (v4/v5): unreviewed plain NRHP buildings stay excluded even where some are museums; 10 verified ones
+  were restored by a curated list (HERITAGE2_AUDIT.md). The 16 known residual errors are excluded. `heritage=1`
+  admits a few whole towns (not audited). Up to 4 point venues may gain a Type B boundary on the next refresh.
 * Locality stays low where OSM has few containing areas: India 36.5 %, Malaysia 32.1 %, Great Britain 53.3 %.
 * 72 Australian remote-island venues have no timezone, by design (TIMEZONE_EXCEPTIONS.md). About 1,500 border
   venues carry a neighbouring country's zone.
@@ -312,10 +305,8 @@ format. The exception stays, with explicit removal and re-assessment conditions 
 * `ruff format --check` fails on 4 pre-existing files (left unchanged).
 * The live-marker test was not run.
 * Android: no device or emulator checks; `subcategory`, `venue` and the boundary response are not mapped to the
-  domain (no screen uses them). The Hidden Gems cards show the gem photo **without a photo credit** (other screens
-  show licensed photos only with their credit, CC-20); found during § 11, not changed because it is outside the
-  requested OSM venue credit.
-* The venue runs still record rules version 3; the scheduler treats every extract as due for version 4 on its next
+  domain (no screen uses them).
+* The venue runs still record rules version 3; the scheduler treats every extract as due for version 5 on its next
   run (HERITAGE2_AUDIT.md, "Effect on refreshes").
 
 **Not done (out of scope or awaiting decisions)**
@@ -344,3 +335,31 @@ approval is not assumed; no paid production infrastructure without authorization
 compatibility, cost and security validation; no production database backups on R2 until the privacy and
 storage-location review (INFRASTRUCTURE_COST_POLICY.md § 11–12, R2_STORAGE_EVALUATION.md § 10); ROVA-OpenData
 ready and waiting for final approval and the contact e-mail; formal legal sign-off outstanding.
+
+## 12. Last corrections (rules v5, Hidden Gems photo credits, export clean-up)
+
+| # | Request | Done | Evidence |
+|---|---|---|---|
+| 1 | Hidden Gems photo credits | A gem photo is shown only with its credit (same rule as Quiet Nearby and the destination page); the front card has the destination page's info button on the photo, opening attribution and licence. No other layout or copy change | `HiddenGemsPhotoCreditTest` (4), `HiddenGemsViewModelTest` (15): 19 passed; `verifyExcludedFeatures` PASS |
+| 2 | Old OpenData export | The v5 export (19:46 UTC) was validated (ok, counts equal to the database) and reproduced (FR, GB, SG byte-identical). Every file of the v3, v4 and v5 exports matched its manifest and `SHA256SUMS` (0 mismatches). The v3 and v4 export directories (928 MB each) were deleted; their `manifest.json` and `SHA256SUMS` are kept | `open_data_history/` (README, 3 manifests, 3 checksum files); OPEN_DATA_EXPORT_PREVIEW.md |
+| 3 | House museums | 25 removed sites checked against official operator sources. **10 restored** (verified public, not represented by another venue); 10 already represented by a separate museum or historic-site venue; 5 not restored (private, no tours, unverified or weak evidence). General plain-NRHP exclusion unchanged | HERITAGE2_AUDIT.md "Curated review"; `heritage2_correction.json` `v5` |
+| 4 | Ambiguous venues | The 16 road segments and occupant-named buildings are excluded (`curated_unsuitable`) and inactive | Same |
+| 5 | Two pending corrections | Applied directly with 3 small OSM API reads: Malouinière de la Chipaudière (`castle`/`manor`, mapped 458 m²), Houblon's Almshouses (`monument`, point) | Same |
+
+Impact check: v4 vs v5 on all 8,322 fetched OSM objects changes exactly those 26 objects. Active venues
+1,199,222 → **1,199,216**. Tests run: the 6 venue test files (171 passed) and the affected Android module; the
+backend CI runs the full suite on the pushed commit (§ 4.3). Not repeated: country re-imports, the query benchmark,
+other Android modules, the Docker timezone workflow.
+
+## 13. Final Sprint 1 closure status
+
+| Area | Status |
+|---|---|
+| Venue catalogue | **Closed (development).** 14 countries, 1,199,216 active venues, rules v5 result in the database; production catalogue not loaded |
+| API contract | **Closed.** 0.7.0 (additive), Android pinned |
+| Android | **Closed (unit level).** Venue and photo credits on every venue list; no device or emulator run |
+| Tests and CI | **Green.** See § 4 |
+| Licensing (B-31) | **Technical part closed.** Publication and legal review open (§ 9 items 1–2) |
+| Infrastructure (B-07, B-32) | **Open, awaiting founder decisions** (§ 9 items 3–5). Production is not operational; $0 spent |
+| Sprint 1 development | **Stopped.** Sprint 2 has not started |
+

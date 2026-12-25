@@ -1,7 +1,8 @@
 # `heritage=2` audit: United States and France (rules v4)
 
 Date: 2026-12-25. Database: development catalogue in the Kiro Cloud sandbox (no production database exists).
-Rules: version 3 (digest `2aea78427cb7`) → version 4 (digest `b49e59a72c6f`). Correction record:
+Rules: version 3 (digest `2aea78427cb7`) → version 4 (digest `b49e59a72c6f`) → version 5 (digest `1b98e37ef4f3`,
+curated review, [below](#curated-review-rules-v5-2026-12-25)). Correction record:
 [`heritage2_correction.json`](heritage2_correction.json).
 
 ## Why
@@ -103,31 +104,14 @@ hospital); "Office de Tourisme"; six French working farms.
 
 ### Known trade-offs and residual errors
 
-* **Under-tagged US house museums are lost.** Some of the 108 plain NRHP buildings are museums or state historic
-  sites that OSM does not tag as such. From general knowledge (not verified on site): Joseph Priestley House,
-  Moffatt-Ladd House, MacPheadris–Warner House, Wentworth–Coolidge Mansion, Wentworth-Gardner House, Hollenberg
-  Pony Express Station, Redcliffe Plantation, Old State Capitol, Buccleuch Mansion, George W Norris Home, Marland
-  Mansion, Traveller's Rest, Alexander Campbell Mansion, Sequoyah's Cabin, Boyhood Home of Sinclair Lewis,
-  Bernhard Warkentin Homestead, Historic General Dodge House, Muscle Shoals Sound Studio and Governor's Mansion
-  (Texas). That is about 20, against about 85 private houses, offices, flats and commercial buildings removed.
-  Rokeby (a museum farm mapped as `landuse=farmyard`) and Jackson Covered Bridge (TIGER-named road segment) are
-  also lost. Two of these stay in the catalogue through separate OSM objects: the museum points "Warner House
-  Museum" and "Robeby Museum" (sic, OSM spelling) are active `museum` venues. They come back on the next refresh after OSM adds `tourism=museum` or `tourism=attraction`. This is
-  a precision-over-recall choice like the earlier GB `wikidata` and lake-area decisions. To reverse it, delete
-  the last `unless` entry of the `heritage=2` rule.
-* **Residual false positives that tags cannot separate** (kept, 16):
-  * 6 US and 1 French road segments carrying a street name with no `tiger:name_base` ("Adams Avenue", "Gray
-    Hill Road", "Battle Creek Road", "Main Street" (Burton Brook Bridge), "South Street", "US Highway 281",
-    "Rue Saint-Antoine"). Their `bridge:name` differs from `name`, but the rule language cannot compare two
-    tags.
-  * About 9 French plain buildings named after their current occupant ("France 3 Alsace", "Conseil
-    Départemental des Deux-Sèvres", "Hôtel de Police", "Tribunal de commerce", "Chambre de commerce et
-    d'industrie", two "Hôtel de la Préfecture").
-* **Left for the next refresh (2).** Château de la Chipaudière (FR) and Houblon's Almshouses (GB) are groups
-  whose primary object is now excluded, but a merged object is still a venue (`castle`, `monument`). A v4
-  re-import keeps the destination and switches its primary object and geometry. That cannot be reproduced
-  without the extract, so both rows are unchanged until their country is next refreshed. Neither is a false
-  positive.
+* **Under-tagged US house museums.** v4 excluded some museums mapped only as plain NRHP buildings. The v5 curated
+  review restored the 10 with official evidence of public access that no other venue represents; 10 more were
+  already represented by a separate museum or historic-site venue (see [Curated review](#curated-review-rules-v5-2026-12-25)).
+  Unreviewed plain NRHP buildings stay excluded.
+* **Residual false positives (resolved in v5).** The 16 road segments and occupant-named buildings that tags
+  could not separate are excluded by the v5 curated list.
+* **Primary-object corrections (resolved in v5).** Château de la Chipaudière and Houblon's Almshouses were
+  updated directly (below).
 * `heritage=1` (UNESCO) was not in scope. It also admits a few whole towns (for example "Vichy", "Provins").
 
 ## Rule language change
@@ -142,13 +126,116 @@ the C++ pre-filter needs present keys. It is also rejected in a list and in excl
 
 ## Effect on refreshes
 
-The rules digest changed, so the scheduler (`schedule.py`) considers every extract due on its next run. The
-correction above already gives the database the v4 result, so that refresh changes nothing for these rows except
-the 2 listed above. In production there is no catalogue yet: the first import runs with v4.
+The rules digest changed (v4, then v5), so the scheduler (`schedule.py`) considers every extract due on its next
+run. The corrections above already give the database the v5 result for every affected row, so that refresh changes
+nothing for them, apart from at most 4 possible Type B boundary additions (above) and the locality/timezone
+lookups of the 2 corrected rows. In production there is no catalogue yet: the first import runs with v5.
 
 ## Derived artefacts updated
 
-* `COVERAGE_REPORT.md` / `coverage_report.json`: counts regenerated. The query benchmark was not re-run because
-  181 venues (0.015 %) do not change query plans.
-* ROVA-OpenData export regenerated (18:48 UTC) and validated: ok, counts equal to the database
-  (`OPEN_DATA_EXPORT_PREVIEW.md`).
+* `COVERAGE_REPORT.md` / `coverage_report.json`: counts regenerated after v5. The query benchmark was not re-run:
+  187 fewer active venues (0.016 %) do not change query plans.
+* ROVA-OpenData export regenerated after v5 (19:46 UTC), validated (ok, counts equal to the database) and
+  reproduced (FR, GB, SG byte-identical). Superseded exports: manifests in `open_data_history/`.
+
+## Curated review (rules v5, 2026-12-25)
+
+Owner request: restore only removed sites that are independently verified public attractions, exclude the
+remaining questionable venues, and apply the two pending primary-object corrections, all without country
+re-imports. Rules v5 (digest `1b98e37ef4f3`) adds two curated entries keyed by Wikidata id (one by `wikipedia`
+where OSM has no `wikidata` tag), both limited to `heritage=2` objects. The general v4 exclusions, including
+the plain NRHP building exclusion, are unchanged.
+
+Impact check before applying: v4 and v5 were run on all 8,322 fetched OSM objects. Exactly the 26 objects below
+change result; nothing else does.
+
+### Removed sites reviewed (25)
+
+Evidence was collected from the operator's own website (state historic sites agencies, the National Park Service,
+the museum or its nonprofit), fetched 2026-12-25. A site was restored only if (1) an official source shows the
+public can visit (published hours, public tours or bookings, or for the bridge a county visitor route), and (2) no
+other active venue already represents it nearby.
+
+| Site | Verdict | Decision | Official source / reason |
+|---|---|---|---|
+| Alexander Campbell Mansion | verified_public | **Restored** (`heritage_site`) | <https://discipleshistory.org/about/tour-campbell-mansion/> |
+| Arvada Flour Mill | verified_public | **Restored** (`heritage_site`) | <https://historyarvada.org/visit-us/> |
+| Boyhood Home of Sinclair Lewis | verified_public | **Restored** (`heritage_site`) | <https://www.sinclairlewisfoundation.org/boyhood-home> |
+| Buccleuch Mansion | verified_public | **Restored** (`heritage_site`) | <https://www.jerseybluedar.org/visit.html> |
+| Governor's Mansion | verified_public | **Restored** (`heritage_site`) | <https://gov.texas.gov/first-lady/tours> |
+| Historic General Dodge House | verified_public | **Restored** (`heritage_site`) | <https://www.dodgehouse.org/visit-tours-admissions/> |
+| Jackson / Rockport Bridge | verified_public | **Restored** (`heritage_site`) | <https://www.coveredbridges.com/covered-bridges-list/jackson-covered-bridge-28> |
+| Joseph Priestley House | verified_public | **Restored** (`heritage_site`) | <https://joseph-priestley-house.org/visit/> |
+| Muscle Shoals Sound Studio | verified_public | **Restored** (`heritage_site`) | <https://muscleshoalssoundstudio.org/pages/visit> |
+| Wentworth-Gardner House | verified_public | **Restored** (`heritage_site`) | <https://www.wentworth-gardner.org/visit> |
+| Bernhard Warkentin Homestead | unverified | Not restored: unverified | Private farm; no operator, hours or tours found |
+| Daniel Webster Family Home | not_public | Not restored | Now a veterans housing campus; no tours |
+| George W Norris Home | verified_public | Not restored: already represented | Active venue nearby: Senator George Norris State Historical Site (38 m) |
+| Hollenberg Pony Express Station | verified_public | Not restored: already represented | Active venue nearby: Hollenberg Pony Express Station Visitor Center (247 m) and Hollenberg Station State Historic Site |
+| MacPheadris–Warner House | verified_public | Not restored: already represented | Active venue nearby: Warner House Museum (museum, 3 m) |
+| Marland Mansion | verified_public | Not restored: already represented | Active venue nearby: Marland Manson (castle, 20 m) |
+| Moffatt-Ladd House | verified_public | Not restored: already represented | Active venue nearby: Moffatt-Ladd House Museum (museum, 117 m) |
+| Northeast Entrance Station | verified_public | Not restored: already represented | Active venue nearby: Northeast Entrance Station (historic_site, 136 m) |
+| Old Koloa Sugar Mill | verified_public | Not restored: evidence too weak | Only an NPS page last updated 2019; no current operator or access page |
+| Old State Capitol | unverified | Not restored: unverified | Museum moved out; building is Georgia Military College; no fetchable official access page |
+| Redcliffe Plantation | verified_public | Not restored: already represented | Active venue nearby: Redcliffe Plantation State Historic Site (117 m) |
+| Rokeby | verified_public | Not restored: already represented | Active venue nearby: Robeby Museum (museum, 13 m) |
+| Sequoyah's Cabin | verified_public | Not restored: already represented | Active venue nearby: Sequoyah’s Cabin Museum (86 m) and Sequoyah's Cabin (museum, 333 m) |
+| Traveller's Rest | not_public | Not restored | Private property on a private lane |
+| Wentworth–Coolidge Mansion | verified_public | Not restored: already represented | Active venue nearby: Wentworth Coolidge State Historical Site (104 m) |
+
+Several restored sites are seasonal or by reservation (Joseph Priestley House, Wentworth-Gardner House, Boyhood
+Home of Sinclair Lewis, Buccleuch Mansion, Arvada Flour Mill, Alexander Campbell Mansion, Governor's Mansion). The
+catalogue does not claim opening hours for them (OSM has none), so the app shows hours as unknown.
+
+### Questionable venues excluded (16)
+
+Each of these is listed heritage, but the OSM object is either a road segment named after the road (the listed
+bridge carries its own `bridge:name`) or a building named after the office that occupies it. Whether the public can
+visit could not be established from the data, so v5 excludes them (`curated_unsuitable`, Wikidata ids in
+`venue_rules.yaml`) and the development database marks them inactive (`source_removed`).
+
+| Country | OSM object | Name in OSM | Listed as (Wikipedia) |
+|---|---|---|---|
+| FR | `relation/2089489` | Hôtel de la Préfecture | fr:Hôtel de préfecture du Calvados |
+| FR | `way/35378763` | Rue Saint-Antoine | fr:Pont Saint-Antoine (Clisson) |
+| FR | `way/39609222` | Hôtel de la Préfecture | fr:Hôtel de Klinglin |
+| FR | `way/40280903` | Haras national de Strasbourg | fr:Haras national de Strasbourg |
+| FR | `way/62264552` | France 3 Alsace | fr:Maison de la Radio (Strasbourg) |
+| FR | `way/74179638` | Conseil Départemental des Deux-Sèvres | fr:Caserne Duguesclin |
+| FR | `way/74630231` | Hôtel de Police | fr:Quartier de Noailles (Versailles) |
+| FR | `way/79758303` | Chambre de commerce et d'industrie (CCI) | fr:Hôtel de la Bourse |
+| FR | `way/124979471` | Tribunal de commerce | fr:Tribunal de commerce |
+| FR | `way/153704783` | Service Inter-régional de Traitement de l'Information | fr:Service inter-régional de traitement de l'information |
+| US | `way/49820094` | Adams Avenue | en:Adams Avenue Bridge |
+| US | `way/55743514` | Gray Hill Road | en:Factory Bridge |
+| US | `way/258798285` | Battle Creek Road | en:Coyote Creek Bridge |
+| US | `way/487161370` | Main Street | en:Bridge No. 2305 |
+| US | `way/512992279` | South Street | en:South Street Bridge (Poultney, Vermont) |
+| US | `way/756455789` | US Highway 281 | en:US 281 Bridge at the Brazos River |
+
+### The two pending primary-object corrections (applied)
+
+Both used one OSM API read each (`way/94684671/full`, `node/1634148645`, plus one small `map` read to check for a
+Type B outline). The values match what a re-import with v5 produces for the group:
+
+| Venue | Before | After |
+|---|---|---|
+| Château de la Chipaudière (FR) | `heritage_site`, primary `way/305880268` (`landuse=residential` estate, 87,506 m²) | **Malouinière de la Chipaudière**, `castle` / `manor`, primary `way/94684671` (`historic=manor` building), mapped boundary 458 m², location on the building |
+| Houblon's Almshouses (GB) | `heritage_site`, primary `way/835440208` (`landuse=residential`, 920 m²) | `monument`, primary `node/1634148645` (`historic=monument`), point only: the only nearby outlines are named shops and unnamed houses, so no Type B boundary applies |
+
+The old primary refs stay as `merged` refs of the same destinations, so stable ids are kept if they qualify again.
+Place, locality, region and timezone were kept: the importer had merged each new primary into the same group (same
+site), and the timezone and locality lookups were not re-run for these two rows.
+
+### Result
+
+| | After v4 | After v5 |
+|---|---:|---:|
+| Active venues | 1,199,222 | **1,199,216** (+10 restored, −16 excluded) |
+| Inactive venues | 458 | 464 |
+| `heritage_site` | 2,192 | 2,184 |
+
+Tests: `test_heritage2_v5_restores_only_verified_public_sites`, `test_heritage2_v5_keeps_the_general_nrhp_exclusion`,
+`test_heritage2_v5_curated_unsuitable_are_rejected`, `test_curated_exclusion_does_not_touch_other_objects_with_the_id`.
+Record: `heritage2_correction.json` (`v5`).

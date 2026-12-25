@@ -12,7 +12,7 @@
 #   require_any: the object must also carry at least one of these signals (key, or key=value). Used to keep
 #            ordinary, non-tourist objects (a neighbourhood church, an unnamed rock) out of discovery.
 #   Rules are evaluated top to bottom and the first match wins, so more specific rules come first.
-version: 4
+version: 5
 
 # Signals that an object is a destination people travel to, rather than an everyday local facility.
 # (`tourism` counts only with attraction values: tourism=hotel is not a notability signal.)
@@ -88,6 +88,14 @@ categories:
 
 # Applied before the rules to every object that a rule would match. Reason codes appear in reports.
 exclude:
+  # v5 curated review (docs/backend/venues/HERITAGE2_AUDIT.md, "Curated review"): National Register / monument
+  # historique entries whose OSM object is a road segment named after the road, or a building named after the
+  # office that occupies it. Their suitability as a visitor destination could not be established, so they are
+  # not recommended. Keyed by Wikidata id and limited to heritage=2 objects.
+  - reason: curated_unsuitable
+    match:
+      heritage: "2"
+      wikidata: [Q4680294, Q5428764, Q5180049, Q29468824, Q25247919, Q7875823, Q3396714, Q3146100, Q2377788, Q14628585, Q14628590, Q22975612, Q22923952, Q17347074, Q15953427, Q51796734]
   - {reason: private_access, match: {access: [private, "no", military]}}
   - {reason: military, match: {military: "*"}}
   - {reason: military, match: {landuse: military}}
@@ -181,6 +189,16 @@ rules:
   - {category: landmark, match: {man_made: lighthouse}}
   - {category: landmark, match: {man_made: [obelisk, windmill, watermill]}, subcategory_from: man_made, require_any: *notability}
   # Mappers often tag resorts, hotels and restaurants as attractions; such names are excluded (Goa validation).
+  # v5 curated review: plain National Register buildings and one road bridge that the v4 heritage=2 exclusions
+  # remove but that an official operator source shows are open to the public (museum hours, public tours or a
+  # county visitor route; evidence in HERITAGE2_AUDIT.md, "Curated review"). Only these ids; the general
+  # exclusions below stay unchanged.
+  - category: heritage_site
+    match:
+      heritage: "2"
+      wikidata: [Q3185521, Q7707718, Q4982459, Q6117061, Q679366, Q4718520, Q7982995, Q7522028, Q5607528]
+  - category: heritage_site
+    match: {heritage: "2", wikipedia: "en:Arvada Flour Mill"}
   # National-level heritage (e.g. ASI monuments in India) that no more specific rule above covers (India audit,
   # v2; placed last in v3 so museums, memorials, parks and lighthouses keep their own category and sensitivity).
   # Wikidata alone is not enough: most British listed buildings (heritage=2) carry one (GB check, v2).
