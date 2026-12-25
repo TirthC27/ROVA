@@ -30,7 +30,7 @@ from app.domains.support.router import router as support_router
 from app.domains.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
-CONTRACT_VERSION = "0.5.0"
+CONTRACT_VERSION = "0.6.0"
 
 DESCRIPTION = """
 ROVA backend API. Conventions (docs/backend/API_ROUTES.md):

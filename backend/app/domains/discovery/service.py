@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections.abc import Iterable
 from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -11,6 +12,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
+from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.geo import bbox_envelope, distance_m, lat_expr, lon_expr, within_radius
 from app.core.models import DataSource
@@ -23,6 +25,7 @@ from app.domains.discovery.models import (
     DestinationPhoto,
     Place,
 )
+from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.discovery.schemas import (
     Attribution,
     BoundaryInfo,
@@ -58,14 +61,65 @@ async def sources_map(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.U
     return {s.id: s for s in (await session.scalars(select(DataSource).where(DataSource.id.in_(ids)))).all()}
 
 
+# ODbL 4.3 notice for Produced Works (API responses, app screens) that contain content from an ODbL database.
+ODBL_NOTICE = "Contains information from {name}, which is made available under the Open Database License (ODbL)."
+# Added only once ROVA_OPEN_DATA_URL is set: the derived database is then actually offered there (ODbL 4.6).
+DERIVED_DATABASE_NOTICE = " ROVA's venue database derived from it is available under the ODbL at {url}."
+
+
+def is_odbl(src: DataSource) -> bool:
+    return src.license_name.upper().startswith("ODBL")
+
+
 def attribution(src: DataSource, source_url: str | None = None) -> Attribution:
+    notice = database_url = None
+    if is_odbl(src):
+        database_url = get_settings().open_data_url
+        notice = ODBL_NOTICE.format(name=src.name)
+        if database_url:
+            notice += DERIVED_DATABASE_NOTICE.format(url=database_url)
     return Attribution(
         source_name=src.name,
         license_name=src.license_name,
         license_url=src.license_url,
         text=src.attribution_text,
         source_url=source_url,
+        attribution_url=src.terms_url,
+        license_notice=notice,
+        database_url=database_url,
     )
+
+
+async def _osm_source(session: AsyncSession) -> DataSource | None:
+    return await session.scalar(select(DataSource).where(DataSource.key == OSM_SOURCE["key"]))
+
+
+async def attributions_for(
+    session: AsyncSession,
+    destinations: Iterable[Destination] = (),
+    places: Iterable[Place] = (),
+    place_ids: Iterable[uuid.UUID] = (),
+    source_ids: Iterable[uuid.UUID] = (),
+) -> list[Attribution]:
+    """Distinct data sources of the destinations and places shown in a response: each destination's source, the
+    source of its place, and OpenStreetMap for destinations of another source that carry OSM-derived fields
+    (`osm_type` set: name variants, subcategory, boundary, region, timezone). Sources with the same name, licence
+    and text (the two OpenStreetMap source rows) appear once. Photos are attributed per photo, not here."""
+    dests = list(destinations)
+    ids = {d.source_id for d in dests} | {p.source_id for p in places} | set(source_ids)
+    pids = {d.place_id for d in dests if d.place_id} | set(place_ids)
+    if pids:
+        ids |= set((await session.scalars(select(Place.source_id).where(Place.id.in_(pids)).distinct())).all())
+    srcs = list((await sources_map(session, ids)).values())
+    if any(d.osm_type is not None for d in dests) and not any(s.key == OSM_SOURCE["key"] for s in srcs):
+        osm = await _osm_source(session)
+        if osm is not None:
+            srcs.append(osm)
+    out: dict[tuple[str, str, str], Attribution] = {}
+    for src in sorted(srcs, key=lambda s: (s.name, s.license_name, s.key)):
+        a = attribution(src)
+        out.setdefault((a.source_name, a.license_name, a.text), a)
+    return list(out.values())
 
 
 def base_query(lat: float | None = None, lon: float | None = None) -> Select:
@@ -236,6 +290,7 @@ async def destination_detail(
             )
         )
     lat, lon = summary.location.lat, summary.location.lon
+    related = await summaries(session, list(rel_rows))
     return DestinationDetail(
         **summary.model_dump(),
         description=d.description,
@@ -243,11 +298,16 @@ async def destination_detail(
         photos=[photo_out(p, srcs[p.source_id]) for p in photos],
         opening_hours=opening_hours(d, srcs[d.hours_source_id].name if d.hours_source_id else None),
         provenance=attribution(srcs[d.source_id], d.source_url),
-        related=await summaries(session, list(rel_rows)),
+        related=related,
         navigation=Navigation(destination=GeoPoint(lat=lat, lon=lon), geo_uri=f"geo:{lat},{lon}?q={lat},{lon}"),
         in_wishlist=in_wishlist,
         updated_at=d.updated_at,
         venue=await venue_info(session, d),
+        attributions=await attributions_for(
+            session,
+            [d, *(r[0] for r in rel_rows)],
+            source_ids={x for x in (d.description_source_id, d.hours_source_id) if x},
+        ),
     )
 
 
@@ -315,7 +375,10 @@ async def destination_boundary(
     )
     if d is None:
         return None
-    src = await session.get(DataSource, d.source_id)
+    # The geometry of a destination with OSM identity comes from OpenStreetMap, also when the destination itself
+    # was created from another source (e.g. a Wikidata destination enriched by the venue pipeline).
+    src = await _osm_source(session) if d.osm_type is not None else None
+    src = src or await session.get(DataSource, d.source_id)
     assert src is not None
     geometry = None
     vertices = None

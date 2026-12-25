@@ -197,3 +197,109 @@ async def test_geospatial_queries_use_the_gist_index(session):
         ).scalar()
         plans.append(json.dumps(plan))
     assert all("idx_destinations_location" in p for p in plans), plans
+
+
+# --- Attribution (ODbL 4.3 notices; docs/backend/venues/OSM_LICENSING.md) ------------------------------------
+
+OSM_COPYRIGHT = "https://www.openstreetmap.org/copyright"
+
+
+def _osm_only(attributions: list[dict]) -> dict:
+    """Exactly one OpenStreetMap entry (venues and places share it), with the copyright link and ODbL notice."""
+    assert [a["source_name"] for a in attributions] == ["OpenStreetMap"], attributions
+    a = attributions[0]
+    assert a["text"] == "© OpenStreetMap contributors" and a["license_name"] == "ODbL 1.0"
+    assert a["attribution_url"] == OSM_COPYRIGHT
+    assert a["license_url"] == "https://opendatacommons.org/licenses/odbl/1-0/"
+    assert a["license_notice"].startswith("Contains information from OpenStreetMap")
+    assert "Open Database License (ODbL)" in a["license_notice"]
+    return a
+
+
+async def test_list_endpoints_carry_one_openstreetmap_attribution(client, imported):
+    page = (await client.get(API, params={"lat": 10.3, "lon": 70.3, "radius_m": 50_000, "limit": 50})).json()
+    assert len(page["items"]) > 6 and any(i["place"] for i in page["items"])  # venues and their OSM places
+    a = _osm_only(page["attributions"])
+    assert a["database_url"] is None  # ROVA_OPEN_DATA_URL is not set: no claim that the database is offered
+    assert "ROVA" not in a["license_notice"]
+    viewport = (await client.get(API, params={"bbox": "70.14,10.10,70.16,10.16"})).json()
+    _osm_only(viewport["attributions"])
+    explore = (await client.get("/api/v1/explore", params={"lat": 10.15, "lon": 70.15, "radius_m": 5000})).json()
+    assert explore["sections"][1]["items"]
+    _osm_only(explore["attributions"])
+    found = (await client.get("/api/v1/search", params={"q": "TEST Sunny Beach"})).json()
+    assert any(i["type"] == "destination" for i in found["items"])
+    _osm_only(found["attributions"])
+    towns = (await client.get("/api/v1/search", params={"q": "TEST Town", "type": "place"})).json()
+    assert towns["items"] and all(i["type"] == "place" for i in towns["items"])
+    _osm_only(towns["attributions"])  # places imported from OSM boundaries are attributed too
+
+
+async def test_empty_responses_have_no_attribution(client, imported):
+    explore = (await client.get("/api/v1/explore")).json()  # no location: empty sections
+    assert explore["attributions"] == []
+    empty = (await client.get(API, params={"lat": -40.0, "lon": -100.0, "radius_m": 1000})).json()
+    assert empty["items"] == [] and empty["attributions"] == []
+
+
+async def test_mixed_sources_are_listed_once_each(client, session, imported):
+    await f.destination(session, "Other Source Cove", 10.1502, 70.1502)
+    await f.destination(session, "Other Source Bay", 10.1503, 70.1503)
+    page = (await client.get(API, params={"lat": 10.15, "lon": 70.15, "radius_m": 2000})).json()
+    assert {i["name"] for i in page["items"]} >= {"TEST Sunny Beach", "TEST Other Source Cove"}
+    names = [a["source_name"] for a in page["attributions"]]
+    assert names == ["OpenStreetMap", "TEST source test-fixture"]  # distinct, sorted, no duplicates
+    other = page["attributions"][1]
+    assert other["license_notice"] is None and other["database_url"] is None  # not an ODbL source
+
+
+async def test_detail_attributions_and_open_data_url(client, session, imported, monkeypatch):
+    from app.core.config import get_settings
+
+    beach = await _id(session, "TEST Sunny Beach")
+    d = (await client.get(f"{API}/{beach}")).json()
+    _osm_only(d["attributions"])
+    assert d["provenance"]["attribution_url"] == OSM_COPYRIGHT and d["provenance"]["license_notice"]
+    assert d["provenance"]["source_url"] == "https://www.openstreetmap.org/way/1"  # unchanged
+    url = "https://github.com/TEST-owner/ROVA-OpenData"
+    monkeypatch.setattr(get_settings(), "open_data_url", url)
+    d = (await client.get(f"{API}/{beach}")).json()
+    for a in (d["provenance"], d["attributions"][0]):
+        assert a["database_url"] == url and a["license_notice"].endswith(f"available under the ODbL at {url}.")
+    b = (await client.get(f"{API}/{beach}/boundary")).json()
+    assert b["attribution"]["database_url"] == url and b["attribution"]["attribution_url"] == OSM_COPYRIGHT
+    page = (await client.get(API, params={"lat": 10.15, "lon": 70.15, "radius_m": 2000})).json()
+    assert page["attributions"][0]["database_url"] == url
+
+
+async def test_wikidata_destination_enriched_by_osm_credits_both(client, session, tmp_path):
+    """A Wikidata destination that the venue pipeline linked to an OSM object shows OSM-derived fields (names,
+    subcategory, boundary): OpenStreetMap must be credited next to Wikidata, and the boundary is OSM's."""
+    from app.core.models import DataSource
+    from app.domains.discovery.ingestion import SOURCES
+    from tests.test_venue_pipeline import run as run_pipeline
+
+    session.add(DataSource(key="wikidata", **SOURCES["wikidata"]))
+    await session.commit()
+    wd = (await f.raw(session, "select id from data_sources where key = 'wikidata'"))[0][0]
+    await f.raw(
+        session,
+        """insert into destinations (id, name, category, location, country_code, source_id, source_ref) values
+           ('00000000-0000-0000-0000-00000000a001', 'TEST Shiva Temple (Wikidata)', 'religious_site',
+            'SRID=4326;POINT(70.41 10.41)', 'IN', :wd, 'Q123')""",
+        wd=wd,
+    )
+    await session.commit()
+    await run_pipeline(tmp_path, world(), "attr")
+    did = "00000000-0000-0000-0000-00000000a001"
+    d = (await client.get(f"{API}/{did}")).json()
+    assert d["provenance"]["source_name"] == "Wikidata" and d["venue"]["osm"]
+    names = [a["source_name"] for a in d["attributions"]]
+    assert names.count("OpenStreetMap") == 1 and names.count("Wikidata") == 1
+    wiki = next(a for a in d["attributions"] if a["source_name"] == "Wikidata")
+    assert wiki["license_name"] == "CC0 1.0" and wiki["license_notice"] is None
+    b = (await client.get(f"{API}/{did}/boundary")).json()
+    assert b["boundary"]["type"] == "associated" and b["attribution"]["source_name"] == "OpenStreetMap"
+    page = (await client.get(API, params={"lat": 10.41, "lon": 70.41, "radius_m": 500})).json()
+    assert [i["id"] for i in page["items"]] == [did]
+    assert sorted(a["source_name"] for a in page["attributions"]) == ["OpenStreetMap", "Wikidata"]

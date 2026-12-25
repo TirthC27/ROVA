@@ -136,6 +136,9 @@ async def explore(
         else Availability(status="unavailable", reason="no_destinations_in_area"),
         items=await service.summaries(session, disc_rows),
     )
+    attributions = await service.attributions_for(
+        session, [r[0] for r in (*fav_rows, *disc_rows)], place_ids=[place.id] if place else []
+    )
     await session.commit()
     return ExploreResponse(
         origin=GeoPoint(lat=olat, lon=olon),
@@ -147,6 +150,7 @@ async def explore(
         sections=[fav, disc],
         hidden_gems=gems,
         freshness=service.freshness(),
+        attributions=attributions,
     )
 
 
@@ -182,7 +186,10 @@ async def _page(session: DB, rows: list, limit: int) -> DestinationPage:
         last = rows[-1]
         nxt = encode_cursor({"d": last[4] if len(last) > 4 else last[3], "id": str(last[0].id)})
     return DestinationPage(
-        items=await service.summaries(session, [r[:4] for r in rows]), next_cursor=nxt, freshness=service.freshness()
+        items=await service.summaries(session, [r[:4] for r in rows]),
+        next_cursor=nxt,
+        freshness=service.freshness(),
+        attributions=await service.attributions_for(session, [r[0] for r in rows]),
     )
 
 
@@ -322,4 +329,12 @@ async def search(
         else:
             s = dsum[r[0].id]
             items.append(SearchResult(type="destination", destination=s, location=s.location, score=round(score, 4)))
-    return SearchResponse(query=q, items=items, next_cursor=encode_cursor({"o": offset + limit}) if more else None)
+    attributions = await service.attributions_for(
+        session, [r[0] for r in dest_rows], places=[r[0] for kind, r, _ in found if kind == "place"]
+    )
+    return SearchResponse(
+        query=q,
+        items=items,
+        next_cursor=encode_cursor({"o": offset + limit}) if more else None,
+        attributions=attributions,
+    )
