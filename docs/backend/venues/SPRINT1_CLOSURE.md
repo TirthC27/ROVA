@@ -21,14 +21,14 @@ MB = 10^6 bytes, MiB = 2^20 bytes.
 | Area | Status |
 |---|---|
 | Venue catalogue (14 countries, development database `rova`) | Implemented and verified in development. All 13 extracts on venue rules v3 (digest `2aea78427cb7`). 1,199,403 active venues. Live database untouched and still empty (standing owner instruction) |
-| Backend tests | 273 passed, 0 failed, 0 skipped, 2 deselected (perf: run separately, 1 passed; live: not run) |
+| Backend tests | Local: 273 passed, 0 failed, 0 skipped, 2 deselected (perf: run separately, 1 passed; live: not run, it calls the real Wikidata API). CI on `f30aacb`: 280 passed, 2 deselected (adds 7 image-decoder tests, § 9a) |
 | Android tests | 761 unit tests, 0 failed, 3 skipped (pre-existing, `:core:maps`); contract pin 0.6.0 verified |
 | Contract | **0.6.0** (additive), SHA-256 `1bbf174222dbb57c587952c8f1fc35ca6bc240fd58360dfeb843e666903155aa`; API docs up to date; Android pins 0.6.0 |
 | Docker image timezones (B-34) | Closed: GitHub Actions run 51778480986 passed |
 | Scheduled refresh (B-32) | Mechanism validated in the sandbox only. **Production scheduling is not operational** (no host chosen) |
 | OSM licensing (B-31) | Technical requirements implemented. **Legal sign-off outstanding.** ROVA-OpenData prepared and validated locally, **not published** (awaiting founder approval and an official contact e-mail) |
 | Infrastructure | Nothing provisioned or purchased. **$0 actual spend.** Production is not operational |
-| Uncommitted work | Most Sprint 1 closure changes (migration 0010, export, refresh wrapper, storage fixes, reward-catalogue fix, Android contract adoption) are in the working tree and are committed after this documentation step. Backend CI has not yet run on them (§ 4.3) |
+| Commits and CI | All work committed and pushed to `backend/sprint1-venue-discovery` (PR #4). CI green on `f30aacb`: backend 51818912126 and 51818905614; docker-timezones 51817980033 on `5faf7bf` |
 
 This sprint does **not** make ROVA production-ready and does **not** establish legal compliance with the ODbL.
 
@@ -45,7 +45,7 @@ actions.
 | **B-33** Refresh the 10 extracts still on rules v1 | `venue_refresh.sh --max-extracts 1`, one extract per invocation, runs 90–96, 130, 131, 134 | `b33_refresh_measurements.json`: all 13 extracts rules v3, digest `2aea78427cb7`; 1,185,813 → 1,199,403 active (+13,590); 13,628 new ids; 0 baseline rows missing; 38 newly inactive; 44 ids changed primary OSM ref; 0 OSM objects shared by two active destinations; 35.93 GB downloaded; 2.84 h wrapper wall time | Yes, development database | Not run on a production database (none exists) | None. Follow-up: `heritage=2` audit for the US and France not done (README.md "Known limitations") |
 | **B-34** tz database in the Docker image | Workflow `.github/workflows/docker-timezones.yml` and helpers `backend/scripts/ci/` | Run [51778480986](https://github.com/TirthC27/ROVA/actions/runs/51778480986), commit `cf7d986`, PASS: image tzdb 2026f (Debian `tzdata 2026f-0+deb13u1`), all 419 dataset tzids load, 145 DST/offset checks, 36 TEST venues across zones, 4 remote-island points null, backup/restore fingerprints identical, API `open_now` checks pass. No Dockerfile change needed | Yes, CI | Image not deployed anywhere. Workflow has no schedule; base tag `python:3.12-slim` floats | None |
 | Remote-island timezone exceptions (part of the timezone correction) | Policy: no invented timezone | TIMEZONE_EXCEPTIONS.md: 72 active AU venues with `timezone = null` (64 Heard Island and McDonald Islands, 6 Ashmore Reef, 2 Cartier Island). Reconciled with the earlier 71 (Budd Pass, `node/2854192031`, added by rules v3) and with the Docker test's 4 synthetic TEST points | Yes | — | — |
-| **Reward-catalogue test failures** (4 tests in `tests/test_reward_catalogue.py`, failing since before Sprint 1) | Root cause: `app/demo/seed.py` reset truncated `reward_catalogue` because it was not in `KEEP`. Fix: table added to `KEEP`, rows restored to the migration-0006 values on reset | Regression test `test_demo_reset_keeps_and_restores_reward_catalogue` (`tests/test_demo_live.py`). Full suite 273 passed (was 221 passed, 4 failed). CI before the fix: backend runs 51735086866, 51735116034 (`774797d`), 51775242644, 51775248443 (`e249cc4`), 51778485746 (`cf7d986`) all failed in "Tests (PostGIS)"; the last one: 4 failed, 221 passed | Yes, locally | CI confirmation on the pushed commit is pending (fix not yet committed) | — |
+| **Reward-catalogue test failures** (4 tests in `tests/test_reward_catalogue.py`, failing since before Sprint 1) | Root cause: `app/demo/seed.py` reset truncated `reward_catalogue` because it was not in `KEEP`. Fix: table added to `KEEP`, rows restored to the migration-0006 values on reset | Regression test `test_demo_reset_keeps_and_restores_reward_catalogue` (`tests/test_demo_live.py`). Full suite 273 passed locally (was 221 passed, 4 failed); **CI on `f30aacb`: backend runs 51818912126 and 51818905614 succeeded, 280 passed, 2 deselected**. CI before the fix: backend runs 51735086866, 51735116034 (`774797d`), 51775242644, 51775248443 (`e249cc4`), 51778485746 (`cf7d986`) all failed in "Tests (PostGIS)"; the last one: 4 failed, 221 passed | Yes, locally and in CI | — | — |
 | **Android test failures** (3 found after B-31) | `ReducedMotionTest`: test updated to the stepper widths from 7849aaa (stricter bounds). `verifyExcludedFeatures`: interim copy "Discover hidden gems." restored (A-COPY-02). Roborazzi goldens re-recorded (ADR-A102). Root cause in all three: stale tests, strings or goldens after commit 7849aaa, not the platform (69f6e03 verifies pixel-exact on Linux). Also fixed: Gradle "no tests discovered" on 3 modules without test sources (`allowNoTestsWithoutHostTestSources()`), and `verifyContractPin` by adopting 0.6.0 | TEST_REPORT.md, 2026-12-25 sections: 761 tests, 0 failures, 3 skipped; `verifyContractPin` PASS; `verifyRoborazziDebug` 32/32 and 4/4 unchanged; `verifyExcludedFeatures` PASS; `:app:assembleDemoDebug` and `:app:assembleLiveDebug` BUILD SUCCESSFUL | Yes, Linux sandbox | No device or emulator run; no call to a running backend | Final onboarding copy (A-COPY-02) is an owner decision |
 | **Contract 0.6.0 adoption** (CC-23) | Backend published 0.6.0; Android re-pinned and added DTOs, `bbox`, `getDestinationBoundary`, mappers | `export_openapi.py --check`: up to date, 0.6.0, `1bbf1742…155aa`; `gen_api_docs.py --check`: up to date. `android/contract/CONTRACT_PIN` = 0.6.0; `ContractConformanceTest` passes (75 app-facing operations) | Yes | — | — |
 | **Synthetic country places** (found during B-31 validation) | Migration `0010` (`backend/migrations/versions/20261225_0010_remove_synthetic_country_places.py`, data-only, idempotent, downgrade is a no-op); importer filter `a.osm_id > 0` (`upsert.py`); export filter (`open_data.py`) | Dev DB: 224 → 0 synthetic places (ES 17, FR 13, IN 35, MY 15, NL 12, PH 82, US 50). Round trip on `rova_test`: 0009/0010 → downgrade 0007 → upgrade head, `alembic check` clean. Tests `test_synthetic_negative_relation_places_are_not_exported`, `test_country_area_from_subdivisions_creates_no_synthetic_places` | Yes | Runs automatically with `alembic upgrade head` on any future database | — |
@@ -243,6 +243,17 @@ granted); a Plan B production host about $24–56/month (INFRASTRUCTURE_COST_POL
 9. **Live catalogue load:** when the live database may receive the venue catalogue, and by which path (A: re-import,
    new ids; B: restore, development ids). The live database stays empty until then.
 10. **Final onboarding copy** for A-COPY-02 (the app ships the interim "Discover hidden gems.").
+
+## 9a. Security finding during closure
+
+The first CI run that got past the tests (`5faf7bf`, run 51817984429) failed the dependency audit: Pillow 13.0.0 has
+CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, medium; `ImageMath` divide/modulo crash on crafted mode-I images, e.g. from
+TIFF). No patched Pillow release exists (13.0.0 is the latest, checked 2026-12-25). ROVA never calls `ImageMath`.
+Fix in `f30aacb`: Pillow now runs only the accepted decoders (`Image.open(..., formats=[...])`: JPEG/PNG/WebP for
+uploads, JPEG for photo books), so TIFF is never parsed; tests `backend/tests/test_image_decoders.py` (7). The audit
+ignores only this ID, with the justification and removal condition in `docs/backend/SECURITY_EXCEPTIONS.md` and the
+workflow. CI: backend 51818912126 and 51818905614 succeeded (lint, contract, migrations, 280 tests, audit "No known
+vulnerabilities found, 1 ignored"); docker-timezones 51817980033 succeeded on `5faf7bf`.
 
 ## 10. Known limitations
 
