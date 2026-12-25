@@ -1,0 +1,55 @@
+{
+  "_comment": "ROVA Plan A venue refresh. NOT DEPLOYED. Input for `aws ec2 create-launch-template --launch-template-name rova-venue-refresh --launch-template-data file://launch-template.json` after removing this _comment key and replacing every __PLACEHOLDER__ (README.md, Activation). UserData = base64 of user-data.sh.",
+  "ImageId": "resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64",
+  "InstanceType": "m7g.large",
+  "IamInstanceProfile": { "Name": "rova-venue-refresh-instance" },
+  "InstanceInitiatedShutdownBehavior": "terminate",
+  "DisableApiTermination": false,
+  "MetadataOptions": {
+    "HttpTokens": "required",
+    "HttpEndpoint": "enabled",
+    "HttpPutResponseHopLimit": 1,
+    "InstanceMetadataTags": "disabled"
+  },
+  "BlockDeviceMappings": [
+    {
+      "DeviceName": "/dev/xvda",
+      "Ebs": {
+        "VolumeType": "gp3",
+        "VolumeSize": 60,
+        "Iops": 3000,
+        "Throughput": 125,
+        "Encrypted": true,
+        "DeleteOnTermination": true
+      }
+    }
+  ],
+  "NetworkInterfaces": [
+    {
+      "DeviceIndex": 0,
+      "SubnetId": "__PUBLIC_SUBNET_ID_IN_DATABASE_VPC__",
+      "Groups": ["__SECURITY_GROUP_ID_rova-venue-refresh__"],
+      "AssociatePublicIpAddress": true,
+      "DeleteOnTermination": true
+    }
+  ],
+  "Monitoring": { "Enabled": false },
+  "TagSpecifications": [
+    {
+      "ResourceType": "instance",
+      "Tags": [
+        { "Key": "Name", "Value": "rova-venue-refresh" },
+        { "Key": "rova:purpose", "Value": "venue-refresh" },
+        { "Key": "rova:plan", "Value": "A" }
+      ]
+    },
+    {
+      "ResourceType": "volume",
+      "Tags": [
+        { "Key": "rova:purpose", "Value": "venue-refresh" },
+        { "Key": "rova:plan", "Value": "A" }
+      ]
+    }
+  ],
+  "UserData": "__BASE64_OF_user-data.sh__"
+}

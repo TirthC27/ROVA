@@ -1,0 +1,50 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadRefreshParametersOnly",
+      "Effect": "Allow",
+      "Action": ["ssm:GetParameter"],
+      "Resource": "arn:aws:ssm:__REGION__:__ACCOUNT_ID__:parameter/rova/refresh/*"
+    },
+    {
+      "Sid": "DecryptSecureStringsViaSsmOnlyNeededForACustomerManagedKey",
+      "Effect": "Allow",
+      "Action": ["kms:Decrypt"],
+      "Resource": "arn:aws:kms:__REGION__:__ACCOUNT_ID__:key/__KMS_KEY_ID_OR_REMOVE_THIS_STATEMENT__",
+      "Condition": { "StringEquals": { "kms:ViaService": "ssm.__REGION__.amazonaws.com" } }
+    },
+    {
+      "Sid": "WriteRefreshLogsOnly",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:__REGION__:__ACCOUNT_ID__:log-group:/rova/venue-refresh:*"
+    },
+    {
+      "Sid": "TerminateOnlyRefreshInstancesFallback",
+      "Effect": "Allow",
+      "Action": ["ec2:TerminateInstances"],
+      "Resource": "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:instance/*",
+      "Condition": { "StringEquals": { "aws:ResourceTag/rova:purpose": "venue-refresh" } }
+    },
+    {
+      "Sid": "ManageOwnGuardSchedule",
+      "Effect": "Allow",
+      "Action": ["scheduler:CreateSchedule", "scheduler:DeleteSchedule"],
+      "Resource": "arn:aws:scheduler:__REGION__:__ACCOUNT_ID__:schedule/rova-refresh-guard/*"
+    },
+    {
+      "Sid": "PassOnlyTheGuardRoleToScheduler",
+      "Effect": "Allow",
+      "Action": ["iam:PassRole"],
+      "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/rova-refresh-guard",
+      "Condition": { "StringEquals": { "iam:PassedToService": "scheduler.amazonaws.com" } }
+    },
+    {
+      "Sid": "ReadBackendArtifactOnlyWhenSourceModeIsS3",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject"],
+      "Resource": "arn:aws:s3:::__ARTIFACT_BUCKET_OR_REMOVE_THIS_STATEMENT__/rova-backend-*"
+    }
+  ]
+}

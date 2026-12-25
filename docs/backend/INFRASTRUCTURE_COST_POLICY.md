@@ -1,0 +1,677 @@
+# ROVA infrastructure decision and cost policy
+
+**Status: authoritative.** Every sprint reads this file at the start and updates it at the end (§ 15).
+Rules for agents: `.kiro/steering/rova-backend-rules.md`. Decision record: ADR-B029 in
+`docs/ARCHITECTURE_DECISIONS.md`. Blockers: B-07 (hosting and object storage) and B-32 (refresh host) in
+`docs/BLOCKERS.md`.
+
+Last updated: 2026-12-25 (Sprint 1 end-of-sprint update, § 16.1). All prices below were fetched on
+**2026-12-25** unless a row says otherwise. Prices are in USD, exclude taxes, and are planning figures. Re-verify a
+price on its official page before any purchase.
+
+**Current state in one paragraph.** Only the existing Kiro sandbox is approved, and it is approved for ingestion
+and scheduler validation at no cost. ROVA pays for nothing today: actual recurring spend is **$0/month** and no
+one-time expense has been incurred. Production hosting is **not operational**: no authorized host has been
+configured or tested (B-07), and no host runs the scheduled venue refresh (B-32). Founder preferences recorded on
+2026-12-25: AWS Mumbai (`ap-south-1`) as the initial region and Cloudflare R2 as object storage (technically
+validated, account not created). AWS Activate credits are **not assumed**, so Plan A and Plan B are both
+maintained. Nothing on AWS, Cloudflare or any other provider has been provisioned. `deploy/aws/` contains
+templates only, marked NOT DEPLOYED. Server sizes are derived from Sprint 1 measurements in § 13.3.
+
+---
+
+## Contents
+
+0. Mandatory decision framework for new external services
+1. Approved infrastructure architecture
+2. Plan A: credit-supported deployment
+3. Plan B: minimum-cost deployment
+4. Current service inventory
+5. Free-tier limits and eligibility
+6. Promotional credit expiration dates
+7. One-time expenses
+8. Monthly recurring expenses
+9. Scaling triggers
+10. Alternative service options
+11. Founder approval requirements
+12. Infrastructure decision history
+13. Verified price list (sources, fetch status, expected workload); § 13.3 server sizing from measurements
+14. Scaling estimates at 100 / 1,000 / 10,000 / 100,000 MAU
+15. Sprint procedure
+16. Sprint updates (§ 16.1 Sprint 1)
+
+---
+
+## 0. Mandatory decision framework for new external services
+
+Before any new external service (hosting, storage, SaaS API, managed database, CI minutes, paid data) is added,
+write a short entry in § 12 that answers all nine points. Without the entry and founder approval (§ 11) the
+service is not added.
+
+| # | Question | What a sufficient answer contains |
+|---|---|---|
+| 1 | Why is it needed? | The concrete requirement, the blocker id, the measured workload |
+| 2 | Can existing infrastructure do it? | Sandbox, existing PostgreSQL/PostGIS, Redis, the backend job queue, an authorized developer machine |
+| 3 | Free alternatives | Open-source or self-hosted options, with their operating effort |
+| 4 | Free-tier limits | Exact limits with source URL and fetch date. Never "free forever" unless the provider says so, and then still with the provider's stated conditions |
+| 5 | Cost with credits | Gross monthly consumption that credits would absorb, and the credit expiry date |
+| 6 | Cost without credits | Cash cost per month at the measured workload and at the next scaling step |
+| 7 | Lock-in | Proprietary APIs or formats; what would have to be rewritten to leave |
+| 8 | Migration and fallback | How to move to the other plan (A ↔ B) and how long it takes |
+| 9 | Security, reliability, performance | Data exposure, credentials, least privilege, availability limits, latency |
+
+---
+
+## 1. Approved infrastructure architecture
+
+**Approved today (2026-12-25):** the existing Kiro sandbox, for development, ingestion and scheduler validation.
+Expense: none. Nothing else is approved. **Preferred, not approved** (founder, 2026-12-25): AWS `ap-south-1`
+(Mumbai) as the initial region for either plan, and Cloudflare R2 for object storage. A preference does not
+authorize an account, a checkout or any resource (§ 11).
+
+**One codebase for both deployment plans.** Plan A and Plan B run the same backend, database schema, ingestion
+pipeline, API contract, tests and security/privacy controls. Only the host that runs them differs.
+
+| Layer | Component (same in Plan A and Plan B) | Status |
+|---|---|---|
+| API | FastAPI app from `backend/Dockerfile` (`python:3.12-slim`) | Runs in the sandbox only |
+| Database | PostgreSQL 16 + PostGIS 3.4 (`destinations`, `places`, `timezone_areas`, …) | Sandbox database only; live DB empty |
+| Cache / queue | Redis + the backend job queue | Sandbox only |
+| Venue refresh | `backend/scripts/venue_refresh.sh` → `uv run --group ingest python scripts/venue_ingest.py scheduled` under a host lock, with retries and JSON logs. Units for systemd/cron: `deploy/venue-refresh/` | Validated in the sandbox; no production host (B-32) |
+| Object storage | Local storage backend; S3/R2 presigning implemented. R2 compatibility tested offline (`tests/test_storage_r2_compat.py`, 27 passed; F1–F4 config fixes, `R2_STORAGE_EVALUATION.md`) | R2 preferred; no account, no bucket (B-07) |
+| Open data (ODbL, B-31 Option A) | `ROVA-OpenData`: GitHub Release assets, 37 files, 927 MiB per weekly release (`venues/OPEN_DATA_EXPORT_PREVIEW.md`) | Export validated locally; **not published** |
+| Push | Firebase Cloud Messaging adapter | Not configured (B-04) |
+| Plan A adapter | `deploy/aws/` (EventBridge Scheduler → temporary EC2 → `venue_refresh.sh` → terminate) | Templates only, NOT DEPLOYED |
+
+**Architecture rules**
+
+* No Kubernetes, Kafka, microservices, Elasticsearch, separate per-country databases or paid venue providers
+  without founder approval.
+* No permanent compute for batch work. The venue refresh needs about 6.6 sandbox compute-hours per month, or
+  about 9–16 instance-hours on a 2-vCPU instance including boot time (§ 13.1, § 13.3), so it runs on demand or
+  on a host that already exists.
+* Production is not described as operational until a real, authorized host is configured and tested end to end.
+
+---
+
+## 2. Plan A: credit-supported deployment
+
+**Applies only if** AWS startup credits (AWS Activate) are approved **and** the founder approves activation.
+Status: credits not applied for or not confirmed (unknown to the repository; founder to confirm, § 11).
+Founder decision 2026-12-25: credits are **not assumed**. Plan A is kept up to date next to Plan B, so either can
+be activated without code changes.
+
+### 2.1 Design
+
+```
+EventBridge Scheduler (cron(30 21 * * ? *) UTC = 03:00 IST, flexible window 30 min)
+  └─ universal target ec2:RunInstances (launch template, pinned version)
+       └─ temporary EC2 instance (Graviton, 8 GiB; IMDSv2 only; no SSH; no inbound rules)
+            ├─ user data: install uv → fetch the pinned backend release → backend/scripts/venue_refresh.sh
+            │     (timeout 6 h; working files on a 60 GB gp3 root volume, deleted on termination)
+            ├─ connects to the production PostgreSQL (B-07 decides where it is, § 2.3)
+            ├─ sends the JSON run log to CloudWatch Logs
+            └─ shutdown -h now  →  InstanceInitiatedShutdownBehavior = terminate
+       safety: OS shutdown timer, plus a one-time Scheduler "terminate if still running" at launch + 6.5 h
+```
+
+* The scheduler fires daily. `venue_ingest.py scheduled` decides what is due (India every 7 days, other extracts
+  every 14 days, ADR-B023). On days with nothing due the instance exits after the due check (about 5–10 min
+  including boot and setup, estimated, not measured on EC2; the due check itself took 1 s in the sandbox).
+* Concurrency: two instances at once are safe for data, because the pipeline takes a PostgreSQL advisory lock
+  per extract (ADR-B021). They only waste compute.
+* Instance type: **`m7g.large`** (2 vCPU Graviton, 8 GiB, non-burstable) with a 60 GB gp3 root volume, derived
+  from the Sprint 1 measurements in § 13.3 (peak importer RSS 3.53 GB, peak temporary disk 12.72 GB). Estimated
+  US run on it: about 1.0–1.8 h. This is the template default; the sizing confirmed it, so the templates are
+  unchanged. Confirm with one benchmark run before enabling the schedule (§ 13.3).
+  * `c7g.xlarge` (4 vCPU, 8 GiB). Use it only if a measured run exceeds the § 9 duration trigger.
+  * Rejected: `m7g.medium` / `c7g.large` (4 GiB): 3.53 GB peak RSS is 82 % of 4 GiB, above the 75 % trigger.
+  * `t3.large` / `t4g.large` are burstable. A refresh keeps the CPU busy (2.8 cores on average during the US
+    filter passes). The EC2 User Guide says a T3 instance that bursts at 100 % costs about 1.5 times an
+    equivalent M5, at $0.05 per surplus vCPU-hour for t3 (us-east-1 example). They are therefore not the default.
+* Arm64 (Graviton) is viable: `osmium` 4.4.0 publishes `cp312 manylinux aarch64` wheels (PyPI, 2026-12-25), and
+  every package in `backend/uv.lock` has a Linux aarch64 wheel or is pure Python (checked locally on
+  2026-12-25). PostGIS runs on the database host, not on the refresh instance.
+* Spot: savings of 44–63 % versus On-Demand per the Spot Instance Advisor (§ 13.2), with interruption bands
+  from "<5 %" to ">20 %" depending on type and region. The pipeline is restart-safe, but an interrupted Spot
+  instance loses its local checkpoint files and the next run downloads the extract again. Not enabled. It is an
+  option after the On-Demand benchmark.
+* Region: the refresh instance runs in the **same region (and VPC) as the production database**. The founder
+  prefers `ap-south-1` (Mumbai) as the initial region (2026-12-25): the first market is India, and Graviton
+  On-Demand prices fetched for Mumbai are lower than in `us-east-1` (§ 13.2). `us-east-1` figures stay in this
+  file for comparison only. Download speed from Geofabrik (Germany) to Mumbai is not measured.
+
+### 2.2 Cost of the venue refresh under Plan A
+
+Inputs: measured ≈ 6.6 compute-hours/month on the 8-vCPU sandbox (§ 13.1). On `m7g.large` that becomes about
+**9–16 instance-hours/month** (estimate, § 13.3): 6.6–11.9 h of refresh work (1.0–1.8× the sandbox time) plus
+about 25 daily no-op launches of 5–10 min each (boot, uv, release fetch, due check; not measured on EC2). The
+2-vCPU runtime itself is **not measured**. The 10 h and 20 h columns bracket that estimate; 30 h stays as a
+stress case (slow downloads, retries). All-in hourly rate = On-Demand instance + 60 GB gp3 pro rata + one
+public IPv4.
+
+| Region | Instance | All-in $/h | 10 h/month | 20 h/month | 30 h/month |
+|---|---|---:|---:|---:|---:|
+| ap-south-1 | m7g.large | 0.0708 | **$0.71** | **$1.42** | **$2.12** |
+| ap-south-1 | c7g.xlarge | 0.1107 | $1.11 | $2.21 | $3.32 |
+| ap-south-1 | t4g.large (plus possible surplus credits) | 0.0573 | $0.57 | $1.15 | $1.72 |
+| us-east-1 | m7g.large | 0.0932 | **$0.93** | **$1.86** | **$2.80** |
+| us-east-1 | c7g.xlarge | 0.1566 | $1.57 | $3.13 | $4.70 |
+| us-east-1 | t3.large (plus possible surplus credits) | 0.0948 | $0.95 | $1.90 | $2.84 |
+
+Per run (m7g.large, estimates from § 13.3): US extract about 1.0–1.8 h ≈ $0.07–0.13 (Mumbai) / $0.09–0.17
+(us-east-1). India about 0.2–0.35 h including boot ≈ $0.01–0.02. A daily no-op launch of 5–10 min ≈ $0.01.
+Measurement-based monthly estimate: 9–16 h ≈ **$0.64–1.13 (Mumbai)** / $0.84–1.49 (us-east-1).
+
+Items that cost $0 at this workload: EventBridge Scheduler (about 62 invocations/month against 14 million free),
+CloudWatch Logs (a few MB against 5 GB free), SSM Parameter Store standard parameters (no additional charge),
+inbound data transfer (about 90 GB/month, free).
+Not included: a NAT gateway (avoid it, § 2.3), the production database, and data sent from the instance to a
+database outside AWS (counts toward the 100 GB/month free internet egress; volume not measured).
+
+**Plan A monthly estimate for the refresh: about $0.6–1.1 (Mumbai, measurement-based), at most $2.1 in the
+30 h stress case, of gross consumption, absorbed by credits while they last.** `us-east-1` would be $0.8–1.5
+(at most $2.8). After the credits expire, the same amount is paid in cash unless the refresh moves to Plan B.
+
+### 2.3 Database connectivity (depends on B-07)
+
+The refresh writes staging tables (UNLOGGED; 8.63 GB for the US in B-33, 9.54 GB in the first US import) and
+upserts into the production database. Several SQL phases (validation, admin attribution, dedup) run **on the
+database server**: in the last US run (134) these phases took 1,299 s while the importer process used only 211
+CPU seconds. The database host therefore needs at least 10 GB of free storage during a refresh and CPU and I/O
+headroom at 03:00 IST, wherever the refresh runs.
+
+| Option | How the refresh instance reaches PostgreSQL | Notes |
+|---|---|---|
+| A1. RDS for PostgreSQL in the same VPC | Instance in a public subnet with a public IPv4 (needed for Geofabrik, GitHub and PyPI), security group without inbound rules. RDS in private subnets accepts 5432 only from the refresh security group | No NAT gateway. A NAT gateway would cost $0.045/h plus $0.045/GB processed (US East Ohio example), about $33 + $4 per month for 24×7 and 90 GB. RDS instance prices are **not verified** (§ 13.2) |
+| A2. Self-managed PostgreSQL/PostGIS on EC2 in the same VPC | Private IP, security group to security group | Cheapest AWS option for a 24×7 database; backups and upgrades are ROVA's work |
+| A3. Database outside AWS (for example a Plan B host) | TLS with `sslmode=verify-full` over WireGuard or an SSH tunnel. Never an open 5432 port | Data from the instance to the database counts as AWS internet egress |
+
+### 2.4 Activation and teardown
+
+See `deploy/aws/README.md`. Activation requires every item in § 11 marked "Plan A". Teardown: disable and then
+delete the schedule, terminate any running refresh instance, delete the launch template, the IAM roles and
+policies, the SSM parameters and the log group. Afterwards, check the Billing console for remaining EBS
+volumes, snapshots and Elastic IPs.
+
+---
+
+## 3. Plan B: minimum-cost deployment
+
+**Applies if** credits are not approved, or after they expire. It is the most economical *reliable* option, in
+this order of preference for the **venue refresh**:
+
+| Rank | Option | Cash cost | Reliability and availability limits |
+|---|---|---:|---|
+| 1 | **Existing production worker host**, once B-07 chooses one, with the systemd timer from `deploy/venue-refresh/` | $0 incremental | Needs ≈ 17.6 GB free disk for the US extract (the importer's own check: 12.35 GB × 1.25 + 2 GiB; 12.72 GB measured peak), 10 GB free database space, ≥ 4 GiB available RAM (measured peak RSS 3.53 GB; the unit caps it at `MemoryMax=6G`). Competes with the API for disk reads and CPU during the run (measured, § 13.3), so it runs off-peak at 03:00 IST. Host size: § 13.3 |
+| 2 | **Authorized developer machine** with the same systemd timer (`Persistent=true` catches up after downtime) | $0 cash (electricity and home bandwidth: ≈ 90 GB/month inbound; check ISP caps) | Runs only when the machine is on and online. A laptop that sleeps through 03:00 runs late, after it wakes. Needs secure access to the production database (WireGuard or SSH tunnel, TLS). The machine must be authorized by the founder and hold `ROVA_DATABASE_URL` only in a protected environment file. Not suitable for hosting the production API |
+| 3 | **Temporary low-cost VM only for refresh windows** (the Plan A adapter paid in cash, or any provider's hourly VM) | ≈ $0.6–1.1/month in Mumbai (≤ $2.8 stress case, § 2.2) | Same as Plan A. Paid infrastructure: founder approval required |
+| 4 | Free trials and credit-based free tiers (AWS Free plan $100–200 for 6 months, Oracle $300 for 30 days) | $0 for a limited time | **Not permanent.** The AWS Free plan account closes after 6 months or when credits run out, and the Free plan is ineligible for Activate credits (§ 5). Use for experiments only, never for production |
+
+Not suitable: **GitHub Actions** for the refresh. The repository `TirthC27/ROVA` is private, so minutes are
+billed against $12 (Free) or $18 (Pro/Team) of included compute per month (≈ 2,000–3,000 Linux 2-core minutes).
+More importantly, a private-repository `ubuntu-latest` runner has **14 GB SSD in total** while the US extract
+alone needs ≈ 17.6 GB free, and GitHub Support cannot increase runner storage. Measured need: 12.35 GB download +
+filtered files = 12.72 GB peak (B-33). A job is also capped at 6 hours. GitHub Actions stays in use for CI only
+(§ 4, § 16.1).
+
+**Production API and database under Plan B** (B-07, still undecided): one VM running the API, PostgreSQL/PostGIS,
+Redis and the venue refresh together is the cheapest reliable layout up to at least 1,000 MAU (§ 14). Size from
+the measurements (§ 13.3): **recommended 2 vCPU / 16 GiB / 100 GB SSD** (for example EC2 `r7g.large` in
+`ap-south-1`, ≈ $68/month all-in); **minimum 2 vCPU / 8 GiB / 80 GB with constraints** (Lightsail $44/month,
+8 GB, 2 vCPU, 160 GB; or EC2 `m7g.large` ≈ $55/month all-in). The old $24 bundle (4 GB) is too small: the
+importer alone peaks at 3.53 GB RSS. A developer machine is **not** an acceptable production API host. A free
+"always free" VM (Oracle Ampere A1) is listed in § 10 with its limits and is not adopted.
+
+**Object storage for map packages under Plan B** (B-07/B-10): Cloudflare R2 is the founder's preferred provider
+(2026-12-25), subject to cost and compatibility validation. Validation result (`R2_STORAGE_EVALUATION.md`):
+compatible with the existing S3 presigner without code changes, config bugs F1–F4 fixed, **$0/month for map
+delivery up to 100,000 MAU** under the stated assumptions (§ 4, § 5, § 14). Open: Cloudflare account and R2
+checkout (payment method likely required), a real-bucket acceptance run, and latency from India (§ 11). Same
+provider under Plan A: R2 egress is free, while S3 `ap-south-1` egress would cost ≈ $32–419/month at
+10,000–100,000 MAU.
+
+---
+
+## 4. Current service inventory
+
+| Service | Purpose | Account / owner | Plan | Status (2026-12-25) | Cost |
+|---|---|---|---|---|---:|
+| Kiro sandbox (8 vCPU Xeon Platinum 8488C, 4 cores × 2 threads; 31 GB RAM; local loop-device disk) | Development, ingestion, scheduler validation, benchmarks | Existing | Both | **Approved, in use** (founder 2026-12-25: approved for ingestion and scheduler validation at no cost) | $0 ROVA-billed infrastructure (as reported). Kiro usage credits are outside this policy unless the founder asks to track them (§ 11) |
+| PostgreSQL 16.10 + PostGIS 3.4.3 (conda-forge, ADR-B014) | Development database inside the sandbox | Sandbox | Both | In use | $0 |
+| Redis | Cache/queue in development | Sandbox | Both | In use | $0 |
+| Geofabrik download server | OSM extracts (≈ 40.2 GB per full refresh; 35.93 GB for the 10 B-33 extracts) | Public, free | Both | In use (free) | $0 |
+| timezone-boundary-builder release `2026f` (`timezones.geojson.zip`, 52,008,272 bytes, ODbL) | Venue timezone polygons (`timezone_areas`, 143 MB in the database) | Public GitHub release download | Both | **New in Sprint 1**, in use | $0 |
+| GitHub (private repo `TirthC27/ROVA`, user-owned) | Source | Existing account | Both | In use | $0 extra (plan not recorded here) |
+| GitHub Actions: `backend.yml` (tests) and `docker-timezones.yml` (image tz database check, **new in Sprint 1**, push/dispatch only, no schedule) | CI | Existing account | Both | In use. 6 runs since 2026-12-24: 948 s of job time, 15.8–19 min (§ 13.1). Cache 188.9 MB of 10 GB; artifacts 71,765 bytes | $0 if the account is on GitHub Free (2,000 min/month, $12 included compute); founder to confirm the plan |
+| GitHub `ROVA-OpenData` (public repo, ODbL share-alike offer, B-31 Option A) | Weekly open data release: 37 GitHub Release assets, 927 MiB (972,132,893 bytes), largest asset 89.9 MiB | — | Both | **Planned.** Export validated locally; repository not created, nothing published | $0 within GitHub limits (§ 5) |
+| AWS account | Plan A (and Plan B if the host is on AWS) | — | A | **Does not exist / not confirmed.** Preferred region `ap-south-1` | — |
+| AWS Activate credits | Plan A | — | A | **Not confirmed; not assumed** (founder 2026-12-25) | — |
+| EventBridge Scheduler, EC2, EBS, CloudWatch Logs, SSM Parameter Store | Plan A refresh adapter | — | A | Templates only (`deploy/aws/`), NOT DEPLOYED; instance type `m7g.large` confirmed by measurements (§ 13.3) | — |
+| Production API/DB host | Live service | — | Both | **Not chosen, not operational (B-07).** Sizing § 13.3 | — |
+| Cloudflare R2 | Offline map packages (B-10); backups optional after the DPDP question | — | Both | **Preferred** (founder 2026-12-25); technically validated (`R2_STORAGE_EVALUATION.md`); no account, no checkout, no bucket | $0/month expected up to 100,000 MAU (§ 14) |
+| Amazon S3 | Alternative object storage; optional backend artifact for Plan A | — | A | Not chosen | — |
+| Firebase project + FCM | Push | — | Both | Not configured (B-04) | FCM is no-cost |
+| Google Play Console | Billing, distribution | — | Both | Not configured (B-02) | Service fees on sales only (§ 13.2) |
+| BestTime | Paid crowd data provider | — | — | **Not adopted** (Sprint 2+ reference only) | — |
+
+---
+
+## 5. Free-tier limits and eligibility
+
+Never assume that a free tier is unlimited or permanent. Each row states the limit as published and the fetch
+date.
+
+| Offer | Limit as published (fetched 2026-12-25) | Eligibility and conditions | ROVA use |
+|---|---|---|---|
+| AWS Free Tier (credit model, new accounts; "starting July 15, 2025" per the Secrets Manager pricing page) | $100 credits at sign-up plus up to $100 more for completing activities. Free plan: up to 6 months or until credits are used | New customers only; not for anyone who has or had an AWS account. Free plan: limited service set; the account is suspended when the plan ends and erased after 90 days unless upgraded. **Free plan accounts are ineligible for promotional credits such as AWS Activate.** Paid plan: credits apply to bills. The FAQ says credits expire 12 months after account creation, while other FAQ answers say 6 months: plan on 6 months | Experiments only. Plan A needs a **Paid plan** account to receive Activate credits |
+| AWS "Always free" | 30+ services with monthly limits, on Free and Paid plans | Limits per service | See the next rows |
+| EventBridge Scheduler | 14,000,000 invocations/month, then $1.00 per million | Calculated across all regions; unused usage does not roll over | ≈ 62/month |
+| CloudWatch | Logs: 5 GB of data (ingestion, archive storage, Logs Insights scans); 10 alarm metrics; 3 dashboards; 1 M API requests | — | A few MB/month of refresh logs; 1–2 alarms |
+| SSM Parameter Store, standard tier | No additional charge; 10,000 parameters per account and region; 4 KB values | — | 3–5 parameters |
+| Data transfer | Inbound from the internet: free. Outbound to the internet: first 100 GB/month free, aggregated across AWS services and regions (S3 pricing page) | — | ≈ 90 GB/month inbound for the refresh |
+| RDS for PostgreSQL | Page states 750 h/month on selected Single-AZ instances, 20 GB gp2, 20 GB backups, for 12 months | **Conflicts with the credit-based model above.** Treat as not applicable to new accounts until verified on the Free Tier page | None |
+| Cloudflare R2 | 10 GB-month Standard storage, 1 M Class A, 10 M Class B operations per month; egress free; usage rounded up to the next unit; failed-auth requests not charged | Standard storage only (not Infrequent Access). An R2 subscription must be purchased through a dashboard checkout before any API token can be created (official docs). A payment method is **likely required even at $0** (community answers only, not an official page; confirm at checkout). No hard spending cap described on the fetched pages. Jurisdictions `eu`, `fedramp`, `us` only: **no India jurisdiction**; location hint `apac` is best effort | Map packages: Goa set 0.12 GB; Class B leaves the free tier at ≈ 2.9 M MAU (base) or ≈ 250,000 MAU (high scenario) (`R2_STORAGE_EVALUATION.md` § 7) |
+| GitHub Actions (private repos) | Included compute: Free $12, Pro $18, Free for organizations $12, Team $18, Enterprise Cloud $300 per month (Free: 2,000 Linux 2-core minutes at $0.006); artifacts 500 MB–50 GB; cache 10 GB per repository; included compute resets each billing cycle | Usage is blocked at the limit without a payment method. Failed runs consume minutes too | CI only; unsuitable for the refresh (§ 3). Sprint 1 use since 2026-12-24: 15.8–19 min; December 2026 total 58 min (rounded per job) |
+| GitHub repositories and releases | Files: warning above 50 MiB, blocked above 100 MiB. Repositories: ideally < 1 GB, < 5 GB strongly recommended. Releases: ≤ 1,000 assets per release, each < 2 GiB, no total size or bandwidth limit; a single push ≤ 2 GiB | Public repositories | `ROVA-OpenData`: 37 assets, 927 MiB per weekly release, largest 89.9 MiB (4.4 % of the 2 GiB asset limit); repository holds 8 documents (46.9 kB) + `manifest.json`, data not committed. Weekly releases add ≈ 3.9 GiB/month of release storage, for which no limit is stated (re-check if GitHub publishes one) |
+| Geofabrik | "Free download server", "offered free of charge by Geofabrik GmbH" | No numeric fair-use limit found on the fetched pages. ROVA downloads each extract at most once per refresh, resumes partial files, and never downloads in parallel | ≈ 90 GB/month |
+| Firebase Cloud Messaging | "No-cost" product | Firebase project required | Push (B-04) |
+| Oracle Cloud Free Tier | "Always Free" services, including Arm Ampere A1 compute, "available for an unlimited time; some limitations apply"; $300 trial credit for 30 days | One account per person; card verification; capacity-limited; accounts idle for 30+ days may be reclaimed. A1 OCPU and memory quotas **not verified** | Not adopted (§ 10) |
+
+---
+
+## 6. Promotional credit expiration dates
+
+| Credit | Amount | Granted | Expires | Source / status |
+|---|---|---|---|---|
+| AWS Activate | — | **Not granted / not confirmed** | Shown in the AWS Billing console after approval. AWS says Activate credits "usually expire within 1–2 years depending on the package" | https://aws.amazon.com/aws-startups/learn/everything-you-need-to-know-about-aws-activate-credits/ (fetched 2026-12-25) |
+| AWS Free Tier credits | — | No account | 6 months on the Free plan (12 months is also stated for Paid plan accounts; plan on 6) | https://aws.amazon.com/free/free-tier-faqs/ (fetched 2026-12-25) |
+| Others | — | None | — | — |
+
+Rules: record every credit here on the day it is granted, with the expiry date from the provider's console.
+At 90, 30 and 7 days before an expiry, the sprint report states the remaining balance and the Plan B migration
+status.
+
+---
+
+## 7. One-time expenses
+
+| Item | Amount | Date | Approved by | Status |
+|---|---:|---|---|---|
+| None incurred (Sprint 1 closed 2026-12-25 with no purchase, account creation or checkout) | $0 | — | — | — |
+| Expected later (not approved): Google Play developer registration, domain name, TLS certificates (free via ACME if self-managed) | Not verified | — | — | Founder decision |
+| Expected later (not approved): Cloudflare R2 subscription checkout | $0 expected; payment method likely required | — | — | Founder decision (§ 11) |
+| Expected later (not approved): Plan A benchmark launches before enabling the schedule (one small extract + one US run on `m7g.large`, Mumbai) | ≈ $0.10–0.20 gross (≈ 1.5–2.5 instance-hours, estimate) | — | — | Only with Plan A activation (§ 11) |
+
+---
+
+## 8. Monthly recurring expenses
+
+| Item | Plan | Amount/month | Since | Approved by |
+|---|---|---:|---|---|
+| None. Nothing is provisioned. The Kiro sandbox incurs no ROVA-billed infrastructure cost (as reported); GitHub Actions use stays inside the included compute if the account is on GitHub Free | — | **$0 (actual, 2026-12-25)** | — | — |
+
+**Projected, not approved** (Mumbai, On-Demand, 730 h/month; sizes from § 13.3; prices § 13.2):
+
+| Item | Plan A (gross, absorbed by credits) | Plan B (cash) |
+|---|---:|---:|
+| Venue refresh | Temporary `m7g.large` + 60 GB gp3 + IPv4, 9–16 instance-hours ⇒ **$0.64–1.13** (stress case 30 h: $2.12) | On the all-in-one host ⇒ **$0 incremental**; or the same temporary VM in cash ⇒ $0.64–1.13 |
+| Production API + database host | `m7g.large` 2 vCPU / 8 GiB + 80 GB gp3 + IPv4 ⇒ **≈ $53.51** (the refresh runs elsewhere, so 8 GiB is enough) | All-in-one recommended 2 vCPU / 16 GiB + 100 GB (EC2 `r7g.large`) ⇒ **≈ $67.59**; minimum with constraints Lightsail 8 GB ⇒ **$44** (or EC2 `m7g.large` + 100 GB ⇒ $55.33) |
+| Object storage (R2, maps) | $0 up to 100,000 MAU | $0 up to 100,000 MAU |
+| Open data (GitHub Releases) | $0 | $0 |
+| CI (GitHub Actions) | $0 within the included compute | $0 within the included compute |
+| **Total at 100–1,000 MAU** | **≈ $54–55** | **≈ $44–68** |
+
+The refresh alone is the only item that Sprint 1 measured end to end. Host totals are planning figures until the
+§ 13.3 benchmarks run on a real host.
+
+---
+
+## 9. Scaling triggers
+
+Upgrade only on **measured** need. MAU tiers in § 14 are planning checkpoints, not triggers.
+
+| Area | Trigger (measured) | Action |
+|---|---|---|
+| Venue refresh duration | A run exceeds 4 h, or the 6 h timeout ends a run twice in a month | Limit each invocation with `--max-extracts` first (all non-India extracts fall due together, § 13.3), then benchmark the next size (`m7g.large` → `c7g.xlarge`) |
+| Refresh memory | Peak RSS > 75 % of instance RAM (now 3.53 GB of 8 GiB = 41 %, US filter passes, B-33) | Move to 16 GiB |
+| Refresh disk | The importer's resource check fails, or free disk < 1.5× the largest extract | Increase the gp3 volume (60 GB now; 12.72 GB measured peak) |
+| API latency during a refresh | Nearby query P95 > 200 ms during a refresh write phase on the production host (now 90.9 ms for the US after mitigation, 168.5 ms maximum for Canada, sandbox) | Move the refresh off peak or off the host (Plan A temporary instance), then add RAM to the database host |
+| Database storage | Used > 70 % of allocated, including the 10 GB staging headroom | Grow storage; review retention of runs and staging |
+| API latency | `GET /destinations` P95 > 200 ms (target) at peak for 7 consecutive days | Profile first (cold cache, indexes), then scale up the host, then add an API instance |
+| API host CPU | Peak-hour average > 70 % for 7 days | Scale up, or split the database from the API host |
+| Database memory | Cache hit ratio < 99 % on `destinations` at peak | More RAM for the database host |
+| Object storage | R2/S3 usage > 80 % of a free-tier limit for 2 consecutive months | Founder review of the paid tier |
+| Credits | Burn rate exhausts credits before expiry, or > 50 % consumed | Founder review; prepare the Plan B migration |
+| Spend | Any unbudgeted charge > $1 | Stop, investigate, report in the sprint review |
+
+---
+
+## 10. Alternative service options
+
+Candidates evaluated or recorded. None is adopted without § 0 and § 11.
+
+| Need | Option | Notes (fetched 2026-12-25) |
+|---|---|---|
+| Refresh compute | EC2 On-Demand Graviton (`m7g.large`, `c7g.xlarge`) | Plan A default; § 13.2 |
+| Refresh compute | EC2 Spot | 44–63 % cheaper; interruptions lose local checkpoints; option after benchmarking |
+| Refresh compute | Lightsail bundle | Monthly bundles (from $5); a permanent instance, so it only makes sense if it is also the production host |
+| Refresh compute | GitHub Actions | Rejected: 14 GB runner SSD < 17.6 GB required; private-repository minutes are billed |
+| Refresh compute | Oracle Always Free Ampere A1 | Free with capacity and idle-reclaim limits; A1 quotas not verified; a second cloud account and vendor |
+| Production DB | RDS for PostgreSQL | Managed backups and patching; instance prices **not verified** (§ 13.2) |
+| Production DB | Self-managed PostgreSQL/PostGIS on a VM | Cheapest; ROVA operates backups, upgrades and monitoring |
+| Production host (all-in-one, Plan B) | EC2 `r7g.large` (2 vCPU / 16 GiB) | Recommended size class (§ 13.3); $0.0751/h in ap-south-1 ≈ $54.82/month before storage |
+| Production host (all-in-one, Plan B) | EC2 `m7g.xlarge` (4 vCPU / 16 GiB) or Lightsail $84 (4 vCPU / 16 GB / 320 GB) | Only if the 2-vCPU benchmark is CPU-bound; $0.1166/h ≈ $85.12/month in ap-south-1 |
+| Production host (all-in-one, Plan B) | Lightsail $44 (2 vCPU / 8 GB / 160 GB) or EC2 `m7g.large` | Minimum with constraints (§ 13.3); Lightsail per-region price for Mumbai not verified |
+| Map packages / photos | Cloudflare R2 | **Preferred** (founder 2026-12-25), validated technically. Free egress; Standard $0.0185/GB-month for subscriptions starting on or after 2027-01-01 (now $0.015; existing subscriptions move on 2027-03-15); 10 GB-month free; no India jurisdiction |
+| Map packages / photos | Amazon S3 Standard | Fallback. $0.023 (us-east-1) / $0.025 (ap-south-1) per GB-month; ap-south-1 internet egress $0.1093/GB beyond the shared 100 GB/month free allowance ⇒ ≈ $32–419/month at 10,000–100,000 MAU |
+| Open data distribution | GitHub Releases on `ROVA-OpenData` | **Planned** (B-31 Option A). Assets < 2 GiB each; no bandwidth limit stated; 927 MiB per release; $0 |
+| Crowd data | BestTime (paid) | **Not adopted**; pricing page could not be fetched (§ 13.2) |
+| Secrets | SSM Parameter Store standard (free) vs Secrets Manager ($0.40 per secret-month) | Parameter Store is enough for one database URL; rotation is not needed for the refresh |
+
+---
+
+## 11. Founder approval requirements
+
+Nothing in this list may be done by an agent without a recorded founder decision (date and wording in § 12).
+
+| Decision | Needed for | Status (2026-12-25) |
+|---|---|---|
+| AWS account: create or designate one on the **Paid plan**, with MFA, a budget / billing alarm and a spend limit | Plan A; Plan B if the host is on AWS | **Open.** No account exists or is confirmed |
+| AWS Activate application and its outcome (tier, amount, expiry, § 6) | Plan A | **Open.** Not applied for or not confirmed; credits are **not assumed** (decided) |
+| Region | Both | **Decided as a preference:** `ap-south-1` (Mumbai) initially. Binding once a host is approved |
+| Plan A activation: benchmark launches (§ 7), then `deploy/aws/` schedule `ENABLED`; instance type `m7g.large` (measurement-based, § 13.3); whether Spot is allowed | Plan A | **Open** |
+| Production host and database location (B-07): Plan A host (`m7g.large` + temporary refresh instance) or Plan B all-in-one (2 vCPU / 16 GiB recommended, 8 GiB minimum, § 13.3). Production stays **not operational** until a host is configured and tested end to end | Both | **Open** |
+| Refresh host (B-32): Plan A temporary instance, the production host's systemd timer, or an authorized developer machine | Both | **Open** |
+| Cloudflare R2: ROVA-owned Cloudflare account (2FA), R2 subscription checkout with a payment method (expected charge $0), one private bucket with location hint `apac`, two bucket-scoped tokens, then the acceptance run (Range 206, expiry 403, throughput from an Indian mobile network) (`R2_STORAGE_EVALUATION.md` § 10) | Both (B-07, B-10) | **Open.** R2 preferred and validated technically; pending the account |
+| Database backups on R2 or S3 (personal data; DPDP cross-border question) | Both | Open, separate from map storage |
+| `ROVA-OpenData` publication: GitHub owner and public repository, public **contact e-mail** for `README.md`, first release (37 assets, 927 MiB), `ROVA_OPEN_DATA_URL` in production (`OPEN_DATA_EXPORT_PREVIEW.md` § 9) | Both (B-31) | **Open.** Option A decided; nothing published |
+| Whether Kiro usage credits are tracked in this policy | — | **Open (flag).** Currently outside the policy |
+| Any paid service, any new external service, any permanent compute | Both | Always required |
+| Any paid crowd provider (BestTime or other) | Sprint 2+ | Not requested |
+
+Not an infrastructure item, listed for completeness: the **legal review of ODbL compliance** (OSM_LICENSING.md
+open item 2) and the DPDP advice on cross-border storage. Both are founder decisions outside this policy; they
+gate the live launch and the `ROVA-OpenData` publication but cost nothing in infrastructure.
+
+---
+
+## 12. Infrastructure decision history
+
+| Date | Decision | By | Framework entry |
+|---|---|---|---|
+| 2026-12-17 | Self-hosted Protomaps/PMTiles basemaps to be evaluated (B-10); OSM, Wikidata and Commons approved as data sources | Founder | — |
+| 2026-12-24 | Sprint 1 ran entirely in the existing sandbox; nothing provisioned or purchased (SPRINT1_REPORT.md § 4) | Founder instruction | — |
+| 2026-12-25 | **Two deployment strategies, one codebase.** Plan A (AWS credits: EventBridge Scheduler + temporary EC2) or Plan B (minimum cost). Only the sandbox is approved; no expenses. Cost policy and decision framework mandatory (ADR-B029) | Founder | Plan A adapter: (1) B-32 refresh host; (2) existing host not chosen yet; (3) developer machine, worker host; (4) § 5; (5) ≈ $0.7–2.8/month absorbed by credits; (6) same in cash; (7) low: plain EC2 + shell, no IaC; (8) the same `venue_refresh.sh` runs under systemd (Plan B); (9) IMDSv2, no SSH, least-privilege roles, 6 h limit, self-termination |
+| 2026-12-25 | **AWS Activate credits are not assumed.** Plan A (credits: EventBridge Scheduler + temporary EC2) and Plan B (minimum cost) are both maintained | Founder | — |
+| 2026-12-25 | **Initial region preference: AWS Mumbai `ap-south-1`.** A preference, not an approval to create resources | Founder | — |
+| 2026-12-25 | **Server size is determined from actual measurements.** Result (§ 13.3): Plan A refresh instance `m7g.large` + 60 GB gp3 confirmed (templates unchanged); Plan B all-in-one 2 vCPU / 16 GiB recommended, 8 GiB minimum with constraints. Plan A refresh estimate revised from $0.7–2.8 to $0.6–1.1/month (Mumbai) | Founder (rule); sizing by Sprint 1 measurements | Refresh host entry above still applies |
+| 2026-12-25 | **No paid infrastructure without founder approval; production hosting is not operational** (no authorized host configured or tested) | Founder | — |
+| 2026-12-25 | **Kiro sandbox approved for ingestion and scheduler validation at no cost.** Used for B-33 (10 extracts, 35.93 GB downloaded) and the scheduler validation (16 wrapper invocations, recovery, lock test) | Founder | (1) validate the refresh before choosing a host; (2) yes, existing; (3)–(6) $0; (7) none; (8) same scripts run on any host; (9) development database only, live database untouched |
+| 2026-12-25 | **B-31 Option A:** publish the OSM-derived venue database under the ODbL in a separate public GitHub repository `ROVA-OpenData`; main repository and private data stay private. Export prepared and validated locally; publication awaits approval (§ 11) | Founder | GitHub Releases: (1) ODbL share-alike offer (B-31); (2) the private repository cannot host public data; (3) self-hosted download server or object storage (R2 egress free but needs an account); (4) assets < 2 GiB, ≤ 1,000 per release, no size or bandwidth limit stated (§ 5); (5)–(6) $0; (7) none: plain gzip GeoJSON Lines files and a manifest, movable to any host; (8) re-upload the same assets elsewhere in hours; (9) public data only, private-data checks in the validator, no ROVA user data |
+| 2026-12-25 | **Cloudflare R2 preferred for object storage, subject to cost and compatibility validation.** Validation done the same day (`R2_STORAGE_EVALUATION.md`): compatible with the existing presigner, F1–F4 fixed, $0/month for maps up to 100,000 MAU. Status: **validated technically, pending the Cloudflare account and checkout** (§ 11) | Founder (preference); evaluation by Sprint 1 | (1) B-07/B-10 map package delivery; (2) local storage on the API host works but serves every byte from the host; (3) MinIO/self-hosted, S3; (4) § 5; (5)–(6) $0 up to 100,000 MAU; S3 ap-south-1 ≈ $32–419/month at 10,000–100,000 MAU; (7) low: standard SigV4 presigned GET; leaving changes five environment variables plus a copy of `maps/**`; (8) `ROVA_STORAGE_BACKEND=local` rollback or S3 in hours; (9) private bucket, read-only bucket-scoped API token, no India jurisdiction, latency from India unmeasured |
+| 2026-12-25 | **New CI workflow `docker-timezones.yml`** (image tz database check, push/dispatch only) and **timezone-boundary-builder `2026f` data** adopted (ADR-B025) | Sprint 1 (no cost, existing GitHub account) | (1) `open_now` correctness depends on the image's tzdb 2026f; (2) yes, existing GitHub Actions; (3) run locally only; (4) included compute § 5; (5)–(6) 3 min per run, 6 billed minutes in Sprint 1 ⇒ $0 on GitHub Free; data free; (7) none; (8) the same checks run on any Docker host; (9) public data, no secrets in the workflow |
+
+---
+
+## 13. Verified price list (sources, fetch status, expected workload)
+
+### 13.1 Measured workload (Sprint 1, Kiro sandbox)
+
+Environment: Kiro Cloud sandbox, 8 vCPU (Intel Xeon Platinum 8488C, 4 cores × 2 threads), 31 GB RAM, local
+loop-device disk, shared with other workloads (load average up to 7 during B-33). **Not production hardware.**
+Each extract was measured once in B-33 (2026-12-25), so the figures are single samples, not ranges over
+repeated runs.
+
+**Per extract, B-33 refresh (rules v1 → v3, update mode, one extract per wrapper invocation).** Source:
+`docs/backend/venues/b33_refresh_measurements.json` (`extracts`). CPU = importer process (Python + osmium)
+user + system seconds; PostgreSQL server CPU is **not** included. Processing = wall time after the download.
+
+| Extract (run) | Download GB | Download s (MB/s) | Processing s | Importer CPU s | CPU ÷ processing | Peak RSS GB | Peak temp disk GB | Staging GB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| gcc-states (90) | 0.26 | 21.2 (12.2) | 81.3 | 113.6 | 1.40 | 2.48 | 0.27 | 0.22 |
+| philippines (91) | 0.62 | 33.5 (18.4) | 109.1 | 240.2 | 2.20 | 2.51 | 0.64 | 0.42 |
+| australia (92) | 0.98 | 46.5 (21.2) | 377.7 | 435.1 | 1.15 | 2.69 | 1.06 | 2.18 |
+| netherlands (93) | 1.42 | 63.8 (22.2) | 287.6 | 542.7 | 1.89 | 2.35 | 1.45 | 0.62 |
+| spain (94) | 1.52 | 80.5 (18.8) | 351.9 | 560.1 | 1.59 | 2.62 | 1.57 | 2.00 |
+| italy (95) | 2.27 | 97.1 (23.3) | 413.2 | 786.5 | 1.90 | 2.53 | 2.33 | 2.40 |
+| germany (96) | 4.91 | 198.5 (24.7) | 925.8 | 1,707.8 | 1.84 | 2.75 | 5.04 | 3.85 |
+| france (97 → 130)¹ | 5.14 | 352 (14.6) | 1,175.1 | 49.2 (incomplete) | — | 0.92 (incomplete) | 5.29 | 4.34 |
+| canada (131) | 6.47 | 390.3 (16.6) | 1,167.5 | 2,109.6 | 1.81 | 3.22 | 6.68 | 3.35 |
+| us (132 → 133 → 134)² | 12.35 | 725.0 (17.0) | 2,851.3 | 4,570.8 | 1.60 | **3.53** | **12.72** | **8.63** |
+| **Total, 10 extracts** | **35.93** | | | **≥ 3.09 CPU-hours** | | **3.53** | **12.72** | **8.63** |
+
+¹ France run 97 was killed after download (352 s) and the filter passes (551 s); run 130 reused the download and
+the filter checkpoints and finished the remaining phases in 525 s with 49.2 CPU s. The filter CPU was never
+recorded. Clean-run estimate ≈ 1,430 s wall. ² US: run 132 downloaded (725 s) and was killed; run 133 ran the
+four filter passes (1,552 s wall, 4,360 CPU s, peak RSS 3.53 GB) and was cancelled; run 134 reused the
+checkpoints and ran staging, validation, upsert and enrichment (1,299 s wall, 211 CPU s). The download CPU is not
+recorded, so the US CPU total is a lower bound. Wall time of all 16 wrapper invocations, including the killed
+runs: 2.84 h.
+
+| Measure | Value | Source |
+|---|---|---|
+| US phases (the sizing case) | Download 725 s · filter passes 1,552 s at **2.81 cores average** (4,360 CPU s) · database phases 1,299 s at 0.16 cores (211 CPU s; the work runs in PostgreSQL) · total ≈ 3,576 s | `b33_refresh_measurements.json` runs 132–134 |
+| Importer parallelism | 1.15–2.20 cores averaged over processing; up to 2.8 cores in the osmium filter passes; near 0 in the database phases | Same |
+| Peak RSS (importer) | 2.35–3.53 GB; 3.53 GB in the US filter passes (earlier Sprint 1 runs: 2.4–2.7 GB; India dry runs 3.19 GB) | Same; COVERAGE_REPORT.md runs table |
+| Full refresh, all 13 extracts (14 countries) | ≈ 2.95 h wall on this host (B-33 clean-run sum 2.68 h + United Kingdom 505 s + India 376 s + Malaysia/Singapore/Brunei 85 s) and 40.2 GB download | B-33 + runs 87–89 |
+| Refresh cadence | India every 7 days (4.35×/month), others every 14 days (2.17×/month) ⇒ **≈ 91 GB/month inbound, ≈ 6.6 compute-hours/month** on this host (estimate from the measured per-extract times) | ADR-B023 |
+| Importer disk pre-check (US) | 12.35 GB × 1.25 + 2 GiB ≈ 17.6 GB free required | `pipeline.py` (`DISK_FACTOR`, `DISK_MARGIN`) |
+| Database size | 3.06 GB freshly restored (1,199,680 venues); 4.79 GB in the live development database after B-33 rewrote every venue (bloat); 3.78 GB before B-33. `destinations` 3.55 GB (heap 1.82, TOAST 1.10, indexes 0.63), `places` 0.80 GB, 3,181 bytes per venue incl. indexes and refs | `reproducibility_measurements.json`, `coverage_report.json` `storage` |
+| Compressed backup and restore | `pg_dump -Fc -Z 6` 1.80 GB in 169 s; restore 139 s; peak free disk for dump + restored copy 4.85 GB | `reproducibility_measurements.json` `final_catalogue_run` |
+| Timezone polygons | 143 MB (`timezone_areas`, 71,538 parts) | ADR-B025 |
+| Query latency, idle | Nearby 10 km P95 7.6 ms in the database; `GET /destinations` r=25 km P95 28.9 ms in-process API; 0 errors | `final_verification.json` `benchmark_steady_state` |
+| Query latency during a refresh write phase | US (run 134, after mitigation): nearby 10 km P95 **90.9 ms** (7.2 ms idle right after), API r=25 km P95 45.8 ms (29.0 ms idle); Germany before mitigation 42.7 ms; maximum P95 168.5 ms (Canada). 0 errors in every measurement. Importer and API both wait on `IO/DataFileRead`: they compete for disk reads on the same host. Batch size, pause and commit mode made no measurable difference in a controlled A/B test | `scheduler_validation.json` `interference`, `b33_refresh_measurements.json` `interference` |
+| Scheduler validation | 16 wrapper invocations: 10 ok, 2 killed (no summary), 1 interrupted, 2 `nothing_due` (1 s), 1 `already_running` (lock test); three interrupted runs recovered automatically and reused downloads and checkpoints | `scheduler_validation.json` |
+| Open data export | Full export 496 s, 180 MiB RSS; 37 release assets, 927 MiB; validation 116 s | `final_verification.json` `open_data_export` |
+| GitHub Actions since 2026-12-24 | 6 runs (5 `backend`, 1 `docker-timezones`), all on 2026-12-25; 948 s job time = **15.8 min**, **19 min** if each job is rounded up to a whole minute. December 2026 (29 runs since 2026-12-17): 58 min rounded. The `…/runs/{id}/timing` endpoint returned `billable.UBUNTU.total_ms = 0` for every run; GitHub documents that endpoint as "closing down", so job start/end times were used. At $0.006/min: $0.09–0.11 of included compute ⇒ **$0, within the free quota if the account is on GitHub Free (2,000 min/month)** | `gh api repos/TirthC27/ROVA/actions/runs` and `…/jobs` (read 2026-12-25); https://docs.github.com/en/rest/actions/workflow-runs (fetched 2026-12-25) |
+
+### 13.2 Prices
+
+"Verified" means read on 2026-12-25 from the official page or from the official machine-readable feed behind
+it. AWS pricing pages render prices by script, so EC2, EBS, S3 and CloudWatch figures were read from AWS's
+public price feeds (`https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/…`; EC2/EBS publication
+2026-12-24, S3 2026-12-14, CloudWatch 2026-12-17). The price-list bulk API
+(`pricing.us-east-1.amazonaws.com/…/region_index.json`) was not readable by the fetch tool (binary content type),
+and its regional files are multi-GB, so it was not used. Re-check on the pricing page before purchase.
+
+| Service | Price (region) | Official source | Fetch status | Expected ROVA workload |
+|---|---|---|---|---|
+| EC2 On-Demand Linux, 8 GiB types (vCPU) | `m7g.large` (2) $0.0816/h us-east-1, $0.0583/h ap-south-1 · `c7g.xlarge` (4) $0.1450 / $0.0982 · `t3.large` (2) $0.0832 / $0.0896 · `t4g.large` (2) $0.0672 / $0.0448 · `t3a.large` (2) $0.0752 / $0.0493 · `m6g.large` (2) $0.0770 / $0.0506 · `m8g.large` (2) $0.08976 / $0.06416 · `m7i.large` (2) $0.1008 / $0.10605 · `m7i-flex.large` (2) $0.09576 / $0.10075 · `c6g.xlarge` (4) $0.1360 / $0.0852 · `c7i.xlarge` (4) $0.1785 / $0.1785 · `c8g.xlarge` (4) $0.15952 / $0.10796 | https://aws.amazon.com/ec2/pricing/on-demand/ (page: no prices in fetched text); feed `…/ec2/USD/current/ec2-ondemand-without-sec-sel/{US East (N. Virginia), Asia Pacific (Mumbai)}/Linux/index.json` | Verified (feed) 2026-12-25 | 9–16 instance-hours/month (Plan A refresh, § 13.3) |
+| EC2 On-Demand Linux, sizing rows added at sprint end (vCPU / memory) | `m7g.medium` (1 / 4 GiB) $0.0408 us-east-1, $0.0292 ap-south-1 · `c7g.large` (2 / 4 GiB) $0.0725 / $0.0491 · `r7g.large` (2 / 16 GiB) $0.1071 / $0.0751 · `r6g.large` (2 / 16 GiB) $0.1008 / $0.0650 · `r8g.large` (2 / 16 GiB) $0.11782 / $0.08258 · `m7g.xlarge` (4 / 16 GiB) $0.1632 / $0.1166 · `m6g.xlarge` (4 / 16 GiB) $0.1540 / $0.1012 · `m8g.xlarge` (4 / 16 GiB) $0.17952 / $0.12832 · `t4g.xlarge` (4 / 16 GiB, burstable) $0.1344 / $0.0896. Re-read the same feed: `m7g.large` and `c7g.xlarge` unchanged | Same feed (publication 2026-12-24T17:23:08Z) | Verified (feed) 2026-12-25 | Plan B all-in-one host candidates (§ 13.3) |
+| EC2 billing granularity | Per second, 60 s minimum (also for EBS) | https://aws.amazon.com/ec2/pricing/ | Verified 2026-12-25 | Short refresh runs |
+| T-family Unlimited surplus | $0.05 per vCPU-hour (t3, us-east-1 example); T3 at 100 % ≈ 1.5× M5 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html | Partly verified (rate table on the On-Demand page not readable) | Avoided by using non-burstable types |
+| EC2 Spot | Savings vs On-Demand / interruption band. us-east-1: `m7g.large` 58 % / >20 %; `c7g.xlarge` 62 % / 5–10 %; `t3.large` 53 % / <5 %; `t4g.large` 58 % / 15–20 %. ap-south-1: `m7g.large` 45 % / 15–20 %; `c7g.xlarge` 44 % / 15–20 %; `m8g.large` 49 % / <5 %; `m7i.large` 61 % / <5 %; `t3.large` 56 % / 5–10 % | https://aws.amazon.com/ec2/spot/instance-advisor/ (data `https://spot-bid-advisor.s3.amazonaws.com/spot-advisor-data.json`) | Verified 2026-12-25. Absolute Spot prices **not verified** (https://aws.amazon.com/ec2/spot/pricing/ loads prices from a script feed that could not be fetched) | Not used yet |
+| EBS gp3 | $0.08/GB-month us-east-1, $0.0912 ap-south-1; 3,000 IOPS and 125 MB/s included; extra IOPS $0.005 / $0.0057 per IOPS-month; snapshots $0.05/GB-month | https://aws.amazon.com/ebs/pricing/; feed `…/ec2/USD/current/ebs.json` | Verified 2026-12-25 | 60 GB for 10–30 h/month ≈ $0.07–0.22 |
+| Public IPv4 address | $0.005/h, in use or idle, all commercial regions | https://aws.amazon.com/vpc/pricing/ | Verified 2026-12-25 | One per running refresh instance |
+| NAT gateway | $0.045/h + $0.045/GB processed (US East Ohio example) | https://aws.amazon.com/vpc/pricing/ | Verified 2026-12-25 (Ohio example only) | **Avoided** |
+| Data transfer | Inbound from the internet free; first 100 GB/month outbound to the internet free (aggregated across services and regions); beyond that, $0.09/GB in a US East (Ohio) example. **ap-south-1 to the internet: $0.1093/GB** for the first 10 TB beyond the free 100 GB, $0.085 next 40 TB, $0.082 next 100 TB, $0.080 above 150 TB (`APS3-DataTransfer-Out-Bytes`) | https://aws.amazon.com/s3/pricing/ and https://aws.amazon.com/vpc/pricing/; AWS Price List API https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/ap-south-1/index.json (publication 2026-12-16; read for `R2_STORAGE_EVALUATION.md`) | Verified 2026-12-25 (ap-south-1 internet egress); EC2-specific page section not readable | ≈ 91 GB/month inbound; outbound small; S3 map egress at 10,000+ MAU (§ 14) |
+| EventBridge Scheduler | 14 M invocations/month free, then $1.00 per million | https://aws.amazon.com/eventbridge/pricing/ | Verified 2026-12-25 | ≈ 62 invocations/month |
+| CloudWatch Logs and alarms | Ingestion $0.50/GB (us-east-1), $0.67/GB (ap-south-1); storage $0.03/GB-month; standard alarm $0.10 per alarm metric-month; free tier § 5 | https://aws.amazon.com/cloudwatch/pricing/; feed `…/cloudwatch/USD/current/cloudwatch.json` | Verified 2026-12-25 | < 10 MB/month, 1–2 alarms ⇒ $0 |
+| SSM Parameter Store | Standard tier: no additional charge | https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html | Verified 2026-12-25 (https://aws.amazon.com/systems-manager/pricing/ not readable) | 3–5 parameters |
+| Secrets Manager | $0.40 per secret-month (from the pricing example); API call rate not in the fetched text | https://aws.amazon.com/secrets-manager/pricing/ | Partly verified | Not used (Parameter Store instead) |
+| S3 Standard | $0.023/GB-month (first 50 TB) us-east-1, $0.025 ap-south-1; PUT/COPY/POST/LIST $0.005 per 1,000; GET $0.0004 per 1,000 | https://aws.amazon.com/s3/pricing/; feed `…/s3/USD/current/s3.json` | Verified 2026-12-25 | Optional backend artifact (< 50 MB); map packages if S3 is chosen |
+| RDS for PostgreSQL | Instance-hour prices **not verified (fetch failed on 2026-12-25)**: the page renders prices by script and the official feed exceeds the 10 MB fetch limit. Fetched facts: per-second billing with a 10-minute minimum; T4g/T3 CPU credits $0.075 per vCPU-hour; stopped instances still pay for storage | https://aws.amazon.com/rds/postgresql/pricing/ | **Not verified** (prices) | Only if B-07 picks RDS |
+| Lightsail (Linux, with public IPv4) | $5 (0.5 GB, 2 vCPU, 20 GB, 1 TB) · $7 (1 GB, 40 GB, 2 TB) · $12 (2 GB, 60 GB, 3 TB) · $24 (4 GB, 2 vCPU, 80 GB, 4 TB) · $44 (8 GB, 2 vCPU, 160 GB, 5 TB) · $84 (16 GB, 4 vCPU, 320 GB, 6 TB). IPv6-only bundles: $3.50 … $40 (8 GB) … $80 (16 GB). Mumbai bundles include half the transfer allowance | https://aws.amazon.com/lightsail/pricing/ | Verified 2026-12-25 (per-region price differences not shown on the page; re-verify for Mumbai) | Plan B production host candidate |
+| AWS Free Tier | § 5 | https://aws.amazon.com/free/, https://aws.amazon.com/free/free-tier-faqs/ | Verified 2026-12-25 | — |
+| AWS Activate | Founders (self-funded): up to $5,000, starting with $1,000. Portfolio (pre-Series B, Org ID from an Activate Provider): up to $200,000. AI startups (invite only): $200,000+. Decision in about 7–10 business days. Portfolio applicants must apply within 12 months of their latest funding. Government entities are ineligible | https://aws.amazon.com/startups/credits, https://aws.amazon.com/aws-startups/learn/everything-you-need-to-know-about-aws-activate-credits/, https://aws.amazon.com/activate/terms/ | Verified 2026-12-25 | Plan A precondition |
+| Cloudflare R2 | Standard $0.0185/GB-month (new subscriptions from 2027-01-01; $0.015 before; existing subscriptions move on 2027-03-15); Infrequent Access $0.01; Class A $4.50/M; Class B $0.36/M; egress free; `GetObject`/`HeadObject` are Class B, `PutObject`/multipart/`ListObjects` Class A, `DeleteObject` free; free tier § 5 | https://developers.cloudflare.com/r2/pricing/ (page modified 2026-12-15) | Verified 2026-12-25 | Map packages (B-10): $0/month up to 100,000 MAU (§ 14) |
+| Cloudflare R2 conditions | Subscription checkout required before tokens; presigned URLs 1 s–7 days, only on `*.r2.cloudflarestorage.com` (not custom domains); jurisdictions `eu`/`fedramp`/`us` only; payment method at $0 **not on an official page** (community answers) | https://developers.cloudflare.com/r2/api/s3/tokens/, https://developers.cloudflare.com/r2/api/s3/presigned-urls/, https://developers.cloudflare.com/r2/reference/data-location/, https://developers.cloudflare.com/r2/get-started/, https://community.cloudflare.com/t/r2-free-tier-is-a-payment-method-required-on-the-free-plan/987997 | Verified 2026-12-25 (official pages); payment method: community only | Founder approval items (§ 11) |
+| GitHub Actions | Linux 2-core x64 $0.006/min, arm64 $0.005/min, 1-core $0.002/min; included compute $12 (Free) / $18 (Pro, Team) per month; private `ubuntu-latest`: 2 vCPU, 8 GB RAM, 14 GB SSD; 6 h per job; the run-usage (`timing`) REST endpoint is closing down | https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions (re-fetched 2026-12-25), https://docs.github.com/en/actions/reference/runners/github-hosted-runners, https://docs.github.com/en/actions/reference/limits, https://docs.github.com/en/rest/actions/workflow-runs | Verified 2026-12-25 | CI only: 15.8–19 min since 2026-12-24 (§ 13.1) |
+| GitHub large files / Releases | § 5 | https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github, https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases | Verified 2026-12-25 | `ROVA-OpenData` |
+| Geofabrik | Free; extracts normally updated daily (around 21:00 CET) | https://download.geofabrik.de/, https://download.geofabrik.de/technical.html | Verified 2026-12-25 | ≈ 90 GB/month |
+| Firebase Cloud Messaging | No-cost | https://firebase.google.com/pricing | Verified 2026-12-25 | Push |
+| Google Play service fee (reference only) | Markets with the new structure: auto-renewing subscriptions 10 % + 5 % billing fee (first $1 M), other transactions 20 % + 5 % (new installs). Remaining markets until rollout: subscriptions 15 %; other transactions 15 % up to $1 M per year, then 30 %. India alternative billing: 4 % lower. Whether India already has the new structure: **not verified** | https://support.google.com/googleplay/android-developer/answer/112622 | Verified 2026-12-25 | Revenue share, not infrastructure |
+| BestTime (reference only, not adopted) | **Not verified (fetch failed on 2026-12-25)**: https://besttime.app/pricing returned HTTP 404; https://besttime.app/ renders by script | https://besttime.app/pricing | Not verified | None |
+| Oracle Cloud Free Tier | § 5 | https://www.oracle.com/cloud/free/ | Verified 2026-12-25 (A1 quotas not verified) | None |
+| timezone-boundary-builder | Free public release download; data under ODbL 1.0; release `2026f` `timezones.geojson.zip` 52,008,272 bytes | https://github.com/evansiroky/timezone-boundary-builder (releases) | Downloaded 2026-12-25 in CI run 51778480986 (sha256 in `venues/README.md`) | Once per tz release |
+| PyPI `osmium` 4.4.0 | `cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64` and `x86_64` wheels published 2026-12-10 | https://pypi.org/project/osmium/#files | Verified 2026-12-25 | Graviton refresh instances |
+
+### 13.3 Server sizing from measurements
+
+Founder rule (2026-12-25): sizes come from measurements, not from guesses. Inputs are the § 13.1 figures from the
+8-vCPU sandbox. Nothing was measured on a 2-vCPU or arm64 host, so every run time below is an **estimate** with a
+stated range. Prices: § 13.2, Mumbai On-Demand, 730 h/month.
+
+#### A. Refresh-only temporary instance (Plan A; Plan B option 3)
+
+| Resource | Measured | Derivation | Size |
+|---|---|---|---|
+| Memory | Importer peak RSS 3.53 GB (US filter passes) | + OS, uv, SSM and log agents ≈ 0.5–0.8 GB (estimate) ⇒ ≈ 4.3 GB. The § 9 trigger is 75 % of RAM | **8 GiB**: the importer uses 41 %. 4 GiB (`m7g.medium`, `c7g.large`) rejected: 82 % |
+| CPU | US: 4,571 importer CPU s over 2,851 s of processing = **1.6 cores** average; 2.81 cores in the filter passes; 0.16 cores in the database phases | The SQL phases (validation, admin attribution, dedup, upsert, enrichment) run on the **database host**, not on this instance. The importer cannot use much more than 3 cores | **2 vCPU**, non-burstable (the filter passes keep the CPU busy) |
+| Disk | Peak temporary disk 12.72 GB; importer pre-check 17.6 GB free | + Amazon Linux 2023 ≈ 2 GB, uv cache and venv ≈ 1–2 GB (estimate) ⇒ ≈ 21 GB minimum. 40 GB would give 1.9× | **60 GB gp3** (kept): room for extract growth; 20 GB more than 40 GB costs $0.0025/h, ≈ $0.04/month at 16 h |
+| Network | 12.35 GB per US download; ≈ 91 GB/month inbound | Inbound transfer is free; public IPv4, no NAT gateway (§ 2.3) | — |
+
+**Recommendation: `m7g.large`** (Graviton3, 2 vCPU, 8 GiB; arm64 compatibility verified, § 2.1) with 60 GB gp3 in
+`ap-south-1`: **$0.0708 per instance-hour all-in.** It is the smallest type that fits with margin, and it is
+already the template default, so `deploy/aws/launch-template.json` is unchanged.
+
+**US run time on `m7g.large` (estimate):**
+
+| Phase | Measured on the sandbox | Assumption for `m7g.large` | Estimate |
+|---|---:|---|---:|
+| Download | 725 s (17.0 MB/s) | Geofabrik → Mumbai throughput is not measured: 0.7–2× the sandbox time | 500–1,450 s |
+| Filter passes (osmium) | 1,552 s; 4,360 CPU s | CPU-bound. 2 vCPU instead of 2.81 cores in use. A Graviton3 vCPU is a physical core; a sandbox vCPU is a hyperthread on a shared host. Per-vCPU speed 0.8–1.2× ⇒ 4,360 ÷ 2 ÷ (0.8–1.2) | 1,800–2,900 s |
+| Database phases | 1,299 s; 211 importer CPU s | Set by the database host, not by the refresh instance | 1,000–2,000 s |
+| **Total** | **3,576 s (1.0 h)** | | **3,300–6,350 s ≈ 1.0–1.8 h** |
+
+Uncertainty: single samples on a shared host; osmium's thread scaling on 2 cores, Graviton per-core speed, the
+download path and the production database host are all unmeasured. Margin: even 1.8 h leaves 2.2 h to the § 9
+4-hour trigger and 4.2 h to the 6-hour timeout.
+
+**Backlog after a full refresh.** All 13 extracts last succeeded on 2026-12-25, so the 12 non-India extracts fall
+due on the same day. One unrestricted invocation would run them all: ≈ 2.8 h on the sandbox, ≈ 2.8–5.1 h on
+`m7g.large` (estimate), which can cross the 4-hour trigger. Set `refresh-args` to `--max-extracts 3` (SSM
+parameter, no template change; the same option works in the systemd unit) so the backlog spreads over four
+nights. Due extracts run smallest first, so the last night runs France, Canada and the US: ≈ 1.8 h on the
+sandbox, ≈ 1.8–3.3 h on `m7g.large` (estimate). The stagger then persists, because each extract falls due 14
+days after its own last success.
+
+#### B. Plan A production API + database host (refresh on the temporary instance)
+
+The importer's memory and its 17.6 GB of working disk stay on the temporary instance. The database host only
+needs the database phases: ≈ 10 GB free for staging (9.54 GB maximum measured) and CPU and I/O headroom at
+03:00 IST. Memory: the hot set for nearby queries is ≈ 2.2 GB (`destinations` heap 1.82 GB + location GiST 0.23 GB
++ name trigram 0.18 GB), plus `places` 0.80 GB and boundary TOAST 1.10 GB. Disk: database 3.1–4.8 GB + staging
+9.5 GB + one local dump 1.8 GB + restore test 4.85 GB + OS ≈ 4 GB + WAL ⇒ ≈ 25–30 GB. **Size: 2 vCPU / 8 GiB
+(`m7g.large`) with 80 GB gp3 ⇒ ≈ $53.51/month.**
+
+#### C. Plan B single all-in-one host (API + PostgreSQL/PostGIS + Redis + refresh)
+
+| Resource | Needs from the measurements | 8 GiB host | 16 GiB host |
+|---|---|---|---|
+| Memory during the US filter passes | Importer 3.53 GB + PostgreSQL `shared_buffers` 2 GB (sandbox: 2.5 GB) + API and Redis ≈ 0.75 GB (estimate) + OS 0.5 GB ≈ 6.8 GB | ≈ 1.8 GB left for page cache: **less than the 2.2 GB hot set**, so API queries read from disk | ≈ 8 GB of page cache with `shared_buffers` 4 GB: hot set, `places` and boundaries fit |
+| Memory during the database phases | Importer 1.71 GB (run 134) + `shared_buffers` + `maintenance_work_mem` 1 GB + API + OS ≈ 6 GB (8 GiB host) or 8 GB (16 GiB host); 8.63 GB of staging writes pass through the page cache | ≈ 2.6 GB page cache, churned by the staging writes | ≈ 9 GB page cache |
+| CPU | API at ≤ 1,000 MAU: 0.1–1.2 requests/s at peak (§ 14). US filter passes: 2.81 cores for 26 min on the sandbox, ≈ 30–48 min on 2 vCPU. The importer runs at niceness 10, so the API gets the CPU first | 2 vCPU enough | 2 vCPU enough; 4 vCPU only if the benchmark is CPU-bound |
+| Disk | OS 4 GB + API image 0.49 GB + database 4.8 GB (3.06 GB after a restore) + staging 9.54 GB + importer working space 17.6 GB + local dump 1.8 GB + WAL ≈ 2–4 GB (not measured) ⇒ **≈ 40–45 GB at peak** | 80 GB minimum | 100 GB recommended |
+| API latency during a refresh | Sandbox (31 GB RAM): nearby P95 90.9 ms during the US write phase (7.2 ms idle), maximum 168.5 ms (Canada), 0 errors. Target 200 ms. The cause was competition for disk reads | Unmeasured; expected worse than the sandbox because less of the hot set stays cached | Closer to the sandbox figures |
+
+**Recommendation for Plan B: 2 vCPU / 16 GiB / 100 GB SSD**, for example EC2 `r7g.large` in `ap-south-1`:
+$54.82 + gp3 100 GB $9.12 + IPv4 $3.65 = **≈ $67.59/month**. Reason: memory, not CPU, decides the size. The
+measured interference came from disk reads, and 16 GiB keeps the importer peak, PostgreSQL and the whole hot set
+in RAM during a refresh. The sandbox P95 (90.9 ms, 168.5 ms worst) is acceptable against the 200 ms target; run
+the refresh at 03:00 IST, which is off-peak for India (it is 21:30 UTC, daytime in the Americas).
+
+**Minimum with constraints: 2 vCPU / 8 GiB / 80 GB** (Lightsail $44 with 160 GB; or EC2 `m7g.large` + 100 GB gp3
+≈ $55.33). Allowed at ≤ 1,000 MAU only if the on-host benchmark passes. Constraints: refresh at 03:00 IST only,
+`--max-extracts 1` per night, `shared_buffers` ≤ 2 GB, the unit's `MemoryMax=6G` kept, no other batch job at the
+same time. **4 vCPU / 16 GiB** (`m7g.xlarge` ≈ $97.89 all-in, Lightsail $84) only if the benchmark shows
+CPU-bound latency, or from 10,000 MAU (§ 14).
+
+#### D. Benchmarks on the real host before production
+
+Record each in § 13.1 with the host type and date. Production stays "not operational" until they pass.
+
+1. One US refresh through `venue_refresh.sh`: duration per phase (download, filter, database phases), peak RSS,
+   peak disk and WAL volume, from the `venue_refresh` JSON line and the run's `stats`.
+2. API P95 during the US filter passes and during the write phase, with the Sprint 1 300-point benchmark
+   (`app.domains.discovery.venues.report.run_benchmark`), idle and under load. Pass: P95 < 200 ms, 0 errors.
+3. Check the volume's I/O scheduler. The wrapper's `ionice -c3` and the unit's `IOSchedulingClass=idle` have no
+   effect when the scheduler is `none`, the usual default on NVMe and EBS volumes.
+4. Plan A only: one small extract and one US run from the launch template (`deploy/aws/README.md`, activation
+   step 7), plus the boot-to-exit time of a no-op launch (assumed 5–10 min).
+5. Download throughput from Geofabrik to the host's region.
+6. Backup and restore on the host (Sprint 1: dump 1.80 GB in 169 s, restore 139 s).
+
+---
+
+## 14. Scaling estimates at 100 / 1,000 / 10,000 / 100,000 MAU
+
+**Planning targets, not provisioning instructions.** Upgrade only on measured need (§ 9).
+
+Assumptions (not measured): 25 % of MAU are active on a given day; 40 API requests per daily user; peak hour
+traffic = 10× the daily average; about 10 MiB of offline map downloads per MAU per month (Goa packages are
+3.7–13 MiB per region). The venue catalogue (3.06 GB restored, up to 4.8 GB with bloat) and the refresh workload
+(§ 2.2) do not grow with MAU. User-generated data growth is not measured yet. Host sizes: § 13.3. Object storage:
+R2 (preferred; $0 for maps at every row, `R2_STORAGE_EVALUATION.md` § 7); S3 `ap-south-1` egress is shown for
+comparison. Open data on GitHub Releases: $0 at every row.
+
+| MAU | API requests/s (avg / peak) | Topology (planning) | Map download egress/month (R2 / S3 ap-south-1) | Plan A gross/month (absorbed by credits) | Plan B cash/month |
+|---:|---|---|---:|---|---|
+| 100 | 0.01 / 0.1 | Plan A: API + PostgreSQL/PostGIS + Redis on one 2 vCPU / 8 GiB VM, refresh on the temporary instance. Plan B: one all-in-one VM including the refresh, 2 vCPU / 16 GiB (8 GiB minimum with constraints) | ≈ 1 GB: $0 / $0 | EC2 `m7g.large` ap-south-1 24×7 $42.56 + gp3 80 GB $7.30 + IPv4 $3.65 + refresh $0.64–1.13 ⇒ **≈ $54–55** | EC2 `r7g.large` + 100 GB + IPv4 $67.59, or Lightsail 8 GB $44 (minimum with constraints); refresh on the host $0 ⇒ **$44–68** |
+| 1,000 | 0.1 / 1.2 | Same | ≈ 10 GB: $0 / $0 | **≈ $54–55** | **$44–68** |
+| 10,000 | 1.2 / 12 | Plan A: API and database on separate `m7g.large` VMs. Plan B: one 4 vCPU / 16 GiB VM, or a database + refresh VM and a separate API VM | ≈ 100 GB: $0 / ≈ $0–32 (base / high scenario) | Two `m7g.large` ≈ $85 + storage and IPv4 ≈ $15 + refresh ≈ $1 ⇒ **≈ $100–110** | Lightsail $84 (4 vCPU / 16 GB) or EC2 `m7g.xlarge` ≈ $97.89; split Lightsail $44 + $24 ⇒ **$68–98** |
+| 100,000 | 12 / 120 | Two API VMs behind a load balancer; a dedicated database host with standby or tested restores; backups to object storage | ≈ 1 TB: $0 / ≈ $96 (877 GB × $0.1093; high scenario ≈ $419) | Components priced above ≈ $130 + load balancer and larger DB instance **not verified** ⇒ **planning range $250–400, to be priced** (S3 egress would add $96–419) | Lightsail bundles ≈ $170 + load balancer **not verified** ⇒ **planning range $200–300, to be priced** |
+
+Measured on the 8-vCPU sandbox: `GET /destinations` r=25 km P95 28.9 ms idle and 45.8 ms during the US refresh
+write phase (in-process API). That suggests one small host is enough up to 10,000 MAU. It is an inference; a load
+test on the chosen host must confirm it before launch (§ 13.3 D).
+
+---
+
+## 15. Sprint procedure
+
+**At sprint start (every sprint):**
+1. Read this file and § 11 (open founder decisions).
+2. List every external service the sprint might add. Each one gets a § 0 entry before work starts.
+3. Check § 6 for credit expiry dates within 90 days.
+
+**At sprint end (every sprint), update:**
+1. § 4 inventory: new services, changed status.
+2. § 13.1: actual resource consumption measured in the sprint (compute-hours, disk, transfer, DB size, CPU
+   seconds).
+3. § 7 and § 8: new one-time and recurring expenses (with the approval reference).
+4. Savings achieved (for example, a service avoided or resized) in § 12.
+5. Scaling needs: any § 9 trigger that fired, with the measurement.
+6. § 11: outstanding founder decisions.
+7. Re-verify prices older than 90 days that the sprint relied on, with the new fetch date.
+8. § 16: a short summary entry for the sprint that points to the sections changed above.
+
+The sprint report links the diff of this file.
+
+---
+
+## 16. Sprint updates
+
+### 16.1 Sprint 1 (closed 2026-12-25)
+
+Done by the § 15 procedure. Environment for every measurement: the Kiro sandbox (§ 13.1), not production hardware.
+
+1. **New or changed services (§ 4).** New: the GitHub Actions workflow `docker-timezones.yml` (push/dispatch
+   only, no schedule) and timezone-boundary-builder release `2026f` data (ODbL, free). Planned, not created:
+   `ROVA-OpenData` on GitHub Releases (927 MiB per weekly release, $0 within GitHub limits). Evaluated, not
+   created: Cloudflare R2 (preferred; validated technically). Framework entries: § 12.
+2. **Actual resource consumption (§ 13.1).** B-33 refresh of 10 extracts: 35.93 GB downloaded, ≥ 3.09 importer
+   CPU-hours, 2.84 wall hours of wrapper invocations, peak RSS 3.53 GB, peak temporary disk 12.72 GB, peak
+   staging 8.63 GB. Development database 4.79 GB (3.06 GB after restore), dump 1.80 GB. GitHub Actions since
+   2026-12-24: 6 runs, 15.8–19 min. Kiro sandbox: no ROVA-billed infrastructure cost, as reported; Kiro usage
+   credits are not tracked here (§ 11 flag).
+3. **One-time and recurring expenses (§ 7, § 8).** One-time: none incurred. Recurring: **$0/month actual**;
+   nothing is provisioned. GitHub Actions: $0 if the account is on GitHub Free (2,000 min/month); the plan is
+   not recorded. New recurring costs: none.
+4. **Savings (§ 12).** No NAT gateway in the Plan A design (≈ $37/month avoided). R2 instead of S3 for map
+   delivery avoids ≈ $32–419/month of egress at 10,000–100,000 MAU. The sizing kept the refresh instance at
+   `m7g.large` (no upsizing) and lowered the Plan A refresh estimate from $0.7–2.8 to $0.6–1.1/month (Mumbai).
+   Open data on GitHub Releases instead of object storage: $0. The full refresh ran in the approved sandbox at
+   no cost instead of a temporary VM.
+5. **Scaling needs (§ 9).** No trigger fired: refresh runs stayed far below 4 h (US 1.0 h on the sandbox), peak
+   RSS is 41 % of 8 GiB, nearby P95 during a refresh stayed below 200 ms (maximum 168.5 ms) with 0 errors, and
+   spend is $0. One new trigger was added (API latency during a refresh). Operational follow-up: set
+   `--max-extracts 3` before the 12 non-India extracts fall due together (§ 13.3 A).
+6. **Outstanding founder decisions (§ 11).** AWS account and Activate status; Plan A activation; the B-07
+   production host (still not operational) and B-32 refresh host; the Cloudflare account and R2 checkout;
+   `ROVA-OpenData` publication and its public contact e-mail; whether Kiro credits are tracked. Outside
+   infrastructure: the ODbL legal review and the DPDP advice.
+7. **Prices.** All prices the sprint relied on were fetched on 2026-12-25 (none is older than 90 days). Added at
+   sprint end: nine EC2 sizing rows (feed publication 2026-12-24), ap-south-1 internet egress $0.1093/GB (from the
+   R2 evaluation), R2 conditions, and the GitHub Actions included-compute table (re-fetched).
