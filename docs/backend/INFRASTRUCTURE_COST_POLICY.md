@@ -253,7 +253,7 @@ provider under Plan A: R2 egress is free, while S3 `ap-south-1` egress would cos
 | Amazon S3 | Alternative object storage; optional backend artifact for Plan A | — | A | Not chosen | — |
 | Firebase project + FCM | Push | — | Both | Not configured (B-04) | FCM is no-cost |
 | Google Play Console | Billing, distribution | — | Both | Not configured (B-02) | Service fees on sales only (§ 13.2) |
-| BestTime | Paid crowd data provider | — | — | **Not adopted** (Sprint 2+ reference only) | — |
+| BestTime | Crowd data provider (typical week, live) | ROVA account (founder); credentials not yet configured in the sandbox | Both | **Sprint 2 integration approved by the founder (2026-12-25); no subscription.** Offered 10,000 forecast + 10,000 query credits and a 50 % coupon (not redeemed); balance and plan unverified (`besttime/STAGE1_AUDIT.md`) | $0 so far (0 credits consumed) |
 
 ---
 
@@ -388,7 +388,8 @@ Nothing in this list may be done by an agent without a recorded founder decision
 | `ROVA-OpenData` publication: GitHub owner and public repository, public **contact e-mail** for `README.md`, first release (37 assets, 927 MiB), `ROVA_OPEN_DATA_URL` in production (`OPEN_DATA_EXPORT_PREVIEW.md` § 9) | Both (B-31) | **Open.** Option A decided; nothing published |
 | Whether Kiro usage credits are tracked in this policy | — | **Open (flag).** Currently outside the policy |
 | Any paid service, any new external service, any permanent compute | Both | Always required |
-| Any paid crowd provider (BestTime or other) | Sprint 2+ | Not requested |
+| BestTime: integration with offered free credits, development allowance 1,000 forecast + 1,000 query credits | Sprint 2 | **Approved** (founder, 2026-12-25, Sprint 2 brief). Raising either allowance, any paid plan, and redeeming the 50 % coupon each need a new approval |
+| Any other paid crowd provider | — | Not requested |
 
 Not an infrastructure item, listed for completeness: the **legal review of ODbL compliance** (OSM_LICENSING.md
 open item 2) and the DPDP advice on cross-border storage. Both are founder decisions outside this policy; they
@@ -412,6 +413,7 @@ gate the live launch and the `ROVA-OpenData` publication but cost nothing in inf
 | 2026-12-25 | **Cloudflare R2 preferred for object storage, subject to cost and compatibility validation.** Validation done the same day (`R2_STORAGE_EVALUATION.md`): compatible with the existing presigner, F1–F4 fixed, $0/month for maps up to 100,000 MAU. Status: **validated technically, pending the Cloudflare account and checkout** (§ 11) | Founder (preference); evaluation by Sprint 1 | (1) B-07/B-10 map package delivery; (2) local storage on the API host works but serves every byte from the host; (3) MinIO/self-hosted, S3; (4) § 5; (5)–(6) $0 up to 100,000 MAU; S3 ap-south-1 ≈ $32–419/month at 10,000–100,000 MAU; (7) low: standard SigV4 presigned GET; leaving changes five environment variables plus a copy of `maps/**`; (8) `ROVA_STORAGE_BACKEND=local` rollback or S3 in hours; (9) private bucket, read-only bucket-scoped API token, no India jurisdiction, latency from India unmeasured |
 | 2026-12-25 | **No production database backups on R2** until the privacy (DPDP) and storage-location requirements are reviewed. R2 stays the preferred object storage, subject to compatibility, cost and security validation on a real bucket. Plan A and Plan B both stay maintained; Activate approval is not assumed; no paid production infrastructure without authorization (reconfirmed) | Founder | — |
 | 2026-12-25 | **New CI workflow `docker-timezones.yml`** (image tz database check, push/dispatch only) and **timezone-boundary-builder `2026f` data** adopted (ADR-B025) | Sprint 1 (no cost, existing GitHub account) | (1) `open_now` correctness depends on the image's tzdb 2026f; (2) yes, existing GitHub Actions; (3) run locally only; (4) included compute § 5; (5)–(6) 3 min per run, 6 billed minutes in Sprint 1 ⇒ $0 on GitHub Free; data free; (7) none; (8) the same checks run on any Docker host; (9) public data, no secrets in the workflow |
+| 2026-12-25 | **BestTime integration (Sprint 2), free offered credits only.** No paid plan, no coupon redemption; requests only on explicit user demand, under hard credit limits | Founder | (1) third-party typical-week and live busyness for venues without ROVA contributor data; (2) no: ROVA has no crowd source at launch; (3) none with comparable global coverage; (4) offered 10,000 forecast + 10,000 query credits, balance unverified; pricing page: "test all features for free"; (5)–(6) $0 within the offered credits; Pro Usage $99/month + tiered credits if ever subscribed (projections in Sprint 2 report); (7) medium: BestTime venue ids and response schema; ROVA venue ids stay authoritative, adapter isolated in one module; (8) disable with one setting, cached data expires, ROVA contributor engine unaffected; (9) private key server-side only, never logged or returned; terms forbid redistribution, so data stays out of OpenData; failures degrade to `unavailable` |
 
 ---
 
