@@ -65,7 +65,7 @@ async def cmd_run(a: argparse.Namespace, mode: str | None = None) -> int:
         opts = pipeline.Options(
             extract=key,
             region=a.region,
-            mode=mode or ("dry_run" if a.dry_run else "full"),
+            mode=mode or ("dry_run" if a.dry_run else "update" if getattr(a, "update", False) else "full"),
             pbf=a.pbf,
             work_dir=a.work_dir,
             keep_extract=a.keep_extract,
@@ -131,7 +131,7 @@ async def cmd_status(_: argparse.Namespace) -> int:
 
 
 async def cmd_report(a: argparse.Namespace) -> int:
-    out = await report.build(Path(a.out_dir), benchmark=a.benchmark)
+    out = await report.build(Path(a.out_dir), benchmark=a.benchmark)  # noqa: ASYNC240
     print(json.dumps({"written": out}, indent=1))
     return 0
 
@@ -148,6 +148,7 @@ async def main() -> int:
         g.add_argument("--countries", help="comma-separated ISO codes")
         g.add_argument("--all", action="store_true")
         p.add_argument("--dry-run", action="store_true")
+        p.add_argument("--update", action="store_true", help="skip when the source has not changed since the last run")
         p.add_argument("--pbf", help="existing local .osm.pbf to use instead of downloading")
         p.add_argument("--work-dir", default=os.environ.get("ROVA_VENUE_WORK_DIR", "./var/osm"))
         p.add_argument("--keep-extract", action="store_true")

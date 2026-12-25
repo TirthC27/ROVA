@@ -193,6 +193,84 @@ async def test_merged_object_keeps_destination_when_polygon_disappears(session, 
     assert v["TEST Sunny Beach|node/101"][12] == beach_id and v["TEST Sunny Beach|node/101"][3] == "none"
 
 
+async def test_update_mode_skips_unchanged_source(session, tmp_path, monkeypatch):
+    seq = {"n": 100}
+
+    async def fake_remote(_ex, _client):  # noqa: ANN001, ANN202
+        return {"sequence": seq["n"]}
+
+    monkeypatch.setattr(pipeline, "remote_state", fake_remote)
+    monkeypatch.setattr(pipeline, "pbf_header", lambda _p: {"sequence": seq["n"], "timestamp": None})
+    o = world()
+    pbf = o.write(tmp_path / "u.osm")
+    reg = Registry(
+        extracts={"test": Extract("test", "https://example.test/x.osm.pbf", "https://example.test/u", ["IN"])},
+        countries=REG.countries,
+        regions={},
+    )
+    opts = pipeline.Options(extract="test", mode="update", work_dir=str(tmp_path / "w"))
+    # Local file stands in for the download (same code path after the version check).
+    import osmium
+
+    work = tmp_path / "w"
+    work.mkdir()
+    base = tmp_path / "base.osm.pbf"
+    with osmium.SimpleWriter(str(base)) as w:
+        for obj in osmium.FileProcessor(str(pbf)):
+            w.add(obj)
+    (work / "test-100.osm.pbf").write_bytes(base.read_bytes())
+    first = await pipeline.run(opts, progress=lambda _m: None, reg=reg)
+    assert first["status"] == "succeeded"
+    second = await pipeline.run(opts, progress=lambda _m: None, reg=reg)
+    assert second["status"] == "skipped"
+    runs = await f.raw(session, "select mode, status, source_sequence from venue_ingestion_runs order by id")
+    assert runs == [("update", "succeeded", 100), ("update", "skipped", 100)]
+    seq["n"] = 101
+    (work / "test-101.osm.pbf").write_bytes(base.read_bytes())
+    third = await pipeline.run(opts, progress=lambda _m: None, reg=reg)
+    assert third["status"] == "succeeded" and third["counters"]["unchanged"] == first["counters"]["inserted"]
+    assert list(work.glob("test-*.osm.pbf")) == []  # importer-created extracts are removed after success
+
+
+async def test_links_to_existing_wikidata_and_cross_source_destinations(session, tmp_path):
+    """OSM venues enrich existing destinations instead of duplicating them: by wikidata= tag, or by name key
+    within 300 m with a compatible category. The existing ids, names and sources are kept."""
+    from app.core.models import DataSource
+    from app.domains.discovery.ingestion import SOURCES
+
+    session.add(DataSource(key="wikidata", **SOURCES["wikidata"]))
+    await session.commit()
+    wd = (await f.raw(session, "select id from data_sources where key = 'wikidata'"))[0][0]
+    await f.raw(
+        session,
+        """insert into destinations (id, name, category, location, country_code, source_id, source_ref) values
+           ('00000000-0000-0000-0000-00000000a001', 'TEST Shiva Temple (Wikidata)', 'religious_site',
+            'SRID=4326;POINT(70.41 10.41)', 'IN', :wd, 'Q123'),
+           ('00000000-0000-0000-0000-00000000a002', 'TEST City Museum', 'museum',
+            'SRID=4326;POINT(70.5025 10.5005)', 'IN', :wd, 'Q999')""",
+        wd=wd,
+    )
+    await session.commit()
+    res = await run(tmp_path, world(), "x1")
+    rows = {
+        r[0]: r[1:]
+        for r in await f.raw(
+            session,
+            "select id::text, name, osm_type || '/' || osm_id, boundary_type, source_ref from destinations "
+            "where id::text like '00000000-%'",
+        )
+    }
+    assert rows["00000000-0000-0000-0000-00000000a001"] == (
+        "TEST Shiva Temple (Wikidata)",
+        "node/104",
+        "associated",
+        "Q123",
+    )
+    assert rows["00000000-0000-0000-0000-00000000a002"] == ("TEST City Museum", "node/106", "none", "Q999")
+    assert res["counters"]["linked_wikidata"] == 1 and res["counters"]["linked_cross_source"] == 1
+    assert (await f.raw(session, "select count(*) from destinations where name like 'TEST Shiva Temple%'")) == [(1,)]
+
+
 async def test_dry_run_writes_nothing(session, tmp_path):
     res = await run(tmp_path, world(), "d1", mode="dry_run")
     assert res["staging"]["link_kinds"]["new"] > 10

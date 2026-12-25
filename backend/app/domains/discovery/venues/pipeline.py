@@ -230,12 +230,13 @@ async def _lock(conn: AsyncConnection, key: str) -> bool:
     )
 
 
-async def last_success(conn: AsyncConnection, extract: str, region: str | None) -> VenueIngestionRun | None:
+async def last_success(conn: AsyncConnection, extract: str, region: str | None) -> Any:
+    """Latest successful run row (a Core row: a Connection, not a Session, executes the query)."""
     q = select(VenueIngestionRun).where(
         VenueIngestionRun.extract_key == extract, VenueIngestionRun.status == "succeeded"
     )
     q = q.where(VenueIngestionRun.region_key.is_(None) if region is None else VenueIngestionRun.region_key == region)
-    return (await conn.execute(q.order_by(VenueIngestionRun.finished_at.desc()).limit(1))).scalars().first()
+    return (await conn.execute(q.order_by(VenueIngestionRun.finished_at.desc()).limit(1))).first()
 
 
 async def _db_bytes(conn: AsyncConnection) -> dict[str, int]:

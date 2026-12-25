@@ -79,3 +79,12 @@ dropped, and each destination is linked to its district.
 | API + worker | 1 small container each + managed Postgres with PostGIS | Lowest tier of any managed Postgres that supports PostGIS |
 
 Prices change. Confirm them with the chosen provider before committing.
+
+## OpenStreetMap venue catalogue (Sprint 1, 2026-12-24/25)
+
+Replaces the Goa-only OSM secondary-source importer above with one country pipeline
+(`backend/app/domains/discovery/venues/`, docs/backend/venues/README.md). Source: Geofabrik extracts for the
+14 target countries (40.2 GB downloaded, free); OSM API used only for 12 validation lookups. Development
+database: 1,184,844 active venues, 66.3 % with a mapped or associated boundary (COVERAGE_REPORT.md). Same
+`osm-destinations` / `osm-boundaries` data sources and attribution. Licence obligations: docs/backend/venues/OSM_LICENSING.md.
+

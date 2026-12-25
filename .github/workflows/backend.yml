@@ -32,7 +32,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-      - run: uv sync --frozen
+      - run: uv sync --frozen --group ingest  # pyosmium: venue pipeline tests
       - name: Lint
         run: uv run ruff check app tests scripts migrations
       - name: Contract and route docs are up to date

@@ -561,3 +561,39 @@ was removed.
 * **Contract**: 0.4.0 (breaking, see INTEGRATION_MATRIX.md).
 * **Risk accepted by owner, pending legal review**: bundled purposes (DPDP/GDPR specificity). The app must stay
   usable without location. See LOCATION_DISCLOSURE_DRAFT.md.
+
+### ADR-B021: One OpenStreetMap venue pipeline (pyosmium + PostGIS staging) for every country
+* **Status**: Accepted 2026-12-24 (Sprint 1). **Supersedes** the Goa-only two-pass extractor in
+  `osm_ingestion.py` (its strict `opening_hours` parser and `OSM_SOURCE` remain).
+* **Decision**: Geofabrik extract → pyosmium C++ tag filters (4 streaming passes into small filtered PBFs, kept as
+  checkpoints) → pyosmium area assembly on the filtered files only → batched COPY into per-run UNLOGGED PostGIS
+  staging tables → validation, admin attribution, dedup and boundary association in SQL → batched upserts into
+  `destinations`. Categories, rules and countries are YAML configuration. A separate CLI process with an advisory
+  lock per extract; not the job queue (runs exceed its 10-minute lock timeout).
+* **Why**: pyosmium was already the pinned optional dependency; osm2pgsql would add a second toolchain and a
+  large flex schema; Overpass forbids bulk use. SQL in PostGIS keeps Python memory flat (2.7 GB peak for the US).
+* **Alternatives**: osm2pgsql flex output (rejected: second pipeline, larger permanent tables); in-Python
+  geometry with shapely (rejected: memory and speed at country scale).
+
+### ADR-B022: Venues extend `destinations`; stable ids through an OSM alias table
+* **Decision**: Venue fields and the boundary (`geography(MULTIPOLYGON)`, `boundary_type` mapped/associated/none,
+  confidence, provenance, flags) are columns of `destinations`. `destination_osm_refs(osm_type, osm_id)` maps every
+  OSM object, including merged duplicates, to the destination uuid. Rows are never deleted by imports, only marked
+  `inactive` with `inactive_reason`.
+* **Why**: one destination model for crowds, wishlists and footprints (their foreign keys cascade on delete). The
+  alias table keeps ids stable across renames, merges and point-to-polygon changes.
+
+### ADR-B023: Updates refresh whole extracts, gated by the Geofabrik replication sequence
+* **Decision**: `scheduled` refreshes an extract when its `refresh_days` (India 7, others 14) have elapsed and its
+  `state.txt` sequence advanced; unchanged venues are detected by content hash. Removed venues become inactive
+  after a complete run, with a 10 % mass-deactivation guard.
+* **Why**: `.osc` diffs would need a persistent node-location store and polygon re-assembly per change, i.e. a
+  second ingestion path. Measured full refreshes take 1–25 minutes per country (see SPRINT1_REPORT.md).
+* **Trade-off**: source changes appear with up to 7–14 days delay.
+
+### ADR-B024: Boundaries are mapped data, never fabricated; polygons only on request
+* **Decision**: No circles or estimated shapes are stored. Point venues without reliable evidence stay `none`.
+  List endpoints never load polygons (`defer`); `GET /destinations/{id}/boundary` returns simplified (default
+  5 m) or full GeoJSON. Repairs that change area by more than 10 %, degenerate and oversized polygons are rejected.
+* **Why**: sprint rule. A wrong boundary is worse than none for later geofencing, and mobile responses stay small.
+

@@ -71,6 +71,16 @@ passed; isolation checks passed 8/8.
 
 **Scope freeze (owner, 2026-12-17):** no further feature expansion. Kiro Cloud handles integration issues only.
 
+### Sprint 1: global venue discovery and boundaries (2026-12-24/25, branch `backend/sprint1-venue-discovery`)
+
+Owner-requested sprint after the 2026-12-17 scope freeze. Implemented and tested against real PostGIS: one
+OpenStreetMap pipeline for every country (YAML rules and country registry), Type A/B/C boundaries with geometry
+validation, conservative deduplication with stable ids, admin attribution, incremental refreshes, coverage and
+cost reporting; `GET /destinations?bbox=` and `GET /destinations/{id}/boundary` (contract **0.5.0**, additive).
+Real imports of all 14 target countries into the development database: 1,184,844 venues. Tests: 186 passed;
+the 4 `test_reward_catalogue.py` failures predate the sprint. Details: docs/backend/venues/SPRINT1_REPORT.md.
+Live database untouched.
+
 ### Implemented but not integrated
 
 The whole API is in this state: **no Android client has called it yet** (B-25). Provider adapters for Google
@@ -100,7 +110,7 @@ and test-only clients (B-01 to B-04).
 
 ### Contract
 
-`contracts/openapi.yaml` **0.4.0**, 88 paths, generated from code. Hash: see `contracts/openapi.sha256`.
+`contracts/openapi.yaml` **0.5.0**, 93 paths, generated from code. Hash: see `contracts/openapi.sha256`.
 
 ## Android
 
