@@ -52,4 +52,8 @@ jobs:
       - name: Dependency audit
         run: |
           uv export --frozen --no-emit-project > /tmp/req.txt
-          uvx pip-audit -r /tmp/req.txt --no-deps --disable-pip
+          # CVE-2026-137940 (Pillow ImageMath INT32_MIN / -1): no patched release exists (Pillow 13.0.0 is the
+          # latest, 2026-12-25). ROVA never calls ImageMath and only lets Pillow decode JPEG/PNG/WebP
+          # (Image.open(formats=...)), so the crash path is unreachable. Remove this ignore when a fix ships.
+          # See docs/backend/SECURITY_EXCEPTIONS.md.
+          uvx pip-audit -r /tmp/req.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940

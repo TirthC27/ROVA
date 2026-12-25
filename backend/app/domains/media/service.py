@@ -32,7 +32,8 @@ def process_image(raw: bytes) -> tuple[bytes, int, int]:
     if len(raw) > s.media_max_bytes:
         raise ApiError(413, "file_too_large", f"Photos must be at most {s.media_max_bytes // (1024 * 1024)} MB.")
     try:
-        with Image.open(io.BytesIO(raw)) as probe:
+        # Only the accepted decoders run: other formats (e.g. TIFF, JPEG 2000) are never parsed.
+        with Image.open(io.BytesIO(raw), formats=sorted(ALLOWED)) as probe:
             fmt = probe.format
             w, h = probe.size
             probe.verify()
