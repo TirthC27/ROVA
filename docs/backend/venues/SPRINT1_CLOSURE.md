@@ -150,6 +150,11 @@ Later runs: backend 51818912126 / 51818905614 on `f30aacb` succeeded (280 passed
 | 51833524389 | backend (push) | `121905c` | **success**: ruff, contract 0.7.0 up to date, API docs up to date, migrations, **311 passed, 2 deselected**, audit "No known vulnerabilities found, 1 ignored" | 3 min 7 s |
 | 51833529157 | backend (pull_request) | `121905c` | **success**: same, 311 passed, 2 deselected | 3 min 17 s |
 
+| Run | Workflow | Commit | Result |
+|---|---|---|---|
+| 51839590624 | backend (push) | `d491470` | **success**: contract 0.7.0 up to date, **318 passed, 2 deselected**, audit "No known vulnerabilities found, 1 ignored" |
+| 51839594810 | backend (pull_request) | `d491470` | **success**: same, 318 passed, 2 deselected |
+
 `docker-timezones` did not run on `121905c` (path filter; no Dockerfile or timezone change); its last run is
 51778480986 (B-34).
 
@@ -347,8 +352,8 @@ ready and waiting for final approval and the contact e-mail; formal legal sign-o
 | 5 | Two pending corrections | Applied directly with 3 small OSM API reads: Malouinière de la Chipaudière (`castle`/`manor`, mapped 458 m²), Houblon's Almshouses (`monument`, point) | Same |
 
 Impact check: v4 vs v5 on all 8,322 fetched OSM objects changes exactly those 26 objects. Active venues
-1,199,222 → **1,199,216**. Tests run: the 6 venue test files (171 passed) and the affected Android module; the
-backend CI runs the full suite on the pushed commit (§ 4.3). Not repeated: country re-imports, the query benchmark,
+1,199,222 → **1,199,216**. Tests run: the 6 venue test files (171 passed) and the affected Android module; backend CI on `d491470`
+ran the full suite: 318 passed, 2 deselected (51839590624, 51839594810). Not repeated: country re-imports, the query benchmark,
 other Android modules, the Docker timezone workflow.
 
 ## 13. Final Sprint 1 closure status
@@ -358,7 +363,7 @@ other Android modules, the Docker timezone workflow.
 | Venue catalogue | **Closed (development).** 14 countries, 1,199,216 active venues, rules v5 result in the database; production catalogue not loaded |
 | API contract | **Closed.** 0.7.0 (additive), Android pinned |
 | Android | **Closed (unit level).** Venue and photo credits on every venue list; no device or emulator run |
-| Tests and CI | **Green.** See § 4 |
+| Tests and CI | **Green.** Backend CI on `d491470`: 318 passed, 2 deselected, audit clean apart from the documented exception (§ 4.3) |
 | Licensing (B-31) | **Technical part closed.** Publication and legal review open (§ 9 items 1–2) |
 | Infrastructure (B-07, B-32) | **Open, awaiting founder decisions** (§ 9 items 3–5). Production is not operational; $0 spent |
 | Sprint 1 development | **Stopped.** Sprint 2 has not started |
