@@ -1,0 +1,187 @@
+# B-34: validates IANA timezone handling of the PRODUCTION image (backend/Dockerfile) end to end:
+# tz database in the image, coordinate -> timezone lookup on a migrated database, backup/restore, and the API.
+# Report: docs/backend/venues/DOCKER_TIMEZONE_VALIDATION.md. Helpers: backend/scripts/ci/.
+name: docker-timezones
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - backend/Dockerfile
+      - backend/pyproject.toml
+      - backend/uv.lock
+      - backend/app/domains/discovery/venues/timezones.py
+      - backend/scripts/ci/**
+      - .github/workflows/docker-timezones.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-timezones-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash  # -eo pipefail
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: rova
+          POSTGRES_PASSWORD: rova
+          POSTGRES_DB: rova_db1
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rova -d rova_db1" --health-interval 5s --health-retries 20
+    env:
+      IMAGE: rova-api:ci
+      TZ_RELEASE: "2026f"
+      TZ_SHA256: 2d160501c844d382233f30b0cd0db2533fe17f93a118a3d38959fe73e3ac20c3
+      OUT: ${{ github.workspace }}/tz-out
+      CI_DIR: ${{ github.workspace }}/backend/scripts/ci
+      DB1: postgresql+asyncpg://rova:rova@127.0.0.1:5432/rova_db1
+      DB2: postgresql+asyncpg://rova:rova@127.0.0.1:5432/rova_db2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare
+        run: |
+          mkdir -p "$OUT" && chmod 777 "$OUT"   # the image runs as uid 10001
+          echo "PG=${{ job.services.postgres.id }}" >> "$GITHUB_ENV"
+          echo "TZ_ZIP=$RUNNER_TEMP/timezones-$TZ_RELEASE.geojson.zip" >> "$GITHUB_ENV"
+          echo "RUN_IMG=bash $CI_DIR/in_image.sh" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build production image (backend/Dockerfile)
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: backend/Dockerfile
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha,scope=rova-api
+          cache-to: type=gha,mode=max,scope=rova-api
+
+      - name: Image facts
+        run: |
+          docker run --rm "$IMAGE" sh -c '. /etc/os-release; echo "$PRETTY_NAME"; python -V; id'
+          jq -n --argjson size "$(docker image inspect -f '{{.Size}}' "$IMAGE")" \
+                --arg id "$(docker image inspect -f '{{.Id}}' "$IMAGE")" \
+                --arg python "$(docker run --rm "$IMAGE" python -c 'import sys; print(sys.version.split()[0])')" \
+                --arg os "$(docker run --rm "$IMAGE" sh -c '. /etc/os-release; echo "$PRETTY_NAME"')" \
+                --arg user "$(docker run --rm "$IMAGE" id -un)" \
+                '{image_id: $id, size_bytes: $size, size_mb: (($size / 1048576 * 10 | round) / 10),
+                  python: $python, os: $os, user: $user}' | tee "$OUT/image.json"
+
+      - name: Download timezone-boundary-builder release
+        run: |
+          curl -fsSL --retry 3 -o "$TZ_ZIP" \
+            "https://github.com/evansiroky/timezone-boundary-builder/releases/download/$TZ_RELEASE/timezones.geojson.zip"
+          echo "$TZ_SHA256  $TZ_ZIP" | sha256sum -c -
+          ls -l "$TZ_ZIP"
+
+      - name: 1. zoneinfo in the image (tz database, 419 dataset zones, DST offsets, open_now)
+        run: $RUN_IMG - python /ci/tz_image_checks.py --zip /data/tz.zip --out /out/zoneinfo.json
+
+      - name: 2. Migrate DB1, load timezones, TEST venues, backfill and assert
+        run: |
+          t0=$SECONDS
+          $RUN_IMG "$DB1" alembic upgrade head
+          t1=$SECONDS
+          $RUN_IMG "$DB1" python /ci/tz_db_checks.py load --zip /data/tz.zip --release "$TZ_RELEASE" --out /out/load.json
+          t2=$SECONDS
+          $RUN_IMG "$DB1" python /ci/tz_db_checks.py seed --out /out/seed.json
+          $RUN_IMG "$DB1" python /ci/tz_db_checks.py backfill --out /out/backfill.json
+          jq -n --argjson m $((t1-t0)) --argjson l $((t2-t1)) --argjson b $((SECONDS-t2)) \
+            '{migrate_s: $m, load_s: $l, seed_and_backfill_s: $b}' > "$OUT/db1_timings.json"
+
+      - name: 3. Backup DB1, restore into a freshly migrated DB2, verify
+        run: |
+          tables="-t public.data_sources -t public.places -t public.destinations -t public.destination_osm_refs -t public.timezone_areas"
+          t0=$SECONDS
+          docker exec "$PG" pg_dump -U rova -d rova_db1 -Fc --data-only $tables -f /tmp/venues.dump
+          t1=$SECONDS
+          dump_bytes=$(docker exec "$PG" stat -c %s /tmp/venues.dump)
+          docker exec "$PG" createdb -U rova rova_db2
+          $RUN_IMG "$DB2" alembic upgrade head
+          t2=$SECONDS
+          docker exec "$PG" pg_restore -U rova -d rova_db2 --data-only --single-transaction --disable-triggers \
+            --exit-on-error /tmp/venues.dump
+          t3=$SECONDS
+          for db in rova_db1 rova_db2; do
+            docker exec -i "$PG" psql -XAt -v ON_ERROR_STOP=1 -U rova -d "$db" < "$CI_DIR/tz_fingerprint.sql" \
+              > "$OUT/fingerprint_$db.txt"
+          done
+          cat "$OUT/fingerprint_rova_db1.txt"
+          identical=true
+          diff "$OUT/fingerprint_rova_db1.txt" "$OUT/fingerprint_rova_db2.txt" || identical=false
+          jq -n --argjson bytes "$dump_bytes" --argjson d $((t1-t0)) --argjson r $((t3-t2)) --argjson same $identical \
+            --rawfile db1 "$OUT/fingerprint_rova_db1.txt" --rawfile db2 "$OUT/fingerprint_rova_db2.txt" \
+            '{dump: "pg_dump -Fc --data-only", tables: ["data_sources","places","destinations","destination_osm_refs","timezone_areas"],
+              dump_bytes: $bytes, dump_s: $d, restore_s: $r, fingerprints_identical: $same,
+              db1: ($db1 | split("\n") | map(select(length > 0))), db2: ($db2 | split("\n") | map(select(length > 0)))}' \
+            | tee "$OUT/restore.json"
+          [ "$identical" = true ]
+          $RUN_IMG "$DB2" python /ci/tz_db_checks.py recheck --out /out/recheck.json
+
+      - name: 4. API container against DB2 (health, list, details with opening hours)
+        run: |
+          for v in JWT DL CH; do s=$(openssl rand -hex 32); echo "::add-mask::$s"; printf -v "$v" %s "$s"; done
+          python3 "$CI_DIR/tz_api_checks.py" spec --out "$OUT/hours_spec.json" > /dev/null
+          $RUN_IMG "$DB2" python /ci/tz_db_checks.py set-hours --spec /out/hours_spec.json --out /out/set_hours.json
+          docker run -d --name rova-api --network host \
+            -e ROVA_DATABASE_URL="$DB2" -e ROVA_ENVIRONMENT=development -e ROVA_MODE=live \
+            -e ROVA_JWT_SIGNING_KEY="$JWT" -e ROVA_DOWNLOAD_SIGNING_KEY="$DL" -e ROVA_CONTRIBUTOR_HASH_SECRET="$CH" \
+            "$IMAGE"
+          t0=$SECONDS
+          until curl -fsS http://127.0.0.1:8000/readyz; do
+            if [ $((SECONDS-t0)) -gt 60 ]; then docker logs rova-api; exit 1; fi
+            sleep 1
+          done
+          echo
+          ready_s=$((SECONDS-t0))
+          jq -n --argjson s "$ready_s" --argjson h "$(curl -fsS http://127.0.0.1:8000/healthz)" \
+            --argjson r "$(curl -fsS http://127.0.0.1:8000/readyz)" '{ready_after_s: $s, healthz: $h, readyz: $r}' \
+            | tee "$OUT/api_health.json"
+          python3 "$CI_DIR/tz_api_checks.py" check --spec "$OUT/hours_spec.json" --out "$OUT/api.json"
+
+      - name: API container log
+        if: always()
+        run: docker logs rova-api > "$OUT/api_container.log" 2>&1 || true; tail -n 40 "$OUT/api_container.log" || true
+
+      - name: 5. Summary
+        if: always()
+        run: |
+          python3 - <<'EOF'
+          import json, os, pathlib
+          out = pathlib.Path(os.environ["OUT"])
+          s = {"run": {"id": os.environ["GITHUB_RUN_ID"], "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+                       "sha": os.environ["GITHUB_SHA"], "ref": os.environ["GITHUB_REF_NAME"],
+                       "url": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"}}
+          for p in sorted(out.glob("*.json")):
+              if p.name != "summary.json":
+                  s[p.stem] = json.loads(p.read_text())
+          parts = ["zoneinfo", "load", "backfill", "recheck", "api"]
+          s["ok"] = all(s.get(k, {}).get("ok") is True for k in parts) and s.get("restore", {}).get("fingerprints_identical") is True
+          s["steps_ok"] = {k: s.get(k, {}).get("ok") for k in parts} | {"restore": s.get("restore", {}).get("fingerprints_identical")}
+          (out / "summary.json").write_text(json.dumps(s, indent=2))
+          print(json.dumps(s, indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(f"## B-34 Docker timezone validation: {'PASS' if s['ok'] else 'FAIL'}\n\n")
+              f.write("```json\n" + json.dumps({"steps_ok": s["steps_ok"], "image": s.get("image"),
+                      "tzdb": s.get("zoneinfo", {}).get("effective_tzdb_version")}, indent=2) + "\n```\n")
+          EOF
+
+      - name: Upload summary artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-timezones-summary
+          path: tz-out/
+          retention-days: 30
