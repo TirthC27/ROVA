@@ -3,7 +3,7 @@
 Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
 recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-_Last backend update: 2026-12-17, branch `backend/initial`, contract **0.4.0** (breaking; see INTEGRATION_MATRIX.md)._
+_Last backend update: 2026-12-25, branch `backend/sprint1-venue-discovery`, contract **0.6.0** (additive; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
 
 > Owner instruction: test through the **demo** environment and demo APK only. No live-mode testing or production
 > deployment until explicitly authorised. PR #1 stays a draft.
@@ -99,6 +99,19 @@ unchanged: 0.5.0, SHA-256 `abafb1a8cdd9369d62a58812b0756e8601720804eb96fb5b8f8fc
 (API 19, classification 50, corrections 35, pipeline 10). Open: B-33, B-34, and the limitations listed in
 docs/backend/venues/README.md ("Known limitations"). Details: docs/backend/venues/SPRINT1_CORRECTIONS.md.
 
+**Sprint 1 closure 2026-12-25.** Consolidated report: docs/backend/venues/SPRINT1_CLOSURE.md. B-33 done in
+development: all 13 extracts on venue rules v3 (runs 90–96, 130, 131, 134), 1,199,403 active venues, timezone
+coverage 99.99 % (72 Australian remote-island venues null by design, docs/backend/venues/TIMEZONE_EXCEPTIONS.md).
+B-34 closed: the Docker image's tz database (2026f) verified in GitHub Actions run 51778480986. B-32: the refresh
+wrapper `backend/scripts/venue_refresh.sh` is validated in the sandbox only; production scheduling is not
+operational (no host, B-07). B-31: OSM attribution in contract **0.6.0** and on Android; the ROVA-OpenData export
+(docs/backend/venues/OPEN_DATA_EXPORT_PREVIEW.md) is validated but not published, awaiting founder approval and a
+contact e-mail; legal sign-off outstanding. Migration `0010` (data-only) removed 224 synthetic `country` places.
+The demo reset no longer truncates `reward_catalogue`, so the 4 `test_reward_catalogue.py` failures are fixed.
+Storage config fixes F1–F4 for R2 (docs/backend/R2_STORAGE_EVALUATION.md). Tests: 273 passed, 0 failed, 0
+skipped, 2 deselected (perf run separately: 1 passed; live not run); Android 761 unit tests, 0 failures, 3
+pre-existing skips. Nothing deployed; $0 spent. Live database untouched.
+
 ### Implemented but not integrated
 
 The whole API is in this state: **no Android client has called it yet** (B-25). Provider adapters for Google
@@ -128,7 +141,10 @@ and test-only clients (B-01 to B-04).
 
 ### Contract
 
-`contracts/openapi.yaml` **0.5.0**, 93 paths, generated from code. Hash: see `contracts/openapi.sha256`.
+`contracts/openapi.yaml` **0.6.0** (additive over 0.5.0: data attributions, B-31), SHA-256
+`1bbf174222dbb57c587952c8f1fc35ca6bc240fd58360dfeb843e666903155aa` (`contracts/openapi.sha256`), generated from
+code; `export_openapi.py --check` and `gen_api_docs.py --check` up to date (2026-12-25). Android pins 0.6.0 in
+`android/contract/CONTRACT_PIN`.
 
 ## Android
 

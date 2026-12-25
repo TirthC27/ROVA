@@ -1,0 +1,2451 @@
+{
+ "generated_at": "2026-12-25T15:21:23+00:00",
+ "scope": "B-33: refresh of the 10 extracts on rules v1 to rules v3 in the development database (sandbox host, 8 vCPU, 31 GB RAM, shared with other workloads). Live database untouched.",
+ "totals": {
+  "active_venues": {
+   "old": 1185813,
+   "new": 1199403,
+   "delta": 13590
+  },
+  "bytes_downloaded": 35932185866,
+  "gb_downloaded": 35.93,
+  "cpu_hours_recorded": 3.09,
+  "cpu_note": "importer process (Python + osmium) only; PostgreSQL server CPU is not included; runs 97 and 132 were killed before recording CPU (France download+filter, US download)",
+  "wall_hours_wrapper_invocations": 2.84,
+  "peak_rss_bytes": 3531427840,
+  "peak_temp_disk_bytes": 12717676495,
+  "peak_staging_bytes": 8631918592
+ },
+ "countries": {
+  "AE": {
+   "old": {
+    "active": 2063,
+    "mapped": 1092,
+    "associated": 6,
+    "point_only": 965,
+    "conf_high": 1076,
+    "conf_medium": 19,
+    "conf_low": 3,
+    "tz_null": 0,
+    "locality_pct": 60.9,
+    "inactive": 1,
+    "inactive_source_removed": 1,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 2064
+   },
+   "new": {
+    "active": 2064,
+    "mapped": 1092,
+    "associated": 6,
+    "point_only": 966,
+    "conf_high": 1076,
+    "conf_medium": 19,
+    "conf_low": 3,
+    "tz_null": 0,
+    "locality_pct": 63.7,
+    "inactive": 1,
+    "inactive_source_removed": 1,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 2065
+   },
+   "delta_active": 1,
+   "new_ids": 1,
+   "primary_osm_ref_changed": 0,
+   "newly_inactive_by_reason": {},
+   "near_duplicate_pairs": {
+    "old": 11,
+    "new": 11
+   }
+  },
+  "AU": {
+   "old": {
+    "active": 68348,
+    "mapped": 51354,
+    "associated": 75,
+    "point_only": 16919,
+    "conf_high": 46557,
+    "conf_medium": 4848,
+    "conf_low": 24,
+    "tz_null": 71,
+    "locality_pct": 96.8,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 68348
+   },
+   "new": {
+    "active": 68660,
+    "mapped": 51439,
+    "associated": 75,
+    "point_only": 17146,
+    "conf_high": 46635,
+    "conf_medium": 4855,
+    "conf_low": 24,
+    "tz_null": 72,
+    "locality_pct": 96.8,
+    "inactive": 1,
+    "inactive_source_removed": 1,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 68661
+   },
+   "delta_active": 312,
+   "new_ids": 313,
+   "primary_osm_ref_changed": 0,
+   "newly_inactive_by_reason": {
+    "source_removed": 1
+   },
+   "near_duplicate_pairs": {
+    "old": 105,
+    "new": 105
+   }
+  },
+  "CA": {
+   "old": {
+    "active": 73336,
+    "mapped": 58027,
+    "associated": 65,
+    "point_only": 15244,
+    "conf_high": 55904,
+    "conf_medium": 2169,
+    "conf_low": 19,
+    "tz_null": 0,
+    "locality_pct": 77.2,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 73336
+   },
+   "new": {
+    "active": 73752,
+    "mapped": 58086,
+    "associated": 65,
+    "point_only": 15601,
+    "conf_high": 55957,
+    "conf_medium": 2175,
+    "conf_low": 19,
+    "tz_null": 0,
+    "locality_pct": 77.4,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 73752
+   },
+   "delta_active": 416,
+   "new_ids": 416,
+   "primary_osm_ref_changed": 1,
+   "newly_inactive_by_reason": {},
+   "near_duplicate_pairs": {
+    "old": 54,
+    "new": 54
+   }
+  },
+  "DE": {
+   "old": {
+    "active": 168958,
+    "mapped": 95586,
+    "associated": 900,
+    "point_only": 72472,
+    "conf_high": 93339,
+    "conf_medium": 2532,
+    "conf_low": 615,
+    "tz_null": 0,
+    "locality_pct": 87.3,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 168958
+   },
+   "new": {
+    "active": 171169,
+    "mapped": 95962,
+    "associated": 898,
+    "point_only": 74309,
+    "conf_high": 93698,
+    "conf_medium": 2549,
+    "conf_low": 613,
+    "tz_null": 0,
+    "locality_pct": 87.3,
+    "inactive": 5,
+    "inactive_source_removed": 5,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 171174
+   },
+   "delta_active": 2211,
+   "new_ids": 2216,
+   "primary_osm_ref_changed": 6,
+   "newly_inactive_by_reason": {
+    "source_removed": 5
+   },
+   "near_duplicate_pairs": {
+    "old": 336,
+    "new": 336
+   }
+  },
+  "ES": {
+   "old": {
+    "active": 98286,
+    "mapped": 56133,
+    "associated": 220,
+    "point_only": 41933,
+    "conf_high": 55647,
+    "conf_medium": 630,
+    "conf_low": 76,
+    "tz_null": 0,
+    "locality_pct": 98.9,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 98286
+   },
+   "new": {
+    "active": 99119,
+    "mapped": 56227,
+    "associated": 220,
+    "point_only": 42672,
+    "conf_high": 55737,
+    "conf_medium": 634,
+    "conf_low": 76,
+    "tz_null": 0,
+    "locality_pct": 98.9,
+    "inactive": 10,
+    "inactive_source_removed": 10,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 99129
+   },
+   "delta_active": 833,
+   "new_ids": 843,
+   "primary_osm_ref_changed": 3,
+   "newly_inactive_by_reason": {
+    "source_removed": 10
+   },
+   "near_duplicate_pairs": {
+    "old": 271,
+    "new": 270
+   }
+  },
+  "FR": {
+   "old": {
+    "active": 147792,
+    "mapped": 99714,
+    "associated": 204,
+    "point_only": 47874,
+    "conf_high": 99171,
+    "conf_medium": 701,
+    "conf_low": 46,
+    "tz_null": 0,
+    "locality_pct": 98.8,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 147792
+   },
+   "new": {
+    "active": 149657,
+    "mapped": 100253,
+    "associated": 207,
+    "point_only": 49197,
+    "conf_high": 99704,
+    "conf_medium": 710,
+    "conf_low": 46,
+    "tz_null": 0,
+    "locality_pct": 98.7,
+    "inactive": 15,
+    "inactive_source_removed": 14,
+    "inactive_merged": 1,
+    "inactive_other": 0,
+    "total_rows": 149672
+   },
+   "delta_active": 1865,
+   "new_ids": 1880,
+   "primary_osm_ref_changed": 19,
+   "newly_inactive_by_reason": {
+    "merged": 1,
+    "source_removed": 14
+   },
+   "near_duplicate_pairs": {
+    "old": 409,
+    "new": 410
+   }
+  },
+  "GB": {
+   "old": {
+    "active": 83903,
+    "mapped": 58496,
+    "associated": 200,
+    "point_only": 25207,
+    "conf_high": 57701,
+    "conf_medium": 882,
+    "conf_low": 113,
+    "tz_null": 0,
+    "locality_pct": 53.3,
+    "inactive": 78,
+    "inactive_source_removed": 78,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 83981
+   },
+   "new": {
+    "active": 83903,
+    "mapped": 58496,
+    "associated": 200,
+    "point_only": 25207,
+    "conf_high": 57701,
+    "conf_medium": 882,
+    "conf_low": 113,
+    "tz_null": 0,
+    "locality_pct": 53.3,
+    "inactive": 78,
+    "inactive_source_removed": 78,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 83981
+   },
+   "delta_active": 0,
+   "new_ids": 0,
+   "primary_osm_ref_changed": 0,
+   "newly_inactive_by_reason": {},
+   "near_duplicate_pairs": {
+    "old": 289,
+    "new": 289
+   }
+  },
+  "IN": {
+   "old": {
+    "active": 34455,
+    "mapped": 21846,
+    "associated": 110,
+    "point_only": 12499,
+    "conf_high": 21666,
+    "conf_medium": 248,
+    "conf_low": 42,
+    "tz_null": 0,
+    "locality_pct": 36.5,
+    "inactive": 137,
+    "inactive_source_removed": 137,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 34592
+   },
+   "new": {
+    "active": 34455,
+    "mapped": 21846,
+    "associated": 110,
+    "point_only": 12499,
+    "conf_high": 21666,
+    "conf_medium": 248,
+    "conf_low": 42,
+    "tz_null": 0,
+    "locality_pct": 36.5,
+    "inactive": 137,
+    "inactive_source_removed": 137,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 34592
+   },
+   "delta_active": 0,
+   "new_ids": 0,
+   "primary_osm_ref_changed": 0,
+   "newly_inactive_by_reason": {},
+   "near_duplicate_pairs": {
+    "old": 138,
+    "new": 138
+   }
+  },
+  "IT": {
+   "old": {
+    "active": 114149,
+    "mapped": 69296,
+    "associated": 601,
+    "point_only": 44252,
+    "conf_high": 68802,
+    "conf_medium": 622,
+    "conf_low": 473,
+    "tz_null": 0,
+    "locality_pct": 99.1,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 114149
+   },
+   "new": {
+    "active": 115267,
+    "mapped": 69410,
+    "associated": 601,
+    "point_only": 45256,
+    "conf_high": 68914,
+    "conf_medium": 624,
+    "conf_low": 473,
+    "tz_null": 0,
+    "locality_pct": 99.1,
+    "inactive": 3,
+    "inactive_source_removed": 3,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 115270
+   },
+   "delta_active": 1118,
+   "new_ids": 1121,
+   "primary_osm_ref_changed": 6,
+   "newly_inactive_by_reason": {
+    "source_removed": 3
+   },
+   "near_duplicate_pairs": {
+    "old": 353,
+    "new": 353
+   }
+  },
+  "MY": {
+   "old": {
+    "active": 8627,
+    "mapped": 4750,
+    "associated": 24,
+    "point_only": 3853,
+    "conf_high": 4666,
+    "conf_medium": 94,
+    "conf_low": 14,
+    "tz_null": 0,
+    "locality_pct": 32.1,
+    "inactive": 16,
+    "inactive_source_removed": 16,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 8643
+   },
+   "new": {
+    "active": 8627,
+    "mapped": 4750,
+    "associated": 24,
+    "point_only": 3853,
+    "conf_high": 4666,
+    "conf_medium": 94,
+    "conf_low": 14,
+    "tz_null": 0,
+    "locality_pct": 32.1,
+    "inactive": 16,
+    "inactive_source_removed": 16,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 8643
+   },
+   "delta_active": 0,
+   "new_ids": 0,
+   "primary_osm_ref_changed": 0,
+   "newly_inactive_by_reason": {},
+   "near_duplicate_pairs": {
+    "old": 19,
+    "new": 19
+   }
+  },
+  "NL": {
+   "old": {
+    "active": 17958,
+    "mapped": 11308,
+    "associated": 108,
+    "point_only": 6542,
+    "conf_high": 10870,
+    "conf_medium": 476,
+    "conf_low": 70,
+    "tz_null": 0,
+    "locality_pct": 99.6,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 17958
+   },
+   "new": {
+    "active": 18670,
+    "mapped": 11575,
+    "associated": 112,
+    "point_only": 6983,
+    "conf_high": 11136,
+    "conf_medium": 480,
+    "conf_low": 71,
+    "tz_null": 0,
+    "locality_pct": 99.6,
+    "inactive": 1,
+    "inactive_source_removed": 1,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 18671
+   },
+   "delta_active": 712,
+   "new_ids": 713,
+   "primary_osm_ref_changed": 3,
+   "newly_inactive_by_reason": {
+    "source_removed": 1
+   },
+   "near_duplicate_pairs": {
+    "old": 33,
+    "new": 35
+   }
+  },
+  "PH": {
+   "old": {
+    "active": 12974,
+    "mapped": 7058,
+    "associated": 22,
+    "point_only": 5894,
+    "conf_high": 7000,
+    "conf_medium": 69,
+    "conf_low": 11,
+    "tz_null": 0,
+    "locality_pct": 73.1,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 12974
+   },
+   "new": {
+    "active": 13079,
+    "mapped": 7062,
+    "associated": 23,
+    "point_only": 5994,
+    "conf_high": 7003,
+    "conf_medium": 71,
+    "conf_low": 11,
+    "tz_null": 0,
+    "locality_pct": 73.2,
+    "inactive": 3,
+    "inactive_source_removed": 3,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 13082
+   },
+   "delta_active": 105,
+   "new_ids": 108,
+   "primary_osm_ref_changed": 0,
+   "newly_inactive_by_reason": {
+    "source_removed": 3
+   },
+   "near_duplicate_pairs": {
+    "old": 35,
+    "new": 35
+   }
+  },
+  "SG": {
+   "old": {
+    "active": 1967,
+    "mapped": 1361,
+    "associated": 7,
+    "point_only": 599,
+    "conf_high": 1343,
+    "conf_medium": 22,
+    "conf_low": 3,
+    "tz_null": 0,
+    "locality_pct": 99.9,
+    "inactive": 7,
+    "inactive_source_removed": 7,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 1974
+   },
+   "new": {
+    "active": 1967,
+    "mapped": 1361,
+    "associated": 7,
+    "point_only": 599,
+    "conf_high": 1343,
+    "conf_medium": 22,
+    "conf_low": 3,
+    "tz_null": 0,
+    "locality_pct": 99.9,
+    "inactive": 7,
+    "inactive_source_removed": 7,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 1974
+   },
+   "delta_active": 0,
+   "new_ids": 0,
+   "primary_osm_ref_changed": 0,
+   "newly_inactive_by_reason": {},
+   "near_duplicate_pairs": {
+    "old": 9,
+    "new": 9
+   }
+  },
+  "US": {
+   "old": {
+    "active": 352997,
+    "mapped": 246333,
+    "associated": 450,
+    "point_only": 106214,
+    "conf_high": 235449,
+    "conf_medium": 11167,
+    "conf_low": 167,
+    "tz_null": 0,
+    "locality_pct": 66.6,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 352997
+   },
+   "new": {
+    "active": 359014,
+    "mapped": 247589,
+    "associated": 453,
+    "point_only": 110972,
+    "conf_high": 236580,
+    "conf_medium": 11294,
+    "conf_low": 168,
+    "tz_null": 0,
+    "locality_pct": 66.6,
+    "inactive": 0,
+    "inactive_source_removed": 0,
+    "inactive_merged": 0,
+    "inactive_other": 0,
+    "total_rows": 359014
+   },
+   "delta_active": 6017,
+   "new_ids": 6017,
+   "primary_osm_ref_changed": 6,
+   "newly_inactive_by_reason": {},
+   "near_duplicate_pairs": {
+    "old": 980,
+    "new": 981
+   }
+  }
+ },
+ "verification": {
+  "baseline": "osm-work/b33_baseline (2026-12-25 11:30 UTC, before run 90)",
+  "baseline_osm_destination_rows": 1186052,
+  "baseline_rows_missing_now": 0,
+  "baseline_non_osm_rows_missing_now": 0,
+  "new_destination_ids": 13628,
+  "ids_primary_osm_ref_changed": 44,
+  "ids_primary_osm_ref_changed_list": [
+   {
+    "country_code": "CA",
+    "id": "a80a7475-4b28-4652-b23e-8f7da9296b59",
+    "old_ref": "relation/6779106",
+    "new_ref": "relation/1819272",
+    "status": "active",
+    "name": "Rideau Canal",
+    "category": "heritage_site"
+   },
+   {
+    "country_code": "DE",
+    "id": "05a8654b-89ce-48e6-8f50-45783efdd58e",
+    "old_ref": "way/1420877937",
+    "new_ref": "node/418729961",
+    "status": "active",
+    "name": "Rheinorange",
+    "category": "landmark"
+   },
+   {
+    "country_code": "DE",
+    "id": "166ba2ff-777f-4c4d-9c28-1d44bf7e5122",
+    "old_ref": "way/1494342357",
+    "new_ref": "node/2353487012",
+    "status": "active",
+    "name": "Klosterbrunnen",
+    "category": "historic_site"
+   },
+   {
+    "country_code": "DE",
+    "id": "2a344b12-5848-426b-9a26-8bf62a6d87dd",
+    "old_ref": "node/832027683",
+    "new_ref": "node/7236998819",
+    "status": "active",
+    "name": "Tannenbergh\u00fctte",
+    "category": "picnic_site"
+   },
+   {
+    "country_code": "DE",
+    "id": "51f0d1e2-3091-4c3b-8a0d-d6d160b547c7",
+    "old_ref": "node/10916675949",
+    "new_ref": "node/373856363",
+    "status": "active",
+    "name": "Gedenkst\u00e4tte Esterwegen",
+    "category": "monument"
+   },
+   {
+    "country_code": "DE",
+    "id": "a1a103d2-1708-4258-a184-cdf0cf7bb0ed",
+    "old_ref": "node/13070368624",
+    "new_ref": "way/173916726",
+    "status": "active",
+    "name": "Erinnerungsort Topf & S\u00f6hne",
+    "category": "monument"
+   },
+   {
+    "country_code": "DE",
+    "id": "e6ab5a68-2a4d-4f19-ac64-f9cb49ed3ae8",
+    "old_ref": "node/7091020590",
+    "new_ref": "node/1161852245",
+    "status": "active",
+    "name": "Alt-Heiligenberg",
+    "category": "monument"
+   },
+   {
+    "country_code": "ES",
+    "id": "b7def159-0496-4a6b-afec-f763744bdc96",
+    "old_ref": "node/10089764818",
+    "new_ref": "node/53376950",
+    "status": "active",
+    "name": "Port de Cab\u00fas",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "ES",
+    "id": "b96ad4fa-019a-4725-abe9-9207dd624b7f",
+    "old_ref": "node/13799526559",
+    "new_ref": "node/568844984",
+    "status": "active",
+    "name": "Porto de Ancares",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "ES",
+    "id": "e1fee043-12e5-47ca-ade2-7d697900d6aa",
+    "old_ref": "node/4182636789",
+    "new_ref": "node/956501539",
+    "status": "active",
+    "name": "Puerto del Boyar",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "09d17465-3596-4f35-b9cf-636632edebd7",
+    "old_ref": "node/2338502090",
+    "new_ref": "node/17860763",
+    "status": "active",
+    "name": "Col de la Croix-Morand",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "20a2e4f6-2fed-46bf-83bc-6426d88e1cd8",
+    "old_ref": "node/6177207886",
+    "new_ref": "node/343363751",
+    "status": "active",
+    "name": "Col de Freissini\u00e8res ou d'Orci\u00e8res",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "29440d21-5ae8-42f9-b0e1-a5c4453593fa",
+    "old_ref": "node/6578568685",
+    "new_ref": "node/443430844",
+    "status": "active",
+    "name": "Col de l'\u00c9chelle",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "3fd28617-f281-4295-88e7-7e79302cea32",
+    "old_ref": "node/6202334185",
+    "new_ref": "node/317620730",
+    "status": "active",
+    "name": "Col du Tracol",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "4dbda198-00a3-4186-a17d-d2b8664c2e02",
+    "old_ref": "node/6176460986",
+    "new_ref": "node/456004266",
+    "status": "active",
+    "name": "Col de la Pisse",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "52013e4c-a554-420f-9a4c-45ca7eae44e3",
+    "old_ref": "node/4227778489",
+    "new_ref": "node/305119725",
+    "status": "active",
+    "name": "Col des Portes",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "5696c9d4-7e9f-4f39-ab6d-e7498a69f59c",
+    "old_ref": "node/11323131570",
+    "new_ref": "node/2032921335",
+    "status": "active",
+    "name": "Col de la Fen\u00eatre",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "5ead5e66-ba3f-4d86-a25d-d38cb53ec21d",
+    "old_ref": "node/11323135269",
+    "new_ref": "node/2032921593",
+    "status": "active",
+    "name": "Col de la Cicle",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "6ded044f-b0d5-4519-8c05-479600760b24",
+    "old_ref": "node/6202350685",
+    "new_ref": "node/5761708007",
+    "status": "active",
+    "name": "Col du Granier",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "7e6e3f5e-32bb-4b54-bc94-ecc8a811a917",
+    "old_ref": "way/94684671",
+    "new_ref": "way/305880268",
+    "status": "active",
+    "name": "Ch\u00e2teau de la Chipaudi\u00e8re",
+    "category": "heritage_site"
+   },
+   {
+    "country_code": "FR",
+    "id": "7ed3cea9-495d-4c0c-8f7b-990b97a39602",
+    "old_ref": "node/6217187185",
+    "new_ref": "node/1431929145",
+    "status": "active",
+    "name": "Col du Marchand",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "896c3a9e-b8ed-4492-9d3a-7d92106c65c8",
+    "old_ref": "node/4795083022",
+    "new_ref": "node/1394922628",
+    "status": "active",
+    "name": "Col de la Croix de Millet",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "a16014a1-1789-43c6-99b1-3c936818521e",
+    "old_ref": "node/1818590748",
+    "new_ref": "way/355298205",
+    "status": "active",
+    "name": "Mus\u00e9e de la Renaissance",
+    "category": "heritage_site"
+   },
+   {
+    "country_code": "FR",
+    "id": "c5e556b9-4603-4bab-8e7f-a3a005e6cfba",
+    "old_ref": "way/273172634",
+    "new_ref": "way/273172631",
+    "status": "active",
+    "name": "Pont Vieux",
+    "category": "heritage_site"
+   },
+   {
+    "country_code": "FR",
+    "id": "d7ae6a4b-8a57-448c-81a1-47ce19df4c04",
+    "old_ref": "node/6202350688",
+    "new_ref": "node/1781999230",
+    "status": "active",
+    "name": "Col de la Vall\u00e9e \u00c9troite",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "df4a0cb5-6c69-4f94-8324-41df14b6ef8c",
+    "old_ref": "node/4324942989",
+    "new_ref": "node/440254292",
+    "status": "active",
+    "name": "Col de Bavella",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "f978589b-541e-4701-8d15-d245e1640352",
+    "old_ref": "node/1347465236",
+    "new_ref": "relation/1648170",
+    "status": "active",
+    "name": "Monument aux morts de l'Arm\u00e9e d'Orient et des terres lointaines",
+    "category": "heritage_site"
+   },
+   {
+    "country_code": "FR",
+    "id": "ff7598c9-fed1-4254-9dfc-46da3d437700",
+    "old_ref": "node/6203961485",
+    "new_ref": "node/418032321",
+    "status": "active",
+    "name": "Col de la Lu\u00e8re",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "FR",
+    "id": "ffb0d30e-49fb-49b6-a64c-7a07348831c4",
+    "old_ref": "node/9349132628",
+    "new_ref": "relation/3664452",
+    "status": "active",
+    "name": "Maison carr\u00e9e",
+    "category": "heritage_site"
+   },
+   {
+    "country_code": "IT",
+    "id": "38410529-74a1-4168-83a3-2a6ee428112f",
+    "old_ref": "way/429078984",
+    "new_ref": "node/10082765537",
+    "status": "active",
+    "name": "Statua equestre di Marco Aurelio",
+    "category": "landmark"
+   },
+   {
+    "country_code": "IT",
+    "id": "6fccfb28-e50f-4ef0-8149-ffcd996f87cc",
+    "old_ref": "node/12770478101",
+    "new_ref": "node/3295064188",
+    "status": "active",
+    "name": "Leoni",
+    "category": "landmark"
+   },
+   {
+    "country_code": "IT",
+    "id": "796a0f5b-9023-4355-aab5-43a86a71115a",
+    "old_ref": "node/498755053",
+    "new_ref": "way/1329107069",
+    "status": "active",
+    "name": "Sepolcro Tonietti",
+    "category": "historic_site"
+   },
+   {
+    "country_code": "IT",
+    "id": "803364b5-54ce-44b9-b0bb-5c45ab1257bd",
+    "old_ref": "node/4364892511",
+    "new_ref": "node/267364833",
+    "status": "active",
+    "name": "Passo del Portello",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "IT",
+    "id": "ae5da02c-5598-4b5a-a82c-1bfd997c2620",
+    "old_ref": "node/8636985717",
+    "new_ref": "node/1792789854",
+    "status": "active",
+    "name": "Passo di Pradarena",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "IT",
+    "id": "eaf7aebb-86fb-4ab1-953e-897216647c50",
+    "old_ref": "node/4804007126",
+    "new_ref": "node/141490497",
+    "status": "active",
+    "name": "Passo di Giau",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "NL",
+    "id": "1d502851-7419-4b87-98e4-3c5e9ff322ee",
+    "old_ref": "node/2721942970",
+    "new_ref": "way/30044304",
+    "status": "active",
+    "name": "Felix Meritis",
+    "category": "heritage_site"
+   },
+   {
+    "country_code": "NL",
+    "id": "a171f29e-6e82-4e36-9de3-00f0cd49a85e",
+    "old_ref": "node/7061533027",
+    "new_ref": "way/53009768",
+    "status": "active",
+    "name": "Hofwijck",
+    "category": "heritage_site"
+   },
+   {
+    "country_code": "NL",
+    "id": "f24edff8-2308-4be5-aa05-c31a78211ab4",
+    "old_ref": "node/2818962284",
+    "new_ref": "relation/3686982",
+    "status": "active",
+    "name": "Markiezenhof",
+    "category": "heritage_site"
+   },
+   {
+    "country_code": "US",
+    "id": "34e87922-70a4-4c91-beff-a0adcdcd08aa",
+    "old_ref": "node/578003043",
+    "new_ref": "node/175602687",
+    "status": "active",
+    "name": "Gates Pass",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "US",
+    "id": "66d16b2b-ed21-433c-a0be-89b04fe000c3",
+    "old_ref": "way/278033604",
+    "new_ref": "way/129835611",
+    "status": "active",
+    "name": "National September 11 Memorial & Museum",
+    "category": "monument"
+   },
+   {
+    "country_code": "US",
+    "id": "774f3c2d-acea-4211-8e50-7a735e44bf01",
+    "old_ref": "node/2399741176",
+    "new_ref": "node/1828520498",
+    "status": "active",
+    "name": "Monarch Pass",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "US",
+    "id": "795c5ec2-030b-4ed4-b78e-070e4f6e5df5",
+    "old_ref": "way/199456331",
+    "new_ref": "way/1119290335",
+    "status": "active",
+    "name": "Red Covered Bridge",
+    "category": "heritage_site"
+   },
+   {
+    "country_code": "US",
+    "id": "a1a95f68-ff50-40e5-881a-67603eadda65",
+    "old_ref": "node/1833562938",
+    "new_ref": "node/178056150",
+    "status": "active",
+    "name": "Molas Pass",
+    "category": "mountain_pass"
+   },
+   {
+    "country_code": "US",
+    "id": "ae527cda-9fc6-4081-9ad0-2e4854ca1570",
+    "old_ref": "node/2340863366",
+    "new_ref": "way/1587148064",
+    "status": "active",
+    "name": "Korean War Memorial",
+    "category": "monument"
+   }
+  ],
+  "ids_newly_inactive": 38,
+  "ids_reactivated": 0,
+  "osm_object_primary_for_more_than_one_destination": 0,
+  "osm_object_with_more_than_one_ref_row": 0,
+  "active_destinations_sharing_one_osm_object": 0,
+  "destinations_with_two_primary_ref_rows": {
+   "old": 1,
+   "new": 2,
+   "explanation": "Stale ref rows: the destination's previous primary OSM object disappeared upstream and its ref row (last_import_run_id 26 / 13) keeps role primary next to the current one. Each OSM object still maps to exactly one destination. Cases: Tannenbergh\u00fctte DE (node/832027683 -> node/7236998819, run 96) and Prozone IN (way/416831287 -> way/257964679, existed in the baseline)."
+  },
+  "near_duplicate_pairs_same_name_category_50m": {
+   "old": 3042,
+   "new": 3045
+  },
+  "timezone_ids_distinct": 105,
+  "timezone_ids_not_in_zoneinfo": 0,
+  "active_venues_null_timezone": {
+   "old": 71,
+   "new": 72,
+   "details": "TIMEZONE_EXCEPTIONS.md"
+  },
+  "last_succeeded_runs": [
+   {
+    "run_id": 92,
+    "extract": "australia",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 984914409,
+    "source_sequence": 5010,
+    "finished_at": "2026-12-25 11:42:29.583911+00"
+   },
+   {
+    "run_id": 131,
+    "extract": "canada",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 6470151702,
+    "source_sequence": 5013,
+    "finished_at": "2026-12-25 13:28:41.915261+00"
+   },
+   {
+    "run_id": 130,
+    "extract": "france",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 5141212684,
+    "source_sequence": 5009,
+    "finished_at": "2026-12-25 13:00:31.081527+00"
+   },
+   {
+    "run_id": 90,
+    "extract": "gcc-states",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 258987906,
+    "source_sequence": 3926,
+    "finished_at": "2026-12-25 11:32:50.685229+00"
+   },
+   {
+    "run_id": 96,
+    "extract": "germany",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 4909325553,
+    "source_sequence": 5009,
+    "finished_at": "2026-12-25 12:23:32.972047+00"
+   },
+   {
+    "run_id": 87,
+    "extract": "india",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 1725961393,
+    "source_sequence": 5007,
+    "finished_at": "2026-12-25 10:39:06.672889+00"
+   },
+   {
+    "run_id": 95,
+    "extract": "italy",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 2265537332,
+    "source_sequence": 5009,
+    "finished_at": "2026-12-25 12:04:24.770085+00"
+   },
+   {
+    "run_id": 88,
+    "extract": "malaysia-singapore-brunei",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 255533158,
+    "source_sequence": 5010,
+    "finished_at": "2026-12-25 10:40:32.368401+00"
+   },
+   {
+    "run_id": 93,
+    "extract": "netherlands",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 1418229872,
+    "source_sequence": 5009,
+    "finished_at": "2026-12-25 11:48:23.185217+00"
+   },
+   {
+    "run_id": 91,
+    "extract": "philippines",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 617745858,
+    "source_sequence": 5010,
+    "finished_at": "2026-12-25 11:35:24.173985+00"
+   },
+   {
+    "run_id": 94,
+    "extract": "spain",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 1515102756,
+    "source_sequence": 5008,
+    "finished_at": "2026-12-25 11:55:50.097418+00"
+   },
+   {
+    "run_id": 89,
+    "extract": "united-kingdom",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 2306129044,
+    "source_sequence": 1125,
+    "finished_at": "2026-12-25 10:48:58.218534+00"
+   },
+   {
+    "run_id": 134,
+    "extract": "us",
+    "rules_version": 3,
+    "rules_digest": "2aea78427cb7",
+    "source_bytes": 12350977794,
+    "source_sequence": 2483,
+    "finished_at": "2026-12-25 14:45:42.05721+00"
+   }
+  ],
+  "all_13_rules_version_3": true,
+  "rules_digests": [
+   "2aea78427cb7"
+  ]
+ },
+ "extracts": {
+  "gcc-states": {
+   "succeeded_run": 90,
+   "runs": [
+    {
+     "run_id": 90,
+     "status": "succeeded",
+     "started_at": "2026-12-25 11:31:09.067204+00",
+     "finished_at": "2026-12-25 11:32:50.685229+00",
+     "error": null,
+     "download_s": 21.2,
+     "pass_a_filter_s": 53.5,
+     "total_s": 102.5,
+     "processing_s": 81.3,
+     "write_destinations_s": 1.3,
+     "peak_rss_bytes": 2478313472,
+     "cpu_user_s": 109.4,
+     "cpu_system_s": 4.2,
+     "peak_temp_disk_bytes": 268503984,
+     "staging_bytes": 224215040,
+     "filtered_bytes": 9516078,
+     "write_settings": null,
+     "counters": {
+      "inserted": 1,
+      "updated": 2063,
+      "unchanged": 0,
+      "write_batches": null,
+      "osm_refs_upserted": 2126,
+      "deactivated_source_removed": 0,
+      "deactivated_merged": 0,
+      "boundary_changed": null
+     }
+    }
+   ],
+   "download_bytes": 258987906,
+   "download_s": 21.2,
+   "download_mb_per_s": 12.2,
+   "processing_s_recorded": 81.3,
+   "peak_rss_bytes": 2478313472,
+   "cpu_user_plus_system_s_recorded": 113.6,
+   "cpu_complete": true,
+   "peak_temp_disk_bytes": 268503984,
+   "staging_bytes": 224215040
+  },
+  "philippines": {
+   "succeeded_run": 91,
+   "runs": [
+    {
+     "run_id": 91,
+     "status": "succeeded",
+     "started_at": "2026-12-25 11:33:02.484531+00",
+     "finished_at": "2026-12-25 11:35:24.173985+00",
+     "error": null,
+     "download_s": 33.5,
+     "pass_a_filter_s": 75.0,
+     "total_s": 142.6,
+     "processing_s": 109.1,
+     "write_destinations_s": 4.8,
+     "peak_rss_bytes": 2509512704,
+     "cpu_user_s": 234.2,
+     "cpu_system_s": 6.0,
+     "peak_temp_disk_bytes": 636937346,
+     "staging_bytes": 424173568,
+     "filtered_bytes": 19191488,
+     "write_settings": null,
+     "counters": {
+      "inserted": 108,
+      "updated": 12971,
+      "unchanged": 0,
+      "write_batches": null,
+      "osm_refs_upserted": 13220,
+      "deactivated_source_removed": 3,
+      "deactivated_merged": 0,
+      "boundary_changed": 2
+     }
+    }
+   ],
+   "download_bytes": 617745858,
+   "download_s": 33.5,
+   "download_mb_per_s": 18.4,
+   "processing_s_recorded": 109.1,
+   "peak_rss_bytes": 2509512704,
+   "cpu_user_plus_system_s_recorded": 240.2,
+   "cpu_complete": true,
+   "peak_temp_disk_bytes": 636937346,
+   "staging_bytes": 424173568
+  },
+  "australia": {
+   "succeeded_run": 92,
+   "runs": [
+    {
+     "run_id": 92,
+     "status": "succeeded",
+     "started_at": "2026-12-25 11:35:26.118529+00",
+     "finished_at": "2026-12-25 11:42:29.583911+00",
+     "error": null,
+     "download_s": 46.5,
+     "pass_a_filter_s": 177.5,
+     "total_s": 424.2,
+     "processing_s": 377.7,
+     "write_destinations_s": 21.9,
+     "peak_rss_bytes": 2691350528,
+     "cpu_user_s": 425.6,
+     "cpu_system_s": 9.5,
+     "peak_temp_disk_bytes": 1061860282,
+     "staging_bytes": 2181562368,
+     "filtered_bytes": 76945873,
+     "write_settings": null,
+     "counters": {
+      "inserted": 313,
+      "updated": 68276,
+      "unchanged": 71,
+      "write_batches": null,
+      "osm_refs_upserted": 69159,
+      "deactivated_source_removed": 1,
+      "deactivated_merged": 0,
+      "boundary_changed": 20
+     }
+    }
+   ],
+   "download_bytes": 984914409,
+   "download_s": 46.5,
+   "download_mb_per_s": 21.2,
+   "processing_s_recorded": 377.7,
+   "peak_rss_bytes": 2691350528,
+   "cpu_user_plus_system_s_recorded": 435.1,
+   "cpu_complete": true,
+   "peak_temp_disk_bytes": 1061860282,
+   "staging_bytes": 2181562368
+  },
+  "netherlands": {
+   "succeeded_run": 93,
+   "runs": [
+    {
+     "run_id": 93,
+     "status": "succeeded",
+     "started_at": "2026-12-25 11:42:32.586299+00",
+     "finished_at": "2026-12-25 11:48:23.185217+00",
+     "error": null,
+     "download_s": 63.8,
+     "pass_a_filter_s": 234.5,
+     "total_s": 351.4,
+     "processing_s": 287.6,
+     "write_destinations_s": 5.5,
+     "peak_rss_bytes": 2354130944,
+     "cpu_user_s": 529.3,
+     "cpu_system_s": 13.4,
+     "peak_temp_disk_bytes": 1446042762,
+     "staging_bytes": 622665728,
+     "filtered_bytes": 27812890,
+     "write_settings": null,
+     "counters": {
+      "inserted": 715,
+      "updated": 18123,
+      "unchanged": 0,
+      "write_batches": null,
+      "osm_refs_upserted": 19027,
+      "deactivated_source_removed": 1,
+      "deactivated_merged": 0,
+      "boundary_changed": 9
+     }
+    }
+   ],
+   "download_bytes": 1418229872,
+   "download_s": 63.8,
+   "download_mb_per_s": 22.2,
+   "processing_s_recorded": 287.6,
+   "peak_rss_bytes": 2354130944,
+   "cpu_user_plus_system_s_recorded": 542.7,
+   "cpu_complete": true,
+   "peak_temp_disk_bytes": 1446042762,
+   "staging_bytes": 622665728
+  },
+  "spain": {
+   "succeeded_run": 94,
+   "runs": [
+    {
+     "run_id": 94,
+     "status": "succeeded",
+     "started_at": "2026-12-25 11:48:38.545552+00",
+     "finished_at": "2026-12-25 11:55:50.097418+00",
+     "error": null,
+     "download_s": 80.5,
+     "pass_a_filter_s": 184.0,
+     "total_s": 432.4,
+     "processing_s": 351.9,
+     "write_destinations_s": 18.9,
+     "peak_rss_bytes": 2621698048,
+     "cpu_user_s": 546.4,
+     "cpu_system_s": 13.7,
+     "peak_temp_disk_bytes": 1568064276,
+     "staging_bytes": 2001240064,
+     "filtered_bytes": 52961520,
+     "write_settings": null,
+     "counters": {
+      "inserted": 896,
+      "updated": 98807,
+      "unchanged": 0,
+      "write_batches": null,
+      "osm_refs_upserted": 100544,
+      "deactivated_source_removed": 10,
+      "deactivated_merged": 0,
+      "boundary_changed": 14
+     }
+    }
+   ],
+   "download_bytes": 1515102756,
+   "download_s": 80.5,
+   "download_mb_per_s": 18.8,
+   "processing_s_recorded": 351.9,
+   "peak_rss_bytes": 2621698048,
+   "cpu_user_plus_system_s_recorded": 560.1,
+   "cpu_complete": true,
+   "peak_temp_disk_bytes": 1568064276,
+   "staging_bytes": 2001240064
+  },
+  "italy": {
+   "succeeded_run": 95,
+   "runs": [
+    {
+     "run_id": 95,
+     "status": "succeeded",
+     "started_at": "2026-12-25 11:55:52.765002+00",
+     "finished_at": "2026-12-25 12:04:24.770085+00",
+     "error": null,
+     "download_s": 97.1,
+     "pass_a_filter_s": 239.9,
+     "total_s": 510.3,
+     "processing_s": 413.2,
+     "write_destinations_s": 18.0,
+     "peak_rss_bytes": 2525323264,
+     "cpu_user_s": 768.9,
+     "cpu_system_s": 17.6,
+     "peak_temp_disk_bytes": 2330099427,
+     "staging_bytes": 2395602944,
+     "filtered_bytes": 64562095,
+     "write_settings": null,
+     "counters": {
+      "inserted": 1202,
+      "updated": 114567,
+      "unchanged": 0,
+      "write_batches": null,
+      "osm_refs_upserted": 116713,
+      "deactivated_source_removed": 3,
+      "deactivated_merged": 0,
+      "boundary_changed": 27
+     }
+    }
+   ],
+   "download_bytes": 2265537332,
+   "download_s": 97.1,
+   "download_mb_per_s": 23.3,
+   "processing_s_recorded": 413.2,
+   "peak_rss_bytes": 2525323264,
+   "cpu_user_plus_system_s_recorded": 786.5,
+   "cpu_complete": true,
+   "peak_temp_disk_bytes": 2330099427,
+   "staging_bytes": 2395602944
+  },
+  "germany": {
+   "succeeded_run": 96,
+   "runs": [
+    {
+     "run_id": 96,
+     "status": "succeeded",
+     "started_at": "2026-12-25 12:04:47.53216+00",
+     "finished_at": "2026-12-25 12:23:32.972047+00",
+     "error": null,
+     "download_s": 198.5,
+     "pass_a_filter_s": 585.4,
+     "total_s": 1124.3,
+     "processing_s": 925.8,
+     "write_destinations_s": 51.3,
+     "peak_rss_bytes": 2752069632,
+     "cpu_user_s": 1676.5,
+     "cpu_system_s": 31.3,
+     "peak_temp_disk_bytes": 5043254269,
+     "staging_bytes": 3849625600,
+     "filtered_bytes": 133928716,
+     "write_settings": null,
+     "counters": {
+      "inserted": 2214,
+      "updated": 169177,
+      "unchanged": 0,
+      "write_batches": null,
+      "osm_refs_upserted": 173509,
+      "deactivated_source_removed": 5,
+      "deactivated_merged": 0,
+      "boundary_changed": 27
+     }
+    }
+   ],
+   "download_bytes": 4909325553,
+   "download_s": 198.5,
+   "download_mb_per_s": 24.7,
+   "processing_s_recorded": 925.8,
+   "peak_rss_bytes": 2752069632,
+   "cpu_user_plus_system_s_recorded": 1707.8,
+   "cpu_complete": true,
+   "peak_temp_disk_bytes": 5043254269,
+   "staging_bytes": 3849625600
+  },
+  "france": {
+   "succeeded_run": 130,
+   "runs": [
+    {
+     "run_id": 97,
+     "status": "failed",
+     "started_at": "2026-12-25 12:24:03.98883+00",
+     "finished_at": "2026-12-25 12:51:45.924265+00",
+     "error": "interrupted (process ended before completion)",
+     "download_s": 352,
+     "pass_a_filter_s": 551,
+     "total_s": null,
+     "processing_s": null,
+     "write_destinations_s": null,
+     "peak_rss_bytes": null,
+     "cpu_user_s": null,
+     "cpu_system_s": null,
+     "peak_temp_disk_bytes": null,
+     "staging_bytes": null,
+     "filtered_bytes": null,
+     "write_settings": null,
+     "counters": null,
+     "note": "killed without cleanup (previous session cancelled); figures from venue-refresh-20261225T122402Z-18.log",
+     "download_bytes": 5141212684,
+     "staging_s": 47,
+     "validate_geometry_s": 52,
+     "wall_s_approx": 1003,
+     "cpu_recorded": false
+    },
+    {
+     "run_id": 130,
+     "status": "succeeded",
+     "started_at": "2026-12-25 12:51:46.638125+00",
+     "finished_at": "2026-12-25 13:00:31.081527+00",
+     "error": null,
+     "download_s": 0.0,
+     "pass_a_filter_s": 0.0,
+     "total_s": 525.1,
+     "processing_s": 525.1,
+     "write_destinations_s": 68.6,
+     "peak_rss_bytes": 923230208,
+     "cpu_user_s": 48.0,
+     "cpu_system_s": 1.2,
+     "peak_temp_disk_bytes": 5286709387,
+     "staging_bytes": 4343971840,
+     "filtered_bytes": 145496703,
+     "write_settings": {
+      "batch": 5000,
+      "pause_ms": 50,
+      "async_commit": true
+     },
+     "counters": {
+      "inserted": 1746,
+      "updated": 147911,
+      "unchanged": 0,
+      "write_batches": 59,
+      "osm_refs_upserted": 150838,
+      "deactivated_source_removed": 14,
+      "deactivated_merged": 1,
+      "boundary_changed": 25
+     }
+    }
+   ],
+   "download_bytes": 5141212684,
+   "download_s": 352,
+   "download_mb_per_s": 14.6,
+   "processing_s_recorded": 1175.1,
+   "peak_rss_bytes": 923230208,
+   "cpu_user_plus_system_s_recorded": 49.2,
+   "cpu_complete": false,
+   "peak_temp_disk_bytes": 5286709387,
+   "staging_bytes": 4343971840
+  },
+  "canada": {
+   "succeeded_run": 131,
+   "runs": [
+    {
+     "run_id": 131,
+     "status": "succeeded",
+     "started_at": "2026-12-25 13:02:44.831886+00",
+     "finished_at": "2026-12-25 13:28:41.915261+00",
+     "error": null,
+     "download_s": 390.3,
+     "pass_a_filter_s": 823.7,
+     "total_s": 1557.8,
+     "processing_s": 1167.5,
+     "write_destinations_s": 77.7,
+     "peak_rss_bytes": 3220086784,
+     "cpu_user_s": 2061.1,
+     "cpu_system_s": 48.5,
+     "peak_temp_disk_bytes": 6683970399,
+     "staging_bytes": 3350200320,
+     "filtered_bytes": 213818697,
+     "write_settings": {
+      "batch": 5000,
+      "pause_ms": 250,
+      "async_commit": true
+     },
+     "counters": {
+      "inserted": 427,
+      "updated": 73937,
+      "unchanged": 0,
+      "write_batches": 33,
+      "osm_refs_upserted": 75063,
+      "deactivated_source_removed": 0,
+      "deactivated_merged": 0,
+      "boundary_changed": 2
+     }
+    }
+   ],
+   "download_bytes": 6470151702,
+   "download_s": 390.3,
+   "download_mb_per_s": 16.6,
+   "processing_s_recorded": 1167.5,
+   "peak_rss_bytes": 3220086784,
+   "cpu_user_plus_system_s_recorded": 2109.6,
+   "cpu_complete": true,
+   "peak_temp_disk_bytes": 6683970399,
+   "staging_bytes": 3350200320
+  },
+  "us": {
+   "succeeded_run": 134,
+   "runs": [
+    {
+     "run_id": 132,
+     "status": "failed",
+     "started_at": "2026-12-25 13:37:57.177184+00",
+     "finished_at": "2026-12-25 13:55:08.655119+00",
+     "error": "interrupted (process ended before completion)",
+     "download_s": 725,
+     "pass_a_filter_s": null,
+     "total_s": null,
+     "processing_s": null,
+     "write_destinations_s": null,
+     "peak_rss_bytes": null,
+     "cpu_user_s": null,
+     "cpu_system_s": null,
+     "peak_temp_disk_bytes": null,
+     "staging_bytes": null,
+     "filtered_bytes": null,
+     "write_settings": null,
+     "counters": null,
+     "note": "SIGINT ignored by a background job of the measurement script, then SIGKILL at the 1000 s pgrun timeout; figures from venue-refresh-20261225T133755Z-27.log",
+     "download_bytes": 12350977794,
+     "wall_s_approx": 1000,
+     "cpu_recorded": false
+    },
+    {
+     "run_id": 133,
+     "status": "failed",
+     "started_at": "2026-12-25 13:55:09.364496+00",
+     "finished_at": "2026-12-25 14:23:48.019068+00",
+     "error": "CancelledError: ",
+     "download_s": 6.54600007692352e-05,
+     "pass_a_filter_s": 1552.133252290001,
+     "total_s": null,
+     "processing_s": null,
+     "write_destinations_s": null,
+     "peak_rss_bytes": 3531427840,
+     "cpu_user_s": 4298.8,
+     "cpu_system_s": 61.2,
+     "peak_temp_disk_bytes": null,
+     "staging_bytes": null,
+     "filtered_bytes": null,
+     "write_settings": null,
+     "counters": null
+    },
+    {
+     "run_id": 134,
+     "status": "succeeded",
+     "started_at": "2026-12-25 14:24:03.586423+00",
+     "finished_at": "2026-12-25 14:45:42.05721+00",
+     "error": null,
+     "download_s": 0.0,
+     "pass_a_filter_s": 0.0,
+     "total_s": 1299.2,
+     "processing_s": 1299.2,
+     "write_destinations_s": 161.6,
+     "peak_rss_bytes": 1708949504,
+     "cpu_user_s": 208.6,
+     "cpu_system_s": 2.2,
+     "peak_temp_disk_bytes": 12717676495,
+     "staging_bytes": 8631918592,
+     "filtered_bytes": 366698701,
+     "write_settings": {
+      "batch": 5000,
+      "pause_ms": 50,
+      "async_commit": true
+     },
+     "counters": {
+      "inserted": 6006,
+      "updated": 353008,
+      "unchanged": 0,
+      "write_batches": 177,
+      "osm_refs_upserted": 362837,
+      "deactivated_source_removed": 0,
+      "deactivated_merged": 0,
+      "boundary_changed": 7
+     }
+    }
+   ],
+   "download_bytes": 12350977794,
+   "download_s": 725.0,
+   "download_mb_per_s": 17.0,
+   "processing_s_recorded": 2851.3,
+   "peak_rss_bytes": 3531427840,
+   "cpu_user_plus_system_s_recorded": 4570.8,
+   "cpu_complete": false,
+   "peak_temp_disk_bytes": 12717676495,
+   "staging_bytes": 8631918592
+  }
+ },
+ "interference": {
+  "benchmark": "app.domains.discovery.venues.report.run_benchmark, 300 random venue points, in-process API (osm-work/bench.py); started when pg_stat_activity showed the importer in the destinations upsert",
+  "steady_before_b33": {
+   "file": "osm-work/b33_baseline/bench_steady_before.json",
+   "started_at": "2026-12-25T11:30:44.663303+00:00",
+   "elapsed_s": 15.0,
+   "queries": {
+    "db nearby_10km": {
+     "median_ms": 2.83,
+     "p95_ms": 18.33,
+     "p99_ms": 47.01,
+     "max_ms": 89.28,
+     "errors": 0
+    },
+    "db nearby_25km": {
+     "median_ms": 3.81,
+     "p95_ms": 19.86,
+     "p99_ms": 23.63,
+     "max_ms": 53.69,
+     "errors": 0
+    },
+    "db nearby_50km_3_categories": {
+     "median_ms": 3.01,
+     "p95_ms": 11.0,
+     "p99_ms": 22.29,
+     "max_ms": 93.95,
+     "errors": 0
+    },
+    "db viewport_0.1deg": {
+     "median_ms": 1.75,
+     "p95_ms": 3.91,
+     "p99_ms": 11.66,
+     "max_ms": 14.71,
+     "errors": 0
+    },
+    "api GET /destinations r=25km limit=20": {
+     "median_ms": 11.89,
+     "p95_ms": 22.87,
+     "p99_ms": 42.8,
+     "max_ms": 45.2,
+     "errors": 0
+    },
+    "api GET /destinations bbox 0.1deg": {
+     "median_ms": 11.19,
+     "p95_ms": 21.19,
+     "p99_ms": 42.48,
+     "max_ms": 54.24,
+     "errors": 0
+    }
+   }
+  },
+  "before_mitigation_germany_run96": {
+   "file": "osm-work/b33_interference_bench.json",
+   "started_at": "2026-12-25T12:22:47.652609+00:00",
+   "elapsed_s": 22.9,
+   "queries": {
+    "db nearby_10km": {
+     "median_ms": 5.23,
+     "p95_ms": 42.65,
+     "p99_ms": 164.73,
+     "max_ms": 468.87,
+     "errors": 0
+    },
+    "db nearby_25km": {
+     "median_ms": 5.11,
+     "p95_ms": 28.83,
+     "p99_ms": 266.09,
+     "max_ms": 518.91,
+     "errors": 0
+    },
+    "db nearby_50km_3_categories": {
+     "median_ms": 3.94,
+     "p95_ms": 17.02,
+     "p99_ms": 75.11,
+     "max_ms": 398.86,
+     "errors": 0
+    },
+    "db viewport_0.1deg": {
+     "median_ms": 1.89,
+     "p95_ms": 3.78,
+     "p99_ms": 10.25,
+     "max_ms": 13.28,
+     "errors": 0
+    },
+    "api GET /destinations r=25km limit=20": {
+     "median_ms": 17.04,
+     "p95_ms": 33.16,
+     "p99_ms": 54.34,
+     "max_ms": 66.03,
+     "errors": 0
+    },
+    "api GET /destinations bbox 0.1deg": {
+     "median_ms": 8.27,
+     "p95_ms": 11.56,
+     "p99_ms": 20.17,
+     "max_ms": 24.4,
+     "errors": 0
+    }
+   },
+   "settings": {
+    "batch": 20000,
+    "pause_ms": 0,
+    "async_commit": false,
+    "lock_connection_idle_in_transaction": true
+   },
+   "note": "The benchmark started during the destinations upsert; it ended during the enrichment UPDATE (b33_interference_phase.txt). Germany: 171,391 rows written."
+  },
+  "france_run130": {
+   "file": "osm-work/b33v/fr_bench_write.json",
+   "started_at": "2026-12-25T12:59:15.060496+00:00",
+   "elapsed_s": 31.6,
+   "queries": {
+    "db nearby_10km": {
+     "median_ms": 5.11,
+     "p95_ms": 80.93,
+     "p99_ms": 173.5,
+     "max_ms": 1365.56,
+     "errors": 0
+    },
+    "db nearby_25km": {
+     "median_ms": 5.18,
+     "p95_ms": 56.02,
+     "p99_ms": 187.55,
+     "max_ms": 368.37,
+     "errors": 0
+    },
+    "db nearby_50km_3_categories": {
+     "median_ms": 5.9,
+     "p95_ms": 33.54,
+     "p99_ms": 427.97,
+     "max_ms": 1155.83,
+     "errors": 0
+    },
+    "db viewport_0.1deg": {
+     "median_ms": 2.12,
+     "p95_ms": 9.94,
+     "p99_ms": 17.38,
+     "max_ms": 22.92,
+     "errors": 0
+    },
+    "api GET /destinations r=25km limit=20": {
+     "median_ms": 15.98,
+     "p95_ms": 29.69,
+     "p99_ms": 66.12,
+     "max_ms": 70.98,
+     "errors": 0
+    },
+    "api GET /destinations bbox 0.1deg": {
+     "median_ms": 9.14,
+     "p95_ms": 13.38,
+     "p99_ms": 27.57,
+     "max_ms": 29.86,
+     "errors": 0
+    }
+   },
+   "settings": {
+    "batch": 5000,
+    "pause_ms": 50,
+    "async_commit": true,
+    "lock_connection_idle_in_transaction": true,
+    "unchanged_rows_filtered": false
+   },
+   "steady_after_same_session": {
+    "file": "osm-work/b33v/fr_bench_steady_after.json",
+    "started_at": "2026-12-25T13:00:38.560793+00:00",
+    "elapsed_s": 20.4,
+    "queries": {
+     "db nearby_10km": {
+      "median_ms": 3.41,
+      "p95_ms": 17.45,
+      "p99_ms": 38.45,
+      "max_ms": 61.68,
+      "errors": 0
+     },
+     "db nearby_25km": {
+      "median_ms": 5.55,
+      "p95_ms": 14.22,
+      "p99_ms": 48.05,
+      "max_ms": 85.58,
+      "errors": 0
+     },
+     "db nearby_50km_3_categories": {
+      "median_ms": 7.09,
+      "p95_ms": 14.72,
+      "p99_ms": 55.37,
+      "max_ms": 96.93,
+      "errors": 0
+     },
+     "db viewport_0.1deg": {
+      "median_ms": 2.3,
+      "p95_ms": 5.52,
+      "p99_ms": 9.16,
+      "max_ms": 13.35,
+      "errors": 0
+     },
+     "api GET /destinations r=25km limit=20": {
+      "median_ms": 19.59,
+      "p95_ms": 32.36,
+      "p99_ms": 46.56,
+      "max_ms": 49.02,
+      "errors": 0
+     },
+     "api GET /destinations bbox 0.1deg": {
+      "median_ms": 11.5,
+      "p95_ms": 15.71,
+      "p99_ms": 20.97,
+      "max_ms": 104.88,
+      "errors": 0
+     }
+    }
+   },
+   "wait_events": {
+    "api_and_benchmark_backends": {
+     "IO/DataFileRead": 35,
+     "CPU (no wait)": 11
+    },
+    "importer_backend": {
+     "IO/DataFileRead": 36,
+     "CPU (no wait)": 17,
+     "LWLock/WALWrite": 3,
+     "IO/DataFileWrite": 1,
+     "IO/WALSync": 1
+    }
+   },
+   "hot_updates_destinations": null,
+   "note": "lock connection held backend_xmin 30347 for the whole run (97 of 97 samples); destinations HOT updates during the import 793 of 147,926 (0.5 %)"
+  },
+  "canada_run131": {
+   "file": "osm-work/b33v/ca_bench_write.json",
+   "started_at": "2026-12-25T13:27:17.355715+00:00",
+   "elapsed_s": 49.1,
+   "queries": {
+    "db nearby_10km": {
+     "median_ms": 15.26,
+     "p95_ms": 168.54,
+     "p99_ms": 381.97,
+     "max_ms": 2915.78,
+     "errors": 0
+    },
+    "db nearby_25km": {
+     "median_ms": 8.09,
+     "p95_ms": 79.3,
+     "p99_ms": 400.84,
+     "max_ms": 551.73,
+     "errors": 0
+    },
+    "db nearby_50km_3_categories": {
+     "median_ms": 6.3,
+     "p95_ms": 107.81,
+     "p99_ms": 399.85,
+     "max_ms": 932.86,
+     "errors": 0
+    },
+    "db viewport_0.1deg": {
+     "median_ms": 2.06,
+     "p95_ms": 4.75,
+     "p99_ms": 9.38,
+     "max_ms": 16.69,
+     "errors": 0
+    },
+    "api GET /destinations r=25km limit=20": {
+     "median_ms": 16.53,
+     "p95_ms": 58.81,
+     "p99_ms": 150.82,
+     "max_ms": 364.22,
+     "errors": 0
+    },
+    "api GET /destinations bbox 0.1deg": {
+     "median_ms": 8.53,
+     "p95_ms": 11.43,
+     "p99_ms": 14.22,
+     "max_ms": 20.16,
+     "errors": 0
+    }
+   },
+   "settings": {
+    "batch": 5000,
+    "pause_ms": 250,
+    "async_commit": true,
+    "lock_connection_idle_in_transaction": false,
+    "unchanged_rows_filtered": false
+   },
+   "steady_after_same_session": {
+    "file": "osm-work/b33v/ca_bench_steady_after.json",
+    "started_at": "2026-12-25T13:28:43.489007+00:00",
+    "elapsed_s": 21.0,
+    "queries": {
+     "db nearby_10km": {
+      "median_ms": 3.0,
+      "p95_ms": 48.86,
+      "p99_ms": 113.22,
+      "max_ms": 205.74,
+      "errors": 0
+     },
+     "db nearby_25km": {
+      "median_ms": 6.0,
+      "p95_ms": 35.77,
+      "p99_ms": 95.25,
+      "max_ms": 138.17,
+      "errors": 0
+     },
+     "db nearby_50km_3_categories": {
+      "median_ms": 7.02,
+      "p95_ms": 20.96,
+      "p99_ms": 94.06,
+      "max_ms": 201.45,
+      "errors": 0
+     },
+     "db viewport_0.1deg": {
+      "median_ms": 2.01,
+      "p95_ms": 4.91,
+      "p99_ms": 8.36,
+      "max_ms": 8.52,
+      "errors": 0
+     },
+     "api GET /destinations r=25km limit=20": {
+      "median_ms": 18.03,
+      "p95_ms": 28.46,
+      "p99_ms": 32.69,
+      "max_ms": 36.53,
+      "errors": 0
+     },
+     "api GET /destinations bbox 0.1deg": {
+      "median_ms": 9.4,
+      "p95_ms": 13.65,
+      "p99_ms": 19.45,
+      "max_ms": 84.7,
+      "errors": 0
+     }
+    }
+   },
+   "wait_events": {
+    "api_and_benchmark_backends": {
+     "IO/DataFileRead": 70,
+     "CPU (no wait)": 9,
+     "Client/ClientRead": 1
+    },
+    "importer_backend": {
+     "IO/DataFileRead": 48,
+     "CPU (no wait)": 31,
+     "IO/DataFileWrite": 3,
+     "IO/WALSync": 2,
+     "LWLock/WALWrite": 1
+    }
+   },
+   "hot_updates_destinations": {
+    "updates": 73937,
+    "hot_updates": 44673,
+    "hot_pct": 60.4
+   }
+  },
+  "us_run134_after_mitigation": {
+   "file": "osm-work/b33v/us3_bench_write.json",
+   "started_at": "2026-12-25T14:42:43.822145+00:00",
+   "elapsed_s": 29.5,
+   "queries": {
+    "db nearby_10km": {
+     "median_ms": 7.73,
+     "p95_ms": 90.91,
+     "p99_ms": 178.31,
+     "max_ms": 488.9,
+     "errors": 0
+    },
+    "db nearby_25km": {
+     "median_ms": 5.69,
+     "p95_ms": 44.58,
+     "p99_ms": 128.38,
+     "max_ms": 202.03,
+     "errors": 0
+    },
+    "db nearby_50km_3_categories": {
+     "median_ms": 5.28,
+     "p95_ms": 57.7,
+     "p99_ms": 136.35,
+     "max_ms": 288.0,
+     "errors": 0
+    },
+    "db viewport_0.1deg": {
+     "median_ms": 1.88,
+     "p95_ms": 4.35,
+     "p99_ms": 8.65,
+     "max_ms": 11.36,
+     "errors": 0
+    },
+    "api GET /destinations r=25km limit=20": {
+     "median_ms": 17.05,
+     "p95_ms": 45.84,
+     "p99_ms": 63.13,
+     "max_ms": 80.02,
+     "errors": 0
+    },
+    "api GET /destinations bbox 0.1deg": {
+     "median_ms": 8.7,
+     "p95_ms": 11.43,
+     "p99_ms": 14.66,
+     "max_ms": 17.66,
+     "errors": 0
+    }
+   },
+   "settings": {
+    "batch": 5000,
+    "pause_ms": 50,
+    "async_commit": true,
+    "lock_connection_idle_in_transaction": false,
+    "unchanged_rows_filtered": true
+   },
+   "steady_after_same_session": {
+    "file": "osm-work/b33v/us3_bench_steady_after.json",
+    "started_at": "2026-12-25T14:45:44.710305+00:00",
+    "elapsed_s": 17.0,
+    "queries": {
+     "db nearby_10km": {
+      "median_ms": 2.64,
+      "p95_ms": 7.17,
+      "p99_ms": 17.25,
+      "max_ms": 51.08,
+      "errors": 0
+     },
+     "db nearby_25km": {
+      "median_ms": 5.23,
+      "p95_ms": 11.11,
+      "p99_ms": 25.57,
+      "max_ms": 100.9,
+      "errors": 0
+     },
+     "db nearby_50km_3_categories": {
+      "median_ms": 5.97,
+      "p95_ms": 11.28,
+      "p99_ms": 17.27,
+      "max_ms": 94.09,
+      "errors": 0
+     },
+     "db viewport_0.1deg": {
+      "median_ms": 2.0,
+      "p95_ms": 5.18,
+      "p99_ms": 8.74,
+      "max_ms": 9.85,
+      "errors": 0
+     },
+     "api GET /destinations r=25km limit=20": {
+      "median_ms": 18.04,
+      "p95_ms": 29.04,
+      "p99_ms": 42.53,
+      "max_ms": 56.84,
+      "errors": 0
+     },
+     "api GET /destinations bbox 0.1deg": {
+      "median_ms": 9.36,
+      "p95_ms": 13.97,
+      "p99_ms": 19.68,
+      "max_ms": 84.87,
+      "errors": 0
+     }
+    }
+   },
+   "wait_events": {
+    "api_and_benchmark_backends": {
+     "IO/DataFileRead": 28,
+     "CPU (no wait)": 12,
+     "IO/DataFileWrite": 1,
+     "Client/ClientRead": 1
+    },
+    "importer_backend": {
+     "IO/DataFileRead": 45,
+     "CPU (no wait)": 14,
+     "IO/WALSync": 1,
+     "LWLock/WALWrite": 1
+    }
+   },
+   "hot_updates_destinations": {
+    "updates": 353008,
+    "hot_updates": 315729,
+    "hot_pct": 89.4
+   }
+  },
+  "controlled_ab_synthetic": {
+   "method": "osm-work/b33v/ab.py: the importer's per-row stamping UPDATE replayed with no-op values on the 359,014 US destinations, 13 interleaved benchmark runs (idle and 5 settings, each twice)",
+   "runs": [
+    {
+     "config": "idle",
+     "loadavg_1m": 2.1,
+     "writer_rows_per_s": null,
+     "writer_busy_share": null,
+     "nearby_10km": {
+      "median_ms": 3.47,
+      "p95_ms": 15.0,
+      "p99_ms": 34.78,
+      "max_ms": 56.38,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 13.95,
+      "p95_ms": 22.51,
+      "p99_ms": 29.99,
+      "max_ms": 44.88,
+      "errors": 0
+     }
+    },
+    {
+     "config": "old_20000_0_sync_xminheld",
+     "loadavg_1m": 2.53,
+     "writer_rows_per_s": 14993,
+     "writer_busy_share": 1.0,
+     "nearby_10km": {
+      "median_ms": 2.02,
+      "p95_ms": 6.75,
+      "p99_ms": 10.0,
+      "max_ms": 20.53,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 17.97,
+      "p95_ms": 28.15,
+      "p99_ms": 37.27,
+      "max_ms": 48.11,
+      "errors": 0
+     }
+    },
+    {
+     "config": "5000_50_async",
+     "loadavg_1m": 2.45,
+     "writer_rows_per_s": 19231,
+     "writer_busy_share": 0.8,
+     "nearby_10km": {
+      "median_ms": 2.67,
+      "p95_ms": 7.79,
+      "p99_ms": 16.96,
+      "max_ms": 20.28,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 17.11,
+      "p95_ms": 38.57,
+      "p99_ms": 51.65,
+      "max_ms": 60.94,
+      "errors": 0
+     }
+    },
+    {
+     "config": "20000_0_sync",
+     "loadavg_1m": 3.29,
+     "writer_rows_per_s": 23472,
+     "writer_busy_share": 1.0,
+     "nearby_10km": {
+      "median_ms": 1.5,
+      "p95_ms": 11.07,
+      "p99_ms": 18.15,
+      "max_ms": 20.64,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 18.21,
+      "p95_ms": 101.9,
+      "p99_ms": 316.83,
+      "max_ms": 535.58,
+      "errors": 0
+     }
+    },
+    {
+     "config": "5000_250_async",
+     "loadavg_1m": 3.08,
+     "writer_rows_per_s": 12332,
+     "writer_busy_share": 0.38,
+     "nearby_10km": {
+      "median_ms": 2.04,
+      "p95_ms": 9.69,
+      "p99_ms": 26.63,
+      "max_ms": 77.05,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 16.38,
+      "p95_ms": 36.5,
+      "p99_ms": 44.31,
+      "max_ms": 51.76,
+      "errors": 0
+     }
+    },
+    {
+     "config": "2000_100_async",
+     "loadavg_1m": 3.31,
+     "writer_rows_per_s": 12048,
+     "writer_busy_share": 0.39,
+     "nearby_10km": {
+      "median_ms": 1.92,
+      "p95_ms": 13.94,
+      "p99_ms": 23.26,
+      "max_ms": 36.25,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 15.41,
+      "p95_ms": 30.9,
+      "p99_ms": 47.58,
+      "max_ms": 53.13,
+      "errors": 0
+     }
+    },
+    {
+     "config": "idle",
+     "loadavg_1m": 2.99,
+     "writer_rows_per_s": null,
+     "writer_busy_share": null,
+     "nearby_10km": {
+      "median_ms": 2.05,
+      "p95_ms": 5.56,
+      "p99_ms": 10.61,
+      "max_ms": 31.63,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 17.33,
+      "p95_ms": 28.28,
+      "p99_ms": 33.3,
+      "max_ms": 35.35,
+      "errors": 0
+     }
+    },
+    {
+     "config": "5000_50_async",
+     "loadavg_1m": 2.47,
+     "writer_rows_per_s": 27337,
+     "writer_busy_share": 0.72,
+     "nearby_10km": {
+      "median_ms": 1.84,
+      "p95_ms": 6.93,
+      "p99_ms": 15.2,
+      "max_ms": 18.12,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 20.01,
+      "p95_ms": 31.28,
+      "p99_ms": 40.77,
+      "max_ms": 47.72,
+      "errors": 0
+     }
+    },
+    {
+     "config": "old_20000_0_sync_xminheld",
+     "loadavg_1m": 2.42,
+     "writer_rows_per_s": 32759,
+     "writer_busy_share": 1.0,
+     "nearby_10km": {
+      "median_ms": 1.85,
+      "p95_ms": 4.74,
+      "p99_ms": 8.25,
+      "max_ms": 14.56,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 15.85,
+      "p95_ms": 31.22,
+      "p99_ms": 48.09,
+      "max_ms": 99.2,
+      "errors": 0
+     }
+    },
+    {
+     "config": "2000_100_async",
+     "loadavg_1m": 2.57,
+     "writer_rows_per_s": 11610,
+     "writer_busy_share": 0.41,
+     "nearby_10km": {
+      "median_ms": 1.73,
+      "p95_ms": 6.32,
+      "p99_ms": 15.37,
+      "max_ms": 22.38,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 14.71,
+      "p95_ms": 31.68,
+      "p99_ms": 50.91,
+      "max_ms": 166.2,
+      "errors": 0
+     }
+    },
+    {
+     "config": "5000_250_async",
+     "loadavg_1m": 2.31,
+     "writer_rows_per_s": 14351,
+     "writer_busy_share": 0.28,
+     "nearby_10km": {
+      "median_ms": 1.72,
+      "p95_ms": 5.06,
+      "p99_ms": 11.02,
+      "max_ms": 13.71,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 13.1,
+      "p95_ms": 27.36,
+      "p99_ms": 40.6,
+      "max_ms": 45.12,
+      "errors": 0
+     }
+    },
+    {
+     "config": "20000_0_sync",
+     "loadavg_1m": 2.51,
+     "writer_rows_per_s": 46090,
+     "writer_busy_share": 1.0,
+     "nearby_10km": {
+      "median_ms": 1.3,
+      "p95_ms": 4.6,
+      "p99_ms": 8.28,
+      "max_ms": 13.18,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 12.92,
+      "p95_ms": 29.7,
+      "p99_ms": 38.8,
+      "max_ms": 53.3,
+      "errors": 0
+     }
+    },
+    {
+     "config": "idle",
+     "loadavg_1m": 2.25,
+     "writer_rows_per_s": null,
+     "writer_busy_share": null,
+     "nearby_10km": {
+      "median_ms": 1.54,
+      "p95_ms": 4.52,
+      "p99_ms": 6.79,
+      "max_ms": 22.17,
+      "errors": 0
+     },
+     "api_r25km": {
+      "median_ms": 12.02,
+      "p95_ms": 21.26,
+      "p99_ms": 35.71,
+      "max_ms": 43.7,
+      "errors": 0
+     }
+    }
+   ],
+   "conclusion": "No write setting differed measurably from idle (nearby_10km p95 4.6-15 ms vs 4.5-15 ms idle, 0 errors): batch size, pause and commit mode are not the main lever on this host."
+  },
+  "import_duration_impact": {
+   "write_destinations_ms_per_row_before": {
+    "australia": 0.319,
+    "spain": 0.19,
+    "italy": 0.155,
+    "germany": 0.299,
+    "netherlands": 0.292
+   },
+   "write_destinations_ms_per_row_after": {
+    "france_5000_50": 0.458,
+    "canada_5000_250": 1.045,
+    "us_5000_50": 0.45
+   },
+   "pause_seconds_total": {
+    "france": 5.9,
+    "canada": 16.5,
+    "us": 17.7
+   },
+   "estimate": "US write phase +about 54 s ((0.450-0.299) ms x 359,014 rows) on about 3,576 s of US work (download 725 s + filter 1,552 s + rest 1,299 s): about 1.5 %"
+  },
+  "conclusion": "p95 for nearby queries stayed below 200 ms with 0 errors in every write-phase measurement (max p95 168.5 ms, Canada). The mitigation did not lower the measured latency: US p95 90.9 ms vs Germany 42.7 ms before (different extracts, shared host, load average up to 7). Both API and importer backends wait on IO/DataFileRead; B-33 rewrote every venue (unchanged = 0 in all runs because rules v3 changed every content hash)."
+ }
+}

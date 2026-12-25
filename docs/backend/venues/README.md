@@ -228,14 +228,13 @@ null timezone before, plus the border venues above.
 **System tz database.** `zoneinfo` reads the operating system's tz database. It is present in this sandbox
 (`/usr/share/zoneinfo`). The API image (`backend/Dockerfile`, base `python:3.12-slim`) needs it for `open_now`,
 and the worker host that runs the importer needs it for the load validation (without it, every zone counts as
-unknown and the load is refused). Debian-based images normally ship the `tzdata` package; this was **not verified
-in Docker** (Docker is not available here; BLOCKERS B-34). Check inside the image:
-
-```bash
-python -c "import zoneinfo; zoneinfo.ZoneInfo('America/New_York')"
-```
-
-If it fails, add the `tzdata` PyPI package to the backend dependencies (`zoneinfo` falls back to it).
+unknown and the load is refused). **Verified in Docker** (BLOCKERS B-34, closed): GitHub Actions run
+[51778480986](https://github.com/TirthC27/ROVA/actions/runs/51778480986) built the image and found tz database
+2026f (Debian `tzdata 2026f-0+deb13u1`); all 419 tzids of the 2026f release load, and the DST, lookup,
+backup/restore and API checks passed ([DOCKER_TIMEZONE_VALIDATION.md](DOCKER_TIMEZONE_VALIDATION.md)). No change
+to the Dockerfile or the dependencies was needed. The workflow `.github/workflows/docker-timezones.yml` re-runs on
+changes to the Dockerfile, the lock files, `timezones.py` or the CI helpers; it has no schedule, and the base image
+tag floats.
 
 **Refreshing.** timezone-boundary-builder publishes a new release every few months. Download the new
 `timezones.geojson.zip` and reload it with the `timezones` command ([Running it](#running-it)); the same command
@@ -282,17 +281,46 @@ creating a duplicate.
   re-processes the extract even if the Geofabrik sequence did not change, and `scheduled` treats the extract as
   due before its `refresh_days` have elapsed. The digest catches a configuration edit made without a version
   bump. Runs recorded before the digest existed count as matching. Venues whose result changed are updated
-  through the content hash. After the Sprint 1 corrections, India (run 87), Malaysia/Singapore (run 88) and
-  Great Britain (run 89) carry rule set version 3 data. The other 10 extracts still carry version 1 data; the
-  next `scheduled` run re-processes all of them because the version changed (about 36 GB of downloads and
-  2.5 hours, BLOCKERS B-33).
+  through the content hash. All 13 extracts carry rule set version 3 data with digest `2aea78427cb7`: India,
+  Malaysia/Singapore and Great Britain since runs 87–89, the other 10 since the B-33 refresh through
+  `scripts/venue_refresh.sh` (runs 90–96, 130, 131, 134; [b33_refresh_measurements.json](b33_refresh_measurements.json)).
 * **Why not minutely/daily `.osc` diffs**: applying diffs needs a persistent node-location store for the whole
   extract and re-assembly of every affected polygon and relation, i.e. a second ingestion path. Refreshing a
   whole extract costs 1.5–25 minutes per country (measured) and is safe to run every 7–14 days. Limitation:
   changes appear with that delay.
 * **Restart safety**: interrupted runs are marked `failed (interrupted)` by the next run, and their staging
   tables are dropped. Downloads resume from the partial file; completed filter passes are reused as checkpoints
-  (fingerprint of source file, rules and countries). Exercised for real on Canada and the US.
+  (fingerprint of source file, rules and countries). Exercised for real on Canada and the US, and in B-33 on
+  France (run 97 killed after its filter passes; run 130 marked it interrupted and reused the download and all
+  four filter checkpoints) and the US (runs 132 and 133 interrupted by a timeout; run 134 finished from the
+  checkpoints) ([scheduler_validation.json](scheduler_validation.json)).
+* **Load on the API during imports.** The write phase rewrites a country's rows in `destinations` (GiST and
+  trigram indexes included) and `destination_osm_refs`. Three settings control it, all without changing the
+  result (tested: the same rows and ids with 1-row and 5,000-row batches):
+
+  | Setting | Default | Effect |
+  |---|---|---|
+  | `ROVA_VENUE_WRITE_BATCH` | 5000 | Staging rows per write transaction (destinations and OSM refs). It was 20,000 before; a 5,000-row transaction takes about 1 s |
+  | `ROVA_VENUE_WRITE_PAUSE_MS` | 50 | Pause after each write transaction. 177 batches in the US, so about 18 s in total |
+  | `ROVA_VENUE_WRITE_ASYNC_COMMIT` | true | `SET LOCAL synchronous_commit = off` in the importer's write transactions only. If PostgreSQL itself crashes, the last few hundred milliseconds of commits can be lost. Nothing is corrupted: the run is then marked interrupted, and the next run rewrites the same rows idempotently (stable ids, content hash). The API's own transactions are unaffected |
+
+  Two fixes cut write work. First, the lock connection used to stay `idle in transaction` with a snapshot
+  (`backend_xmin`) held for the whole run. That stopped page pruning, so only 0.5 % of the France updates were
+  HOT updates. It now commits after taking the session-level advisory lock, and 89 % of the US updates were HOT.
+  Second, unchanged venues are no longer sent through the upsert, which used to lock each row and evaluate its
+  lookups again.
+
+  These changes did not lower the API latency we measured. With all of them in place, `nearby_10km` p95 during
+  the US write phase was 91 ms (p99 178 ms, max 489 ms, 0 errors), against 43 ms during the Germany write phase
+  before the changes and 7–18 ms with no import running. The API's queries wait on `IO/DataFileRead`: the B-33
+  refresh rewrote every venue (all content hashes changed with rules v3), which pushes other pages out of the
+  cache. The sandbox host was also shared with other builds. A controlled test replayed the per-row update at
+  20,000/0 ms, 5,000/50 ms, 5,000/250 ms and 2,000/100 ms, interleaved with idle periods. No setting differed
+  from idle (`nearby_10km` p95 4.6–15 ms against 4.5–15 ms idle), so batch size and pause are not the main lever
+  on this host. The write phase took about 0.45 ms per row, against 0.16–0.32 ms per row before, which adds about
+  50 s to the US (about 1.5 % of its wall time). Run imports off-peak (the timer runs at 02:30). If p99 matters,
+  size `shared_buffers` and RAM to hold `destinations` with its indexes (2.7 GB here, against 2 GB of shared
+  buffers). Each run's settings are stored in `stats.write_settings`.
 
 ## API (contract 0.5.0, additive)
 
@@ -309,7 +337,7 @@ now filled from the timezone polygons, and `cross_border` can appear in the boun
 ## Running it
 
 Prerequisites: a checkout of this repository (commands run from `backend/`); `uv sync --group ingest`;
-`ROVA_DATABASE_URL`; `uv run alembic upgrade head` (migration `0009`).
+`ROVA_DATABASE_URL`; `uv run alembic upgrade head` (head `0010`; `0010` only removes obsolete synthetic places).
 Load the timezone polygons **before the first import**; otherwise venues get only the country fallback
 timezone (null in the US, Canada and Australia) until the `timezones` command is run.
 Disk: ≥ 1.25 × the extract size + 2 GB free in `--work-dir` (checked before downloading), plus database space
@@ -364,14 +392,15 @@ Recommended PostgreSQL settings for import hosts (used for the measurements): `m
   streaming parser would remove it.
 * **Overlapping timezone polygons.** Where polygons overlap, the alphabetically first `tzid` wins
   (`staging.lookup_timezones`). The country or region fallback is not used as a tie-break.
-* **`heritage=2` in countries not yet re-processed.** The version 3 exclusions were checked in India,
+* **`heritage=2` audited in three countries only.** The version 3 exclusions were checked in India,
   Malaysia/Singapore and Great Britain. A functional building with `heritage=2` and `wikipedia` that carries none
-  of the excluded tags (for example a private house mapped only as `building=yes`) can still be imported when the
-  other 10 extracts are re-processed. Run `scripts/venue_audit.py` (or a dry run) on the United States and France
-  before or after their refresh.
+  of the excluded tags (for example a private house mapped only as `building=yes`) can still be imported. The
+  other 10 extracts were re-processed in B-33 without that audit; run `scripts/venue_audit.py` on the United
+  States and France.
 * **Importer not in the API image.** See [Running it](#running-it): it runs from a backend checkout on the worker
   host.
-* **tzdata in the image not verified.** `python:3.12-slim` was not checked for the system tz database (no Docker
-  here; [Timezones](#timezones), BLOCKERS B-34).
-* **Mixed rule set versions.** Until the next `scheduled` run, 10 extracts carry rule set version 1 data (BLOCKERS
-  B-33).
+* **tz database in the image tracks the base image.** Verified (tzdb 2026f) in CI run 51778480986
+  ([Timezones](#timezones), BLOCKERS B-34 closed). `python:3.12-slim` is not pinned by digest and the
+  `docker-timezones` workflow has no schedule, so a stale tz database is detected only when the workflow runs.
+* **Remote islands without a timezone.** 72 Australian venues on Heard Island and McDonald Islands and on Ashmore
+  and Cartier Islands have `timezone = null` by design ([TIMEZONE_EXCEPTIONS.md](TIMEZONE_EXCEPTIONS.md)).

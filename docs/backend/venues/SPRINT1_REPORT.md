@@ -1,10 +1,11 @@
 # Sprint 1 completion report: global venue discovery and boundaries
 
-> **Update 2026-12-25.** The owner's corrections before Sprint 2 are in [SPRINT1_CORRECTIONS.md](SPRINT1_CORRECTIONS.md).
-> Headline changes: timezone coverage 58.2 % → 100 % (offline IANA polygons; US, CA and AU were null); locality
-> India 30.4 % → 36.5 %, Malaysia 17.8 % → 32.1 %; rules v3 (from the India audit and a code review) for IN, MY, SG
-> and GB, the other 10 extracts follow at their next scheduled refresh; restore from a dump verified with identical
-> checksums. The numbers below are the original Sprint 1 state.
+> **Update 2026-12-25.** The final, consolidated Sprint 1 status is in [SPRINT1_CLOSURE.md](SPRINT1_CLOSURE.md):
+> blocker closure (B-31 to B-34, reward-catalogue and Android test failures), final per-country numbers (all 13
+> extracts on rules v3, 1,199,403 active venues, timezone coverage 99.99 %), tests (backend 273 passed, 0 failed;
+> Android 761, 0 failures), contract 0.6.0, resources, $0 spend, and the remaining founder decisions. The owner's
+> corrections are in [SPRINT1_CORRECTIONS.md](SPRINT1_CORRECTIONS.md). The numbers below are the original Sprint 1
+> state (commit `774797d`, contract 0.5.0).
 
 Period: 2026-12-24 to 2026-12-25. Branch: `backend/sprint1-venue-discovery` (from `main` 87d76dc).
 Contract: **0.5.0** (additive), SHA-256 `abafb1a8cdd9369d62a58812b0756e8601720804eb96fb5b8f8fc60c36fac6d7`.

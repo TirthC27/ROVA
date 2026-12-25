@@ -670,3 +670,29 @@ was removed.
 * **Trade-off**: until each country is refreshed, countries carry data from different rule versions (version 3
   for India, Malaysia/Singapore and Great Britain after the corrections; version 1 for the other 10 extracts,
   B-33).
+
+### ADR-B029: Two deployment strategies, one codebase; cost policy mandatory
+* **Status**: Accepted 2026-12-25 (founder decision).
+* **Decision**: ROVA keeps two deployment strategies on one backend, schema, ingestion pipeline, API contract,
+  test suite and security/privacy model. **Plan A** (only if AWS startup credits are approved): EventBridge
+  Scheduler starts a temporary EC2 instance (8 GiB, Graviton `m7g.large` by default, subject to a benchmark)
+  for each scheduled venue refresh; it runs `backend/scripts/venue_refresh.sh` and terminates itself
+  (templates in `deploy/aws/`, NOT DEPLOYED). **Plan B** (otherwise): the most economical reliable option, in
+  order: the existing worker host once chosen, an authorized developer machine with the systemd timer from
+  `deploy/venue-refresh/`, then a temporary low-cost VM only for refresh windows. Today only the existing Kiro
+  sandbox is approved, with no expenses; production is not operational (B-07, B-32).
+* **Cost policy**: `docs/backend/INFRASTRUCTURE_COST_POLICY.md` is authoritative and is read at every sprint
+  start and updated at every sprint end (`.kiro/steering/rova-backend-rules.md`). Any new external service
+  first passes the 9-point framework (why needed, existing infrastructure, free alternatives, free-tier limits,
+  cost with and without credits, lock-in, migration/fallback, security/reliability/performance) and needs
+  founder approval. Free tiers are never assumed unlimited; every price carries its source URL and fetch date.
+* **Why**: the refresh needs about 6–7 compute-hours per month (measured on 8 vCPU), so permanent compute for
+  it is waste. Verified 2026-12-25 prices put the Plan A refresh at about $0.7–2.1/month in ap-south-1 and
+  $0.9–2.8/month in us-east-1 for 10–30 instance-hours. One entry point keeps the two plans interchangeable:
+  moving between them changes the trigger and the host, not the code.
+* **Alternatives**: GitHub Actions (rejected: private-repository runners have 14 GB SSD, the US extract needs
+  about 18 GB free, and minutes are billed); a permanent refresh VM (rejected: pays about 730 hours for
+  6–30 hours of work); Terraform/CDK for the adapter (rejected: new tooling for about ten resources; plain JSON
+  plus the AWS CLI); burstable `t3`/`t4g` as the default (rejected: sustained CPU incurs surplus charges).
+* **Consequences**: the production database location (B-07) decides the refresh region and network path
+  (same VPC, no NAT gateway). Credit expiry dates must be tracked, and Plan B must stay runnable at all times.

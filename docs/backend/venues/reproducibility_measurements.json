@@ -197,5 +197,311 @@
   "postgres": "PostgreSQL 16.10 (conda-forge build)",
   "postgis": "3.4.3 (GEOS 3.12.2, PROJ 9.5.1)",
   "host": "Kiro Cloud sandbox, local loop-device disk; not a production server"
+ },
+ "final_catalogue_run": {
+  "measured_at": "2026-12-25T16:06:00Z",
+  "preconditions": {
+   "running_runs": 0,
+   "alembic_head": "0009",
+   "simulated_sources": 0,
+   "restore_role_superuser": true,
+   "latest_run_id": 134
+  },
+  "dump": {
+   "bytes": 1796676157,
+   "seconds": 169.169,
+   "vacuum_analyze_destinations_s": 4.969,
+   "sha256": "270c56dea0d08e53ccc3d52803ca328f5a217dab3a1a28203a5dbd2a864ed190",
+   "sha256_check_before_restore": "OK",
+   "format": "pg_dump -Fc -Z 6 --data-only",
+   "tables": [
+    "data_sources",
+    "destinations",
+    "destination_osm_refs",
+    "destination_photos",
+    "places",
+    "venue_ingestion_runs",
+    "timezone_areas"
+   ]
+  },
+  "restore": {
+   "createdb_extensions_s": 0.607,
+   "migrate_s": 2.134,
+   "restore_s": 108.513,
+   "setval_s": 0.02,
+   "analyze_s": 21.755,
+   "total_s": 138.658,
+   "target_rows_before_restore": 0,
+   "setval": {
+    "venue_ingestion_runs": 134,
+    "timezone_areas": 71538
+   }
+  },
+  "verification": {
+   "column_checksums": {
+    "source": {
+     "destinations": {
+      "rows": 1199680,
+      "checksum": "dbd228f2b534d5d1cad970f1318eac34"
+     },
+     "destination_osm_refs": {
+      "rows": 1211545,
+      "checksum": "87e8d42153ae4c5205290c2238583779"
+     },
+     "places": {
+      "rows": 176366,
+      "checksum": "82a02decf67be9760409e95e3f2e66e9"
+     },
+     "timezone_areas": {
+      "rows": 71538,
+      "checksum": "a548c0d9f663dc87330b468898877e02"
+     },
+     "data_sources": {
+      "rows": 2,
+      "checksum": "52fc68c7c16890ed38b23cfdff781583"
+     },
+     "venue_ingestion_runs": {
+      "rows": 72,
+      "checksum": "337b29395b2862d061ffa48b81f74e3e"
+     },
+     "destination_photos": {
+      "rows": 0,
+      "checksum": null
+     },
+     "boundary_bytes": {
+      "rows": 788334,
+      "checksum": "1165023647"
+     },
+     "boundary_geom_md5": {
+      "rows": 788334,
+      "checksum": "229c061041a5705b367deb91b082ef7d"
+     },
+     "location_geom_md5": {
+      "rows": 1199680,
+      "checksum": "b52fcca2f90a764c60f5208c0e5151f9"
+     },
+     "places_boundary_geom_md5": {
+      "rows": 176366,
+      "checksum": "b99b290bf47d40d2f85c14368889087e"
+     },
+     "timezone_geom_md5": {
+      "rows": 71538,
+      "checksum": "81497e7176e8f91bc5b2ed78a4fdfac6"
+     }
+    },
+    "restored": {
+     "destinations": {
+      "rows": 1199680,
+      "checksum": "dbd228f2b534d5d1cad970f1318eac34"
+     },
+     "destination_osm_refs": {
+      "rows": 1211545,
+      "checksum": "87e8d42153ae4c5205290c2238583779"
+     },
+     "places": {
+      "rows": 176366,
+      "checksum": "82a02decf67be9760409e95e3f2e66e9"
+     },
+     "timezone_areas": {
+      "rows": 71538,
+      "checksum": "a548c0d9f663dc87330b468898877e02"
+     },
+     "data_sources": {
+      "rows": 2,
+      "checksum": "52fc68c7c16890ed38b23cfdff781583"
+     },
+     "venue_ingestion_runs": {
+      "rows": 72,
+      "checksum": "337b29395b2862d061ffa48b81f74e3e"
+     },
+     "destination_photos": {
+      "rows": 0,
+      "checksum": null
+     },
+     "boundary_bytes": {
+      "rows": 788334,
+      "checksum": "1165023647"
+     },
+     "boundary_geom_md5": {
+      "rows": 788334,
+      "checksum": "229c061041a5705b367deb91b082ef7d"
+     },
+     "location_geom_md5": {
+      "rows": 1199680,
+      "checksum": "b52fcca2f90a764c60f5208c0e5151f9"
+     },
+     "places_boundary_geom_md5": {
+      "rows": 176366,
+      "checksum": "b99b290bf47d40d2f85c14368889087e"
+     },
+     "timezone_geom_md5": {
+      "rows": 71538,
+      "checksum": "81497e7176e8f91bc5b2ed78a4fdfac6"
+     }
+    },
+    "identical": true
+   },
+   "whole_row_verify_catalogue_sql": {
+    "source": {
+     "data_sources": {
+      "rows": 2,
+      "checksum": "e407ebee2a8a3f12be93b0b0890ece9f"
+     },
+     "destination_photos": {
+      "rows": 0,
+      "checksum": null
+     },
+     "venue_ingestion_runs": {
+      "rows": 72,
+      "checksum": "61768a677bdb663003b2edc59e5e22b9"
+     },
+     "timezone_areas": {
+      "rows": 71538,
+      "checksum": "a13b55cebf94bc4de43e2ce3cca6f74d"
+     },
+     "destination_osm_refs": {
+      "rows": 1211545,
+      "checksum": "858ae092fcd532c8439ad5ffd033c9e5"
+     },
+     "places": {
+      "rows": 176366,
+      "checksum": "d2f13d6f87879574cd06602e0e05b54b"
+     },
+     "destinations": {
+      "rows": 1199680,
+      "checksum": "d305bb984fb4e6baeb654f7facd440a3"
+     }
+    },
+    "restored": {
+     "destination_photos": {
+      "rows": 0,
+      "checksum": null
+     },
+     "data_sources": {
+      "rows": 2,
+      "checksum": "e407ebee2a8a3f12be93b0b0890ece9f"
+     },
+     "venue_ingestion_runs": {
+      "rows": 72,
+      "checksum": "61768a677bdb663003b2edc59e5e22b9"
+     },
+     "timezone_areas": {
+      "rows": 71538,
+      "checksum": "a13b55cebf94bc4de43e2ce3cca6f74d"
+     },
+     "destination_osm_refs": {
+      "rows": 1211545,
+      "checksum": "858ae092fcd532c8439ad5ffd033c9e5"
+     },
+     "places": {
+      "rows": 176366,
+      "checksum": "d2f13d6f87879574cd06602e0e05b54b"
+     },
+     "destinations": {
+      "rows": 1199680,
+      "checksum": "d305bb984fb4e6baeb654f7facd440a3"
+     }
+    },
+    "identical": true,
+    "note": "UNION ALL row order differed between the two databases; compared sorted"
+   },
+   "checksum_query_s": {
+    "column_source": 48.44,
+    "column_restored": 24.549,
+    "whole_row_source": 23.483,
+    "whole_row_restored": 25.92
+   }
+  },
+  "restored_db_bytes": 3056431587,
+  "source_db_bytes": 4790514147,
+  "source_minus_restored_bytes": 1734082560,
+  "peak_free_disk_needed_bytes": 4853107744,
+  "alembic_current": "0009 (head)",
+  "alembic_check": "No new upgrade operations detected (exit 0); 3 gin_trgm_ops expression-index UserWarnings",
+  "destinations_indexes": {
+   "valid": 7,
+   "total": 7
+  },
+  "plausibility": {
+   "active": 1199403,
+   "inactive": 277,
+   "timezone_release": "2026f",
+   "zones": 419,
+   "parts": 71538,
+   "active_without_timezone": 72
+  },
+  "api_smoke": {
+   "nearby": {
+    "status": 200,
+    "ms": 91.8,
+    "items": 20
+   },
+   "bbox": {
+    "status": 200,
+    "ms": 15.8,
+    "items": 20
+   },
+   "detail": {
+    "status": 200,
+    "ms": 38.6,
+    "id": "a19840a2-5348-4366-a4aa-a7ff5f1b1fbd",
+    "name": "Quegdevelim Beach",
+    "attributions": [
+     {
+      "source_name": "OpenStreetMap",
+      "license_name": "ODbL 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "text": "© OpenStreetMap contributors",
+      "source_url": null,
+      "attribution_url": "https://www.openstreetmap.org/copyright",
+      "license_notice": "Contains information from OpenStreetMap, which is made available under the Open Database License (ODbL).",
+      "database_url": null
+     }
+    ],
+    "boundary_type": "mapped"
+   },
+   "first_item_keys": [
+    "boundary_type",
+    "category",
+    "category_label",
+    "country_code",
+    "crowd",
+    "distance_m",
+    "id",
+    "is_hidden_gem",
+    "location",
+    "name",
+    "place",
+    "primary_photo",
+    "subcategory"
+   ],
+   "boundary_id_source": "from list items",
+   "boundary": {
+    "status": 200,
+    "ms": 19.8,
+    "id": "a19840a2-5348-4366-a4aa-a7ff5f1b1fbd",
+    "keys": [
+     "attribution",
+     "boundary",
+     "destination_id",
+     "detail",
+     "geometry",
+     "tolerance_m",
+     "vertex_count"
+    ],
+    "boundary_type": null,
+    "attributions": null,
+    "geometry_type": "Polygon"
+   },
+   "database": "rova_restore"
+  },
+  "explain_nearby_10km_goa": {
+   "plan": "Limit -> Sort (top-N heapsort) -> Index Scan using idx_destinations_location on destinations",
+   "rows_from_index": 155,
+   "removed_by_filter": 42,
+   "execution_ms": 56.725,
+   "planning_ms": 12.982
+  },
+  "cleanup": "rova_restore dropped, dump file deleted"
  }
 }

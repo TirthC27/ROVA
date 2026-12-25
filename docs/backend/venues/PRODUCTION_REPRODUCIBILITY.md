@@ -171,7 +171,8 @@ psql "$DST_URL" -c "VACUUM ANALYZE"
 
 ```bash
 psql "$DST_URL" -qAt -f verify_catalogue.sql > target_checksums.txt
-diff source_checksums.txt target_checksums.txt && echo "catalogue identical"
+# sorted: the UNION ALL rows can come back in a different order on the two servers
+diff <(sort source_checksums.txt) <(sort target_checksums.txt) && echo "catalogue identical"
 # ROVA_DATABASE_URL = target from here on
 cd backend && uv run python scripts/venue_ingest.py status          # the development run history
 # Live target only: exit code 0 = no demo artefacts
@@ -243,6 +244,89 @@ database with step 2 after a `dropdb`.
 * Do not run imports on the source or the target while dumping or restoring.
 
 ## Measured restore test
+
+### Final catalogue (Sprint 1 closure), 2026-12-25 16:06 UTC
+
+Path B repeated on the final data: development database `rova` (14 countries, rules v3, latest run id 134)
+restored into a new database `rova_restore` on the same server, then `rova_restore` was dropped and the dump
+deleted. Raw values: `reproducibility_measurements.json`, key `final_catalogue_run`.
+
+**Before the dump**: `venue_ingest.py status` showed no running import (0 rows with status `running`), Alembic head
+`0009`, 0 simulated data sources, role `rova` is a superuser (needed for `--disable-triggers`).
+
+**Dump**
+
+| Measure | Value |
+|---|---|
+| Command | `pg_dump -Fc -Z 6 --data-only` of the 7 tables listed in path B |
+| Size | 1,796,676,157 bytes |
+| Time | 169.2 s, after a `VACUUM ANALYZE destinations` of 5.0 s |
+| sha256 | `270c56dea0d08e53ccc3d52803ca328f5a217dab3a1a28203a5dbd2a864ed190` (checked with `sha256sum -c` before the restore) |
+
+**Restore**
+
+| Step | Seconds |
+|---|---:|
+| Create database + `postgis`, `pg_trgm` extensions | 0.6 |
+| Migrate (`alembic upgrade head`; target rows in the 7 tables before the restore: 0) | 2.1 |
+| `pg_restore --data-only --single-transaction --disable-triggers` | 108.5 |
+| `setval` of `venue_ingestion_runs` (→ 134) and `timezone_areas` (→ 71,538) | 0.02 |
+| `VACUUM ANALYZE` | 21.8 |
+| **Total** | **138.7** |
+
+**Checksums** (source = restored for every line)
+
+| Check | Rows | Source = restored |
+|---|---:|---|
+| `destinations` (id, content_hash, status, timezone, boundary_type) | 1,199,680 | yes |
+| `destination_osm_refs` (osm_type, osm_id, destination_id) | 1,211,545 | yes |
+| `places` (id, source_ref) | 176,366 | yes |
+| `timezone_areas` (tzid by id) | 71,538 | yes |
+| `data_sources` (key, id) | 2 | yes |
+| `venue_ingestion_runs` (id, status) | 72 | yes |
+| `destination_photos` (id) | 0 | yes |
+| Destination boundary bytes (`sum(pg_column_size(boundary))`) | 788,334 rows, 1,165,023,647 bytes | yes |
+| Destination boundary geometry (md5 over `ST_AsBinary`, by id) | 788,334 | yes |
+| Destination location geometry (md5 over `ST_AsBinary`, by id) | 1,199,680 | yes |
+| Place boundary geometry (md5 over `ST_AsBinary`, by id) | 176,366 | yes |
+| Timezone polygon geometry (md5 over `ST_AsBinary`, by id) | 71,538 | yes |
+| Whole-row `verify_catalogue.sql` ([Verification](#verification)), all 7 tables | as above | yes |
+
+Column checksums took 48.4 s on the source and 24.5 s on the restored database; `verify_catalogue.sql` 23.5 s and
+25.9 s. The `UNION ALL` output of `verify_catalogue.sql` came back in a different row order on the two databases
+(identical lines, `data_sources` first on one side), so compare the sorted outputs, as step 4 now does.
+
+**Size and disk**
+
+| Measure | Bytes |
+|---|---:|
+| Restored database | 3,056,431,587 |
+| Source database | 4,790,514,147 |
+| Source minus restored | 1,734,082,560 |
+| Peak free disk needed (dump file + restored database) | 4,853,107,744 |
+
+The source database grew by 1,013,792,768 bytes since the first test (re-imports and refreshes, runs 87–134); the
+restored copy holds the same catalogue in 3.06 GB.
+
+**Checks after the restore**
+
+| Check | Result |
+|---|---|
+| `alembic current` | `0009 (head)` |
+| `alembic check` | No new upgrade operations (exit 0); the same 3 `gin_trgm_ops` expression-index warnings as before |
+| `destinations` indexes | 7 of 7 valid |
+| Status counts | 1,199,403 active, 277 inactive |
+| Timezones | release `2026f`, 419 zones, 71,538 parts; 72 active venues without timezone (the documented exceptions, `TIMEZONE_EXCEPTIONS.md`) |
+| `GET /api/v1/destinations?lat=15.5&lon=73.8&radius_m=10000` | 200, 91.8 ms, 20 items |
+| `GET /api/v1/destinations?bbox=73.7,15.4,73.9,15.6` | 200, 15.8 ms, 20 items |
+| `GET /api/v1/destinations/{id}` ("Quegdevelim Beach", `boundary_type` mapped) | 200, 38.6 ms; `attributions` = one entry: OpenStreetMap, ODbL 1.0, `© OpenStreetMap contributors`, attribution URL `https://www.openstreetmap.org/copyright`, ODbL licence notice, `database_url` null (`ROVA_OPEN_DATA_URL` unset, B-31) |
+| `GET /api/v1/destinations/{id}/boundary` (same venue) | 200, 19.8 ms, `Polygon` geometry |
+| Index use, nearby 10 km in Goa (`EXPLAIN ANALYZE`) | `Limit → Sort (top-N heapsort) → Index Scan using idx_destinations_location`; 155 rows from the index, 42 removed by the filter; execution 56.7 ms, planning 13.0 ms |
+
+API requests ran in-process (`httpx.ASGITransport` with the app lifespan) against `rova_restore`. Environment as
+below.
+
+### Earlier run (history), 2026-12-25 10:17 UTC
 
 Path B, run on 2026-12-25 at 10:17 UTC against the development database `rova`, restored into a new database
 `rova_restore` on the same server. Raw values: `reproducibility_measurements.json`.
