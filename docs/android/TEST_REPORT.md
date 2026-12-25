@@ -513,4 +513,20 @@ Changes: `QuietNearbyResponseDto.attributions` → `QuietNearbyResult.attributio
 
 Not re-run: unit tests of modules whose code did not change, Roborazzi goldens (no shared component changed; Hidden
 Gems and Quiet Nearby have no goldens). Not run: device or emulator checks, a running backend, lint.
-Open item found: Hidden Gems cards show the gem photo without a photo credit (CC-20 rule for other screens).
+Open item found: Hidden Gems cards show the gem photo without a photo credit (CC-20 rule for other screens). Fixed in the next section.
+
+## 2026-12-25: Hidden Gems photo credits (Kiro Local)
+
+Change: `HiddenGemsScreen` shows a gem photo only when it carries a credit (`creditedPhoto()`, same rule as Quiet
+Nearby and the destination page), otherwise `PhotoUnavailable`; the front card gets the destination page's photo
+credit control (small info button on the photo, top end, opening a dialog with attribution and licence). The back
+card follows the same credited-only rule; its credit is reachable once it becomes the front card. No layout or copy
+change otherwise; new string `hidden_gems_photo_credit` ("Photo credit", as on the destination page).
+
+| Check | Result |
+|---|---|
+| `:feature:hiddengems:testDebugUnitTest` | 19 tests, 0 failures, 0 skipped (`HiddenGemsPhotoCreditTest` 4 new: credit lines, uncredited photo never shown, button opens attribution and licence, no credit draws no button; `HiddenGemsViewModelTest` 15) |
+| `verifyExcludedFeatures --rerun` | PASS |
+
+Not re-run: other modules (unchanged), Roborazzi goldens (none for Hidden Gems). Not run: device or emulator checks.
+

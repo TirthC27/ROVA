@@ -381,7 +381,7 @@ _Feature lanes add one section per screen using this template:_
 - Request fields sent: manual area (`UserPreferencesRepository.areaSelection`) or the permitted device location (`LocationProvider`); cursor for the next page.
 - Auth / entitlement: Plus (HIDDEN_GEMS). The request is sent only when the gate grants access.
 - States handled: checking, locked (upgrade popup opened once, locked message with "See ROVA Plus"), server `403 plus_required` (locks, clears gems, refreshes entitlements), signed out, offline proof expired, unknown, no area, loading, empty, content with load more, error with retry. Gems open `DestinationRoute`.
-- Venue credit: `VenueDataCredit` below the action row with the page `attributions` (0.6.0, merged over loaded pages, cleared when access ends); the static OSM line when the server sent none. Gem photos are shown without a photo credit (open item, docs/backend/venues/SPRINT1_CLOSURE.md).
+- Venue credit: `VenueDataCredit` below the action row with the page `attributions` (0.6.0, merged over loaded pages, cleared when access ends); the static OSM line when the server sent none. Gem photos: shown only when the photo carries a credit (CC-20, A-INV-04), otherwise `PhotoUnavailable`; the front card has the same info button as the destination photo pager, opening the attribution and licence (`PhotoCreditButton`, tag `hidden-gems-photo-credit`).
 - Caching: none in the feature; cached gems are not shown after access ends.
 - Integration status: see INTEGRATION_MATRIX.md
 
