@@ -13,4 +13,9 @@
     <string name="rova_ui_stale_as_of">Last updated %1$s. May be out of date.</string>
     <string name="rova_ui_offline_as_of">Offline. Showing information from %1$s.</string>
     <string name="rova_ui_offline_cached">Offline. Showing saved information.</string>
+    <!-- Data attribution (B-31). "© OpenStreetMap contributors" is the OSMF-required wording; translate the rest. -->
+    <string name="rova_ui_venue_data_osm">Venue data © OpenStreetMap contributors</string>
+    <string name="rova_ui_credit_link_label">open copyright and licence details</string>
+    <!-- %1$s: web address of ROVA's open venue database (from the server). -->
+    <string name="rova_ui_open_data_database">ROVA\'s OpenStreetMap-derived venue database (ODbL): %1$s</string>
 </resources>

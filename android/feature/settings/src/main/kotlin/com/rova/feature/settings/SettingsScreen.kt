@@ -24,6 +24,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.Copyright
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
@@ -65,6 +66,7 @@ import com.rova.core.model.Appearance
 import com.rova.core.model.VisualTheme
 import com.rova.core.navigation.NotificationPreferencesRoute
 import com.rova.core.navigation.OfflineStorageRoute
+import com.rova.core.navigation.OpenDataLicencesRoute
 import com.rova.core.navigation.PrivacyRoute
 import com.rova.core.navigation.RovaNavigator
 
@@ -136,6 +138,13 @@ fun SettingsScreen(navigator: RovaNavigator, viewModel: SettingsViewModel = hilt
                     enabled = !state.signingOut,
                     onClick = viewModel::signOut,
                 )
+
+                SectionLabel(stringResource(R.string.settings_about))
+                SettingsRow(
+                    Icons.Outlined.Copyright,
+                    stringResource(R.string.settings_open_data),
+                    subtitle = stringResource(R.string.settings_open_data_hint),
+                ) { navigator.navigate(OpenDataLicencesRoute) }
 
                 Text(
                     stringResource(R.string.settings_version, state.versionName.substringBefore("-")),

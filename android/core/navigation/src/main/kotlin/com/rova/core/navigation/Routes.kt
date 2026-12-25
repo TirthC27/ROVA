@@ -105,6 +105,9 @@ object SearchPurpose {
 
 @Serializable data object PrivacyRoute : RovaRoute
 
+/** "Open data & licences": OpenStreetMap/ODbL notice, ROVA open-data publication, other credits (B-31). */
+@Serializable data object OpenDataLicencesRoute : RovaRoute
+
 @Serializable data object HelpSupportRoute : RovaRoute
 
 // ---- ROVA Plus (compact dialogs) ---------------------------------------------------------------

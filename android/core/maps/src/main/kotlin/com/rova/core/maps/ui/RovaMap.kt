@@ -9,10 +9,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -41,9 +41,12 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.rova.core.common.attribution.OpenDataAttribution
+import com.rova.core.designsystem.component.RovaCreditLink
 import com.rova.core.designsystem.component.RovaStateView
 import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.maps.style.AttributionText
 import com.rova.core.maps.style.themed
 import com.rova.core.maps.MapCamera
 import com.rova.core.maps.R
@@ -70,7 +73,9 @@ import dagger.hilt.components.SingletonComponent
  * - [clipShape] gives the organic outline from the designs; it is a graphics-layer clip, so
  *   changing it does not recreate the map (TextureView mode makes the clip apply to the map).
  * - Pins show the crowd level by shape and colour; selection is reported through [onPinSelected].
- * - The attribution of the style's sources is always visible as text.
+ * - The attribution of the style's sources is always visible as text, always names OpenStreetMap
+ *   ("© OpenStreetMap contributors" is added when the style omits it) and opens the OSM copyright
+ *   page when tapped (B-31). MapLibre's own attribution button stays off; this label replaces it.
  * - The location dot appears only when [RovaMapContent.showUserLocation] is set, a position is
  *   given and the app holds a location permission.
  *
@@ -256,17 +261,22 @@ internal fun RovaMapLayout(
         }
         // Keep the preview hit area below the interactive attribution links.
         if (onPreviewTap != null) Box(Modifier.matchParentSize().clickable(onClick = onPreviewTap))
-        val attribution = (current as? ResolvedMapStyle.Ready)?.let { it.attribution ?: loadedAttribution }
-        if (current is ResolvedMapStyle.Ready && !styleFailed && !attribution.isNullOrBlank() && attribution != adjacentAttribution) {
+        // ROVA basemaps, pins and outlines are OpenStreetMap-derived (ODbL): the credit is never
+        // empty and always names OpenStreetMap, even before an online style reports its sources.
+        val styleAttribution = (current as? ResolvedMapStyle.Ready)?.let { it.attribution ?: loadedAttribution }
+        val attribution = AttributionText.withOpenStreetMap(styleAttribution, stringResource(R.string.rova_maps_osm_credit))
+        val shownAlongside = adjacentAttribution != null &&
+            (attribution == adjacentAttribution || styleAttribution == adjacentAttribution)
+        if (current is ResolvedMapStyle.Ready && !styleFailed && !shownAlongside) {
             val hybrid = (current.spec as? MapStyleSpec.Url)?.url?.startsWith("https://api.maptiler.com/") == true
             Column(Modifier.align(Alignment.BottomStart).padding(bottom = creditInset)) {
                 if (hybrid) {
                     val handler = androidx.compose.ui.platform.LocalUriHandler.current
                     Image(androidx.compose.ui.res.painterResource(R.drawable.maptiler_attribution), "MapTiler",
                         Modifier.clickable { handler.openUri("https://www.maptiler.com/") }.padding(horizontal = 8.dp))
-                    MapAttribution(attribution, Modifier.clickable { handler.openUri("https://www.maptiler.com/copyright/") }, true)
+                    MapAttribution(attribution, "https://www.maptiler.com/copyright/", true)
                 } else {
-                    MapAttribution(attribution, Modifier, destinationPins)
+                    MapAttribution(attribution, OpenDataAttribution.OSM_COPYRIGHT_URL, destinationPins)
                 }
             }
         }
@@ -362,16 +372,20 @@ private fun MapHostView(
     }
 }
 
+/** Always-visible map credit; tapping opens the copyright page ([url]). Never truncated. */
 @Composable
-private fun MapAttribution(text: String, modifier: Modifier, compact: Boolean) {
-    Text(
+private fun MapAttribution(text: String, url: String, compact: Boolean) {
+    RovaCreditLink(
         text = text,
+        url = url,
+        linkLabel = stringResource(R.string.rova_maps_credit_link_label),
         style = if (compact) RovaTheme.typography.labelSmall else RovaTheme.typography.label,
         color = RovaTheme.colors.textPrimary,
-        modifier = modifier
+        maxLines = Int.MAX_VALUE,
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+        modifier = Modifier
             .padding(6.dp)
-            .background(RovaTheme.colors.surface.copy(alpha = 0.85f), RovaTheme.shapes.small)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .background(RovaTheme.colors.surface.copy(alpha = 0.85f), RovaTheme.shapes.small),
     )
 }
 

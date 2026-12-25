@@ -58,6 +58,12 @@ Examples:
 - A cold `assembleDebug` of all 36 modules took about 7 minutes.
 - Running several Gradle builds at once, or Gradle plus the emulator, is slow on this machine. Close large applications before running emulator tests.
 
+## Linux agent sandbox (2026-12-25)
+
+Used for B-31. The home directory and `/tmp` are read-only or not usable, so everything lives under `/projects/sandbox/.runtime/android/` (about 5 GB: Temurin 21.0.13.1 at `jdk21/`, SDK at `sdk/` with cmdline-tools 13114758, `platforms;android-37.2` and `build-tools;36.0.0`/`37.0.0`, Gradle user home at `gradle-home/`). Source `env.sh` there before building. It sets `JAVA_HOME`, `ANDROID_HOME`, `GRADLE_USER_HOME`, `TMPDIR`, and `JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=… -Duser.home=…`. Robolectric downloads `android-all` to `~/.m2`, so `user.home` must be writable. `android/local.properties` holds `sdk.dir` (gitignored). The checked-out `gradlew` has no exec bit, so run it as `sh ./gradlew` and leave the file mode unchanged. Background processes do not outlive a shell call, so builds run in the foreground.
+
+Roborazzi goldens are platform-independent here: the Windows-recorded goldens of 69f6e03 verify pixel-identical (32/32 design system, 4/4 brand) on Linux when built from 69f6e03 itself. Robolectric native graphics renders with the fonts inside the `android-all` jar, not host fonts. A golden failure on Linux therefore means a code or golden change, not the host (TEST_REPORT, 2026-12-25 "Pre-existing failures").
+
 ## Open environment items
 
 - `ANDROID_HOME` / `ANDROID_SDK_ROOT` are not set. This is optional because `local.properties` is used.

@@ -297,3 +297,236 @@ First run: BUILD FAILED in 28 s (log `rova-gradle-20261218-165346-466.log`): `:f
 | `:feature:creator` | `CreatorViewModelsTest` | 11 | PASS |
 Covered: monthly purchase verified with provider `demo` (SIMULATED) or `google_play` (PLAY) then `PlusGate.refresh()`, success shows `plus_until`; fresh idempotency key per purchase; a store event alone never unlocks (not_entitled, and granted with free entitlements); declined demo payment (`422 purchase_not_found`) shows "Payment unsuccessful" and Try again relaunches; transient failure re-verifies the same token with the same key; pending from the store and from the server; silent cancel; LIVE channel NONE and launch NotConfigured show not configured without launching; signed-out cannot buy; catalogue mapping and non-purchasable plans; restore verifies owned purchases; Trip Pass rules (min 3, no max), stepper, saved days, quantity = days, granted period from the server, `422 trip_pass_duration_invalid`, session expiry then re-verify; upgrade feature ordering; money formatting from minor units; subscription summary (simulated monthly, Play links only for Play, Trip Pass not renewing, free, offline cached, session expired); Hidden Gems granted load, locked prompt once without a request, server 403 locks and refreshes, re-lock clears gems, pagination, no area, empty, signed out, offline expired; creator status routing, terms not published and full, withdraw, form rules, terms version and idempotency key, 503 `creator_terms_not_published`, key reuse and rotation, 409 and terms mismatch, dashboard counts, progress clamping, eligibility, `403 not_a_creator`.
 Not run: Compose UI tests, `:app` assembly, device or emulator checks, a purchase against the demo backend.
+
+## 2026-12-25: B-31 OpenStreetMap attribution (Android part, Kiro Local)
+
+Run in the Linux agent sandbox (see `ENVIRONMENT_SETUP.md`, "Linux agent sandbox") from `android/` with `sh ./gradlew`. Toolchain: Temurin 21.0.13.1, Gradle 9.6.0 wrapper, SDK platform `android-37.2`, build-tools 36.0.0 and 37.0.0. Results read from the JUnit XML.
+
+| Command | Scope | Result |
+|---|---|---|
+| `:core:maps:testDebugUnitTest :feature:destination:testDebugUnitTest :feature:settings:testDebugUnitTest` (before the change) | Baseline | First run FAIL: Robolectric could not create `/root/.m2/repository` (read-only home). With `-Duser.home` pointed at a writable directory: PASS, core:maps 80 (3 skipped), destination 7, settings 20 |
+| `--continue :core:common:testDebugUnitTest :core:designsystem:testDebugUnitTest :core:ui:testDebugUnitTest :core:navigation:testDebugUnitTest :core:maps:testDebugUnitTest :feature:destination:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:search:testDebugUnitTest :feature:explore:testDebugUnitTest :feature:quietnearby:testDebugUnitTest` | All touched modules | First run: `CreditLinkTest` did not compile (missing `getOrNull` import); fixed. Then PASS: common 10, ui 6, navigation 3, maps 83 (3 skipped), destination 9, settings 23, search 7, explore 9, quietnearby 20 |
+| `:core:designsystem:testDebugUnitTest` | Design system | FAIL, 83 tests, 2 failed: `ReducedMotionTest.progressDotsAnimateWithoutReducedMotion` and `progressDotsJumpToTheEndStateUnderReducedMotion` (expected 24.0, was 12.0). **Pre-existing**: the same 2 tests fail with `Credits.kt` and `CreditLinkTest.kt` moved out of the module. Not fixed (progress dots are outside B-31) |
+| `:core:designsystem:testDebugUnitTest --tests "*CreditLinkTest*" --tests "*ComponentBehaviourTest*"` | New component plus existing behaviour tests | PASS, 20 tests |
+| `:core:designsystem:verifyRoborazziDebug --tests "*ComponentScreenshotTest*"` | Committed goldens | FAIL, 32/32 "is changed". The diff is in rows that B-31 does not touch (for example the "+1 / +10" points badges no longer wrap). The goldens were recorded on Windows; this run used Linux Robolectric. `RovaCreditLink` is not in the catalog, so no golden covers it. Goldens were not re-recorded |
+| `:app:assembleDemoDebug` | Demo APK with the new route and screens | PASS (BUILD SUCCESSFUL in 2m 7s) |
+| `--continue :app:testDemoDebugUnitTest verifyExcludedFeatures` | App unit tests; exclusion check | App tests PASS, 9. `verifyExcludedFeatures` FAIL on an existing onboarding string, "Discover hidden gems and local experiences." in `feature/onboarding/src/main/res/values/strings.xml`. Pre-existing and untouched by B-31 |
+
+New or extended tests:
+
+| Class | Tests | Covers |
+|---|---|---|
+| `core.common.attribution.OpenDataAttributionTest` | 5 | `ROVA_OPEN_DATA_URL` is empty, so the app shows "Publication pending"; only http(s) URLs are used; an OSM provenance opens openstreetmap.org/copyright; other sources open their licence URL, then their source URL; `javascript:`/`intent:` are refused; credit text adds the licence name once |
+| `core.designsystem.component.CreditLinkTest` | 2 | The credit is visible, has the click label and opens its URL; with no URL it is plain text |
+| `core.ui.SourceCreditsTest` | 2 | The static "Venue data © OpenStreetMap contributors" line opens the OSM copyright page; a server `attributions` list replaces it (deduplicated) |
+| `core.maps.ui.RovaMapLayoutTest` | 15 (+3) | The OSM credit shows before an online style reports one; a style credit without OpenStreetMap gets "© OpenStreetMap contributors" appended; tapping the credit opens the OSM copyright page (through the `MapHostFactory` seam) |
+| `feature.destination.DestinationProvenanceTest` | 2 | OSM provenance is shown on the page itself, as "© OpenStreetMap contributors · ODbL 1.0", and is clickable to the copyright page; no provenance means no credit |
+| `feature.settings.OpenDataLicencesScreenTest` | 3 | The default (empty) URL shows "Publication pending" with no link; a set URL is shown and opens; ODbL notice, OSM copyright, ODbL and timezone-boundary-builder links |
+
+Not run: device/emulator checks (MapLibre native rendering of the credit), `liveDebug` assembly, and Roborazzi goldens for the new screens (no screenshot tests exist for feature screens).
+
+## 2026-12-25: Pre-existing failures after B-31 (root causes and fixes, Kiro Local)
+
+Same Linux sandbox and toolchain as the B-31 run. No commits were made. Evidence images and per-image pixel statistics: `ui-verification/roborazzi-golden-drift-2026-12-25/`.
+
+### 1. `ReducedMotionTest` progress dots (expected 24.0, was 12.0)
+
+- **Cause:** the test was written in 69f6e03 (2026-12-17) for the first `RovaProgressDots`: an 8 dp dot with a 24 dp active pill. Commit 7849aaa (2026-12-19) redesigned the component as the setup stepper in `screen-specs/auth-setup.md` ("three nodes joined by 1 dp lines about 33 to 40 dp long"): 34 dp connectors, done and active nodes filled, 12 dp reached and 10 dp upcoming. Its only product caller is `SetupChrome`. The intro pager draws its own equal circles, as `screen-specs/onboarding.md` requires ("registry says wider active dot: follow reference"). The reduced-motion behaviour still matches ADR-A106: under reduced motion the node is at its end width after 6 frames, so the snap works. Only the hard-coded 24 dp end state was out of date.
+- **Fix:** `Surfaces.kt` names the existing widths `ProgressDotReachedWidth` (12 dp) and `ProgressDotUpcomingWidth` (10 dp). Rendering is unchanged. `ReducedMotionTest` reads them, with a comment that cites the spec and ADR-A106. The test is stricter than before. It now checks that node 1 starts at the upcoming width. Mid-animation it requires a width strictly between 10 and 12 dp; the old bound was 8 to 24 dp, which a 10 to 12 dp change always met. Mutation check: forcing a 200 ms tween regardless of reduced motion makes `progressDotsJumpToTheEndStateUnderReducedMotion` fail. KDoc and `COMPONENT_REGISTRY.md` updated.
+
+### 2. `verifyExcludedFeatures` on "Discover hidden gems and local experiences."
+
+- **Rule:** `EXCLUDED_COPY` `(?i)local experiences?` (excluded feature "Local Experiences", `ROVA_UI/KIRO_LOCAL.md` "Explicit exclusions"). Hidden Gems does not trip it.
+- **Cause:** 7bf5945 shipped the documented interim text "Discover hidden gems." (A-COPY-02, `screen-specs/onboarding.md`: rules §4 approve the full sentence, but KIRO_LOCAL wins). 7849aaa restored the reference sentence and dropped the A-COPY-02 comment. The owner-reviewed comparison `ui-verification/comparisons/ui-21.jpg` (UI_FIDELITY_REPORT, "shorter copy") shows the interim text.
+- **Fix:** restored `intro_2_body` = "Discover hidden gems." and its A-COPY-02 comment. The gate is unchanged. A-COPY-02 stays OPEN in `docs/BLOCKERS.md` for owner-approved final copy. That entry already asks the question, so no new entry was added.
+
+### 3. Roborazzi goldens (`:core:designsystem` 32/32 changed; `:core:brand` 4/4 changed, not run by B-31)
+
+- **Platform ruled out:** an export of 69f6e03, the commit that recorded the goldens on Windows, was built on this Linux host. `verifyRoborazziDebug` there reports 32/32 and 4/4 `unchanged` (pixel-exact). On HEAD, every image is pixel-identical above its first changed row, including all text. The changed pixels are confined to the components listed below (`pixel-diff-summary.txt`).
+- **Cause:** design-system and brand code changed after the goldens without re-recording. All of the following are in 7849aaa:
+  - `RovaPointsBadge` no longer draws a `+` icon before "+1"; the golden showed "+ +1". This matches ADR-A105 and the Explore "+10" chip. Without the icon "+10" fits on the first row, so `controls` at font 1.0 is 36 px shorter.
+  - `RovaSectionHeader` lost its own horizontal padding (in-code note: the inset was doubled). This changes "Nearby Favourites" and "View on Map" in `states`.
+  - `RovaProgressDots` became the setup stepper (see item 1), which changes `navigation_settings`.
+  - `BrandArtwork` uses the brand-board rasters instead of "BRAND ASSET PENDING" placeholders (COMPONENT_REGISTRY: "use the approved brand board rasters until the canonical vector masters are supplied"; OWNER_UI.md: "Use the canonical mark and wordmark").
+- **Fix:** followed ADR-A102 (`recordRoborazziDebug`). Recording on Linux gives the same pixels as Windows (see above). The re-recorded design-system goldens differ from the old ones exactly in the analysed regions (identical diff statistics). Two consecutive `verifyRoborazziDebug` runs: 32/32 and 4/4 unchanged. Thresholds and the test were not touched. The old goldens remain in git at 69f6e03 for owner review. Brand goldens must be re-recorded again when the A-BRAND-01 vector masters arrive (ADR-A103).
+
+### Additional findings in the full run
+
+- **`:core:network:verifyContractPin` fails, so the `:core:network` tests do not run in-tree.** (Resolved 2026-12-25: contract 0.6.0 adopted, see the next section.) `android/contract/CONTRACT_PIN` pins 0.4.0 (`fd6a002d…`, 840934e). HEAD `contracts/openapi.yaml` is already 0.5.0 (94cd965, backend venues). The working tree holds an uncommitted 0.6.0 from the backend lane (B-31, CC-23 "not final"). Evidence: a scratch copy of the current `android/` with `contracts/` from 840934e passes `verifyContractPin` and `:core:network:testDebugUnitTest` 48/48. Against the working-tree 0.6.0 with the pin skipped (`-x`, information only), `ContractConformanceTest` fails 4/48 (`pinnedContractIsCanonical040`, `everyAppFacingOperationHasARetrofitMethod`, `everyRetrofitMethodExistsInTheContract`, `requestAndResponseDtosMatchTheirSchemas`). Resolving it means adopting the contract (re-pin plus DTOs and Retrofit methods, CONTRACT_COORDINATION "Breaking-change handling", CC-23) after Kiro Cloud finalises 0.6.0. **Not fixed.** That is contract-adoption work in another lane's file, not a test defect.
+- **`:core:demo`, `:core:testing`, `:feature:terrain` `testDebugUnitTest` fail with "no tests discovered"** (`failOnNoDiscoveredTests`). (Resolved 2026-12-25 in build-logic, see the next section.) None of them has a test source set. `:core:demo`'s tests were removed in e5dea5f, `:core:testing` is test utilities, and `:feature:terrain` has no `src`. Hilt generates unit-test classes, so Gradle sees candidate classes. No test is lost. Running the root `testDebugUnitTest` therefore reports these three task failures. Not changed: the options are a build-logic exemption for modules without `src/test*` or real tests. That is an owner or Lane J decision.
+- Lint is not a documented step for these modules and was not run.
+
+### Results (JUnit XML)
+
+| Module | Variant | Tests | Failed | Skipped |
+|---|---|---|---|---|
+| `:app` | testDemoDebugUnitTest | 9 | 0 | 0 |
+| `:app` | testLiveDebugUnitTest | 9 | 0 | 0 |
+| `:core:brand` | testDebugUnitTest | 31 | 0 | 0 |
+| `:core:common` | testDebugUnitTest | 10 | 0 | 0 |
+| `:core:data` | testDebugUnitTest | 61 | 0 | 0 |
+| `:core:database` | testDebugUnitTest | 61 | 0 | 0 |
+| `:core:datastore` | testDebugUnitTest | 11 | 0 | 0 |
+| `:core:designsystem` | testDebugUnitTest | 83 | 0 | 0 |
+| `:core:entitlements` | testDebugUnitTest | 6 | 0 | 0 |
+| `:core:location` | testDebugUnitTest | 22 | 0 | 0 |
+| `:core:maps` | testDebugUnitTest | 83 | 0 | 3 |
+| `:core:navigation` | testDebugUnitTest | 3 | 0 | 0 |
+| `:core:network` | testDebugUnitTest (scratch, pinned 0.4.0 contract) | 48 | 0 | 0 |
+| `:core:security` | testDebugUnitTest | 30 | 0 | 0 |
+| `:core:session` | testDebugUnitTest | 25 | 0 | 0 |
+| `:core:ui` | testDebugUnitTest | 6 | 0 | 0 |
+| `:feature:auth` | testDebugUnitTest | 13 | 0 | 0 |
+| `:feature:billing` | testDebugUnitTest | 6 | 0 | 0 |
+| `:feature:creator` | testDebugUnitTest | 11 | 0 | 0 |
+| `:feature:destination` | testDebugUnitTest | 9 | 0 | 0 |
+| `:feature:explore` | testDebugUnitTest | 9 | 0 | 0 |
+| `:feature:footprints` | testDebugUnitTest | 3 | 0 | 0 |
+| `:feature:hiddengems` | testDebugUnitTest | 14 | 0 | 0 |
+| `:feature:localawareness` | testDebugUnitTest | 25 | 0 | 0 |
+| `:feature:notifications` | testDebugUnitTest | 14 | 0 | 0 |
+| `:feature:offlinemaps` | testDebugUnitTest | 7 | 0 | 0 |
+| `:feature:onboarding` | testDebugUnitTest | 3 | 0 | 0 |
+| `:feature:plus` | testDebugUnitTest | 20 | 0 | 0 |
+| `:feature:profile` | testDebugUnitTest | 14 | 0 | 0 |
+| `:feature:quietnearby` | testDebugUnitTest | 20 | 0 | 0 |
+| `:feature:search` | testDebugUnitTest | 7 | 0 | 0 |
+| `:feature:settings` | testDebugUnitTest | 23 | 0 | 0 |
+| `:feature:setup` | testDebugUnitTest | 27 | 0 | 0 |
+| `:feature:support` | testDebugUnitTest | 9 | 0 | 0 |
+| `:feature:wishlist` | testDebugUnitTest | 8 | 0 | 0 |
+| **Total** | 35 module/variant runs | **740** | **0** | **3** |
+
+`:core:model` has no tests (NO-SOURCE). `:core:demo`, `:core:testing` and `:feature:terrain` have none (see above). The 3 skipped tests in `:core:maps` were already skipped before B-31.
+
+| Command (`sh ./gradlew …`) | Result |
+|---|---|
+| `--continue testDebugUnitTest :app:testDemoDebugUnitTest :app:testLiveDebugUnitTest` | All test tasks that ran passed (table). Build FAILED only on `:core:network:verifyContractPin` and the three no-test modules |
+| `verifyRoborazziDebug` (twice) | PASS: designsystem 32/32 unchanged, brand 4/4 unchanged |
+| `verifyExcludedFeatures --rerun` | PASS: "OK: no excluded features or brand misspellings found." |
+| `:app:assembleDemoDebug` | BUILD SUCCESSFUL (`app-demo-debug.apk`) |
+| `:app:assembleLiveDebug` | BUILD SUCCESSFUL (`app-live-debug.apk`; no `config.local.properties`, template defaults) |
+
+## 2026-12-25: Contract 0.6.0 adoption (CC-23) and the no-tests fix (Kiro Local)
+
+Same Linux sandbox and toolchain as the B-31 runs (Temurin 21.0.13.1, Gradle 9.6.0, SDK `android-37.2`), from `android/` with `sh ./gradlew`. Results read from the JUnit XML. No commits were made.
+
+### Contract 0.6.0 in `:core:network`
+
+- `android/contract/CONTRACT_PIN`: `version=0.6.0`, `sha256=1bbf174222dbb57c587952c8f1fc35ca6bc240fd58360dfeb843e666903155aa` (equal to `sha256sum contracts/openapi.yaml` and `contracts/openapi.sha256`).
+- Before the DTO work, with only the pin updated, `ContractConformanceTest` failed 4/48 and listed the differences: the missing `getDestinationBoundary` method, the missing `bbox` query, and 12 schema properties (`subcategory`, `boundary_type`, `venue`, `attributions` and the three new `Attribution` fields).
+- Added, following ADR-A202..A204: `bbox` on `listDestinations`; `getDestinationBoundary(destination_id, detail, tolerance_m)`; `VenueInfoDto`, `OsmObjectRefDto`, `BoundaryInfoDto`, `DestinationBoundaryDto`; `WireEnum`s `BoundaryTypeDto`, `BoundaryDetailDto`, `OsmTypeDto`, `OsmRoleDto` (`BoundaryInfo.confidence` reuses `ConfidenceDto`, the same `low/medium/high` set). Optional fields have defaults (`boundary_type = NONE`, `attributions = []`, new `Attribution` fields `null`); required ones have none.
+- Mappers: `attributions` to `Page.attributions`, `ExploreFeed.attributions` and `Destination.attributions`; the new `Attribution` fields to the domain; `boundary_type` to `BoundaryType` (unknown → `NONE`). `subcategory`, `venue` and the boundary response are not mapped to the domain because no screen uses them.
+- `ContractConformanceTest.pinnedContractIsCanonical060` replaces `pinnedContractIsCanonical040`. Counts: 75 app-facing operations (was 74) and 62 JSON response operations in `ResponseDecodingTest` (was 61). `ResponseDecodingTest` maps the boundary attribution and type.
+
+### Attribution UI
+
+- `OpenDataAttribution` (`core/common`): `distinctCredits` lists OpenStreetMap once and de-duplicates other sources by credit text. `linkFor` prefers `attribution_url` for non-OSM sources; OSM always opens openstreetmap.org/copyright. `creditText` always includes "© OpenStreetMap contributors" for OSM entries. `licenceNotice` and `databaseUrl` return the first usable value; only http(s) URLs are accepted. `ROVA_OPEN_DATA_URL` and `openDataUrl()` are unchanged.
+- `core/ui`: `VenueDataCredit` uses `distinctCredits`. The new `OpenDataNotice` shows `license_notice` and a `database_url` link.
+- Explore: the featured Hidden Gem's credit uses that Hidden Gems page's `attributions`. Search: `attributions` of all loaded pages. Destination: the provenance credit, then other sources (OSM not repeated). The "Place information" dialog lists the credits plus `OpenDataNotice`, and it is offered when a notice or database URL exists. Quiet Nearby: static credit, because `QuietNearbyResponse` has no `attributions`. With no server list, every screen keeps the static "Venue data © OpenStreetMap contributors" line.
+
+New or extended tests:
+
+| Class | Tests | Covers |
+|---|---|---|
+| `core.network.call.VenuesAndAttributionsTest` | 7 (new) | `bbox` sent as `min_lon,min_lat,max_lon,max_lat` without `lat`/`radius_m`; boundary path, `detail=simplified`, `tolerance_m`, GeoJSON geometry and attribution; point-only boundary has null geometry; page `attributions` with `attribution_url`/`license_notice`/`database_url`; 0.4.0-shaped responses still decode (empty list, `NONE`); unknown `boundary_type` → `NONE`; `DestinationDetail.venue` (64-bit OSM id, localized names) and `attributions` |
+| `core.common.attribution.OpenDataAttributionTest` | 9 (+4) | `attribution_url` preference and http-only rule; OSM credit always names the contributors; OSM listed once, order kept; licence notice and database URL selection; `openDataUrl()` still null |
+| `core.ui.SourceCreditsTest` | 5 (+3) | One OSM line opening the copyright page next to other sources; `OpenDataNotice` text and database link; nothing shown for non-http URLs |
+| `core.data.discovery.DiscoveryRepositoriesTest` | 13 (+1, `attributionsReachTheDomainAndSurviveTheOfflineCopy`) | Explore, search, nearby, Hidden Gems and detail map `attributions` (and detail `boundary_type`); offline copies from the cache keep them |
+| `feature.destination.DestinationProvenanceTest` | 6 (+4) | Other sources under the provenance, OSM not repeated, `attribution_url` opened; attributions without provenance; dialog shows the ODbL notice and opens the database URL; no notice adds no "Place information" entry |
+| `feature.explore.ExploreViewModelTest` | +1 | Featured gem gets its page's attributions, cleared when access is lost; none sent keeps the static credit |
+| `feature.search.SearchViewModelTest` | +1 | Attributions of the first and later pages are merged |
+
+### Modules without test sources (`failOnNoDiscoveredTests`)
+
+- **Cause:** Gradle 9 fails a test task that discovers no tests ("There are test sources present and no filters are applied, but the test task did not discover any tests"). `:core:demo`, `:core:testing` and `:feature:terrain` have no `src/test*` sources, but AGP creates `testDebugUnitTest` for them and Hilt puts generated classes on the test classpath. Reproduced before the fix: all three tasks failed.
+- **Fix:** `allowNoTestsWithoutHostTestSources()` in `build-logic/.../RovaBuild.kt`, called by the library and application convention plugins. It sets `failOnNoDiscoveredTests = false` only when a module has no `.kt`/`.java` file under any `src/test*` directory. Modules with host tests keep the Gradle default, so a misconfiguration that runs nothing still fails there. Checked with an init script that prints the property: `false` for `:core:demo`, `:core:testing`, `:feature:terrain`, `:core:model` (no tests, already `NO-SOURCE`); `true` for `:core:common` and `:app:testDemoDebugUnitTest`. No test was removed, filtered or skipped.
+
+### Results (JUnit XML, every test task re-executed with `--rerun`)
+
+| Module | Variant | Tests | Failed | Skipped | Note |
+|---|---|---|---|---|---|
+| `:app` | testDemoDebugUnitTest | 9 | 0 | 0 |  |
+| `:app` | testLiveDebugUnitTest | 9 | 0 | 0 |  |
+| `:core:brand` | testDebugUnitTest | 31 | 0 | 0 |  |
+| `:core:common` | testDebugUnitTest | 14 | 0 | 0 | was 10 |
+| `:core:data` | testDebugUnitTest | 62 | 0 | 0 | was 61 |
+| `:core:database` | testDebugUnitTest | 61 | 0 | 0 |  |
+| `:core:datastore` | testDebugUnitTest | 11 | 0 | 0 |  |
+| `:core:demo` | testDebugUnitTest | 0 | 0 | 0 | no test sources; passes with 0 tests |
+| `:core:designsystem` | testDebugUnitTest | 83 | 0 | 0 |  |
+| `:core:entitlements` | testDebugUnitTest | 6 | 0 | 0 |  |
+| `:core:location` | testDebugUnitTest | 22 | 0 | 0 |  |
+| `:core:maps` | testDebugUnitTest | 83 | 0 | 3 |  |
+| `:core:navigation` | testDebugUnitTest | 3 | 0 | 0 |  |
+| `:core:network` | testDebugUnitTest | 55 | 0 | 0 | was 48 |
+| `:core:security` | testDebugUnitTest | 30 | 0 | 0 |  |
+| `:core:session` | testDebugUnitTest | 25 | 0 | 0 |  |
+| `:core:testing` | testDebugUnitTest | 0 | 0 | 0 | no test sources; passes with 0 tests |
+| `:core:ui` | testDebugUnitTest | 9 | 0 | 0 | was 6 |
+| `:feature:auth` | testDebugUnitTest | 13 | 0 | 0 |  |
+| `:feature:billing` | testDebugUnitTest | 6 | 0 | 0 |  |
+| `:feature:creator` | testDebugUnitTest | 11 | 0 | 0 |  |
+| `:feature:destination` | testDebugUnitTest | 13 | 0 | 0 | was 9 |
+| `:feature:explore` | testDebugUnitTest | 10 | 0 | 0 | was 9 |
+| `:feature:footprints` | testDebugUnitTest | 3 | 0 | 0 |  |
+| `:feature:hiddengems` | testDebugUnitTest | 14 | 0 | 0 |  |
+| `:feature:localawareness` | testDebugUnitTest | 25 | 0 | 0 |  |
+| `:feature:notifications` | testDebugUnitTest | 14 | 0 | 0 |  |
+| `:feature:offlinemaps` | testDebugUnitTest | 7 | 0 | 0 |  |
+| `:feature:onboarding` | testDebugUnitTest | 3 | 0 | 0 |  |
+| `:feature:plus` | testDebugUnitTest | 20 | 0 | 0 |  |
+| `:feature:profile` | testDebugUnitTest | 14 | 0 | 0 |  |
+| `:feature:quietnearby` | testDebugUnitTest | 20 | 0 | 0 |  |
+| `:feature:search` | testDebugUnitTest | 8 | 0 | 0 | was 7 |
+| `:feature:settings` | testDebugUnitTest | 23 | 0 | 0 |  |
+| `:feature:setup` | testDebugUnitTest | 27 | 0 | 0 |  |
+| `:feature:support` | testDebugUnitTest | 9 | 0 | 0 |  |
+| `:feature:terrain` | testDebugUnitTest | 0 | 0 | 0 | no test sources; passes with 0 tests |
+| `:feature:wishlist` | testDebugUnitTest | 8 | 0 | 0 |  |
+| **Total** | 38 module/variant runs | **761** | **0** | **3** | was 740 / 0 / 3 |
+
+`:core:model` has no tests (NO-SOURCE). The 3 skipped tests in `:core:maps` are the same ones skipped before B-31. No new skips.
+
+| Command (`sh ./gradlew …`) | Result |
+|---|---|
+| `--continue testDebugUnitTest --rerun :app:testDemoDebugUnitTest --rerun :app:testLiveDebugUnitTest --rerun :core:network:verifyContractPin --rerun` | BUILD SUCCESSFUL; 38 test tasks executed, 0 failures (table) |
+| `:core:network:verifyContractPin` | PASS (0.6.0, `1bbf1742…155aa`) |
+| `verifyRoborazziDebug` | PASS: designsystem 32/32 unchanged, brand 4/4 unchanged |
+| `verifyExcludedFeatures --rerun` | PASS: "OK: no excluded features or brand misspellings found." |
+| `:app:assembleDemoDebug :app:assembleLiveDebug` | BUILD SUCCESSFUL (`app-demo-debug.apk`, `app-live-debug.apk`; live without `config.local.properties`, template defaults) |
+
+Not run: device or emulator checks, calls to a running backend (the demo or live API), Roborazzi goldens for feature screens (none exist), lint.
+
+## 2026-12-25: Contract 0.7.0 (CC-24), Quiet Nearby and Hidden Gems venue credits (Kiro Local)
+
+Changes: `QuietNearbyResponseDto.attributions` → `QuietNearbyResult.attributions`; `QuietNearbyContent.attributions`
+(explore feed + quiet-nearby sources, per carousel page) passed to `VenueDataCredit`; `HiddenGemsUiState.attributions`
+(page `attributions`, merged over pages, cleared on lock/error) and `VenueDataCredit` on `HiddenGemsRoute`; pin 0.7.0.
+
+| Check | Result |
+|---|---|
+| `verifyContractPin` | PASS (0.7.0, `5746842f…05429`) |
+| `testDebugUnitTest` of `:core:network`, `:core:ui`, `:core:data`, `:feature:hiddengems`, `:feature:quietnearby`, `:feature:explore`, `:feature:search` | 181 tests, 0 failures, 0 skipped (network 56, ui 9, data 62, hiddengems 15, quietnearby 21, explore 10, search 8). New: `VenuesAndAttributionsTest.quietNearbyAttributionsAreMappedAndOptional`, `QuietNearbyViewModelTest` "venue credit combines explore and quiet nearby attributions without duplicates", `HiddenGemsViewModelTest.pageAttributionsFeedTheVenueCreditAndAreClearedWhenLocked` |
+| `verifyExcludedFeatures` | PASS |
+| `:app:assembleDemoDebug :app:assembleLiveDebug` | BUILD SUCCESSFUL |
+
+Not re-run: unit tests of modules whose code did not change, Roborazzi goldens (no shared component changed; Hidden
+Gems and Quiet Nearby have no goldens). Not run: device or emulator checks, a running backend, lint.
+Open item found: Hidden Gems cards show the gem photo without a photo credit (CC-20 rule for other screens). Fixed in the next section.
+
+## 2026-12-25: Hidden Gems photo credits (Kiro Local)
+
+Change: `HiddenGemsScreen` shows a gem photo only when it carries a credit (`creditedPhoto()`, same rule as Quiet
+Nearby and the destination page), otherwise `PhotoUnavailable`; the front card gets the destination page's photo
+credit control (small info button on the photo, top end, opening a dialog with attribution and licence). The back
+card follows the same credited-only rule; its credit is reachable once it becomes the front card. No layout or copy
+change otherwise; new string `hidden_gems_photo_credit` ("Photo credit", as on the destination page).
+
+| Check | Result |
+|---|---|
+| `:feature:hiddengems:testDebugUnitTest` | 19 tests, 0 failures, 0 skipped (`HiddenGemsPhotoCreditTest` 4 new: credit lines, uncredited photo never shown, button opens attribution and licence, no credit draws no button; `HiddenGemsViewModelTest` 15) |
+| `verifyExcludedFeatures --rerun` | PASS |
+
+Not re-run: other modules (unchanged), Roborazzi goldens (none for Hidden Gems). Not run: device or emulator checks.
+

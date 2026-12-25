@@ -98,3 +98,19 @@ API host's persistent volume; S3 for media is not implemented yet), then set `RO
 `ROVA_S3_BUCKET`, `ROVA_S3_ENDPOINT_URL` and `ROVA_S3_REGION` (`auto` for R2), and **secret**
 `ROVA_S3_ACCESS_KEY_ID` / `ROVA_S3_SECRET_ACCESS_KEY`. Give the access key read-only permission on the bucket.
 Uploads use a separate key.
+
+Cloudflare R2 settings (evaluation and cost model: `R2_STORAGE_EVALUATION.md`):
+
+| Variable | Value |
+|---|---|
+| `ROVA_STORAGE_BACKEND` | `s3` |
+| `ROVA_S3_ENDPOINT_URL` | `https://<account_id>.r2.cloudflarestorage.com` (bare origin, no bucket or path; EU jurisdiction: `https://<account_id>.eu.r2.cloudflarestorage.com`). **Required** with region `auto`: settings validation fails without it |
+| `ROVA_S3_REGION` | `auto` |
+| `ROVA_S3_BUCKET` | the private bucket, e.g. `rova-maps-prod` (public access and `r2.dev` off) |
+| `ROVA_S3_ACCESS_KEY_ID` / `ROVA_S3_SECRET_ACCESS_KEY` | **secret**: Access Key ID and Secret Access Key of an R2 Account API token with **Object Read** only, scoped to that one bucket (presigning a GET needs no write permission) |
+| `ROVA_DOWNLOAD_URL_TTL_SECONDS` | `3600`; values above 604,800 (the 7-day presigned URL limit) are rejected at start-up |
+
+The uploader (operator or CI machine, never the API host) uses a separate **Object Read & Write** token scoped to
+the same bucket. All `ROVA_S3_*` values are read through the settings loader, so they work from the process
+environment, a secret store or `backend/.env`. With `ROVA_STORAGE_BACKEND=s3`, any missing `ROVA_S3_*` value is
+listed under `missing_configuration.maps` in `GET /api/v1/internal/admin/diagnostics`.

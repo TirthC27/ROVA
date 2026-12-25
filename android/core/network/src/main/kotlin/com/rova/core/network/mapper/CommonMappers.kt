@@ -52,7 +52,13 @@ fun DiscoveryAttributionDto.toDomain(): Attribution = Attribution(
     licenseUrl = licenseUrl,
     text = text,
     sourceUrl = sourceUrl,
+    attributionUrl = attributionUrl,
+    licenseNotice = licenseNotice,
+    databaseUrl = databaseUrl,
 )
+
+/** Contract 0.6.0 top-level `attributions` (list credit line), in server order. */
+fun List<DiscoveryAttributionDto>.toAttributions(): List<Attribution> = map { it.toDomain() }
 
 fun PhotoDto.toDomain(): Photo = Photo(
     url = url,

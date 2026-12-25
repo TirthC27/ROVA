@@ -1,0 +1,1568 @@
+{
+ "applied_on": "2026-12-25",
+ "database": "development (Kiro Cloud sandbox); no production database exists",
+ "rules_version_before": 3,
+ "rules_digest_before": "2aea78427cb7",
+ "rules_version_after": 4,
+ "rules_digest_after": "b49e59a72c6f",
+ "method": "OSM tags fetched with the OSM API 0.6 multi-fetch (27 requests, 8,322 objects): every active heritage_site row (2,375; all have the same OSM version as the database), their 71 merged refs, and the 5,877 merged refs of active venues in dedup-compatible categories. Classified with rules v3 (reproduces every stored category) and v4; rows whose result changed were updated in one guarded transaction. See HERITAGE2_AUDIT.md.",
+ "deactivated_count": 181,
+ "reclassified_count": 2,
+ "left_for_next_refresh_count": 0,
+ "deactivated": [
+  {
+   "id": "c6b03bb7-4990-428e-9abc-adf1082ed811",
+   "country_code": "FR",
+   "osm_type": "relation",
+   "osm_id": "2014186",
+   "name": "Hôpital Esquirol"
+  },
+  {
+   "id": "dedfb1ed-8633-4598-9309-b7bb02a0d923",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "33283762",
+   "name": "Office de Tourisme"
+  },
+  {
+   "id": "e65d2edf-d4a6-4b0a-9ff8-0d30069186e0",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "131666776",
+   "name": "Rue Voie Romaine"
+  },
+  {
+   "id": "c497ace7-772d-4ee8-857d-5ed9ca39855f",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "170243224",
+   "name": "Ferme de Grandval"
+  },
+  {
+   "id": "ecc87e31-0a1f-45b1-b7c7-ab49a063c4bf",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "194735425",
+   "name": "Ferme des Chanées"
+  },
+  {
+   "id": "e5162ebd-d64a-47b9-9a1b-2df272411aa3",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "234411166",
+   "name": "Église Notre-Dame-de-l'Assomption"
+  },
+  {
+   "id": "8191a9fa-ec41-49e5-a7d1-e95bfdf9700b",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "353924791",
+   "name": "Ferme du Champ-Bressan"
+  },
+  {
+   "id": "8a907d0e-9f01-4e95-9d72-37fd6c43cde7",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "379745732",
+   "name": "Ferme de Saint-Romain"
+  },
+  {
+   "id": "6eb4a5da-40e8-43cc-9cd0-49269b9df5f7",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "390493214",
+   "name": "Ferme de Layat"
+  },
+  {
+   "id": "4bb27222-8d75-4978-be9f-a5c5e0b5e6ad",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "390493216",
+   "name": "Ferme du Mont"
+  },
+  {
+   "id": "0bd637b4-b124-46ea-9afd-4eaa8075acd2",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "391391471",
+   "name": "Ferme de Pérignat"
+  },
+  {
+   "id": "fc1998fb-004d-41de-b58a-50e086df510f",
+   "country_code": "FR",
+   "osm_type": "way",
+   "osm_id": "1039003839",
+   "name": "Rue Voie Romaine"
+  },
+  {
+   "id": "a9835f94-0c80-4b4d-8d98-3d5b2dab6457",
+   "country_code": "US",
+   "osm_type": "node",
+   "osm_id": "150942431",
+   "name": "Port Gamble"
+  },
+  {
+   "id": "236521dd-bdf1-485a-a35a-270381a8f4f3",
+   "country_code": "US",
+   "osm_type": "node",
+   "osm_id": "151343846",
+   "name": "Council Grove"
+  },
+  {
+   "id": "3501ad72-3410-41af-bf41-fcafaaee90b3",
+   "country_code": "US",
+   "osm_type": "node",
+   "osm_id": "151422928",
+   "name": "Vananda"
+  },
+  {
+   "id": "b9553107-7823-4bdf-a493-3d201f4afc99",
+   "country_code": "US",
+   "osm_type": "node",
+   "osm_id": "151500342",
+   "name": "Deadwood"
+  },
+  {
+   "id": "d88b43ef-f576-4d95-8dc1-649be87aa1a7",
+   "country_code": "US",
+   "osm_type": "node",
+   "osm_id": "151560297",
+   "name": "Amana"
+  },
+  {
+   "id": "fadef097-7ef2-4edc-a98e-4a93d75e33cc",
+   "country_code": "US",
+   "osm_type": "node",
+   "osm_id": "158813192",
+   "name": "MacDowell Colony"
+  },
+  {
+   "id": "f13b5e20-48a9-4a66-8ac8-d78e150d6aeb",
+   "country_code": "US",
+   "osm_type": "node",
+   "osm_id": "8851534741",
+   "name": "Whale Oil Row"
+  },
+  {
+   "id": "319dc5f0-edb3-4027-aa63-1757f0e7664b",
+   "country_code": "US",
+   "osm_type": "relation",
+   "osm_id": "5518518",
+   "name": "Holmes-Foster Historic District"
+  },
+  {
+   "id": "7bf3bc16-3087-4922-8e29-10106a64bad8",
+   "country_code": "US",
+   "osm_type": "relation",
+   "osm_id": "10929652",
+   "name": "Beach Haven Historic District"
+  },
+  {
+   "id": "3351f160-f50a-4b6b-a9a2-d31a339e76a9",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "22911119",
+   "name": "Southeast 10th Avenue"
+  },
+  {
+   "id": "ab13ad66-c07a-49d0-963d-b6243a4a6b92",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "28954156",
+   "name": "Joseph Priestley House"
+  },
+  {
+   "id": "168b9dae-0541-4c23-a358-72ea22a6a764",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "37522943",
+   "name": "Matthew Thornton House"
+  },
+  {
+   "id": "9c628893-0db1-43fe-b000-75a8f0dba4bf",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "46130381",
+   "name": "Ingalls Building"
+  },
+  {
+   "id": "69db0a57-9222-4e83-9d9f-791abdbed7c8",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "46130389",
+   "name": "John Church Company Building"
+  },
+  {
+   "id": "aa9e2ee1-811a-4f36-943b-6c9de3367d02",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "46137391",
+   "name": "Young Women's Christian Association of Cincinnati"
+  },
+  {
+   "id": "6d68de1a-2134-478d-be17-65bb7e0e85f6",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "61858585",
+   "name": "Ungeheuer Road"
+  },
+  {
+   "id": "f7e511dd-b578-48a6-95b5-86ffba13ffa0",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "83326322",
+   "name": "Lake McDonald Lodge"
+  },
+  {
+   "id": "a49e8fa6-afa7-40b0-8f4a-8048993eb95b",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "89183609",
+   "name": "X-10 Graphite Reactor Facility (Bldg. 3001)"
+  },
+  {
+   "id": "ce18a25c-e485-4d83-8476-e7f612ed670d",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "98435539",
+   "name": "MacPheadris–Warner House"
+  },
+  {
+   "id": "f0e18c06-b3a4-445c-b6f4-0065a194031f",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "100572826",
+   "name": "Moffatt-Ladd House"
+  },
+  {
+   "id": "69d53686-1a2e-471c-8394-cca8d50be81f",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "111184413",
+   "name": "Mill Street"
+  },
+  {
+   "id": "dc293f29-e08e-4590-adf0-f0cefa74f61a",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "112834456",
+   "name": "Millett Opera House"
+  },
+  {
+   "id": "f34c4cdb-65b5-4260-8133-34d57ba413c3",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "134807252",
+   "name": "Brown Building"
+  },
+  {
+   "id": "6d4d857a-22a7-4d12-8621-e2dcb02216d7",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "141888329",
+   "name": "Daniel Carter Beard Boyhood Home"
+  },
+  {
+   "id": "b9219f9b-ee30-40d4-9848-3e216c7752cf",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "146670597",
+   "name": "Main Street"
+  },
+  {
+   "id": "abe5de86-0834-4442-9144-40505e371131",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "156745605",
+   "name": "Syracuse Savings Bank Building"
+  },
+  {
+   "id": "53549ad7-798b-44be-a44c-f3a616f4ebf6",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "165342999",
+   "name": "White Memorial Building"
+  },
+  {
+   "id": "76886ae7-e71a-4bb5-9c7d-bf4a40aa41fd",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "165473665",
+   "name": "Gere Bank Building"
+  },
+  {
+   "id": "ee23624c-9162-4bd9-aab7-149c8f6bd230",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "165473677",
+   "name": "Gridley Building"
+  },
+  {
+   "id": "caab70e8-a4fb-4b59-8988-75c3748e4e59",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "166620917",
+   "name": "Eads Bridge"
+  },
+  {
+   "id": "f06e2299-9ad7-47df-9be1-e711cf8a2280",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "166804970",
+   "name": "Albers Brothers Milling Company"
+  },
+  {
+   "id": "d53aabce-7691-4372-9990-edad881a578b",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "185215358",
+   "name": "C. W. Snow and Co. Warehouse"
+  },
+  {
+   "id": "28657f87-4820-4881-92b6-d24f11c42f69",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "200400657",
+   "name": "Bible Hill Road"
+  },
+  {
+   "id": "1b39df58-b49b-4416-9948-5d98990cd3ea",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "207654316",
+   "name": "Redcliffe Plantation"
+  },
+  {
+   "id": "17cd71a6-43f0-40cc-885b-c577fd136c2f",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "212584370",
+   "name": "Thoreau-Alcott House"
+  },
+  {
+   "id": "ce4066a7-bc92-402e-b035-cfad47e79e50",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "214181932",
+   "name": "Chadwick-Brittan House"
+  },
+  {
+   "id": "3853014b-0b91-4427-ae10-6cba53a1a5bd",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "214185018",
+   "name": "Addison Prentiss House"
+  },
+  {
+   "id": "24b92ba9-6e2f-49c0-9744-a5fec683d7a6",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "214186690",
+   "name": "Anthony Massad Three-Decker"
+  },
+  {
+   "id": "0f965706-3c72-4efb-bf2c-379e3941b202",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "214205285",
+   "name": "B. E. Ridyard Three-Decker"
+  },
+  {
+   "id": "7c8a64a1-1f50-4055-83fe-cf34d9cb19a1",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "215150856",
+   "name": "Alexander Marsh House"
+  },
+  {
+   "id": "926395ae-8469-4e9a-b657-5368fd30d780",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "221089178",
+   "name": "Hollenberg Pony Express Station"
+  },
+  {
+   "id": "c1767aa3-cf4e-4871-a41b-b50fa9a2fca7",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "226877457",
+   "name": "Spectrum Networks"
+  },
+  {
+   "id": "562c95e2-1232-4916-b04a-656678ce2fa9",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "231221643",
+   "name": "Parkway Gardens"
+  },
+  {
+   "id": "e745f471-a53b-4b80-aca2-375156008c9b",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "266143308",
+   "name": "Candler Building"
+  },
+  {
+   "id": "405ae50a-53ea-4a5b-8cd9-23010a525e62",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "267354946",
+   "name": "Crater Lake Superintendent's Residence"
+  },
+  {
+   "id": "9ea8a14d-275b-4f81-8394-58579a0c53d6",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "301199451",
+   "name": "Spring Hill Ranch"
+  },
+  {
+   "id": "d603ee37-d931-46dc-8498-a87735900f80",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "322410554",
+   "name": "Arvada Flour Mill"
+  },
+  {
+   "id": "a2c899d8-c6d4-4011-92a3-111b82d6953b",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "335711933",
+   "name": "Yost Tavern"
+  },
+  {
+   "id": "adfac7cb-c84d-4bcf-9212-bbb0193b77c7",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "352857541",
+   "name": "Llambias House"
+  },
+  {
+   "id": "3bf0460a-1e61-44af-8cde-cfd1c0be4201",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "363500532",
+   "name": "Governor's Mansion"
+  },
+  {
+   "id": "038b95bf-c211-49fc-abcc-5928739dd302",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "367740706",
+   "name": "Slocum House"
+  },
+  {
+   "id": "2dc3f123-f505-4cd5-9de1-966998c1a6ad",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "367749608",
+   "name": "Bliss House"
+  },
+  {
+   "id": "2fceb5fb-dcfb-485e-8659-e388b0f04d33",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "367902218",
+   "name": "American Can Company Complex"
+  },
+  {
+   "id": "aa989f0f-0e79-4eb0-80b8-fc3d6b490f9a",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "378593061",
+   "name": "Little River Road"
+  },
+  {
+   "id": "d687e716-4417-41f2-945f-b6aab99477a7",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "379166198",
+   "name": "Buford Tower"
+  },
+  {
+   "id": "7583a00a-00a1-4147-9ecf-9e1423fead4a",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "382071112",
+   "name": "Scottish Rite Dormitory"
+  },
+  {
+   "id": "652a3642-f9f9-4c7f-b1e8-0c575f6b50c4",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "382368727",
+   "name": "Arnold Bakery Building"
+  },
+  {
+   "id": "71972c18-c919-408a-a157-cd8cef3ddcb0",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "382587803",
+   "name": "Woodlawn"
+  },
+  {
+   "id": "05db70b0-5e8d-42de-868a-8868a0d207eb",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "382597211",
+   "name": "A. J. Jernigan House"
+  },
+  {
+   "id": "ac0c48e1-8b9f-4e4c-acc9-dd1e4a232d73",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "403418048",
+   "name": "George W Norris Home"
+  },
+  {
+   "id": "da78b7df-f779-4374-a298-3e4849464752",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "406696332",
+   "name": "Fremont, Elkhorn & Missouri Valley Railroad Passenger Depot"
+  },
+  {
+   "id": "2651fefc-1f02-432b-8661-04b914bfdfef",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "413378857",
+   "name": "Riverside Plaza"
+  },
+  {
+   "id": "83ca5c32-fc0e-42ca-9618-2af637835a60",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "419932867",
+   "name": "Buccleuch Mansion"
+  },
+  {
+   "id": "b0919568-b509-41bf-bf22-b018c8853843",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "421575159",
+   "name": "Arndt Prune Dryer"
+  },
+  {
+   "id": "83a435d0-a734-4955-a270-5f55dd3b986e",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "447255615",
+   "name": "CINCPAC Fleet Headquarters"
+  },
+  {
+   "id": "e0ed1829-6bf9-4498-8387-835adf450df0",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "447546118",
+   "name": "The Calumet"
+  },
+  {
+   "id": "83d5174a-5fd8-42b4-8503-a92abac4fc3e",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "449125242",
+   "name": "South Shore Bungalow Historic District"
+  },
+  {
+   "id": "a79af016-7a01-4391-aa8e-b3bf0c76711c",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "453857328",
+   "name": "Jackson / Rockport Bridge"
+  },
+  {
+   "id": "0e3edaa0-17e8-46c0-a9df-260df7f7c001",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "465963114",
+   "name": "Muscle Shoals Sound Studio"
+  },
+  {
+   "id": "3d0ebcc1-d3d9-459e-bd7f-6bdc7f632c71",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "481158452",
+   "name": "Mar-A-Lago Building"
+  },
+  {
+   "id": "7f9a6830-a5b2-42b0-9fbb-eca980d74d03",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "489263484",
+   "name": "Lock-Keeper's House"
+  },
+  {
+   "id": "39a280dd-f238-4e58-9e2e-523cc959411c",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "493735621",
+   "name": "Burton K. Wheeler House"
+  },
+  {
+   "id": "357cc52d-71ac-4f1b-8e52-35574f6401c8",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "494753788",
+   "name": "Saturn V Dynamic Test Stand"
+  },
+  {
+   "id": "8943e4d0-10f5-412a-aa32-fdca41f367a5",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "497193462",
+   "name": "Warden's Residence"
+  },
+  {
+   "id": "8b8178d9-c895-4c64-be14-94c2d71382ee",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "511091974",
+   "name": "Old State Capitol"
+  },
+  {
+   "id": "302808ce-d377-4e23-a620-01dba71b7844",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "515690870",
+   "name": "Mineola Downtown Historic District"
+  },
+  {
+   "id": "c3c02776-ce79-4411-b861-1d5f813c47b6",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "541742608",
+   "name": "Savanna-Sabula Bridge"
+  },
+  {
+   "id": "79268b8f-aa57-47bc-8999-a2f259512fee",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "560399398",
+   "name": "Sanborn Field"
+  },
+  {
+   "id": "6ab264bc-20c4-413f-9f73-bc9f2e053fa9",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "564826212",
+   "name": "McColloch-Weatherhogg Double House"
+  },
+  {
+   "id": "9ad6055c-2411-4ed9-9f82-308b8cf3a995",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "582071715",
+   "name": "Bagby Water Tanks"
+  },
+  {
+   "id": "80eb2466-4458-4caa-a2bd-b2c7aa9b7b9e",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "593219353",
+   "name": "Phillips Road 624"
+  },
+  {
+   "id": "8dbe4c97-0b3a-490f-9384-99254d9f120e",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "610603491",
+   "name": "The Old Cassville Post Office"
+  },
+  {
+   "id": "d2e72b51-0818-42ca-857e-b02e73198935",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "658354361",
+   "name": "Old Koloa Sugar Mill"
+  },
+  {
+   "id": "7745e5bf-9ca9-41fc-82b7-f641193193c6",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "664339010",
+   "name": "Assay Office"
+  },
+  {
+   "id": "e4d04968-e383-41d6-a77e-20388241a9a5",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "677107402",
+   "name": "Marland Mansion"
+  },
+  {
+   "id": "332755dc-8217-47bd-937f-6ad56aba5870",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "680376684",
+   "name": "Harkness"
+  },
+  {
+   "id": "7a1c36b5-f2c9-4cad-9ef4-c1ffb73960ac",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "687908090",
+   "name": "Golden West Hotel"
+  },
+  {
+   "id": "811ab74b-23cd-4327-8679-def47ee51693",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "693864189",
+   "name": "Port Norfolk Historic District"
+  },
+  {
+   "id": "4223a76f-e4a3-48be-b0e7-ae99b18790b2",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "693867025",
+   "name": "Park View Historic District"
+  },
+  {
+   "id": "baaaf9f5-e447-459f-ad0e-952cf2ddc989",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "693868569",
+   "name": "Portsmouth Olde Towne Historic District"
+  },
+  {
+   "id": "2e320d63-db89-4c69-b1db-25d1abb7f004",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "693869968",
+   "name": "Downtown Portsmouth Historic District"
+  },
+  {
+   "id": "8477d85b-3baf-4b65-8f60-ba5e34894635",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "693870741",
+   "name": "Truxton Historic District"
+  },
+  {
+   "id": "941d0e85-8370-4bb8-8c2e-b9649cab3206",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "693871285",
+   "name": "Craddock Historic District"
+  },
+  {
+   "id": "75022d0a-e2bf-4052-aedd-e8dec160e880",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "697880023",
+   "name": "Rock Springs Elks' Lodge Number 624"
+  },
+  {
+   "id": "6d1af797-e4e9-4560-87ce-7646ad5697f4",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "702257670",
+   "name": "Tudor Hall"
+  },
+  {
+   "id": "c9815751-ec50-4561-ad55-8b0482a1c598",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "712333318",
+   "name": "Cambridge Meetinghouse"
+  },
+  {
+   "id": "8e033b59-114a-4ff4-a9c5-ef4de44d6d55",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "720682183",
+   "name": "Frawley Ranch"
+  },
+  {
+   "id": "d27489e7-4a73-454b-a047-280b1ee80c2a",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "721023171",
+   "name": "Alexander Wade House"
+  },
+  {
+   "id": "eee45aeb-3100-4ebe-aa2e-fe208e972444",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "721035065",
+   "name": "Old Main"
+  },
+  {
+   "id": "8411b888-2933-4dd9-9701-25535ed371af",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "721037217",
+   "name": "Alexander Campbell Mansion"
+  },
+  {
+   "id": "0d1d3773-fdf7-4642-a392-a530cfa81a04",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "721038532",
+   "name": "Traveller's Rest"
+  },
+  {
+   "id": "0e8616c3-2af5-4171-9d1e-0c98cba01af6",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "721715914",
+   "name": "George Perkins Marsh Boyhood Home"
+  },
+  {
+   "id": "aef1368b-6037-476c-b836-bbc450638223",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "721779371",
+   "name": "Rokeby"
+  },
+  {
+   "id": "84e58398-59e0-437a-a4eb-f94c284fb9f9",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "722080867",
+   "name": "Sequoyah's Cabin"
+  },
+  {
+   "id": "b2d0cdd4-e4a0-4eed-a341-5dc5280cae1a",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "722248375",
+   "name": "E. E. Cummings House"
+  },
+  {
+   "id": "fd6a7a4b-3165-439f-b2bd-f5e92b311883",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "722269657",
+   "name": "Daniel Webster Family Home"
+  },
+  {
+   "id": "f77eb05d-e195-4c2e-852e-de49203c441a",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "722379738",
+   "name": "Josiah Bartlett House"
+  },
+  {
+   "id": "504ff028-75ff-4db1-bfbc-37388b912390",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "722380068",
+   "name": "John Sullivan House"
+  },
+  {
+   "id": "52264b8d-66bb-445f-8df3-c503f75173f7",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "722380272",
+   "name": "Wentworth–Coolidge Mansion"
+  },
+  {
+   "id": "2db199f2-d5c6-4777-bd67-e8e32a6e5322",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "722380342",
+   "name": "Wentworth-Gardner House"
+  },
+  {
+   "id": "bffdb896-f344-4a0f-900b-93b201e09fed",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "722797606",
+   "name": "Boyhood Home of Sinclair Lewis"
+  },
+  {
+   "id": "684ac1aa-2b2e-4bc5-8e68-aa7afe3aeb34",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "722799201",
+   "name": "Andrew John Volstead House"
+  },
+  {
+   "id": "a737fe7d-9167-485b-bf6a-90ed5cc82b19",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "722998635",
+   "name": "O. E. Rolvaag House"
+  },
+  {
+   "id": "3c8d61a7-9313-4cba-be6d-875c6c04f9f3",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "723004624",
+   "name": "F. Scott Fitzgerald House"
+  },
+  {
+   "id": "e6e9db49-2c06-49ab-99c1-8ea9f93f1937",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "723503942",
+   "name": "Historic General Dodge House"
+  },
+  {
+   "id": "893997ad-575b-46a1-a348-6a991ae8982a",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "724072793",
+   "name": "William P. Hepburn House"
+  },
+  {
+   "id": "d9859e6c-51d8-4502-b61b-00c685b34f4c",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "724433729",
+   "name": "Van Allen Building"
+  },
+  {
+   "id": "dfbe1a88-1aff-40f6-9e66-ad1ec2850a82",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "726203079",
+   "name": "Bernhard Warkentin Homestead"
+  },
+  {
+   "id": "9f7b64b9-b363-4c40-9683-eafebae848c6",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "731591127",
+   "name": "Alfred Historic District"
+  },
+  {
+   "id": "e3a44bb0-e970-4bbb-8f67-1a4790964392",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "733464682",
+   "name": "West Lebanon Historic District"
+  },
+  {
+   "id": "b82b2692-58ac-4a6d-84d8-c488acfb4a2e",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "736714373",
+   "name": "Salmon Falls Mill Historic District"
+  },
+  {
+   "id": "c28372eb-8cb4-4984-954f-fdd6205b67a3",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "741104624",
+   "name": "Alapaha Colored School"
+  },
+  {
+   "id": "d5a8dde6-2d82-413c-9377-1094dd94019e",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "759445358",
+   "name": "Northeast Entrance Station"
+  },
+  {
+   "id": "96a41e99-5119-4f17-9224-8c307c60158d",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "762525910",
+   "name": "Old School Privy"
+  },
+  {
+   "id": "c38e8d74-d9b0-4920-af67-7527da8b51f6",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "768345178",
+   "name": "Ashlar Hall"
+  },
+  {
+   "id": "95572583-1668-4545-b125-4a7fa934db8e",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "768971301",
+   "name": "Sanford Mills Historic District"
+  },
+  {
+   "id": "2cf7b4e7-7cdf-406b-be6f-3eff5816b5c1",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "785652844",
+   "name": "Woods Landing Dance Hall"
+  },
+  {
+   "id": "b1720e08-d45b-496b-b261-5a561a7a4b64",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "789736836",
+   "name": "32nd Street Northeast"
+  },
+  {
+   "id": "bda73d52-bf69-41ed-845e-f533cd138e4c",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "789737545",
+   "name": "8th Avenue Northeast"
+  },
+  {
+   "id": "e08a8795-b4a7-4fc9-99ea-e8c352f7446e",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "790236246",
+   "name": "St. Stanislaus Church Historic District"
+  },
+  {
+   "id": "cfe02239-838a-40f5-b17f-de41a23e9601",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "833402502",
+   "name": "Abdou Building"
+  },
+  {
+   "id": "604dda87-7c21-4226-b884-a66b2d2a1b23",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "889394892",
+   "name": "Yucca Theatre"
+  },
+  {
+   "id": "032abb02-8eb3-45ae-adba-6c4b827674b9",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "899960117",
+   "name": "Thomas R. Marshall House"
+  },
+  {
+   "id": "d586e825-b526-40e5-8a22-99145bc99fa7",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "927684893",
+   "name": "Court Tennis Building"
+  },
+  {
+   "id": "de46aee7-a775-4aed-95d0-2014ef5d7314",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "956427911",
+   "name": "Centro de la Comunidad"
+  },
+  {
+   "id": "8dc5d4e0-89d9-455a-acf1-1244dee4c419",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1001853174",
+   "name": "Alma Depot"
+  },
+  {
+   "id": "d8e0131c-14ee-470c-b681-7b5311e4553b",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1001854639",
+   "name": "Rabinowitz Building"
+  },
+  {
+   "id": "8e5955cc-7ad3-43d6-91c0-65bf48b8b74f",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1002746364",
+   "name": "C. W. Deen House"
+  },
+  {
+   "id": "d4d1ba44-58c8-4c64-b013-cc5b4e890854",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1044203402",
+   "name": "Boynton Woman's Club"
+  },
+  {
+   "id": "95f60764-a10a-40df-b43d-74e3f4a3447d",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1091131289",
+   "name": "DePauw Avenue Historic District"
+  },
+  {
+   "id": "b70861eb-aef7-4be1-8a8c-679026ef8d67",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1102474074",
+   "name": "Eisenhower House"
+  },
+  {
+   "id": "1f8d90f6-f669-4b1d-8b64-535eb874f938",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1119060627",
+   "name": "Jerry E. Dickerman House"
+  },
+  {
+   "id": "68eeb968-6c1e-400c-9b46-78676d215236",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1119494300",
+   "name": "Amos Lawrence House"
+  },
+  {
+   "id": "5373d02c-32c9-45b3-a503-497261a41d7e",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1125610263",
+   "name": "Carriage House"
+  },
+  {
+   "id": "86ac1c38-4918-443b-863e-7a13b38e83d3",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1150895836",
+   "name": "Harrington House"
+  },
+  {
+   "id": "8839a5b5-75e5-4b2a-9185-de713f05a56d",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1187629037",
+   "name": "South Cherry Street"
+  },
+  {
+   "id": "8acc6dac-a93b-40dd-97e9-ff146e2ab209",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1236450263",
+   "name": "Dimeling"
+  },
+  {
+   "id": "d1e8b493-4d0d-4f32-a7f7-0926381c0cb6",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1282465857",
+   "name": "Fowler Apartments"
+  },
+  {
+   "id": "af3ade4e-2d80-4e00-8fdb-fba2af42bbd9",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1282716442",
+   "name": "Woodville"
+  },
+  {
+   "id": "0e7aefdb-4d63-4192-9dda-64c25ea4883c",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1283519731",
+   "name": "William G. Harrison House"
+  },
+  {
+   "id": "3cd1128c-e366-47e8-8cb3-dc4b85a2a49f",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1283524070",
+   "name": "Emerson–Holmes Building"
+  },
+  {
+   "id": "eaf244f5-a33c-4b14-ac55-9177723d424c",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1306413851",
+   "name": "Karl Mathie House"
+  },
+  {
+   "id": "b1a5bbd0-58da-484e-a484-16cdd6a1f263",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1312458262",
+   "name": "West Lewis Street"
+  },
+  {
+   "id": "a58b83ac-b379-437f-8ce7-b7a05938d106",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1334638550",
+   "name": "Van Cleave Flats"
+  },
+  {
+   "id": "48d27d05-c569-4d83-9163-8bfe4db30d44",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1425083300",
+   "name": "Messina Orchard"
+  },
+  {
+   "id": "d839574e-ec57-47f7-8fea-630060827a94",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "1505119958",
+   "name": "Southeast 10th Avenue"
+  },
+  {
+   "id": "78528a71-df09-42b3-993d-5b2f8dfca3df",
+   "country_code": "ES",
+   "osm_type": "node",
+   "osm_id": "34095259",
+   "name": "Simancas"
+  },
+  {
+   "id": "30100189-a4e2-4eac-8b23-3405e7c80e6c",
+   "country_code": "ES",
+   "osm_type": "node",
+   "osm_id": "3217290782",
+   "name": "Tordesillas"
+  },
+  {
+   "id": "fbc3fcfc-2648-44d5-8255-1ce84f4846c4",
+   "country_code": "ES",
+   "osm_type": "way",
+   "osm_id": "335893993",
+   "name": "Camino Real"
+  },
+  {
+   "id": "c8189465-6958-4e27-84a0-2bcaf4ae280f",
+   "country_code": "ES",
+   "osm_type": "way",
+   "osm_id": "1353357948",
+   "name": "Camino Real"
+  },
+  {
+   "id": "b75bc760-8b42-42ce-a33f-98bfa6413793",
+   "country_code": "GB",
+   "osm_type": "relation",
+   "osm_id": "5944990",
+   "name": "Nynehead Court"
+  },
+  {
+   "id": "fd64fcb5-f261-4de5-94c9-c2c867655707",
+   "country_code": "GB",
+   "osm_type": "way",
+   "osm_id": "38446815",
+   "name": "The Athenaeum Club"
+  },
+  {
+   "id": "41404e41-743b-4822-a379-80ebd167dbc7",
+   "country_code": "GB",
+   "osm_type": "way",
+   "osm_id": "208904562",
+   "name": "Oriental Club"
+  },
+  {
+   "id": "8964768d-f363-429f-bb10-9f100c6e602b",
+   "country_code": "GB",
+   "osm_type": "way",
+   "osm_id": "211547740",
+   "name": "Annabel's"
+  },
+  {
+   "id": "6172d6bc-1b94-4f02-ae48-eaa57a701ac0",
+   "country_code": "GB",
+   "osm_type": "way",
+   "osm_id": "315291367",
+   "name": "East India Club"
+  },
+  {
+   "id": "866440fa-8632-49e4-ba68-18842595174c",
+   "country_code": "GB",
+   "osm_type": "way",
+   "osm_id": "457284019",
+   "name": "Haltemprice Priory Farm"
+  },
+  {
+   "id": "a1e60c1a-0c05-4a0c-8792-d3a5abafe6ee",
+   "country_code": "GB",
+   "osm_type": "way",
+   "osm_id": "835440207",
+   "name": "Church Estate Almshouses"
+  },
+  {
+   "id": "a7edd282-5035-43fd-ae12-7220ef842d32",
+   "country_code": "IN",
+   "osm_type": "way",
+   "osm_id": "115837335",
+   "name": "Bangalore Club"
+  },
+  {
+   "id": "d0fce410-cb0d-4d82-ba3e-6187b5d0bd2f",
+   "country_code": "NL",
+   "osm_type": "node",
+   "osm_id": "5172017603",
+   "name": "Agnetapark"
+  }
+ ],
+ "reclassified": [
+  {
+   "id": "9a4b29f9-3e95-4405-83f2-264e4daf788a",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "191704264",
+   "name": "Gorman Heritage Farm",
+   "v3": "heritage_site",
+   "v4": "tourist_attraction"
+  },
+  {
+   "id": "4815c8b2-94fe-4b2e-95a8-855f65140976",
+   "country_code": "US",
+   "osm_type": "way",
+   "osm_id": "47798466",
+   "name": "Canterbury Shaker Village",
+   "v3": "heritage_site",
+   "v4": "tourist_attraction",
+   "note": "group category came from merged node/158812499 (heritage=2), which v4 excludes; the primary way is tourism=attraction"
+  }
+ ],
+ "left_for_next_refresh": [],
+ "possible_boundary_additions_on_next_refresh": [
+  "Archway (US)",
+  "Warner House Museum (US)",
+  "Robeby Museum (US)",
+  "Rokeby Museum Special Collections Library (US)"
+ ],
+ "v5": {
+  "applied_on": "2026-12-25",
+  "rules_version": 5,
+  "rules_digest": "1b98e37ef4f3",
+  "restored": [
+   {
+    "id": "ab13ad66-c07a-49d0-963d-b6243a4a6b92",
+    "name": "Joseph Priestley House",
+    "verdict": "verified_public",
+    "operator": "Friends of Joseph Priestley House (site owned by Pennsylvania Historical and Museum Commission)",
+    "official_url": "https://joseph-priestley-house.org/visit/",
+    "evidence": "Visit page: 'We've reopenned! Beginning March 2026, the Joseph Priestley House is once again offering weekend tours.' Tours Sat & Sun at 1, 2 and 3 pm, March 8 to November 15; walk-ins welcome. PHMC page lists admission: adult $8, seniors $6, youth $4.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "3bf0460a-1e61-44af-8cde-cfd1c0be4201",
+    "name": "Governor's Mansion",
+    "verdict": "verified_public",
+    "operator": "Texas State Preservation Board (tours); Office of the Texas Governor",
+    "official_url": "https://gov.texas.gov/first-lady/tours",
+    "evidence": "Free guided tours offered throughout December; reservations must be made at least one week in advance; walk-up tours not available; tours last about 25-30 minutes. Book via the State Preservation Board, (512) 305-8524 or Mansion.Tours@tspb.texas.gov.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "a79af016-7a01-4391-aa8e-b3bf0c76711c",
+    "name": "Jackson / Rockport Bridge",
+    "verdict": "verified_public",
+    "operator": "Parke County, Indiana (county road bridge); promoted by Parke County Convention & Visitors Commission / Parke County Inc.",
+    "official_url": "https://www.coveredbridges.com/covered-bridges-list/jackson-covered-bridge-28",
+    "evidence": "The county tourism site lists Jackson Covered Bridge (#28, built 1861, 207 ft) as one of the county's 31 covered bridges for visitors. It is on the 'Blue Route' driving tour, 2.5 miles NW of Annapolis at the former town of Rockport. The bridges page says 'Download our map and visit'.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "bffdb896-f344-4a0f-900b-93b201e09fed",
+    "name": "Boyhood Home of Sinclair Lewis",
+    "verdict": "verified_public",
+    "operator": "Sauk Centre Area History Museum & Research Center (transferred from Sinclair Lewis Foundation)",
+    "official_url": "https://www.sinclairlewisfoundation.org/boyhood-home",
+    "evidence": "The foundation has transferred the Boyhood Home to the Sauk Centre Area History Museum & Research Center, which will operate it and offer tours. Summer hours are Friday & Saturday 10 am to 3 pm, other times by appointment, phone (320) 351-8777.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "0e3edaa0-17e8-46c0-a9df-260df7f7c001",
+    "name": "Muscle Shoals Sound Studio",
+    "verdict": "verified_public",
+    "operator": "Muscle Shoals Music Foundation (nonprofit)",
+    "official_url": "https://muscleshoalssoundstudio.org/pages/visit",
+    "evidence": "Plan Your Visit lists ticket prices (adult $25, senior $22.50, children $12, 5 & under free) and daily tour times 10:30 AM–3:30 PM; the operator's tours page states the studio is open Tuesday–Saturday 10am–4pm.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "e6e9db49-2c06-49ab-99c1-8ea9f93f1937",
+    "name": "Historic General Dodge House",
+    "verdict": "verified_public",
+    "operator": "Historic General Dodge House (nonprofit museum)",
+    "official_url": "https://www.dodgehouse.org/visit-tours-admissions/",
+    "evidence": "Regular hours February–December, Tuesday–Saturday 10am–5pm (December adds Sunday 1–5pm); last tour by 4pm; tours on demand. General admission adults $15, seniors/veterans $12, youth $5. 605 Third St, Council Bluffs IA.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "d603ee37-d931-46dc-8498-a87735900f80",
+    "name": "Arvada Flour Mill",
+    "verdict": "verified_public",
+    "operator": "Arvada Historical Society",
+    "official_url": "https://historyarvada.org/visit-us/",
+    "evidence": "Mill at 5590 Olde Wadsworth Blvd: tours by appointment when a volunteer is available (email to schedule); tickets $10 (over 12); regular weekly tours on Sundays June–September at 10am and 11am.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "83ca5c32-fc0e-42ca-9618-2af637835a60",
+    "name": "Buccleuch Mansion",
+    "verdict": "verified_public",
+    "operator": "Jersey Blue Chapter, NSDAR (house museum); building owned by City of New Brunswick",
+    "official_url": "https://www.jerseybluedar.org/visit.html",
+    "evidence": "Open house tours available to the public on designated Sundays; 2026 dates listed April 19 through December 6, 1pm–4pm; suggested donation at the door. Private tours only for school/scout groups of 6+, booked a month ahead.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "8411b888-2933-4dd9-9701-25535ed371af",
+    "name": "Alexander Campbell Mansion",
+    "verdict": "verified_public",
+    "operator": "Disciples of Christ Historical Society (Historic Bethany), Bethany, WV",
+    "official_url": "https://discipleshistory.org/about/tour-campbell-mansion/",
+    "evidence": "Tours of the Disciples of Christ Historical Society and Historic Bethany (Campbell Mansion) are available by reservation only, at least 24 hours in advance; schedule online or call (304) 829-6027.",
+    "checked_at": "2026-12-25"
+   },
+   {
+    "id": "2db199f2-d5c6-4777-bd67-e8e32a6e5322",
+    "name": "Wentworth-Gardner House",
+    "verdict": "verified_public",
+    "operator": "Wentworth-Gardner Historic House Association",
+    "official_url": "https://www.wentworth-gardner.org/visit",
+    "evidence": "Hours: 2025 season May 22 until October 13, Thursday through Monday 11 a.m.–4 p.m., last tour 3:30 p.m. Admission: adults $8, students under 18 $3, children under 7 free.",
+    "checked_at": "2026-12-25"
+   }
+  ],
+  "excluded_curated_unsuitable": [
+   {
+    "id": "9a53a9bd-7386-4b43-a988-06d3d607d8a7",
+    "country_code": "FR",
+    "osm": "relation/2089489",
+    "name": "Hôtel de la Préfecture",
+    "wikidata": "Q3146100",
+    "wikipedia": "fr:Hôtel de préfecture du Calvados"
+   },
+   {
+    "id": "9bf37628-6ff2-4712-8e0e-6abcc7537f6a",
+    "country_code": "FR",
+    "osm": "way/35378763",
+    "name": "Rue Saint-Antoine",
+    "wikidata": "Q3396714",
+    "wikipedia": "fr:Pont Saint-Antoine (Clisson)"
+   },
+   {
+    "id": "d79cf4cc-5297-4138-b66d-7f830ce961f4",
+    "country_code": "FR",
+    "osm": "way/39609222",
+    "name": "Hôtel de la Préfecture",
+    "wikidata": "Q2377788",
+    "wikipedia": "fr:Hôtel de Klinglin"
+   },
+   {
+    "id": "8bb489e5-742c-45f5-9f44-7c7ce7c01f2d",
+    "country_code": "FR",
+    "osm": "way/40280903",
+    "name": "Haras national de Strasbourg",
+    "wikidata": "Q14628585",
+    "wikipedia": "fr:Haras national de Strasbourg"
+   },
+   {
+    "id": "73181ee6-944d-4b3e-915d-19c95ffc00ca",
+    "country_code": "FR",
+    "osm": "way/62264552",
+    "name": "France 3 Alsace",
+    "wikidata": "Q14628590",
+    "wikipedia": "fr:Maison de la Radio (Strasbourg)"
+   },
+   {
+    "id": "b4016d10-5ccd-4c86-95ba-e429b3221628",
+    "country_code": "FR",
+    "osm": "way/74179638",
+    "name": "Conseil Départemental des Deux-Sèvres",
+    "wikidata": "Q22975612",
+    "wikipedia": "fr:Caserne Duguesclin"
+   },
+   {
+    "id": "1311ce49-dfa5-4256-9833-23da364a730a",
+    "country_code": "FR",
+    "osm": "way/74630231",
+    "name": "Hôtel de Police",
+    "wikidata": "Q22923952",
+    "wikipedia": "fr:Quartier de Noailles (Versailles)"
+   },
+   {
+    "id": "0160be10-8319-4b95-ad3e-e63bedf262dc",
+    "country_code": "FR",
+    "osm": "way/79758303",
+    "name": "Chambre de commerce et d'industrie (CCI)",
+    "wikidata": "Q17347074",
+    "wikipedia": "fr:Hôtel de la Bourse"
+   },
+   {
+    "id": "02e0f66d-46b5-4102-ab6e-1d4d1cde5e66",
+    "country_code": "FR",
+    "osm": "way/124979471",
+    "name": "Tribunal de commerce",
+    "wikidata": "Q15953427",
+    "wikipedia": "fr:Tribunal de commerce"
+   },
+   {
+    "id": "e3be714d-4ad9-40bf-917b-a8c061c82867",
+    "country_code": "FR",
+    "osm": "way/153704783",
+    "name": "Service Inter-régional de Traitement de l'Information",
+    "wikidata": "Q51796734",
+    "wikipedia": "fr:Service inter-régional de traitement de l'information"
+   },
+   {
+    "id": "1dacf81e-1203-41c8-8947-965ead77a71b",
+    "country_code": "US",
+    "osm": "way/49820094",
+    "name": "Adams Avenue",
+    "wikidata": "Q4680294",
+    "wikipedia": "en:Adams Avenue Bridge"
+   },
+   {
+    "id": "84d6744f-ff54-4ff4-af3f-0e90e786f321",
+    "country_code": "US",
+    "osm": "way/55743514",
+    "name": "Gray Hill Road",
+    "wikidata": "Q5428764",
+    "wikipedia": "en:Factory Bridge"
+   },
+   {
+    "id": "cf7f6d63-d998-4e09-aef6-bb5da0d90e2e",
+    "country_code": "US",
+    "osm": "way/258798285",
+    "name": "Battle Creek Road",
+    "wikidata": "Q5180049",
+    "wikipedia": "en:Coyote Creek Bridge"
+   },
+   {
+    "id": "9eaaf5e3-d196-4ba4-8108-4d11ee7a755d",
+    "country_code": "US",
+    "osm": "way/487161370",
+    "name": "Main Street",
+    "wikidata": "Q29468824",
+    "wikipedia": "en:Bridge No. 2305"
+   },
+   {
+    "id": "ebc8800f-3467-4faf-8851-dcb713ec6dff",
+    "country_code": "US",
+    "osm": "way/512992279",
+    "name": "South Street",
+    "wikidata": "Q25247919",
+    "wikipedia": "en:South Street Bridge (Poultney, Vermont)"
+   },
+   {
+    "id": "e8ea30bc-d313-4aab-9c54-a4eda7aba269",
+    "country_code": "US",
+    "osm": "way/756455789",
+    "name": "US Highway 281",
+    "wikidata": "Q7875823",
+    "wikipedia": "en:US 281 Bridge at the Brazos River"
+   }
+  ],
+  "primary_object_corrections": [
+   {
+    "id": "7e6e3f5e-32bb-4b54-bc94-ecc8a811a917",
+    "before": {
+     "name": "Château de la Chipaudière",
+     "category": "heritage_site",
+     "primary": "way/305880268"
+    },
+    "after": {
+     "name": "Malouinière de la Chipaudière",
+     "category": "castle",
+     "subcategory": "manor",
+     "primary": "way/94684671",
+     "boundary": "mapped"
+    }
+   },
+   {
+    "id": "22786d3e-a879-4ef0-a1f1-513ea706d994",
+    "before": {
+     "name": "Houblon’s Almshouses",
+     "category": "heritage_site",
+     "primary": "way/835440208"
+    },
+    "after": {
+     "category": "monument",
+     "primary": "node/1634148645",
+     "boundary": "none"
+    }
+   }
+  ],
+  "active_venues_after": 1199216
+ },
+ "left_for_next_refresh_note": "Both rows were corrected directly in v5 (see v5.primary_object_corrections)."
+}

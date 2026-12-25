@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.4.0
+  version: 0.7.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -682,7 +682,12 @@ paths:
     get:
       tags:
       - explore
-      summary: Destinations near a point (map and list views), nearest first
+      summary: Destinations near a point or inside a map viewport (bbox), nearest first
+      description: 'Point mode needs `lat` and `lon` (`radius_m` 50-50,000). Viewport mode needs `bbox`. Both use the GiST
+
+        index on `destinations.location`. Items carry `boundary_type`; polygons are served only by
+
+        GET /destinations/{id}/boundary.'
       operationId: listDestinations
       parameters:
       - name: lat
@@ -728,6 +733,20 @@ paths:
               type: string
           - type: 'null'
           title: Category
+      - name: bbox
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Map viewport `min_lon,min_lat,max_lon,max_lat` (at most 4 deg², no antimeridian crossing). Replaces
+            the radius filter. Results are ordered by distance from lat/lon when given, otherwise from the box centre; distance_m
+            is only reported when lat/lon are given.
+          title: Bbox
+        description: Map viewport `min_lon,min_lat,max_lon,max_lat` (at most 4 deg², no antimeridian crossing). Replaces the
+          radius filter. Results are ordered by distance from lat/lon when given, otherwise from the box centre; distance_m
+          is only reported when lat/lon are given.
       - name: limit
         in: query
         required: false
@@ -752,6 +771,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DestinationPage'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+  /api/v1/destinations/{destination_id}/boundary:
+    get:
+      tags:
+      - explore
+      summary: Destination boundary geometry (GeoJSON) with classification, confidence and provenance
+      description: '`simplified` (default) is meant for mobile display; `full` returns the stored source geometry. A
+
+        `boundary.type` of `none` returns `geometry: null`: the venue is point-only and no shape is invented.'
+      operationId: getDestinationBoundary
+      parameters:
+      - name: destination_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Destination Id
+      - name: detail
+        in: query
+        required: false
+        schema:
+          enum:
+          - simplified
+          - full
+          type: string
+          default: simplified
+          title: Detail
+      - name: tolerance_m
+        in: query
+        required: false
+        schema:
+          type: number
+          maximum: 1000
+          minimum: 0.5
+          description: Simplification tolerance, metres
+          default: 5.0
+          title: Tolerance M
+        description: Simplification tolerance, metres
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DestinationBoundary'
         '401':
           content:
             application/json:
@@ -6081,6 +6169,68 @@ components:
       - file
       - purpose
       title: Body_uploadPhoto
+    BoundaryInfo:
+      properties:
+        type:
+          type: string
+          enum:
+          - mapped
+          - associated
+          - none
+          title: Type
+          description: 'mapped: the venue''s own OpenStreetMap polygon (Type A). associated: a building or site outline linked
+            to a point venue by containment plus name or building-type evidence (Type B). none: point only, no reliable boundary
+            (Type C). A boundary is mapped data, not a verified entrance, operating perimeter or geofence.'
+        confidence:
+          anyOf:
+          - type: string
+            enum:
+            - low
+            - medium
+            - high
+          - type: 'null'
+          title: Confidence
+          description: 'high: valid mapped polygon used as-is. medium: mapped polygon repaired or with several parts, or associated
+            by name. low: associated by building type only. Null when type is none.'
+        source_ref:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Ref
+          description: OSM object the geometry comes from, e.g. way/123.
+        source_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Url
+        area_m2:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Area M2
+        flags:
+          items:
+            type: string
+          type: array
+          title: Flags
+          description: Validation notes, e.g. repaired, multi_component, oversized.
+        updated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Updated At
+          description: When the stored geometry last changed.
+      type: object
+      required:
+      - type
+      - confidence
+      - source_ref
+      - source_url
+      - area_m2
+      - flags
+      - updated_at
+      title: BoundaryInfo
     Catalogue:
       properties:
         balance:
@@ -6556,6 +6706,50 @@ components:
           title: Status
       type: object
       title: DestinationAdminUpdate
+    DestinationBoundary:
+      properties:
+        destination_id:
+          type: string
+          format: uuid
+          title: Destination Id
+        boundary:
+          $ref: '#/components/schemas/BoundaryInfo'
+        geometry:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Geometry
+          description: GeoJSON Polygon or MultiPolygon (WGS84). Null when boundary.type is none.
+        detail:
+          type: string
+          enum:
+          - simplified
+          - full
+          title: Detail
+        tolerance_m:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Tolerance M
+          description: Simplification tolerance applied (approximate metres).
+        vertex_count:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Vertex Count
+        attribution:
+          $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+      type: object
+      required:
+      - destination_id
+      - boundary
+      - geometry
+      - detail
+      - tolerance_m
+      - vertex_count
+      - attribution
+      title: DestinationBoundary
     DestinationDetail:
       properties:
         id:
@@ -6571,6 +6765,23 @@ components:
         category_label:
           type: string
           title: Category Label
+        subcategory:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Subcategory
+          description: Finer type from the source, e.g. temple, church.
+        boundary_type:
+          type: string
+          enum:
+          - mapped
+          - associated
+          - none
+          title: Boundary Type
+          description: 'mapped: the venue''s own OpenStreetMap polygon (Type A). associated: a building or site outline linked
+            to a point venue by containment plus name or building-type evidence (Type B). none: point only, no reliable boundary
+            (Type C). A boundary is mapped data, not a verified entrance, operating perimeter or geofence.'
+          default: none
         location:
           $ref: '#/components/schemas/GeoPoint'
         place:
@@ -6634,6 +6845,18 @@ components:
           type: string
           format: date-time
           title: Updated At
+        venue:
+          anyOf:
+          - $ref: '#/components/schemas/VenueInfo'
+          - type: 'null'
+          description: Venue catalogue fields (OpenStreetMap-derived venues and linked destinations).
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - id
@@ -6671,6 +6894,13 @@ components:
           title: Next Cursor
         freshness:
           $ref: '#/components/schemas/Freshness'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - items
@@ -6692,6 +6922,23 @@ components:
         category_label:
           type: string
           title: Category Label
+        subcategory:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Subcategory
+          description: Finer type from the source, e.g. temple, church.
+        boundary_type:
+          type: string
+          enum:
+          - mapped
+          - associated
+          - none
+          title: Boundary Type
+          description: 'mapped: the venue''s own OpenStreetMap polygon (Type A). associated: a building or site outline linked
+            to a point venue by containment plus name or building-type evidence (Type B). none: point only, no reliable boundary
+            (Type C). A boundary is mapped data, not a verified entrance, operating perimeter or geofence.'
+          default: none
         location:
           $ref: '#/components/schemas/GeoPoint'
         place:
@@ -6978,6 +7225,13 @@ components:
           description: Whether GET /explore/hidden-gems is available to this caller.
         freshness:
           $ref: '#/components/schemas/Freshness'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - origin
@@ -8653,6 +8907,35 @@ components:
       - verified_at
       - source_name
       title: OpeningHours
+    OsmObjectRef:
+      properties:
+        osm_type:
+          type: string
+          enum:
+          - node
+          - way
+          - relation
+          title: Osm Type
+        osm_id:
+          type: integer
+          title: Osm Id
+        role:
+          type: string
+          enum:
+          - primary
+          - merged
+          title: Role
+          description: 'merged: a duplicate OSM object folded into this venue.'
+        url:
+          type: string
+          title: Url
+      type: object
+      required:
+      - osm_type
+      - osm_id
+      - role
+      - url
+      title: OsmObjectRef
     PackageIn:
       properties:
         region_id:
@@ -9455,6 +9738,13 @@ components:
           title: Availability
         freshness:
           $ref: '#/components/schemas/Freshness'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - origin
@@ -9806,6 +10096,13 @@ components:
           - type: string
           - type: 'null'
           title: Next Cursor
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - query
@@ -10151,6 +10448,83 @@ components:
       - msg
       - type
       title: ValidationError
+    VenueInfo:
+      properties:
+        subcategory:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Subcategory
+        alt_names:
+          items:
+            type: string
+          type: array
+          title: Alt Names
+        localized_names:
+          additionalProperties:
+            type: string
+          type: object
+          title: Localized Names
+          description: 'Language code -> name, e.g. {''hi'': ''…''}.'
+        admin_region:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Admin Region
+          description: State or region from OSM boundaries; null if not resolved.
+        locality:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Locality
+          description: City or locality from OSM boundaries or the venue's address.
+        website:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Website
+        opening_hours_raw:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Opening Hours Raw
+          description: OSM opening_hours value as mapped, unverified. See opening_hours for parsed, verified hours.
+        osm:
+          items:
+            $ref: '#/components/schemas/OsmObjectRef'
+          type: array
+          title: Osm
+        boundary:
+          $ref: '#/components/schemas/BoundaryInfo'
+        source_updated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Source Updated At
+          description: Last edit of the primary OSM object.
+        last_synced_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Synced At
+          description: Last import that confirmed this venue in the source.
+      type: object
+      required:
+      - subcategory
+      - alt_names
+      - localized_names
+      - admin_region
+      - locality
+      - website
+      - opening_hours_raw
+      - osm
+      - boundary
+      - source_updated_at
+      - last_synced_at
+      title: VenueInfo
+      description: Normalized venue catalogue fields. Values come from the source as mapped; missing values are null.
     VerifyPurchaseRequest:
       properties:
         provider:
@@ -10309,6 +10683,27 @@ components:
           - type: string
           - type: 'null'
           title: Source Url
+        attribution_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Attribution Url
+          description: 'Page to link from `text`, about the source and its licence (OpenStreetMap: https://www.openstreetmap.org/copyright).'
+        license_notice:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: License Notice
+          description: 'Only for content from an ODbL database (OpenStreetMap): the ODbL 4.3 notice that the content comes
+            from that database and is available under the ODbL. Show it where the source and licence details are listed (e.g.
+            ''Open data & licences'').'
+        database_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Database Url
+          description: 'Only for ODbL content: where ROVA offers its OpenStreetMap-derived database under the ODbL (ROVA-OpenData).
+            Null until it is published.'
       type: object
       required:
       - source_name

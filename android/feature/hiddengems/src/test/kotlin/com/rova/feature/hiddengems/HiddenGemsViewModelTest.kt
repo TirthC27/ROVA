@@ -11,6 +11,7 @@ import com.rova.core.entitlements.FeatureAccess
 import com.rova.core.entitlements.PlusGate
 import com.rova.core.model.Area
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.Attribution
 import com.rova.core.model.Coordinates
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.EntityId
@@ -140,6 +141,25 @@ class HiddenGemsViewModelTest {
         assertEquals(listOf(null, "c2"), repo.cursors)
         assertEquals(listOf("a", "b"), (vm.state.value.gems as UiState.Content).data.map { it.id })
         assertNull(vm.state.value.nextCursor)
+    }
+
+    @Test
+    fun pageAttributionsFeedTheVenueCreditAndAreClearedWhenLocked() {
+        val osm = Attribution("OpenStreetMap", "ODbL 1.0", null, "© OpenStreetMap contributors", null)
+        val wiki = Attribution("Wikidata", "CC0 1.0", null, "Wikidata", null)
+        val repo = Gems(
+            mutableListOf(
+                DataResult.Success(Page(listOf(gem("a")), "c2", attributions = listOf(osm))),
+                DataResult.Success(Page(listOf(gem("b")), null, attributions = listOf(osm, wiki))),
+            ),
+        )
+        val gate = Gate(FeatureAccess.Granted)
+        val vm = HiddenGemsViewModel(gate, repo, Wishes()) { goa }
+        assertEquals(listOf(osm), vm.state.value.attributions)
+        vm.loadMore()
+        assertEquals(listOf(osm, wiki), vm.state.value.attributions) // merged, OpenStreetMap once
+        gate.accessFlow.value = FeatureAccess.Locked
+        assertEquals(emptyList<Attribution>(), vm.state.value.attributions)
     }
 
     @Test

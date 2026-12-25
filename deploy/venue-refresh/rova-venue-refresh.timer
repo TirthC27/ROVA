@@ -1,0 +1,13 @@
+# Daily at 02:30 local time (+ up to 15 min random delay). Persistent: a run missed while the host was off
+# starts at the next boot.
+[Unit]
+Description=Daily ROVA OSM venue refresh
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+RandomizedDelaySec=15min
+Unit=rova-venue-refresh.service
+
+[Install]
+WantedBy=timers.target

@@ -28,4 +28,6 @@
     <string name="hidden_gems_save_failed">Couldn\'t update your wishlist. Try again.</string>
     <string name="hidden_gems_end_title">You\'ve seen every hidden gem nearby.</string>
     <string name="hidden_gems_restart">Start again</string>
+    <!-- Same label as the destination photo credit (A-INV-04, CC-20). -->
+    <string name="hidden_gems_photo_credit">Photo credit</string>
 </resources>

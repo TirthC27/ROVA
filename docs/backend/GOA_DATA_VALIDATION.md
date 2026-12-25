@@ -1,5 +1,8 @@
 # Goa real-data validation (2026-12-17)
 
+> Superseded for OpenStreetMap venues by the Sprint 1 pipeline: see [venues/GOA_VALIDATION.md](venues/GOA_VALIDATION.md)
+> (550 venues, 375 mapped boundaries, 20/20 spot checks). The Wikidata/Commons findings below still apply.
+
 Commands: `scripts/region_data.py import --region goa` (live Wikidata, Commons and Nominatim), then
 `scripts/region_data.py verify --region goa`. The import ran against a scratch database. The resulting
 snapshot (`backend/app/demo/data/goa_*.json`) seeds the demo environment reproducibly.

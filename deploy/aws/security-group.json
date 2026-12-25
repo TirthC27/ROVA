@@ -1,0 +1,12 @@
+{
+  "_comment": "ROVA Plan A refresh instance security group (rova-venue-refresh). NOT DEPLOYED. No inbound rules at all: no SSH, no public ports. Outbound: HTTPS for Geofabrik, GitHub, PyPI/uv Python downloads and AWS endpoints; PostgreSQL only to the database security group. Remove the default allow-all egress rule when creating the group.",
+  "GroupName": "rova-venue-refresh",
+  "Description": "ROVA venue refresh: egress only",
+  "Inbound": [],
+  "Outbound": [
+    { "Protocol": "tcp", "Port": 443, "Destination": "0.0.0.0/0", "Purpose": "HTTPS: download.geofabrik.de, github.com, pypi.org/files.pythonhosted.org, python-build-standalone, AWS APIs" },
+    { "Protocol": "tcp", "Port": 80, "Destination": "0.0.0.0/0", "Purpose": "dnf repositories of Amazon Linux if they redirect to HTTP (remove if not needed)" },
+    { "Protocol": "tcp", "Port": 5432, "Destination": "__DATABASE_SECURITY_GROUP_ID__", "Purpose": "Production PostgreSQL in the same VPC (option A1/A2). For a database outside AWS (A3) use the tunnel port instead" }
+  ],
+  "DatabaseSideRule": "On the database security group: inbound tcp 5432 from sg rova-venue-refresh only."
+}

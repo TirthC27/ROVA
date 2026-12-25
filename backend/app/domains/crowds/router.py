@@ -31,6 +31,7 @@ from app.domains.crowds.schemas import (
     QuietNearbyResponse,
     SourceReadingBatch,
 )
+from app.domains.discovery import service as discovery
 from app.domains.discovery.models import Destination
 from app.domains.users import location
 from app.domains.users.service import ensure_preferences, has_consent
@@ -264,6 +265,12 @@ async def quiet_nearby(
         raise ApiError(422, "location_required", "Provide destination_id or lat/lon.")
     theme = (await ensure_preferences(session, p.user_id)).travel_theme if p else None
     alts = await quiet.rank(session, olat, olon, radius_m, origin, origin_crowd, theme, limit)
+    # The origin's location and every alternative come from the venue catalogue (OpenStreetMap for most), so the
+    # response carries the same `attributions` as the discovery lists (B-31). rank() loaded these rows into this
+    # session, so get() reads them from the identity map.
+    shown = [origin] if origin else []
+    shown += [d for a in alts if (d := await session.get(Destination, a.destination_id)) is not None]
+    attributions = await discovery.attributions_for(session, shown)
     await session.commit()
     availability = (
         "no_candidates"
@@ -280,6 +287,7 @@ async def quiet_nearby(
         alternatives=alts,
         availability=availability,
         freshness=_fresh(as_of),
+        attributions=attributions,
     )
 
 

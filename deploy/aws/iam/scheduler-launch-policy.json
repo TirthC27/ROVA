@@ -1,0 +1,51 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RunInstancesOnlyFromTheRefreshLaunchTemplate",
+      "Effect": "Allow",
+      "Action": ["ec2:RunInstances"],
+      "Resource": "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:instance/*",
+      "Condition": {
+        "ArnLike": { "ec2:LaunchTemplate": "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:launch-template/__LAUNCH_TEMPLATE_ID__" },
+        "Bool": { "ec2:IsLaunchTemplateResource": "true" }
+      }
+    },
+    {
+      "Sid": "RunInstancesSupportingResources",
+      "Effect": "Allow",
+      "Action": ["ec2:RunInstances"],
+      "Resource": [
+        "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:launch-template/__LAUNCH_TEMPLATE_ID__",
+        "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:subnet/__PUBLIC_SUBNET_ID_IN_DATABASE_VPC__",
+        "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:security-group/__SECURITY_GROUP_ID_rova-venue-refresh__",
+        "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:network-interface/*",
+        "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:volume/*",
+        "arn:aws:ec2:__REGION__::image/*"
+      ]
+    },
+    {
+      "Sid": "TagOnlyAtLaunch",
+      "Effect": "Allow",
+      "Action": ["ec2:CreateTags"],
+      "Resource": [
+        "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:instance/*",
+        "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:volume/*"
+      ],
+      "Condition": { "StringEquals": { "ec2:CreateAction": "RunInstances" } }
+    },
+    {
+      "Sid": "PassOnlyTheInstanceRole",
+      "Effect": "Allow",
+      "Action": ["iam:PassRole"],
+      "Resource": "arn:aws:iam::__ACCOUNT_ID__:role/rova-venue-refresh-instance",
+      "Condition": { "StringEquals": { "iam:PassedToService": "ec2.amazonaws.com" } }
+    },
+    {
+      "Sid": "ResolveAmiParameterInTheLaunchTemplate",
+      "Effect": "Allow",
+      "Action": ["ssm:GetParameters"],
+      "Resource": "arn:aws:ssm:__REGION__::parameter/aws/service/ami-amazon-linux-latest/*"
+    }
+  ]
+}

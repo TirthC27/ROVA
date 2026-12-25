@@ -32,7 +32,8 @@ def process_image(raw: bytes) -> tuple[bytes, int, int]:
     if len(raw) > s.media_max_bytes:
         raise ApiError(413, "file_too_large", f"Photos must be at most {s.media_max_bytes // (1024 * 1024)} MB.")
     try:
-        with Image.open(io.BytesIO(raw)) as probe:
+        # Only the accepted decoders run: other formats (e.g. TIFF, JPEG 2000) are never parsed.
+        with Image.open(io.BytesIO(raw), formats=sorted(ALLOWED)) as probe:
             fmt = probe.format
             w, h = probe.size
             probe.verify()
@@ -42,7 +43,9 @@ def process_image(raw: bytes) -> tuple[bytes, int, int]:
         raise ApiError(415, "unsupported_media_type", "Upload a JPEG, PNG or WebP photo.")
     if w * h > Image.MAX_IMAGE_PIXELS or min(w, h) < 64:
         raise ApiError(422, "invalid_dimensions", "Photo dimensions are out of range.")
-    with Image.open(io.BytesIO(raw)) as img:
+    # Decode with the format the probe identified only: an unrestricted open would sniff the bytes again and
+    # could pick another decoder for a polyglot file (docs/backend/SECURITY_EXCEPTIONS.md).
+    with Image.open(io.BytesIO(raw), formats=[fmt]) as img:
         img = ImageOps.exif_transpose(img)
         img = img.convert("RGB")
         img.thumbnail((s.media_max_dimension, s.media_max_dimension))

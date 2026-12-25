@@ -13,6 +13,7 @@ import com.rova.core.entitlements.PlusGate
 import com.rova.core.location.LocationFix
 import com.rova.core.location.LocationProvider
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.Attribution
 import com.rova.core.model.HiddenGem
 import com.rova.core.model.PlusFeature
 import com.rova.core.ui.toUiState
@@ -73,6 +74,11 @@ data class HiddenGemsUiState(
     val savedIds: Set<String> = emptySet(),
     /** One-shot result of the last Save/Unsave, for a short confirmation. */
     val message: GemsMessage? = null,
+    /**
+     * Data sources of the loaded gems (contract 0.6.0 page `attributions`, merged over pages) for the
+     * venue credit; empty shows the static "Venue data © OpenStreetMap contributors" line.
+     */
+    val attributions: List<Attribution> = emptyList(),
 ) {
     val front: HiddenGem? get() = (gems as? UiState.Content)?.data?.getOrNull(index)
     val next: HiddenGem? get() = (gems as? UiState.Content)?.data?.getOrNull(index + 1)
@@ -176,7 +182,7 @@ class HiddenGemsViewModel @Inject constructor(
 
     private fun lock() {
         loadJob?.cancel()
-        _state.update { it.copy(locked = true, promptUpgrade = !it.locked, gems = UiState.Empty, nextCursor = null) }
+        _state.update { it.copy(locked = true, promptUpgrade = !it.locked, gems = UiState.Empty, nextCursor = null, attributions = emptyList()) }
     }
 
     fun onUpgradePromptShown() = _state.update { it.copy(promptUpgrade = false) }
@@ -200,6 +206,7 @@ class HiddenGemsViewModel @Inject constructor(
                         nextCursor = result.data.nextCursor,
                         manualAreaName = manualName,
                         index = 0,
+                        attributions = result.data.attributions,
                     )
                 }
                 is DataResult.Failure -> onFailure(result.error)
@@ -218,7 +225,12 @@ class HiddenGemsViewModel @Inject constructor(
             when (val result = repository.hiddenGems(selected, cursor)) {
                 is DataResult.Success -> _state.update {
                     val merged = (loaded + result.data.items).distinctBy { gem -> gem.id }
-                    it.copy(gems = UiState.Content(merged, result.freshness), nextCursor = result.data.nextCursor, loadingMore = false)
+                    it.copy(
+                        gems = UiState.Content(merged, result.freshness),
+                        nextCursor = result.data.nextCursor,
+                        loadingMore = false,
+                        attributions = (it.attributions + result.data.attributions).distinct(),
+                    )
                 }
                 is DataResult.Failure -> {
                     _state.update { it.copy(loadingMore = false) }
@@ -235,7 +247,7 @@ class HiddenGemsViewModel @Inject constructor(
             gate.refresh()
             return
         }
-        _state.update { it.copy(gems = error.toUiState(), nextCursor = null) }
+        _state.update { it.copy(gems = error.toUiState(), nextCursor = null, attributions = emptyList()) }
     }
 }
 

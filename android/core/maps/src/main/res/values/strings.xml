@@ -20,4 +20,7 @@
     <string name="rova_maps_download_starting">Starting download</string>
     <string name="rova_maps_download_region_fallback">ROVA</string>
     <string name="rova_overlay_only">Geographic overlay · Base map unavailable</string>
+    <!-- Map credit (B-31). Shown when a style reports no attribution or one without OpenStreetMap. -->
+    <string name="rova_maps_osm_credit">© OpenStreetMap contributors</string>
+    <string name="rova_maps_credit_link_label">open map data copyright and licence</string>
 </resources>

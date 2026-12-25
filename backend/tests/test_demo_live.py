@@ -169,6 +169,42 @@ async def test_demo_seed_end_to_end(client, session, demo_mode):
     assert pr["status"] in ("predicted", "unavailable")
 
 
+async def test_demo_reset_keeps_and_restores_reward_catalogue(client, session, demo_mode):
+    """Regression: `seed --reset` used to truncate reward_catalogue (reference data from migration 0006)."""
+    from app.demo.seed import REWARD_CATALOGUE, reset
+
+    query = (
+        "select code, title, price, conditions, enabled, stock, per_user, policy, hotel_offer"
+        " from reward_catalogue order by price"
+    )
+    migrated = await f.raw(session, query)
+    assert migrated == [(*row, None, "append", None) for row in REWARD_CATALOGUE]  # seed copy matches migration
+    # demo usage changes operational fields and leaves an order that references a catalogue row
+    await f.raw(
+        session,
+        "update reward_catalogue set enabled = true, stock = 7, per_user = 2, policy = 'inactive_only',"
+        " hotel_offer = '{\"property\": \"x\"}', price = 999 where code in ('bag', 'hotel')",
+    )
+    await session.commit()
+    await sign_in(client, "reward-user")
+    await f.raw(
+        session,
+        "insert into reward_orders (id, user_id, code, price, request_key, request_hash, status)"
+        " select gen_random_uuid(), id, 'bag', 999, gen_random_uuid(), 'h', 'requested' from users limit 1",
+    )
+    await session.commit()
+
+    await reset(session)
+    await session.commit()
+
+    assert await f.raw(session, query) == migrated
+    assert await f.raw(session, "select count(*) from reward_orders") == [(0,)]
+    user = await sign_in(client, "after-reset")
+    items = (await client.get("/api/v1/creators/rewards/catalogue", headers=user["headers"])).json()["items"]
+    expected = [("plus", 1500), ("bag", 5000), ("book", 10000), ("hotel", 20000)]
+    assert [(i["code"], i["price"]) for i in items] == expected
+
+
 async def test_seed_refuses_non_demo_targets(monkeypatch):
     from app.demo.seed import SeedRefused, _check_target
 

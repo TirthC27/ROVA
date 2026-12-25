@@ -1,0 +1,18 @@
+{
+  "_comment": "OPTIONAL. Attach only while debugging, to allow SSM Session Manager shells instead of SSH. Narrower than the AWS managed AmazonSSMManagedInstanceCore policy, which also grants ssm:GetParameter(s) on every parameter. Verify this action list against the Session Manager documentation before use; remove this _comment key.",
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SessionManagerAgent",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:UpdateInstanceInformation",
+        "ssmmessages:CreateControlChannel",
+        "ssmmessages:CreateDataChannel",
+        "ssmmessages:OpenControlChannel",
+        "ssmmessages:OpenDataChannel"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

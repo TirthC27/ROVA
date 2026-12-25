@@ -15,6 +15,7 @@ import com.rova.core.entitlements.PlusGate
 import com.rova.core.location.LocationFix
 import com.rova.core.location.LocationProvider
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.Attribution
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.ExploreFeed
 import com.rova.core.model.ExploreSection
@@ -54,6 +55,8 @@ data class ExploreUiState(
     val heroAccess: HeroAccess = HeroAccess.CHECKING,
     /** First Hidden Gem for entitled users only. Free users never get a name or photo (CC-14). */
     val featured: DestinationSummary? = null,
+    /** Data sources of [featured] (the Hidden Gems page `attributions`, contract 0.6.0); empty uses the static credit. */
+    val featuredAttributions: List<Attribution> = emptyList(),
 )
 
 @HiltViewModel
@@ -110,7 +113,7 @@ class ExploreViewModel @Inject constructor(
             }
             if (area == null) {
                 resolvedArea = null
-                _state.update { it.copy(areaRequired = true, isRefreshing = false, feed = UiState.Loading, featured = null) }
+                _state.update { it.copy(areaRequired = true, isRefreshing = false, feed = UiState.Loading, featured = null, featuredAttributions = emptyList()) }
                 return@launch
             }
             resolvedArea = area
@@ -147,12 +150,13 @@ class ExploreViewModel @Inject constructor(
         featuredJob?.cancel()
         val area = resolvedArea
         if (_state.value.heroAccess != HeroAccess.GRANTED || area == null) {
-            _state.update { it.copy(featured = null) }
+            _state.update { it.copy(featured = null, featuredAttributions = emptyList()) }
             return
         }
         featuredJob = viewModelScope.launch {
-            val first = hiddenGems.hiddenGems(area).let { (it as? DataResult.Success)?.data?.items?.firstOrNull()?.destination }
-            _state.update { it.copy(featured = first) }
+            val page = (hiddenGems.hiddenGems(area) as? DataResult.Success)?.data
+            val first = page?.items?.firstOrNull()?.destination
+            _state.update { it.copy(featured = first, featuredAttributions = if (first != null) page?.attributions.orEmpty() else emptyList()) }
         }
     }
 

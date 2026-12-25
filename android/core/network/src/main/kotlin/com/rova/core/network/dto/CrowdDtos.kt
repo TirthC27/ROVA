@@ -97,6 +97,8 @@ data class QuietNearbyResponseDto(
     @SerialName("alternatives") val alternatives: List<QuietAlternativeDto>,
     @SerialName("availability") val availability: QuietAvailabilityDto,
     @SerialName("freshness") override val freshness: FreshnessDto,
+    /** Distinct data sources of the origin and the alternatives (OpenStreetMap once). 0.7.0. */
+    @SerialName("attributions") val attributions: List<DiscoveryAttributionDto> = emptyList(),
 ) : FreshnessCarrier
 
 @Serializable

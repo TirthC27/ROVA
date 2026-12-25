@@ -7,6 +7,7 @@ import com.rova.core.common.ui.UiState
 import com.rova.core.location.LocationFix
 import com.rova.core.model.Area
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.Attribution
 import com.rova.core.model.Coordinates
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdCondition
@@ -118,6 +119,24 @@ class QuietNearbyViewModelTest {
         // origin_crowd belongs to the hero, so it is the badge value.
         assertEquals(CrowdLevel.MODERATE, content.heroCrowd?.level)
         assertEquals(AlternativesStatus.NONE, content.alternativesStatus)
+    }
+
+    @Test
+    fun `venue credit combines explore and quiet nearby attributions without duplicates`() = runTest {
+        val osm = Attribution("OpenStreetMap", "ODbL 1.0", null, "© OpenStreetMap contributors", null)
+        val wiki = Attribution("Wikidata", "CC0 1.0", null, "Wikidata", null)
+        prefs.area.value = AreaSelection.Manual(manualArea)
+        explore.result = DataResult.Success(feed(palolem, agonda).copy(attributions = listOf(osm)))
+        crowd.quiet = DataResult.Success(
+            (quiet(QuietNearbyAvailability.AVAILABLE, alt("a1", QuietVerification.VERIFIED_LOW, crowd(CrowdLevel.LOW))).data)
+                .copy(attributions = listOf(osm, wiki)),
+        )
+        val content = (vm().state.value.content as UiState.Content).data
+        assertEquals(listOf(osm, wiki), content.attributions)
+        assertEquals(listOf(osm, wiki), content.pages.getValue("fav1").attributions)
+        crowd.quiet = quiet(QuietNearbyAvailability.NO_CANDIDATES)
+        explore.result = DataResult.Success(feed(palolem, agonda))
+        assertEquals(emptyList<Attribution>(), (vm().state.value.content as UiState.Content).data.attributions)
     }
 
     @Test

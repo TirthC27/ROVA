@@ -12,7 +12,6 @@ import base64
 import hashlib
 import hmac
 import json
-import os
 import re
 import time
 import urllib.parse
@@ -94,11 +93,14 @@ def s3_presign(
     bucket: str | None = None,
 ) -> str:
     s = get_settings()
-    access_key = access_key or os.environ.get("ROVA_S3_ACCESS_KEY_ID")
-    secret_key = secret_key or os.environ.get("ROVA_S3_SECRET_ACCESS_KEY")
+    access_key = access_key or s.s3_access_key_id.get_secret_value()
+    secret_key = secret_key or s.s3_secret_access_key.get_secret_value()
     region = region or s.s3_region
     bucket = bucket or s.s3_bucket
-    endpoint = endpoint or s.s3_endpoint_url or (f"https://{bucket}.s3.{region}.amazonaws.com" if bucket else None)
+    endpoint = endpoint or s.s3_endpoint_url
+    if not endpoint and bucket and region and region.strip().lower() != "auto":
+        # AWS S3 virtual-hosted endpoint. Region "auto" is Cloudflare R2, which has no derivable endpoint.
+        endpoint = f"https://{bucket}.s3.{region}.amazonaws.com"
     if not (access_key and secret_key and region and bucket and endpoint):
         raise not_configured("object_storage")
     now = now or datetime.now(UTC)

@@ -3,7 +3,7 @@
 Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
 recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-_Last backend update: 2026-12-17, branch `backend/initial`, contract **0.4.0** (breaking; see INTEGRATION_MATRIX.md)._
+_Last backend update: 2026-12-25, branch `backend/sprint1-venue-discovery`, contract **0.7.0** (additive; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
 
 > Owner instruction: test through the **demo** environment and demo APK only. No live-mode testing or production
 > deployment until explicitly authorised. PR #1 stays a draft.
@@ -71,6 +71,55 @@ passed; isolation checks passed 8/8.
 
 **Scope freeze (owner, 2026-12-17):** no further feature expansion. Kiro Cloud handles integration issues only.
 
+### Sprint 1: global venue discovery and boundaries (2026-12-24/25, branch `backend/sprint1-venue-discovery`)
+
+Owner-requested sprint after the 2026-12-17 scope freeze. Implemented and tested against real PostGIS: one
+OpenStreetMap pipeline for every country (YAML rules and country registry), Type A/B/C boundaries with geometry
+validation, conservative deduplication with stable ids, admin attribution, incremental refreshes, coverage and
+cost reporting; `GET /destinations?bbox=` and `GET /destinations/{id}/boundary` (contract **0.5.0**, additive).
+Real imports of all 14 target countries into the development database: 1,184,844 venues. Tests: 186 passed;
+the 4 `test_reward_catalogue.py` failures predate the sprint. Details: docs/backend/venues/SPRINT1_REPORT.md.
+Live database untouched.
+
+**Corrections 2026-12-25.** Owner corrections plus fixes from an independent code review of the first correction
+commit (e8f7e57; `backend/var/review_e8f7e57.md`). Venue rules version 3: the `heritage=2` rule now comes last
+with an any-of `unless` list (wayside objects, plaques, schools, banks, stations, houses and other functional
+buildings), the tomb rule needs `wikipedia` or `tourism=attraction`, and statues/sculptures need `wikipedia`.
+Offline IANA timezones from timezone-boundary-builder polygons (migration `0009`, additive). The loader refuses
+releases with fewer than 300 zones or with ids unknown to `zoneinfo`, and a null result never overwrites a
+stored timezone (Wikidata re-ingests keep it too). Locality also comes from OSM place polygons; secondary
+locality levels are stored in `places` as kind `area`. A cross-border guard keeps a venue with the country that
+already imported it. Re-processing is triggered by a rules-version or configuration-digest change. Re-imported
+with rules v3: India 34,455 active venues (run 87; Sprint 1 34,308), Malaysia 8,627 (8,599) and Singapore 1,967
+(1,965) (run 88), Great Britain 83,903 (83,111; run 89). Total 1,185,813 (1,184,844). Timezone coverage 100.0 %
+(71 Australian venues remain null). Locality: India 36.5 %, Malaysia 32.1 %, Singapore 99.9 %, Great Britain
+53.3 %. The other 10 extracts still hold rules v1 data; the next `scheduled` run re-processes them (B-33). Contract
+unchanged: 0.5.0, SHA-256 `abafb1a8cdd9369d62a58812b0756e8601720804eb96fb5b8f8fc60c36fac6d7`. Tests: 221 passed,
+4 failed (the pre-existing `test_reward_catalogue.py` failures), 2 deselected (live/perf markers); 114 venue tests
+(API 19, classification 50, corrections 35, pipeline 10). Open: B-33, B-34, and the limitations listed in
+docs/backend/venues/README.md ("Known limitations"). Details: docs/backend/venues/SPRINT1_CORRECTIONS.md.
+
+**Sprint 1 closure 2026-12-25.** Consolidated report: docs/backend/venues/SPRINT1_CLOSURE.md. B-33 done in
+development: all 13 extracts on venue rules v3 (runs 90–96, 130, 131, 134), 1,199,403 active venues, timezone
+coverage 99.99 % (72 Australian remote-island venues null by design, docs/backend/venues/TIMEZONE_EXCEPTIONS.md).
+B-34 closed: the Docker image's tz database (2026f) verified in GitHub Actions run 51778480986. B-32: the refresh
+wrapper `backend/scripts/venue_refresh.sh` is validated in the sandbox only; production scheduling is not
+operational (no host, B-07). B-31: OSM attribution in contract **0.6.0** and on Android; the ROVA-OpenData export
+(docs/backend/venues/OPEN_DATA_EXPORT_PREVIEW.md) is validated but not published, awaiting founder approval and a
+contact e-mail; legal sign-off outstanding. Migration `0010` (data-only) removed 224 synthetic `country` places.
+The demo reset no longer truncates `reward_catalogue`, so the 4 `test_reward_catalogue.py` failures are fixed.
+**Final corrections (2026-12-25, later):** contract 0.7.0 (Quiet Nearby `attributions`); Android venue credit on
+Quiet Nearby (server sources) and Hidden Gems; venue rules v4 from the US/France `heritage=2` audit applied without
+a re-import (181 venues inactive, 2 reclassified), then rules v5: 10 verified public sites restored, 16 unsuitable
+venues excluded, 2 primary-object corrections (1,199,216 active; docs/backend/venues/HERITAGE2_AUDIT.md); Hidden
+Gems photo credits;
+Pillow exception re-verified, one unrestricted `Image.open` fixed, removal conditions documented; onboarding copy
+"Discover hidden gems." approved (A-COPY-02 resolved); ROVA-OpenData export regenerated and validated. Backend
+tests 311 passed, 2 deselected.
+Storage config fixes F1–F4 for R2 (docs/backend/R2_STORAGE_EVALUATION.md). Tests: 273 passed, 0 failed, 0
+skipped, 2 deselected (perf run separately: 1 passed; live not run); Android 761 unit tests, 0 failures, 3
+pre-existing skips. Nothing deployed; $0 spent. Live database untouched.
+
 ### Implemented but not integrated
 
 The whole API is in this state: **no Android client has called it yet** (B-25). Provider adapters for Google
@@ -100,7 +149,10 @@ and test-only clients (B-01 to B-04).
 
 ### Contract
 
-`contracts/openapi.yaml` **0.4.0**, 88 paths, generated from code. Hash: see `contracts/openapi.sha256`.
+`contracts/openapi.yaml` **0.7.0** (additive over 0.6.0: `attributions` on `QuietNearbyResponse`; 0.6.0 added the
+other data attributions, B-31), SHA-256 `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed05429`
+(`contracts/openapi.sha256`), generated from code; `export_openapi.py --check` and `gen_api_docs.py --check` up to
+date (2026-12-25). Android pins 0.7.0 in `android/contract/CONTRACT_PIN`.
 
 ## Android
 

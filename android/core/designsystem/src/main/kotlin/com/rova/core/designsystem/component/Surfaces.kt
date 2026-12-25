@@ -82,7 +82,17 @@ fun PhotoUnavailable(modifier: Modifier = Modifier) {
     }
 }
 
-/** Onboarding progress indicators. The active dot is wider, so state is not colour-only. */
+/** End-state width of a reached (done or active) progress node. */
+internal val ProgressDotReachedWidth = 12.dp
+
+/** End-state width of an upcoming progress node. */
+internal val ProgressDotUpcomingWidth = 10.dp
+
+/**
+ * Setup stepper nodes joined by 1 dp lines (`screen-specs/auth-setup.md`, "Setup screens:
+ * shared chrome"). Done and active nodes are filled and wider than upcoming ones, so state is
+ * not colour-only. Width and colour changes use [RovaTheme.motion] (ADR-A106).
+ */
 @Composable
 fun RovaProgressDots(
     count: Int,
@@ -99,7 +109,7 @@ fun RovaProgressDots(
             if (index > 0) Box(Modifier.width(34.dp).height(1.dp).background(RovaTheme.colors.accentMuted))
             val active = index <= activeIndex
             val motion = RovaTheme.motion
-            val width by animateDpAsState(if (active) 12.dp else 10.dp, animationSpec = motion.spec(), label = "dotWidth")
+            val width by animateDpAsState(if (active) ProgressDotReachedWidth else ProgressDotUpcomingWidth, animationSpec = motion.spec(), label = "dotWidth")
             val color by animateColorAsState(
                 if (active) RovaTheme.colors.primary else RovaTheme.colors.accentMuted,
                 animationSpec = motion.spec(),

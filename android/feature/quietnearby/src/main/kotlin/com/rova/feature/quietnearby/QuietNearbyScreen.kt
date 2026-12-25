@@ -97,6 +97,7 @@ import com.rova.core.model.DestinationSummary
 import com.rova.core.model.Photo
 import com.rova.core.ui.MainTabHeader
 import com.rova.core.ui.UiStateContent
+import com.rova.core.ui.VenueDataCredit
 import java.util.Locale
 
 data class QuietNearbyActions(
@@ -265,7 +266,9 @@ private fun QuietNearbyContentList(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Units are pixels inside the 626 x 1365 approved phone. Extra height never stretches the image.
         val u = maxWidth / 626f
-        val v = minOf(u, maxHeight / 1050f)
+        // The venue-data credit line (B-31) is reserved below the approved layout.
+        val credit = 28.dp
+        val v = minOf(u, (maxHeight - credit) / 1050f)
         val compact = maxHeight < 535.dp
         val colors = RovaTheme.colors
         val favouriteList = page?.favourites ?: (listOfNotNull(content.hero) + content.favourites).filter { it.id != hero?.id }
@@ -394,6 +397,13 @@ private fun QuietNearbyContentList(
                     }
                 }
             }
+            // Venues are listed here without a map; the crowd map carries its own credit. The
+            // sources of the shown page (explore feed + quiet-nearby, contract 0.7.0); OpenStreetMap
+            // once, and the static OSM line when the server sent none.
+            VenueDataCredit(
+                Modifier.fillMaxWidth().padding(horizontal = inset),
+                attributions = (page ?: content).attributions,
+            )
         }
     }
 }

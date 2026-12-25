@@ -1,0 +1,5152 @@
+{
+ "country": "IN",
+ "pbf": "/projects/sandbox/osm-work/india.osm.pbf",
+ "classification_outcomes": {
+  "rejected:not_notable": 155508,
+  "venue": 32541,
+  "rejected:no_name": 30774,
+  "rejected:private_access": 737,
+  "rejected:industrial": 106,
+  "rejected:commercial_shop": 52,
+  "rejected:business_name": 25,
+  "rejected:private_residence": 24,
+  "rejected:disused": 18,
+  "rejected:accommodation": 12,
+  "rejected:food_and_drink": 6,
+  "rejected:military": 5,
+  "rejected:office": 5,
+  "rejected:restricted": 1
+ },
+ "spot_checks": [
+  {
+   "query": "Taj Mahal",
+   "osm_matches": 40,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/636456841",
+     "name": "Taj Mahal",
+     "name_en": null,
+     "tags": {
+      "tourism": "hotel"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/1197417907",
+     "name": "Taj Mahal Cafe",
+     "name_en": null,
+     "tags": {
+      "amenity": "restaurant"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/2195975566",
+     "name": "Taj Mahal",
+     "name_en": null,
+     "tags": {
+      "tourism": "guest_house",
+      "amenity": "restaurant"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3046369585",
+     "name": null,
+     "name_en": "Taj Mahal Tickets South Gate",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3164426484",
+     "name": "Taj Mahal Hotel Jn",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3619374555",
+     "name": "Taj Mahal Hotel",
+     "name_en": null,
+     "tags": {
+      "amenity": "restaurant"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Red Fort",
+   "osm_matches": 13,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/1468015001",
+     "name": "Red fort restaurant",
+     "name_en": null,
+     "tags": {
+      "amenity": "restaurant"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/2410177680",
+     "name": "Red Fort Baoli",
+     "name_en": "step-well",
+     "tags": {
+      "historic": "water_well",
+      "man_made": "water_well"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/5209173515",
+     "name": "Red Fort Hostel",
+     "name_en": null,
+     "tags": {
+      "tourism": "hostel"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/10262580128",
+     "name": "Red fort center",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/11729573101",
+     "name": "Red Fort Family Restaurant",
+     "name_en": null,
+     "tags": {
+      "amenity": "food_court"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/13667405267",
+     "name": "Lal Quila, The Red Fort",
+     "name_en": null,
+     "tags": {
+      "tourism": "artwork"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Qutub Minar",
+   "osm_matches": 11,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/1486856990",
+     "name": "Qutub Minar Tickets",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/2715609613",
+     "name": "Chhota Qutub Minar",
+     "name_en": null,
+     "tags": {
+      "historic": "monument",
+      "wikidata": "Q60744808"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    },
+    {
+     "ref": "node/5371748022",
+     "name": "Qutub Minar Metro Station",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/5426391724",
+     "name": "Qutub Minar Metro Station",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/5490930478",
+     "name": "Qutub Minar",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/5567166787",
+     "name": "Qutub Minar",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "India Gate",
+   "osm_matches": 11,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/1986849115",
+     "name": null,
+     "name_en": "Bhutan-India Gate (Jomotshangkha-Daifam)",
+     "tags": {
+      "historic": "monument"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    },
+    {
+     "ref": "node/3771356458",
+     "name": "India gate",
+     "name_en": null,
+     "tags": {
+      "historic": "monument"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    },
+    {
+     "ref": "node/6796761497",
+     "name": "India Gate Fountain",
+     "name_en": null,
+     "tags": {
+      "amenity": "fountain"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/6995738454",
+     "name": "Maruti Suzuki India rear Gate",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/7365824924",
+     "name": "India Gate",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/8044543851",
+     "name": "India Gate - Sitapura",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Humayun's Tomb",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/10872551105",
+     "name": "Humayun's Tomb Ticket Counter",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/220385654",
+     "name": "हुमायूँ का मकबरा",
+     "name_en": "Humayun's Tomb",
+     "tags": {
+      "tourism": "attraction",
+      "historic": "monument",
+      "wikidata": "Q189648",
+      "heritage:operator": "whc",
+      "building": "yes"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    },
+    {
+     "ref": "relation/2914318",
+     "name": "Humayun's Tomb Complex",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "wikidata": "Q189648"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Lotus Temple",
+   "osm_matches": 8,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/3530370018",
+     "name": "lotus temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/7174360459",
+     "name": "Lotus temple of lord shiva",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/40791004",
+     "name": "Lotus Temple Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/44827278",
+     "name": "Lotus Temple",
+     "name_en": "Lotus Temple",
+     "tags": {
+      "tourism": "attraction",
+      "amenity": "place_of_worship",
+      "wikidata": "Q940843",
+      "building": "temple",
+      "religion": "bahai"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    },
+    {
+     "ref": "way/330783890",
+     "name": "Lotus Temple Parking",
+     "name_en": null,
+     "tags": {
+      "amenity": "parking"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/661649532",
+     "name": "Lotus Temple Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Swaminarayan Akshardham",
+   "osm_matches": 2,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/338492236",
+     "name": "Swaminarayan Akshardham Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "building": "yes",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/400921719",
+     "name": "Swaminarayan's Akshardham Temple",
+     "name_en": "Akshardham",
+     "tags": {
+      "amenity": "place_of_worship",
+      "wikidata": "Q1849858",
+      "building": "temple",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Gateway of India",
+   "osm_matches": 4,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/28845634",
+     "name": "Gateway of India - गेटवे ऑफ इंडिया",
+     "name_en": "Gateway of India",
+     "tags": {
+      "historic": "monument",
+      "wikidata": "Q864862",
+      "building": "yes"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    },
+    {
+     "ref": "way/49499138",
+     "name": "Gateway of India - Uran",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/434893333",
+     "name": "Gateway of India",
+     "name_en": null,
+     "tags": {
+      "historic": "monument"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    },
+    {
+     "ref": "way/490550853",
+     "name": "Gateway of India - Mandwa",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Hawa Mahal",
+   "osm_matches": 14,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/542886858",
+     "name": "Hawa Mahal",
+     "name_en": "Hawa Mahal",
+     "tags": {
+      "tourism": "attraction",
+      "historic": "monument",
+      "wikidata": "Q836531"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    },
+    {
+     "ref": "node/1052039714",
+     "name": "Hawa Mahal",
+     "name_en": null,
+     "tags": {
+      "tourism": "hotel"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/10047925085",
+     "name": "Hawa Mahal tickets",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/10180857941",
+     "name": "Hawa Mahal",
+     "name_en": null,
+     "tags": {
+      "amenity": "events_venue"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/14415679521",
+     "name": "Hawa mahal",
+     "name_en": null,
+     "tags": {
+      "building": "yes"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/407195129",
+     "name": "Hawa Mahal Bunglow Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Amer Fort",
+   "osm_matches": 1,
+   "imported": false,
+   "matches": [
+    {
+     "ref": "node/8043906202",
+     "name": "Amer Fort",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "City Palace",
+   "osm_matches": 37,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/936651777",
+     "name": "City Palace",
+     "name_en": null,
+     "tags": {
+      "tourism": "museum"
+     },
+     "classification": "venue:museum",
+     "in_database": true
+    },
+    {
+     "ref": "node/1234802637",
+     "name": "City Palace",
+     "name_en": null,
+     "tags": {
+      "tourism": "hotel"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/2153183695",
+     "name": "City Palace",
+     "name_en": null,
+     "tags": {
+      "tourism": "hotel"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3391092984",
+     "name": "city palace function hall",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3520745155",
+     "name": "City Palace",
+     "name_en": null,
+     "tags": {
+      "amenity": "bar"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/4733967121",
+     "name": null,
+     "name_en": "City Palace,Karauli,Rajasthan",
+     "tags": {
+      "historic": "monument",
+      "amenity": "police"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Mehrangarh",
+   "osm_matches": 2,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/3800421122",
+     "name": "Mehrangarh Fort Museum Tickets",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/31725311",
+     "name": "Mehrangarh",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "historic": "castle",
+      "wikidata": "Q1483099"
+     },
+     "classification": "venue:castle",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Jaisalmer Fort",
+   "osm_matches": 2,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/31614017",
+     "name": "Jaisalmer Fort",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "historic": "castle",
+      "heritage": "1",
+      "heritage:operator": "whc"
+     },
+     "classification": "venue:castle",
+     "in_database": true
+    },
+    {
+     "ref": "way/197172343",
+     "name": "Fort Rajwada, Jaisalmer",
+     "name_en": null,
+     "tags": {
+      "leisure": "swimming_pool"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Harmandir Sahib",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/705233057",
+     "name": "Shri Harmandir Sahib",
+     "name_en": "Shri Harmandir Sahib",
+     "tags": {
+      "tourism": "attraction",
+      "amenity": "place_of_worship",
+      "wikidata": "Q180422",
+      "building": "gurdwara",
+      "religion": "sikh"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Meenakshi Amman Temple",
+   "osm_matches": 4,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/28669371",
+     "name": "Sri Meenakshi Amman Temple complex",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": true
+    },
+    {
+     "ref": "way/782520828",
+     "name": "Meenakshi Amman Temple",
+     "name_en": "Meenakshi Amman Temple",
+     "tags": {
+      "amenity": "place_of_worship",
+      "building": "yes",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/1537504632",
+     "name": "Meenakshi Amman Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "building": "yes",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "relation/21232993",
+     "name": "Sri Meenakshi Amman Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "wikidata": "Q1424358",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Brihadeeswara Temple",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/120390896",
+     "name": "Brihadeeswara Temple",
+     "name_en": "Brihadishwara Temple",
+     "tags": {
+      "tourism": "attraction",
+      "historic": "archaeological_site",
+      "amenity": "place_of_worship",
+      "wikidata": "Q916943",
+      "building": "temple",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Konark Sun Temple",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/168244384",
+     "name": "Konark Sun Temple",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "historic": "archaeological_site",
+      "heritage": "1",
+      "wikidata": "Q752091",
+      "heritage:operator": "whc",
+      "building": "yes"
+     },
+     "classification": "venue:archaeological_site",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Jagannath Temple",
+   "osm_matches": 48,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/440375393",
+     "name": "Jagannath Mandir, Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/2895082505",
+     "name": "Jagannath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/2935025001",
+     "name": "Jagannath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/2989186895",
+     "name": "Jagannath Temple Gate",
+     "name_en": null,
+     "tags": {
+      "wikidata": "Q20717509"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3377882285",
+     "name": "Modipara Jagannath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/3378201831",
+     "name": "Jagannath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Kashi Vishwanath Temple",
+   "osm_matches": 6,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2529562805",
+     "name": "Kashi Vishwanath Mahadev Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/5841246496",
+     "name": null,
+     "name_en": "Kashi Vishwanath Temple",
+     "tags": {
+      "amenity": "place_of_worship",
+      "wikidata": "Q3675",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    },
+    {
+     "ref": "node/6403412202",
+     "name": "Kashi Vishwanath Mahadev Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/295582122",
+     "name": "Kashi Vishwanath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "building": "yes"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": true
+    },
+    {
+     "ref": "way/1231838840",
+     "name": "Kashi Vishwanath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "wikidata": "Q3675",
+      "building": "temple",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    },
+    {
+     "ref": "way/1301678942",
+     "name": "Sri Kashi Vishwanath Swamy Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "landuse": "religious",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Victoria Memorial",
+   "osm_matches": 20,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2422989133",
+     "name": "Victoria Memorial",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/5787788272",
+     "name": "Victoria Memorial",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/6375289885",
+     "name": "Victoria Memorial Hall",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/6681696986",
+     "name": "Victoria Memorial Ticket Counter",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/7800115610",
+     "name": "Victoria Memorial Hospital",
+     "name_en": null,
+     "tags": {
+      "amenity": "hospital"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/10913695286",
+     "name": "Victoria Jubilee Memorial Pillar",
+     "name_en": null,
+     "tags": {
+      "historic": "monument"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Howrah Bridge",
+   "osm_matches": 4,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2281953574",
+     "name": "Howrah Bridge",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/204283631",
+     "name": "Howrah Bridge",
+     "name_en": "Howrah Bridge",
+     "tags": {
+      "tourism": "attraction",
+      "wikidata": "Q739641"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "way/325369042",
+     "name": "Howrah Bridge",
+     "name_en": "Howrah Bridge",
+     "tags": {
+      "tourism": "attraction",
+      "man_made": "bridge",
+      "wikidata": "Q739641"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "way/1334245848",
+     "name": "Howrah Bridge Replica",
+     "name_en": null,
+     "tags": {
+      "man_made": "bridge"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Charminar",
+   "osm_matches": 34,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/1118754600",
+     "name": "Charminar (u/c)",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/5412758319",
+     "name": "New Charminar Dhaba",
+     "name_en": null,
+     "tags": {
+      "amenity": "restaurant"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/7244236024",
+     "name": "charminar samosa",
+     "name_en": null,
+     "tags": {
+      "amenity": "food_court"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/11300154564",
+     "name": "Charminar",
+     "name_en": null,
+     "tags": {
+      "amenity": "fast_food"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/11583629707",
+     "name": "Charminar Tea & Snacks",
+     "name_en": null,
+     "tags": {
+      "amenity": "fast_food"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/11982836345",
+     "name": "Charminar",
+     "name_en": null,
+     "tags": {
+      "amenity": "fast_food"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Golconda Fort",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2461496897",
+     "name": "Golconda Fort",
+     "name_en": null,
+     "tags": {
+      "amenity": "bus_station"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/8759456779",
+     "name": "Government Unani Dispesary, Golconda Fort",
+     "name_en": null,
+     "tags": {
+      "amenity": "doctors"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/9128913",
+     "name": "Golconda Fort",
+     "name_en": "Golconda Fort",
+     "tags": {
+      "tourism": "attraction",
+      "historic": "fort",
+      "wikidata": "Q4141623"
+     },
+     "classification": "venue:fort",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Mysore Palace",
+   "osm_matches": 2,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/656323590",
+     "name": "Mysore Palace",
+     "name_en": null,
+     "tags": {
+      "historic": "castle",
+      "wikidata": "Q456575"
+     },
+     "classification": "venue:castle",
+     "in_database": true
+    },
+    {
+     "ref": "relation/5367659",
+     "name": "Mysore Palace",
+     "name_en": null,
+     "tags": {
+      "historic": "yes",
+      "wikidata": "Q456575",
+      "building": "yes"
+     },
+     "classification": "venue:historic_site",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Virupaksha Temple",
+   "osm_matches": 4,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/100719422",
+     "name": "Virupaksha temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "building": "yes",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/450194541",
+     "name": "Virupaksha Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "wikidata": "Q2502406",
+      "building": "yes",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    },
+    {
+     "ref": "way/1212036619",
+     "name": "Virupaksha Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/1212036620",
+     "name": "Virupaksha Temple",
+     "name_en": null,
+     "tags": {
+      "landuse": "religious",
+      "religion": "hindu"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Ajanta Caves",
+   "osm_matches": 5,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/3306484867",
+     "name": "Ajanta Caves",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/4486298590",
+     "name": null,
+     "name_en": "Ajanta Caves",
+     "tags": {
+      "tourism": "attraction",
+      "place": "locality"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/14091842301",
+     "name": "Ajanta Caves",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/115567314",
+     "name": "Ajanta Caves",
+     "name_en": "Ajanta Caves",
+     "tags": {
+      "tourism": "attraction",
+      "historic": "archaeological_site",
+      "wikidata": "Q184427",
+      "heritage:operator": "whc"
+     },
+     "classification": "venue:archaeological_site",
+     "in_database": true
+    },
+    {
+     "ref": "relation/15551561",
+     "name": "Ajanta Caves",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Ellora Caves",
+   "osm_matches": 5,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2270031598",
+     "name": "Ellora Caves",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/4133880901",
+     "name": "Ellora Caves",
+     "name_en": "Ellora Caves",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/14089349433",
+     "name": "Location Plan Ellora Caves",
+     "name_en": null,
+     "tags": {
+      "tourism": "information"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/14089349481",
+     "name": "Location Plan Ellora Caves",
+     "name_en": null,
+     "tags": {
+      "tourism": "information"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/115566920",
+     "name": "Ellora Caves",
+     "name_en": "Ellora Caves",
+     "tags": {
+      "tourism": "attraction",
+      "historic": "archaeological_site",
+      "wikidata": "Q189616",
+      "heritage:operator": "whc"
+     },
+     "classification": "venue:archaeological_site",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Elephanta Caves",
+   "osm_matches": 5,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2127352565",
+     "name": "Elephanta Caves",
+     "name_en": "Elephanta Caves",
+     "tags": {
+      "tourism": "attraction",
+      "historic": "ruins",
+      "natural": "cave_entrance",
+      "wikidata": "Q649384"
+     },
+     "classification": "venue:historic_site",
+     "in_database": true
+    },
+    {
+     "ref": "node/2127352649",
+     "name": "Elephanta Caves Jetty",
+     "name_en": null,
+     "tags": {
+      "amenity": "ferry_terminal"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/6292979383",
+     "name": "Elephanta Caves",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "historic": "ruins",
+      "natural": "cave_entrance",
+      "wikidata": "Q649384"
+     },
+     "classification": "venue:historic_site",
+     "in_database": true
+    },
+    {
+     "ref": "way/49499135",
+     "name": "Elephanta Caves Ferry Route",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/1564169347",
+     "name": "Elephanta Caves",
+     "name_en": "Elephanta Caves",
+     "tags": {
+      "tourism": "attraction",
+      "wikidata": "Q649384",
+      "heritage:operator": "whc"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Kandariya Mahadeva Temple",
+   "osm_matches": 0,
+   "imported": false,
+   "matches": []
+  },
+  {
+   "query": "Sanchi Stupa",
+   "osm_matches": 0,
+   "imported": false,
+   "matches": []
+  },
+  {
+   "query": "Mahabodhi Temple",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/3947849325",
+     "name": "Mahabodhi Parahita Myanmar Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "buddhist"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/120392586",
+     "name": "Mahabodhi Mahavihara",
+     "name_en": "Mahabodhi Temple Complex",
+     "tags": {
+      "tourism": "attraction",
+      "historic": "archaeological_site",
+      "amenity": "place_of_worship",
+      "wikidata": "Q4513",
+      "heritage:operator": "whc",
+      "religion": "buddhist"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    },
+    {
+     "ref": "way/314531108",
+     "name": "Mahabodhi Temple",
+     "name_en": "Mahabodhi Temple",
+     "tags": {
+      "amenity": "place_of_worship",
+      "wikidata": "Q4513",
+      "building": "yes",
+      "religion": "buddhist"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Marine Drive",
+   "osm_matches": 106,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/1332582403",
+     "name": null,
+     "name_en": "Marine Drive Police Station",
+     "tags": {
+      "amenity": "police"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/1474529398",
+     "name": "Helipad-Marine Drive",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3774586262",
+     "name": "Marine Drive Square",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/4353995390",
+     "name": "Marine Drive",
+     "name_en": null,
+     "tags": {
+      "amenity": "restaurant"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/4583583498",
+     "name": null,
+     "name_en": "Marine Drive",
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/5784322705",
+     "name": "Marine Drive",
+     "name_en": null,
+     "tags": {
+      "amenity": "restaurant"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Juhu Beach",
+   "osm_matches": 6,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/9139931199",
+     "name": "Juhu Beach",
+     "name_en": "Juhu Beach",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/10296626450",
+     "name": "Juhu Beach",
+     "name_en": "Juhu Beach",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/151253238",
+     "name": "Juhu Beach",
+     "name_en": "Juhu Beach",
+     "tags": {
+      "natural": "beach"
+     },
+     "classification": "venue:beach",
+     "in_database": true
+    },
+    {
+     "ref": "way/371128479",
+     "name": "Danda-Juhu-Versova beach walk",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/608429347",
+     "name": "Juhu Beach",
+     "name_en": null,
+     "tags": {
+      "natural": "beach"
+     },
+     "classification": "venue:beach",
+     "in_database": true
+    },
+    {
+     "ref": "way/1454362369",
+     "name": "Danda-Juhu-Versova beach walk",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Marina Beach",
+   "osm_matches": 8,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/8869127868",
+     "name": "Pondy Marina",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/12137617372",
+     "name": "Marina Beach,Chennai",
+     "name_en": null,
+     "tags": {
+      "natural": "beach"
+     },
+     "classification": "venue:beach",
+     "in_database": true
+    },
+    {
+     "ref": "way/22902280",
+     "name": "Marina Beach",
+     "name_en": null,
+     "tags": {
+      "natural": "beach",
+      "wikidata": "Q673659"
+     },
+     "classification": "venue:beach",
+     "in_database": true
+    },
+    {
+     "ref": "way/31898960",
+     "name": "Marina Beach Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/1080629454",
+     "name": "Marina Beach Market",
+     "name_en": null,
+     "tags": {
+      "amenity": "marketplace"
+     },
+     "classification": "venue:market",
+     "in_database": true
+    },
+    {
+     "ref": "way/1130782013",
+     "name": "Marina Beach First Aid Centre",
+     "name_en": null,
+     "tags": {
+      "amenity": "doctors",
+      "building": "yes"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Kovalam Beach",
+   "osm_matches": 4,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/1704785116",
+     "name": "Kovalam beach",
+     "name_en": "Kovalam beach",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/2232505077",
+     "name": "Kovalam Beach",
+     "name_en": null,
+     "tags": {
+      "tourism": "hotel"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/10861674944",
+     "name": "Kovalam Beach",
+     "name_en": null,
+     "tags": {
+      "natural": "beach"
+     },
+     "classification": "venue:beach",
+     "in_database": true
+    },
+    {
+     "ref": "relation/1819656",
+     "name": "Kovalam Beach",
+     "name_en": "Covelong Beach",
+     "tags": {
+      "natural": "beach"
+     },
+     "classification": "venue:beach",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Radhanagar Beach",
+   "osm_matches": 5,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/4774274529",
+     "name": "Radhanagar beach",
+     "name_en": null,
+     "tags": {
+      "amenity": "bus_station"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/6047179",
+     "name": "Radhanagar Beach",
+     "name_en": null,
+     "tags": {
+      "natural": "beach"
+     },
+     "classification": "venue:beach",
+     "in_database": true
+    },
+    {
+     "ref": "relation/7132660",
+     "name": "Radhanagar beach - Havelock Jetty",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/7132661",
+     "name": "Havelock Jetty - Radhanagar beach",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/7132670",
+     "name": "Havelock Jetty - Radhanagar beach Bus",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Varkala Beach",
+   "osm_matches": 9,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/1461125106",
+     "name": "Parking Area - Varkala Beach",
+     "name_en": null,
+     "tags": {
+      "amenity": "toilets"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/2643092544",
+     "name": "Varkala Bamboo Village Beach Resort",
+     "name_en": null,
+     "tags": {
+      "tourism": "hotel"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3355366353",
+     "name": "Varkala Beach and Cliff",
+     "name_en": null,
+     "tags": {
+      "tourism": "viewpoint"
+     },
+     "classification": "venue:viewpoint",
+     "in_database": true
+    },
+    {
+     "ref": "node/11377876669",
+     "name": "Bus to Varkala beach",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/13468323180",
+     "name": "Beach Bum Varkala",
+     "name_en": null,
+     "tags": {
+      "tourism": "guest_house"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/236125267",
+     "name": "Papanasam Beach - Varkala Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Dal Lake",
+   "osm_matches": 8,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/10258509801",
+     "name": "Barista Cafe at Dal Lake",
+     "name_en": null,
+     "tags": {
+      "amenity": "cafe"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/11407114352",
+     "name": "Dal Lake, Naddi",
+     "name_en": null,
+     "tags": {
+      "tourism": "information"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/55672514",
+     "name": "Lake Dal Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/193660016",
+     "name": "Dal Lake",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "natural": "water",
+      "water": "lake"
+     },
+     "classification": "venue:lake",
+     "in_database": true
+    },
+    {
+     "ref": "way/283919354",
+     "name": "Keur Dal Lake",
+     "name_en": null,
+     "tags": {
+      "natural": "water",
+      "water": "lake"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/610925478",
+     "name": "Dal Lake",
+     "name_en": null,
+     "tags": {
+      "natural": "water",
+      "water": "lake"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Pangong Tso",
+   "osm_matches": 6,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "relation/952145",
+     "name": "班公错 སྤང་གོང་མཚོ།",
+     "name_en": "Pangong Tso",
+     "tags": {
+      "natural": "water",
+      "wikidata": "Q1032254",
+      "water": "lake"
+     },
+     "classification": "venue:lake",
+     "in_database": true
+    },
+    {
+     "ref": "relation/11244902",
+     "name": "Shyok to Pangong Tso",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/11272119",
+     "name": "班公湖中方声索地区 China Claiming Area in Pangong Tso",
+     "name_en": "Chinese claimed Pangong Tso area",
+     "tags": {
+      "boundary": "disputed"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/19887265",
+     "name": "Tangse to Pangong Tso",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/19894271",
+     "name": "Leh - Pangong Tso",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/19894297",
+     "name": "Tso Moriri to Pangong Tso",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Naini Lake",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/82889387",
+     "name": "Naini Lake",
+     "name_en": null,
+     "tags": {
+      "natural": "water",
+      "water": "lake"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/155441684",
+     "name": "Naini Lake",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "way/1189315016",
+     "name": "Naini Lake",
+     "name_en": null,
+     "tags": {
+      "natural": "water",
+      "water": "lake"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Rock Garden",
+   "osm_matches": 39,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2445991304",
+     "name": "Rock Garden",
+     "name_en": null,
+     "tags": {
+      "leisure": "park"
+     },
+     "classification": "venue:park",
+     "in_database": true
+    },
+    {
+     "ref": "node/4523827122",
+     "name": "Orvakal Rock Garden",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "wikidata": "Q16896220"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/4561293989",
+     "name": "Rock Garden",
+     "name_en": "Rock Garden",
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/6779803484",
+     "name": "Rock Garden",
+     "name_en": null,
+     "tags": {
+      "leisure": "garden"
+     },
+     "classification": "venue:garden",
+     "in_database": true
+    },
+    {
+     "ref": "node/7707961948",
+     "name": "Rock Garden",
+     "name_en": null,
+     "tags": {
+      "leisure": "garden"
+     },
+     "classification": "venue:garden",
+     "in_database": true
+    },
+    {
+     "ref": "node/8880331814",
+     "name": "Rock Garden",
+     "name_en": null,
+     "tags": {
+      "leisure": "park"
+     },
+     "classification": "venue:park",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Lalbagh Botanical Garden",
+   "osm_matches": 0,
+   "imported": false,
+   "matches": []
+  },
+  {
+   "query": "Cubbon Park",
+   "osm_matches": 28,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/428843493",
+     "name": "Cubbon Park Police Station",
+     "name_en": null,
+     "tags": {
+      "amenity": "police"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/452414811",
+     "name": "Corporation Circle (Cubbon Park)",
+     "name_en": "Corporation Circle (Cubbon Park)",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3343297219",
+     "name": "Cubbon Park",
+     "name_en": null,
+     "tags": {
+      "wikidata": "Q5192189"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/4979669577",
+     "name": "C: Cubbon Park",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/5760197798",
+     "name": "Cubbon Park",
+     "name_en": null,
+     "tags": {
+      "wikidata": "Q5192189"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/6400857555",
+     "name": "Cubbon Park",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Jim Corbett National Park",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "relation/16831555",
+     "name": "Jim Corbett National Park",
+     "name_en": null,
+     "tags": {
+      "leisure": "nature_reserve",
+      "boundary": "protected_area",
+      "wikidata": "Q949297"
+     },
+     "classification": "venue:national_park",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Kaziranga National Park",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/461731679",
+     "name": "Office of Kaziranga National Park",
+     "name_en": null,
+     "tags": {
+      "building": "office"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/1098675197",
+     "name": "Kaziranga National Orchid and Biodiversity Park",
+     "name_en": null,
+     "tags": {
+      "leisure": "park"
+     },
+     "classification": "venue:park",
+     "in_database": true
+    },
+    {
+     "ref": "relation/9483703",
+     "name": "Kaziranga National Park",
+     "name_en": null,
+     "tags": {
+      "boundary": "national_park",
+      "wikidata": "Q192764",
+      "heritage:operator": "whc"
+     },
+     "classification": "venue:national_park",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Ranthambore National Park",
+   "osm_matches": 0,
+   "imported": false,
+   "matches": []
+  },
+  {
+   "query": "Gir National Park",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "relation/21061186",
+     "name": "Gir National Park",
+     "name_en": null,
+     "tags": {
+      "leisure": "nature_reserve",
+      "boundary": "national_park",
+      "wikidata": "Q337028"
+     },
+     "classification": "venue:national_park",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Statue of Unity",
+   "osm_matches": 5,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/13275898822",
+     "name": "Statue of Unity",
+     "name_en": null,
+     "tags": {
+      "historic": "memorial",
+      "memorial": "statue"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    },
+    {
+     "ref": "way/614681966",
+     "name": "Statue of Unity",
+     "name_en": "Statue of Unity",
+     "tags": {
+      "tourism": "artwork",
+      "historic": "monument",
+      "wikidata": "Q7604504",
+      "building": "yes"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    },
+    {
+     "ref": "way/842382860",
+     "name": "Ticket Counter - Statue of Unity",
+     "name_en": null,
+     "tags": {
+      "building": "yes"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/842382866",
+     "name": "Statue of Unity Service Building",
+     "name_en": null,
+     "tags": {
+      "building": "yes"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/1283886078",
+     "name": "Fauntain of Statue of Unity | Unity Glow Garden",
+     "name_en": null,
+     "tags": {
+      "tourism": "artwork"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Ramanathaswamy Temple",
+   "osm_matches": 2,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/362706060",
+     "name": "Rameshwaram Ramanathaswamy Temple",
+     "name_en": "Rameshwaram Ramanathaswamy Temple",
+     "tags": {
+      "amenity": "place_of_worship",
+      "wikidata": "Q14565670",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    },
+    {
+     "ref": "way/1027345878",
+     "name": "Ramanathaswamy Temple",
+     "name_en": null,
+     "tags": {
+      "building": "temple"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Venkateswara Temple",
+   "osm_matches": 110,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/1339382251",
+     "name": "Sri Venkateswara Swamy Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/2531954648",
+     "name": "Sri Venkateswara Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/2623137364",
+     "name": "Venkateswara Swamy Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/2679187829",
+     "name": "Venkateswara Swamy Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/3388993954",
+     "name": "Venkateswara swami temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/4677931663",
+     "name": "sri venkateswara temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Somnath Temple",
+   "osm_matches": 13,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/3179784307",
+     "name": "Somnath Temple Main Gate",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3621467703",
+     "name": "Somnath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/4296653455",
+     "name": "Ahilyabai Holkar Somnath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/4496415976",
+     "name": "Mahadev Temple -Ghela Somnath",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/5345061067",
+     "name": "Somnath Mahadev Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/10966170469",
+     "name": "Somnath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Vaishno Devi",
+   "osm_matches": 33,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2671401164",
+     "name": "Shri Mata Vaishno Devi Katra",
+     "name_en": null,
+     "tags": {
+      "wikidata": "Q16893189"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/3500459170",
+     "name": "Vaishno Devi Mataji Mandir",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/4192372021",
+     "name": "Vaishno Devi",
+     "name_en": null,
+     "tags": {
+      "place": "village",
+      "wikidata": "Q611371"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/6967042902",
+     "name": "Maa Vaishno Devi",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/7850215295",
+     "name": "Maa Vaishno Devi Charitable Hospital",
+     "name_en": null,
+     "tags": {
+      "amenity": "hospital"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/9489753023",
+     "name": "Mata Vaishno Devi Mandir",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Kedarnath Temple",
+   "osm_matches": 9,
+   "imported": false,
+   "matches": [
+    {
+     "ref": "node/3532154120",
+     "name": "Kedarnath temple",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/8841621923",
+     "name": "Kedarnath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/9923785512",
+     "name": "Kedarnath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/12645476199",
+     "name": "Mhasoba Kedarnath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/169828840",
+     "name": "Kedarnath Temple Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/894717545",
+     "name": "Kedarnath temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "building": "yes",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Badrinath Temple",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/6299160385",
+     "name": null,
+     "name_en": "Badrinath Temple",
+     "tags": {
+      "amenity": "place_of_worship"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "node/10595859573",
+     "name": "Badrinath Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "way/186130667",
+     "name": "Badrinath Badrinarayana Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "wikidata": "Q799695",
+      "building": "yes",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Jantar Mantar",
+   "osm_matches": 10,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2323525293",
+     "name": "Jantar Mantar Entry",
+     "name_en": "Jantar Mantar Entry",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/9214974876",
+     "name": "Jantar Mantar",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/14058709890",
+     "name": "Astronomical Observatory, Jaipur (Jantar Mantar)",
+     "name_en": "Astronomical Observatory, Jaipur (Jantar Mantar)",
+     "tags": {
+      "tourism": "information"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/24583493",
+     "name": "Jantar Mantar Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/24583494",
+     "name": "Jantar Mantar Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/24583495",
+     "name": "Jantar Mantar Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Fatehpur Sikri",
+   "osm_matches": 21,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/568383174",
+     "name": "Fatehpur Sikri",
+     "name_en": "Fatehpur Sikri",
+     "tags": {
+      "place": "town",
+      "wikidata": "Q179046"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/2442516178",
+     "name": "Phatehpur Sikri",
+     "name_en": "Fatehpur Sikri",
+     "tags": {
+      "amenity": "bus_station"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/2652093090",
+     "name": "Fatehpur Sikri",
+     "name_en": "Fatehpur Sikri",
+     "tags": {
+      "wikidata": "Q24949661"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/7184807162",
+     "name": "CHC Fatehpur Sikri",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/7344157222",
+     "name": "Tickets Fatehpur Sikri Fort",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/86416186",
+     "name": "Fatehpur Sikri Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Agra Fort",
+   "osm_matches": 16,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/8429644352",
+     "name": "Agra Fort",
+     "name_en": "Agra Fort",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/8429644353",
+     "name": "Agra Fort",
+     "name_en": "Agra Fort",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/8429644354",
+     "name": "Agra Fort",
+     "name_en": "Agra Fort",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/8429644355",
+     "name": "Agra Fort",
+     "name_en": "Agra Fort",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/8429644356",
+     "name": "Agra Fort",
+     "name_en": "Agra Fort",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/8429644357",
+     "name": "Agra Fort",
+     "name_en": "Agra Fort",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Chittorgarh Fort",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/5805830855",
+     "name": null,
+     "name_en": "Chittorgarh Fort Haveli (Real Location)",
+     "tags": {
+      "tourism": "guest_house"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/12409747274",
+     "name": "Chittorgarh Fort",
+     "name_en": null,
+     "tags": {
+      "tourism": "information"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/782250688",
+     "name": "Chittorgarh Fort",
+     "name_en": "Chittorgarh Fort",
+     "tags": {
+      "historic": "fort",
+      "heritage": "1",
+      "wikidata": "Q3695769",
+      "heritage:operator": "whc"
+     },
+     "classification": "venue:fort",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Gwalior Fort",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/171185148",
+     "name": "Gwalior Fort",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "historic": "castle",
+      "wikidata": "Q2487545"
+     },
+     "classification": "venue:fort",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Shore Temple",
+   "osm_matches": 2,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/370135158",
+     "name": "Mamallapuram Shore Temple",
+     "name_en": null,
+     "tags": {
+      "historic": "heritage",
+      "amenity": "place_of_worship",
+      "wikidata": "Q1144279",
+      "building": "temple",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    },
+    {
+     "ref": "way/390473765",
+     "name": "Shore Temple Complex, Mahabalipuram",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "historic": "archaeological_site",
+      "heritage": "1",
+      "wikidata": "Q1144279"
+     },
+     "classification": "venue:archaeological_site",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Sun Temple Modhera",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/3902218899",
+     "name": "Modhera Sun Temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "wikidata": "Q2570737",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    },
+    {
+     "ref": "way/911907327",
+     "name": "Modhera Sun temple",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "building": "temple",
+      "religion": "hindu"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": false
+    },
+    {
+     "ref": "relation/8331100",
+     "name": "Modhera Sun Temple",
+     "name_en": null,
+     "tags": {
+      "heritage": "yes",
+      "wikidata": "Q2570737"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Rani ki Vav",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/673179151",
+     "name": "Rani-ki-Vav (Queen's Stepwell)",
+     "name_en": "Rani-ki-Vav (Queen's Stepwell)",
+     "tags": {
+      "tourism": "attraction",
+      "historic": "ruins",
+      "man_made": "water_well",
+      "wikidata": "Q7293002",
+      "heritage:operator": "whc"
+     },
+     "classification": "venue:historic_site",
+     "in_database": true
+    },
+    {
+     "ref": "way/673179155",
+     "name": "Rani Ki Vav",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "way/1237382948",
+     "name": "Rani Ki Vav",
+     "name_en": null,
+     "tags": {
+      "leisure": "park"
+     },
+     "classification": "venue:park",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Nahargarh Fort",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/3167058511",
+     "name": "Nahargarh Fort",
+     "name_en": null,
+     "tags": {
+      "tourism": "hotel"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/4394275790",
+     "name": null,
+     "name_en": "Nahargarh Fort",
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "way/382875280",
+     "name": "Nahargarh Fort Road",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Bara Imambara",
+   "osm_matches": 3,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/12751882251",
+     "name": "Bara Imambara Rumi Gate",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/212500740",
+     "name": "Bara Imambara",
+     "name_en": null,
+     "tags": {
+      "amenity": "place_of_worship",
+      "building": "yes",
+      "religion": "muslim"
+     },
+     "classification": "rejected:not_notable",
+     "in_database": true
+    },
+    {
+     "ref": "way/212500767",
+     "name": "Naubatkhana Bada Imambara",
+     "name_en": "Bara Imambara",
+     "tags": {
+      "tourism": "attraction",
+      "historic": "monument"
+     },
+     "classification": "venue:monument",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Lingaraj Temple",
+   "osm_matches": 4,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/6797410439",
+     "name": "Lingaraj Temple Road",
+     "name_en": null,
+     "tags": {
+      "wikidata": "Q6553781"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/225868292",
+     "name": "Lord Lingaraj Temple",
+     "name_en": null,
+     "tags": {
+      "historic": "archaeological_site",
+      "amenity": "place_of_worship",
+      "wikidata": "Q2365530",
+      "religion": "hindu"
+     },
+     "classification": "venue:religious_site",
+     "in_database": true
+    },
+    {
+     "ref": "way/246412910",
+     "name": "Lingaraj Temple Road P.H.",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/3327851",
+     "name": "Lingaraj Temple Road P.H.",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Chilika Lake",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "relation/1917079",
+     "name": "Chilika Lake",
+     "name_en": null,
+     "tags": {
+      "natural": "water",
+      "wikidata": "Q2047322",
+      "water": "lagoon"
+     },
+     "classification": "venue:lake",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Loktak Lake",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "relation/9207024",
+     "name": "Loktak Lake",
+     "name_en": null,
+     "tags": {
+      "natural": "water",
+      "wikidata": "Q2995601",
+      "water": "lake"
+     },
+     "classification": "venue:lake",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Hussain Sagar",
+   "osm_matches": 6,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2208170420",
+     "name": "Hussain Sagar Junction",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/14481876701",
+     "name": "Park - Hussain Sagar",
+     "name_en": null,
+     "tags": {
+      "leisure": "park"
+     },
+     "classification": "venue:park",
+     "in_database": true
+    },
+    {
+     "ref": "relation/2833155",
+     "name": "Hussain Sagar",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "natural": "water",
+      "wikidata": "Q3275994",
+      "water": "lake"
+     },
+     "classification": "venue:lake",
+     "in_database": true
+    },
+    {
+     "ref": "relation/11218714",
+     "name": "Train SuperFast Express 12702: Hyderabad → Mumbai CSMT",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/11218836",
+     "name": "Train SuperFast Express 12701: Mumbai CSMT → Hyderabad",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "relation/11218837",
+     "name": "Train SuperFast Express 12701/2: Mumbai CSMT ↔ Hyderabad",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Bekal Fort",
+   "osm_matches": 15,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/7016742498",
+     "name": "ബേക്കൽ കോട്ട",
+     "name_en": "Bekal Fort",
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/7117055343",
+     "name": "Bekal Fort Homestay",
+     "name_en": null,
+     "tags": {
+      "tourism": "guest_house"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/7448717347",
+     "name": "Bekal Fort",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/7448717348",
+     "name": "Bekal Fort",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/8802893371",
+     "name": "Bekal Fort",
+     "name_en": null,
+     "tags": {
+      "wikidata": "Q17049665"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "node/9589899593",
+     "name": "Bekal Fort Inn",
+     "name_en": null,
+     "tags": {
+      "tourism": "hotel"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Athirappilly Falls",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/2013145760",
+     "name": "Athirappilly and Vazhachal Waterfalls",
+     "name_en": "Athirappilly Falls",
+     "tags": {
+      "tourism": "attraction",
+      "waterway": "waterfall",
+      "wikidata": "Q37563"
+     },
+     "classification": "venue:waterfall",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Jog Falls",
+   "osm_matches": 9,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/459795464",
+     "name": "Jog Falls",
+     "name_en": null,
+     "tags": {
+      "waterway": "waterfall",
+      "wikidata": "Q672241"
+     },
+     "classification": "venue:waterfall",
+     "in_database": true
+    },
+    {
+     "ref": "node/459795469",
+     "name": "Jog Falls View ( British Bungalow )",
+     "name_en": null,
+     "tags": {
+      "tourism": "viewpoint"
+     },
+     "classification": "venue:viewpoint",
+     "in_database": true
+    },
+    {
+     "ref": "node/1384974174",
+     "name": "Jog Falls View",
+     "name_en": null,
+     "tags": {
+      "tourism": "viewpoint"
+     },
+     "classification": "venue:viewpoint",
+     "in_database": true
+    },
+    {
+     "ref": "node/1384978636",
+     "name": "Jog Falls Entrance",
+     "name_en": null,
+     "tags": {
+      "tourism": "information"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/38771119",
+     "name": "Road to Jog Falls View",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/156935729",
+     "name": "Sirsi - Jog Falls Highway",
+     "name_en": "Sirsi - Jog Falls Highway",
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Nohkalikai Falls",
+   "osm_matches": 5,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/3933644720",
+     "name": "Nohkalikai Falls",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction",
+      "waterway": "waterfall",
+      "wikidata": "Q3631209"
+     },
+     "classification": "venue:waterfall",
+     "in_database": true
+    },
+    {
+     "ref": "node/4905465858",
+     "name": "Nohkalikai Falls View Point",
+     "name_en": null,
+     "tags": {
+      "tourism": "viewpoint"
+     },
+     "classification": "venue:viewpoint",
+     "in_database": true
+    },
+    {
+     "ref": "node/6203901293",
+     "name": "Top of Nohkalikai Falls Trailhead",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/662697522",
+     "name": "Top of Nohkalikai Falls Trail",
+     "name_en": null,
+     "tags": {
+      "natural": "bare_rock"
+     },
+     "classification": "not_a_candidate",
+     "in_database": false
+    },
+    {
+     "ref": "way/662697523",
+     "name": "Top of Nohkalikai Falls Trail",
+     "name_en": null,
+     "tags": {},
+     "classification": "not_a_candidate",
+     "in_database": false
+    }
+   ]
+  },
+  {
+   "query": "Rohtang Pass",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/1697618706",
+     "name": "Rohtang Pass",
+     "name_en": "Rohtang Pass",
+     "tags": {
+      "natural": "saddle",
+      "wikidata": "Q633415"
+     },
+     "classification": "venue:mountain_pass",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Tsomgo Lake",
+   "osm_matches": 1,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "way/473531836",
+     "name": "Tsomgo lake",
+     "name_en": "Tsomgo Lake",
+     "tags": {
+      "tourism": "attraction",
+      "natural": "water",
+      "wikidata": "Q542864",
+      "water": "lake"
+     },
+     "classification": "venue:lake",
+     "in_database": true
+    }
+   ]
+  },
+  {
+   "query": "Living Root Bridge",
+   "osm_matches": 6,
+   "imported": true,
+   "matches": [
+    {
+     "ref": "node/5352561190",
+     "name": "Living Root Bridge",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/5352612521",
+     "name": "Jingkieng Nongriat Living Root Bridge",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/5359722902",
+     "name": "Living root bridge",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/7003699685",
+     "name": "Double-decker living root bridge & waterfall",
+     "name_en": null,
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    },
+    {
+     "ref": "node/7007748185",
+     "name": "Living root bridge",
+     "name_en": null,
+     "tags": {
+      "tourism": "viewpoint"
+     },
+     "classification": "venue:viewpoint",
+     "in_database": true
+    },
+    {
+     "ref": "way/556878336",
+     "name": null,
+     "name_en": "Zingmaham Living Root Bridge",
+     "tags": {
+      "tourism": "attraction"
+     },
+     "classification": "venue:tourist_attraction",
+     "in_database": true
+    }
+   ]
+  }
+ ],
+ "spot_summary": {
+  "total": 75,
+  "imported": 69,
+  "not_in_osm_by_name": 4
+ },
+ "uncovered_named_values": {
+  "place": [
+   {
+    "value": "village",
+    "count": 13465,
+    "with_wikidata_or_wikipedia": 13464
+   },
+   {
+    "value": "town",
+    "count": 2932,
+    "with_wikidata_or_wikipedia": 2932
+   },
+   {
+    "value": "hamlet",
+    "count": 2643,
+    "with_wikidata_or_wikipedia": 2642
+   },
+   {
+    "value": "suburb",
+    "count": 901,
+    "with_wikidata_or_wikipedia": 901
+   },
+   {
+    "value": "city",
+    "count": 514,
+    "with_wikidata_or_wikipedia": 514
+   },
+   {
+    "value": "neighbourhood",
+    "count": 216,
+    "with_wikidata_or_wikipedia": 215
+   },
+   {
+    "value": "locality",
+    "count": 80,
+    "with_wikidata_or_wikipedia": 78
+   },
+   {
+    "value": "quarter",
+    "count": 53,
+    "with_wikidata_or_wikipedia": 53
+   },
+   {
+    "value": "state",
+    "count": 35,
+    "with_wikidata_or_wikipedia": 35
+   },
+   {
+    "value": "subdistrict",
+    "count": 17,
+    "with_wikidata_or_wikipedia": 17
+   },
+   {
+    "value": "isolated_dwelling",
+    "count": 14,
+    "with_wikidata_or_wikipedia": 14
+   },
+   {
+    "value": "region",
+    "count": 14,
+    "with_wikidata_or_wikipedia": 14
+   },
+   {
+    "value": "district",
+    "count": 13,
+    "with_wikidata_or_wikipedia": 13
+   },
+   {
+    "value": "county",
+    "count": 11,
+    "with_wikidata_or_wikipedia": 11
+   },
+   {
+    "value": "archipelago",
+    "count": 9,
+    "with_wikidata_or_wikipedia": 9
+   },
+   {
+    "value": "sea",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 4
+   },
+   {
+    "value": "borough",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 4
+   },
+   {
+    "value": "square",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 3
+   },
+   {
+    "value": "state_district",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "country",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "historical_division",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "city_block",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "Bengaluru",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "vendore",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "municipality",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   }
+  ],
+  "amenity": [
+   {
+    "value": "library",
+    "count": 5549,
+    "with_wikidata_or_wikipedia": 27
+   },
+   {
+    "value": "theatre",
+    "count": 1364,
+    "with_wikidata_or_wikipedia": 18
+   },
+   {
+    "value": "townhall",
+    "count": 754,
+    "with_wikidata_or_wikipedia": 7
+   },
+   {
+    "value": "fountain",
+    "count": 198,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "clock",
+    "count": 54,
+    "with_wikidata_or_wikipedia": 2
+   }
+  ],
+  "tourism": [
+   {
+    "value": "hotel",
+    "count": 15046,
+    "with_wikidata_or_wikipedia": 198
+   },
+   {
+    "value": "hostel",
+    "count": 5452,
+    "with_wikidata_or_wikipedia": 35
+   },
+   {
+    "value": "guest_house",
+    "count": 5283,
+    "with_wikidata_or_wikipedia": 14
+   },
+   {
+    "value": "apartment",
+    "count": 1532,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "camp_site",
+    "count": 1333,
+    "with_wikidata_or_wikipedia": 3
+   },
+   {
+    "value": "information",
+    "count": 949,
+    "with_wikidata_or_wikipedia": 3
+   },
+   {
+    "value": "motel",
+    "count": 647,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "chalet",
+    "count": 257,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "artwork",
+    "count": 102,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "alpine_hut",
+    "count": 88,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "wilderness_hut",
+    "count": 50,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "camp_pitch",
+    "count": 40,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "yes",
+    "count": 38,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "caravan_site",
+    "count": 17,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "resort",
+    "count": 8,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "responsible",
+    "count": 6,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "cabin",
+    "count": 6,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "beach",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "homestay",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "trail_riding_station",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "place_of_worship",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "safari_park",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "service",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "cave",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "village",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "holiday_camp",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "Place of worship/Dharamshala",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "landmark",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "club",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "hotel;hostel",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "cruises",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "market",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "restaurant",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "boro haflong",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "children park",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "home_stay",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "religious",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "attraction_:_via_Kalladathanni_Vattathil_water_fall",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "Hotel_/_B_&_B",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "guest_house;hotel",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   }
+  ],
+  "waterway": [
+   {
+    "value": "stream",
+    "count": 22932,
+    "with_wikidata_or_wikipedia": 56
+   },
+   {
+    "value": "river",
+    "count": 12315,
+    "with_wikidata_or_wikipedia": 718
+   },
+   {
+    "value": "canal",
+    "count": 6668,
+    "with_wikidata_or_wikipedia": 54
+   },
+   {
+    "value": "weir",
+    "count": 1578,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "drain",
+    "count": 1197,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "dam",
+    "count": 917,
+    "with_wikidata_or_wikipedia": 146
+   },
+   {
+    "value": "ditch",
+    "count": 340,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "boatyard",
+    "count": 69,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "tidal_channel",
+    "count": 41,
+    "with_wikidata_or_wikipedia": 4
+   },
+   {
+    "value": "construction",
+    "count": 35,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "basin",
+    "count": 24,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "yes",
+    "count": 15,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "lock_gate",
+    "count": 12,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "dock",
+    "count": 10,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "sluice_gate",
+    "count": 9,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "fuel",
+    "count": 8,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "rapids",
+    "count": 6,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "collection",
+    "count": 5,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "access_point",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "check_dam",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "flowline",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "drainage_system",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "pressurised",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "river_basin",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "fish_pass",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "water_point",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "Aki Canal",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "turning_point",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "derelict_canal",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "watershed",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "river_section",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   }
+  ],
+  "landuse": [
+   {
+    "value": "industrial",
+    "count": 354,
+    "with_wikidata_or_wikipedia": 354
+   },
+   {
+    "value": "commercial",
+    "count": 225,
+    "with_wikidata_or_wikipedia": 64
+   },
+   {
+    "value": "residential",
+    "count": 123,
+    "with_wikidata_or_wikipedia": 104
+   },
+   {
+    "value": "religious",
+    "count": 98,
+    "with_wikidata_or_wikipedia": 97
+   },
+   {
+    "value": "military",
+    "count": 82,
+    "with_wikidata_or_wikipedia": 82
+   },
+   {
+    "value": "education",
+    "count": 67,
+    "with_wikidata_or_wikipedia": 67
+   },
+   {
+    "value": "railway",
+    "count": 26,
+    "with_wikidata_or_wikipedia": 26
+   },
+   {
+    "value": "forest",
+    "count": 24,
+    "with_wikidata_or_wikipedia": 24
+   },
+   {
+    "value": "institutional",
+    "count": 22,
+    "with_wikidata_or_wikipedia": 22
+   },
+   {
+    "value": "cemetery",
+    "count": 16,
+    "with_wikidata_or_wikipedia": 15
+   },
+   {
+    "value": "construction",
+    "count": 12,
+    "with_wikidata_or_wikipedia": 11
+   },
+   {
+    "value": "recreation_ground",
+    "count": 11,
+    "with_wikidata_or_wikipedia": 11
+   },
+   {
+    "value": "hospital",
+    "count": 9,
+    "with_wikidata_or_wikipedia": 9
+   },
+   {
+    "value": "college",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 4
+   },
+   {
+    "value": "reservoir",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 4
+   },
+   {
+    "value": "farmland",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 3
+   },
+   {
+    "value": "quarry",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 4
+   },
+   {
+    "value": "landfill",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 3
+   },
+   {
+    "value": "grass",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "meadow",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "office",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "stadium",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "school",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "brownfield",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "yes",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "farmyard",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "Vivanta by taj Surajkund",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "university",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "governmental",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "hospitality",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "orchard",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "Sarovar Portico",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   }
+  ],
+  "leisure": [
+   {
+    "value": "pitch",
+    "count": 3792,
+    "with_wikidata_or_wikipedia": 8
+   },
+   {
+    "value": "playground",
+    "count": 3346,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "fitness_centre",
+    "count": 2160,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "sports_centre",
+    "count": 1462,
+    "with_wikidata_or_wikipedia": 29
+   },
+   {
+    "value": "resort",
+    "count": 1157,
+    "with_wikidata_or_wikipedia": 6
+   },
+   {
+    "value": "stadium",
+    "count": 1077,
+    "with_wikidata_or_wikipedia": 114
+   },
+   {
+    "value": "swimming_pool",
+    "count": 688,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "track",
+    "count": 169,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "dance",
+    "count": 141,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "garden",
+    "count": 140,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "sports_hall",
+    "count": 129,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "fishing",
+    "count": 118,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "golf_course",
+    "count": 111,
+    "with_wikidata_or_wikipedia": 10
+   },
+   {
+    "value": "common",
+    "count": 96,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "amusement_arcade",
+    "count": 74,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "recreation_ground",
+    "count": 57,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "outdoor_seating",
+    "count": 55,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "beach_resort",
+    "count": 49,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "indoor_play",
+    "count": 42,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "fitness_station",
+    "count": 41,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "marina",
+    "count": 34,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "schoolyard",
+    "count": 25,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "horse_riding",
+    "count": 24,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "adult_gaming_centre",
+    "count": 16,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "bandstand",
+    "count": 15,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "escape_game",
+    "count": 14,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "hackerspace",
+    "count": 13,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "dog_park",
+    "count": 13,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "yes",
+    "count": 12,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "bleachers",
+    "count": 12,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "bird_hide",
+    "count": 11,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "bowling_alley",
+    "count": 8,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "bathing_place",
+    "count": 8,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "slipway",
+    "count": 7,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "social_club",
+    "count": 6,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "swimming_area",
+    "count": 5,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "wildlife_hide",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "trampoline_park",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "wellness",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "lawn",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   }
+  ],
+  "man_made": [
+   {
+    "value": "works",
+    "count": 2347,
+    "with_wikidata_or_wikipedia": 6
+   },
+   {
+    "value": "surveillance",
+    "count": 1438,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "water_tower",
+    "count": 578,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "bridge",
+    "count": 435,
+    "with_wikidata_or_wikipedia": 29
+   },
+   {
+    "value": "water_well",
+    "count": 417,
+    "with_wikidata_or_wikipedia": 4
+   },
+   {
+    "value": "water_works",
+    "count": 346,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "tower",
+    "count": 319,
+    "with_wikidata_or_wikipedia": 12
+   },
+   {
+    "value": "wastewater_plant",
+    "count": 299,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "pumping_station",
+    "count": 292,
+    "with_wikidata_or_wikipedia": 3
+   },
+   {
+    "value": "storage_tank",
+    "count": 203,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "pipeline",
+    "count": 146,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "pier",
+    "count": 109,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "survey_point",
+    "count": 101,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "cross",
+    "count": 70,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "water_tap",
+    "count": 64,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "monitoring_station",
+    "count": 52,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "cairn",
+    "count": 50,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "observatory",
+    "count": 49,
+    "with_wikidata_or_wikipedia": 4
+   },
+   {
+    "value": "mast",
+    "count": 46,
+    "with_wikidata_or_wikipedia": 8
+   },
+   {
+    "value": "charge_point",
+    "count": 41,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "antenna",
+    "count": 35,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "flagpole",
+    "count": 30,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "reservoir_covered",
+    "count": 26,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "silo",
+    "count": 24,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "dyke",
+    "count": 24,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "tunnel",
+    "count": 23,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "fuel_pump",
+    "count": 20,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "embankment",
+    "count": 20,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "communications_tower",
+    "count": 18,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "chimney",
+    "count": 18,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "yes",
+    "count": 18,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "petroleum_well",
+    "count": 17,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "street_cabinet",
+    "count": 15,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "beacon",
+    "count": 14,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "telescope",
+    "count": 13,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "quay",
+    "count": 13,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "gantry",
+    "count": 12,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "pond",
+    "count": 10,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "breakwater",
+    "count": 10,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "ceremonial_gate",
+    "count": 9,
+    "with_wikidata_or_wikipedia": 0
+   }
+  ],
+  "natural": [
+   {
+    "value": "water",
+    "count": 27222,
+    "with_wikidata_or_wikipedia": 90
+   },
+   {
+    "value": "tree",
+    "count": 3216,
+    "with_wikidata_or_wikipedia": 8
+   },
+   {
+    "value": "wood",
+    "count": 885,
+    "with_wikidata_or_wikipedia": 31
+   },
+   {
+    "value": "spring",
+    "count": 516,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "grassland",
+    "count": 412,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "scrub",
+    "count": 204,
+    "with_wikidata_or_wikipedia": 10
+   },
+   {
+    "value": "bare_rock",
+    "count": 101,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "cliff",
+    "count": 67,
+    "with_wikidata_or_wikipedia": 3
+   },
+   {
+    "value": "hill",
+    "count": 52,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "ridge",
+    "count": 50,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "heath",
+    "count": 30,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "mountain_range",
+    "count": 27,
+    "with_wikidata_or_wikipedia": 10
+   },
+   {
+    "value": "coastline",
+    "count": 25,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "pond",
+    "count": 23,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "sand",
+    "count": 20,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "tree_row",
+    "count": 19,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "yes",
+    "count": 16,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "reef",
+    "count": 14,
+    "with_wikidata_or_wikipedia": 3
+   },
+   {
+    "value": "strait",
+    "count": 11,
+    "with_wikidata_or_wikipedia": 5
+   },
+   {
+    "value": "mud",
+    "count": 10,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "shrub",
+    "count": 8,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "tree_stump",
+    "count": 6,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "plain",
+    "count": 5,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "fell",
+    "count": 5,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "peninsula",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 4
+   },
+   {
+    "value": "land",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "plateau",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "scree",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "cave",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "lake",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "grass",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "atoll",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "high-water",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "landform",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "arete",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "shingle",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "forest",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "landslide",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "shoal",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "Laxman Jhula Rishikesh  Pincode 249192",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   }
+  ],
+  "historic": [
+   {
+    "value": "wayside_shrine",
+    "count": 234,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "wayside_cross",
+    "count": 142,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "boundary_stone",
+    "count": 49,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "memorial",
+    "count": 49,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "stone",
+    "count": 11,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "milestone",
+    "count": 8,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "district",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "grave",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   }
+  ],
+  "boundary": [
+   {
+    "value": "administrative",
+    "count": 69088,
+    "with_wikidata_or_wikipedia": 7949
+   },
+   {
+    "value": "local_authority",
+    "count": 14264,
+    "with_wikidata_or_wikipedia": 11521
+   },
+   {
+    "value": "forest",
+    "count": 1756,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "political",
+    "count": 331,
+    "with_wikidata_or_wikipedia": 125
+   },
+   {
+    "value": "postal_code",
+    "count": 281,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "water_distribution",
+    "count": 200,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "protected_area",
+    "count": 194,
+    "with_wikidata_or_wikipedia": 72
+   },
+   {
+    "value": "disputed",
+    "count": 90,
+    "with_wikidata_or_wikipedia": 20
+   },
+   {
+    "value": "place",
+    "count": 43,
+    "with_wikidata_or_wikipedia": 4
+   },
+   {
+    "value": "claim",
+    "count": 17,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "region",
+    "count": 10,
+    "with_wikidata_or_wikipedia": 3
+   },
+   {
+    "value": "special_economic_zone",
+    "count": 9,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "village",
+    "count": 8,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "public_transport",
+    "count": 8,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "forest_compartment",
+    "count": 7,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "administrative_cooperation",
+    "count": 6,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "yes",
+    "count": 5,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "residential",
+    "count": 5,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "marker",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "wall",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "census",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "historic",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "hazard",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "landuse",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "timezone",
+    "count": 4,
+    "with_wikidata_or_wikipedia": 2
+   },
+   {
+    "value": "town",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "military",
+    "count": 3,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "admin",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "legal",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "exclave",
+    "count": 2,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "Pipra Block",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "Borgaon Zilla Parishad School",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "urban",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "lot",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "Kawoosa Khalisa",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "reside",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "educational",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "ward",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "religious",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "ceasefire",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   }
+  ],
+  "heritage": [
+   {
+    "value": "yes",
+    "count": 14,
+    "with_wikidata_or_wikipedia": 3
+   },
+   {
+    "value": "no",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "Bengaluru",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   },
+   {
+    "value": "padal petra sthalam",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 1
+   },
+   {
+    "value": "local",
+    "count": 1,
+    "with_wikidata_or_wikipedia": 0
+   }
+  ]
+ },
+ "not_notable_signals": {
+  "religious_site": {
+   "total": 54380,
+   "building": 19747,
+   "name:en": 1430,
+   "description": 434,
+   "website": 279,
+   "start_date": 59,
+   "image": 55,
+   "tourism": 15,
+   "heritage:website": 2,
+   "ref:ipa": 2
+  },
+  "landmark": {
+   "total": 1990,
+   "tourism": 1950,
+   "name:en": 188,
+   "description": 25,
+   "start_date": 19,
+   "building": 13,
+   "image": 11,
+   "wikimedia_commons": 8,
+   "website": 4
+  },
+  "mountain_pass": {
+   "total": 1795,
+   "name:en": 141,
+   "description": 11,
+   "website": 4,
+   "tourism": 1
+  },
+  "island": {
+   "total": 254,
+   "name:en": 25,
+   "ref:dwiep": 11,
+   "website": 3,
+   "description": 2,
+   "building": 1,
+   "image": 1
+  },
+  "bay": {
+   "total": 45,
+   "name:en": 2
+  },
+  "mountain_peak": {
+   "total": 3428,
+   "name:en": 418,
+   "description": 89,
+   "image": 10,
+   "website": 4
+  },
+  "natural_attraction": {
+   "total": 699,
+   "name:en": 46,
+   "description": 12,
+   "image": 2
+  },
+  "historic_site": {
+   "total": 1072,
+   "historic": 1072,
+   "building": 359,
+   "name:en": 43,
+   "start_date": 24,
+   "description": 21,
+   "website": 7,
+   "tourism": 7,
+   "image": 2,
+   "ref:old": 2
+  },
+  "monument": {
+   "total": 477,
+   "historic": 477,
+   "name:en": 42,
+   "description": 9,
+   "building": 8,
+   "tourism": 6,
+   "start_date": 6,
+   "website": 2
+  },
+  "shopping_district": {
+   "total": 937,
+   "website": 75,
+   "description": 27,
+   "building": 20,
+   "tourism": 9,
+   "name:en": 6,
+   "image": 2,
+   "start_date": 2,
+   "wikimedia_commons": 1
+  },
+  "valley": {
+   "total": 43,
+   "description": 2,
+   "image": 2,
+   "tourism": 1,
+   "website": 1
+  },
+  "lake": {
+   "total": 3587,
+   "name:en": 109,
+   "description": 37,
+   "website": 4,
+   "start_date": 2,
+   "building": 2,
+   "tourism": 1
+  },
+  "heritage_site": {
+   "total": 23,
+   "heritage:operator": 46,
+   "heritage": 23,
+   "heritage:website": 23,
+   "ref:nmma": 23,
+   "building": 10,
+   "start_date": 3,
+   "website": 3,
+   "tourism": 2
+  }
+ }
+}

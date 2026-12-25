@@ -51,8 +51,12 @@ data class Money(val amountMinor: Long, val currency: String) {
     }
 }
 
-/** Cursor-paginated page. [nextCursor] null means there are no more items. */
-data class Page<T>(val items: List<T>, val nextCursor: String?)
+/**
+ * Cursor-paginated page. [nextCursor] null means there are no more items.
+ * [attributions] are the distinct data sources of the items for the list's credit line (contract 0.6.0
+ * `attributions` on destination pages and search); empty for other lists and when the server sent none.
+ */
+data class Page<T>(val items: List<T>, val nextCursor: String?, val attributions: List<Attribution> = emptyList())
 
 /**
  * Licence and source attribution that must be displayed with the content it belongs to
@@ -65,6 +69,12 @@ data class Attribution(
     /** Text that must be shown with the content. */
     val text: String,
     val sourceUrl: String?,
+    /** Page to link from [text] (OpenStreetMap: openstreetmap.org/copyright). Contract 0.6.0. */
+    val attributionUrl: String? = null,
+    /** ODbL sources only: the ODbL 4.3 notice, shown where source and licence details are listed. */
+    val licenseNotice: String? = null,
+    /** ODbL sources only: where ROVA offers its OpenStreetMap-derived database. Null until published. */
+    val databaseUrl: String? = null,
 )
 
 /** An authorized destination photo. Only real, licensed photos of the labelled place. */

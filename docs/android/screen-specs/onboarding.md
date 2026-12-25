@@ -105,7 +105,7 @@ Motion (rules §4): reveal the cutouts one at a time, connect them with the dott
 | "R O V A" | Removed | As page 1. |
 | "SKIP" | Static | As page 1. |
 | "Go beyond the obvious." | Static | Matches rules §4. |
-| "Discover hidden gems and local experiences." | Static, **partly removed** | Rules §4 approve this sentence, but `KIRO_LOCAL.md` excludes Local Experiences and wins. Remove "and local experiences". Interim deletion-only text: "Discover hidden gems." Recorded as **A-COPY-02**. Second issue: rules §7 say "Never imply the hidden-gems feature is free through the introduction." Hidden Gems is Plus. The deletion-only sentence names a Plus feature on the first-run flow with no Plus marker. It does not say "free", so it is used in the interim, but the owner should approve final copy under A-COPY-02. Do not invent a replacement sentence. |
+| "Discover hidden gems and local experiences." | Static, **partly removed** | Rules §4 approve this sentence, but `KIRO_LOCAL.md` excludes Local Experiences and wins. Remove "and local experiences". Interim deletion-only text: "Discover hidden gems." Recorded as **A-COPY-02**. Second issue: rules §7 say "Never imply the hidden-gems feature is free through the introduction." Hidden Gems is Plus. The deletion-only sentence names a Plus feature on the first-run flow with no Plus marker. It does not say "free". **Owner decision 2026-12-25: keep "Discover hidden gems." as the final copy** (A-COPY-02 resolved). |
 
 Illustration note: the market stall depicts "a local market", which rules §4 list as approved art. It is scenery, not a Local Experiences feature. Keep it. The art must not carry booking, price or experience labels.
 
@@ -172,7 +172,7 @@ None. The intro is static, bundled and works offline.
 | Discrepancy | Resolution |
 |---|---|
 | Spaced "R O V A" letters in the header | Canonical `RovaWordmark`. A-BRAND-01. |
-| Page 2 body names "local experiences" | Removed. A-COPY-02. |
+| Page 2 body names "local experiences" | Removed. A-COPY-02: the owner approved "Discover hidden gems." as final copy (2026-12-25). |
 | Rules §6 propose "Google sign-in, email sign-in, or guest access" | `KIRO_LOCAL.md` wins: Google-only sign-in, no email login, no guest mode is specified. |
 | Mountain rules §5 order: sign-in first, then the three intro pages | Onboarding rules §4 and §6 and `NAVIGATION_ROUTES.md` put the intro first, then sign-in. Keep intro first. Recorded as A-INV-02 for owner confirmation. |
 | Progress dot style (registry says wider active dot) | Follow the reference: equal circles, filled versus outlined. |

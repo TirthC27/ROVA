@@ -36,12 +36,15 @@ from app.domains.crowds.models import (  # noqa: F401
 from app.domains.discovery.models import (  # noqa: F401
     Destination,
     DestinationCategory,
+    DestinationOsmRef,
     DestinationPhoto,
     LocalAwarenessCategory,
     LocalAwarenessFlag,
     LocalAwarenessReport,
     LocalAwarenessVote,
     Place,
+    TimezoneArea,
+    VenueIngestionRun,
 )
 from app.domains.engagement.models import Footprint, FootprintFlag, FootprintReaction, WishlistItem  # noqa: F401
 from app.domains.maps.models import MapPackage, MapPackageAsset, MapRegion  # noqa: F401

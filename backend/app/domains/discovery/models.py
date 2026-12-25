@@ -6,13 +6,15 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from geoalchemy2 import Geography
+from geoalchemy2 import Geography, Geometry
 from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
     DateTime,
+    Double,
     ForeignKey,
+    Identity,
     Index,
     Integer,
     SmallInteger,
@@ -22,7 +24,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, created_at_col, uuid_pk
@@ -83,6 +85,32 @@ class Destination(Base):
     source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("data_sources.id"))
     source_ref: Mapped[str] = mapped_column(String(200))
     source_url: Mapped[str | None] = mapped_column(String(500))
+    # --- Venue catalogue (Sprint 1, migration 0008). All optional: OSM may not provide them. ---------------
+    osm_type: Mapped[str | None] = mapped_column(String(8))  # node | way | relation (primary OSM object)
+    osm_id: Mapped[int | None] = mapped_column(BigInteger)
+    osm_version: Mapped[int | None] = mapped_column(Integer)
+    subcategory: Mapped[str | None] = mapped_column(String(48))
+    alt_names: Mapped[list[str] | None] = mapped_column(ARRAY(String(200)))
+    localized_names: Mapped[dict[str, str] | None] = mapped_column(JSONB(none_as_null=True))
+    admin_region: Mapped[str | None] = mapped_column(String(200))  # state / region, from OSM admin boundaries
+    locality: Mapped[str | None] = mapped_column(String(200))  # city / locality, from boundaries or addr:city
+    website: Mapped[str | None] = mapped_column(String(500))
+    opening_hours_raw: Mapped[str | None] = mapped_column(String(255))  # OSM value as mapped (unverified)
+    # Boundary: Type A `mapped` (the venue's own OSM polygon), Type B `associated` (a building/site polygon
+    # linked by containment + name or category evidence), Type C `none` (point only). Never a fabricated shape.
+    boundary = mapped_column(Geography("MULTIPOLYGON", srid=4326, spatial_index=False), nullable=True)
+    boundary_type: Mapped[str] = mapped_column(String(12), default="none", server_default="none")
+    boundary_confidence: Mapped[str | None] = mapped_column(String(8))
+    boundary_source_ref: Mapped[str | None] = mapped_column(String(40))  # e.g. way/123 (geometry provenance)
+    boundary_flags: Mapped[list[str] | None] = mapped_column(ARRAY(String(32)))  # repairs and warnings
+    boundary_area_m2: Mapped[float | None] = mapped_column(Double)
+    boundary_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    source_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # OSM object timestamp
+    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # last import that saw it
+    last_import_run_id: Mapped[int | None] = mapped_column(BigInteger)
+    content_hash: Mapped[str | None] = mapped_column(String(32))
+    inactive_reason: Mapped[str | None] = mapped_column(String(24))
+    crowd_contribution_eligible: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -90,11 +118,82 @@ class Destination(Base):
     __table_args__ = (
         UniqueConstraint("source_id", "source_ref", name="uq_destinations_source_ref"),
         CheckConstraint("status in ('active','inactive')", name="status"),
+        CheckConstraint("boundary_type in ('mapped','associated','none')", name="boundary_type"),
+        CheckConstraint(
+            "(boundary_type = 'none') = (boundary is null) and "
+            "(boundary_type = 'none') = (boundary_confidence is null)",
+            name="boundary_consistency",
+        ),
+        CheckConstraint(
+            "boundary_confidence is null or boundary_confidence in ('high','medium','low')", name="boundary_confidence"
+        ),
+        CheckConstraint("osm_type is null or osm_type in ('node','way','relation')", name="osm_type"),
+        CheckConstraint(
+            "inactive_reason is null or inactive_reason in ('source_removed','merged')", name="inactive_reason"
+        ),
+        Index("ix_destinations_country_status", "country_code", "status"),
         CheckConstraint("geofence_radius_m between 25 and 3000", name="geofence"),
         CheckConstraint("opening_hours is null or hours_source_id is not null", name="hours_provenance"),
         Index("ix_destinations_name_trgm", text("lower(name) gin_trgm_ops"), postgresql_using="gin"),
         Index("ix_destinations_hidden_gem", "is_hidden_gem", postgresql_where=text("is_hidden_gem")),
     )
+
+
+class DestinationOsmRef(Base):
+    """Every OSM object that represents a destination (the primary object and any merged duplicates). The
+    stable ROVA id survives OSM changes: a re-import resolves each object here before creating anything."""
+
+    __tablename__ = "destination_osm_refs"
+    osm_type: Mapped[str] = mapped_column(String(8), primary_key=True)
+    osm_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    destination_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("destinations.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(8))  # primary | merged
+    first_seen_at: Mapped[datetime] = created_at_col()
+    last_import_run_id: Mapped[int | None] = mapped_column(BigInteger)
+    __table_args__ = (
+        CheckConstraint("osm_type in ('node','way','relation')", name="osm_type"),
+        CheckConstraint("role in ('primary','merged')", name="role"),
+    )
+
+
+class VenueIngestionRun(Base):
+    """One execution of the OSM venue pipeline for one extract (optionally one region). The latest succeeded
+    run per extract holds the imported source version used by incremental refreshes."""
+
+    __tablename__ = "venue_ingestion_runs"
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    extract_key: Mapped[str] = mapped_column(String(64))
+    region_key: Mapped[str | None] = mapped_column(String(64))
+    countries: Mapped[list[str]] = mapped_column(ARRAY(String(2)))
+    mode: Mapped[str] = mapped_column(String(16))  # full | update | dry_run
+    status: Mapped[str] = mapped_column(String(16), default="running", server_default="running")
+    source_url: Mapped[str | None] = mapped_column(String(500))
+    source_sequence: Mapped[int | None] = mapped_column(BigInteger)
+    source_timestamp: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    source_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    source_md5: Mapped[str | None] = mapped_column(String(32))
+    rules_version: Mapped[int | None] = mapped_column(Integer)
+    stats: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    error: Mapped[str | None] = mapped_column(Text)
+    started_at: Mapped[datetime] = created_at_col()
+    heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (
+        CheckConstraint("mode in ('full','update','dry_run')", name="mode"),
+        CheckConstraint("status in ('running','succeeded','failed','skipped','dry_run')", name="status"),
+        Index("ix_venue_ingestion_runs_extract", "extract_key", "status", "finished_at"),
+    )
+
+
+class TimezoneArea(Base):
+    """IANA timezone polygons (timezone-boundary-builder, ODbL), stored subdivided for fast point lookups.
+    Reference data loaded by `scripts/venue_ingest.py timezones`; one release at a time."""
+
+    __tablename__ = "timezone_areas"
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    tzid: Mapped[str] = mapped_column(String(64))
+    release: Mapped[str] = mapped_column(String(16))
+    geom = mapped_column(Geometry("GEOMETRY", srid=4326, spatial_index=True), nullable=False)
 
 
 class DestinationPhoto(Base):
