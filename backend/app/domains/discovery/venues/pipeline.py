@@ -342,6 +342,7 @@ async def run(
                     and remote.get("sequence") is not None
                     and remote["sequence"] <= prev.source_sequence
                     and prev.rules_version == rs.version  # a new rule set always re-processes the extract
+                    and (prev.stats or {}).get("rules_digest") in (None, _rules_digest())
                 ):
                     await conn.execute(
                         VenueIngestionRun.__table__.insert().values(
@@ -484,7 +485,12 @@ async def run(
                         (
                             "assign_admin",
                             lambda: staging.assign_admin(
-                                conn, run_id, countries, region.admin_region if region else None, st
+                                conn,
+                                run_id,
+                                countries,
+                                region.admin_region if region else None,
+                                st,
+                                configured=list(reg.countries),
                             ),
                         ),
                         ("deduplicate", lambda: staging.deduplicate(conn, run_id, rs, st)),
@@ -562,6 +568,7 @@ async def run(
                         "timings_s": {k: round(v, 1) for k, v in timings.items()},
                         "extract_passes": ps.as_dict(),
                         "rejected_staged_per_country": stage_rejected,
+                        "rules_digest": _rules_digest(),
                         "staging": summary,
                         "counters": dict(st),
                         "db_bytes_after": await _db_bytes(conn),
@@ -614,12 +621,9 @@ async def run(
 
 
 def _rules_digest() -> str:
-    from app.domains.discovery.venues.config import CONFIG_DIR
+    from app.domains.discovery.venues.config import rules_digest
 
-    h = hashlib.sha256()
-    for f in sorted(CONFIG_DIR.glob("*.yaml")):
-        h.update(f.read_bytes())
-    return h.hexdigest()[:12]
+    return rules_digest()
 
 
 def _jsonable(o: Any) -> Any:

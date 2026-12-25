@@ -26,6 +26,7 @@ SCENARIOS = [100_000, 500_000, 1_000_000, 5_000_000]
 # Measured 2026-12-25: pg_dump -Fc of destinations, destination_osm_refs, places and venue_ingestion_runs was
 # 1,604,867,132 bytes for 2,764 MB on disk (indexes are not dumped; they are rebuilt on restore).
 BACKUP_RATIO = 0.58
+TOP_ZONES = 5  # per-country timezone breakdown in the report
 
 
 async def _rows(s: Any, sql: str, **p: Any) -> list[Any]:
@@ -43,7 +44,7 @@ async def coverage(s: Any) -> dict[str, Any]:
         for r in await _rows(
             s,
             """SELECT DISTINCT ON (extract_key) extract_key, id, status, finished_at, stats, source_sequence,
-                      source_timestamp, error
+                      source_timestamp, error, rules_version
                FROM venue_ingestion_runs WHERE region_key IS NULL AND mode IN ('full', 'update')
                AND status <> 'skipped'
                ORDER BY extract_key, (status = 'succeeded') DESC, finished_at DESC NULLS LAST""",
@@ -59,11 +60,20 @@ async def coverage(s: Any) -> dict[str, Any]:
                       count(*) FILTER (WHERE boundary_type = 'none'),
                       sum(pg_column_size(d.*)),
                       count(*) FILTER (WHERE admin_region IS NOT NULL),
-                      count(*) FILTER (WHERE locality IS NOT NULL)
+                      count(*) FILTER (WHERE locality IS NOT NULL),
+                      count(*) FILTER (WHERE timezone IS NOT NULL)
                FROM destinations d JOIN data_sources s ON s.id = d.source_id
                WHERE s.key = 'osm-destinations' AND d.status = 'active' GROUP BY 1""",
         )
     }
+    zones: dict[str, list[dict[str, Any]]] = {}
+    for code, tz, n in await _rows(
+        s,
+        """SELECT country_code, timezone, count(*) FROM destinations d JOIN data_sources s ON s.id = d.source_id
+           WHERE s.key = 'osm-destinations' AND d.status = 'active' GROUP BY 1, 2
+           ORDER BY 1, 3 DESC, 2 NULLS LAST""",
+    ):
+        zones.setdefault(code, []).append({"timezone": tz, "venues": n})
     inactive = dict(
         await _rows(
             s,
@@ -113,6 +123,8 @@ async def coverage(s: Any) -> dict[str, Any]:
                 "inactive_venues": inactive.get(code, 0),
                 "with_admin_region_pct": round(100 * p[6] / n, 1) if n else None,
                 "with_locality_pct": round(100 * p[7] / n, 1) if n else None,
+                "with_timezone_pct": round(100 * p[8] / n, 1) if n else None,
+                "rules_version": run[8] if run else None,
                 "row_bytes": int(p[5]) if p else 0,
                 "import_duration_s": stats.get("timings_s", {}).get("total") if run else None,
                 "import_duration_shared_extract": shared,
@@ -120,7 +132,17 @@ async def coverage(s: Any) -> dict[str, Any]:
                 "error": run[7] if run and run[2] != "succeeded" else None,
             }
         )
-    return {"countries": rows}
+    tz_by_country = [
+        {
+            "country_code": code,
+            "venues": sum(z["venues"] for z in zones.get(code, [])),
+            "distinct_timezones": sum(1 for z in zones.get(code, []) if z["timezone"]),
+            "without_timezone": sum(z["venues"] for z in zones.get(code, []) if z["timezone"] is None),
+            "top_zones": [z for z in zones.get(code, []) if z["timezone"]][:TOP_ZONES],
+        }
+        for code in reg.countries
+    ]
+    return {"countries": rows, "timezones_by_country": tz_by_country}
 
 
 async def by_category(s: Any) -> list[dict[str, Any]]:
@@ -419,9 +441,9 @@ def markdown(d: dict[str, Any]) -> str:  # noqa: C901 - a linear document builde
         "## Countries",
         "",
         "| Country | Code | Import status | Venues | Mapped | Associated | Point-only | Boundary coverage % "
-        "| Duplicates merged | Rejected by rules | Invalid geometry | Venue rows (MB) | Import duration (s) "
-        "| Last successful update (UTC) |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+        "| Timezone % | Duplicates merged | Rejected by rules | Invalid geometry | Venue rows (MB) "
+        "| Import duration (s) | Last successful update (UTC) | Rules version |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|",
     ]
     for r in d["countries"]:
         dur = _n(r["import_duration_s"]) + (" (shared)" if r["import_duration_shared_extract"] else "")
@@ -429,16 +451,16 @@ def markdown(d: dict[str, Any]) -> str:  # noqa: C901 - a linear document builde
         L.append(
             f"| {r['country']} | {r['country_code']} | {r['import_status']} | {_n(r['total_imported_venues'])} "
             f"| {_n(r['mapped_boundaries'])} | {_n(r['associated_boundaries'])} | {_n(r['point_only_venues'])} "
-            f"| {_n(r['boundary_coverage_pct'])} | {_n(r['duplicates_merged'])} | {rej} "
-            f"| {_n(r['rejected_invalid_geometry'])} | {_n(_mb(r['row_bytes']))} | {dur} "
-            f"| {(r['last_successful_update'] or '—')[:16].replace('T', ' ')} |"
+            f"| {_n(r['boundary_coverage_pct'])} | {_n(r['with_timezone_pct'])} | {_n(r['duplicates_merged'])} "
+            f"| {rej} | {_n(r['rejected_invalid_geometry'])} | {_n(_mb(r['row_bytes']))} | {dur} "
+            f"| {(r['last_successful_update'] or '—')[:16].replace('T', ' ')} | {_n(r['rules_version'])} |"
         )
     keys = ("total_imported_venues", "mapped_boundaries", "associated_boundaries", "point_only_venues")
     tot = {k: sum(r[k] or 0 for r in d["countries"]) for k in keys}
     cov = 100 * (tot["mapped_boundaries"] + tot["associated_boundaries"]) / max(tot["total_imported_venues"], 1)
     L += [
         f"| **All** | | | **{tot['total_imported_venues']:,}** | {tot['mapped_boundaries']:,} "
-        f"| {tot['associated_boundaries']:,} | {tot['point_only_venues']:,} | {cov:.1f} | | | | | | |",
+        f"| {tot['associated_boundaries']:,} | {tot['point_only_venues']:,} | {cov:.1f} | | | | | | | | | |",
         "",
         "* *Rejected by rules*: candidate objects filtered by `venue_rules.yaml` (no name, not notable, private "
         "access, military, residential, business names…). ¹ Counted over the whole extract (single-country "
@@ -448,16 +470,33 @@ def markdown(d: dict[str, Any]) -> str:  # noqa: C901 - a linear document builde
         "country for the shared Malaysia/Singapore extract).",
         "* Malaysia and Singapore share one extract and one run; the duration is that run.",
         "* *Venue rows (MB)*: on-disk size of the country's venue rows, indexes excluded.",
+        "* *Timezone %*: active venues with an IANA timezone. *Rules version*: `venue_rules.yaml` version of the "
+        "run reported for the country.",
         "",
         "### Attribution coverage",
         "",
-        "| Code | With state/region % | With locality % | Inactive (removed/merged) |",
-        "|---|---:|---:|---:|",
+        "| Code | With state/region % | With locality % | Timezone % | Inactive (removed/merged) | Rules version |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     for r in d["countries"]:
         L.append(
             f"| {r['country_code']} | {_n(r['with_admin_region_pct'])} | {_n(r['with_locality_pct'])} "
-            f"| {_n(r['inactive_venues'])} |"
+            f"| {_n(r['with_timezone_pct'])} | {_n(r['inactive_venues'])} | {_n(r['rules_version'])} |"
+        )
+    L += [
+        "",
+        "### Timezones by country (top zones)",
+        "",
+        f"Active venues per IANA timezone, the {TOP_ZONES} most frequent zones per country.",
+        "",
+        "| Code | Venues | Distinct zones | Without timezone | Top zones (venues) |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for t in d.get("timezones_by_country", []):
+        top = ", ".join(f"{z['timezone']} ({z['venues']:,})" for z in t["top_zones"]) or "—"
+        L.append(
+            f"| {t['country_code']} | {_n(t['venues'])} | {_n(t['distinct_timezones'])} "
+            f"| {_n(t['without_timezone'])} | {top} |"
         )
     L += [
         "",

@@ -133,7 +133,8 @@ async def upsert_places(
         roles = [(2, "country")] if region is None else []
         roles += [(lvl, "state") for lvl in c.region_levels]
         roles += [(lvl, "district") for lvl in c.district_levels]
-        roles += [(lvl, "city") for lvl in c.locality_levels]
+        # The first locality level is the city/town level; further levels (villages, wards) are stored as areas.
+        roles += [(lvl, "city" if i == 0 else "area") for i, lvl in enumerate(c.locality_levels)]
         rows += [f"('{c.code}', {lvl}, '{kind}')" for lvl, kind in roles]
     admp = t(run, "admp")
     region_filter = ""
@@ -233,7 +234,8 @@ async def write_destinations(
             WITH up AS (
               INSERT INTO destinations AS d ({COLUMNS}) {_select(run, osm_src, bsrc, start, end)}
               ON CONFLICT (id) DO UPDATE SET name = excluded.name, category = excluded.category,
-                location = excluded.location, country_code = excluded.country_code, timezone = excluded.timezone,
+                location = excluded.location, country_code = excluded.country_code,
+                timezone = coalesce(excluded.timezone, d.timezone),
                 place_id = excluded.place_id, source_ref = excluded.source_ref, source_url = excluded.source_url,
                 opening_hours = CASE WHEN d.hours_source_id IS NULL OR d.hours_source_id = excluded.source_id
                                      THEN excluded.opening_hours ELSE d.opening_hours END,

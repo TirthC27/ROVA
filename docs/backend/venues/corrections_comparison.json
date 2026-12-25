@@ -1,0 +1,2538 @@
+{
+ "generated_at": "2026-12-25T10:24:33+00:00",
+ "baseline": {
+  "source": "git 774797d:docs/backend/venues/coverage_report.json",
+  "generated_at": "2026-12-25T05:50:39.014588+00:00"
+ },
+ "new": {
+  "source": "database rova (osm-destinations, status active) and docs/backend/venues/coverage_report.json",
+  "coverage_report_generated_at": "2026-12-25T10:22:13.303791+00:00"
+ },
+ "basis": "active venues from the osm-destinations source; timezone old = baseline facts (US, CA, AU 0 %, every other country 100 %); timezone new = count(timezone IS NOT NULL) / count(*); locality old = baseline with_locality_pct",
+ "countries": [
+  {
+   "country_code": "IN",
+   "country": "India",
+   "venues_old": 34308,
+   "venues_new": 34457,
+   "venues_delta": 149,
+   "mapped_old": 21785,
+   "mapped_new": 21848,
+   "associated_old": 110,
+   "associated_new": 110,
+   "point_only_old": 12413,
+   "point_only_new": 12499,
+   "boundary_coverage_pct_old": 63.8,
+   "boundary_coverage_pct_new": 63.7,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 34457,
+   "locality_coverage_pct_old": 30.4,
+   "locality_coverage_pct_new": 36.5,
+   "with_locality_new": 12587,
+   "run_id_old": 13,
+   "run_id_new": 53,
+   "rules_version_new": 2,
+   "inactive_old": 26,
+   "inactive_new": 135
+  },
+  {
+   "country_code": "US",
+   "country": "United States",
+   "venues_old": 352997,
+   "venues_new": 352997,
+   "venues_delta": 0,
+   "mapped_old": 246333,
+   "mapped_new": 246333,
+   "associated_old": 450,
+   "associated_new": 450,
+   "point_only_old": 106214,
+   "point_only_new": 106214,
+   "boundary_coverage_pct_old": 69.9,
+   "boundary_coverage_pct_new": 69.9,
+   "timezone_coverage_pct_old": 0.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 352997,
+   "locality_coverage_pct_old": 66.6,
+   "locality_coverage_pct_new": 66.6,
+   "with_locality_new": 235050,
+   "run_id_old": 37,
+   "run_id_new": 37,
+   "rules_version_new": 1,
+   "inactive_old": 0,
+   "inactive_new": 0
+  },
+  {
+   "country_code": "GB",
+   "country": "United Kingdom",
+   "venues_old": 83111,
+   "venues_new": 83976,
+   "venues_delta": 865,
+   "mapped_old": 58226,
+   "mapped_new": 58558,
+   "associated_old": 198,
+   "associated_new": 200,
+   "point_only_old": 24687,
+   "point_only_new": 25218,
+   "boundary_coverage_pct_old": 70.3,
+   "boundary_coverage_pct_new": 70.0,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 83976,
+   "locality_coverage_pct_old": 51.6,
+   "locality_coverage_pct_new": 53.4,
+   "with_locality_new": 44816,
+   "run_id_old": 24,
+   "run_id_new": 86,
+   "rules_version_new": 2,
+   "inactive_old": 0,
+   "inactive_new": 3
+  },
+  {
+   "country_code": "CA",
+   "country": "Canada",
+   "venues_old": 73336,
+   "venues_new": 73336,
+   "venues_delta": 0,
+   "mapped_old": 58027,
+   "mapped_new": 58027,
+   "associated_old": 65,
+   "associated_new": 65,
+   "point_only_old": 15244,
+   "point_only_new": 15244,
+   "boundary_coverage_pct_old": 79.2,
+   "boundary_coverage_pct_new": 79.2,
+   "timezone_coverage_pct_old": 0.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 73336,
+   "locality_coverage_pct_old": 77.2,
+   "locality_coverage_pct_new": 77.2,
+   "with_locality_new": 56620,
+   "run_id_old": 34,
+   "run_id_new": 34,
+   "rules_version_new": 1,
+   "inactive_old": 0,
+   "inactive_new": 0
+  },
+  {
+   "country_code": "AU",
+   "country": "Australia",
+   "venues_old": 68348,
+   "venues_new": 68348,
+   "venues_delta": 0,
+   "mapped_old": 51354,
+   "mapped_new": 51354,
+   "associated_old": 75,
+   "associated_new": 75,
+   "point_only_old": 16919,
+   "point_only_new": 16919,
+   "boundary_coverage_pct_old": 75.2,
+   "boundary_coverage_pct_new": 75.2,
+   "timezone_coverage_pct_old": 0.0,
+   "timezone_coverage_pct_new": 99.9,
+   "with_timezone_new": 68277,
+   "locality_coverage_pct_old": 96.8,
+   "locality_coverage_pct_new": 96.8,
+   "with_locality_new": 66135,
+   "run_id_old": 25,
+   "run_id_new": 25,
+   "rules_version_new": 1,
+   "inactive_old": 0,
+   "inactive_new": 0
+  },
+  {
+   "country_code": "AE",
+   "country": "United Arab Emirates",
+   "venues_old": 2063,
+   "venues_new": 2063,
+   "venues_delta": 0,
+   "mapped_old": 1092,
+   "mapped_new": 1092,
+   "associated_old": 6,
+   "associated_new": 6,
+   "point_only_old": 965,
+   "point_only_new": 965,
+   "boundary_coverage_pct_old": 53.2,
+   "boundary_coverage_pct_new": 53.2,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 2063,
+   "locality_coverage_pct_old": 60.9,
+   "locality_coverage_pct_new": 60.9,
+   "with_locality_new": 1256,
+   "run_id_old": 38,
+   "run_id_new": 38,
+   "rules_version_new": 1,
+   "inactive_old": 1,
+   "inactive_new": 1
+  },
+  {
+   "country_code": "SG",
+   "country": "Singapore",
+   "venues_old": 1965,
+   "venues_new": 1967,
+   "venues_delta": 2,
+   "mapped_old": 1360,
+   "mapped_new": 1361,
+   "associated_old": 7,
+   "associated_new": 7,
+   "point_only_old": 598,
+   "point_only_new": 599,
+   "boundary_coverage_pct_old": 69.6,
+   "boundary_coverage_pct_new": 69.5,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 1967,
+   "locality_coverage_pct_old": 23.5,
+   "locality_coverage_pct_new": 99.9,
+   "with_locality_new": 1965,
+   "run_id_old": 15,
+   "run_id_new": 54,
+   "rules_version_new": 2,
+   "inactive_old": 0,
+   "inactive_new": 7
+  },
+  {
+   "country_code": "MY",
+   "country": "Malaysia",
+   "venues_old": 8599,
+   "venues_new": 8627,
+   "venues_delta": 28,
+   "mapped_old": 4731,
+   "mapped_new": 4750,
+   "associated_old": 24,
+   "associated_new": 24,
+   "point_only_old": 3844,
+   "point_only_new": 3853,
+   "boundary_coverage_pct_old": 55.3,
+   "boundary_coverage_pct_new": 55.3,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 8627,
+   "locality_coverage_pct_old": 17.8,
+   "locality_coverage_pct_new": 32.1,
+   "with_locality_new": 2771,
+   "run_id_old": 15,
+   "run_id_new": 54,
+   "rules_version_new": 2,
+   "inactive_old": 0,
+   "inactive_new": 16
+  },
+  {
+   "country_code": "PH",
+   "country": "Philippines",
+   "venues_old": 12974,
+   "venues_new": 12974,
+   "venues_delta": 0,
+   "mapped_old": 7058,
+   "mapped_new": 7058,
+   "associated_old": 22,
+   "associated_new": 22,
+   "point_only_old": 5894,
+   "point_only_new": 5894,
+   "boundary_coverage_pct_old": 54.6,
+   "boundary_coverage_pct_new": 54.6,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 12974,
+   "locality_coverage_pct_old": 73.1,
+   "locality_coverage_pct_new": 73.1,
+   "with_locality_new": 9479,
+   "run_id_old": 18,
+   "run_id_new": 18,
+   "rules_version_new": 1,
+   "inactive_old": 0,
+   "inactive_new": 0
+  },
+  {
+   "country_code": "FR",
+   "country": "France",
+   "venues_old": 147792,
+   "venues_new": 147792,
+   "venues_delta": 0,
+   "mapped_old": 99714,
+   "mapped_new": 99714,
+   "associated_old": 204,
+   "associated_new": 204,
+   "point_only_old": 47874,
+   "point_only_new": 47874,
+   "boundary_coverage_pct_old": 67.6,
+   "boundary_coverage_pct_new": 67.6,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 147792,
+   "locality_coverage_pct_old": 98.8,
+   "locality_coverage_pct_new": 98.8,
+   "with_locality_new": 145998,
+   "run_id_old": 27,
+   "run_id_new": 27,
+   "rules_version_new": 1,
+   "inactive_old": 0,
+   "inactive_new": 0
+  },
+  {
+   "country_code": "DE",
+   "country": "Germany",
+   "venues_old": 168958,
+   "venues_new": 168958,
+   "venues_delta": 0,
+   "mapped_old": 95586,
+   "mapped_new": 95586,
+   "associated_old": 900,
+   "associated_new": 900,
+   "point_only_old": 72472,
+   "point_only_new": 72472,
+   "boundary_coverage_pct_old": 57.1,
+   "boundary_coverage_pct_new": 57.1,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 168958,
+   "locality_coverage_pct_old": 87.3,
+   "locality_coverage_pct_new": 87.3,
+   "with_locality_new": 147467,
+   "run_id_old": 26,
+   "run_id_new": 26,
+   "rules_version_new": 1,
+   "inactive_old": 0,
+   "inactive_new": 0
+  },
+  {
+   "country_code": "NL",
+   "country": "Netherlands",
+   "venues_old": 17958,
+   "venues_new": 17958,
+   "venues_delta": 0,
+   "mapped_old": 11308,
+   "mapped_new": 11308,
+   "associated_old": 108,
+   "associated_new": 108,
+   "point_only_old": 6542,
+   "point_only_new": 6542,
+   "boundary_coverage_pct_old": 63.6,
+   "boundary_coverage_pct_new": 63.6,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 17958,
+   "locality_coverage_pct_old": 99.6,
+   "locality_coverage_pct_new": 99.6,
+   "with_locality_new": 17892,
+   "run_id_old": 19,
+   "run_id_new": 19,
+   "rules_version_new": 1,
+   "inactive_old": 0,
+   "inactive_new": 0
+  },
+  {
+   "country_code": "ES",
+   "country": "Spain",
+   "venues_old": 98286,
+   "venues_new": 98286,
+   "venues_delta": 0,
+   "mapped_old": 56133,
+   "mapped_new": 56133,
+   "associated_old": 220,
+   "associated_new": 220,
+   "point_only_old": 41933,
+   "point_only_new": 41933,
+   "boundary_coverage_pct_old": 57.3,
+   "boundary_coverage_pct_new": 57.3,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 98286,
+   "locality_coverage_pct_old": 98.9,
+   "locality_coverage_pct_new": 98.9,
+   "with_locality_new": 97176,
+   "run_id_old": 22,
+   "run_id_new": 22,
+   "rules_version_new": 1,
+   "inactive_old": 0,
+   "inactive_new": 0
+  },
+  {
+   "country_code": "IT",
+   "country": "Italy",
+   "venues_old": 114149,
+   "venues_new": 114149,
+   "venues_delta": 0,
+   "mapped_old": 69296,
+   "mapped_new": 69296,
+   "associated_old": 601,
+   "associated_new": 601,
+   "point_only_old": 44252,
+   "point_only_new": 44252,
+   "boundary_coverage_pct_old": 61.2,
+   "boundary_coverage_pct_new": 61.2,
+   "timezone_coverage_pct_old": 100.0,
+   "timezone_coverage_pct_new": 100.0,
+   "with_timezone_new": 114149,
+   "locality_coverage_pct_old": 99.1,
+   "locality_coverage_pct_new": 99.1,
+   "with_locality_new": 113143,
+   "run_id_old": 23,
+   "run_id_new": 23,
+   "rules_version_new": 1,
+   "inactive_old": 0,
+   "inactive_new": 0
+  }
+ ],
+ "totals": {
+  "venues_old": 1184844,
+  "venues_new": 1185888,
+  "venues_delta": 1044,
+  "mapped_old": 782003,
+  "mapped_new": 782418,
+  "associated_old": 2990,
+  "associated_new": 2992,
+  "point_only_old": 399851,
+  "point_only_new": 400478,
+  "boundary_coverage_pct_old": 66.3,
+  "boundary_coverage_pct_new": 66.2,
+  "timezone_coverage_pct_old": 58.2,
+  "timezone_coverage_pct_new": 100.0,
+  "locality_coverage_pct_old": 79.8,
+  "locality_coverage_pct_new": 80.3,
+  "locality_old_note": "old total derived from per-country with_locality_pct × venues (rounded), the baseline stores only percentages"
+ },
+ "all_status_counts": [
+  {
+   "country_code": "AE",
+   "status": "active",
+   "venues": 2063,
+   "with_timezone": 2063
+  },
+  {
+   "country_code": "AE",
+   "status": "inactive",
+   "venues": 1,
+   "with_timezone": 1
+  },
+  {
+   "country_code": "AU",
+   "status": "active",
+   "venues": 68348,
+   "with_timezone": 68277
+  },
+  {
+   "country_code": "CA",
+   "status": "active",
+   "venues": 73336,
+   "with_timezone": 73336
+  },
+  {
+   "country_code": "DE",
+   "status": "active",
+   "venues": 168958,
+   "with_timezone": 168958
+  },
+  {
+   "country_code": "ES",
+   "status": "active",
+   "venues": 98286,
+   "with_timezone": 98286
+  },
+  {
+   "country_code": "FR",
+   "status": "active",
+   "venues": 147792,
+   "with_timezone": 147792
+  },
+  {
+   "country_code": "GB",
+   "status": "active",
+   "venues": 83976,
+   "with_timezone": 83976
+  },
+  {
+   "country_code": "GB",
+   "status": "inactive",
+   "venues": 3,
+   "with_timezone": 3
+  },
+  {
+   "country_code": "IN",
+   "status": "active",
+   "venues": 34457,
+   "with_timezone": 34457
+  },
+  {
+   "country_code": "IN",
+   "status": "inactive",
+   "venues": 135,
+   "with_timezone": 135
+  },
+  {
+   "country_code": "IT",
+   "status": "active",
+   "venues": 114149,
+   "with_timezone": 114149
+  },
+  {
+   "country_code": "MY",
+   "status": "active",
+   "venues": 8627,
+   "with_timezone": 8627
+  },
+  {
+   "country_code": "MY",
+   "status": "inactive",
+   "venues": 16,
+   "with_timezone": 16
+  },
+  {
+   "country_code": "NL",
+   "status": "active",
+   "venues": 17958,
+   "with_timezone": 17958
+  },
+  {
+   "country_code": "PH",
+   "status": "active",
+   "venues": 12974,
+   "with_timezone": 12974
+  },
+  {
+   "country_code": "SG",
+   "status": "active",
+   "venues": 1967,
+   "with_timezone": 1967
+  },
+  {
+   "country_code": "SG",
+   "status": "inactive",
+   "venues": 7,
+   "with_timezone": 7
+  },
+  {
+   "country_code": "US",
+   "status": "active",
+   "venues": 352997,
+   "with_timezone": 352997
+  }
+ ],
+ "created_since_cutoff": {
+  "cutoff": "2026-12-25T07:30:00Z",
+  "filter": "country IN (IN, MY, SG, GB), status active, created_at > cutoff",
+  "totals": [
+   {
+    "country_code": "GB",
+    "venues": 868
+   },
+   {
+    "country_code": "IN",
+    "venues": 150
+   },
+   {
+    "country_code": "MY",
+    "venues": 29
+   },
+   {
+    "country_code": "SG",
+    "venues": 2
+   }
+  ],
+  "top25_by_country": [
+   {
+    "country_code": "GB",
+    "category": "heritage_site",
+    "subcategory": null,
+    "n": 292
+   },
+   {
+    "country_code": "GB",
+    "category": "valley",
+    "subcategory": null,
+    "n": 145
+   },
+   {
+    "country_code": "GB",
+    "category": "landmark",
+    "subcategory": "sculpture",
+    "n": 132
+   },
+   {
+    "country_code": "GB",
+    "category": "natural_attraction",
+    "subcategory": "cape",
+    "n": 93
+   },
+   {
+    "country_code": "GB",
+    "category": "landmark",
+    "subcategory": "statue",
+    "n": 78
+   },
+   {
+    "country_code": "GB",
+    "category": "natural_attraction",
+    "subcategory": "wetland",
+    "n": 39
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "memorial",
+    "n": 32
+   },
+   {
+    "country_code": "GB",
+    "category": "mountain_pass",
+    "subcategory": null,
+    "n": 22
+   },
+   {
+    "country_code": "GB",
+    "category": "historic_site",
+    "subcategory": "tomb",
+    "n": 6
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "stele",
+    "n": 6
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "hospital",
+    "n": 3
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "celtic_cross",
+    "n": 2
+   },
+   {
+    "country_code": "GB",
+    "category": "zoo",
+    "subcategory": "wildlife_park",
+    "n": 2
+   },
+   {
+    "country_code": "GB",
+    "category": "archaeological_site",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "art_gallery",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "castle",
+    "subcategory": "manor",
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "garden",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "historic_site",
+    "subcategory": "ruins",
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "aircraft",
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "cairn",
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "equestrian_statue",
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "fountain",
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "graveyard",
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "obelisk",
+    "n": 1
+   },
+   {
+    "country_code": "GB",
+    "category": "monument",
+    "subcategory": "shelter_plaque",
+    "n": 1
+   },
+   {
+    "country_code": "IN",
+    "category": "mountain_pass",
+    "subcategory": null,
+    "n": 45
+   },
+   {
+    "country_code": "IN",
+    "category": "natural_attraction",
+    "subcategory": "wetland",
+    "n": 41
+   },
+   {
+    "country_code": "IN",
+    "category": "historic_site",
+    "subcategory": "tomb",
+    "n": 13
+   },
+   {
+    "country_code": "IN",
+    "category": "landmark",
+    "subcategory": "statue",
+    "n": 13
+   },
+   {
+    "country_code": "IN",
+    "category": "monument",
+    "subcategory": "memorial",
+    "n": 13
+   },
+   {
+    "country_code": "IN",
+    "category": "heritage_site",
+    "subcategory": null,
+    "n": 5
+   },
+   {
+    "country_code": "IN",
+    "category": "valley",
+    "subcategory": null,
+    "n": 5
+   },
+   {
+    "country_code": "IN",
+    "category": "religious_site",
+    "subcategory": "temple",
+    "n": 3
+   },
+   {
+    "country_code": "IN",
+    "category": "natural_attraction",
+    "subcategory": "cape",
+    "n": 2
+   },
+   {
+    "country_code": "IN",
+    "category": "park",
+    "subcategory": null,
+    "n": 2
+   },
+   {
+    "country_code": "IN",
+    "category": "lake",
+    "subcategory": "lake",
+    "n": 1
+   },
+   {
+    "country_code": "IN",
+    "category": "landmark",
+    "subcategory": "sculpture",
+    "n": 1
+   },
+   {
+    "country_code": "IN",
+    "category": "landmark",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "country_code": "IN",
+    "category": "monument",
+    "subcategory": "building_memorial",
+    "n": 1
+   },
+   {
+    "country_code": "IN",
+    "category": "museum",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "country_code": "IN",
+    "category": "national_park",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "country_code": "IN",
+    "category": "tourist_attraction",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "country_code": "IN",
+    "category": "water_park",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "country_code": "MY",
+    "category": "natural_attraction",
+    "subcategory": "wetland",
+    "n": 14
+   },
+   {
+    "country_code": "MY",
+    "category": "monument",
+    "subcategory": "memorial",
+    "n": 5
+   },
+   {
+    "country_code": "MY",
+    "category": "natural_attraction",
+    "subcategory": "cape",
+    "n": 4
+   },
+   {
+    "country_code": "MY",
+    "category": "mountain_pass",
+    "subcategory": null,
+    "n": 3
+   },
+   {
+    "country_code": "MY",
+    "category": "historic_site",
+    "subcategory": "tomb",
+    "n": 1
+   },
+   {
+    "country_code": "MY",
+    "category": "landmark",
+    "subcategory": "sculpture",
+    "n": 1
+   },
+   {
+    "country_code": "MY",
+    "category": "park",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "country_code": "SG",
+    "category": "landmark",
+    "subcategory": "sculpture",
+    "n": 1
+   },
+   {
+    "country_code": "SG",
+    "category": "monument",
+    "subcategory": "memorial",
+    "n": 1
+   }
+  ],
+  "top25_all_four": [
+   {
+    "category": "heritage_site",
+    "subcategory": null,
+    "n": 297
+   },
+   {
+    "category": "valley",
+    "subcategory": null,
+    "n": 150
+   },
+   {
+    "category": "landmark",
+    "subcategory": "sculpture",
+    "n": 135
+   },
+   {
+    "category": "natural_attraction",
+    "subcategory": "cape",
+    "n": 99
+   },
+   {
+    "category": "natural_attraction",
+    "subcategory": "wetland",
+    "n": 94
+   },
+   {
+    "category": "landmark",
+    "subcategory": "statue",
+    "n": 91
+   },
+   {
+    "category": "mountain_pass",
+    "subcategory": null,
+    "n": 70
+   },
+   {
+    "category": "monument",
+    "subcategory": "memorial",
+    "n": 51
+   },
+   {
+    "category": "historic_site",
+    "subcategory": "tomb",
+    "n": 20
+   },
+   {
+    "category": "monument",
+    "subcategory": "stele",
+    "n": 6
+   },
+   {
+    "category": "park",
+    "subcategory": null,
+    "n": 4
+   },
+   {
+    "category": "monument",
+    "subcategory": "hospital",
+    "n": 3
+   },
+   {
+    "category": "religious_site",
+    "subcategory": "temple",
+    "n": 3
+   },
+   {
+    "category": "monument",
+    "subcategory": "celtic_cross",
+    "n": 2
+   },
+   {
+    "category": "zoo",
+    "subcategory": "wildlife_park",
+    "n": 2
+   },
+   {
+    "category": "archaeological_site",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "category": "art_gallery",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "category": "castle",
+    "subcategory": "manor",
+    "n": 1
+   },
+   {
+    "category": "garden",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "category": "historic_site",
+    "subcategory": "ruins",
+    "n": 1
+   },
+   {
+    "category": "lake",
+    "subcategory": "lake",
+    "n": 1
+   },
+   {
+    "category": "landmark",
+    "subcategory": null,
+    "n": 1
+   },
+   {
+    "category": "monument",
+    "subcategory": "aircraft",
+    "n": 1
+   },
+   {
+    "category": "monument",
+    "subcategory": "building_memorial",
+    "n": 1
+   },
+   {
+    "category": "monument",
+    "subcategory": "cairn",
+    "n": 1
+   }
+  ]
+ },
+ "inactivated_since_cutoff": {
+  "filter": "status inactive, updated_at > cutoff (all countries)",
+  "totals": [
+   {
+    "country_code": "GB",
+    "inactive_reason": "source_removed",
+    "n": 3
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "n": 109
+   },
+   {
+    "country_code": "MY",
+    "inactive_reason": "source_removed",
+    "n": 16
+   },
+   {
+    "country_code": "SG",
+    "inactive_reason": "source_removed",
+    "n": 7
+   }
+  ],
+  "by_reason_and_category": [
+   {
+    "country_code": "GB",
+    "inactive_reason": "source_removed",
+    "category": "tourist_attraction",
+    "n": 2
+   },
+   {
+    "country_code": "GB",
+    "inactive_reason": "source_removed",
+    "category": "park",
+    "n": 1
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "category": "religious_site",
+    "n": 56
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "category": "monument",
+    "n": 11
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "category": "natural_attraction",
+    "n": 9
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "category": "nature_reserve",
+    "n": 9
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "category": "historic_site",
+    "n": 8
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "category": "mountain_peak",
+    "n": 5
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "category": "landmark",
+    "n": 4
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "category": "lake",
+    "n": 3
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "category": "heritage_site",
+    "n": 2
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
+    "category": "national_park",
+    "n": 2
+   },
+   {
+    "country_code": "MY",
+    "inactive_reason": "source_removed",
+    "category": "religious_site",
+    "n": 8
+   },
+   {
+    "country_code": "MY",
+    "inactive_reason": "source_removed",
+    "category": "mountain_peak",
+    "n": 4
+   },
+   {
+    "country_code": "MY",
+    "inactive_reason": "source_removed",
+    "category": "island",
+    "n": 1
+   },
+   {
+    "country_code": "MY",
+    "inactive_reason": "source_removed",
+    "category": "nature_reserve",
+    "n": 1
+   },
+   {
+    "country_code": "MY",
+    "inactive_reason": "source_removed",
+    "category": "park",
+    "n": 1
+   },
+   {
+    "country_code": "MY",
+    "inactive_reason": "source_removed",
+    "category": "tourist_attraction",
+    "n": 1
+   },
+   {
+    "country_code": "SG",
+    "inactive_reason": "source_removed",
+    "category": "landmark",
+    "n": 5
+   },
+   {
+    "country_code": "SG",
+    "inactive_reason": "source_removed",
+    "category": "historic_site",
+    "n": 1
+   },
+   {
+    "country_code": "SG",
+    "inactive_reason": "source_removed",
+    "category": "monument",
+    "n": 1
+   }
+  ],
+  "by_creation": [
+   {
+    "country_code": "GB",
+    "created_after_cutoff": false,
+    "last_import_run_id": 24,
+    "n": 3
+   },
+   {
+    "country_code": "IN",
+    "created_after_cutoff": false,
+    "last_import_run_id": 13,
+    "n": 1
+   },
+   {
+    "country_code": "IN",
+    "created_after_cutoff": true,
+    "last_import_run_id": 45,
+    "n": 19
+   },
+   {
+    "country_code": "IN",
+    "created_after_cutoff": true,
+    "last_import_run_id": 49,
+    "n": 89
+   },
+   {
+    "country_code": "MY",
+    "created_after_cutoff": false,
+    "last_import_run_id": 15,
+    "n": 1
+   },
+   {
+    "country_code": "MY",
+    "created_after_cutoff": true,
+    "last_import_run_id": 44,
+    "n": 1
+   },
+   {
+    "country_code": "MY",
+    "created_after_cutoff": true,
+    "last_import_run_id": 46,
+    "n": 2
+   },
+   {
+    "country_code": "MY",
+    "created_after_cutoff": true,
+    "last_import_run_id": 50,
+    "n": 12
+   },
+   {
+    "country_code": "SG",
+    "created_after_cutoff": true,
+    "last_import_run_id": 50,
+    "n": 7
+   }
+  ],
+  "finding": "Of the 135 venues inactivated after the cutoff, 130 (IN 108, MY 15, SG 7) were created by the intermediate rules-v2 runs 43-50 and dropped again by a later run; they carry inactive_reason 'source_removed' although they left because the rules changed. Only 5 baseline venues were inactivated (GB 3, IN 1, MY 1). Active venues created before the cutoff: GB 83,108, IN 34,307, MY 8,598, SG 1,965 (baseline 83,111 / 34,308 / 8,599 / 1,965)."
+ },
+ "last_succeeded_runs": [
+  {
+   "extract_key": "india",
+   "run_id": 53,
+   "rules_version": 2,
+   "mode": "full",
+   "finished_at": "2026-12-25T09:48:12.322608+00:00",
+   "counters": {
+    "timezone_from_polygon": 34457,
+    "cross_border_relocated": 2,
+    "locality_from_addr_city": 2918,
+    "locality_from_place_polygon": 1022,
+    "locality_from_admin_boundary": 8852,
+    "timezone_from_nearest_polygon": 0
+   }
+  },
+  {
+   "extract_key": "malaysia-singapore-brunei",
+   "run_id": 54,
+   "rules_version": 2,
+   "mode": "full",
+   "finished_at": "2026-12-25T09:49:35.440711+00:00",
+   "counters": {
+    "timezone_from_polygon": 10594,
+    "cross_border_relocated": 0,
+    "locality_from_addr_city": 629,
+    "locality_from_place_polygon": 2047,
+    "locality_from_admin_boundary": 2099,
+    "timezone_from_nearest_polygon": 0
+   }
+  },
+  {
+   "extract_key": "united-kingdom",
+   "run_id": 86,
+   "rules_version": 2,
+   "mode": "full",
+   "finished_at": "2026-12-25T10:01:32.732815+00:00",
+   "counters": {
+    "timezone_from_polygon": 83975,
+    "cross_border_relocated": 1,
+    "locality_from_addr_city": 5409,
+    "locality_from_place_polygon": 2042,
+    "locality_from_admin_boundary": 37694,
+    "timezone_from_nearest_polygon": 1
+   }
+  }
+ ],
+ "rules_version_by_extract": [
+  {
+   "extract_key": "australia",
+   "run_id": 25,
+   "rules_version": 1,
+   "finished_at": "2026-12-24T23:48:25.547533+00:00"
+  },
+  {
+   "extract_key": "canada",
+   "run_id": 34,
+   "rules_version": 1,
+   "finished_at": "2026-12-25T03:17:57.582997+00:00"
+  },
+  {
+   "extract_key": "france",
+   "run_id": 27,
+   "rules_version": 1,
+   "finished_at": "2026-12-25T00:35:16.852212+00:00"
+  },
+  {
+   "extract_key": "gcc-states",
+   "run_id": 38,
+   "rules_version": 1,
+   "finished_at": "2026-12-25T05:34:14.920163+00:00"
+  },
+  {
+   "extract_key": "germany",
+   "run_id": 26,
+   "rules_version": 1,
+   "finished_at": "2026-12-25T00:09:45.256613+00:00"
+  },
+  {
+   "extract_key": "india",
+   "run_id": 53,
+   "rules_version": 2,
+   "finished_at": "2026-12-25T09:48:12.322608+00:00"
+  },
+  {
+   "extract_key": "italy",
+   "run_id": 23,
+   "rules_version": 1,
+   "finished_at": "2026-12-24T23:24:05.735999+00:00"
+  },
+  {
+   "extract_key": "malaysia-singapore-brunei",
+   "run_id": 54,
+   "rules_version": 2,
+   "finished_at": "2026-12-25T09:49:35.440711+00:00"
+  },
+  {
+   "extract_key": "netherlands",
+   "run_id": 19,
+   "rules_version": 1,
+   "finished_at": "2026-12-24T22:15:39.201486+00:00"
+  },
+  {
+   "extract_key": "philippines",
+   "run_id": 18,
+   "rules_version": 1,
+   "finished_at": "2026-12-24T22:10:43.074918+00:00"
+  },
+  {
+   "extract_key": "spain",
+   "run_id": 22,
+   "rules_version": 1,
+   "finished_at": "2026-12-24T23:10:00.517981+00:00"
+  },
+  {
+   "extract_key": "united-kingdom",
+   "run_id": 86,
+   "rules_version": 2,
+   "finished_at": "2026-12-25T10:01:32.732815+00:00"
+  },
+  {
+   "extract_key": "us",
+   "run_id": 37,
+   "rules_version": 1,
+   "finished_at": "2026-12-25T05:27:38.314617+00:00"
+  }
+ ],
+ "cross_border_active": {
+  "count": 3,
+  "venues": [
+   {
+    "name": "North-west Orkney Marine Protected Area",
+    "country_code": "GB",
+    "category": "nature_reserve",
+    "subcategory": null,
+    "osm": "way/405132858",
+    "timezone": "Europe/London",
+    "lat": 59.40929,
+    "lon": -3.17786
+   },
+   {
+    "name": "Sunderbans National Park",
+    "country_code": "IN",
+    "category": "national_park",
+    "subcategory": null,
+    "osm": "relation/13617703",
+    "timezone": "Asia/Kolkata",
+    "lat": 21.69465,
+    "lon": 88.73357
+   },
+   {
+    "name": "班公错 སྤང་གོང་མཚོ།",
+    "country_code": "IN",
+    "category": "lake",
+    "subcategory": "lake",
+    "osm": "relation/952145",
+    "timezone": "Asia/Kolkata",
+    "lat": 33.82871,
+    "lon": 78.60213
+   }
+  ]
+ },
+ "timezone": {
+  "active_null_timezone_by_country": [
+   {
+    "country_code": "AU",
+    "n": 71
+   }
+  ],
+  "null_timezone_sample": [
+   {
+    "id": "0093009a-7cd5-429b-b5e1-da71da3b8ffc",
+    "name": "Mount Separation",
+    "country_code": "AU",
+    "category": "mountain_peak",
+    "admin_region": "Heard Island and McDonald Islands",
+    "lat": -53.07945,
+    "lon": 73.56415
+   },
+   {
+    "id": "0181eac2-bb61-4262-80f0-2855a38fd63b",
+    "name": "Shag Island",
+    "country_code": "AU",
+    "category": "island",
+    "admin_region": "Heard Island and McDonald Islands",
+    "lat": -52.91806,
+    "lon": 73.58327
+   },
+   {
+    "id": "06a64ac0-8bf7-4d64-99ff-c81aeb7a28ea",
+    "name": "Mawson Peak",
+    "country_code": "AU",
+    "category": "mountain_peak",
+    "admin_region": "Heard Island and McDonald Islands",
+    "lat": -53.10424,
+    "lon": 73.51667
+   },
+   {
+    "id": "098d296f-6fe8-4396-a461-d7ed82f10686",
+    "name": "Downes Glacier",
+    "country_code": "AU",
+    "category": "natural_attraction",
+    "admin_region": "Heard Island and McDonald Islands",
+    "lat": -53.05358,
+    "lon": 73.52253
+   },
+   {
+    "id": "0a101871-406c-4ccb-8535-57d825361e55",
+    "name": "Gotley Glacier",
+    "country_code": "AU",
+    "category": "natural_attraction",
+    "admin_region": "Heard Island and McDonald Islands",
+    "lat": -53.13512,
+    "lon": 73.51014
+   },
+   {
+    "id": "12b4cdda-41d5-45ea-9bd6-5731aa95c648",
+    "name": "Black Rock",
+    "country_code": "AU",
+    "category": "island",
+    "admin_region": "Heard Island and McDonald Islands",
+    "lat": -53.01716,
+    "lon": 73.56965
+   },
+   {
+    "id": "174b394a-2f7e-46a0-b56e-0ed445f72ca8",
+    "name": "Capsize Beach",
+    "country_code": "AU",
+    "category": "beach",
+    "admin_region": "Heard Island and McDonald Islands",
+    "lat": -53.16192,
+    "lon": 73.64284
+   },
+   {
+    "id": "1ba7c51a-4a94-41d7-a657-48c0ee0f7016",
+    "name": "South West Bay",
+    "country_code": "AU",
+    "category": "bay",
+    "admin_region": "Heard Island and McDonald Islands",
+    "lat": -53.05679,
+    "lon": 73.37235
+   },
+   {
+    "id": "1c5f22b7-a6bd-49a1-87d2-710cb6ad48f3",
+    "name": "West Islet",
+    "country_code": "AU",
+    "category": "island",
+    "admin_region": "Ashmore and Cartier Islands",
+    "lat": -12.24228,
+    "lon": 122.96612
+   },
+   {
+    "id": "22d8e221-44b0-490e-a157-12682447e85a",
+    "name": "Gilchrist Aiguilles",
+    "country_code": "AU",
+    "category": "mountain_peak",
+    "admin_region": "Heard Island and McDonald Islands",
+    "lat": -53.01513,
+    "lon": 73.33555
+   }
+  ],
+  "single_zone_countries": "countries.yaml entries with a non-null timezone and no timezone_by_region: IN, GB, AE, SG, MY, PH, DE, NL, IT (FR, ES excluded: per-region zones; US, CA, AU: no default)",
+  "differs_from_default": [
+   {
+    "country_code": "AE",
+    "default_tz": "Asia/Dubai",
+    "active": 2063,
+    "differing": 1,
+    "inside_country_area": 0,
+    "outside_country_area": 1,
+    "max_dist_m": 35.8,
+    "zones": {
+     "Asia/Muscat": 1
+    }
+   },
+   {
+    "country_code": "DE",
+    "default_tz": "Europe/Berlin",
+    "active": 168958,
+    "differing": 908,
+    "inside_country_area": 68,
+    "outside_country_area": 840,
+    "max_dist_m": 1014.8,
+    "zones": {
+     "Europe/Vienna": 277,
+     "Europe/Prague": 208,
+     "Europe/Zurich": 160,
+     "Europe/Warsaw": 118,
+     "Europe/Amsterdam": 69,
+     "Europe/Luxembourg": 47,
+     "Europe/Brussels": 22,
+     "Europe/Copenhagen": 6,
+     "Europe/Busingen": 1
+    }
+   },
+   {
+    "country_code": "GB",
+    "default_tz": "Europe/London",
+    "active": 83976,
+    "differing": 34,
+    "inside_country_area": 2,
+    "outside_country_area": 32,
+    "max_dist_m": 852.9,
+    "zones": {
+     "Europe/Dublin": 34
+    }
+   },
+   {
+    "country_code": "IN",
+    "default_tz": "Asia/Kolkata",
+    "active": 34457,
+    "differing": 100,
+    "inside_country_area": 16,
+    "outside_country_area": 84,
+    "max_dist_m": 1009.2,
+    "zones": {
+     "Asia/Dhaka": 36,
+     "Asia/Shanghai": 24,
+     "Asia/Kathmandu": 20,
+     "Asia/Karachi": 9,
+     "Asia/Thimphu": 8,
+     "Asia/Yangon": 3
+    }
+   },
+   {
+    "country_code": "IT",
+    "default_tz": "Europe/Rome",
+    "active": 114149,
+    "differing": 533,
+    "inside_country_area": 80,
+    "outside_country_area": 453,
+    "max_dist_m": 999.1,
+    "zones": {
+     "Europe/Zurich": 266,
+     "Europe/Vienna": 155,
+     "Europe/Ljubljana": 112
+    }
+   },
+   {
+    "country_code": "MY",
+    "default_tz": "Asia/Kuala_Lumpur",
+    "active": 8627,
+    "differing": 932,
+    "inside_country_area": 923,
+    "outside_country_area": 9,
+    "max_dist_m": 431.9,
+    "zones": {
+     "Asia/Kuching": 922,
+     "Asia/Bangkok": 5,
+     "Asia/Pontianak": 5
+    }
+   },
+   {
+    "country_code": "NL",
+    "default_tz": "Europe/Amsterdam",
+    "active": 17958,
+    "differing": 83,
+    "inside_country_area": 5,
+    "outside_country_area": 78,
+    "max_dist_m": 883.5,
+    "zones": {
+     "Europe/Brussels": 83
+    }
+   },
+   {
+    "country_code": "PH",
+    "default_tz": "Asia/Manila",
+    "active": 12974,
+    "differing": 0,
+    "inside_country_area": 0,
+    "outside_country_area": 0,
+    "max_dist_m": null,
+    "zones": null
+   },
+   {
+    "country_code": "SG",
+    "default_tz": "Asia/Singapore",
+    "active": 1967,
+    "differing": 0,
+    "inside_country_area": 0,
+    "outside_country_area": 0,
+    "max_dist_m": null,
+    "zones": null
+   }
+  ],
+  "examples_farthest_from_country_area": [
+   {
+    "id": "080014ba-85e8-4f4e-8262-991fa6a0f8af",
+    "name": "عقبة تيبات",
+    "country_code": "AE",
+    "category": "mountain_peak",
+    "timezone": "Asia/Muscat",
+    "default_tz": "Asia/Dubai",
+    "admin_region": "رأس الخيمة",
+    "lat": 26.06852,
+    "lon": 56.14336,
+    "dist_m": 35.8,
+    "rk": 1
+   },
+   {
+    "id": "e1501034-256c-4006-b737-da79a1d6cb01",
+    "name": "Navštívení Panny Marie",
+    "country_code": "DE",
+    "category": "religious_site",
+    "timezone": "Europe/Prague",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Sachsen",
+    "lat": 50.71955,
+    "lon": 13.64777,
+    "dist_m": 1014.8,
+    "rk": 1
+   },
+   {
+    "id": "283ccb1a-0eb2-40c1-aa02-cedb40d1d0f4",
+    "name": "Essigpark",
+    "country_code": "DE",
+    "category": "park",
+    "timezone": "Europe/Zurich",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Baden-Württemberg",
+    "lat": 47.57702,
+    "lon": 7.63911,
+    "dist_m": 1006.1,
+    "rk": 2
+   },
+   {
+    "id": "1f51983f-e70b-4b68-8a19-249d1e60c0bd",
+    "name": "Pfangahöhe",
+    "country_code": "DE",
+    "category": "mountain_peak",
+    "timezone": "Europe/Vienna",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Bayern",
+    "lat": 47.48526,
+    "lon": 9.98137,
+    "dist_m": 992.8,
+    "rk": 3
+   },
+   {
+    "id": "145bb2ac-f898-4a42-bb1a-e6c66cd3b9fc",
+    "name": "Gniewosz",
+    "country_code": "DE",
+    "category": "nature_reserve",
+    "timezone": "Europe/Warsaw",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Brandenburg",
+    "lat": 52.25065,
+    "lon": 14.71564,
+    "dist_m": 988.7,
+    "rk": 4
+   },
+   {
+    "id": "660641c7-b955-4fae-91d4-8f0085afe52a",
+    "name": "Vilsfall",
+    "country_code": "DE",
+    "category": "waterfall",
+    "timezone": "Europe/Vienna",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Bayern",
+    "lat": 47.52794,
+    "lon": 10.45457,
+    "dist_m": 979.8,
+    "rk": 5
+   },
+   {
+    "id": "16996de2-930b-42a7-9a2c-32dc3f7d6b8d",
+    "name": "Blackquarter Fort",
+    "country_code": "GB",
+    "category": "archaeological_site",
+    "timezone": "Europe/Dublin",
+    "default_tz": "Europe/London",
+    "admin_region": "Northern Ireland / Tuaisceart Éireann",
+    "lat": 54.18792,
+    "lon": -6.76,
+    "dist_m": 852.9,
+    "rk": 1
+   },
+   {
+    "id": "fc16bd15-da8d-49df-b892-ff884d90b564",
+    "name": "Grainne's Grave",
+    "country_code": "GB",
+    "category": "archaeological_site",
+    "timezone": "Europe/Dublin",
+    "default_tz": "Europe/London",
+    "admin_region": "Northern Ireland / Tuaisceart Éireann",
+    "lat": 54.16947,
+    "lon": -7.65248,
+    "dist_m": 848.4,
+    "rk": 2
+   },
+   {
+    "id": "710d81c3-33c0-42d0-9dee-9116d9e0b61c",
+    "name": "Lough Aportan",
+    "country_code": "GB",
+    "category": "lake",
+    "timezone": "Europe/Dublin",
+    "default_tz": "Europe/London",
+    "admin_region": "Northern Ireland / Tuaisceart Éireann",
+    "lat": 54.32765,
+    "lon": -7.1563,
+    "dist_m": 840.5,
+    "rk": 3
+   },
+   {
+    "id": "bb63a840-23e4-4c5b-9a2f-a6438dbe13f2",
+    "name": "Lough Acapple",
+    "country_code": "GB",
+    "category": "lake",
+    "timezone": "Europe/Dublin",
+    "default_tz": "Europe/London",
+    "admin_region": "Northern Ireland / Tuaisceart Éireann",
+    "lat": 54.55253,
+    "lon": -8.00205,
+    "dist_m": 776.6,
+    "rk": 4
+   },
+   {
+    "id": "a4469158-f57f-48a7-a969-90d8700637e3",
+    "name": "Tullynasiddagh Lough",
+    "country_code": "GB",
+    "category": "lake",
+    "timezone": "Europe/Dublin",
+    "default_tz": "Europe/London",
+    "admin_region": "Northern Ireland / Tuaisceart Éireann",
+    "lat": 54.53625,
+    "lon": -8.02552,
+    "dist_m": 718.1,
+    "rk": 5
+   },
+   {
+    "id": "dbb71279-3fc9-41f3-b7a5-9cff6403aa7c",
+    "name": "Mujibnagar Monument",
+    "country_code": "IN",
+    "category": "monument",
+    "timezone": "Asia/Dhaka",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "West Bengal",
+    "lat": 23.64718,
+    "lon": 88.5937,
+    "dist_m": 1009.2,
+    "rk": 1
+   },
+   {
+    "id": "bef890fa-3cc8-4839-9d10-64bc222db775",
+    "name": "Pathibhara Glacier",
+    "country_code": "IN",
+    "category": "natural_attraction",
+    "timezone": "Asia/Kathmandu",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "Sikkim",
+    "lat": 27.79689,
+    "lon": 88.17827,
+    "dist_m": 980.9,
+    "rk": 2
+   },
+   {
+    "id": "e781a5db-d774-4901-8108-90104446eb52",
+    "name": "Yalung Kang",
+    "country_code": "IN",
+    "category": "mountain_peak",
+    "timezone": "Asia/Kathmandu",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "Sikkim",
+    "lat": 27.70517,
+    "lon": 88.13778,
+    "dist_m": 965.8,
+    "rk": 3
+   },
+   {
+    "id": "6b2a799c-255c-47ee-9c76-92fa05f87455",
+    "name": "মরিয়ম এন্টারপ্রাইজ",
+    "country_code": "IN",
+    "category": "market",
+    "timezone": "Asia/Dhaka",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "Tripura",
+    "lat": 23.1138,
+    "lon": 91.33669,
+    "dist_m": 917.3,
+    "rk": 4
+   },
+   {
+    "id": "2123fe36-5082-4ae3-8970-61885de28451",
+    "name": "Harishankarpur Market, Godagori",
+    "country_code": "IN",
+    "category": "market",
+    "timezone": "Asia/Dhaka",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "West Bengal",
+    "lat": 24.42186,
+    "lon": 88.3639,
+    "dist_m": 905.8,
+    "rk": 5
+   },
+   {
+    "id": "44167368-96c1-44fb-bd1a-36b6a051275a",
+    "name": "Stellihorn",
+    "country_code": "IT",
+    "category": "mountain_peak",
+    "timezone": "Europe/Zurich",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Piemonte",
+    "lat": 46.03607,
+    "lon": 8.00104,
+    "dist_m": 999.1,
+    "rk": 1
+   },
+   {
+    "id": "c9fcbf14-dced-4827-86bd-ba16ecc369b4",
+    "name": "Grünsee",
+    "country_code": "IT",
+    "category": "lake",
+    "timezone": "Europe/Vienna",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Friuli-Venezia Giulia",
+    "lat": 46.61473,
+    "lon": 12.96124,
+    "dist_m": 982.5,
+    "rk": 2
+   },
+   {
+    "id": "9c8b8a09-0626-493e-9c1b-62ad0027df30",
+    "name": "Haut Glacier d'Arolla",
+    "country_code": "IT",
+    "category": "natural_attraction",
+    "timezone": "Europe/Zurich",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Valle d'Aosta / Vallée d'Aoste",
+    "lat": 45.97023,
+    "lon": 7.52431,
+    "dist_m": 968.0,
+    "rk": 3
+   },
+   {
+    "id": "c2b7cd87-8fed-40e7-97ea-df456f026341",
+    "name": "Motasc",
+    "country_code": "IT",
+    "category": "mountain_peak",
+    "timezone": "Europe/Zurich",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Lombardia",
+    "lat": 46.34888,
+    "lon": 9.28366,
+    "dist_m": 956.6,
+    "rk": 4
+   },
+   {
+    "id": "2457d9db-f87c-4ea9-9121-f8801fa93e8e",
+    "name": "Schermerspitze",
+    "country_code": "IT",
+    "category": "mountain_peak",
+    "timezone": "Europe/Vienna",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Trentino-Alto Adige/Südtirol",
+    "lat": 46.88743,
+    "lon": 11.08432,
+    "dist_m": 942.8,
+    "rk": 5
+   },
+   {
+    "id": "5699c8f2-afe7-4a73-8d0a-44e651d38f4e",
+    "name": "Pasar Baru Entikong",
+    "country_code": "MY",
+    "category": "market",
+    "timezone": "Asia/Pontianak",
+    "default_tz": "Asia/Kuala_Lumpur",
+    "admin_region": "Sarawak",
+    "lat": 0.98278,
+    "lon": 110.35186,
+    "dist_m": 431.9,
+    "rk": 1
+   },
+   {
+    "id": "500325fd-9688-4da1-a2d4-73681ebf3b1a",
+    "name": "สวนสิรินธร",
+    "country_code": "MY",
+    "category": "park",
+    "timezone": "Asia/Bangkok",
+    "default_tz": "Asia/Kuala_Lumpur",
+    "admin_region": "Kelantan",
+    "lat": 6.02455,
+    "lon": 101.97515,
+    "dist_m": 140.4,
+    "rk": 2
+   },
+   {
+    "id": "f5c30ad4-ee0a-42c4-ae81-a8bc7d2d9af4",
+    "name": "Mercusuar Tanjung Datu",
+    "country_code": "MY",
+    "category": "landmark",
+    "timezone": "Asia/Pontianak",
+    "default_tz": "Asia/Kuala_Lumpur",
+    "admin_region": "Sarawak",
+    "lat": 2.07877,
+    "lon": 109.64402,
+    "dist_m": 74.7,
+    "rk": 3
+   },
+   {
+    "id": "f0868856-b7bf-4c53-b764-55160957ffbd",
+    "name": "Tanjung Datu Lighthouse",
+    "country_code": "MY",
+    "category": "landmark",
+    "timezone": "Asia/Pontianak",
+    "default_tz": "Asia/Kuala_Lumpur",
+    "admin_region": "Sarawak",
+    "lat": 2.07878,
+    "lon": 109.64406,
+    "dist_m": 71.0,
+    "rk": 4
+   },
+   {
+    "id": "1b872649-0a22-49ee-bf93-e86d54c421b5",
+    "name": "Sungai Kolok Lighthouse",
+    "country_code": "MY",
+    "category": "landmark",
+    "timezone": "Asia/Bangkok",
+    "default_tz": "Asia/Kuala_Lumpur",
+    "admin_region": "Kelantan",
+    "lat": 6.24367,
+    "lon": 102.09034,
+    "dist_m": 60.2,
+    "rk": 5
+   },
+   {
+    "id": "f97ca480-fe74-4884-8f67-fc323fcdf970",
+    "name": "Groot Buitenschoor",
+    "country_code": "NL",
+    "category": "nature_reserve",
+    "timezone": "Europe/Brussels",
+    "default_tz": "Europe/Amsterdam",
+    "admin_region": "Zeeland",
+    "lat": 51.36429,
+    "lon": 4.2393,
+    "dist_m": 883.5,
+    "rk": 1
+   },
+   {
+    "id": "5de3500a-0ecc-44b0-92c9-518ac8b6bb26",
+    "name": "Molenkreek",
+    "country_code": "NL",
+    "category": "nature_reserve",
+    "timezone": "Europe/Brussels",
+    "default_tz": "Europe/Amsterdam",
+    "admin_region": "Zeeland",
+    "lat": 51.28479,
+    "lon": 3.56368,
+    "dist_m": 799.5,
+    "rk": 2
+   },
+   {
+    "id": "735006e3-d665-46d6-a8e6-8c0ee9f42108",
+    "name": "Sint-Margaretakerk",
+    "country_code": "NL",
+    "category": "religious_site",
+    "timezone": "Europe/Brussels",
+    "default_tz": "Europe/Amsterdam",
+    "admin_region": "Zeeland",
+    "lat": 51.28232,
+    "lon": 3.54613,
+    "dist_m": 572.1,
+    "rk": 3
+   },
+   {
+    "id": "f884b0ea-9157-4fb2-b46f-bf87a59fd15f",
+    "name": "Natuurreservaat Het Zwin",
+    "country_code": "NL",
+    "category": "nature_reserve",
+    "timezone": "Europe/Brussels",
+    "default_tz": "Europe/Amsterdam",
+    "admin_region": "Zeeland",
+    "lat": 51.35578,
+    "lon": 3.36662,
+    "dist_m": 563.1,
+    "rk": 4
+   },
+   {
+    "id": "819fb5de-11b3-4c8d-bdb2-f97536e797b8",
+    "name": "Hoogtenederzetting Plateau van Caestert",
+    "country_code": "NL",
+    "category": "archaeological_site",
+    "timezone": "Europe/Brussels",
+    "default_tz": "Europe/Amsterdam",
+    "admin_region": "Limburg",
+    "lat": 50.80823,
+    "lon": 5.68504,
+    "dist_m": 522.9,
+    "rk": 5
+   }
+  ],
+  "examples_inside_country_area": [
+   {
+    "id": "23b446da-dcb7-4949-94e4-25ceb8a2f362",
+    "name": "Uutbloashuukske Spijk",
+    "country_code": "DE",
+    "category": "picnic_site",
+    "timezone": "Europe/Amsterdam",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Nordrhein-Westfalen",
+    "lat": 51.85556,
+    "lon": 6.16389,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "3e0bf241-5fbb-4898-b2c3-ad753db29a13",
+    "name": "Kleng Wach",
+    "country_code": "DE",
+    "category": "museum",
+    "timezone": "Europe/Amsterdam",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Nordrhein-Westfalen",
+    "lat": 50.76887,
+    "lon": 6.02321,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "c376e3ab-ed53-46d7-b25c-a6f98755705d",
+    "name": "Landgraben",
+    "country_code": "DE",
+    "category": "historic_site",
+    "timezone": "Europe/Brussels",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Nordrhein-Westfalen",
+    "lat": 50.72306,
+    "lon": 6.098,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "b940e6b8-c890-4c61-b52e-585545f7ef6a",
+    "name": "Bergkirche St. Michael",
+    "country_code": "DE",
+    "category": "religious_site",
+    "timezone": "Europe/Busingen",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Baden-Württemberg",
+    "lat": 47.69836,
+    "lon": 8.70399,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "6cc255ef-c001-4d39-8527-636ab7ba65b0",
+    "name": "Matchbox Autos Museum",
+    "country_code": "DE",
+    "category": "museum",
+    "timezone": "Europe/Luxembourg",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Rheinland-Pfalz",
+    "lat": 49.78341,
+    "lon": 6.51537,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "c767eb3b-0e38-47f7-b7a5-b615208f8c3e",
+    "name": "Berliner Mauer",
+    "country_code": "DE",
+    "category": "monument",
+    "timezone": "Europe/Luxembourg",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Saarland",
+    "lat": 49.47099,
+    "lon": 6.36683,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "5ca8a404-5025-4610-8141-ce1ddae65a53",
+    "name": "Endstation der Kahnfahrt",
+    "country_code": "DE",
+    "category": "tourist_attraction",
+    "timezone": "Europe/Prague",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Sachsen",
+    "lat": 50.90482,
+    "lon": 14.38778,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "5d005b75-361f-4a20-99b6-cd7359bad60e",
+    "name": "Johannisstein Aussicht",
+    "country_code": "DE",
+    "category": "viewpoint",
+    "timezone": "Europe/Prague",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Sachsen",
+    "lat": 50.83451,
+    "lon": 14.71781,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "01592997-e17d-49e3-9f75-4dfb7229181c",
+    "name": "Hochgundspitze",
+    "country_code": "DE",
+    "category": "mountain_peak",
+    "timezone": "Europe/Vienna",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Bayern",
+    "lat": 47.28465,
+    "lon": 10.26277,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "02fec1ab-8f40-481c-b243-d1fe3e22157b",
+    "name": "Pfeifferberg",
+    "country_code": "DE",
+    "category": "mountain_peak",
+    "timezone": "Europe/Vienna",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Bayern",
+    "lat": 47.58523,
+    "lon": 10.46146,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "6fb5f465-126a-4bdd-a62c-214493740d70",
+    "name": "Picknik am Pegel",
+    "country_code": "DE",
+    "category": "picnic_site",
+    "timezone": "Europe/Warsaw",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Sachsen",
+    "lat": 51.09696,
+    "lon": 14.98243,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "55a5f914-e1c7-4dd3-b905-3b1b7e2548ee",
+    "name": "Herrentisch",
+    "country_code": "DE",
+    "category": "picnic_site",
+    "timezone": "Europe/Zurich",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Baden-Württemberg",
+    "lat": 47.70404,
+    "lon": 8.85128,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "c8cf3aa1-251a-4089-8c7b-399fa321ecfa",
+    "name": "Ramsenerblick",
+    "country_code": "DE",
+    "category": "viewpoint",
+    "timezone": "Europe/Zurich",
+    "default_tz": "Europe/Berlin",
+    "admin_region": "Baden-Württemberg",
+    "lat": 47.70319,
+    "lon": 8.79586,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "6e0d622f-c8db-4959-88cd-ee3568c2c9b0",
+    "name": "Cuilcagh",
+    "country_code": "GB",
+    "category": "mountain_peak",
+    "timezone": "Europe/Dublin",
+    "default_tz": "Europe/London",
+    "admin_region": "Northern Ireland / Tuaisceart Éireann",
+    "lat": 54.20075,
+    "lon": -7.81174,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "c07e0e6f-01a2-47e0-956c-1ba38c211e56",
+    "name": "Castle Lough",
+    "country_code": "GB",
+    "category": "lake",
+    "timezone": "Europe/Dublin",
+    "default_tz": "Europe/London",
+    "admin_region": "Northern Ireland / Tuaisceart Éireann",
+    "lat": 54.12738,
+    "lon": -7.37636,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "83ad748a-c6c1-47cb-aa55-2db5630808e1",
+    "name": "তামাবিল জিরো পয়েন্ট",
+    "country_code": "IN",
+    "category": "tourist_attraction",
+    "timezone": "Asia/Dhaka",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "Meghalaya",
+    "lat": 25.18357,
+    "lon": 92.03217,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "5b73e128-f9dd-4b3f-83fa-397a590b5c88",
+    "name": "萨尔托洛岗日峰 Saltoro Kangri",
+    "country_code": "IN",
+    "category": "mountain_peak",
+    "timezone": "Asia/Karachi",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "Ladakh",
+    "lat": 35.39956,
+    "lon": 76.84733,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "c057c122-1c23-44cf-8f17-6775a423f143",
+    "name": "قائدِ اعظم باغ",
+    "country_code": "IN",
+    "category": "park",
+    "timezone": "Asia/Karachi",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "Punjab",
+    "lat": 31.60516,
+    "lon": 74.57265,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "058bb39b-ecb5-4ddd-9ee8-af07a494a33f",
+    "name": "केचना",
+    "country_code": "IN",
+    "category": "viewpoint",
+    "timezone": "Asia/Kathmandu",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "Bihar",
+    "lat": 26.36106,
+    "lon": 88.00734,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "5e4b7947-241e-40b2-829f-7a2116fc15b1",
+    "name": "Om Parvat",
+    "country_code": "IN",
+    "category": "mountain_peak",
+    "timezone": "Asia/Kathmandu",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "Uttarakhand",
+    "lat": 30.19694,
+    "lon": 81.03272,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "35fe1cfe-e167-4b71-a71c-c45d994cf026",
+    "name": "列俄帕尔格阿勒峰/Leo Pargial/ ལྷས་འོག་བར་གད་ཡ་ལེགས་རི",
+    "country_code": "IN",
+    "category": "mountain_peak",
+    "timezone": "Asia/Shanghai",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "Himachal Pradesh",
+    "lat": 31.90223,
+    "lon": 78.74275,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "3804e037-bb39-45d9-a08b-4d4119c26f02",
+    "name": "Kiu La - 基乌拉山口",
+    "country_code": "IN",
+    "category": "mountain_pass",
+    "timezone": "Asia/Shanghai",
+    "default_tz": "Asia/Kolkata",
+    "admin_region": "Ladakh",
+    "lat": 34.04678,
+    "lon": 78.65581,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "77ef1161-63fc-4df5-ae7d-d840421d648c",
+    "name": "Monte Guarda / Skutnik",
+    "country_code": "IT",
+    "category": "mountain_peak",
+    "timezone": "Europe/Ljubljana",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Friuli-Venezia Giulia",
+    "lat": 46.32232,
+    "lon": 13.43899,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "9046fdf5-f625-4836-897f-d8bc7aebae10",
+    "name": "Area Fitness",
+    "country_code": "IT",
+    "category": "park",
+    "timezone": "Europe/Ljubljana",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Friuli-Venezia Giulia",
+    "lat": 45.95872,
+    "lon": 13.63599,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "08f395d3-c1c5-403f-a894-20959c62668c",
+    "name": "Cima Lastrons del Lago / Seewarte",
+    "country_code": "IT",
+    "category": "mountain_peak",
+    "timezone": "Europe/Vienna",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Friuli-Venezia Giulia",
+    "lat": 46.60884,
+    "lon": 12.87677,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "124e11a4-342b-43d7-950d-f3d919181790",
+    "name": "Trinkerkogel",
+    "country_code": "IT",
+    "category": "mountain_peak",
+    "timezone": "Europe/Vienna",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Trentino-Alto Adige/Südtirol",
+    "lat": 46.81283,
+    "lon": 11.06064,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "000999bb-46eb-4b93-9aa5-67dcd3bec36d",
+    "name": "Piz Argient",
+    "country_code": "IT",
+    "category": "mountain_peak",
+    "timezone": "Europe/Zurich",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Lombardia",
+    "lat": 46.36598,
+    "lon": 9.92518,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "0fc50a15-dbb3-4dae-82dd-b4c7e9e66c06",
+    "name": "Augstkummenhorn",
+    "country_code": "IT",
+    "category": "mountain_peak",
+    "timezone": "Europe/Zurich",
+    "default_tz": "Europe/Rome",
+    "admin_region": "Piemonte",
+    "lat": 46.06956,
+    "lon": 8.02188,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "bc368d1b-4e84-4bc8-8a0e-239eac91e924",
+    "name": "Batu Sempadan Negara",
+    "country_code": "MY",
+    "category": "tourist_attraction",
+    "timezone": "Asia/Bangkok",
+    "default_tz": "Asia/Kuala_Lumpur",
+    "admin_region": "Kelantan",
+    "lat": 5.79405,
+    "lon": 101.74932,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "eb140f49-6c20-4463-8b07-8865b5c1463e",
+    "name": "Bukit Kobeh",
+    "country_code": "MY",
+    "category": "mountain_peak",
+    "timezone": "Asia/Bangkok",
+    "default_tz": "Asia/Kuala_Lumpur",
+    "admin_region": "Perak",
+    "lat": 5.6138,
+    "lon": 101.13391,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "009ec39f-a678-4607-bbf2-8296a9f41400",
+    "name": "Majma' Tuanku Abdul Halim Mu'adzam Shah",
+    "country_code": "MY",
+    "category": "shopping_mall",
+    "timezone": "Asia/Kuching",
+    "default_tz": "Asia/Kuala_Lumpur",
+    "admin_region": "Sarawak",
+    "lat": 1.55495,
+    "lon": 110.33988,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "00fab1ca-8895-41e6-baad-bc0f7f8fe9f6",
+    "name": "Dataran Setia Raja",
+    "country_code": "MY",
+    "category": "park",
+    "timezone": "Asia/Kuching",
+    "default_tz": "Asia/Kuala_Lumpur",
+    "admin_region": "Sarawak",
+    "lat": 2.89002,
+    "lon": 112.08949,
+    "dist_m": 0.0,
+    "rk": 2
+   },
+   {
+    "id": "0376228e-9fec-4c92-b81e-5a1527b3b9f3",
+    "name": "Sint-Remigiuskerk",
+    "country_code": "NL",
+    "category": "religious_site",
+    "timezone": "Europe/Brussels",
+    "default_tz": "Europe/Amsterdam",
+    "admin_region": "Noord-Brabant",
+    "lat": 51.44245,
+    "lon": 4.93092,
+    "dist_m": 0.0,
+    "rk": 1
+   },
+   {
+    "id": "3a13c5a1-4931-408b-b61c-a2c2d6d7b6d0",
+    "name": "Heemhuis Amalia van Solms",
+    "country_code": "NL",
+    "category": "museum",
+    "timezone": "Europe/Brussels",
+    "default_tz": "Europe/Amsterdam",
+    "admin_region": "Noord-Brabant",
+    "lat": 51.44211,
+    "lon": 4.93009,
+    "dist_m": 0.0,
+    "rk": 2
+   }
+  ],
+  "distance_method": "min ST_Distance(geography) from the venue to the places rows of kind 'country' for its code (deduplicated by source_ref, latest updated_at); equals the distance to their union; 0 = inside"
+ },
+ "country_places_check": {
+  "rows_by_code": [
+   {
+    "country_code": "AE",
+    "rows": 1,
+    "with_boundary": 1,
+    "synthetic_negative_refs": 0,
+    "distinct_refs": 1,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "AU",
+    "rows": 1,
+    "with_boundary": 1,
+    "synthetic_negative_refs": 0,
+    "distinct_refs": 1,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "CA",
+    "rows": 1,
+    "with_boundary": 1,
+    "synthetic_negative_refs": 0,
+    "distinct_refs": 1,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "DE",
+    "rows": 1,
+    "with_boundary": 1,
+    "synthetic_negative_refs": 0,
+    "distinct_refs": 1,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "ES",
+    "rows": 17,
+    "with_boundary": 17,
+    "synthetic_negative_refs": 17,
+    "distinct_refs": 17,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "FR",
+    "rows": 13,
+    "with_boundary": 13,
+    "synthetic_negative_refs": 13,
+    "distinct_refs": 13,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "GB",
+    "rows": 1,
+    "with_boundary": 1,
+    "synthetic_negative_refs": 0,
+    "distinct_refs": 1,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "IN",
+    "rows": 35,
+    "with_boundary": 35,
+    "synthetic_negative_refs": 35,
+    "distinct_refs": 35,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "IT",
+    "rows": 1,
+    "with_boundary": 1,
+    "synthetic_negative_refs": 0,
+    "distinct_refs": 1,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "MY",
+    "rows": 15,
+    "with_boundary": 15,
+    "synthetic_negative_refs": 15,
+    "distinct_refs": 15,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "NL",
+    "rows": 12,
+    "with_boundary": 12,
+    "synthetic_negative_refs": 12,
+    "distinct_refs": 12,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "PH",
+    "rows": 82,
+    "with_boundary": 82,
+    "synthetic_negative_refs": 82,
+    "distinct_refs": 82,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "SG",
+    "rows": 1,
+    "with_boundary": 1,
+    "synthetic_negative_refs": 0,
+    "distinct_refs": 1,
+    "duplicate_refs": 0
+   },
+   {
+    "country_code": "US",
+    "rows": 50,
+    "with_boundary": 50,
+    "synthetic_negative_refs": 50,
+    "distinct_refs": 50,
+    "duplicate_refs": 0
+   }
+  ],
+  "finding": "Not one row per code: AE, AU, CA, DE, GB, IT, SG have one country relation; ES 17, FR 13, IN 35, MY 15, NL 12, PH 82, US 50 rows are subdivision polygons stored as kind 'country' with negative relation refs (country area assembled from subdivisions). No duplicate source_ref within a code; distances use all rows of the code (min = distance to the union)."
+ }
+}

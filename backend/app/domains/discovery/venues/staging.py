@@ -378,7 +378,12 @@ async def assign_admin(
                 FROM {v} x JOIN {admp} p ON p.level = 2 AND ST_Intersects(p.geom, x.boundary)
                 JOIN {adm} a2 ON a2.osm_id = p.osm_id AND a2.iso = ANY(:t)
                 WHERE x.reject IS NULL AND x.boundary IS NOT NULL
-                  AND (x.country IS NULL OR NOT x.country = ANY(:cfg))) i
+                  AND (x.country IS NULL OR NOT x.country = ANY(:cfg))
+                  -- already imported by another configured country's extract (e.g. a US/Canada border lake whose
+                  -- neighbour boundary is not assembled here): keep that assignment, never flip it per run
+                  AND NOT EXISTS (SELECT 1 FROM destination_osm_refs r JOIN destinations d ON d.id = r.destination_id
+                                  WHERE r.osm_type = x.osm_type AND r.osm_id = x.osm_id AND d.status = 'active'
+                                    AND NOT d.country_code = ANY(:t))) i
           ORDER BY i.sid, ST_Area(i.part) DESC) c
         -- At least 25 % of the area must lie in the target country: slivers from imprecise borders, and features
         -- in neighbouring countries whose own boundary is not in the extract, are not enough. (Mostly-marine
@@ -401,7 +406,7 @@ async def assign_admin(
             ("district", c.district_levels),
             ("locality", c.locality_levels),
         ):
-            for lvl in levels:  # most specific first; the first level that contains the venue wins
+            for lvl in levels:  # in configured order of preference; the first level that contains the venue wins
                 await _x(
                     conn,
                     f"""
@@ -410,7 +415,7 @@ async def assign_admin(
                       JOIN {admp} p ON p.level = :lvl AND ST_Intersects(p.geom, x.rep)
                       JOIN {adm} a ON a.osm_id = p.osm_id AND a.country = :cc AND a.name IS NOT NULL
                       WHERE (x.reject IS NULL OR x.reject = 'filtered') AND x.country = :cc AND x.{role} IS NULL
-                      ORDER BY x.sid, a.area_m2) s
+                      ORDER BY x.sid, a.area_m2, a.osm_id) s
                     WHERE x.sid = s.sid""",
                     lvl=lvl,
                     cc=c.code,
@@ -450,7 +455,7 @@ async def assign_admin(
               JOIN {admp} p ON p.level = :pl AND ST_Intersects(p.geom, x.rep)
               JOIN {adm} a ON a.osm_id = p.osm_id AND a.country = :cc AND a.name IS NOT NULL
               WHERE x.reject IS NULL AND x.country = :cc AND x.locality IS NULL
-              ORDER BY x.sid, a.area_m2) s
+              ORDER BY x.sid, a.area_m2, a.osm_id) s
             WHERE x.sid = s.sid""",
             pl=PLACE_LEVEL,
             cc=c.code,
@@ -671,12 +676,13 @@ async def lookup_timezones(conn: AsyncConnection, table: str, id_col: str, geom_
         f"""UPDATE {table} x SET tz = z.tzid FROM (
               SELECT x.{id_col} AS k, n.tzid FROM {table} x
               CROSS JOIN LATERAL (SELECT a.tzid, a.geom FROM timezone_areas a
-                                  WHERE ST_DWithin(a.geom, {geom_sql}, 0.3)
+                                  WHERE ST_DWithin(a.geom, {geom_sql}, :deg)
                                   ORDER BY a.geom <-> {geom_sql} LIMIT 1) n
               WHERE {where} AND x.tz IS NULL
                 AND ST_DWithin(geography(n.geom), geography({geom_sql}), :m)) z
             WHERE x.{id_col} = z.k""",
         m=TZ_NEAREST_M,
+        deg=TZ_NEAREST_M / DEG_M,  # planar pre-filter >= 25 km up to ~75 deg latitude
     )
     return {"timezone_from_polygon": contained, "timezone_from_nearest_polygon": nearest}
 

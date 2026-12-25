@@ -88,3 +88,12 @@ Replaces the Goa-only OSM secondary-source importer above with one country pipel
 database: 1,184,844 active venues, 66.3 % with a mapped or associated boundary (COVERAGE_REPORT.md). Same
 `osm-destinations` / `osm-boundaries` data sources and attribution. Licence obligations: docs/backend/venues/OSM_LICENSING.md.
 
+## Timezone boundaries (Sprint 1 corrections, 2026-12-25)
+
+| Domain | Provider | Status | Licence | Credentials | Cost |
+|---|---|---|---|---|---|
+| Venue timezones | [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder) release `2026f`, `timezones.geojson.zip` (land polygons, 52,008,272 bytes) loaded into `timezone_areas` with `scripts/venue_ingest.py timezones` | IMPLEMENTED; 419 zones loaded in development; all destinations backfilled | ODbL 1.0 (derived from OpenStreetMap) | none | Free; no API, lookups run offline in PostGIS |
+
+Used only internally to compute an IANA id per venue (`destinations.timezone`); the polygons are not served.
+New releases appear every few months and are loaded by hand. Details: docs/backend/venues/README.md (Timezones),
+ADR-B025.

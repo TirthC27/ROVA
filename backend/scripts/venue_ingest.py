@@ -35,7 +35,7 @@ from sqlalchemy import select  # noqa: E402
 from app.core.db import dispose_engine, get_sessionmaker, utcnow  # noqa: E402
 from app.domains.discovery.models import VenueIngestionRun  # noqa: E402
 from app.domains.discovery.venues import pipeline, report  # noqa: E402
-from app.domains.discovery.venues.config import registry, rules  # noqa: E402
+from app.domains.discovery.venues.config import registry, rules, rules_digest  # noqa: E402
 
 
 def _extracts(a: argparse.Namespace) -> list[str]:
@@ -97,7 +97,7 @@ async def cmd_scheduled(a: argparse.Namespace) -> int:
             days = min(reg.countries[c].refresh_days for c in ex.countries if c in reg.countries)
             last_row = (
                 await s.execute(
-                    select(VenueIngestionRun.finished_at, VenueIngestionRun.rules_version)
+                    select(VenueIngestionRun.finished_at, VenueIngestionRun.rules_version, VenueIngestionRun.stats)
                     .where(
                         VenueIngestionRun.extract_key == ex.key,
                         VenueIngestionRun.region_key.is_(None),
@@ -107,7 +107,9 @@ async def cmd_scheduled(a: argparse.Namespace) -> int:
                     .limit(1)
                 )
             ).first()
-            stale_rules = last_row is not None and last_row[1] != rules().version
+            stale_rules = last_row is not None and (
+                last_row[1] != rules().version or (last_row[2] or {}).get("rules_digest") not in (None, rules_digest())
+            )
             if last_row is None or stale_rules or utcnow() - last_row[0] >= timedelta(days=days):
                 due.append(ex.key)
     print(json.dumps({"due": due}))

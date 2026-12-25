@@ -12,7 +12,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.domains.discovery.venues.config import Rules, any_signal, matches
+from app.domains.discovery.venues.config import Rules, any_signal, matches, matches_any
 
 LANG_KEY = re.compile(r"^name:([a-z]{2,3}(?:-[A-Za-z]{2,8})?)$")
 URL = re.compile(r"^https?://[^\s<>\"']{3,}$", re.I)
@@ -76,7 +76,7 @@ def match_rule(tags: Any, rules: Rules, ignore_notability: bool = False) -> tupl
     for r in rules.rules:
         if not matches(tags, r.match):
             continue
-        if r.unless and matches(tags, r.unless):
+        if matches_any(tags, r.unless):
             continue
         if r.require_any and not ignore_notability and not any_signal(tags, r.require_any):
             not_notable = not_notable or r.category

@@ -31,6 +31,18 @@ def _norm_match(m: dict[str, Any] | None, where: str) -> TagMatch:
     return out
 
 
+def _norm_unless(u: Any, where: str) -> list[TagMatch] | None:
+    """`unless` is one tag match or a list of them (any-of)."""
+    if not u:
+        return None
+    items = u if isinstance(u, list) else [u]
+    return [_norm_match(x, where) for x in items] or None
+
+
+def matches_any(tags: Any, ms: list[TagMatch] | None) -> bool:
+    return bool(ms) and any(matches(tags, m) for m in ms)  # type: ignore[union-attr]
+
+
 def matches(tags: Any, m: TagMatch) -> bool:
     """`tags` is any mapping-like object with `get` (dict or osmium TagList)."""
     for k, want in m.items():
@@ -73,7 +85,7 @@ class Category:
 class Rule:
     category: str
     match: TagMatch
-    unless: TagMatch | None = None
+    unless: list[TagMatch] | None = None  # any-of: the rule does not apply if ANY entry matches
     require_any: list[str] | None = None
     subcategory: str | None = None
     subcategory_from: str | None = None
@@ -188,6 +200,22 @@ class Registry:
         return [e for k, e in self.extracts.items() if k in want]
 
 
+def _str_list(v: Any, where: str) -> tuple[str, ...]:
+    if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
+        raise ValueError(f"{where} must be a list of strings")
+    return tuple(v)
+
+
+def rules_digest() -> str:
+    """Fingerprint of both configuration files (a rule edit without a version bump still re-processes)."""
+    import hashlib
+
+    h = hashlib.sha256()
+    for f in sorted(CONFIG_DIR.glob("*.yaml")):
+        h.update(f.read_bytes())
+    return h.hexdigest()[:12]
+
+
 def load_rules(path: Path | None = None) -> Rules:
     raw = yaml.safe_load((path or CONFIG_DIR / "venue_rules.yaml").read_text(encoding="utf-8"))
     cats = {
@@ -213,7 +241,7 @@ def load_rules(path: Path | None = None) -> Rules:
             Rule(
                 category=r["category"],
                 match=_norm_match(r["match"], f"rule {i}"),
-                unless=_norm_match(r.get("unless"), f"rule {i}") or None,
+                unless=_norm_unless(r.get("unless"), f"rule {i}"),
                 require_any=[str(x) for x in r["require_any"]] if r.get("require_any") else None,
                 subcategory=r.get("subcategory"),
                 subcategory_from=r.get("subcategory_from"),
@@ -292,7 +320,10 @@ def load_registry(path: Path | None = None) -> Registry:
             district_levels=[int(x) for x in adm.get("district") or []],
             locality_levels=[int(x) for x in adm.get("locality") or []],
             refresh_days=int(c.get("refresh_days", 14)),
-            locality_places=tuple(c.get("locality_places", ["city", "town", "village", "municipality"])),
+            locality_places=_str_list(
+                c.get("locality_places", ["city", "town", "village", "municipality"]),
+                f"country {code}: locality_places",
+            ),
         )
     for e in extracts.values():
         for code in e.countries:

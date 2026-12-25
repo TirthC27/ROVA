@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import zipfile
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from sqlalchemy import text
@@ -17,7 +18,7 @@ from app.domains.discovery.venues import classify as k
 from app.domains.discovery.venues import pipeline, timezones
 from app.domains.discovery.venues.config import rules
 from tests import factories as f
-from tests.test_venue_pipeline import run, world
+from tests.test_venue_pipeline import REG, run, world
 
 pytest.importorskip("osmium")
 
@@ -96,7 +97,7 @@ async def test_timezone_loader_and_backfill(session, tmp_path):
     from app.core.db import get_engine
 
     async with get_engine().connect() as conn:
-        assert await timezones.load(conn, z, "test", progress=lambda _m: None) == 2
+        assert await timezones.load(conn, z, "test", progress=lambda _m: None, min_zones=1) == 2
         out = await timezones.backfill(conn, progress=lambda _m: None)
     assert out["timezone_from_polygon"] == 1 and out["timezone_from_nearest_polygon"] == 1 and out["unresolved"] == 1
     tz = dict(await f.raw(session, "select id, timezone from destinations"))
@@ -196,4 +197,128 @@ def test_rule_additions_stay_conservative(tags):
 
 
 def test_rules_version_bumped():
-    assert rules().version == 2 and pipeline.Options(extract="x").mode == "full"
+    assert rules().version == 3 and pipeline.Options(extract="x").mode == "full"
+
+
+@pytest.mark.parametrize(
+    "tags,category,sensitive",
+    [
+        # heritage=2 must not pre-empt more specific rules (review of e8f7e57)
+        ({"heritage": "2", "wikipedia": "en:X", "tourism": "museum", "name": "TEST"}, "museum", False),
+        (
+            {"heritage": "2", "wikipedia": "en:X", "historic": "memorial", "memorial": "war_memorial", "name": "TEST"},
+            "monument",
+            True,
+        ),
+        ({"heritage": "2", "wikipedia": "en:X", "leisure": "park", "name": "TEST"}, "park", False),
+        ({"heritage": "2", "wikipedia": "en:X", "man_made": "lighthouse", "name": "TEST"}, "landmark", False),
+        ({"heritage": "2", "wikipedia": "en:X", "building": "yes", "name": "TEST Ghat"}, "heritage_site", False),
+    ],
+)
+def test_heritage2_keeps_specific_categories(tags, category, sensitive):
+    v = k.classify(tags, rules())
+    assert isinstance(v, k.Venue) and (v.category, v.sensitive) == (category, sensitive)
+
+
+@pytest.mark.parametrize(
+    "tags",
+    [
+        {"heritage": "2", "wikipedia": "en:X", "historic": "wayside_cross", "name": "TEST"},
+        {"heritage": "2", "wikipedia": "en:X", "amenity": "school", "name": "TEST"},
+        {"heritage": "2", "wikipedia": "en:X", "railway": "station", "name": "TEST"},
+        {"heritage": "2", "wikipedia": "en:X", "building": "house", "name": "TEST"},
+    ],
+)
+def test_heritage2_excludes_functional_buildings(tags):
+    assert not isinstance(k.classify(tags, rules()), k.Venue)
+
+
+async def test_cross_border_never_takes_a_venue_of_another_configured_country(session, tmp_path):
+    src = await f.source(session, "osm-destinations")
+    await f.raw(
+        session,
+        """insert into destinations (id, name, category, location, country_code, source_id, source_ref)
+           values ('00000000-0000-0000-0000-0000000000cb', 'TEST Border Lake', 'lake',
+                   'SRID=4326;POINT(71.1 10.5)', 'ZZ', :src, 'way/60')""",
+        src=src,
+    )
+    await f.raw(
+        session,
+        "insert into destination_osm_refs (osm_type, osm_id, destination_id, role) "
+        "values ('way', 60, '00000000-0000-0000-0000-0000000000cb', 'primary')",
+    )
+    await session.commit()
+    res = await run(tmp_path, border_world(), "xb2")
+    assert res["counters"]["cross_border_relocated"] == 0
+    row = await f.raw(
+        session, "select country_code, status from destinations where osm_id = 60 or source_ref = 'way/60'"
+    )
+    assert row == [("ZZ", "active")]
+
+
+async def test_nearest_timezone_at_high_latitude_and_backfill_keeps_values(session):
+    # Box ends at 10.0 E, 60 N; the venue is ~20 km east of it (0.3 deg of longitude = 16.7 km at 60 N).
+    await tz_areas(session, {"Europe/Oslo": (9.0, 59.0, 10.0, 61.0)})
+    near = await f.destination(session, "Near Fjord", 60.0, 10.36, tz=None)
+    far = await f.destination(session, "Far Away", 0.0, 0.0001, tz="Europe/Paris")
+    from app.core.db import get_engine
+
+    async with get_engine().connect() as conn:
+        out = await timezones.backfill(conn, progress=lambda _m: None)
+    tz = dict(await f.raw(session, "select id, timezone from destinations"))
+    assert tz[near] == "Europe/Oslo" and out["timezone_from_nearest_polygon"] == 1
+    assert tz[far] == "Europe/Paris"  # unresolved: previous value kept
+
+
+async def test_import_without_polygons_keeps_existing_timezones(session, tmp_path):
+    import dataclasses
+
+    from app.domains.discovery.venues.config import Registry
+
+    await tz_areas(session, {"America/Chicago": (69.9, 9.9, 70.75, 11.1)})
+    no_tz = Registry(
+        extracts=REG.extracts,
+        countries={"IN": dataclasses.replace(REG.countries["IN"], timezone=None)},
+        regions=REG.regions,
+    )
+
+    async def go(name: str, o) -> None:  # noqa: ANN001
+        pbf = o.write(tmp_path / f"{name}.osm")
+        await pipeline.run(
+            pipeline.Options(extract="test", pbf=str(pbf), work_dir=str(tmp_path / "w")),
+            progress=lambda _m: None,
+            reg=no_tz,
+        )
+
+    await go("p1", world(1))
+    await session.execute(text("DELETE FROM timezone_areas"))
+    await session.commit()
+    await go("p2", world(2))  # renames a venue and changes a boundary: those rows are updated
+    rows = dict(await f.raw(session, "select name, timezone from destinations where status = 'active'"))
+    assert rows["TEST Point View Renamed"] == "America/Chicago" and rows["TEST Ring Park"] == "America/Chicago"
+
+
+async def test_timezone_loader_refuses_bad_files(session, tmp_path):
+    from app.core.db import get_engine
+
+    def zf(name: str, tzids: list[str]) -> Path:
+        z = tmp_path / name
+        feats = [
+            {
+                "type": "Feature",
+                "properties": {"tzid": t},
+                "geometry": {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]]},
+            }
+            for t in tzids
+        ]
+        with zipfile.ZipFile(z, "w") as zz:
+            zz.writestr("combined.json", json.dumps({"type": "FeatureCollection", "features": feats}))
+        return z
+
+    await tz_areas(session, {"Europe/Oslo": (9.0, 59.0, 10.0, 61.0)})
+    async with get_engine().connect() as conn:
+        with pytest.raises(ValueError, match="minimum"):
+            await timezones.load(conn, zf("few.zip", ["Europe/Oslo"]), "x", progress=lambda _m: None)
+        with pytest.raises(ValueError, match="unknown"):
+            await timezones.load(conn, zf("bad.zip", ["Mars/Olympus"]), "x", progress=lambda _m: None, min_zones=1)
+    assert await f.raw(session, "select tzid from timezone_areas") == [("Europe/Oslo",)]  # old release kept

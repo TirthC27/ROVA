@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T05:50:39.014588+00:00",
+ "generated_at": "2026-12-25T10:22:13.303791+00:00",
  "host": {
   "cpus": 8,
   "memory_bytes": 33093271552,
@@ -22,40 +22,42 @@
    "import_status": "imported",
    "extract": "india",
    "extract_shared_with": [],
-   "run_id": 13,
-   "source_sequence": 5006,
-   "source_timestamp": "2026-12-23T21:21:27+00:00",
-   "total_imported_venues": 34308,
-   "mapped_boundaries": 21785,
+   "run_id": 53,
+   "source_sequence": 5007,
+   "source_timestamp": "2026-12-24T21:21:14+00:00",
+   "total_imported_venues": 34457,
+   "mapped_boundaries": 21848,
    "associated_boundaries": 110,
-   "point_only_venues": 12413,
-   "boundary_coverage_pct": 63.8,
-   "duplicates_merged": 510,
-   "rejected_by_rules": 158874,
-   "rejected_counted_over": "country",
+   "point_only_venues": 12499,
+   "boundary_coverage_pct": 63.7,
+   "duplicates_merged": 513,
+   "rejected_by_rules": 186920,
+   "rejected_counted_over": "whole extract",
    "rejected_by_reason": {
     "office": 4,
-    "disused": 17,
-    "no_name": 30918,
+    "disused": 18,
+    "no_name": 31007,
     "military": 5,
     "industrial": 106,
     "restricted": 1,
-    "not_notable": 126969,
-    "accommodation": 11,
-    "business_name": 24,
+    "not_notable": 154923,
+    "accommodation": 12,
+    "business_name": 25,
     "food_and_drink": 6,
     "private_access": 737,
     "commercial_shop": 52,
     "private_residence": 24
    },
-   "rejected_invalid_geometry": 26,
-   "inactive_venues": 26,
+   "rejected_invalid_geometry": 27,
+   "inactive_venues": 135,
    "with_admin_region_pct": 100.0,
-   "with_locality_pct": 30.4,
-   "row_bytes": 29121968,
-   "import_duration_s": 447.7,
+   "with_locality_pct": 36.5,
+   "with_timezone_pct": 100.0,
+   "rules_version": 2,
+   "row_bytes": 29431002,
+   "import_duration_s": 373.5,
    "import_duration_shared_extract": false,
-   "last_successful_update": "2026-12-24T21:34:57.738614+00:00",
+   "last_successful_update": "2026-12-25T09:48:12.322608+00:00",
    "error": null
   },
   {
@@ -80,7 +82,9 @@
    "inactive_venues": 0,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 66.6,
-   "row_bytes": 504550938,
+   "with_timezone_pct": 100.0,
+   "rules_version": 1,
+   "row_bytes": 510413306,
    "import_duration_s": 1496.9,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T05:27:38.314617+00:00",
@@ -92,40 +96,28 @@
    "import_status": "imported",
    "extract": "united-kingdom",
    "extract_shared_with": [],
-   "run_id": 24,
-   "source_sequence": 1124,
-   "source_timestamp": "2026-12-23T21:21:27+00:00",
-   "total_imported_venues": 83111,
-   "mapped_boundaries": 58226,
-   "associated_boundaries": 198,
-   "point_only_venues": 24687,
-   "boundary_coverage_pct": 70.3,
-   "duplicates_merged": 805,
-   "rejected_by_rules": 434618,
-   "rejected_counted_over": "country",
-   "rejected_by_reason": {
-    "office": 17,
-    "disused": 229,
-    "no_name": 195450,
-    "military": 92,
-    "industrial": 7,
-    "restricted": 1,
-    "not_notable": 182859,
-    "accommodation": 77,
-    "business_name": 29,
-    "food_and_drink": 108,
-    "private_access": 54904,
-    "commercial_shop": 135,
-    "private_residence": 710
-   },
-   "rejected_invalid_geometry": 205,
-   "inactive_venues": 0,
+   "run_id": 86,
+   "source_sequence": 1125,
+   "source_timestamp": "2026-12-24T21:21:14+00:00",
+   "total_imported_venues": 83976,
+   "mapped_boundaries": 58558,
+   "associated_boundaries": 200,
+   "point_only_venues": 25218,
+   "boundary_coverage_pct": 70.0,
+   "duplicates_merged": 816,
+   "rejected_by_rules": null,
+   "rejected_counted_over": "whole extract",
+   "rejected_by_reason": {},
+   "rejected_invalid_geometry": 212,
+   "inactive_venues": 3,
    "with_admin_region_pct": 100.0,
-   "with_locality_pct": 51.6,
-   "row_bytes": 90573534,
-   "import_duration_s": 917.4,
+   "with_locality_pct": 53.4,
+   "with_timezone_pct": 100.0,
+   "rules_version": 2,
+   "row_bytes": 91169032,
+   "import_duration_s": 162.7,
    "import_duration_shared_extract": false,
-   "last_successful_update": "2026-12-24T23:39:37.814349+00:00",
+   "last_successful_update": "2026-12-25T10:01:32.732815+00:00",
    "error": null
   },
   {
@@ -163,7 +155,9 @@
    "inactive_venues": 0,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 77.2,
-   "row_bytes": 372439096,
+   "with_timezone_pct": 100.0,
+   "rules_version": 1,
+   "row_bytes": 373635592,
    "import_duration_s": 529.9,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T03:17:57.582997+00:00",
@@ -205,7 +199,9 @@
    "inactive_venues": 0,
    "with_admin_region_pct": 99.9,
    "with_locality_pct": 96.8,
-   "row_bytes": 122541296,
+   "with_timezone_pct": 99.9,
+   "rules_version": 1,
+   "row_bytes": 123730040,
    "import_duration_s": 505.2,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-24T23:48:25.547533+00:00",
@@ -245,7 +241,9 @@
    "inactive_venues": 1,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 60.9,
-   "row_bytes": 2036054,
+   "with_timezone_pct": 100.0,
+   "rules_version": 1,
+   "row_bytes": 2036062,
    "import_duration_s": 63.8,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T05:34:14.920163+00:00",
@@ -259,24 +257,24 @@
    "extract_shared_with": [
     "MY"
    ],
-   "run_id": 15,
-   "source_sequence": 5009,
-   "source_timestamp": "2026-12-23T21:21:27+00:00",
-   "total_imported_venues": 1965,
-   "mapped_boundaries": 1360,
+   "run_id": 54,
+   "source_sequence": 5010,
+   "source_timestamp": "2026-12-24T21:21:14+00:00",
+   "total_imported_venues": 1967,
+   "mapped_boundaries": 1361,
    "associated_boundaries": 7,
-   "point_only_venues": 598,
-   "boundary_coverage_pct": 69.6,
-   "duplicates_merged": 23,
-   "rejected_by_rules": 1852,
+   "point_only_venues": 599,
+   "boundary_coverage_pct": 69.5,
+   "duplicates_merged": 24,
+   "rejected_by_rules": 2330,
    "rejected_counted_over": "country",
    "rejected_by_reason": {
     "office": 2,
     "disused": 1,
-    "no_name": 771,
+    "no_name": 772,
     "military": 3,
     "industrial": 2,
-    "not_notable": 1026,
+    "not_notable": 1503,
     "business_name": 3,
     "food_and_drink": 1,
     "private_access": 35,
@@ -284,13 +282,15 @@
     "private_residence": 6
    },
    "rejected_invalid_geometry": null,
-   "inactive_venues": 0,
+   "inactive_venues": 7,
    "with_admin_region_pct": 99.9,
-   "with_locality_pct": 23.5,
-   "row_bytes": 1754586,
-   "import_duration_s": 88.2,
+   "with_locality_pct": 99.9,
+   "with_timezone_pct": 100.0,
+   "rules_version": 2,
+   "row_bytes": 1770006,
+   "import_duration_s": 82.1,
    "import_duration_shared_extract": true,
-   "last_successful_update": "2026-12-24T21:38:19.746950+00:00",
+   "last_successful_update": "2026-12-25T09:49:35.440711+00:00",
    "error": null
   },
   {
@@ -301,24 +301,24 @@
    "extract_shared_with": [
     "SG"
    ],
-   "run_id": 15,
-   "source_sequence": 5009,
-   "source_timestamp": "2026-12-23T21:21:27+00:00",
-   "total_imported_venues": 8599,
-   "mapped_boundaries": 4731,
+   "run_id": 54,
+   "source_sequence": 5010,
+   "source_timestamp": "2026-12-24T21:21:14+00:00",
+   "total_imported_venues": 8627,
+   "mapped_boundaries": 4750,
    "associated_boundaries": 24,
-   "point_only_venues": 3844,
+   "point_only_venues": 3853,
    "boundary_coverage_pct": 55.3,
    "duplicates_merged": 43,
-   "rejected_by_rules": 26560,
+   "rejected_by_rules": 28388,
    "rejected_counted_over": "country",
    "rejected_by_reason": {
     "office": 1,
     "disused": 5,
-    "no_name": 4605,
+    "no_name": 4609,
     "military": 1,
     "industrial": 1,
-    "not_notable": 21807,
+    "not_notable": 23631,
     "accommodation": 9,
     "business_name": 10,
     "food_and_drink": 6,
@@ -327,13 +327,15 @@
     "private_residence": 13
    },
    "rejected_invalid_geometry": null,
-   "inactive_venues": 0,
+   "inactive_venues": 16,
    "with_admin_region_pct": 100.0,
-   "with_locality_pct": 17.8,
-   "row_bytes": 17516854,
-   "import_duration_s": 88.2,
+   "with_locality_pct": 32.1,
+   "with_timezone_pct": 100.0,
+   "rules_version": 2,
+   "row_bytes": 17665590,
+   "import_duration_s": 82.1,
    "import_duration_shared_extract": true,
-   "last_successful_update": "2026-12-24T21:38:19.746950+00:00",
+   "last_successful_update": "2026-12-25T09:49:35.440711+00:00",
    "error": null
   },
   {
@@ -371,6 +373,8 @@
    "inactive_venues": 0,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 73.1,
+   "with_timezone_pct": 100.0,
+   "rules_version": 1,
    "row_bytes": 19898708,
    "import_duration_s": 165.7,
    "import_duration_shared_extract": false,
@@ -413,7 +417,9 @@
    "inactive_venues": 0,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 98.8,
-   "row_bytes": 125486080,
+   "with_timezone_pct": 100.0,
+   "rules_version": 1,
+   "row_bytes": 125487096,
    "import_duration_s": 1515.5,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T00:35:16.852212+00:00",
@@ -455,7 +461,9 @@
    "inactive_venues": 0,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 87.3,
-   "row_bytes": 141172444,
+   "with_timezone_pct": 100.0,
+   "rules_version": 1,
+   "row_bytes": 141172956,
    "import_duration_s": 1220.7,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-25T00:09:45.256613+00:00",
@@ -496,6 +504,8 @@
    "inactive_venues": 0,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 99.6,
+   "with_timezone_pct": 100.0,
+   "rules_version": 1,
    "row_bytes": 28001860,
    "import_duration_s": 288.7,
    "import_duration_shared_extract": false,
@@ -538,7 +548,9 @@
    "inactive_venues": 0,
    "with_admin_region_pct": 100.0,
    "with_locality_pct": 98.9,
-   "row_bytes": 90146564,
+   "with_timezone_pct": 100.0,
+   "rules_version": 1,
+   "row_bytes": 90146492,
    "import_duration_s": 455.2,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-24T23:10:00.517981+00:00",
@@ -580,11 +592,331 @@
    "inactive_venues": 0,
    "with_admin_region_pct": 99.9,
    "with_locality_pct": 99.1,
-   "row_bytes": 92896250,
+   "with_timezone_pct": 100.0,
+   "rules_version": 1,
+   "row_bytes": 92897338,
    "import_duration_s": 844.9,
    "import_duration_shared_extract": false,
    "last_successful_update": "2026-12-24T23:24:05.735999+00:00",
    "error": null
+  }
+ ],
+ "timezones_by_country": [
+  {
+   "country_code": "IN",
+   "venues": 34457,
+   "distinct_timezones": 7,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Asia/Kolkata",
+     "venues": 34357
+    },
+    {
+     "timezone": "Asia/Dhaka",
+     "venues": 36
+    },
+    {
+     "timezone": "Asia/Shanghai",
+     "venues": 24
+    },
+    {
+     "timezone": "Asia/Kathmandu",
+     "venues": 20
+    },
+    {
+     "timezone": "Asia/Karachi",
+     "venues": 9
+    }
+   ]
+  },
+  {
+   "country_code": "US",
+   "venues": 352997,
+   "distinct_timezones": 35,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "America/New_York",
+     "venues": 147409
+    },
+    {
+     "timezone": "America/Chicago",
+     "venues": 85378
+    },
+    {
+     "timezone": "America/Los_Angeles",
+     "venues": 57196
+    },
+    {
+     "timezone": "America/Denver",
+     "venues": 29189
+    },
+    {
+     "timezone": "America/Detroit",
+     "venues": 16146
+    }
+   ]
+  },
+  {
+   "country_code": "GB",
+   "venues": 83976,
+   "distinct_timezones": 2,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Europe/London",
+     "venues": 83942
+    },
+    {
+     "timezone": "Europe/Dublin",
+     "venues": 34
+    }
+   ]
+  },
+  {
+   "country_code": "CA",
+   "venues": 73336,
+   "distinct_timezones": 28,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "America/Toronto",
+     "venues": 33621
+    },
+    {
+     "timezone": "America/Vancouver",
+     "venues": 13667
+    },
+    {
+     "timezone": "America/Edmonton",
+     "venues": 6348
+    },
+    {
+     "timezone": "America/Halifax",
+     "venues": 6232
+    },
+    {
+     "timezone": "America/Winnipeg",
+     "venues": 2782
+    }
+   ]
+  },
+  {
+   "country_code": "AU",
+   "venues": 68348,
+   "distinct_timezones": 15,
+   "without_timezone": 71,
+   "top_zones": [
+    {
+     "timezone": "Australia/Sydney",
+     "venues": 18234
+    },
+    {
+     "timezone": "Australia/Melbourne",
+     "venues": 16264
+    },
+    {
+     "timezone": "Australia/Brisbane",
+     "venues": 13331
+    },
+    {
+     "timezone": "Australia/Perth",
+     "venues": 8526
+    },
+    {
+     "timezone": "Australia/Adelaide",
+     "venues": 5645
+    }
+   ]
+  },
+  {
+   "country_code": "AE",
+   "venues": 2063,
+   "distinct_timezones": 2,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Asia/Dubai",
+     "venues": 2062
+    },
+    {
+     "timezone": "Asia/Muscat",
+     "venues": 1
+    }
+   ]
+  },
+  {
+   "country_code": "SG",
+   "venues": 1967,
+   "distinct_timezones": 1,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Asia/Singapore",
+     "venues": 1967
+    }
+   ]
+  },
+  {
+   "country_code": "MY",
+   "venues": 8627,
+   "distinct_timezones": 4,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Asia/Kuala_Lumpur",
+     "venues": 7695
+    },
+    {
+     "timezone": "Asia/Kuching",
+     "venues": 922
+    },
+    {
+     "timezone": "Asia/Bangkok",
+     "venues": 5
+    },
+    {
+     "timezone": "Asia/Pontianak",
+     "venues": 5
+    }
+   ]
+  },
+  {
+   "country_code": "PH",
+   "venues": 12974,
+   "distinct_timezones": 1,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Asia/Manila",
+     "venues": 12974
+    }
+   ]
+  },
+  {
+   "country_code": "FR",
+   "venues": 147792,
+   "distinct_timezones": 8,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Europe/Paris",
+     "venues": 146931
+    },
+    {
+     "timezone": "Europe/Madrid",
+     "venues": 297
+    },
+    {
+     "timezone": "Europe/Rome",
+     "venues": 183
+    },
+    {
+     "timezone": "Europe/Zurich",
+     "venues": 127
+    },
+    {
+     "timezone": "Europe/Berlin",
+     "venues": 115
+    }
+   ]
+  },
+  {
+   "country_code": "DE",
+   "venues": 168958,
+   "distinct_timezones": 10,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Europe/Berlin",
+     "venues": 168050
+    },
+    {
+     "timezone": "Europe/Vienna",
+     "venues": 277
+    },
+    {
+     "timezone": "Europe/Prague",
+     "venues": 208
+    },
+    {
+     "timezone": "Europe/Zurich",
+     "venues": 160
+    },
+    {
+     "timezone": "Europe/Warsaw",
+     "venues": 118
+    }
+   ]
+  },
+  {
+   "country_code": "NL",
+   "venues": 17958,
+   "distinct_timezones": 2,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Europe/Amsterdam",
+     "venues": 17875
+    },
+    {
+     "timezone": "Europe/Brussels",
+     "venues": 83
+    }
+   ]
+  },
+  {
+   "country_code": "ES",
+   "venues": 98286,
+   "distinct_timezones": 5,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Europe/Madrid",
+     "venues": 98045
+    },
+    {
+     "timezone": "Africa/Ceuta",
+     "venues": 124
+    },
+    {
+     "timezone": "Europe/Lisbon",
+     "venues": 103
+    },
+    {
+     "timezone": "Europe/Andorra",
+     "venues": 13
+    },
+    {
+     "timezone": "Africa/Casablanca",
+     "venues": 1
+    }
+   ]
+  },
+  {
+   "country_code": "IT",
+   "venues": 114149,
+   "distinct_timezones": 4,
+   "without_timezone": 0,
+   "top_zones": [
+    {
+     "timezone": "Europe/Rome",
+     "venues": 113616
+    },
+    {
+     "timezone": "Europe/Zurich",
+     "venues": 266
+    },
+    {
+     "timezone": "Europe/Vienna",
+     "venues": 155
+    },
+    {
+     "timezone": "Europe/Ljubljana",
+     "venues": 112
+    }
+   ]
   }
  ],
  "by_category": [
@@ -592,10 +924,10 @@
    "category": "park",
    "label": "Park / Garden",
    "group": "natural",
-   "venues": 295109,
-   "mapped": 275798,
+   "venues": 295095,
+   "mapped": 275783,
    "associated": 23,
-   "point_only": 19288,
+   "point_only": 19289,
    "boundary_coverage_pct": 93.5,
    "not_crowd_contribution_eligible": 0
   },
@@ -636,32 +968,32 @@
    "category": "tourist_attraction",
    "label": "Tourist attraction",
    "group": "attraction",
-   "venues": 59235,
-   "mapped": 16852,
+   "venues": 59106,
+   "mapped": 16774,
    "associated": 195,
-   "point_only": 42188,
-   "boundary_coverage_pct": 28.8,
+   "point_only": 42137,
+   "boundary_coverage_pct": 28.7,
    "not_crowd_contribution_eligible": 0
   },
   {
    "category": "monument",
    "label": "Monument",
    "group": "attraction",
-   "venues": 50382,
-   "mapped": 5604,
+   "venues": 50430,
+   "mapped": 5618,
    "associated": 90,
-   "point_only": 44688,
+   "point_only": 44722,
    "boundary_coverage_pct": 11.3,
-   "not_crowd_contribution_eligible": 30507
+   "not_crowd_contribution_eligible": 30582
   },
   {
    "category": "museum",
    "label": "Museum",
    "group": "heritage",
-   "venues": 45302,
-   "mapped": 21674,
+   "venues": 45267,
+   "mapped": 21638,
    "associated": 345,
-   "point_only": 23283,
+   "point_only": 23284,
    "boundary_coverage_pct": 48.6,
    "not_crowd_contribution_eligible": 2
   },
@@ -669,19 +1001,19 @@
    "category": "historic_site",
    "label": "Historic site",
    "group": "heritage",
-   "venues": 43494,
-   "mapped": 28742,
-   "associated": 106,
-   "point_only": 14646,
-   "boundary_coverage_pct": 66.3,
-   "not_crowd_contribution_eligible": 7
+   "venues": 43376,
+   "mapped": 28619,
+   "associated": 107,
+   "point_only": 14650,
+   "boundary_coverage_pct": 66.2,
+   "not_crowd_contribution_eligible": 8
   },
   {
    "category": "archaeological_site",
    "label": "Archaeological site",
    "group": "heritage",
-   "venues": 42057,
-   "mapped": 13358,
+   "venues": 42058,
+   "mapped": 13359,
    "associated": 35,
    "point_only": 28664,
    "boundary_coverage_pct": 31.8,
@@ -691,10 +1023,10 @@
    "category": "viewpoint",
    "label": "Viewpoint",
    "group": "natural",
-   "venues": 39133,
+   "venues": 39130,
    "mapped": 1447,
    "associated": 67,
-   "point_only": 37619,
+   "point_only": 37616,
    "boundary_coverage_pct": 3.9,
    "not_crowd_contribution_eligible": 0
   },
@@ -702,8 +1034,8 @@
    "category": "lake",
    "label": "Lake",
    "group": "natural",
-   "venues": 28968,
-   "mapped": 28933,
+   "venues": 28969,
+   "mapped": 28934,
    "associated": 0,
    "point_only": 35,
    "boundary_coverage_pct": 99.9,
@@ -714,9 +1046,9 @@
    "label": "Castle / Palace",
    "group": "heritage",
    "venues": 28866,
-   "mapped": 22752,
-   "associated": 111,
-   "point_only": 6003,
+   "mapped": 22753,
+   "associated": 112,
+   "point_only": 6001,
    "boundary_coverage_pct": 79.2,
    "not_crowd_contribution_eligible": 0
   },
@@ -735,11 +1067,11 @@
    "category": "garden",
    "label": "Public garden",
    "group": "natural",
-   "venues": 24774,
-   "mapped": 20793,
+   "venues": 24765,
+   "mapped": 20784,
    "associated": 6,
    "point_only": 3975,
-   "boundary_coverage_pct": 84.0,
+   "boundary_coverage_pct": 83.9,
    "not_crowd_contribution_eligible": 0
   },
   {
@@ -757,8 +1089,8 @@
    "category": "market",
    "label": "Market",
    "group": "shopping",
-   "venues": 17289,
-   "mapped": 8529,
+   "venues": 17287,
+   "mapped": 8527,
    "associated": 42,
    "point_only": 8718,
    "boundary_coverage_pct": 49.6,
@@ -768,8 +1100,8 @@
    "category": "shopping_mall",
    "label": "Shopping mall",
    "group": "shopping",
-   "venues": 15266,
-   "mapped": 12973,
+   "venues": 15263,
+   "mapped": 12970,
    "associated": 269,
    "point_only": 2024,
    "boundary_coverage_pct": 86.7,
@@ -779,8 +1111,8 @@
    "category": "island",
    "label": "Island",
    "group": "natural",
-   "venues": 14919,
-   "mapped": 12554,
+   "venues": 14916,
+   "mapped": 12551,
    "associated": 3,
    "point_only": 2362,
    "boundary_coverage_pct": 84.2,
@@ -790,10 +1122,10 @@
    "category": "waterfall",
    "label": "Waterfall",
    "group": "natural",
-   "venues": 13671,
+   "venues": 13672,
    "mapped": 13,
    "associated": 1,
-   "point_only": 13657,
+   "point_only": 13658,
    "boundary_coverage_pct": 0.1,
    "not_crowd_contribution_eligible": 0
   },
@@ -812,21 +1144,21 @@
    "category": "art_gallery",
    "label": "Art gallery",
    "group": "heritage",
-   "venues": 12321,
-   "mapped": 2454,
+   "venues": 12318,
+   "mapped": 2450,
    "associated": 30,
-   "point_only": 9837,
-   "boundary_coverage_pct": 20.2,
+   "point_only": 9838,
+   "boundary_coverage_pct": 20.1,
    "not_crowd_contribution_eligible": 0
   },
   {
    "category": "cultural_attraction",
    "label": "Cultural attraction",
    "group": "heritage",
-   "venues": 11877,
-   "mapped": 5582,
+   "venues": 11872,
+   "mapped": 5578,
    "associated": 104,
-   "point_only": 6191,
+   "point_only": 6190,
    "boundary_coverage_pct": 47.9,
    "not_crowd_contribution_eligible": 0
   },
@@ -853,55 +1185,55 @@
    "not_crowd_contribution_eligible": 0
   },
   {
+   "category": "landmark",
+   "label": "Landmark",
+   "group": "attraction",
+   "venues": 5540,
+   "mapped": 2725,
+   "associated": 52,
+   "point_only": 2763,
+   "boundary_coverage_pct": 50.1,
+   "not_crowd_contribution_eligible": 0
+  },
+  {
    "category": "water_park",
    "label": "Water park",
    "group": "entertainment",
-   "venues": 5453,
-   "mapped": 4504,
+   "venues": 5454,
+   "mapped": 4505,
    "associated": 9,
    "point_only": 940,
    "boundary_coverage_pct": 82.8,
    "not_crowd_contribution_eligible": 0
   },
   {
-   "category": "landmark",
-   "label": "Landmark",
-   "group": "attraction",
-   "venues": 5325,
-   "mapped": 2716,
-   "associated": 52,
-   "point_only": 2557,
-   "boundary_coverage_pct": 52.0,
+   "category": "natural_attraction",
+   "label": "Natural attraction",
+   "group": "natural",
+   "venues": 4557,
+   "mapped": 1292,
+   "associated": 1,
+   "point_only": 3264,
+   "boundary_coverage_pct": 28.4,
    "not_crowd_contribution_eligible": 0
   },
   {
    "category": "national_park",
    "label": "National park",
    "group": "natural",
-   "venues": 4482,
-   "mapped": 4317,
+   "venues": 4483,
+   "mapped": 4318,
    "associated": 0,
    "point_only": 165,
    "boundary_coverage_pct": 96.3,
    "not_crowd_contribution_eligible": 0
   },
   {
-   "category": "natural_attraction",
-   "label": "Natural attraction",
-   "group": "natural",
-   "venues": 4355,
-   "mapped": 1198,
-   "associated": 1,
-   "point_only": 3156,
-   "boundary_coverage_pct": 27.5,
-   "not_crowd_contribution_eligible": 0
-  },
-  {
    "category": "zoo",
    "label": "Zoo",
    "group": "entertainment",
-   "venues": 3516,
-   "mapped": 2697,
+   "venues": 3518,
+   "mapped": 2699,
    "associated": 3,
    "point_only": 816,
    "boundary_coverage_pct": 76.8,
@@ -922,10 +1254,10 @@
    "category": "observation_deck",
    "label": "Observation deck",
    "group": "attraction",
-   "venues": 2655,
+   "venues": 2654,
    "mapped": 1158,
    "associated": 13,
-   "point_only": 1484,
+   "point_only": 1483,
    "boundary_coverage_pct": 44.1,
    "not_crowd_contribution_eligible": 0
   },
@@ -933,12 +1265,12 @@
    "category": "heritage_site",
    "label": "Heritage site",
    "group": "heritage",
-   "venues": 853,
-   "mapped": 640,
+   "venues": 1521,
+   "mapped": 1206,
    "associated": 0,
-   "point_only": 213,
-   "boundary_coverage_pct": 75.0,
-   "not_crowd_contribution_eligible": 2
+   "point_only": 315,
+   "boundary_coverage_pct": 79.3,
+   "not_crowd_contribution_eligible": 3
   },
   {
    "category": "shopping_district",
@@ -961,49 +1293,71 @@
    "point_only": 290,
    "boundary_coverage_pct": 50.1,
    "not_crowd_contribution_eligible": 0
+  },
+  {
+   "category": "valley",
+   "label": "Valley",
+   "group": "natural",
+   "venues": 154,
+   "mapped": 2,
+   "associated": 0,
+   "point_only": 152,
+   "boundary_coverage_pct": 1.3,
+   "not_crowd_contribution_eligible": 0
+  },
+  {
+   "category": "mountain_pass",
+   "label": "Mountain pass",
+   "group": "natural",
+   "venues": 75,
+   "mapped": 0,
+   "associated": 0,
+   "point_only": 75,
+   "boundary_coverage_pct": 0.0,
+   "not_crowd_contribution_eligible": 0
   }
  ],
  "storage": {
   "bytes": {
-   "database": 2788323811,
-   "destinations_heap": 949100544,
-   "destinations_toast": 770105344,
-   "destinations_indexes": 330833920,
-   "destinations_total": 2050326528,
-   "idx_destinations_location (GiST)": 84877312,
-   "ix_destinations_name_trgm (GIN)": 91496448,
-   "destination_osm_refs_total": 204996608,
-   "places_total": 510066688,
-   "venue_ingestion_runs_total": 294912
+   "database": 3776721379,
+   "destinations_heap": 1390198784,
+   "destinations_toast": 819806208,
+   "destinations_indexes": 462553088,
+   "destinations_total": 2672967680,
+   "idx_destinations_location (GiST)": 135774208,
+   "ix_destinations_name_trgm (GIN)": 133095424,
+   "destination_osm_refs_total": 240664576,
+   "places_total": 690913280,
+   "venue_ingestion_runs_total": 360448
   },
-  "venues_total_rows": 1184871,
-  "venues_with_boundary": 785005,
-  "osm_ref_rows": 1196456,
-  "boundary_bytes_total": 1152651793,
+  "venues_total_rows": 1186050,
+  "venues_with_boundary": 785506,
+  "osm_ref_rows": 1197653,
+  "boundary_bytes_total": 1153506672,
   "avg_boundary_bytes": 1468,
-  "avg_row_bytes_all": 1383,
-  "avg_row_bytes_with_boundary": 1893,
-  "bytes_per_venue_incl_indexes_and_refs": 1903,
+  "avg_row_bytes_all": 1389,
+  "avg_row_bytes_with_boundary": 1901,
+  "bytes_per_venue_incl_indexes_and_refs": 2457,
   "projections": [
    {
     "venues": 100000,
-    "destinations_and_refs_mb": 190.3,
-    "estimated_backup_mb": 110.4
+    "destinations_and_refs_mb": 245.7,
+    "estimated_backup_mb": 142.5
    },
    {
     "venues": 500000,
-    "destinations_and_refs_mb": 951.7,
-    "estimated_backup_mb": 552.0
+    "destinations_and_refs_mb": 1228.3,
+    "estimated_backup_mb": 712.4
    },
    {
     "venues": 1000000,
-    "destinations_and_refs_mb": 1903.4,
-    "estimated_backup_mb": 1104.0
+    "destinations_and_refs_mb": 2456.6,
+    "estimated_backup_mb": 1424.8
    },
    {
     "venues": 5000000,
-    "destinations_and_refs_mb": 9517.2,
-    "estimated_backup_mb": 5520.0
+    "destinations_and_refs_mb": 12282.9,
+    "estimated_backup_mb": 7124.1
    }
   ],
   "backup_note": "Linear projection from the measured bytes per venue (table, TOAST, indexes, alias rows; places excluded because they scale with admin areas). Estimated backup uses the measured ratio of a compressed pg_dump (-Fc) to on-disk size, 57 % (1,605 MB dump for 2,764 MB of venue, alias, place and run tables, 2026-12-25)."
@@ -1959,6 +2313,487 @@
    "filtered_bytes": null,
    "staging_bytes": null,
    "error": null
+  },
+  {
+   "id": 40,
+   "extract": "india",
+   "region": null,
+   "mode": "dry_run",
+   "status": "dry_run",
+   "started_at": "2026-12-25T08:22:29.321877+00:00",
+   "finished_at": "2026-12-25T08:26:15.675652+00:00",
+   "timings_s": {
+    "total": 226.4,
+    "download": 0.0,
+    "finalize": 3.9,
+    "associate": 1.5,
+    "deduplicate": 4.5,
+    "resolve_ids": 2.6,
+    "assign_admin": 15.5,
+    "pass_a_filter": 161.7,
+    "validate_geometry": 18.0,
+    "pass_b_geometry_and_load": 18.2
+   },
+   "source_bytes": 1725961393,
+   "peak_rss_bytes": 3160879104,
+   "peak_temp_disk_bytes": 31564511,
+   "filtered_bytes": 31564511,
+   "staging_bytes": 995639296,
+   "error": null
+  },
+  {
+   "id": 41,
+   "extract": "india",
+   "region": null,
+   "mode": "dry_run",
+   "status": "dry_run",
+   "started_at": "2026-12-25T08:27:15.421836+00:00",
+   "finished_at": "2026-12-25T08:31:57.780634+00:00",
+   "timings_s": {
+    "total": 282.4,
+    "download": 0.0,
+    "finalize": 4.8,
+    "associate": 1.6,
+    "deduplicate": 6.8,
+    "resolve_ids": 3.4,
+    "assign_admin": 34.7,
+    "pass_a_filter": 182.8,
+    "validate_geometry": 23.7,
+    "pass_b_geometry_and_load": 24.0
+   },
+   "source_bytes": 1725961393,
+   "peak_rss_bytes": 3172532224,
+   "peak_temp_disk_bytes": 48267169,
+   "filtered_bytes": 48267169,
+   "staging_bytes": 1450573824,
+   "error": null
+  },
+  {
+   "id": 42,
+   "extract": "india",
+   "region": null,
+   "mode": "dry_run",
+   "status": "dry_run",
+   "started_at": "2026-12-25T08:32:10.433778+00:00",
+   "finished_at": "2026-12-25T08:37:18.489853+00:00",
+   "timings_s": {
+    "total": 308.1,
+    "download": 0.0,
+    "finalize": 4.8,
+    "associate": 1.6,
+    "deduplicate": 6.8,
+    "resolve_ids": 2.8,
+    "assign_admin": 64.5,
+    "pass_a_filter": 180.2,
+    "validate_geometry": 23.8,
+    "pass_b_geometry_and_load": 23.1
+   },
+   "source_bytes": 1725961393,
+   "peak_rss_bytes": 3185065984,
+   "peak_temp_disk_bytes": 48267169,
+   "filtered_bytes": 48267169,
+   "staging_bytes": 1449754624,
+   "error": null
+  },
+  {
+   "id": 43,
+   "extract": "india",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T08:37:44.987733+00:00",
+   "finished_at": "2026-12-25T08:43:55.905305+00:00",
+   "timings_s": {
+    "total": 371.0,
+    "write": 34.7,
+    "download": 0.0,
+    "finalize": 4.1,
+    "associate": 1.6,
+    "deduplicate": 4.8,
+    "resolve_ids": 2.3,
+    "assign_admin": 95.5,
+    "write_places": 26.3,
+    "pass_a_filter": 183.7,
+    "validate_geometry": 19.0,
+    "write_destinations": 8.2,
+    "pass_b_geometry_and_load": 21.8
+   },
+   "source_bytes": 1725961393,
+   "peak_rss_bytes": 3190091776,
+   "peak_temp_disk_bytes": 50404575,
+   "filtered_bytes": 50404575,
+   "staging_bytes": 1610981376,
+   "error": null
+  },
+  {
+   "id": 44,
+   "extract": "malaysia-singapore-brunei",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T08:43:56.966490+00:00",
+   "finished_at": "2026-12-25T08:45:19.879224+00:00",
+   "timings_s": {
+    "total": 83.0,
+    "write": 2.7,
+    "download": 0.0,
+    "finalize": 1.3,
+    "associate": 2.6,
+    "deduplicate": 4.1,
+    "resolve_ids": 0.9,
+    "assign_admin": 5.5,
+    "write_places": 1.0,
+    "pass_a_filter": 43.6,
+    "validate_geometry": 8.6,
+    "write_destinations": 1.6,
+    "pass_b_geometry_and_load": 10.8
+   },
+   "source_bytes": 255533158,
+   "peak_rss_bytes": 2406428672,
+   "peak_temp_disk_bytes": 17634842,
+   "filtered_bytes": 17634842,
+   "staging_bytes": 523763712,
+   "error": null
+  },
+  {
+   "id": 45,
+   "extract": "india",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T08:55:07.912782+00:00",
+   "finished_at": "2026-12-25T09:01:16.557803+00:00",
+   "timings_s": {
+    "total": 368.7,
+    "write": 31.0,
+    "download": 0.0,
+    "finalize": 3.9,
+    "associate": 1.5,
+    "deduplicate": 4.7,
+    "resolve_ids": 2.3,
+    "assign_admin": 96.0,
+    "write_places": 27.1,
+    "pass_a_filter": 186.1,
+    "validate_geometry": 18.9,
+    "write_destinations": 3.8,
+    "pass_b_geometry_and_load": 22.2
+   },
+   "source_bytes": 1725961393,
+   "peak_rss_bytes": 3165913088,
+   "peak_temp_disk_bytes": 50404575,
+   "filtered_bytes": 50404575,
+   "staging_bytes": 1612365824,
+   "error": null
+  },
+  {
+   "id": 46,
+   "extract": "malaysia-singapore-brunei",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T09:01:17.657932+00:00",
+   "finished_at": "2026-12-25T09:02:41.689644+00:00",
+   "timings_s": {
+    "total": 84.1,
+    "write": 2.1,
+    "download": 0.0,
+    "finalize": 1.3,
+    "associate": 2.6,
+    "deduplicate": 4.5,
+    "resolve_ids": 0.8,
+    "assign_admin": 5.6,
+    "write_places": 0.9,
+    "pass_a_filter": 45.4,
+    "validate_geometry": 8.8,
+    "write_destinations": 1.2,
+    "pass_b_geometry_and_load": 11.0
+   },
+   "source_bytes": 255533158,
+   "peak_rss_bytes": 2437431296,
+   "peak_temp_disk_bytes": 17634842,
+   "filtered_bytes": 17634842,
+   "staging_bytes": 523845632,
+   "error": null
+  },
+  {
+   "id": 47,
+   "extract": "india",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T09:03:41.418360+00:00",
+   "finished_at": "2026-12-25T09:09:49.571619+00:00",
+   "timings_s": {
+    "total": 368.2,
+    "write": 30.1,
+    "download": 0.0,
+    "finalize": 3.8,
+    "associate": 1.5,
+    "deduplicate": 4.6,
+    "resolve_ids": 2.2,
+    "assign_admin": 94.5,
+    "write_places": 25.9,
+    "pass_a_filter": 189.1,
+    "validate_geometry": 18.3,
+    "write_destinations": 4.1,
+    "pass_b_geometry_and_load": 21.9
+   },
+   "source_bytes": 1725961393,
+   "peak_rss_bytes": 3187470336,
+   "peak_temp_disk_bytes": 50404575,
+   "filtered_bytes": 50404575,
+   "staging_bytes": 1612726272,
+   "error": null
+  },
+  {
+   "id": 48,
+   "extract": "malaysia-singapore-brunei",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T09:09:50.658603+00:00",
+   "finished_at": "2026-12-25T09:11:13.177733+00:00",
+   "timings_s": {
+    "total": 82.6,
+    "write": 2.2,
+    "download": 0.0,
+    "finalize": 1.3,
+    "associate": 2.6,
+    "deduplicate": 4.2,
+    "resolve_ids": 0.9,
+    "assign_admin": 5.5,
+    "write_places": 0.9,
+    "pass_a_filter": 44.4,
+    "validate_geometry": 8.7,
+    "write_destinations": 1.2,
+    "pass_b_geometry_and_load": 10.9
+   },
+   "source_bytes": 255533158,
+   "peak_rss_bytes": 2414899200,
+   "peak_temp_disk_bytes": 17634842,
+   "filtered_bytes": 17634842,
+   "staging_bytes": 523829248,
+   "error": null
+  },
+  {
+   "id": 49,
+   "extract": "india",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T09:14:14.185872+00:00",
+   "finished_at": "2026-12-25T09:20:26.527675+00:00",
+   "timings_s": {
+    "total": 372.4,
+    "write": 28.7,
+    "download": 0.0,
+    "finalize": 3.8,
+    "associate": 1.4,
+    "deduplicate": 4.6,
+    "resolve_ids": 2.8,
+    "assign_admin": 94.9,
+    "write_places": 24.2,
+    "pass_a_filter": 193.5,
+    "validate_geometry": 18.5,
+    "write_destinations": 3.8,
+    "pass_b_geometry_and_load": 22.2
+   },
+   "source_bytes": 1725961393,
+   "peak_rss_bytes": 2565214208,
+   "peak_temp_disk_bytes": 50941765,
+   "filtered_bytes": 50941765,
+   "staging_bytes": 1618853888,
+   "error": null
+  },
+  {
+   "id": 50,
+   "extract": "malaysia-singapore-brunei",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T09:20:27.643420+00:00",
+   "finished_at": "2026-12-25T09:21:50.316810+00:00",
+   "timings_s": {
+    "total": 82.8,
+    "write": 2.1,
+    "download": 0.0,
+    "finalize": 1.3,
+    "associate": 2.4,
+    "deduplicate": 4.4,
+    "resolve_ids": 0.8,
+    "assign_admin": 5.5,
+    "write_places": 0.9,
+    "pass_a_filter": 45.3,
+    "validate_geometry": 8.5,
+    "write_destinations": 1.1,
+    "pass_b_geometry_and_load": 10.7
+   },
+   "source_bytes": 255533158,
+   "peak_rss_bytes": 2423410688,
+   "peak_temp_disk_bytes": 17681906,
+   "filtered_bytes": 17681906,
+   "staging_bytes": 526114816,
+   "error": null
+  },
+  {
+   "id": 51,
+   "extract": "united-kingdom",
+   "region": null,
+   "mode": "dry_run",
+   "status": "dry_run",
+   "started_at": "2026-12-25T09:22:28.428671+00:00",
+   "finished_at": "2026-12-25T09:31:34.414147+00:00",
+   "timings_s": {
+    "total": 546.9,
+    "download": 103.7,
+    "finalize": 12.0,
+    "associate": 3.5,
+    "deduplicate": 15.9,
+    "resolve_ids": 6.3,
+    "assign_admin": 27.9,
+    "pass_a_filter": 303.6,
+    "validate_geometry": 39.2,
+    "pass_b_geometry_and_load": 33.1
+   },
+   "source_bytes": 2306129044,
+   "peak_rss_bytes": 2603237376,
+   "peak_temp_disk_bytes": 89828697,
+   "filtered_bytes": 89828697,
+   "staging_bytes": 2175131648,
+   "error": null
+  },
+  {
+   "id": 52,
+   "extract": "united-kingdom",
+   "region": null,
+   "mode": "dry_run",
+   "status": "dry_run",
+   "started_at": "2026-12-25T09:33:52.098457+00:00",
+   "finished_at": "2026-12-25T09:41:25.400683+00:00",
+   "timings_s": {
+    "total": 453.4,
+    "download": 0.0,
+    "finalize": 12.1,
+    "associate": 4.5,
+    "deduplicate": 17.2,
+    "resolve_ids": 6.2,
+    "assign_admin": 29.9,
+    "pass_a_filter": 310.3,
+    "validate_geometry": 38.9,
+    "pass_b_geometry_and_load": 33.5
+   },
+   "source_bytes": 2306129044,
+   "peak_rss_bytes": 2498338816,
+   "peak_temp_disk_bytes": 89644385,
+   "filtered_bytes": 89644385,
+   "staging_bytes": 2160926720,
+   "error": null
+  },
+  {
+   "id": 53,
+   "extract": "india",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T09:41:58.943656+00:00",
+   "finished_at": "2026-12-25T09:48:12.322608+00:00",
+   "timings_s": {
+    "total": 373.5,
+    "write": 28.9,
+    "download": 0.0,
+    "finalize": 3.7,
+    "associate": 1.4,
+    "deduplicate": 4.5,
+    "resolve_ids": 2.3,
+    "assign_admin": 95.1,
+    "write_places": 24.2,
+    "pass_a_filter": 192.9,
+    "validate_geometry": 20.4,
+    "write_destinations": 4.2,
+    "pass_b_geometry_and_load": 22.0
+   },
+   "source_bytes": 1725961393,
+   "peak_rss_bytes": 2507530240,
+   "peak_temp_disk_bytes": 50936364,
+   "filtered_bytes": 50936364,
+   "staging_bytes": 1617567744,
+   "error": null
+  },
+  {
+   "id": 54,
+   "extract": "malaysia-singapore-brunei",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T09:48:13.400148+00:00",
+   "finished_at": "2026-12-25T09:49:35.440711+00:00",
+   "timings_s": {
+    "total": 82.1,
+    "write": 2.2,
+    "download": 0.0,
+    "finalize": 1.3,
+    "associate": 2.2,
+    "deduplicate": 4.4,
+    "resolve_ids": 0.9,
+    "assign_admin": 5.6,
+    "write_places": 0.9,
+    "pass_a_filter": 44.2,
+    "validate_geometry": 8.9,
+    "write_destinations": 1.2,
+    "pass_b_geometry_and_load": 10.7
+   },
+   "source_bytes": 255533158,
+   "peak_rss_bytes": 2454593536,
+   "peak_temp_disk_bytes": 17663209,
+   "filtered_bytes": 17663209,
+   "staging_bytes": 527327232,
+   "error": null
+  },
+  {
+   "id": 55,
+   "extract": "united-kingdom",
+   "region": null,
+   "mode": "full",
+   "status": "failed",
+   "started_at": "2026-12-25T09:49:36.413554+00:00",
+   "finished_at": "2026-12-25T09:58:50.089961+00:00",
+   "timings_s": null,
+   "source_bytes": 2306129044,
+   "peak_rss_bytes": null,
+   "peak_temp_disk_bytes": null,
+   "filtered_bytes": null,
+   "staging_bytes": null,
+   "error": "interrupted (process ended before completion)"
+  },
+  {
+   "id": 86,
+   "extract": "united-kingdom",
+   "region": null,
+   "mode": "full",
+   "status": "succeeded",
+   "started_at": "2026-12-25T09:58:50.144303+00:00",
+   "finished_at": "2026-12-25T10:01:32.732815+00:00",
+   "timings_s": {
+    "total": 162.7,
+    "write": 19.7,
+    "download": 0.0,
+    "finalize": 12.0,
+    "associate": 4.3,
+    "deduplicate": 17.2,
+    "resolve_ids": 5.7,
+    "assign_admin": 29.0,
+    "write_places": 7.4,
+    "pass_a_filter": 0.0,
+    "validate_geometry": 38.5,
+    "write_destinations": 11.6,
+    "pass_b_geometry_and_load": 34.2
+   },
+   "source_bytes": 2306129044,
+   "peak_rss_bytes": 660647936,
+   "peak_temp_disk_bytes": 89644385,
+   "filtered_bytes": 89644385,
+   "staging_bytes": 2160304128,
+   "error": null
   }
  ],
  "benchmark_first_pass": {
@@ -1966,122 +2801,27 @@
   "database": {
    "nearby_10km": {
     "queries": 300,
-    "median_ms": 1.63,
-    "p95_ms": 3.86,
-    "p99_ms": 15.05,
-    "max_ms": 23.71,
+    "median_ms": 1.68,
+    "p95_ms": 5.91,
+    "p99_ms": 14.92,
+    "max_ms": 23.64,
     "errors": 0,
     "error_rate": 0.0,
-    "avg_rows": 19.2,
+    "avg_rows": 20.5,
     "uses_gist_index": true,
     "plan_sample": [
      "Limit",
      "  Sort",
      "    Index Scan using idx_destinations_location"
     ],
-    "plan_execution_ms": 0.74
+    "plan_execution_ms": 0.6
    },
    "nearby_25km": {
     "queries": 300,
-    "median_ms": 3.11,
-    "p95_ms": 6.89,
-    "p99_ms": 24.67,
-    "max_ms": 25.96,
-    "errors": 0,
-    "error_rate": 0.0,
-    "avg_rows": 20.4,
-    "uses_gist_index": true,
-    "plan_sample": [
-     "Limit",
-     "  Sort",
-     "    Index Scan using idx_destinations_location"
-    ],
-    "plan_execution_ms": 0.99
-   },
-   "nearby_50km_3_categories": {
-    "queries": 300,
-    "median_ms": 2.5,
-    "p95_ms": 9.8,
-    "p99_ms": 17.37,
-    "max_ms": 228.44,
-    "errors": 0,
-    "error_rate": 0.0,
-    "avg_rows": 17.3,
-    "uses_gist_index": true,
-    "plan_sample": [
-     "Limit",
-     "  Sort",
-     "    Index Scan using idx_destinations_location"
-    ],
-    "plan_execution_ms": 0.37
-   },
-   "viewport_0.1deg": {
-    "queries": 300,
-    "median_ms": 1.16,
-    "p95_ms": 3.07,
-    "p99_ms": 9.69,
-    "max_ms": 12.51,
-    "errors": 0,
-    "error_rate": 0.0,
-    "avg_rows": 29.6,
-    "uses_gist_index": true,
-    "plan_sample": [
-     "Limit",
-     "  Sort",
-     "    Index Scan using idx_destinations_location"
-    ],
-    "plan_execution_ms": 0.7
-   }
-  },
-  "api": {
-   "GET /destinations r=25km limit=20": {
-    "queries": 300,
-    "median_ms": 10.76,
-    "p95_ms": 18.74,
-    "p99_ms": 54.42,
-    "max_ms": 98.61,
-    "errors": 0,
-    "error_rate": 0.0,
-    "avg_rows": 19.4
-   },
-   "GET /destinations bbox 0.1deg": {
-    "queries": 300,
-    "median_ms": 9.21,
-    "p95_ms": 12.08,
-    "p99_ms": 19.99,
-    "max_ms": 24.72,
-    "errors": 0,
-    "error_rate": 0.0,
-    "avg_rows": 16.4
-   }
-  }
- },
- "benchmark": {
-  "sample_points": 300,
-  "database": {
-   "nearby_10km": {
-    "queries": 300,
-    "median_ms": 1.77,
-    "p95_ms": 4.76,
-    "p99_ms": 15.37,
-    "max_ms": 20.52,
-    "errors": 0,
-    "error_rate": 0.0,
-    "avg_rows": 20.3,
-    "uses_gist_index": true,
-    "plan_sample": [
-     "Limit",
-     "  Sort",
-     "    Index Scan using idx_destinations_location"
-    ],
-    "plan_execution_ms": 0.74
-   },
-   "nearby_25km": {
-    "queries": 300,
-    "median_ms": 4.27,
-    "p95_ms": 9.23,
-    "p99_ms": 25.23,
-    "max_ms": 25.55,
+    "median_ms": 3.61,
+    "p95_ms": 20.64,
+    "p99_ms": 22.39,
+    "max_ms": 22.45,
     "errors": 0,
     "error_rate": 0.0,
     "avg_rows": 21.0,
@@ -2091,14 +2831,14 @@
      "  Sort",
      "    Index Scan using idx_destinations_location"
     ],
-    "plan_execution_ms": 2.65
+    "plan_execution_ms": 2.13
    },
    "nearby_50km_3_categories": {
     "queries": 300,
-    "median_ms": 4.92,
-    "p95_ms": 10.68,
-    "p99_ms": 13.91,
-    "max_ms": 16.97,
+    "median_ms": 4.22,
+    "p95_ms": 11.15,
+    "p99_ms": 15.49,
+    "max_ms": 50.09,
     "errors": 0,
     "error_rate": 0.0,
     "avg_rows": 20.1,
@@ -2110,17 +2850,17 @@
      "      Bitmap Heap Scan on destinations",
      "        Bitmap Index Scan using idx_destinations_location"
     ],
-    "plan_execution_ms": 11.76
+    "plan_execution_ms": 10.45
    },
    "viewport_0.1deg": {
     "queries": 300,
-    "median_ms": 1.26,
-    "p95_ms": 3.46,
-    "p99_ms": 6.43,
-    "max_ms": 13.1,
+    "median_ms": 1.23,
+    "p95_ms": 2.74,
+    "p99_ms": 9.8,
+    "max_ms": 11.9,
     "errors": 0,
     "error_rate": 0.0,
-    "avg_rows": 34.2,
+    "avg_rows": 32.1,
     "uses_gist_index": true,
     "plan_sample": [
      "Limit",
@@ -2133,23 +2873,118 @@
   "api": {
    "GET /destinations r=25km limit=20": {
     "queries": 300,
-    "median_ms": 12.68,
-    "p95_ms": 25.39,
-    "p99_ms": 46.7,
-    "max_ms": 110.32,
+    "median_ms": 11.83,
+    "p95_ms": 36.85,
+    "p99_ms": 42.49,
+    "max_ms": 93.56,
     "errors": 0,
     "error_rate": 0.0,
     "avg_rows": 20.0
    },
    "GET /destinations bbox 0.1deg": {
     "queries": 300,
-    "median_ms": 8.81,
-    "p95_ms": 11.96,
-    "p99_ms": 17.27,
-    "max_ms": 23.1,
+    "median_ms": 8.37,
+    "p95_ms": 10.85,
+    "p99_ms": 19.74,
+    "max_ms": 24.33,
     "errors": 0,
     "error_rate": 0.0,
     "avg_rows": 17.8
+   }
+  }
+ },
+ "benchmark": {
+  "sample_points": 300,
+  "database": {
+   "nearby_10km": {
+    "queries": 300,
+    "median_ms": 1.74,
+    "p95_ms": 3.7,
+    "p99_ms": 6.2,
+    "max_ms": 7.45,
+    "errors": 0,
+    "error_rate": 0.0,
+    "avg_rows": 20.4,
+    "uses_gist_index": true,
+    "plan_sample": [
+     "Limit",
+     "  Sort",
+     "    Index Scan using idx_destinations_location"
+    ],
+    "plan_execution_ms": 1.52
+   },
+   "nearby_25km": {
+    "queries": 300,
+    "median_ms": 4.04,
+    "p95_ms": 8.82,
+    "p99_ms": 13.58,
+    "max_ms": 14.54,
+    "errors": 0,
+    "error_rate": 0.0,
+    "avg_rows": 21.0,
+    "uses_gist_index": true,
+    "plan_sample": [
+     "Limit",
+     "  Sort",
+     "    Index Scan using idx_destinations_location"
+    ],
+    "plan_execution_ms": 2.1
+   },
+   "nearby_50km_3_categories": {
+    "queries": 300,
+    "median_ms": 4.58,
+    "p95_ms": 8.37,
+    "p99_ms": 9.89,
+    "max_ms": 10.85,
+    "errors": 0,
+    "error_rate": 0.0,
+    "avg_rows": 20.6,
+    "uses_gist_index": true,
+    "plan_sample": [
+     "Limit",
+     "  Sort",
+     "    Index Scan using idx_destinations_location"
+    ],
+    "plan_execution_ms": 2.01
+   },
+   "viewport_0.1deg": {
+    "queries": 300,
+    "median_ms": 1.36,
+    "p95_ms": 3.28,
+    "p99_ms": 5.93,
+    "max_ms": 6.42,
+    "errors": 0,
+    "error_rate": 0.0,
+    "avg_rows": 39.3,
+    "uses_gist_index": true,
+    "plan_sample": [
+     "Limit",
+     "  Sort",
+     "    Index Scan using idx_destinations_location"
+    ],
+    "plan_execution_ms": 2.12
+   }
+  },
+  "api": {
+   "GET /destinations r=25km limit=20": {
+    "queries": 300,
+    "median_ms": 12.06,
+    "p95_ms": 19.96,
+    "p99_ms": 28.39,
+    "max_ms": 102.76,
+    "errors": 0,
+    "error_rate": 0.0,
+    "avg_rows": 20.0
+   },
+   "GET /destinations bbox 0.1deg": {
+    "queries": 300,
+    "median_ms": 8.59,
+    "p95_ms": 11.39,
+    "p99_ms": 14.9,
+    "max_ms": 17.67,
+    "errors": 0,
+    "error_rate": 0.0,
+    "avg_rows": 18.2
    }
   }
  }

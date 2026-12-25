@@ -27,22 +27,41 @@ RELEASE_URL = "https://github.com/evansiroky/timezone-boundary-builder/releases/
 
 
 def features(zip_path: Path) -> Any:
-    """Streams features from the zipped FeatureCollection without holding the parsed file twice."""
+    """Features of the zipped FeatureCollection. The file is parsed in one piece (the 2026f release is 173 MB of
+    JSON, about 1.5 GB of Python objects while loading); acceptable for an occasional maintenance command."""
     with zipfile.ZipFile(zip_path) as z:
         name = next(n for n in z.namelist() if n.endswith(".json") or n.endswith(".geojson"))
         data = json.loads(z.read(name))
     yield from data["features"]
 
 
-async def load(conn: AsyncConnection, zip_path: Path, release: str, progress: Callable[[str], None] = print) -> int:
-    """Replace `timezone_areas` with one release (single transaction: readers see the old or the new set)."""
+MIN_ZONES = 300  # a full release has ~419 land zones; fewer means a wrong or truncated file
+
+
+async def load(
+    conn: AsyncConnection,
+    zip_path: Path,
+    release: str,
+    progress: Callable[[str], None] = print,
+    min_zones: int = MIN_ZONES,
+) -> int:
+    """Replace `timezone_areas` with one release (single transaction: readers see the old or the new set).
+    Refuses files with fewer than `min_zones` zones or with identifiers the local tz database does not know
+    (those could not be applied by zoneinfo at read time)."""
+    import zoneinfo
+
     t0 = time.monotonic()
+    known = zoneinfo.available_timezones()
     await conn.execute(text("CREATE TEMP TABLE _tz_raw (tzid text, gj text) ON COMMIT DROP"))
     raw = await conn.get_raw_connection()
     batch: list[tuple[str, str]] = []
     n = 0
+    unknown: set[str] = set()
     for f in features(zip_path):
-        batch.append((f["properties"]["tzid"], json.dumps(f["geometry"])))
+        tzid = f["properties"]["tzid"]
+        if tzid not in known:
+            unknown.add(tzid)
+        batch.append((tzid, json.dumps(f["geometry"])))
         if len(batch) == 50:
             await raw.driver_connection.copy_records_to_table("_tz_raw", records=batch)  # type: ignore[union-attr]
             n += len(batch)
@@ -50,6 +69,12 @@ async def load(conn: AsyncConnection, zip_path: Path, release: str, progress: Ca
     if batch:
         await raw.driver_connection.copy_records_to_table("_tz_raw", records=batch)  # type: ignore[union-attr]
         n += len(batch)
+    if n < min_zones or unknown:
+        await conn.rollback()
+        raise ValueError(
+            f"refusing timezone file: {n} zones (minimum {min_zones}); unknown to the local tz database: "
+            f"{sorted(unknown)[:10]}"
+        )
     await conn.execute(text("DELETE FROM timezone_areas"))
     parts = (
         await conn.execute(

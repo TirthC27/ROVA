@@ -1,0 +1,201 @@
+{
+ "measured_at": "2026-12-25T10:17:38Z",
+ "dump": {
+  "bytes": 1788073872,
+  "seconds": 165.491,
+  "vacuum_analyze_destinations_s": 1.211,
+  "sha256": "10a97fef4e8a3b8444320acf8d161d9570d03ea737a9e23d0cdc0a6b8010bfe4",
+  "tables": [
+   "data_sources",
+   "destinations",
+   "destination_osm_refs",
+   "destination_photos",
+   "places",
+   "venue_ingestion_runs",
+   "timezone_areas"
+  ],
+  "format": "pg_dump -Fc -Z 6 --data-only (custom format, compression level 6)",
+  "note": "A first identical dump (same 1,788,073,872 bytes, sha256 971758a3...) was discarded because the timer failed (bc missing); the sha256 differs because the archive header embeds the dump timestamp."
+ },
+ "restore": {
+  "migrate_s": 2.279,
+  "restore_s": 108.656,
+  "analyze_s": 22.789,
+  "total_s": 133.724,
+  "steps": [
+   "create database rova_restore",
+   "alembic upgrade head (schema, categories reference data)",
+   "pg_restore --data-only --single-transaction --disable-triggers",
+   "vacuum analyze"
+  ],
+  "single_wrapper_call": true
+ },
+ "verification": {
+  "source": {
+   "destinations": {
+    "rows": 1186050,
+    "checksum": "cda4f47228c5fb797d6352eb94a12f4e"
+   },
+   "destination_osm_refs": {
+    "rows": 1197653,
+    "checksum": "dfd0722ededed80b09f8776b3e92565f"
+   },
+   "places": {
+    "rows": 176366,
+    "checksum": "82a02decf67be9760409e95e3f2e66e9"
+   },
+   "timezone_areas": {
+    "rows": 71538,
+    "checksum": "a548c0d9f663dc87330b468898877e02"
+   },
+   "data_sources": {
+    "rows": 2,
+    "checksum": "52fc68c7c16890ed38b23cfdff781583"
+   },
+   "venue_ingestion_runs": {
+    "rows": 56,
+    "checksum": "6673309ba72ca485eb2b7280e58f25c5"
+   },
+   "destination_photos": {
+    "rows": 0,
+    "checksum": null
+   },
+   "boundary_bytes": {
+    "rows_with_boundary": 785506,
+    "sum_pg_column_size": 1153506672
+   },
+   "boundary_geom_md5": {
+    "rows": 785506,
+    "checksum": "cbe72baa093d81c65f7407f2ae787459"
+   }
+  },
+  "restored": {
+   "destinations": {
+    "rows": 1186050,
+    "checksum": "cda4f47228c5fb797d6352eb94a12f4e"
+   },
+   "destination_osm_refs": {
+    "rows": 1197653,
+    "checksum": "dfd0722ededed80b09f8776b3e92565f"
+   },
+   "places": {
+    "rows": 176366,
+    "checksum": "82a02decf67be9760409e95e3f2e66e9"
+   },
+   "timezone_areas": {
+    "rows": 71538,
+    "checksum": "a548c0d9f663dc87330b468898877e02"
+   },
+   "data_sources": {
+    "rows": 2,
+    "checksum": "52fc68c7c16890ed38b23cfdff781583"
+   },
+   "venue_ingestion_runs": {
+    "rows": 56,
+    "checksum": "6673309ba72ca485eb2b7280e58f25c5"
+   },
+   "destination_photos": {
+    "rows": 0,
+    "checksum": null
+   },
+   "boundary_bytes": {
+    "rows_with_boundary": 785506,
+    "sum_pg_column_size": 1153506672
+   },
+   "boundary_geom_md5": {
+    "rows": 785506,
+    "checksum": "cbe72baa093d81c65f7407f2ae787459"
+   }
+  },
+  "identical": true,
+  "method": "row count and md5(string_agg(... ORDER BY pk)) per table; destinations(id, content_hash, status, timezone, boundary_type), destination_osm_refs(osm_type, osm_id, destination_id), places(id, source_ref), timezone_areas(tzid by id), data_sources(key, id), venue_ingestion_runs(id, status), destination_photos(id); sum(pg_column_size(boundary)); md5 over md5(ST_AsBinary(boundary::geometry)) by id",
+  "checksum_query_s": {
+   "source": 44.563,
+   "restored": 25.746
+  }
+ },
+ "restored_db_bytes": 3019919843,
+ "source_db_bytes": 3776721379,
+ "source_minus_restored_bytes": 756801536,
+ "peak_free_disk_needed_bytes": 4807993715,
+ "peak_free_disk_note": "dump file + restored database, both present at the same time before cleanup; excludes WAL written during restore (checkpointed, not retained).",
+ "alembic_current": "0009 (head)",
+ "alembic_check": "No new upgrade operations detected (exit 0); 3 UserWarnings that the gin_trgm_ops expression indexes ix_destinations_name_trgm, ix_map_regions_name_trgm, ix_places_name_trgm cannot be compared",
+ "destinations_indexes": {
+  "valid": 7,
+  "total": 7
+ },
+ "api_smoke": {
+  "nearby": {
+   "status": 200,
+   "ms": 92.4,
+   "items": 20
+  },
+  "bbox": {
+   "status": 200,
+   "ms": 15.1,
+   "items": 20
+  },
+  "detail": {
+   "status": 200,
+   "ms": 34.1,
+   "id": "a19840a2-5348-4366-a4aa-a7ff5f1b1fbd",
+   "name": "Quegdevelim Beach"
+  },
+  "first_item_keys": [
+   "boundary_type",
+   "category",
+   "category_label",
+   "country_code",
+   "crowd",
+   "distance_m",
+   "id",
+   "is_hidden_gem",
+   "location",
+   "name",
+   "place",
+   "primary_photo",
+   "subcategory"
+  ],
+  "boundary_id_source": "from list items",
+  "boundary": {
+   "status": 200,
+   "ms": 28.1,
+   "id": "a19840a2-5348-4366-a4aa-a7ff5f1b1fbd",
+   "keys": [
+    "attribution",
+    "boundary",
+    "destination_id",
+    "detail",
+    "geometry",
+    "tolerance_m",
+    "vertex_count"
+   ],
+   "boundary_type": null
+  },
+  "database": "rova_restore",
+  "transport": "httpx.ASGITransport, app lifespan (ensure_mode stamped the restored DB as live)",
+  "requests": {
+   "nearby": "GET /api/v1/destinations?lat=15.5&lon=73.8&radius_m=10000",
+   "bbox": "GET /api/v1/destinations?bbox=73.7,15.4,73.9,15.6",
+   "detail": "GET /api/v1/destinations/{first nearby id}",
+   "boundary": "GET /api/v1/destinations/{id}/boundary (first list item with boundary_type mapped)"
+  },
+  "note": "items = page length; the default page size is 20"
+ },
+ "index_used": true,
+ "explain_nearby_10km_goa": {
+  "plan": "Limit -> Sort (top-N heapsort) -> Index Scan using idx_destinations_location on destinations",
+  "rows_from_index": 155,
+  "removed_by_filter": 42,
+  "execution_ms": 77.061,
+  "planning_ms": 10.378
+ },
+ "environment": {
+  "cpus": 8,
+  "memory_bytes": 33093271552,
+  "postgres": "PostgreSQL 16.10 (conda-forge build)",
+  "postgis": "3.4.3 (GEOS 3.12.2, PROJ 9.5.1)",
+  "host": "Kiro Cloud sandbox, local loop-device disk; not a production server"
+ }
+}

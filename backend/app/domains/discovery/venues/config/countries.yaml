@@ -8,7 +8,8 @@
 #            extract happens to contain are dropped (they belong to that country's own extract).
 # countries: ISO 3166-1 alpha-2 code -> settings.
 #   admin.region / admin.district / admin.locality: OSM `boundary=administrative` admin_level values used for
-#            state/region, district and city/locality attribution, most specific first. Country conventions
+#            state/region, district and city/locality attribution, in order of preference (the first level that
+#            contains the venue wins; for locality the city level comes before villages and wards). Country conventions
 #            differ, so the levels are configuration. If no boundary contains a venue the value stays null
 #            (the importer never guesses a name). Locality falls back to the venue's own `addr:city` tag.
 #   locality_places: OSM place polygon types used as locality where no admin boundary contains the venue

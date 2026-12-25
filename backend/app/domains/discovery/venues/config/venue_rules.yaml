@@ -10,7 +10,7 @@
 #   require_any: the object must also carry at least one of these signals (key, or key=value). Used to keep
 #            ordinary, non-tourist objects (a neighbourhood church, an unnamed rock) out of discovery.
 #   Rules are evaluated top to bottom and the first match wins, so more specific rules come first.
-version: 2
+version: 3
 
 # Signals that an object is a destination people travel to, rather than an everyday local facility.
 # (`tourism` counts only with attraction values: tourism=hotel is not a notability signal.)
@@ -129,12 +129,9 @@ rules:
   - {category: castle, match: {historic: [palace, manor]}, subcategory_from: historic}
   - {category: archaeological_site, match: {historic: archaeological_site}, subcategory_from: site_type}
   - {category: heritage_site, match: {heritage: "1"}}
-  # National-level heritage (e.g. ASI monuments in India) without another venue tag (India audit, v2). Wikidata
-  # alone is not enough: in Great Britain most listed buildings (heritage=2) carry one (GB check, v2).
-  - {category: heritage_site, match: {heritage: "2"}, require_any: [wikipedia, "tourism=attraction"]}
   - {category: monument, match: {historic: monument}}
   # Tombs and mausoleums (India audit v2: e.g. Mughal tombs). Wikidata alone is not enough (GB listed tombs).
-  - {category: historic_site, match: {historic: tomb}, subcategory: tomb, require_any: [wikipedia, "tourism=attraction", "heritage=1"]}
+  - {category: historic_site, match: {historic: tomb}, subcategory: tomb, require_any: [wikipedia, "tourism=attraction"]}
   - {category: monument, match: {historic: memorial, memorial: [war_memorial, statue, obelisk, monument, sculpture]}, subcategory_from: memorial, sensitive: true}
   # Other memorials need a Wikipedia article or attraction tag (India audit v2; wikidata alone admits thousands
   # of small British memorials, GB check v2).
@@ -177,11 +174,24 @@ rules:
 
   # --- Attractions (generic last) ---
   - {category: observation_deck, match: {man_made: tower, "tower:type": observation}}
-  # Notable public artworks (large statues and sculptures with a wikidata/wikipedia entry).
-  - {category: landmark, match: {tourism: artwork, artwork_type: [statue, sculpture]}, subcategory_from: artwork_type, require_any: [wikipedia, "tourism=attraction"]}
+  # Notable public statues and sculptures (with a Wikipedia article; wikidata alone admits small works).
+  - {category: landmark, match: {tourism: artwork, artwork_type: [statue, sculpture]}, subcategory_from: artwork_type, require_any: [wikipedia]}
   - {category: landmark, match: {man_made: lighthouse}}
   - {category: landmark, match: {man_made: [obelisk, windmill, watermill]}, subcategory_from: man_made, require_any: *notability}
   # Mappers often tag resorts, hotels and restaurants as attractions; such names are excluded (Goa validation).
+  # National-level heritage (e.g. ASI monuments in India) that no more specific rule above covers (India audit,
+  # v2; placed last in v3 so museums, memorials, parks and lighthouses keep their own category and sensitivity).
+  # Wikidata alone is not enough: most British listed buildings (heritage=2) carry one (GB check, v2).
+  - category: heritage_site
+    match: {heritage: "2"}
+    require_any: [wikipedia, "tourism=attraction"]
+    unless:
+      - {historic: [wayside_shrine, wayside_cross, boundary_stone, milestone, grave, stone, plaque, district]}
+      - {memorial: [plaque, blue_plaque, stolperstein, bench, grave]}
+      - {amenity: [school, college, university, kindergarten, bank, townhall, courthouse, hospital, clinic, police, post_office, library, fire_station, pub, bar, restaurant, cafe, fuel]}
+      - {railway: "*"}
+      - {public_transport: "*"}
+      - {building: [house, residential, apartments, detached, semidetached_house, terrace, farm, farm_auxiliary, barn, school, hospital, train_station, office, commercial, industrial, retail]}
   - {category: tourist_attraction, match: {tourism: attraction}, exclude_name_words: [resort, resorts, hotel, hotels, homestay, guesthouse, guest, villa, villas, restaurant, cafe, shack, bar, inn, lodge, hostel, spa, cottages]}
 
 # Deduplication (conservative). Names are "compatible" only when one of the normalized name keys of each

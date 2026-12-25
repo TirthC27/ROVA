@@ -597,3 +597,44 @@ was removed.
   5 m) or full GeoJSON. Repairs that change area by more than 10 %, degenerate and oversized polygons are rejected.
 * **Why**: sprint rule. A wrong boundary is worse than none for later geofencing, and mobile responses stay small.
 
+### ADR-B025: Offline IANA timezones from timezone-boundary-builder polygons in PostGIS
+* **Status**: Accepted 2026-12-25 (Sprint 1 corrections).
+* **Decision**: `destinations.timezone` is computed from the venue's coordinate against timezone-boundary-builder
+  land polygons (ODbL, derived from OSM), loaded into `timezone_areas` (migration `0009`) and split with
+  `ST_Subdivide` under a GiST index. Lookup: containing polygon, else the nearest polygon within 25 km. The
+  per-country `timezone` in `countries.yaml` is only a fallback when no release is loaded or no polygon is near.
+  Only the IANA id is stored; DST is applied at read time by Python `zoneinfo`. A new release is loaded with
+  `venue_ingest.py timezones`, which also recomputes every destination's timezone without re-downloading OSM data.
+* **Why**: multi-zone countries (US, CA, AU) had null timezones, so `open_now` was unknown there. The lookup runs
+  in the same PostGIS staging step as the admin attribution, offline and free.
+* **Alternatives**: the `timezonefinder` Python package (rejected: an extra per-row Python pass over every venue
+  and another copy of the same data); paid timezone APIs (rejected: cost, network dependency, per-venue calls).
+* **Consequence**: the API image must contain the system tz database for `zoneinfo` (README, Timezones). Venues
+  near borders take the zone of their coordinate, which can differ from the country's main zone.
+
+### ADR-B026: Locality from admin boundaries and OSM place polygons, containment only
+* **Status**: Accepted 2026-12-25 (Sprint 1 corrections).
+* **Decision**: locality = the first configured `admin.locality` level with a containing boundary (India
+  `[8, 10, 9]`, Malaysia `[7, 8]`), else a named OSM place polygon (`locality_places`, default city, town,
+  village, municipality) that contains the venue, else `addr:city`. Place polygons do not set `locality_ref`,
+  so `place_id` still points to an imported admin area. Area venues whose point lies outside every configured
+  country but with at least 25 % of their area in a target country are kept for that country, with the point
+  moved into that part and the flag `cross_border`.
+* **Why**: India locality coverage was 30.4 % (now 36.5 %); Malaysia 17.8 % (now 32.1 %). Pangong Tso and the
+  Sunderbans were missing from India.
+* **Alternatives**: nearest `place=*` node (rejected: a guess; India has 197,222 village nodes but only 3,851
+  village polygons, so most matches would be unverified). A lower cross-border share (rejected: slivers from
+  imprecise borders would import venues of neighbouring countries).
+* **Trade-off**: many rural Indian venues keep a null locality until OSM maps the areas.
+
+### ADR-B027: Rule-set versioning forces re-processing; rule changes are validated on two countries
+* **Status**: Accepted 2026-12-25 (Sprint 1 corrections).
+* **Decision**: `venue_rules.yaml` carries a `version` (now 2), stored per run in `venue_ingestion_runs.rules_version`.
+  A version different from the last successful run makes `--update` re-process the extract even when the
+  Geofabrik sequence is unchanged, and makes `scheduled` treat the extract as due. Before release, a rule change
+  is checked against India and at least one other country (dry run and spot checks).
+* **Why**: a rule change otherwise reached a country only after its next source change. The Great Britain check
+  cut the version 2 draft from 3,046 to 868 added venues (`wikidata` alone and `wikimedia_commons` admitted
+  listed buildings, small memorials and parish churches).
+* **Trade-off**: until each country is refreshed, countries carry data from different rule versions (version 2
+  for India, Malaysia/Singapore and Great Britain after the corrections; version 1 elsewhere).
