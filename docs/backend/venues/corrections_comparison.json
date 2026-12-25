@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-25T10:24:33+00:00",
+ "generated_at": "2026-12-25T10:52:36+00:00",
  "baseline": {
   "source": "git 774797d:docs/backend/venues/coverage_report.json",
   "generated_at": "2026-12-25T05:50:39.014588+00:00"
  },
  "new": {
   "source": "database rova (osm-destinations, status active) and docs/backend/venues/coverage_report.json",
-  "coverage_report_generated_at": "2026-12-25T10:22:13.303791+00:00"
+  "coverage_report_generated_at": "2026-12-25T10:50:05.740770+00:00"
  },
  "basis": "active venues from the osm-destinations source; timezone old = baseline facts (US, CA, AU 0 %, every other country 100 %); timezone new = count(timezone IS NOT NULL) / count(*); locality old = baseline with_locality_pct",
  "countries": [
@@ -14,10 +14,10 @@
    "country_code": "IN",
    "country": "India",
    "venues_old": 34308,
-   "venues_new": 34457,
-   "venues_delta": 149,
+   "venues_new": 34455,
+   "venues_delta": 147,
    "mapped_old": 21785,
-   "mapped_new": 21848,
+   "mapped_new": 21846,
    "associated_old": 110,
    "associated_new": 110,
    "point_only_old": 12413,
@@ -26,15 +26,15 @@
    "boundary_coverage_pct_new": 63.7,
    "timezone_coverage_pct_old": 100.0,
    "timezone_coverage_pct_new": 100.0,
-   "with_timezone_new": 34457,
+   "with_timezone_new": 34455,
    "locality_coverage_pct_old": 30.4,
    "locality_coverage_pct_new": 36.5,
-   "with_locality_new": 12587,
+   "with_locality_new": 12585,
    "run_id_old": 13,
-   "run_id_new": 53,
-   "rules_version_new": 2,
+   "run_id_new": 87,
+   "rules_version_new": 3,
    "inactive_old": 26,
-   "inactive_new": 135
+   "inactive_new": 137
   },
   {
    "country_code": "US",
@@ -66,27 +66,27 @@
    "country_code": "GB",
    "country": "United Kingdom",
    "venues_old": 83111,
-   "venues_new": 83976,
-   "venues_delta": 865,
+   "venues_new": 83903,
+   "venues_delta": 792,
    "mapped_old": 58226,
-   "mapped_new": 58558,
+   "mapped_new": 58496,
    "associated_old": 198,
    "associated_new": 200,
    "point_only_old": 24687,
-   "point_only_new": 25218,
+   "point_only_new": 25207,
    "boundary_coverage_pct_old": 70.3,
    "boundary_coverage_pct_new": 70.0,
    "timezone_coverage_pct_old": 100.0,
    "timezone_coverage_pct_new": 100.0,
-   "with_timezone_new": 83976,
+   "with_timezone_new": 83903,
    "locality_coverage_pct_old": 51.6,
-   "locality_coverage_pct_new": 53.4,
-   "with_locality_new": 44816,
+   "locality_coverage_pct_new": 53.3,
+   "with_locality_new": 44754,
    "run_id_old": 24,
-   "run_id_new": 86,
-   "rules_version_new": 2,
+   "run_id_new": 89,
+   "rules_version_new": 3,
    "inactive_old": 0,
-   "inactive_new": 3
+   "inactive_new": 78
   },
   {
    "country_code": "CA",
@@ -187,8 +187,8 @@
    "locality_coverage_pct_new": 99.9,
    "with_locality_new": 1965,
    "run_id_old": 15,
-   "run_id_new": 54,
-   "rules_version_new": 2,
+   "run_id_new": 88,
+   "rules_version_new": 3,
    "inactive_old": 0,
    "inactive_new": 7
   },
@@ -213,8 +213,8 @@
    "locality_coverage_pct_new": 32.1,
    "with_locality_new": 2771,
    "run_id_old": 15,
-   "run_id_new": 54,
-   "rules_version_new": 2,
+   "run_id_new": 88,
+   "rules_version_new": 3,
    "inactive_old": 0,
    "inactive_new": 16
   },
@@ -377,14 +377,14 @@
  ],
  "totals": {
   "venues_old": 1184844,
-  "venues_new": 1185888,
-  "venues_delta": 1044,
+  "venues_new": 1185813,
+  "venues_delta": 969,
   "mapped_old": 782003,
-  "mapped_new": 782418,
+  "mapped_new": 782354,
   "associated_old": 2990,
   "associated_new": 2992,
   "point_only_old": 399851,
-  "point_only_new": 400478,
+  "point_only_new": 400467,
   "boundary_coverage_pct_old": 66.3,
   "boundary_coverage_pct_new": 66.2,
   "timezone_coverage_pct_old": 58.2,
@@ -439,26 +439,26 @@
   {
    "country_code": "GB",
    "status": "active",
-   "venues": 83976,
-   "with_timezone": 83976
+   "venues": 83903,
+   "with_timezone": 83903
   },
   {
    "country_code": "GB",
    "status": "inactive",
-   "venues": 3,
-   "with_timezone": 3
+   "venues": 78,
+   "with_timezone": 78
   },
   {
    "country_code": "IN",
    "status": "active",
-   "venues": 34457,
-   "with_timezone": 34457
+   "venues": 34455,
+   "with_timezone": 34455
   },
   {
    "country_code": "IN",
    "status": "inactive",
-   "venues": 135,
-   "with_timezone": 135
+   "venues": 137,
+   "with_timezone": 137
   },
   {
    "country_code": "IT",
@@ -515,11 +515,11 @@
   "totals": [
    {
     "country_code": "GB",
-    "venues": 868
+    "venues": 795
    },
    {
     "country_code": "IN",
-    "venues": 150
+    "venues": 148
    },
    {
     "country_code": "MY",
@@ -535,7 +535,7 @@
     "country_code": "GB",
     "category": "heritage_site",
     "subcategory": null,
-    "n": 292
+    "n": 210
    },
    {
     "country_code": "GB",
@@ -547,7 +547,7 @@
     "country_code": "GB",
     "category": "landmark",
     "subcategory": "sculpture",
-    "n": 132
+    "n": 134
    },
    {
     "country_code": "GB",
@@ -559,7 +559,7 @@
     "country_code": "GB",
     "category": "landmark",
     "subcategory": "statue",
-    "n": 78
+    "n": 80
    },
    {
     "country_code": "GB",
@@ -571,7 +571,7 @@
     "country_code": "GB",
     "category": "monument",
     "subcategory": "memorial",
-    "n": 32
+    "n": 35
    },
    {
     "country_code": "GB",
@@ -583,7 +583,7 @@
     "country_code": "GB",
     "category": "historic_site",
     "subcategory": "tomb",
-    "n": 6
+    "n": 8
    },
    {
     "country_code": "GB",
@@ -713,15 +713,15 @@
    },
    {
     "country_code": "IN",
-    "category": "heritage_site",
+    "category": "valley",
     "subcategory": null,
     "n": 5
    },
    {
     "country_code": "IN",
-    "category": "valley",
+    "category": "heritage_site",
     "subcategory": null,
-    "n": 5
+    "n": 3
    },
    {
     "country_code": "IN",
@@ -848,7 +848,7 @@
    {
     "category": "heritage_site",
     "subcategory": null,
-    "n": 297
+    "n": 213
    },
    {
     "category": "valley",
@@ -858,7 +858,7 @@
    {
     "category": "landmark",
     "subcategory": "sculpture",
-    "n": 135
+    "n": 137
    },
    {
     "category": "natural_attraction",
@@ -873,7 +873,7 @@
    {
     "category": "landmark",
     "subcategory": "statue",
-    "n": 91
+    "n": 93
    },
    {
     "category": "mountain_pass",
@@ -883,12 +883,12 @@
    {
     "category": "monument",
     "subcategory": "memorial",
-    "n": 51
+    "n": 54
    },
    {
     "category": "historic_site",
     "subcategory": "tomb",
-    "n": 20
+    "n": 22
    },
    {
     "category": "monument",
@@ -978,12 +978,12 @@
    {
     "country_code": "GB",
     "inactive_reason": "source_removed",
-    "n": 3
+    "n": 78
    },
    {
     "country_code": "IN",
     "inactive_reason": "source_removed",
-    "n": 109
+    "n": 111
    },
    {
     "country_code": "MY",
@@ -997,6 +997,12 @@
    }
   ],
   "by_reason_and_category": [
+   {
+    "country_code": "GB",
+    "inactive_reason": "source_removed",
+    "category": "heritage_site",
+    "n": 75
+   },
    {
     "country_code": "GB",
     "inactive_reason": "source_removed",
@@ -1048,6 +1054,12 @@
    {
     "country_code": "IN",
     "inactive_reason": "source_removed",
+    "category": "heritage_site",
+    "n": 4
+   },
+   {
+    "country_code": "IN",
+    "inactive_reason": "source_removed",
     "category": "landmark",
     "n": 4
    },
@@ -1056,12 +1068,6 @@
     "inactive_reason": "source_removed",
     "category": "lake",
     "n": 3
-   },
-   {
-    "country_code": "IN",
-    "inactive_reason": "source_removed",
-    "category": "heritage_site",
-    "n": 2
    },
    {
     "country_code": "IN",
@@ -1123,87 +1129,30 @@
     "category": "monument",
     "n": 1
    }
-  ],
-  "by_creation": [
-   {
-    "country_code": "GB",
-    "created_after_cutoff": false,
-    "last_import_run_id": 24,
-    "n": 3
-   },
-   {
-    "country_code": "IN",
-    "created_after_cutoff": false,
-    "last_import_run_id": 13,
-    "n": 1
-   },
-   {
-    "country_code": "IN",
-    "created_after_cutoff": true,
-    "last_import_run_id": 45,
-    "n": 19
-   },
-   {
-    "country_code": "IN",
-    "created_after_cutoff": true,
-    "last_import_run_id": 49,
-    "n": 89
-   },
-   {
-    "country_code": "MY",
-    "created_after_cutoff": false,
-    "last_import_run_id": 15,
-    "n": 1
-   },
-   {
-    "country_code": "MY",
-    "created_after_cutoff": true,
-    "last_import_run_id": 44,
-    "n": 1
-   },
-   {
-    "country_code": "MY",
-    "created_after_cutoff": true,
-    "last_import_run_id": 46,
-    "n": 2
-   },
-   {
-    "country_code": "MY",
-    "created_after_cutoff": true,
-    "last_import_run_id": 50,
-    "n": 12
-   },
-   {
-    "country_code": "SG",
-    "created_after_cutoff": true,
-    "last_import_run_id": 50,
-    "n": 7
-   }
-  ],
-  "finding": "Of the 135 venues inactivated after the cutoff, 130 (IN 108, MY 15, SG 7) were created by the intermediate rules-v2 runs 43-50 and dropped again by a later run; they carry inactive_reason 'source_removed' although they left because the rules changed. Only 5 baseline venues were inactivated (GB 3, IN 1, MY 1). Active venues created before the cutoff: GB 83,108, IN 34,307, MY 8,598, SG 1,965 (baseline 83,111 / 34,308 / 8,599 / 1,965)."
+  ]
  },
  "last_succeeded_runs": [
   {
    "extract_key": "india",
-   "run_id": 53,
-   "rules_version": 2,
+   "run_id": 87,
+   "rules_version": 3,
    "mode": "full",
-   "finished_at": "2026-12-25T09:48:12.322608+00:00",
+   "finished_at": "2026-12-25T10:39:06.672889+00:00",
    "counters": {
-    "timezone_from_polygon": 34457,
+    "timezone_from_polygon": 34455,
     "cross_border_relocated": 2,
     "locality_from_addr_city": 2918,
     "locality_from_place_polygon": 1022,
-    "locality_from_admin_boundary": 8852,
+    "locality_from_admin_boundary": 8850,
     "timezone_from_nearest_polygon": 0
    }
   },
   {
    "extract_key": "malaysia-singapore-brunei",
-   "run_id": 54,
-   "rules_version": 2,
+   "run_id": 88,
+   "rules_version": 3,
    "mode": "full",
-   "finished_at": "2026-12-25T09:49:35.440711+00:00",
+   "finished_at": "2026-12-25T10:40:32.368401+00:00",
    "counters": {
     "timezone_from_polygon": 10594,
     "cross_border_relocated": 0,
@@ -1215,16 +1164,16 @@
   },
   {
    "extract_key": "united-kingdom",
-   "run_id": 86,
-   "rules_version": 2,
+   "run_id": 89,
+   "rules_version": 3,
    "mode": "full",
-   "finished_at": "2026-12-25T10:01:32.732815+00:00",
+   "finished_at": "2026-12-25T10:48:58.218534+00:00",
    "counters": {
-    "timezone_from_polygon": 83975,
+    "timezone_from_polygon": 83902,
     "cross_border_relocated": 1,
-    "locality_from_addr_city": 5409,
-    "locality_from_place_polygon": 2042,
-    "locality_from_admin_boundary": 37694,
+    "locality_from_addr_city": 5394,
+    "locality_from_place_polygon": 2040,
+    "locality_from_admin_boundary": 37647,
     "timezone_from_nearest_polygon": 1
    }
   }
@@ -1262,9 +1211,9 @@
   },
   {
    "extract_key": "india",
-   "run_id": 53,
-   "rules_version": 2,
-   "finished_at": "2026-12-25T09:48:12.322608+00:00"
+   "run_id": 87,
+   "rules_version": 3,
+   "finished_at": "2026-12-25T10:39:06.672889+00:00"
   },
   {
    "extract_key": "italy",
@@ -1274,9 +1223,9 @@
   },
   {
    "extract_key": "malaysia-singapore-brunei",
-   "run_id": 54,
-   "rules_version": 2,
-   "finished_at": "2026-12-25T09:49:35.440711+00:00"
+   "run_id": 88,
+   "rules_version": 3,
+   "finished_at": "2026-12-25T10:40:32.368401+00:00"
   },
   {
    "extract_key": "netherlands",
@@ -1298,9 +1247,9 @@
   },
   {
    "extract_key": "united-kingdom",
-   "run_id": 86,
-   "rules_version": 2,
-   "finished_at": "2026-12-25T10:01:32.732815+00:00"
+   "run_id": 89,
+   "rules_version": 3,
+   "finished_at": "2026-12-25T10:48:58.218534+00:00"
   },
   {
    "extract_key": "us",
@@ -1309,6 +1258,497 @@
    "finished_at": "2026-12-25T05:27:38.314617+00:00"
   }
  ],
+ "rule_versions_by_extract": {
+  "australia": 1,
+  "canada": 1,
+  "france": 1,
+  "gcc-states": 1,
+  "germany": 1,
+  "india": 3,
+  "italy": 1,
+  "malaysia-singapore-brunei": 3,
+  "netherlands": 1,
+  "philippines": 1,
+  "spain": 1,
+  "united-kingdom": 3,
+  "us": 1
+ },
+ "inactivated_by_rule_changes": {
+  "cutoff": "2026-12-25T07:30:00Z",
+  "filter": "country IN (IN, MY, SG, GB), status inactive, updated_at > cutoff",
+  "inactivated_by_run_ids_method": "run (region_key null, mode full/update) whose [started_at, finished_at] contains the venue's updated_at",
+  "created_after_cutoff": {
+   "total": 207,
+   "by_country": {
+    "GB": {
+     "total": 75,
+     "by_category": {
+      "heritage_site": 75
+     },
+     "inactivated_by_run_ids": [
+      89
+     ]
+    },
+    "IN": {
+     "total": 110,
+     "by_category": {
+      "religious_site": 55,
+      "monument": 11,
+      "natural_attraction": 9,
+      "nature_reserve": 9,
+      "historic_site": 8,
+      "mountain_peak": 5,
+      "heritage_site": 4,
+      "landmark": 4,
+      "lake": 3,
+      "national_park": 2
+     },
+     "inactivated_by_run_ids": [
+      47,
+      53,
+      87
+     ]
+    },
+    "MY": {
+     "total": 15,
+     "by_category": {
+      "religious_site": 8,
+      "mountain_peak": 4,
+      "island": 1,
+      "nature_reserve": 1,
+      "tourist_attraction": 1
+     },
+     "inactivated_by_run_ids": [
+      46,
+      48,
+      54
+     ]
+    },
+    "SG": {
+     "total": 7,
+     "by_category": {
+      "landmark": 5,
+      "historic_site": 1,
+      "monument": 1
+     },
+     "inactivated_by_run_ids": [
+      54
+     ]
+    }
+   },
+   "rows": [
+    {
+     "country_code": "GB",
+     "category": "heritage_site",
+     "n": 75,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      86
+     ],
+     "inactivated_by_run_ids": [
+      89
+     ],
+     "first_inactivated_at": "2026-12-25T10:48:53.088149+00:00",
+     "last_inactivated_at": "2026-12-25T10:48:53.088149+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "religious_site",
+     "n": 55,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      49
+     ],
+     "inactivated_by_run_ids": [
+      53
+     ],
+     "first_inactivated_at": "2026-12-25T09:48:10.391497+00:00",
+     "last_inactivated_at": "2026-12-25T09:48:10.391497+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "monument",
+     "n": 11,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      49
+     ],
+     "inactivated_by_run_ids": [
+      53
+     ],
+     "first_inactivated_at": "2026-12-25T09:48:10.391497+00:00",
+     "last_inactivated_at": "2026-12-25T09:48:10.391497+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "natural_attraction",
+     "n": 9,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      45,
+      49
+     ],
+     "inactivated_by_run_ids": [
+      47,
+      53
+     ],
+     "first_inactivated_at": "2026-12-25T09:09:47.971182+00:00",
+     "last_inactivated_at": "2026-12-25T09:48:10.391497+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "nature_reserve",
+     "n": 9,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      45
+     ],
+     "inactivated_by_run_ids": [
+      47
+     ],
+     "first_inactivated_at": "2026-12-25T09:09:47.971182+00:00",
+     "last_inactivated_at": "2026-12-25T09:09:47.971182+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "historic_site",
+     "n": 8,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      49
+     ],
+     "inactivated_by_run_ids": [
+      53
+     ],
+     "first_inactivated_at": "2026-12-25T09:48:10.391497+00:00",
+     "last_inactivated_at": "2026-12-25T09:48:10.391497+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "mountain_peak",
+     "n": 5,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      49
+     ],
+     "inactivated_by_run_ids": [
+      53
+     ],
+     "first_inactivated_at": "2026-12-25T09:48:10.391497+00:00",
+     "last_inactivated_at": "2026-12-25T09:48:10.391497+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "heritage_site",
+     "n": 4,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      49,
+      53
+     ],
+     "inactivated_by_run_ids": [
+      53,
+      87
+     ],
+     "first_inactivated_at": "2026-12-25T09:48:10.391497+00:00",
+     "last_inactivated_at": "2026-12-25T10:39:05.655103+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "landmark",
+     "n": 4,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      49
+     ],
+     "inactivated_by_run_ids": [
+      53
+     ],
+     "first_inactivated_at": "2026-12-25T09:48:10.391497+00:00",
+     "last_inactivated_at": "2026-12-25T09:48:10.391497+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "lake",
+     "n": 3,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      49
+     ],
+     "inactivated_by_run_ids": [
+      53
+     ],
+     "first_inactivated_at": "2026-12-25T09:48:10.391497+00:00",
+     "last_inactivated_at": "2026-12-25T09:48:10.391497+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "national_park",
+     "n": 2,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      45
+     ],
+     "inactivated_by_run_ids": [
+      47
+     ],
+     "first_inactivated_at": "2026-12-25T09:09:47.971182+00:00",
+     "last_inactivated_at": "2026-12-25T09:09:47.971182+00:00"
+    },
+    {
+     "country_code": "MY",
+     "category": "religious_site",
+     "n": 8,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      50
+     ],
+     "inactivated_by_run_ids": [
+      54
+     ],
+     "first_inactivated_at": "2026-12-25T09:49:34.017521+00:00",
+     "last_inactivated_at": "2026-12-25T09:49:34.017521+00:00"
+    },
+    {
+     "country_code": "MY",
+     "category": "mountain_peak",
+     "n": 4,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      50
+     ],
+     "inactivated_by_run_ids": [
+      54
+     ],
+     "first_inactivated_at": "2026-12-25T09:49:34.017521+00:00",
+     "last_inactivated_at": "2026-12-25T09:49:34.017521+00:00"
+    },
+    {
+     "country_code": "MY",
+     "category": "island",
+     "n": 1,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      44
+     ],
+     "inactivated_by_run_ids": [
+      46
+     ],
+     "first_inactivated_at": "2026-12-25T09:02:40.313953+00:00",
+     "last_inactivated_at": "2026-12-25T09:02:40.313953+00:00"
+    },
+    {
+     "country_code": "MY",
+     "category": "nature_reserve",
+     "n": 1,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      46
+     ],
+     "inactivated_by_run_ids": [
+      48
+     ],
+     "first_inactivated_at": "2026-12-25T09:11:11.599018+00:00",
+     "last_inactivated_at": "2026-12-25T09:11:11.599018+00:00"
+    },
+    {
+     "country_code": "MY",
+     "category": "tourist_attraction",
+     "n": 1,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      46
+     ],
+     "inactivated_by_run_ids": [
+      48
+     ],
+     "first_inactivated_at": "2026-12-25T09:11:11.599018+00:00",
+     "last_inactivated_at": "2026-12-25T09:11:11.599018+00:00"
+    },
+    {
+     "country_code": "SG",
+     "category": "landmark",
+     "n": 5,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      50
+     ],
+     "inactivated_by_run_ids": [
+      54
+     ],
+     "first_inactivated_at": "2026-12-25T09:49:34.017521+00:00",
+     "last_inactivated_at": "2026-12-25T09:49:34.017521+00:00"
+    },
+    {
+     "country_code": "SG",
+     "category": "historic_site",
+     "n": 1,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      50
+     ],
+     "inactivated_by_run_ids": [
+      54
+     ],
+     "first_inactivated_at": "2026-12-25T09:49:34.017521+00:00",
+     "last_inactivated_at": "2026-12-25T09:49:34.017521+00:00"
+    },
+    {
+     "country_code": "SG",
+     "category": "monument",
+     "n": 1,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      50
+     ],
+     "inactivated_by_run_ids": [
+      54
+     ],
+     "first_inactivated_at": "2026-12-25T09:49:34.017521+00:00",
+     "last_inactivated_at": "2026-12-25T09:49:34.017521+00:00"
+    }
+   ],
+   "description": "created after the cutoff (admitted by an intermediate draft rules run, removed again)"
+  },
+  "created_before_cutoff": {
+   "total": 5,
+   "by_country": {
+    "GB": {
+     "total": 3,
+     "by_category": {
+      "tourist_attraction": 2,
+      "park": 1
+     },
+     "inactivated_by_run_ids": [
+      86
+     ]
+    },
+    "IN": {
+     "total": 1,
+     "by_category": {
+      "religious_site": 1
+     },
+     "inactivated_by_run_ids": [
+      43
+     ]
+    },
+    "MY": {
+     "total": 1,
+     "by_category": {
+      "park": 1
+     },
+     "inactivated_by_run_ids": [
+      44
+     ]
+    }
+   },
+   "rows": [
+    {
+     "country_code": "GB",
+     "category": "tourist_attraction",
+     "n": 2,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      24
+     ],
+     "inactivated_by_run_ids": [
+      86
+     ],
+     "first_inactivated_at": "2026-12-25T10:01:30.59795+00:00",
+     "last_inactivated_at": "2026-12-25T10:01:30.59795+00:00"
+    },
+    {
+     "country_code": "GB",
+     "category": "park",
+     "n": 1,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      24
+     ],
+     "inactivated_by_run_ids": [
+      86
+     ],
+     "first_inactivated_at": "2026-12-25T10:01:30.59795+00:00",
+     "last_inactivated_at": "2026-12-25T10:01:30.59795+00:00"
+    },
+    {
+     "country_code": "IN",
+     "category": "religious_site",
+     "n": 1,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      13
+     ],
+     "inactivated_by_run_ids": [
+      43
+     ],
+     "first_inactivated_at": "2026-12-25T08:43:52.898056+00:00",
+     "last_inactivated_at": "2026-12-25T08:43:52.898056+00:00"
+    },
+    {
+     "country_code": "MY",
+     "category": "park",
+     "n": 1,
+     "reasons": [
+      "source_removed"
+     ],
+     "last_import_run_ids": [
+      15
+     ],
+     "inactivated_by_run_ids": [
+      44
+     ],
+     "first_inactivated_at": "2026-12-25T08:45:17.405102+00:00",
+     "last_inactivated_at": "2026-12-25T08:45:17.405102+00:00"
+    }
+   ],
+   "description": "created before the cutoff (baseline venues)"
+  }
+ },
  "cross_border_active": {
   "count": 3,
   "venues": [
@@ -1480,7 +1920,7 @@
    {
     "country_code": "GB",
     "default_tz": "Europe/London",
-    "active": 83976,
+    "active": 83903,
     "differing": 34,
     "inside_country_area": 2,
     "outside_country_area": 32,
@@ -1492,7 +1932,7 @@
    {
     "country_code": "IN",
     "default_tz": "Asia/Kolkata",
-    "active": 34457,
+    "active": 34455,
     "differing": 100,
     "inside_country_area": 16,
     "outside_country_area": 84,

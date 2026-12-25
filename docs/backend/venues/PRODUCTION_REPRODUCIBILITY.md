@@ -25,7 +25,7 @@ users.
 | Client tools | `psql`, `pg_dump`, `pg_restore` of major version 16 |
 | Code | A checkout of this repository at the same commit as the source database (same Alembic head, `0009` at the time of writing). Run the commands from `backend/` with `uv sync --group ingest`. The API image built from `backend/Dockerfile` contains neither `scripts/` nor the `ingest` dependency group, so it cannot run these commands |
 | Connection strings | `ROVA_DATABASE_URL` (SQLAlchemy/asyncpg form, used by Alembic and the scripts), plus libpq URLs for the PostgreSQL tools: `SRC_URL` (development database), `DST_URL` (target, migration role) and `DST_SUPERUSER_URL` (target, superuser: creates the extensions and runs the path B restore) |
-| Disk space | Database: 2.66 GB (Sprint 1 development database) plus 143 MB for `timezone_areas`. Path A also needs the temporary space above; path B needs room for the dump file |
+| Disk space | Measured 2026-12-25: 3.02 GB for the restored database (the source development database was 3.78 GB including dead space from repeated re-imports), plus about 1.8 GB for the dump file during a restore. Path A also needs the temporary space above |
 | Timezone file (path A) | `timezones.geojson.zip` of timezone-boundary-builder release `2026f`, from `https://github.com/evansiroky/timezone-boundary-builder/releases/download/2026f/timezones.geojson.zip` (52,008,272 bytes) |
 
 Example values (placeholders, not real hosts):
@@ -244,4 +244,86 @@ database with step 2 after a `dropdb`.
 
 ## Measured restore test
 
-MEASUREMENTS: to be filled from reproducibility_measurements.json
+Path B, run on 2026-12-25 at 10:17 UTC against the development database `rova`, restored into a new database
+`rova_restore` on the same server. Raw values: `reproducibility_measurements.json`.
+
+The test ran **before** the rules v3 re-imports of India, Malaysia/Singapore and Great Britain (runs 87–89, from
+10:32 UTC). Its row counts therefore differ slightly from the final catalogue (1,186,050 destination rows then,
+1,186,052 now).
+
+**Dump**
+
+| Measure | Value |
+|---|---|
+| Command | `pg_dump -Fc -Z 6 --data-only` (custom format, compression level 6) of the 7 tables listed in path B |
+| Size | 1,788,073,872 bytes |
+| Time | 165.5 s, after a `VACUUM ANALYZE destinations` of 1.2 s |
+| sha256 | `10a97fef4e8a3b8444320acf8d161d9570d03ea737a9e23d0cdc0a6b8010bfe4` |
+
+A first dump of identical size was discarded because its timer failed. Its sha256 differs because the archive
+header contains the dump timestamp.
+
+**Restore** (one run of: create database, `alembic upgrade head`, `pg_restore --data-only --single-transaction
+--disable-triggers`, `VACUUM ANALYZE`)
+
+| Step | Seconds |
+|---|---:|
+| Migrate (`alembic upgrade head`) | 2.3 |
+| `pg_restore` | 108.7 |
+| `VACUUM ANALYZE` | 22.8 |
+| **Total** | **133.7** |
+
+The `setval` statements of step 3 were not part of the measured steps.
+
+**Checksums** (row count and md5 per table, source vs restored)
+
+| Table | Rows | Source = restored |
+|---|---:|---|
+| `destinations` | 1,186,050 | yes |
+| `destination_osm_refs` | 1,197,653 | yes |
+| `places` | 176,366 | yes |
+| `timezone_areas` | 71,538 | yes |
+| `data_sources` | 2 | yes |
+| `venue_ingestion_runs` | 56 | yes |
+| `destination_photos` | 0 | yes |
+| Boundary bytes (`sum(pg_column_size(boundary))`) | 785,506 rows, 1,153,506,672 bytes | yes |
+| Boundary geometry (md5 over `ST_AsBinary`) | 785,506 | yes |
+
+The test used column checksums rather than the whole-row `verify_catalogue.sql` above: `destinations` (id,
+content_hash, status, timezone, boundary_type), `destination_osm_refs` (osm_type, osm_id, destination_id),
+`places` (id, source_ref), `timezone_areas` (tzid by id), `data_sources` (key, id), `venue_ingestion_runs` (id,
+status), `destination_photos` (id), plus the two boundary checks. The checksum query took 44.6 s on the source and
+25.7 s on the restored database.
+
+**Size and disk**
+
+| Measure | Bytes |
+|---|---:|
+| Restored database | 3,019,919,843 |
+| Source database | 3,776,721,379 |
+| Source minus restored | 756,801,536 |
+| Peak free disk needed (dump file + restored database) | 4,807,993,715 |
+
+The source is larger because of dead space from repeated re-imports and the timezone backfill, plus data in
+tables outside the dump. A restore compacts the catalogue. The peak excludes WAL written during the restore
+(checkpointed, not retained).
+
+**Checks after the restore**
+
+| Check | Result |
+|---|---|
+| `alembic current` | `0009 (head)` |
+| `alembic check` | No new upgrade operations (exit 0); 3 warnings that the `gin_trgm_ops` expression indexes `ix_destinations_name_trgm`, `ix_map_regions_name_trgm`, `ix_places_name_trgm` cannot be compared |
+| `destinations` indexes | 7 of 7 valid |
+| `GET /api/v1/destinations?lat=15.5&lon=73.8&radius_m=10000` | 200, 92.4 ms, 20 items |
+| `GET /api/v1/destinations?bbox=73.7,15.4,73.9,15.6` | 200, 15.1 ms, 20 items |
+| `GET /api/v1/destinations/{id}` (first nearby item, "Quegdevelim Beach") | 200, 34.1 ms |
+| `GET /api/v1/destinations/{id}/boundary` (same venue; `boundary_type` mapped, confidence high, checked in the database afterwards) | 200, 28.1 ms |
+| Index use, nearby 10 km in Goa (`EXPLAIN ANALYZE`) | `Limit → Sort (top-N heapsort) → Index Scan using idx_destinations_location`; 155 rows from the index, 42 removed by the filter; execution 77.1 ms, planning 10.4 ms |
+
+The API requests ran in-process (`httpx.ASGITransport` with the app lifespan) against `rova_restore`; startup
+stamped the restored database as live. Items are page lengths (default page size 20).
+
+**Environment**: Kiro Cloud sandbox, 8 CPUs, 33,093,271,552 bytes RAM, local loop-device disk, PostgreSQL 16.10
+(conda-forge build), PostGIS 3.4.3 (GEOS 3.12.2, PROJ 9.5.1). Not a production server; times on production
+hardware will differ.

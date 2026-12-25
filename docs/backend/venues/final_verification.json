@@ -1,0 +1,459 @@
+{
+ "generated_at": "2026-12-25T10:56:41+00:00",
+ "tests": {
+  "command": "/projects/sandbox/.runtime/pgrun.sh uv run --group ingest pytest -q -p no:cacheprovider -rf (from backend/)",
+  "passed": 221,
+  "failed": 4,
+  "deselected": 2,
+  "duration_s": 182.8,
+  "deselected_tests": [
+   "tests/test_ingestion.py::test_live_wikidata_small_bbox (marker live)",
+   "tests/test_perf.py::test_benchmark_geospatial_queries (marker perf)"
+  ],
+  "deselected_reason": "pyproject addopts -m 'not perf and not live'",
+  "failing_tests": [
+   "tests/test_reward_catalogue.py::test_catalogue",
+   "tests/test_reward_catalogue.py::test_reservation",
+   "tests/test_reward_catalogue.py::test_limits_and_competing_requests",
+   "tests/test_reward_catalogue.py::test_plus_stacks_without_overwriting_existing_grants"
+  ],
+  "failing_tests_note": "the 4 known pre-existing failures in tests/test_reward_catalogue.py (catalogue returns no items); no other failures",
+  "venue_test_files": {
+   "tests/test_venue_api.py": {
+    "collected": 19,
+    "passed": 19,
+    "failed": 0
+   },
+   "tests/test_venue_classification.py": {
+    "collected": 50,
+    "passed": 50,
+    "failed": 0
+   },
+   "tests/test_venue_corrections.py": {
+    "collected": 35,
+    "passed": 35,
+    "failed": 0
+   },
+   "tests/test_venue_pipeline.py": {
+    "collected": 10,
+    "passed": 10,
+    "failed": 0
+   }
+  },
+  "venue_tests_total": 114,
+  "venue_counts_method": "per-file collected node ids from pytest --co (same deselection); no venue test failed or was skipped in the full run"
+ },
+ "lint": {
+  "command": "uv run ruff check app tests scripts migrations",
+  "result": "All checks passed!",
+  "exit_code": 0
+ },
+ "contract_check": {
+  "openapi": {
+   "command": "ROVA_ENVIRONMENT=test uv run python scripts/export_openapi.py --check",
+   "exit_code": 0,
+   "output": "contract up to date: abafb1a8cdd9369d62a58812b0756e8601720804eb96fb5b8f8fc60c36fac6d7  openapi.yaml  version=0.5.0",
+   "version": "0.5.0",
+   "sha256": "abafb1a8cdd9369d62a58812b0756e8601720804eb96fb5b8f8fc60c36fac6d7",
+   "sha256_verified_with_sha256sum": "contracts/openapi.yaml"
+  },
+  "api_docs": {
+   "command": "ROVA_ENVIRONMENT=test uv run python scripts/gen_api_docs.py --check",
+   "exit_code": 0,
+   "output": "API_ROUTES.md up to date"
+  }
+ },
+ "migration_round_trip": {
+  "database": "rova_test (ROVA_DATABASE_URL=$ROVA_TEST_DATABASE_URL)",
+  "start": "0009 (head)",
+  "downgrade_0007": "ok, current 0007",
+  "upgrade_head": "ok, current 0009 (head)",
+  "alembic_check": "No new upgrade operations detected.",
+  "warnings": "3 alembic UserWarnings: trigram expression indexes ix_destinations_name_trgm, ix_map_regions_name_trgm, ix_places_name_trgm cannot be expression-compared (gin_trgm_ops); informational",
+  "result": "passed"
+ },
+ "report_generation": {
+  "command": "/projects/sandbox/.runtime/pgrun.sh uv run python scripts/venue_ingest.py report --out-dir ../docs/backend/venues --benchmark",
+  "exit_code": 0,
+  "generated_at": "2026-12-25T10:50:05.740770+00:00",
+  "files_written_at": "2026-12-25T10:50:38.880981+00:00",
+  "duration_s": 33.1,
+  "duration_method": "coverage_report.json generated_at (set at start of build) to file mtime; excludes server start/stop of the wrapper",
+  "runs_used": {
+   "IN": 87,
+   "US": 37,
+   "GB": 89,
+   "CA": 34,
+   "AU": 25,
+   "AE": 38,
+   "SG": 88,
+   "MY": 88,
+   "PH": 18,
+   "FR": 27,
+   "DE": 26,
+   "NL": 19,
+   "ES": 22,
+   "IT": 23
+  }
+ },
+ "benchmark_steady_state": {
+  "source": "coverage_report.json benchmark (second pass)",
+  "sample_points": 300,
+  "by_query_shape": {
+   "database: nearby_10km": {
+    "queries": 300,
+    "median_ms": 1.56,
+    "p95_ms": 10.73,
+    "p99_ms": 16.42,
+    "max_ms": 38.91,
+    "errors": 0,
+    "avg_rows": 20.2
+   },
+   "database: nearby_25km": {
+    "queries": 300,
+    "median_ms": 3.51,
+    "p95_ms": 15.98,
+    "p99_ms": 22.98,
+    "max_ms": 26.52,
+    "errors": 0,
+    "avg_rows": 20.9
+   },
+   "database: nearby_50km_3_categories": {
+    "queries": 300,
+    "median_ms": 4.24,
+    "p95_ms": 11.55,
+    "p99_ms": 24.64,
+    "max_ms": 32.52,
+    "errors": 0,
+    "avg_rows": 20.0
+   },
+   "database: viewport_0.1deg": {
+    "queries": 300,
+    "median_ms": 1.23,
+    "p95_ms": 3.79,
+    "p99_ms": 10.09,
+    "max_ms": 12.04,
+    "errors": 0,
+    "avg_rows": 33.3
+   },
+   "api: GET /destinations r=25km limit=20": {
+    "queries": 300,
+    "median_ms": 13.81,
+    "p95_ms": 31.14,
+    "p99_ms": 41.18,
+    "max_ms": 87.43,
+    "errors": 0,
+    "avg_rows": 19.9
+   },
+   "api: GET /destinations bbox 0.1deg": {
+    "queries": 300,
+    "median_ms": 7.1,
+    "p95_ms": 10.99,
+    "p99_ms": 20.23,
+    "max_ms": 23.53,
+    "errors": 0,
+    "avg_rows": 17.6
+   }
+  }
+ },
+ "benchmark_first_pass": {
+  "sample_points": 300,
+  "by_query_shape": {
+   "database: nearby_10km": {
+    "queries": 300,
+    "median_ms": 2.53,
+    "p95_ms": 14.83,
+    "p99_ms": 23.16,
+    "max_ms": 96.07,
+    "errors": 0,
+    "avg_rows": 19.6
+   },
+   "database: nearby_25km": {
+    "queries": 300,
+    "median_ms": 3.61,
+    "p95_ms": 15.62,
+    "p99_ms": 22.9,
+    "max_ms": 30.01,
+    "errors": 0,
+    "avg_rows": 20.4
+   },
+   "database: nearby_50km_3_categories": {
+    "queries": 300,
+    "median_ms": 3.56,
+    "p95_ms": 13.08,
+    "p99_ms": 23.69,
+    "max_ms": 74.03,
+    "errors": 0,
+    "avg_rows": 18.7
+   },
+   "database: viewport_0.1deg": {
+    "queries": 300,
+    "median_ms": 1.24,
+    "p95_ms": 3.07,
+    "p99_ms": 9.53,
+    "max_ms": 11.05,
+    "errors": 0,
+    "avg_rows": 34.5
+   },
+   "api: GET /destinations r=25km limit=20": {
+    "queries": 300,
+    "median_ms": 14.15,
+    "p95_ms": 24.82,
+    "p99_ms": 44.74,
+    "max_ms": 101.32,
+    "errors": 0,
+    "avg_rows": 19.5
+   },
+   "api: GET /destinations bbox 0.1deg": {
+    "queries": 300,
+    "median_ms": 7.58,
+    "p95_ms": 10.43,
+    "p99_ms": 17.3,
+    "max_ms": 20.16,
+    "errors": 0,
+    "avg_rows": 17.2
+   }
+  }
+ },
+ "rule_versions_by_extract": {
+  "australia": 1,
+  "canada": 1,
+  "france": 1,
+  "gcc-states": 1,
+  "germany": 1,
+  "india": 3,
+  "italy": 1,
+  "malaysia-singapore-brunei": 3,
+  "netherlands": 1,
+  "philippines": 1,
+  "spain": 1,
+  "united-kingdom": 3,
+  "us": 1
+ },
+ "per_country_final": {
+  "source": "corrections_comparison.json (new values)",
+  "countries": [
+   {
+    "country_code": "IN",
+    "country": "India",
+    "venues": 34455,
+    "mapped": 21846,
+    "associated": 110,
+    "point_only": 12499,
+    "boundary_coverage_pct": 63.7,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 36.5,
+    "with_timezone": 34455,
+    "with_locality": 12585,
+    "run_id": 87,
+    "rules_version": 3
+   },
+   {
+    "country_code": "US",
+    "country": "United States",
+    "venues": 352997,
+    "mapped": 246333,
+    "associated": 450,
+    "point_only": 106214,
+    "boundary_coverage_pct": 69.9,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 66.6,
+    "with_timezone": 352997,
+    "with_locality": 235050,
+    "run_id": 37,
+    "rules_version": 1
+   },
+   {
+    "country_code": "GB",
+    "country": "United Kingdom",
+    "venues": 83903,
+    "mapped": 58496,
+    "associated": 200,
+    "point_only": 25207,
+    "boundary_coverage_pct": 70.0,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 53.3,
+    "with_timezone": 83903,
+    "with_locality": 44754,
+    "run_id": 89,
+    "rules_version": 3
+   },
+   {
+    "country_code": "CA",
+    "country": "Canada",
+    "venues": 73336,
+    "mapped": 58027,
+    "associated": 65,
+    "point_only": 15244,
+    "boundary_coverage_pct": 79.2,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 77.2,
+    "with_timezone": 73336,
+    "with_locality": 56620,
+    "run_id": 34,
+    "rules_version": 1
+   },
+   {
+    "country_code": "AU",
+    "country": "Australia",
+    "venues": 68348,
+    "mapped": 51354,
+    "associated": 75,
+    "point_only": 16919,
+    "boundary_coverage_pct": 75.2,
+    "timezone_coverage_pct": 99.9,
+    "locality_coverage_pct": 96.8,
+    "with_timezone": 68277,
+    "with_locality": 66135,
+    "run_id": 25,
+    "rules_version": 1
+   },
+   {
+    "country_code": "AE",
+    "country": "United Arab Emirates",
+    "venues": 2063,
+    "mapped": 1092,
+    "associated": 6,
+    "point_only": 965,
+    "boundary_coverage_pct": 53.2,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 60.9,
+    "with_timezone": 2063,
+    "with_locality": 1256,
+    "run_id": 38,
+    "rules_version": 1
+   },
+   {
+    "country_code": "SG",
+    "country": "Singapore",
+    "venues": 1967,
+    "mapped": 1361,
+    "associated": 7,
+    "point_only": 599,
+    "boundary_coverage_pct": 69.5,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 99.9,
+    "with_timezone": 1967,
+    "with_locality": 1965,
+    "run_id": 88,
+    "rules_version": 3
+   },
+   {
+    "country_code": "MY",
+    "country": "Malaysia",
+    "venues": 8627,
+    "mapped": 4750,
+    "associated": 24,
+    "point_only": 3853,
+    "boundary_coverage_pct": 55.3,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 32.1,
+    "with_timezone": 8627,
+    "with_locality": 2771,
+    "run_id": 88,
+    "rules_version": 3
+   },
+   {
+    "country_code": "PH",
+    "country": "Philippines",
+    "venues": 12974,
+    "mapped": 7058,
+    "associated": 22,
+    "point_only": 5894,
+    "boundary_coverage_pct": 54.6,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 73.1,
+    "with_timezone": 12974,
+    "with_locality": 9479,
+    "run_id": 18,
+    "rules_version": 1
+   },
+   {
+    "country_code": "FR",
+    "country": "France",
+    "venues": 147792,
+    "mapped": 99714,
+    "associated": 204,
+    "point_only": 47874,
+    "boundary_coverage_pct": 67.6,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 98.8,
+    "with_timezone": 147792,
+    "with_locality": 145998,
+    "run_id": 27,
+    "rules_version": 1
+   },
+   {
+    "country_code": "DE",
+    "country": "Germany",
+    "venues": 168958,
+    "mapped": 95586,
+    "associated": 900,
+    "point_only": 72472,
+    "boundary_coverage_pct": 57.1,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 87.3,
+    "with_timezone": 168958,
+    "with_locality": 147467,
+    "run_id": 26,
+    "rules_version": 1
+   },
+   {
+    "country_code": "NL",
+    "country": "Netherlands",
+    "venues": 17958,
+    "mapped": 11308,
+    "associated": 108,
+    "point_only": 6542,
+    "boundary_coverage_pct": 63.6,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 99.6,
+    "with_timezone": 17958,
+    "with_locality": 17892,
+    "run_id": 19,
+    "rules_version": 1
+   },
+   {
+    "country_code": "ES",
+    "country": "Spain",
+    "venues": 98286,
+    "mapped": 56133,
+    "associated": 220,
+    "point_only": 41933,
+    "boundary_coverage_pct": 57.3,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 98.9,
+    "with_timezone": 98286,
+    "with_locality": 97176,
+    "run_id": 22,
+    "rules_version": 1
+   },
+   {
+    "country_code": "IT",
+    "country": "Italy",
+    "venues": 114149,
+    "mapped": 69296,
+    "associated": 601,
+    "point_only": 44252,
+    "boundary_coverage_pct": 61.2,
+    "timezone_coverage_pct": 100.0,
+    "locality_coverage_pct": 99.1,
+    "with_timezone": 114149,
+    "with_locality": 113143,
+    "run_id": 23,
+    "rules_version": 1
+   }
+  ],
+  "totals": {
+   "venues": 1185813,
+   "mapped": 782354,
+   "associated": 2992,
+   "point_only": 400467,
+   "boundary_coverage_pct": 66.2,
+   "timezone_coverage_pct": 100.0,
+   "locality_coverage_pct": 80.3,
+   "with_timezone": 1185742,
+   "with_locality": 952291
+  }
+ }
+}

@@ -598,43 +598,75 @@ was removed.
 * **Why**: sprint rule. A wrong boundary is worse than none for later geofencing, and mobile responses stay small.
 
 ### ADR-B025: Offline IANA timezones from timezone-boundary-builder polygons in PostGIS
-* **Status**: Accepted 2026-12-25 (Sprint 1 corrections).
+* **Status**: Accepted 2026-12-25 (Sprint 1 corrections; amended the same day after the code review of e8f7e57).
 * **Decision**: `destinations.timezone` is computed from the venue's coordinate against timezone-boundary-builder
   land polygons (ODbL, derived from OSM), loaded into `timezone_areas` (migration `0009`) and split with
-  `ST_Subdivide` under a GiST index. Lookup: containing polygon, else the nearest polygon within 25 km. The
+  `ST_Subdivide` under a GiST index. Lookup: containing polygon, else the nearest polygon within 25 km (the
+  index pre-filter is 25 km converted to degrees, `TZ_NEAREST_M / DEG_M`, valid up to about 75° latitude). The
   per-country `timezone` in `countries.yaml` is only a fallback when no release is loaded or no polygon is near.
   Only the IANA id is stored; DST is applied at read time by Python `zoneinfo`. A new release is loaded with
   `venue_ingest.py timezones`, which also recomputes every destination's timezone without re-downloading OSM data.
+* **Safety rules** (`timezones.py`, `upsert.py`, `ingestion.py`):
+  * The loader refuses a file with fewer than 300 zones or with a zone id that the local `zoneinfo` database
+    does not know. It rolls back, so the previously loaded release stays in place.
+  * A null result never overwrites a stored timezone. The venue upsert writes `coalesce(new, existing)`, the
+    enrichment of linked Wikidata destinations `coalesce(polygon, existing)`, and the backfill writes only
+    resolved values.
+  * The Wikidata ingester keeps an existing timezone on re-ingest and fills it only when missing.
 * **Why**: multi-zone countries (US, CA, AU) had null timezones, so `open_now` was unknown there. The lookup runs
-  in the same PostGIS staging step as the admin attribution, offline and free.
+  in the same PostGIS staging step as the admin attribution, offline and free. The safety rules close gaps the
+  review found: an empty or wrong release file emptied the table, and an import without polygons or a Wikidata
+  re-ingest reset polygon timezones to the fallback or null.
 * **Alternatives**: the `timezonefinder` Python package (rejected: an extra per-row Python pass over every venue
   and another copy of the same data); paid timezone APIs (rejected: cost, network dependency, per-venue calls).
-* **Consequence**: the API image must contain the system tz database for `zoneinfo` (README, Timezones). Venues
-  near borders take the zone of their coordinate, which can differ from the country's main zone.
+* **Consequence**: the API image (for `open_now`) and the worker host running the importer (for the load
+  validation) must contain the system tz database; not yet verified for `python:3.12-slim` (B-34). Venues near
+  borders take the zone of their coordinate, which can differ from the country's main zone. A non-null country
+  fallback can still replace a stored value when no release is loaded, so polygons are loaded before importing.
+* **Trade-offs accepted**: the loader parses the GeoJSON in one piece (about 1.5 GB of memory for the 173 MB
+  2026f release); where polygons overlap, the alphabetically first `tzid` wins.
 
 ### ADR-B026: Locality from admin boundaries and OSM place polygons, containment only
-* **Status**: Accepted 2026-12-25 (Sprint 1 corrections).
-* **Decision**: locality = the first configured `admin.locality` level with a containing boundary (India
-  `[8, 10, 9]`, Malaysia `[7, 8]`), else a named OSM place polygon (`locality_places`, default city, town,
-  village, municipality) that contains the venue, else `addr:city`. Place polygons do not set `locality_ref`,
-  so `place_id` still points to an imported admin area. Area venues whose point lies outside every configured
-  country but with at least 25 % of their area in a target country are kept for that country, with the point
-  moved into that part and the flag `cross_border`.
+* **Status**: Accepted 2026-12-25 (Sprint 1 corrections; amended the same day after the code review of e8f7e57).
+* **Decision**: locality = the first configured `admin.locality` level, in the listed order of preference, with a
+  containing boundary (India `[8, 10, 9]`, Malaysia `[7, 8]`), else a named OSM place polygon (`locality_places`,
+  default city, town, village, municipality) that contains the venue, else `addr:city`. Ties within a level go
+  to the smallest area, then the lowest OSM id. In `places`, the first `admin.locality` level is stored as kind
+  `city` and further levels as kind `area` (villages and wards are not cities). Place polygons do not set
+  `locality_ref`, so `place_id` still points to an imported admin area.
+* **Cross-border venues**: area venues whose point lies outside every configured country but with at least 25 %
+  of their area in a target country are kept for that country, with the point moved into that part and the flag
+  `cross_border`. The step never applies when the point lies in another configured country
+  (`configured=list(reg.countries)` from `pipeline.run`), nor to an OSM object that is already an active
+  destination of a country outside the run's targets (via `destination_osm_refs`). The second guard covers
+  neighbours whose national boundary the extract cannot assemble, such as US/Canada border lakes.
 * **Why**: India locality coverage was 30.4 % (now 36.5 %); Malaysia 17.8 % (now 32.1 %). Pangong Tso and the
-  Sunderbans were missing from India.
+  Sunderbans were missing from India. Without the guards a border venue could be claimed by two extracts and
+  change country on every run.
 * **Alternatives**: nearest `place=*` node (rejected: a guess; India has 197,222 village nodes but only 3,851
   village polygons, so most matches would be unverified). A lower cross-border share (rejected: slivers from
   imprecise borders would import venues of neighbouring countries).
 * **Trade-off**: many rural Indian venues keep a null locality until OSM maps the areas.
 
-### ADR-B027: Rule-set versioning forces re-processing; rule changes are validated on two countries
-* **Status**: Accepted 2026-12-25 (Sprint 1 corrections).
-* **Decision**: `venue_rules.yaml` carries a `version` (now 2), stored per run in `venue_ingestion_runs.rules_version`.
-  A version different from the last successful run makes `--update` re-process the extract even when the
-  Geofabrik sequence is unchanged, and makes `scheduled` treat the extract as due. Before release, a rule change
-  is checked against India and at least one other country (dry run and spot checks).
-* **Why**: a rule change otherwise reached a country only after its next source change. The Great Britain check
-  cut the version 2 draft from 3,046 to 868 added venues (`wikidata` alone and `wikimedia_commons` admitted
-  listed buildings, small memorials and parish churches).
-* **Trade-off**: until each country is refreshed, countries carry data from different rule versions (version 2
-  for India, Malaysia/Singapore and Great Britain after the corrections; version 1 elsewhere).
+### ADR-B027: Rule-set versioning forces re-processing; rule changes need an independent review and a second-country dry run
+* **Status**: Accepted 2026-12-25 (Sprint 1 corrections; extended the same day after the code review of e8f7e57).
+* **Decision**: `venue_rules.yaml` carries a `version` (now 3), stored per run in
+  `venue_ingestion_runs.rules_version`. Each run also stores `rules_digest` in its statistics: a SHA-256 over
+  both configuration files (`venue_rules.yaml`, `countries.yaml`), first 12 hex digits. A version or digest
+  different from the last successful run makes `--update` re-process the extract even when the Geofabrik
+  sequence is unchanged, and makes `scheduled` treat the extract as due. Runs without a stored digest count as
+  matching.
+* **Process**: before a rule change is released, it gets (1) an independent code review of the rule file and the
+  matching code, which checks rule order, since the first match wins, and signals that can never match; and
+  (2) a dry run with spot checks on India and at least one other country (Great Britain so far). Both results are
+  recorded in the venue docs.
+* **Why**: a rule change otherwise reached a country only after its next source change, and a configuration
+  edit without a version bump was skipped. The Great Britain check cut the version 2 draft from 3,046 to 868
+  added venues (`wikidata` alone and `wikimedia_commons` admitted listed buildings, small memorials and parish
+  churches). The review of version 2 (`backend/var/review_e8f7e57.md`) found what the dry run missed: the
+  `heritage=2` rule pre-empted the museum, memorial, park and lighthouse rules and removed the `sensitive` flag
+  from listed war memorials. Version 3 moved it to the end with an any-of `unless` list; re-processing Great
+  Britain with version 3 deactivated 75 `heritage_site` venues that version 2 had added.
+* **Trade-off**: until each country is refreshed, countries carry data from different rule versions (version 3
+  for India, Malaysia/Singapore and Great Britain after the corrections; version 1 for the other 10 extracts,
+  B-33).

@@ -1,8 +1,12 @@
 # India venue coverage audit (2026-12-25)
 
 The Sprint 1 import (rules v1) gave India 34,308 active venues. Germany has 168,958 and the US 352,997. This
-audit checks whether the gap comes from OSM data or from missing or wrong rules. The outcome is rule set
-version 2, a cross-border fix in the pipeline, and a re-import of India with 34,457 active venues.
+audit checks whether the gap comes from OSM data or from missing or wrong rules. It led to rule set version 2
+and a cross-border fix in the pipeline. An independent code review of the version 2 commit then led to version 3
+([Rule changes](#rule-changes)). The final India import, run 87 with rules v3, has **34,455 active venues**.
+
+Rule set history: v1 (Sprint 1, commit 774797d) → v2 draft (used for `india_audit.json` and the first GB dry run,
+never committed) → v2 (commit e8f7e57) → v3 (commit 73e0a75, current).
 
 ## Method
 
@@ -12,8 +16,10 @@ Inputs:
 |---|---|
 | `backend/var/india_audit_before.json` | Audit with the Sprint 1 rules (v1), run before any correction |
 | `docs/backend/venues/india_audit.json` | Audit with the first draft of the v2 rules. Its spot checks use the original name matcher, without aliases |
-| `backend/app/domains/discovery/venues/config/venue_rules.yaml` | Current rules, `version: 2` |
+| `backend/app/domains/discovery/venues/config/venue_rules.yaml` | Current rules, `version: 3` |
+| `git show e8f7e57:backend/app/domains/discovery/venues/config/venue_rules.yaml` | Rules `version: 2` |
 | `git show 774797d:backend/app/domains/discovery/venues/config/venue_rules.yaml` | Sprint 1 rules, `version: 1` |
+| `docs/backend/venues/corrections_comparison.json` | Sprint 1 against the final corrections data (runs 87–89): per-country counts, new and deactivated venues by category |
 
 Script: `backend/scripts/venue_audit.py`. It streams the extract once and writes nothing to the database. It keeps
 every object that has a name, `name:en` or one of these keys: `tourism`, `historic`, `leisure`, `natural`,
@@ -85,14 +91,14 @@ Limits of the audit counts:
 | archaeological_site | 424 |
 | all other categories (each below 300) | 2,278 |
 
-Per-category changes from the v2 import are in `docs/backend/venues/corrections_comparison.json`.
+Per-category changes from the corrections are in `docs/backend/venues/corrections_comparison.json`.
 
 ## Rejection reasons
 
-Counted over the whole India extract during the import filter pass (Sprint 1, rules v1). The extract includes a
-border margin with neighbouring countries.
+Sprint 1 import, run 13, rules v1. The object counts are per country; the category figures cover the whole
+extract (see the note below the table).
 
-| Reason | Objects | Largest categories |
+| Reason | Objects (in India) | Largest categories (whole extract) |
 |---|---:|---|
 | not_notable | 126,969 | religious_site 70,487; lake 39,703 (incl. unnamed); mountain_peak 6,837; natural_attraction 5,363; island 4,223; shopping_district 2,940; historic_site 2,703 |
 | no_name | 30,918 | park 19,971; garden 4,282; observation_deck 1,355 |
@@ -100,8 +106,19 @@ border margin with neighbouring countries.
 | industrial | 106 | |
 | other reasons | small | |
 
-Note: the listed `not_notable` categories add up to 132,256, which is more than the 126,969 total. One of these
-figures needs to be re-measured before it is quoted elsewhere.
+Note on the two bases. The listed `not_notable` categories add up to 132,256, more than the 126,969 total,
+because the two columns count different sets:
+
+* **Verified:** the object counts are run 13's per-country figures (`rejected_counted_over: "country"` in
+  `coverage_report.json` at commit 774797d). Run 13 started three seconds after commit 94cd965, whose pipeline
+  staged every rejected object, so these are rejected objects whose position was assigned to India. Objects in the
+  border margin, objects without assemblable geometry, and the 2,826 religious footprints later admitted by area
+  are not in them.
+* **Consistent but not re-read:** the category figures match a whole-extract count. Their sum (132,256) is 201
+  below the whole-extract `not_notable` count of the v1 audit (132,457, `india_audit_before.json`), and the table
+  lists only the largest categories. Their likely source is the filter-pass counter
+  `extract_passes.rejected_by_category` of run 13, which is stored only in the database and was not re-read for
+  this document.
 
 The audit's own counts, which cover named and unnamed candidates by tags only (see Method):
 
@@ -163,10 +180,10 @@ Named objects that no v1 rule matched (`india_audit_before.json`, `uncovered_nam
 | natural=valley | 49 | 6 | Added (`valley`, with notability) |
 | natural=wetland | 292 | 42 | Added (`natural_attraction`, with notability) |
 | natural=cape | 26 | 2 | Added (`natural_attraction`, with notability) |
-| historic=tomb | 143 | 15 | Added (`historic_site` / tomb; needs wikipedia, tourism=attraction or heritage=1) |
+| historic=tomb | 143 | 15 | Added (`historic_site` / tomb; needs wikipedia or tourism=attraction) |
 | historic=memorial (types not covered by v1) | 552 | 22 | Added (`monument`; needs wikipedia or tourism=attraction) |
-| tourism=artwork | 2,077 | 19 | Statues and sculptures added (`landmark`; needs wikipedia or tourism=attraction) |
-| heritage=2 | 31 | 8 | Added (`heritage_site`; needs wikipedia or tourism=attraction) |
+| tourism=artwork | 2,077 | 19 | Statues and sculptures added (`landmark`; needs wikipedia) |
+| heritage=2 | 31 | 8 | Added (`heritage_site`; needs wikipedia or tourism=attraction; since v3 the second-to-last rule, with exclusions) |
 | waterway=dam | 917 | 146 | Not added |
 | leisure=stadium | 1,077 | 114 | Not added |
 | man_made=bridge | 435 | 29 | Not added |
@@ -197,20 +214,25 @@ elsewhere.
 | First v2 draft | +3,046 | 1,005 heritage_site from `heritage=2` + wikidata (listed buildings, e.g. "DH Business Advisors & Bashir Associates"); 655 artworks incl. plates and installations; 296 memorials; 195 churches |
 | Final v2 | +868 | 292 heritage_site; 145 valleys; 132 sculptures; 78 statues; 93 capes; 39 wetlands; 32 memorials; 22 passes |
 
-Changes from the draft to the final rules: `heritage=2`, tombs, memorials and artworks now need `wikipedia` or
-`tourism=attraction` (tombs also accept `heritage=1`), and `wikimedia_commons` is not a notability signal. GB was
-then imported with v2: 83,111 → 83,976 active venues.
+Changes from the draft to v2: `heritage=2`, tombs, memorials and artworks need `wikipedia` or
+`tourism=attraction` (v2 tombs also accepted `heritage=1`), and `wikimedia_commons` is not a notability signal. GB
+was then imported with v2 (run 86): 83,111 → 83,976 active venues. The review of v2 then showed that the v2 rule order
+could turn listed museums, parks and war memorials into `heritage_site` and admit functional buildings
+([Rule changes](#rule-changes)). Re-processing GB with v3 (run 89) deactivated 75 `heritage_site` venues that
+run 86 had added; GB now has 83,903 active venues.
 
-## Rule changes (v1 → v2)
+## Rule changes
 
-Diff of `venue_rules.yaml` between commit 774797d (`version: 1`) and the current file (`version: 2`).
+### v1 → v2
+
+Diff of `venue_rules.yaml` between commit 774797d (`version: 1`) and commit e8f7e57 (`version: 2`).
 
 | Section | Change |
 |---|---|
 | `version` | 1 → 2 |
 | `categories` | New `mountain_pass` (group natural, similarity_group mountain, theme mountain, `max_boundary_km2: 50`) and `valley` (same, `max_boundary_km2: 5000`). Both codes existed before for the Wikidata source only. The comment listing Wikidata-only codes drops `mountain_pass`, `valley` and `heritage_site` |
 | `rules`, heritage | New, after `heritage=1`: `heritage_site` for `heritage=2`, `require_any: [wikipedia, "tourism=attraction"]` |
-| `rules`, heritage | New, before the memorial rules: `historic_site` / subcategory `tomb` for `historic=tomb`, `require_any: [wikipedia, "tourism=attraction", "heritage=1"]`. In v1 `tomb` was in the `unless` list of the generic historic rule, so no rule matched tombs. It is still in that list |
+| `rules`, heritage | New, before the memorial rules: `historic_site` / subcategory `tomb` for `historic=tomb`, `require_any: [wikipedia, "tourism=attraction", "heritage=1"]`. In v1 `tomb` was in the `unless` list of the generic historic rule, so no rule matched tombs. It stays in that list |
 | `rules`, heritage | New, after the existing memorial rule: `monument` for any other `historic=memorial`, `unless memorial: [plaque, blue_plaque, stolperstein, ghost_bike, bench, stone, cross, grave]`, `subcategory_from: memorial`, `subcategory_default: memorial`, `require_any: [wikipedia, "tourism=attraction"]`, `sensitive: true`. The existing rule for `war_memorial, statue, obelisk, monument, sculpture` (no notability requirement) is unchanged |
 | `rules`, natural | `natural_attraction` with notability: `wetland` and `cape` added to `[glacier, dune, rock, stone, sinkhole, gorge, canyon]` |
 | `rules`, natural | New: `mountain_pass` for `natural=saddle` and for `mountain_pass=yes`, each `require_any: *notability` |
@@ -218,25 +240,55 @@ Diff of `venue_rules.yaml` between commit 774797d (`version: 1`) and the current
 | `rules`, attractions | New, before lighthouses: `landmark` for `tourism=artwork` with `artwork_type: [statue, sculpture]`, `subcategory_from: artwork_type`, `require_any: [wikipedia, "tourism=attraction"]` |
 | `dedup.compatible_sets` | `mountain_pass` added to `[viewpoint, observation_deck, mountain_peak]` |
 
-Unchanged: the `notability` list, `notability_by_area_m2` (`religious_site: 2000`), all exclusions, the lake,
-peak and place-of-worship rules, association and boundary settings.
+Unchanged in v2: the `notability` list, `notability_by_area_m2` (`religious_site: 2000`), all exclusions, the
+lake, peak and place-of-worship rules, association and boundary settings.
 
-Not in the YAML: the cross-border step in `backend/app/domains/discovery/venues/staging.py` (commit e8f7e57). A
-venue whose interior point lies in a country that no extract serves is kept for a target country when at least
-25 % of its mapped area lies there. Its point moves into that part, it keeps the full boundary, and it gets the
-`cross_border` flag.
+### v2 → v3 (after the code review)
+
+An independent code review of commit e8f7e57 (`backend/var/review_e8f7e57.md`, verdict NEEDS_CHANGES) found that
+the `heritage=2` rule, placed directly after `heritage=1`, pre-empted every rule below it because the first
+match wins. Listed museums, parks, lighthouses and war memorials with a Wikipedia tag became `heritage_site`, war
+memorials lost their `sensitive` flag, and wayside crosses, plaques, schools and railway stations with
+`heritage=2` + `wikipedia` became venues. The review also found two signals that could never match. Diff of
+`venue_rules.yaml` between commit e8f7e57 (`version: 2`) and commit 73e0a75 (`version: 3`):
+
+| Section | Change |
+|---|---|
+| `version` | 2 → 3 |
+| `rules`, heritage | The `heritage=2` rule moved from after `heritage=1` to the end of the list, directly before `tourist_attraction`. Still `require_any: [wikipedia, "tourism=attraction"]`. New any-of `unless`: `historic` wayside_shrine, wayside_cross, boundary_stone, milestone, grave, stone, plaque, district; `memorial` plaque, blue_plaque, stolperstein, bench, grave; `amenity` school, college, university, kindergarten, bank, townhall, courthouse, hospital, clinic, police, post_office, library, fire_station, pub, bar, restaurant, cafe, fuel; any `railway=*`; any `public_transport=*`; `building` house, residential, apartments, detached, semidetached_house, terrace, farm, farm_auxiliary, barn, school, hospital, train_station, office, commercial, industrial, retail |
+| `rules`, heritage | Tomb rule: `require_any: [wikipedia, "tourism=attraction"]`. `heritage=1` removed: a tomb with `heritage=1` matches the earlier `heritage=1` rule, so the signal never applied |
+| `rules`, attractions | Artwork rule (statue/sculpture): `require_any: [wikipedia]`. `tourism=attraction` removed: an object cannot be `tourism=artwork` and `tourism=attraction` at once |
+
+Code changes in the same commit: `unless` accepts a list with any-of semantics (`config.py`, `classify.py`).
+`locality_places` must be a list of strings. Runs store a digest of both configuration files, so a rule edit
+without a version bump also re-processes an extract.
+
+### Pipeline changes outside the YAML
+
+The cross-border step in `backend/app/domains/discovery/venues/staging.py` (commit e8f7e57): a venue whose
+interior point lies in a country that no extract serves is kept for a target country when at least 25 % of its
+mapped area lies there. Its point moves into that part, it keeps the full boundary, and it gets the
+`cross_border` flag. Since commit 73e0a75 the step is passed the list of configured countries, and it skips any
+OSM object that is already an active destination of a country outside the run's targets, so two extracts
+cannot claim the same venue in turn.
 
 ## Result
 
-Final India import with rules v2: run 53, replication sequence 5007, **34,457 active venues** (+149 net against
-34,308).
+Final India import with rules v3: run 87 (full), **34,455 active venues** (+147 net against 34,308 in Sprint 1).
+The v2 import (run 53, replication sequence 5007) had 34,457.
 
-* Additions include about 45 mountain passes, about 41 wetlands, tombs, memorials, statues, glaciers
-  (`natural_attraction`, via the cross-border step) and 2 cross-border venues, among them Pangong Tso.
-* 89 venues were deactivated in the final run. They had been admitted by the first v2 draft and removed by the
-  tightened rules, or they were removed upstream. They have status `inactive` with `source_removed` and were not
-  deleted.
-* Spot checks: 75/75 present.
+* Active venues created during the corrections: 148. The largest groups are 45 `mountain_pass`, 41 wetlands
+  (`natural_attraction`), 13 tombs (`historic_site`), 13 statues (`landmark`), 13 memorials (`monument`),
+  5 `valley` and 3 `heritage_site`.
+* 2 venues carry `cross_border`: Pangong Tso (relation/952145) and Sunderbans National Park
+  (relation/13617703).
+* Deactivated venues (`inactivated_by_rule_changes` in `corrections_comparison.json`): 110 venues that
+  intermediate correction runs (47, 53 and 87) deactivated again after an earlier correction run had added them.
+  By category: 55 `religious_site`, 11 `monument`, 9 `natural_attraction`, 9 `nature_reserve`,
+  8 `historic_site`, 5 `mountain_peak`, 4 `heritage_site`, 4 `landmark`, 3 `lake`, 2 `national_park`. One further
+  Sprint 1 venue (a `religious_site`) was deactivated by run 43. All have status `inactive` with
+  `inactive_reason = source_removed` and were not deleted. India now has 137 inactive venues (26 from Sprint 1).
+* Spot checks: 75/75 present after the v2 import (run 53). This audit has no spot-check result for run 87.
 * Exact per-category additions: `docs/backend/venues/corrections_comparison.json`.
 
 India's national boundary relation cannot be assembled from the Geofabrik extract (1 of 1,531 member ways is

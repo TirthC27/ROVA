@@ -81,6 +81,24 @@ Real imports of all 14 target countries into the development database: 1,184,844
 the 4 `test_reward_catalogue.py` failures predate the sprint. Details: docs/backend/venues/SPRINT1_REPORT.md.
 Live database untouched.
 
+**Corrections 2026-12-25.** Owner corrections plus fixes from an independent code review of the first correction
+commit (e8f7e57; `backend/var/review_e8f7e57.md`). Venue rules version 3: the `heritage=2` rule now comes last
+with an any-of `unless` list (wayside objects, plaques, schools, banks, stations, houses and other functional
+buildings), the tomb rule needs `wikipedia` or `tourism=attraction`, and statues/sculptures need `wikipedia`.
+Offline IANA timezones from timezone-boundary-builder polygons (migration `0009`, additive). The loader refuses
+releases with fewer than 300 zones or with ids unknown to `zoneinfo`, and a null result never overwrites a
+stored timezone (Wikidata re-ingests keep it too). Locality also comes from OSM place polygons; secondary
+locality levels are stored in `places` as kind `area`. A cross-border guard keeps a venue with the country that
+already imported it. Re-processing is triggered by a rules-version or configuration-digest change. Re-imported
+with rules v3: India 34,455 active venues (run 87; Sprint 1 34,308), Malaysia 8,627 (8,599) and Singapore 1,967
+(1,965) (run 88), Great Britain 83,903 (83,111; run 89). Total 1,185,813 (1,184,844). Timezone coverage 100.0 %
+(71 Australian venues remain null). Locality: India 36.5 %, Malaysia 32.1 %, Singapore 99.9 %, Great Britain
+53.3 %. The other 10 extracts still hold rules v1 data; the next `scheduled` run re-processes them (B-33). Contract
+unchanged: 0.5.0, SHA-256 `abafb1a8cdd9369d62a58812b0756e8601720804eb96fb5b8f8fc60c36fac6d7`. Tests: 221 passed,
+4 failed (the pre-existing `test_reward_catalogue.py` failures), 2 deselected (live/perf markers); 114 venue tests
+(API 19, classification 50, corrections 35, pipeline 10). Open: B-33, B-34, and the limitations listed in
+docs/backend/venues/README.md ("Known limitations"). Details: docs/backend/venues/SPRINT1_CORRECTIONS.md.
+
 ### Implemented but not integrated
 
 The whole API is in this state: **no Android client has called it yet** (B-25). Provider adapters for Google
