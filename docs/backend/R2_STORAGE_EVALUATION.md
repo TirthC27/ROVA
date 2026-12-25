@@ -265,7 +265,8 @@ Founder approvals needed, in order:
 4. **Acceptance run** after the above (operator task): upload the Goa set, run
    `scripts/verify_offline_download.py` against an API configured for R2, and record Range 206 behaviour,
    expiry 403, and download throughput from an Indian mobile network.
-5. Optional, separate: whether database backups may be stored on R2 (needs the DPDP advice in § 8).
+5. Database backups on R2: **not allowed for now** (founder 2026-12-25). No production database backup is uploaded
+   to R2 until the privacy (DPDP) and storage-location requirements in § 8 have been reviewed.
 
 ### Items for the cost-policy merge step
 

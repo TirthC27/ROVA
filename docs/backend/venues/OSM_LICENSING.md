@@ -135,7 +135,7 @@ use the constants below as a fallback.
 | Destination detail | Below the content: each `attributions[].text`, joined with ` · `, e.g. `© OpenStreetMap contributors · Data from Wikidata`. Photos keep their own `photo.attribution.text` on or under the photo | Each item → its `attribution_url` |
 | Boundary overlay sheet / legend | `attribution.text` of `GET /destinations/{id}/boundary` (`© OpenStreetMap contributors`) next to the boundary type | `attribution.attribution_url` |
 | Lists: nearby, map viewport results, explore sections, Hidden Gems, search results | Footer line: `attributions[].text` joined with ` · ` | Opens "Open data & licences" |
-| Quiet nearby | Footer line `© OpenStreetMap contributors` (static until the endpoint returns `attributions`) | Opens "Open data & licences" |
+| Quiet nearby | Footer line: `attributions[].text` of `GET /quiet-nearby` (contract 0.7.0, origin and alternatives) and of the `/explore` feed it shows, OpenStreetMap once | Opens "Open data & licences" |
 | Settings → About → **Open data & licences** (always reachable, also offline) | Text below | As listed |
 
 "Open data & licences" screen text:

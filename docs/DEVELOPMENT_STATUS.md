@@ -3,7 +3,7 @@
 Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
 recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-_Last backend update: 2026-12-25, branch `backend/sprint1-venue-discovery`, contract **0.6.0** (additive; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
+_Last backend update: 2026-12-25, branch `backend/sprint1-venue-discovery`, contract **0.7.0** (additive; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
 
 > Owner instruction: test through the **demo** environment and demo APK only. No live-mode testing or production
 > deployment until explicitly authorised. PR #1 stays a draft.
@@ -108,6 +108,12 @@ operational (no host, B-07). B-31: OSM attribution in contract **0.6.0** and on 
 (docs/backend/venues/OPEN_DATA_EXPORT_PREVIEW.md) is validated but not published, awaiting founder approval and a
 contact e-mail; legal sign-off outstanding. Migration `0010` (data-only) removed 224 synthetic `country` places.
 The demo reset no longer truncates `reward_catalogue`, so the 4 `test_reward_catalogue.py` failures are fixed.
+**Final corrections (2026-12-25, later):** contract 0.7.0 (Quiet Nearby `attributions`); Android venue credit on
+Quiet Nearby (server sources) and Hidden Gems; venue rules v4 from the US/France `heritage=2` audit applied without
+a re-import (181 venues inactive, 2 reclassified, 1,199,222 active; docs/backend/venues/HERITAGE2_AUDIT.md);
+Pillow exception re-verified, one unrestricted `Image.open` fixed, removal conditions documented; onboarding copy
+"Discover hidden gems." approved (A-COPY-02 resolved); ROVA-OpenData export regenerated and validated. Backend
+tests 311 passed, 2 deselected.
 Storage config fixes F1–F4 for R2 (docs/backend/R2_STORAGE_EVALUATION.md). Tests: 273 passed, 0 failed, 0
 skipped, 2 deselected (perf run separately: 1 passed; live not run); Android 761 unit tests, 0 failures, 3
 pre-existing skips. Nothing deployed; $0 spent. Live database untouched.
@@ -141,10 +147,10 @@ and test-only clients (B-01 to B-04).
 
 ### Contract
 
-`contracts/openapi.yaml` **0.6.0** (additive over 0.5.0: data attributions, B-31), SHA-256
-`1bbf174222dbb57c587952c8f1fc35ca6bc240fd58360dfeb843e666903155aa` (`contracts/openapi.sha256`), generated from
-code; `export_openapi.py --check` and `gen_api_docs.py --check` up to date (2026-12-25). Android pins 0.6.0 in
-`android/contract/CONTRACT_PIN`.
+`contracts/openapi.yaml` **0.7.0** (additive over 0.6.0: `attributions` on `QuietNearbyResponse`; 0.6.0 added the
+other data attributions, B-31), SHA-256 `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed05429`
+(`contracts/openapi.sha256`), generated from code; `export_openapi.py --check` and `gen_api_docs.py --check` up to
+date (2026-12-25). Android pins 0.7.0 in `android/contract/CONTRACT_PIN`.
 
 ## Android
 
