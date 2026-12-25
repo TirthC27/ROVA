@@ -104,8 +104,10 @@ async def remote_state(ex: Extract, client: httpx.AsyncClient) -> dict[str, Any]
                 )
     h = await client.head(ex.url, follow_redirects=True)
     h.raise_for_status()
+    # `-latest` redirects to a dated file; pin it so a resumed download cannot mix two versions.
+    out["url"] = str(h.url)
     out["bytes"] = int(h.headers.get("content-length", 0)) or None
-    m = await client.get(ex.url + ".md5", follow_redirects=True)
+    m = await client.get(out["url"] + ".md5", follow_redirects=True)
     if m.status_code == 200 and re.match(r"^[0-9a-f]{32}\b", m.text):
         out["md5"] = m.text[:32]
     return out
@@ -129,26 +131,71 @@ def check_resources(work_dir: Path, need_bytes: int | None) -> dict[str, Any]:
     return info
 
 
+DOWNLOAD_CHUNK = 64 * 1024**2
+SLOW_WINDOW_S = 30
+SLOW_MIN_BPS = 1_000_000
+
+
+class SlowTransfer(httpx.TransportError):
+    """A connection that stays below SLOW_MIN_BPS for SLOW_WINDOW_S is dropped and the range is resumed."""
+
+
 async def download(
-    url: str, dest: Path, expected_md5: str | None, client: httpx.AsyncClient, progress: Callable[[str], None]
+    url: str,
+    dest: Path,
+    expected_md5: str | None,
+    client: httpx.AsyncClient,
+    progress: Callable[[str], None],
+    total: int | None = None,
+    attempts: int = 6,
 ) -> tuple[int, str, float]:
-    """Resumable (HTTP Range) download to `dest.part`, verified with Geofabrik's MD5, then renamed."""
+    """Resumable download to `dest.part` in sequential 256 MB HTTP Range requests (short requests survive
+    proxies that slow down long transfers), each retried with backoff on network errors. Verified with
+    Geofabrik's MD5, then renamed. A partial file survives an interrupted process and is resumed next time."""
     part = dest.with_suffix(dest.suffix + ".part")
     t0 = time.monotonic()
-    pos = part.stat().st_size if part.exists() else 0
-    headers = {"Range": f"bytes={pos}-"} if pos else {}
-    async with client.stream("GET", url, headers=headers, follow_redirects=True) as r:
-        if r.status_code == 200 and pos:
-            pos = 0  # server ignored the range: start again
-        elif r.status_code not in (200, 206):
-            r.raise_for_status()
-        with part.open("ab" if pos else "wb") as f:
-            last = time.monotonic()
-            async for chunk in r.aiter_bytes(1 << 20):
-                f.write(chunk)
-                if time.monotonic() - last > 30:
-                    progress(f"download: {f.tell() / 1e6:.0f} MB")
-                    last = time.monotonic()
+    last_report = 0.0
+    while True:
+        pos = part.stat().st_size if part.exists() else 0
+        if total is not None and pos >= total:
+            break
+        end = pos + DOWNLOAD_CHUNK - 1 if total is not None else None
+        headers = {"Range": f"bytes={pos}-{'' if end is None else min(end, total - 1)}"}  # type: ignore[operator]
+        for attempt in range(1, attempts + 1):
+            pos = part.stat().st_size if part.exists() else 0  # a dropped attempt may have written bytes
+            if total is not None:
+                headers = {"Range": f"bytes={pos}-{min(pos + DOWNLOAD_CHUNK, total) - 1}"}
+            try:
+                async with client.stream("GET", url, headers=headers, follow_redirects=True) as r:
+                    if r.status_code == 416:
+                        total = pos
+                        break
+                    if r.status_code == 200:
+                        pos, total = 0, int(r.headers.get("content-length", 0)) or None  # no range support
+                    elif r.status_code != 206:
+                        r.raise_for_status()
+                    elif total is None and "/" in r.headers.get("content-range", ""):
+                        total = int(r.headers["content-range"].rsplit("/", 1)[1])
+                    with part.open("ab" if pos else "wb") as f:
+                        w0, b0 = time.monotonic(), 0
+                        async for chunk in r.aiter_bytes(1 << 20):
+                            f.write(chunk)
+                            b0 += len(chunk)
+                            if (el := time.monotonic() - w0) > SLOW_WINDOW_S:
+                                if b0 / el < SLOW_MIN_BPS:
+                                    raise SlowTransfer(f"{b0 / el / 1e6:.2f} MB/s")
+                                w0, b0 = time.monotonic(), 0
+                break
+            except httpx.TransportError as exc:
+                if attempt == attempts:
+                    raise
+                progress(f"download interrupted ({type(exc).__name__} {exc}); retry {attempt}/{attempts - 1}")
+                await asyncio.sleep(1 if isinstance(exc, SlowTransfer) else min(60, 5 * 2**attempt))
+        if time.monotonic() - last_report > 60:
+            progress(f"download: {part.stat().st_size / 1e6:.0f} of {(total or 0) / 1e6:.0f} MB")
+            last_report = time.monotonic()
+        if total is None or part.stat().st_size >= total:
+            break
     md5 = hashlib.md5(usedforsecurity=False)
     with part.open("rb") as f:
         while b := f.read(1 << 22):
@@ -282,7 +329,7 @@ async def run(
                 progress(f"recovered: runs {list(interrupted)} marked interrupted; dropped staging {dropped}")
 
             async with httpx.AsyncClient(
-                timeout=httpx.Timeout(60, read=300), headers={"User-Agent": USER_AGENT}
+                timeout=httpx.Timeout(60, read=120), headers={"User-Agent": USER_AGENT}
             ) as client:
                 remote = {} if opts.pbf else await remote_state(ex, client)
                 prev = await last_success(conn, ex.key, opts.region)
@@ -352,7 +399,14 @@ async def run(
                             size, md5 = pbf.stat().st_size, None
                             progress(f"reusing downloaded {pbf.name}")
                         else:
-                            size, md5, secs = await download(ex.url, pbf, remote.get("md5"), client, progress)
+                            size, md5, secs = await download(
+                                remote.get("url", ex.url),
+                                pbf,
+                                remote.get("md5"),
+                                client,
+                                progress,
+                                total=remote.get("bytes"),
+                            )
                             progress(f"downloaded {size / 1e6:.0f} MB in {secs:.0f}s")
                         if not opts.keep_extract:
                             created_files.append(pbf)
@@ -376,17 +430,19 @@ async def run(
                         for lvl in (*c.region_levels, *c.district_levels, *c.locality_levels)
                     }
                     langs = sorted({lang for c in countries for lang in c.languages})
+                    stage_rejected = region is not None or len(ex.countries) > 1
                     # Checkpoint name: same source file + same rules/admin levels => same filtered files.
                     fp = hashlib.sha256(
                         f"{pbf.name}|{size}|{int(pbf.stat().st_mtime)}|{_rules_digest()}|{sorted(admin_levels)}|"
-                        f"{langs}".encode()
+                        f"{langs}|{stage_rejected}".encode()
                     ).hexdigest()[:12]
                     prefix = work / f"{ex.key}-{fp}.filtered"
                     created_files += [Path(f"{prefix}.{n}.osm.pbf") for n in ("a1", "a1s", "a2", "a3")]
                     ps = PassStats()
+                    staging.SLOW.clear()
                     t0 = time.monotonic()
                     filtered = await asyncio.to_thread(
-                        filter_pass, str(pbf), str(prefix), rs, admin_levels, langs, ps, progress
+                        filter_pass, str(pbf), str(prefix), rs, admin_levels, langs, ps, progress, stage_rejected
                     )
                     timings["pass_a_filter"] = time.monotonic() - t0
                     filtered_bytes = sum(Path(f).stat().st_size for f in filtered)
@@ -454,7 +510,10 @@ async def run(
                             conn, run_id, countries, region.admin_region if region else None, bsrc, st
                         )
                         await conn.commit()
+                        timings["write_places"] = time.monotonic() - t0
+                        t1 = time.monotonic()
                         await upsert.write_destinations(conn, run_id, osm_src, bsrc, st, heartbeat)
+                        timings["write_destinations"] = time.monotonic() - t1
                         await upsert.deactivate_missing(
                             conn,
                             run_id,
@@ -490,9 +549,11 @@ async def run(
                         "peak_rss_bytes": _peak_rss(),
                         "timings_s": {k: round(v, 1) for k, v in timings.items()},
                         "extract_passes": ps.as_dict(),
+                        "rejected_staged_per_country": stage_rejected,
                         "staging": summary,
                         "counters": dict(st),
                         "db_bytes_after": await _db_bytes(conn),
+                        "slow_statements": list(staging.SLOW),
                     }
                     stats["timings_s"]["total"] = round(time.monotonic() - t_start, 1)
                     if not opts.keep_staging:

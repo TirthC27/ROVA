@@ -66,8 +66,14 @@ def filter_pass(
     languages: list[str],
     stats: PassStats,
     progress: Callable[[str], None] = print,
+    stage_rejected: bool = True,
 ) -> list[str]:
-    """Writes one filtered file per pass (BackReferenceWriter needs ID-ordered input) and returns the paths.
+    """`stage_rejected`: also write rejected candidates (with geometry) so rejections can be attributed to a
+    country/region. Off for single-country extracts, where rejections are counted per extract instead (this
+    keeps millions of unnamed or non-notable lakes, e.g. in Canada and the US, out of the filtered file).
+    Polygons that may become notable by area are always written.
+
+    Writes one filtered file per pass (BackReferenceWriter needs ID-ordered input) and returns the paths.
     Each file is written as `<name>.tmp.osm.pbf` and renamed when complete, so an existing final file is a valid
     checkpoint: a restarted run of the same source reuses it instead of reading the extract again."""
     import os
@@ -98,10 +104,17 @@ def filter_pass(
             stats.candidates[o.type_str()] += 1
             return
         if isinstance(res, Rejected):
-            # Staged too (with geometry), so rejections can be attributed to a country and region.
-            w.add(o)
             stats.rejected[res.reason] += 1
             stats.rejected_by_category[f"{res.category}:{res.reason}"] += 1
+            area_candidate = (
+                res.reason == "not_notable" and res.category in rules.notability_by_area_m2 and _closed_or_mp(o)
+            )
+            if stage_rejected or area_candidate:
+                w.add(o)
+                return
+            if _closed_or_mp(o) and association_candidate(tags, rules):
+                w.add(o)  # e.g. a non-notable temple outline around a notable temple node
+                stats.association_candidates += 1
             return
         if _closed_or_mp(o) and association_candidate(tags, rules):
             w.add(o)

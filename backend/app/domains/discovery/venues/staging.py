@@ -9,6 +9,7 @@ metres are correct worldwide. Final rows are written to `destinations` as `geogr
 from __future__ import annotations
 
 import logging
+import time
 from collections import Counter
 from typing import Any
 
@@ -67,7 +68,7 @@ def t(run: int, kind: str) -> str:
 
 
 async def drop(conn: AsyncConnection, run: int) -> None:
-    for k in ("v", "a", "adm", "admp", "m", "compat", "bvals", "tz"):
+    for k in ("v", "a", "adm", "admp", "m", "compat", "bvals", "tz", "vp", "nk", "pts"):
         await conn.execute(text(f"DROP TABLE IF EXISTS {t(run, k)}"))
 
 
@@ -137,8 +138,14 @@ async def copy(conn: AsyncConnection, run: int, kind: str, records: list[tuple])
     )
 
 
+SLOW: list[dict[str, Any]] = []  # statements over 5 s in the current process, reported in run stats
+
+
 async def _x(conn: AsyncConnection, sql: str, **params: Any) -> int:
+    t0 = time.monotonic()
     res = await conn.execute(text(sql), params)
+    if (dt := time.monotonic() - t0) > 5:
+        SLOW.append({"seconds": round(dt, 1), "rows": res.rowcount, "sql": " ".join(sql.split())[:160]})
     return int(res.rowcount or 0)
 
 
@@ -421,8 +428,19 @@ def same(a: str, b: str) -> str:
 async def deduplicate(conn: AsyncConnection, run: int, rules: Rules, st: Counter) -> None:
     """Conservative merges. Every merge needs a shared normalized name key AND compatible categories, plus
     one structural signal: relation membership, polygon overlap, point-in-polygon, or point proximity."""
-    v, m, cp = t(run, "v"), t(run, "m"), t(run, "compat")
+    v, m, cp, vp = t(run, "v"), t(run, "m"), t(run, "compat"), t(run, "vp")
     pairs = rules.compatible_pairs()
+    # Subdivided copies of the boundaries keep point-in-polygon tests cheap for very large polygons
+    # (national parks, long coastlines) and let the GiST index do the work.
+    await _x(conn, f"DROP TABLE IF EXISTS {vp}")
+    await _x(
+        conn,
+        f"""CREATE UNLOGGED TABLE {vp} AS SELECT sid, ST_Subdivide(boundary, 256) AS geom FROM {v}
+            WHERE boundary IS NOT NULL AND reject IS NULL""",
+    )
+    await _x(conn, f"CREATE INDEX ON {vp} USING gist (geom)")
+    await _x(conn, f"ANALYZE {vp}")
+    await _x(conn, f"ANALYZE {v}")
     await _x(conn, f"CREATE UNLOGGED TABLE {cp} (a text, b text, PRIMARY KEY (a, b))")
     await conn.execute(text(f"INSERT INTO {cp} VALUES (:a, :b)"), [{"a": x, "b": y} for x, y in sorted(pairs)])
     # 1. A way that is a member of an eligible relation representing the same venue.
@@ -435,37 +453,52 @@ async def deduplicate(conn: AsyncConnection, run: int, rules: Rules, st: Counter
           AND w.reject IS NULL AND r.reject IS NULL AND w.primary_sid IS NULL
           AND {same("w", "r")} AND c.a = w.category AND c.b = r.category""",
     )
-    # 2. Two polygons for the same venue (duplicate mapping): the smaller merges into the larger.
+    # 2. Two polygons for the same venue (duplicate mapping): the smaller merges into the larger. Candidate
+    #    pairs come from bounding boxes + name + category first; the exact overlap is computed only for them.
     st["merged_polygon_duplicate"] = await _x(
         conn,
         f"""
-        UPDATE {v} s SET primary_sid = d.big, merge_kind = 'polygon_duplicate' FROM (
-          SELECT DISTINCT ON (small.sid) small.sid AS small_sid, big.sid AS big
-          FROM {v} small JOIN {v} big ON ST_Intersects(small.boundary, big.boundary) AND small.sid <> big.sid
+        WITH cand AS MATERIALIZED (
+          SELECT small.sid AS small_sid, big.sid AS big_sid, big.area_m2 AS big_area
+          FROM {v} small JOIN {v} big ON small.boundary && big.boundary AND small.sid <> big.sid
           JOIN {cp} c ON c.a = small.category AND c.b = big.category
           WHERE small.boundary IS NOT NULL AND big.boundary IS NOT NULL
             AND small.reject IS NULL AND big.reject IS NULL AND small.primary_sid IS NULL AND big.primary_sid IS NULL
             AND {same("small", "big")}
-            AND (small.area_m2 < big.area_m2 OR (small.area_m2 = big.area_m2 AND small.sid > big.sid))
-            AND ST_Area(ST_Intersection(small.boundary, big.boundary)) >= :ratio * ST_Area(small.boundary)
-          ORDER BY small.sid, big.area_m2 DESC) d
-        WHERE s.sid = d.small_sid""",
+            AND (small.area_m2 < big.area_m2 OR (small.area_m2 = big.area_m2 AND small.sid > big.sid))),
+        ok AS (
+          SELECT DISTINCT ON (c.small_sid) c.small_sid, c.big_sid FROM cand c
+          JOIN {v} small ON small.sid = c.small_sid JOIN {v} big ON big.sid = c.big_sid
+          WHERE ST_Area(ST_Intersection(small.boundary, big.boundary)) >= :ratio * ST_Area(small.boundary)
+          ORDER BY c.small_sid, c.big_area DESC)
+        UPDATE {v} s SET primary_sid = ok.big_sid, merge_kind = 'polygon_duplicate' FROM ok
+        WHERE s.sid = ok.small_sid""",
         ratio=rules.polygon_overlap_ratio,
     )
     # 3. A point (or line) inside the polygon of the same venue.
+    # Eligible point venues only (most staged rows are rejected or outside the target area).
+    pts = t(run, "pts")
+    await _x(conn, f"DROP TABLE IF EXISTS {pts}")
+    await _x(
+        conn,
+        f"""CREATE UNLOGGED TABLE {pts} AS SELECT sid, rep, category, name_keys, weak_keys FROM {v}
+            WHERE boundary IS NULL AND reject IS NULL AND primary_sid IS NULL""",
+    )
+    await _x(conn, f"CREATE INDEX ON {pts} USING gist (rep)")
+    await _x(conn, f"ANALYZE {pts}")
     st["merged_point_in_polygon"] = await _x(
         conn,
         f"""
-        UPDATE {v} p SET primary_sid = d.poly, merge_kind = 'point_in_polygon' FROM (
+        UPDATE {v} pv SET primary_sid = d.poly, merge_kind = 'point_in_polygon' FROM (
           SELECT DISTINCT ON (p.sid) p.sid AS psid, a.sid AS poly
-          FROM {v} p JOIN {v} a ON ST_Intersects(a.boundary, p.rep) AND a.sid <> p.sid
+          FROM {pts} p JOIN {vp} part ON ST_Intersects(part.geom, p.rep) AND part.sid <> p.sid
+          JOIN {v} a ON a.sid = part.sid
           JOIN {cp} c ON c.a = p.category AND c.b = a.category
-          WHERE p.boundary IS NULL AND p.reject IS NULL AND p.primary_sid IS NULL
-            AND a.reject IS NULL AND a.primary_sid IS NULL AND a.boundary IS NOT NULL
-            AND {same("p", "a")}
+          WHERE a.reject IS NULL AND a.primary_sid IS NULL AND {same("p", "a")}
           ORDER BY p.sid, a.area_m2) d
-        WHERE p.sid = d.psid""",
+        WHERE pv.sid = d.psid""",
     )
+    await _x(conn, f"DROP TABLE IF EXISTS {pts}")
     # A merged node marks where mappers put the venue's label; prefer it over a computed interior point.
     await _x(
         conn,
@@ -475,27 +508,41 @@ async def deduplicate(conn: AsyncConnection, run: int, rules: Rules, st: Counter
           WHERE merge_kind = 'point_in_polygon' AND osm_type = 'node' ORDER BY primary_sid, sid) d
         WHERE a.sid = d.primary_sid""",
     )
-    # 4. Nearby points with the same name key and compatible category (e.g. a duplicated node).
+    # 4. Nearby points with the same name key and compatible category (e.g. a duplicated node). Joined on
+    #    name-key equality first (hash join), then distance, so the cost does not grow with point density.
+    nk = t(run, "nk")
+    await _x(conn, f"DROP TABLE IF EXISTS {nk}")
+    await _x(
+        conn,
+        f"""CREATE UNLOGGED TABLE {nk} AS
+            SELECT sid, k, false AS weak, category, rep FROM {v}, unnest(name_keys) k
+            WHERE boundary IS NULL AND reject IS NULL AND primary_sid IS NULL
+            UNION ALL
+            SELECT sid, k, true, category, rep FROM {v}, unnest(weak_keys) k
+            WHERE boundary IS NULL AND reject IS NULL AND primary_sid IS NULL""",
+    )
+    await _x(conn, f"ANALYZE {nk}")
     st["merged_point_duplicate"] = await _x(
         conn,
         f"""
         UPDATE {v} p SET primary_sid = d.keep, merge_kind = 'point_duplicate' FROM (
-          SELECT p.sid AS psid, min(q.sid) AS keep FROM {v} p
-          JOIN {v} q ON q.sid < p.sid AND ST_DWithin(q.rep, p.rep, :deg)
-            AND ST_DWithin(geography(q.rep), geography(p.rep), :r)
-          JOIN {cp} c ON c.a = p.category AND c.b = q.category
-          WHERE p.boundary IS NULL AND q.boundary IS NULL AND p.reject IS NULL AND q.reject IS NULL
-            AND p.primary_sid IS NULL AND q.primary_sid IS NULL AND {same("p", "q")}
-          GROUP BY p.sid) d
+          SELECT a.sid AS psid, min(b.sid) AS keep FROM {nk} a
+          JOIN {nk} b ON b.k = a.k AND b.weak = a.weak AND b.sid < a.sid
+          JOIN {cp} c ON c.a = a.category AND c.b = b.category
+          WHERE (NOT a.weak OR a.category = b.category)
+            AND ST_DWithin(geography(a.rep), geography(b.rep), :r)
+          GROUP BY a.sid) d
         WHERE p.sid = d.psid""",
         r=rules.point_merge_radius_m,
-        deg=rules.point_merge_radius_m / DEG_M,
     )
+    await _x(conn, f"DROP TABLE IF EXISTS {nk}")
+    await _x(conn, f"CREATE INDEX ON {v} (primary_sid) WHERE primary_sid IS NOT NULL")
+    await _x(conn, f"ANALYZE {v}")
     for _ in range(10):  # resolve chains (a -> b -> c) to the final primary
         n = await _x(
             conn,
             f"""UPDATE {v} x SET primary_sid = y.primary_sid FROM {v} y
-                               WHERE x.primary_sid = y.sid AND y.primary_sid IS NOT NULL""",
+                WHERE x.primary_sid = y.sid AND y.primary_sid IS NOT NULL AND x.primary_sid IS NOT NULL""",
         )
         if not n:
             break

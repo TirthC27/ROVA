@@ -135,19 +135,22 @@ async def upsert_places(
         roles += [(lvl, "district") for lvl in c.district_levels]
         roles += [(lvl, "city") for lvl in c.locality_levels]
         rows += [f"('{c.code}', {lvl}, '{kind}')" for lvl, kind in roles]
+    admp = t(run, "admp")
     region_filter = ""
     if region is not None:
-        region_filter = f"""AND EXISTS (SELECT 1 FROM {adm} r WHERE r.name = :region AND r.country = a.country
-            AND r.level = ANY(:rl) AND ST_Covers(r.geom, a.pt))"""
+        region_filter = f"""AND EXISTS (SELECT 1 FROM {admp} rp JOIN {adm} r ON r.osm_id = rp.osm_id
+            WHERE r.name = :region AND r.country = a.country AND r.level = ANY(:rl)
+              AND ST_Intersects(rp.geom, a.pt))"""
     n = await _x(
         conn,
         f"""
         INSERT INTO places (id, kind, name, admin_name, country_code, location, boundary, source_id, source_ref)
         SELECT gen_random_uuid(), k.kind, a.name,
           CASE WHEN k.kind IN ('district','city') THEN (
-            SELECT r.name FROM {adm} r JOIN (VALUES {", ".join(rows)}) AS k2(cc, lvl, kind)
+            SELECT r.name FROM {admp} rp JOIN {adm} r ON r.osm_id = rp.osm_id
+            JOIN (VALUES {", ".join(rows)}) AS k2(cc, lvl, kind)
               ON k2.cc = r.country AND k2.lvl = r.level AND k2.kind = 'state'
-            WHERE r.country = a.country AND ST_Covers(r.geom, a.pt)
+            WHERE r.country = a.country AND ST_Intersects(rp.geom, a.pt)
             ORDER BY r.area_m2 LIMIT 1) END,
           a.country, geography(a.pt),
           geography(venue_staging.try_valid(ST_SimplifyPreserveTopology(a.geom,
