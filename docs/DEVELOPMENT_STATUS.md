@@ -110,7 +110,9 @@ contact e-mail; legal sign-off outstanding. Migration `0010` (data-only) removed
 The demo reset no longer truncates `reward_catalogue`, so the 4 `test_reward_catalogue.py` failures are fixed.
 **Final corrections (2026-12-25, later):** contract 0.7.0 (Quiet Nearby `attributions`); Android venue credit on
 Quiet Nearby (server sources) and Hidden Gems; venue rules v4 from the US/France `heritage=2` audit applied without
-a re-import (181 venues inactive, 2 reclassified, 1,199,222 active; docs/backend/venues/HERITAGE2_AUDIT.md);
+a re-import (181 venues inactive, 2 reclassified), then rules v5: 10 verified public sites restored, 16 unsuitable
+venues excluded, 2 primary-object corrections (1,199,216 active; docs/backend/venues/HERITAGE2_AUDIT.md); Hidden
+Gems photo credits;
 Pillow exception re-verified, one unrestricted `Image.open` fixed, removal conditions documented; onboarding copy
 "Discover hidden gems." approved (A-COPY-02 resolved); ROVA-OpenData export regenerated and validated. Backend
 tests 311 passed, 2 deselected.
