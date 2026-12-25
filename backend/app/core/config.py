@@ -87,13 +87,30 @@ class Settings(BaseSettings):
     # --- Destination ingestion (owner must approve the source first; BLOCKERS.md B-08) ---------------
     wikidata_ingestion_enabled: bool = False
 
+    # --- OSM venue importer: write phase (docs/backend/venues/README.md, "Load on the API during imports") ------
+    # Rows per destinations / destination_osm_refs write transaction (staging id range), pause between those
+    # transactions, and asynchronous commit for the importer's write transactions only (re-runs are idempotent).
+    venue_write_batch: int = Field(default=5000, ge=100, le=100_000)
+    venue_write_pause_ms: int = Field(default=50, ge=0, le=60_000)
+    venue_write_async_commit: bool = True
+
+    # --- Open data (ODbL share-alike offer; docs/backend/venues/OSM_LICENSING.md) -----------------------
+    # Public https URL where ROVA offers its OpenStreetMap-derived venue database under the ODbL (the
+    # ROVA-OpenData repository). Unset until the founder approves and publishes it; returned as
+    # `attributions[].database_url`. Must be set before public launch (BLOCKERS B-31).
+    open_data_url: str | None = None
+
     # --- Storage / map delivery ----------------------------------------------------------------
     storage_backend: Literal["local", "s3"] = "local"
     local_storage_dir: str = "./var/storage"
     s3_bucket: str | None = None
-    s3_endpoint_url: str | None = None
-    s3_region: str | None = None
-    download_url_ttl_seconds: int = 3600
+    s3_endpoint_url: str | None = None  # Cloudflare R2: https://<account_id>.r2.cloudflarestorage.com (required)
+    s3_region: str | None = None  # "auto" for R2 (then s3_endpoint_url must be set)
+    # Read through Settings like every other value, so backend/.env works too (R2 evaluation F1).
+    s3_access_key_id: SecretStr = SecretStr("")
+    s3_secret_access_key: SecretStr = SecretStr("")
+    # SigV4 presigned URLs (AWS S3 and R2) are valid for at most 7 days (604,800 s).
+    download_url_ttl_seconds: int = Field(default=3600, ge=1, le=604_800)
     download_signing_key: SecretStr = SecretStr("")
 
     # --- User photo uploads ------------------------------------------------------------------------
@@ -117,12 +134,27 @@ class Settings(BaseSettings):
             return [s.strip() for s in v.split(",") if s.strip()]
         return v
 
+    @field_validator("open_data_url", mode="before")
+    @classmethod
+    def _https_url(cls, v: object) -> object:
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return None
+        if not isinstance(v, str) or not v.strip().startswith("https://"):
+            raise ValueError("ROVA_OPEN_DATA_URL must be an https:// URL")
+        return v.strip()
+
     @model_validator(mode="after")
     def _mode_guards(self) -> Settings:
         if self.mode == "demo" and self.environment == "production":
             raise ValueError("ROVA_MODE=demo is not allowed when ROVA_ENVIRONMENT=production")
         if self.mode == "live" and (self.location_disclosure_version or "").upper().startswith("DEMO"):
             raise ValueError("A DEMO location disclosure version cannot be used in live mode")
+        if (self.s3_region or "").strip().lower() == "auto" and not (self.s3_endpoint_url or "").strip():
+            # Region "auto" is Cloudflare R2; without an endpoint the AWS fallback host would be bogus.
+            raise ValueError(
+                "ROVA_S3_REGION=auto (Cloudflare R2) requires ROVA_S3_ENDPOINT_URL "
+                "(https://<account_id>.r2.cloudflarestorage.com)"
+            )
         return self
 
     @property
@@ -167,8 +199,17 @@ class Settings(BaseSettings):
         need("crowds", bool(self.contributor_hash_secret.get_secret_value()), "ROVA_CONTRIBUTOR_HASH_SECRET")
         need("location", bool(self.required_location_disclosure), "ROVA_LOCATION_DISCLOSURE_VERSION")
         need("maps", bool(self.download_signing_key.get_secret_value()), "ROVA_DOWNLOAD_SIGNING_KEY")
+        if self.storage_backend == "s3":
+            need("maps", bool(self.s3_bucket), "ROVA_S3_BUCKET")
+            # The endpoint may be omitted only for AWS S3, where it is derived from bucket + region (R2 needs it;
+            # region "auto" without an endpoint is already rejected by _mode_guards).
+            need("maps", bool(self.s3_endpoint_url or (self.s3_bucket and self.s3_region)), "ROVA_S3_ENDPOINT_URL")
+            need("maps", bool(self.s3_region), "ROVA_S3_REGION")
+            need("maps", bool(self.s3_access_key_id.get_secret_value()), "ROVA_S3_ACCESS_KEY_ID")
+            need("maps", bool(self.s3_secret_access_key.get_secret_value()), "ROVA_S3_SECRET_ACCESS_KEY")
         need("support", bool(self.support_email), "ROVA_SUPPORT_EMAIL")
         need("support", bool(self.travel_agency_contact_email), "ROVA_TRAVEL_AGENCY_CONTACT_EMAIL")
+        need("licensing", bool(self.open_data_url), "ROVA_OPEN_DATA_URL")
         return missing
 
 
