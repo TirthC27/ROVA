@@ -23,14 +23,14 @@ MB = 10^6 bytes, MiB = 2^20 bytes.
 | Area | Status |
 |---|---|
 | Venue catalogue (14 countries, development database `rova`) | Implemented and verified in development. All 13 extracts imported with venue rules v3 (digest `2aea78427cb7`); the rules v4 `heritage=2` correction (digest `b49e59a72c6f`) applied to the affected rows without a re-import. **1,199,222 active venues** (was 1,199,403). Live database untouched and still empty (standing owner instruction) |
-| Backend tests | Local (final): **311 passed, 0 failed, 0 skipped, 2 deselected** (perf and live, as before). CI: see § 4.3 |
+| Backend tests | Local (final): **311 passed, 0 failed, 0 skipped, 2 deselected** (perf and live, as before). CI on `121905c`: 311 passed, 2 deselected, audit "No known vulnerabilities found, 1 ignored" (backend 51833524389, 51833529157) |
 | Android tests | Full suite at the first closure: 761 unit tests, 0 failed, 3 skipped (pre-existing, `:core:maps`). Final corrections: the 7 affected modules re-run, 181 tests, 0 failed, 0 skipped; `verifyContractPin` 0.7.0 PASS (§ 4.2) |
 | Contract | **0.7.0** (additive: `attributions` on `QuietNearbyResponse`), SHA-256 `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed05429`; API docs up to date; Android pins 0.7.0 |
 | Docker image timezones (B-34) | Closed: GitHub Actions run 51778480986 passed |
 | Scheduled refresh (B-32) | Mechanism validated in the sandbox only. **Production scheduling is not operational** (no host chosen) |
 | OSM licensing (B-31) | Technical requirements implemented, including Quiet Nearby (contract 0.7.0) and the Hidden Gems credit. **Legal sign-off outstanding.** ROVA-OpenData regenerated after the v4 correction, validated, ready for publication, **not published** (awaiting the founder's final approval and the official contact e-mail; owner `TirthC27` decided) |
 | Infrastructure | Nothing provisioned or purchased. **$0 actual spend.** Production is not operational. Plan A and Plan B both maintained; AWS Activate not assumed; R2 preferred subject to validation on a real bucket; **no database backups on R2** until the privacy and storage-location review |
-| Commits and CI | All work committed and pushed to `backend/sprint1-venue-discovery` (PR #4). CI green on `f30aacb`: backend 51818912126 and 51818905614; docker-timezones 51817980033 on `5faf7bf` |
+| Commits and CI | All work committed and pushed to `backend/sprint1-venue-discovery` (PR #4). Final corrections `a7da7a0`…`121905c`; CI green on `121905c`: backend 51833524389 (push) and 51833529157 (pull_request). Earlier: backend 51818912126 and 51818905614 on `f30aacb`; docker-timezones 51817980033 on `5faf7bf` |
 
 This sprint does **not** make ROVA production-ready and does **not** establish legal compliance with the ODbL.
 
@@ -141,8 +141,16 @@ are OSM geometry, not verified geofences.
 | 51778480986 | docker-timezones (push) | `cf7d986` | **success** (B-34) | 2 min 58 s |
 | 51778485746 | backend (pull_request) | `cf7d986` | failure: 4 failed, 221 passed (reward catalogue) | 2 min 17 s |
 
-The reward-catalogue fix and every other uncommitted change have not run in CI yet. The next backend run on the
-pushed commit is the confirmation.
+Later runs: backend 51818912126 / 51818905614 on `f30aacb` succeeded (280 passed). Final corrections (§ 11) on
+`121905c`:
+
+| Run | Workflow | Commit | Result | Job time |
+|---|---|---|---|---:|
+| 51833524389 | backend (push) | `121905c` | **success**: ruff, contract 0.7.0 up to date, API docs up to date, migrations, **311 passed, 2 deselected**, audit "No known vulnerabilities found, 1 ignored" | 3 min 7 s |
+| 51833529157 | backend (pull_request) | `121905c` | **success**: same, 311 passed, 2 deselected | 3 min 17 s |
+
+`docker-timezones` did not run on `121905c` (path filter; no Dockerfile or timezone change); its last run is
+51778480986 (B-34).
 
 ## 5. Performance
 
