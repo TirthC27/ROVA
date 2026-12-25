@@ -89,6 +89,14 @@ def _peak_rss() -> int:
     return kb * 1024
 
 
+def _cpu_s(since: dict[str, float] | None = None) -> dict[str, float]:
+    """User/system CPU seconds of this process plus waited-for children, minus a snapshot taken at run start
+    (one process can run several extracts)."""
+    me, ch = resource.getrusage(resource.RUSAGE_SELF), resource.getrusage(resource.RUSAGE_CHILDREN)
+    now = {"cpu_user_s": me.ru_utime + ch.ru_utime, "cpu_system_s": me.ru_stime + ch.ru_stime}
+    return {k: round(v - (since or {}).get(k, 0.0), 1) for k, v in now.items()}
+
+
 async def remote_state(ex: Extract, client: httpx.AsyncClient) -> dict[str, Any]:
     """Geofabrik replication state (sequence number + timestamp) and the extract's size and MD5."""
     out: dict[str, Any] = {}
@@ -297,11 +305,16 @@ async def run(
     st: Counter = Counter()
     created_files: list[Path] = []
     t_start = time.monotonic()
+    cpu0 = _cpu_s()
     try:
         async with engine.connect() as lockc, engine.connect() as conn:
             await lockc.commit()
             if not await _lock(lockc, ex.key):
                 raise AlreadyRunning(f"another import of extract {ex.key} is running")
+            # The session-level advisory lock outlives the transaction. Ending it keeps this connection "idle"
+            # instead of "idle in transaction" with a snapshot (backend_xmin) held for the whole run, which
+            # stopped vacuum and page pruning from removing the dead row versions the write phase creates.
+            await lockc.commit()
             known = set((await conn.execute(select(DestinationCategory.code))).scalars())
             if missing := sorted(set(rs.categories) - known):
                 raise RuntimeError(f"categories missing in the database (run migrations): {missing}")
@@ -565,10 +578,12 @@ async def run(
                         "peak_temp_disk_bytes": (size if created_files and pbf in created_files else 0)
                         + filtered_bytes,
                         "peak_rss_bytes": _peak_rss(),
+                        **_cpu_s(cpu0),
                         "timings_s": {k: round(v, 1) for k, v in timings.items()},
                         "extract_passes": ps.as_dict(),
                         "rejected_staged_per_country": stage_rejected,
                         "rules_digest": _rules_digest(),
+                        "write_settings": _write_settings(),
                         "staging": summary,
                         "counters": dict(st),
                         "db_bytes_after": await _db_bytes(conn),
@@ -605,7 +620,12 @@ async def run(
                             finished_at=utcnow(),
                             error=f"{type(exc).__name__}: {exc}"[:4000],
                             stats=_jsonable(
-                                {"counters": dict(st), "timings_s": timings, "peak_rss_bytes": _peak_rss()}
+                                {
+                                    "counters": dict(st),
+                                    "timings_s": timings,
+                                    "peak_rss_bytes": _peak_rss(),
+                                    **_cpu_s(cpu0),
+                                }
                             ),
                         )
                     )
@@ -618,6 +638,15 @@ async def run(
     finally:
         if own_engine:
             await engine.dispose()
+
+
+def _write_settings() -> dict[str, Any]:
+    cfg = get_settings()
+    return {
+        "batch": cfg.venue_write_batch,
+        "pause_ms": cfg.venue_write_pause_ms,
+        "async_commit": cfg.venue_write_async_commit,
+    }
 
 
 def _rules_digest() -> str:

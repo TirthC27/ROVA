@@ -7,17 +7,25 @@ id created. Unchanged rows (same content hash) are only stamped as seen. Rows ar
 disappear from the source are marked `inactive` (`inactive_reason = source_removed` or `merged`) after a
 complete, successful run, and only if the change is below a safety threshold. Venues an administrator
 deactivated (status inactive without a source reason) are never reactivated by an import.
+
+Load on the API during the write phase: destinations and destination_osm_refs are written in transactions of
+`ROVA_VENUE_WRITE_BATCH` staging rows with an optional pause (`ROVA_VENUE_WRITE_PAUSE_MS`) between them, and
+the importer's write transactions use `synchronous_commit = off` (`ROVA_VENUE_WRITE_ASYNC_COMMIT`). Asynchronous
+commit can lose the last few hundred milliseconds of committed batches if PostgreSQL itself crashes; it never
+corrupts data, and the run is then marked interrupted and re-run idempotently (stable ids, content hash).
 """
 
 from __future__ import annotations
 
+import asyncio
 from collections import Counter
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from app.core.config import get_settings
 from app.core.models import DataSource
 from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.discovery.venues.classify import name_key
@@ -25,9 +33,19 @@ from app.domains.discovery.venues.config import Country, Rules
 from app.domains.discovery.venues.staging import DEG_M, _rows, _x, t
 from app.domains.maps.osm_regions import OSM_SOURCE as OSM_BOUNDARY_SOURCE
 
-BATCH = 20_000
 MASS_DEACTIVATION_RATIO = 0.10
 MASS_DEACTIVATION_MIN = 50
+
+
+async def _begin_write(conn: AsyncConnection) -> None:
+    """First statement of an importer write transaction: asynchronous commit when enabled (see module doc)."""
+    if get_settings().venue_write_async_commit:
+        await conn.execute(text("SET LOCAL synchronous_commit = off"))
+
+
+async def _pause() -> None:
+    if (ms := get_settings().venue_write_pause_ms) > 0:
+        await asyncio.sleep(ms / 1000)
 
 
 async def source_ids(conn: AsyncConnection) -> tuple[Any, Any, Any]:
@@ -137,6 +155,7 @@ async def upsert_places(
         roles += [(lvl, "city" if i == 0 else "area") for i, lvl in enumerate(c.locality_levels)]
         rows += [f"('{c.code}', {lvl}, '{kind}')" for lvl, kind in roles]
     admp = t(run, "admp")
+    await _begin_write(conn)
     region_filter = ""
     if region is not None:
         region_filter = f"""AND EXISTS (SELECT 1 FROM {admp} rp JOIN {adm} r ON r.osm_id = rp.osm_id
@@ -158,7 +177,8 @@ async def upsert_places(
             CASE WHEN k.kind = 'country' THEN 0.001 ELSE 0.0001 END))),
           :src, 'relation/' || a.osm_id
         FROM {adm} a JOIN (VALUES {", ".join(rows)}) AS k(cc, lvl, kind) ON k.cc = a.country AND k.lvl = a.level
-        WHERE a.name IS NOT NULL {region_filter}
+        -- osm_id < 0: synthetic country stand-ins built from the states (staging.assign_admin), not OSM objects.
+        WHERE a.name IS NOT NULL AND a.osm_id > 0 {region_filter}
         ON CONFLICT (source_id, source_ref) DO UPDATE SET kind = excluded.kind, name = excluded.name,
           admin_name = excluded.admin_name, country_code = excluded.country_code, location = excluded.location,
           boundary = excluded.boundary, updated_at = now()""",
@@ -196,14 +216,25 @@ def _select(run: int, osm_src: Any, bsrc: Any, lo: int, hi: int) -> str:
           x.b_ref, nullif(x.flags, '{{}}'), x.area_m2, CASE WHEN x.boundary IS NOT NULL THEN now() END, x.ts,
           now(), {int(run)}, x.content_hash, NULL, NOT x.sensitive, now()
         FROM {v} x WHERE x.reject IS NULL AND x.primary_sid IS NULL AND x.link_kind IN ('osm_ref','new')
-          AND x.sid >= {lo} AND x.sid < {hi}"""
+          AND x.sid >= {lo} AND x.sid < {hi}
+          -- Unchanged venues were stamped just before; the upsert below would skip them (content hash) but still
+          -- lock each row and evaluate the lookups, so leave them out.
+          AND NOT EXISTS (SELECT 1 FROM destinations e WHERE e.id = x.dest_id AND e.content_hash = x.content_hash)"""
 
 
 async def write_destinations(
-    conn: AsyncConnection, run: int, osm_src: Any, bsrc: Any, st: Counter, heartbeat: Any = None
+    conn: AsyncConnection,
+    run: int,
+    osm_src: Any,
+    bsrc: Any,
+    st: Counter,
+    heartbeat: Any = None,
+    batch: int | None = None,
 ) -> None:
     v = t(run, "v")
+    batch = batch or get_settings().venue_write_batch
     lo, hi = (await _rows(conn, f"SELECT coalesce(min(sid), 0), coalesce(max(sid), 0) + 1 FROM {v}"))[0]
+    await _begin_write(conn)
     # Free a primary source_ref held by a destination that this run supersedes (unique constraint).
     st["superseded_source_ref"] = await _x(
         conn,
@@ -216,8 +247,9 @@ async def write_destinations(
     )
     await conn.commit()
     reactivate = "CASE WHEN d.status = 'inactive' AND d.inactive_reason IS NULL THEN 'inactive' ELSE 'active' END"
-    for start in range(lo, hi, BATCH):
-        end = start + BATCH
+    for start in range(lo, hi, batch):
+        end = start + batch
+        await _begin_write(conn)
         # Unchanged venues: stamp as seen (and reactivate if the source had removed them before).
         st["unchanged"] += await _x(
             conn,
@@ -267,9 +299,12 @@ async def write_destinations(
             if not inserted and btouched:
                 st["boundary_changed"] += int(n)
         await conn.commit()
+        st["write_batches"] += 1
         if heartbeat:
             await heartbeat()
+        await _pause()
     # Linked Wikidata / cross-source destinations: add OSM identity and geometry, keep their own content.
+    await _begin_write(conn)
     st["enriched_existing"] = await _x(
         conn,
         f"""
@@ -294,16 +329,20 @@ async def write_destinations(
           AND x.link_kind IN ('wikidata','cross_source')""",
     )
     await conn.commit()
-    st["osm_refs_upserted"] = await _x(
-        conn,
-        f"""
-        INSERT INTO destination_osm_refs (osm_type, osm_id, destination_id, role, last_import_run_id)
-        SELECT osm_type, osm_id, dest_id, CASE WHEN primary_sid IS NULL THEN 'primary' ELSE 'merged' END, {int(run)}
-        FROM {v} WHERE reject IS NULL AND dest_id IS NOT NULL
-        ON CONFLICT (osm_type, osm_id) DO UPDATE SET destination_id = excluded.destination_id,
-          role = excluded.role, last_import_run_id = excluded.last_import_run_id""",
-    )
-    await conn.commit()
+    for start in range(lo, hi, batch):
+        await _begin_write(conn)
+        st["osm_refs_upserted"] += await _x(
+            conn,
+            f"""
+            INSERT INTO destination_osm_refs (osm_type, osm_id, destination_id, role, last_import_run_id)
+            SELECT osm_type, osm_id, dest_id, CASE WHEN primary_sid IS NULL THEN 'primary' ELSE 'merged' END,
+              {int(run)}
+            FROM {v} WHERE reject IS NULL AND dest_id IS NOT NULL AND sid >= {start} AND sid < {start + batch}
+            ON CONFLICT (osm_type, osm_id) DO UPDATE SET destination_id = excluded.destination_id,
+              role = excluded.role, last_import_run_id = excluded.last_import_run_id""",
+        )
+        await conn.commit()
+        await _pause()
 
 
 async def deactivate_missing(
@@ -332,6 +371,7 @@ async def deactivate_missing(
     if missing > limit and not allow_mass:
         st["deactivation_skipped_over_threshold"] = missing
         return
+    await _begin_write(conn)
     st["deactivated_merged"] = await _x(
         conn,
         f"""

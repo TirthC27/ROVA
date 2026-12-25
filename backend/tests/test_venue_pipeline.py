@@ -104,6 +104,21 @@ async def venues(session) -> dict[str, tuple]:  # noqa: ANN001
     return {f"{r[0]}|{r[7]}": r for r in rows}
 
 
+async def test_country_area_from_subdivisions_creates_no_synthetic_places(session, tmp_path):
+    """Without an assemblable national relation the states (ISO 3166-2 prefix) stand in for the country area
+    under negative ids (staging.assign_admin). Those stand-ins are not OSM objects and must not become places
+    (they used to be stored as kind `country` named after each state, with `relation/-<id>`)."""
+    o = world()
+    del o.relations[1000]
+    res = await run(tmp_path, o, "nocountry")
+    assert res["status"] == "succeeded"
+    places = await f.raw(session, "select kind, name, source_ref from places order by source_ref")
+    assert ("state", "TEST State", "relation/1001") in places
+    assert not [p for p in places if p[2].startswith("relation/-") or p[0] == "country"]
+    v = await venues(session)
+    assert v["TEST Sunny Beach|way/1"][8:11] == ("TEST State", "TEST Town", "IN")
+
+
 async def test_pipeline_end_to_end_boundaries_dedup_attribution(client, session, tmp_path):
     res = await run(tmp_path, world(), "w1")
     assert res["status"] == "succeeded"
@@ -158,6 +173,32 @@ async def test_reimport_is_idempotent(session, tmp_path):
     assert second["counters"].get("inserted", 0) == 0 and second["counters"].get("updated", 0) == 0
     assert second["counters"]["unchanged"] == first["counters"]["inserted"]
     assert (await f.raw(session, "select count(*) from destinations"))[0][0] == len(before)
+
+
+async def test_small_write_batches_with_pause_give_the_same_result(session, tmp_path, monkeypatch):
+    """ROVA_VENUE_WRITE_BATCH / _PAUSE_MS / _ASYNC_COMMIT only change transaction sizes, not the result."""
+    from app.core.config import get_settings
+    from app.domains.discovery.venues import upsert
+
+    small = get_settings().model_copy(
+        update={"venue_write_batch": 1, "venue_write_pause_ms": 1, "venue_write_async_commit": True}
+    )
+    monkeypatch.setattr(upsert, "get_settings", lambda: small)
+    monkeypatch.setattr(pipeline, "get_settings", lambda: small)
+    first = await run(tmp_path, world(), "b1")
+    assert first["write_settings"] == {"batch": 1, "pause_ms": 1, "async_commit": True}
+    assert first["counters"]["write_batches"] > 1
+    batched = await venues(session)
+    refs = await f.raw(session, "select osm_type, osm_id, destination_id, role from destination_osm_refs order by 1, 2")
+    monkeypatch.undo()
+    second = await run(tmp_path, world(), "b2")  # default settings: one write batch
+    assert second["counters"]["write_batches"] == 1
+    assert second["counters"].get("inserted", 0) == 0 and second["counters"].get("updated", 0) == 0
+    assert second["counters"]["osm_refs_upserted"] == first["counters"]["osm_refs_upserted"] == len(refs)
+    assert await venues(session) == batched
+    assert (
+        await f.raw(session, "select osm_type, osm_id, destination_id, role from destination_osm_refs order by 1, 2")
+    ) == refs
 
 
 async def test_incremental_update_keeps_ids_and_detects_changes(session, tmp_path):

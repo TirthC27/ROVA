@@ -10,6 +10,9 @@
     # scheduled refresh (cron/systemd timer, e.g. daily): only extracts whose refresh_days have elapsed and
     # whose Geofabrik sequence number advanced since the last successful run
     uv run --group ingest python scripts/venue_ingest.py scheduled
+    # at most N due extracts per invocation (smallest first); hosts call scripts/venue_refresh.sh instead,
+    # which adds a host lock, retries and a JSON run log (deploy/venue-refresh/README.md)
+    uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1
     uv run python scripts/venue_ingest.py status
     uv run python scripts/venue_ingest.py report --out-dir ../docs/backend/venues
 
@@ -25,16 +28,16 @@ import asyncio
 import json
 import os
 import sys
-from datetime import timedelta
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import select  # noqa: E402
+from sqlalchemy import select, text  # noqa: E402
 
 from app.core.db import dispose_engine, get_sessionmaker, utcnow  # noqa: E402
 from app.domains.discovery.models import VenueIngestionRun  # noqa: E402
-from app.domains.discovery.venues import pipeline, report  # noqa: E402
+from app.domains.discovery.venues import pipeline, report, schedule  # noqa: E402
 from app.domains.discovery.venues.config import registry, rules, rules_digest  # noqa: E402
 
 
@@ -58,10 +61,35 @@ def _extracts(a: argparse.Namespace) -> list[str]:
     return [e.key for e in reg.extracts_for(codes)]
 
 
-async def cmd_run(a: argparse.Namespace, mode: str | None = None) -> int:
+def _result(key: str, status: str, t0: float, started: str, res: dict | None = None, **extra: object) -> dict:
+    """Per-extract outcome printed by `run`/`scheduled` and read by scripts/venue_refresh.sh."""
+    out: dict = {"extract": key, "status": status, "started_at": started, "finished_at": utcnow().isoformat()}
+    out["elapsed_s"] = round(time.monotonic() - t0, 1)
+    if res:
+        out["run_id"] = res.get("run_id")
+        for k in ("timings_s", "peak_rss_bytes", "cpu_user_s", "cpu_system_s", "peak_temp_disk_bytes"):
+            if k in res:
+                out[k] = res[k]
+        if "source" in res:
+            out["source_bytes"] = res["source"].get("bytes")
+    return {**out, **extra}
+
+
+async def _last_run_id(key: str, since: str) -> int | None:
+    async with get_sessionmaker()() as s:
+        return await s.scalar(
+            text(
+                "SELECT max(id) FROM venue_ingestion_runs WHERE extract_key = :k AND started_at >= "
+                "CAST(:t AS timestamptz)"
+            ),
+            {"k": key, "t": since},
+        )
+
+
+async def _run_extracts(a: argparse.Namespace, keys: list[str], mode: str | None = None) -> tuple[int, list]:
     failures = 0
     results = []
-    for key in _extracts(a):
+    for key in keys:
         opts = pipeline.Options(
             extract=key,
             region=a.region,
@@ -73,53 +101,52 @@ async def cmd_run(a: argparse.Namespace, mode: str | None = None) -> int:
             allow_mass_deactivation=a.allow_mass_deactivation,
             keep_staging=getattr(a, "keep_staging", False),
         )
+        t0, started = time.monotonic(), utcnow().isoformat()
         try:
             res = await pipeline.run(opts)
-            results.append({"extract": key, "status": res["status"], "run_id": res.get("run_id")})
+            results.append(_result(key, res["status"], t0, started, res))
         except pipeline.ResourceConstraint as exc:
             failures += 1
-            results.append({"extract": key, "status": "blocked", "constraint": str(exc)})
+            results.append(_result(key, "blocked", t0, started, constraint=str(exc)))
             print(f"{key}: BLOCKED by resource constraint: {exc}", file=sys.stderr)
         except Exception as exc:  # noqa: BLE001 - recorded in venue_ingestion_runs; continue with the next extract
             failures += 1
-            results.append({"extract": key, "status": "failed", "error": f"{type(exc).__name__}: {exc}"[:500]})
+            err = f"{type(exc).__name__}: {exc}"[:500]
+            results.append(_result(key, "failed", t0, started, run_id=await _last_run_id(key, started), error=err))
             print(f"{key}: FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
-    print(json.dumps(results, indent=1))
-    return 1 if failures else 0
+    return (1 if failures else 0), results
+
+
+def _emit(a: argparse.Namespace, payload: dict) -> None:
+    line = json.dumps(payload, default=str)
+    print(line)
+    if getattr(a, "result_file", None):
+        Path(a.result_file).write_text(line + "\n")
+
+
+async def cmd_run(a: argparse.Namespace) -> int:
+    rc, results = await _run_extracts(a, _extracts(a))
+    _emit(a, {"command": "run", "results": results})
+    return rc
 
 
 async def cmd_scheduled(a: argparse.Namespace) -> int:
     reg = registry()
     codes = [c.strip().upper() for c in a.countries.split(",")] if a.countries else list(reg.countries)
-    due: list[str] = []
     async with get_sessionmaker()() as s:
-        for ex in reg.extracts_for(codes):
-            days = min(reg.countries[c].refresh_days for c in ex.countries if c in reg.countries)
-            last_row = (
-                await s.execute(
-                    select(VenueIngestionRun.finished_at, VenueIngestionRun.rules_version, VenueIngestionRun.stats)
-                    .where(
-                        VenueIngestionRun.extract_key == ex.key,
-                        VenueIngestionRun.region_key.is_(None),
-                        VenueIngestionRun.status == "succeeded",
-                    )
-                    .order_by(VenueIngestionRun.finished_at.desc())
-                    .limit(1)
-                )
-            ).first()
-            stale_rules = last_row is not None and (
-                last_row[1] != rules().version or (last_row[2] or {}).get("rules_digest") not in (None, rules_digest())
-            )
-            if last_row is None or stale_rules or utcnow() - last_row[0] >= timedelta(days=days):
-                due.append(ex.key)
-    print(json.dumps({"due": due}))
-    if not due:
+        due = await schedule.due_extracts(s, reg, codes, rules().version, rules_digest(), utcnow())
+        sizes = await schedule.known_sizes(s, due)
+    ordered = schedule.order_due(due, sizes)
+    selected = schedule.order_due(due, sizes, a.max_extracts)
+    plan = {"due": ordered, "selected": selected, "deferred": ordered[len(selected) :], "known_bytes": sizes}
+    print(json.dumps({"scheduled": plan}), flush=True)
+    if not selected:
+        print("nothing due" if not due else f"{len(due)} due, none selected (--max-extracts)", flush=True)
+        _emit(a, {"command": "scheduled", **plan, "results": []})
         return 0
     a.region, a.all, a.country = None, False, None
-    rc = 0
-    for key in due:
-        a.extract = key
-        rc |= await cmd_run(a, mode="update")
+    rc, results = await _run_extracts(a, selected, mode="update")
+    _emit(a, {"command": "scheduled", **plan, "results": results})
     return rc
 
 
@@ -172,6 +199,9 @@ async def main() -> int:
         p.add_argument("--force", action="store_true", help="refresh even if the source has not changed")
         p.add_argument("--allow-mass-deactivation", action="store_true")
         p.add_argument("--keep-staging", action="store_true", help="keep staging tables for inspection")
+        p.add_argument("--result-file", help="also write the final JSON result line to this file")
+        if name == "scheduled":
+            p.add_argument("--max-extracts", type=int, help="process at most N due extracts (smallest first)")
     sub.add_parser("status")
     p = sub.add_parser("timezones", help="load timezone polygons (optional) and set destination timezones")
     p.add_argument("--zip", help="timezone-boundary-builder timezones.geojson.zip")

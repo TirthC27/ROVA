@@ -1,0 +1,5 @@
+# /etc/cron.d/rova-venue-refresh: equivalent of the systemd timer for hosts without systemd. Daily 02:30 local
+# time as user rova. The wrapper takes the host lock, sets nice/ionice itself and writes its own logs to
+# $ROVA_VENUE_LOG_DIR; the cron log only catches output from before the wrapper started.
+SHELL=/bin/sh
+30 2 * * *  rova  cd /opt/rova/backend && set -a && . /etc/rova/venue-refresh.env && set +a && scripts/venue_refresh.sh >>/var/log/rova/venue-refresh.cron.log 2>&1
