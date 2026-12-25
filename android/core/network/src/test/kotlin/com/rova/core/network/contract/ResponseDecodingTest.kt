@@ -16,6 +16,7 @@ import com.rova.core.network.dto.CrowdConditionDto
 import com.rova.core.network.dto.CrowdStatusDto
 import com.rova.core.network.dto.DataExportDto
 import com.rova.core.network.dto.DeleteAccountResultDto
+import com.rova.core.network.dto.DestinationBoundaryDto
 import com.rova.core.network.dto.DestinationDetailDto
 import com.rova.core.network.dto.DestinationPageDto
 import com.rova.core.network.dto.EntitlementsResponseDto
@@ -55,6 +56,7 @@ import com.rova.core.network.mapper.toDomain
 import com.rova.core.network.mapper.toDomainOrNull
 import com.rova.core.network.mapper.toHiddenGem
 import com.rova.core.network.mapper.toWallet
+import com.rova.core.network.mapper.withAttributions
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -129,7 +131,7 @@ class ResponseDecodingTest {
         }
         println("Decoded $count generated responses; mappers refused ${refusedMinimal.size} minimal sample(s): $refusedMinimal")
         assertTrue("Response decoding problems:\n" + problems.joinToString("\n"), problems.isEmpty())
-        assertEquals("JSON response operations in 0.4.0", 61, jsonOperations)
+        assertEquals("JSON response operations in 0.6.0", 62, jsonOperations)
         assertEquals("decoded responses (2 per JSON response operation)", 2 * jsonOperations, count)
     }
 
@@ -211,11 +213,16 @@ class ResponseDecodingTest {
             is DeleteAccountResultDto -> dto.toDomain()
             is ExploreResponseDto -> dto.toDomain()
             is DestinationPageDto -> {
-                dto.toPage { it.toDomain() }
+                dto.toPage { it.toDomain() }.withAttributions(dto.attributions)
                 dto.items.map { it.toHiddenGem() }
             }
             is DestinationDetailDto -> dto.toDomain()
-            is SearchResponseDto -> dto.toPage { it.toDomainOrNull() }
+            is SearchResponseDto -> dto.toPage { it.toDomainOrNull() }.withAttributions(dto.attributions)
+            // No domain model or screen uses boundaries yet (0.5.0); check the fields a consumer must read.
+            is DestinationBoundaryDto -> {
+                dto.attribution.toDomain()
+                dto.boundary.type.toDomain()
+            }
             is LocalAwarenessFeedDto -> dto.toDomain()
             is LocalAwarenessItemDto -> dto.toDomainOrNull()
             is LocalAwarenessVotesDto -> dto.toDomain()

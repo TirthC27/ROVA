@@ -3,7 +3,7 @@ package com.rova.core.network.dto
 import kotlinx.serialization.Serializable
 
 /*
- * Contract enums (inline `enum` lists in contracts/openapi.yaml 0.3.0). One Kotlin enum per
+ * Contract enums (inline `enum` lists in contracts/openapi.yaml 0.6.0). One Kotlin enum per
  * distinct value set; the conformance test checks that each DTO enum has exactly the contract's
  * values. See WireEnum for the UNKNOWN handling.
  */
@@ -500,4 +500,39 @@ enum class StickerDto(override val wire: String) : WireEnum {
     UNKNOWN(UNKNOWN_WIRE);
 
     object Serializer : WireEnumSerializer<StickerDto>("Sticker", StickerDto.entries, StickerDto.UNKNOWN)
+}
+
+/**
+ * `DestinationSummary.boundary_type`, `DestinationDetail.boundary_type`, `BoundaryInfo.type` (0.5.0).
+ * `mapped`: the venue's own OSM polygon. `associated`: a linked building or site outline. `none`: point only.
+ */
+@Serializable(with = BoundaryTypeDto.Serializer::class)
+enum class BoundaryTypeDto(override val wire: String) : WireEnum {
+    MAPPED("mapped"), ASSOCIATED("associated"), NONE("none"), UNKNOWN(UNKNOWN_WIRE);
+
+    object Serializer : WireEnumSerializer<BoundaryTypeDto>("BoundaryType", BoundaryTypeDto.entries, BoundaryTypeDto.UNKNOWN)
+}
+
+/** `GET /destinations/{id}/boundary?detail=` and `DestinationBoundary.detail` (0.5.0). */
+@Serializable(with = BoundaryDetailDto.Serializer::class)
+enum class BoundaryDetailDto(override val wire: String) : WireEnum {
+    SIMPLIFIED("simplified"), FULL("full"), UNKNOWN(UNKNOWN_WIRE);
+
+    object Serializer : WireEnumSerializer<BoundaryDetailDto>("BoundaryDetail", BoundaryDetailDto.entries, BoundaryDetailDto.UNKNOWN)
+}
+
+/** `OsmObjectRef.osm_type` (0.5.0). */
+@Serializable(with = OsmTypeDto.Serializer::class)
+enum class OsmTypeDto(override val wire: String) : WireEnum {
+    NODE("node"), WAY("way"), RELATION("relation"), UNKNOWN(UNKNOWN_WIRE);
+
+    object Serializer : WireEnumSerializer<OsmTypeDto>("OsmType", OsmTypeDto.entries, OsmTypeDto.UNKNOWN)
+}
+
+/** `OsmObjectRef.role` (0.5.0). `merged`: a duplicate OSM object folded into this venue. */
+@Serializable(with = OsmRoleDto.Serializer::class)
+enum class OsmRoleDto(override val wire: String) : WireEnum {
+    PRIMARY("primary"), MERGED("merged"), UNKNOWN(UNKNOWN_WIRE);
+
+    object Serializer : WireEnumSerializer<OsmRoleDto>("OsmRole", OsmRoleDto.entries, OsmRoleDto.UNKNOWN)
 }

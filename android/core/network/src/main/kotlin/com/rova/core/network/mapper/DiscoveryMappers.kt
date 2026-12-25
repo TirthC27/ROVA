@@ -1,6 +1,7 @@
 package com.rova.core.network.mapper
 
 import com.rova.core.model.Area
+import com.rova.core.model.BoundaryType
 import com.rova.core.model.Destination
 import com.rova.core.model.DestinationNavigation
 import com.rova.core.model.DestinationSummary
@@ -10,6 +11,7 @@ import com.rova.core.model.ExploreSectionKey
 import com.rova.core.model.HiddenGem
 import com.rova.core.model.HiddenGemsAccess
 import com.rova.core.model.OpeningHours
+import com.rova.core.model.Page
 import com.rova.core.model.RankingBasis
 import com.rova.core.model.SearchResult
 import com.rova.core.model.SearchResultKind
@@ -19,6 +21,8 @@ import com.rova.core.model.SectionAvailabilityStatus
 import com.rova.core.model.WeeklyHours
 import com.rova.core.network.call.Timestamps
 import com.rova.core.network.dto.AvailabilityStatusDto
+import com.rova.core.network.dto.BoundaryTypeDto
+import com.rova.core.network.dto.DiscoveryAttributionDto
 import com.rova.core.network.dto.DestinationDetailDto
 import com.rova.core.network.dto.DestinationSummaryDto
 import com.rova.core.network.dto.ExploreResponseDto
@@ -34,6 +38,17 @@ import com.rova.core.network.dto.SearchResultTypeDto
 import com.rova.core.network.dto.SearchTypeDto
 import com.rova.core.network.dto.SectionAvailabilityStatusDto
 
+/** An unknown boundary type claims no shape. */
+fun BoundaryTypeDto.toDomain(): BoundaryType = when (this) {
+    BoundaryTypeDto.MAPPED -> BoundaryType.MAPPED
+    BoundaryTypeDto.ASSOCIATED -> BoundaryType.ASSOCIATED
+    BoundaryTypeDto.NONE, BoundaryTypeDto.UNKNOWN -> BoundaryType.NONE
+}
+
+/** Adds a destination page's or search response's 0.6.0 `attributions` to its mapped [Page]. */
+fun <T> Page<T>.withAttributions(attributions: List<DiscoveryAttributionDto>): Page<T> =
+    copy(attributions = attributions.toAttributions())
+
 fun DestinationSummaryDto.toDomain(): DestinationSummary = DestinationSummary(
     id = id,
     name = name,
@@ -48,6 +63,7 @@ fun DestinationSummaryDto.toDomain(): DestinationSummary = DestinationSummary(
     place = place?.toDomain(),
     countryCode = countryCode,
     isHiddenGem = isHiddenGem,
+    boundaryType = boundaryType.toDomain(),
 )
 
 fun OpeningHoursDto.toDomain(): OpeningHours = OpeningHours(
@@ -93,6 +109,8 @@ fun DestinationDetailDto.toDomain(): Destination {
         openingHours = openingHours.toDomain(),
         provenance = provenance.toDomain(),
         navigation = navigation.toDomain(),
+        boundaryType = boundaryType.toDomain(),
+        attributions = attributions.toAttributions(),
     )
 }
 
@@ -140,6 +158,7 @@ fun ExploreResponseDto.toDomain(area: Area? = null): ExploreFeed {
         place = place?.toDomain(),
         sections = mapped,
         hiddenGemsAccess = if (hiddenGems == HiddenGemsAccessDto.AVAILABLE) HiddenGemsAccess.AVAILABLE else HiddenGemsAccess.PLUS_REQUIRED,
+        attributions = attributions.toAttributions(),
     )
 }
 
@@ -204,6 +223,7 @@ fun DestinationDetailDto.toHiddenGemOrNull(): HiddenGem? {
         place = detail.place,
         countryCode = detail.countryCode,
         isHiddenGem = true,
+        boundaryType = detail.boundaryType,
     )
     return HiddenGem(id = detail.id, destination = summary, summary = detail.description, whyHidden = null)
 }

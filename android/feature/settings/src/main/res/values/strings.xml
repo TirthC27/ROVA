@@ -68,4 +68,21 @@
     <string name="privacy_deleted_ok">OK</string>
     <string name="privacy_offline">You are offline. Connect to the internet and try again.</string>
     <string name="privacy_revoke_contribution">Stop contributing location data to crowd estimates</string>
+    <!-- Open data & licences (B-31). Keep "© OpenStreetMap contributors" and licence names verbatim. -->
+    <string name="settings_about">About</string>
+    <string name="settings_open_data">Open data &amp; licences</string>
+    <string name="settings_open_data_hint">OpenStreetMap, ODbL and other data credits</string>
+    <string name="open_data_title">Open data &amp; licences</string>
+    <string name="open_data_link_label">open in your browser</string>
+    <string name="open_data_osm_section">OpenStreetMap</string>
+    <string name="open_data_osm_notice">Venue and map data © OpenStreetMap contributors, available under the Open Database License (ODbL).</string>
+    <string name="open_data_osm_copyright">OpenStreetMap copyright and licence</string>
+    <string name="open_data_odbl">Open Database License (ODbL)</string>
+    <string name="open_data_rova_section">ROVA open data</string>
+    <string name="open_data_rova_database">ROVA publishes its OpenStreetMap-derived venue database at:</string>
+    <string name="open_data_publication_pending">Publication pending</string>
+    <string name="open_data_other_section">Other data</string>
+    <string name="open_data_timezones">Timezone boundaries: timezone-boundary-builder (ODbL)</string>
+    <string name="open_data_maps">Maps: base maps built from OpenStreetMap data (© OpenStreetMap contributors). Each map shows its source credit.</string>
+    <string name="open_data_photos">Photos and place descriptions are credited where they appear, with their source and licence.</string>
 </resources>

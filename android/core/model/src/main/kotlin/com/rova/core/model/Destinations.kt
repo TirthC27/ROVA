@@ -2,6 +2,13 @@ package com.rova.core.model
 
 import java.time.Instant
 
+/**
+ * Contract `boundary_type` (0.5.0): `MAPPED` is the venue's own OpenStreetMap polygon, `ASSOCIATED` a linked
+ * building or site outline, `NONE` point only. A boundary is mapped data, not a verified perimeter or geofence.
+ * Unknown server values map to [NONE], so no shape is ever claimed.
+ */
+enum class BoundaryType { MAPPED, ASSOCIATED, NONE }
+
 data class DestinationSummary(
     val id: EntityId,
     val name: String,
@@ -25,6 +32,7 @@ data class DestinationSummary(
     val place: PlaceRef? = null,
     val countryCode: String? = null,
     val isHiddenGem: Boolean = false,
+    val boundaryType: BoundaryType = BoundaryType.NONE,
 )
 
 /** Verified opening hours. [OpeningHours.status] `unknown` means nothing is claimed. */
@@ -81,6 +89,9 @@ data class Destination(
     /** Where the destination record comes from; must be credited. */
     val provenance: Attribution? = null,
     val navigation: DestinationNavigation? = null,
+    val boundaryType: BoundaryType = BoundaryType.NONE,
+    /** Distinct data sources of this destination and its related items (contract 0.6.0 `attributions`). */
+    val attributions: List<Attribution> = emptyList(),
 )
 
 /** Contract `ExploreSection.key`. */
@@ -124,6 +135,8 @@ data class ExploreFeed(
     val place: PlaceRef? = null,
     val sections: List<ExploreSection> = emptyList(),
     val hiddenGemsAccess: HiddenGemsAccess = HiddenGemsAccess.PLUS_REQUIRED,
+    /** Distinct data sources of the sections' destinations and places (contract 0.6.0 `attributions`). */
+    val attributions: List<Attribution> = emptyList(),
 )
 
 enum class SearchResultKind { DESTINATION, AREA }

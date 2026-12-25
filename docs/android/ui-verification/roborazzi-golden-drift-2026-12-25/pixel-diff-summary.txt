@@ -1,0 +1,40 @@
+# core:designsystem (golden = HEAD 69f6e03 goldens, actual = Linux render of HEAD code)
+beach_dark_font100_cards: golden 360x953 actual 360x953 diff_px 516 (0.15%) first_row 530 bbox x 268-297, y 530-557 max_channel_delta 167
+beach_dark_font100_controls: golden 360x1292 actual 360x1256 diff_px 18656 (4.01%) first_row 1041 bbox x 24-335, y 1041-1255 max_channel_delta 217
+beach_dark_font100_navigation_settings: golden 360x724 actual 360x724 diff_px 545 (0.21%) first_row 439 bbox x 24-157, y 439-446 max_channel_delta 199
+beach_dark_font100_states: golden 360x770 actual 360x770 diff_px 4720 (1.70%) first_row 154 bbox x 1-359, y 154-193 max_channel_delta 217
+beach_dark_font200_cards: golden 360x1192 actual 360x1192 diff_px 692 (0.16%) first_row 625 bbox x 254-288, y 625-662 max_channel_delta 167
+beach_dark_font200_controls: golden 360x2123 actual 360x2123 diff_px 3031 (0.40%) first_row 1888 bbox x 34-178, y 1888-1925 max_channel_delta 179
+beach_dark_font200_navigation_settings: golden 360x1340 actual 360x1340 diff_px 545 (0.11%) first_row 1055 bbox x 24-157, y 1055-1062 max_channel_delta 199
+beach_dark_font200_states: golden 360x931 actual 360x931 diff_px 9033 (2.70%) first_row 219 bbox x 0-297, y 219-303 max_channel_delta 217
+beach_light_font100_cards: golden 360x953 actual 360x953 diff_px 516 (0.15%) first_row 530 bbox x 268-297, y 530-557 max_channel_delta 209
+beach_light_font100_controls: golden 360x1274 actual 360x1238 diff_px 18605 (4.06%) first_row 1023 bbox x 24-335, y 1023-1237 max_channel_delta 209
+beach_light_font100_navigation_settings: golden 360x724 actual 360x724 diff_px 545 (0.21%) first_row 439 bbox x 24-157, y 439-446 max_channel_delta 169
+beach_light_font100_states: golden 360x770 actual 360x770 diff_px 4732 (1.71%) first_row 154 bbox x 1-359, y 154-193 max_channel_delta 206
+beach_light_font200_cards: golden 360x1192 actual 360x1192 diff_px 690 (0.16%) first_row 625 bbox x 254-288, y 625-662 max_channel_delta 209
+beach_light_font200_controls: golden 360x1984 actual 360x1984 diff_px 3025 (0.42%) first_row 1749 bbox x 34-178, y 1749-1786 max_channel_delta 209
+beach_light_font200_navigation_settings: golden 360x1340 actual 360x1340 diff_px 545 (0.11%) first_row 1055 bbox x 24-157, y 1055-1062 max_channel_delta 169
+beach_light_font200_states: golden 360x931 actual 360x931 diff_px 9020 (2.69%) first_row 219 bbox x 0-297, y 219-303 max_channel_delta 206
+mountain_dark_font100_cards: golden 360x953 actual 360x953 diff_px 516 (0.15%) first_row 530 bbox x 268-297, y 530-557 max_channel_delta 158
+mountain_dark_font100_controls: golden 360x1292 actual 360x1256 diff_px 18683 (4.02%) first_row 1041 bbox x 24-335, y 1041-1255 max_channel_delta 211
+mountain_dark_font100_navigation_settings: golden 360x724 actual 360x724 diff_px 545 (0.21%) first_row 439 bbox x 24-157, y 439-446 max_channel_delta 168
+mountain_dark_font100_states: golden 360x770 actual 360x770 diff_px 4728 (1.71%) first_row 154 bbox x 1-359, y 154-193 max_channel_delta 211
+mountain_dark_font200_cards: golden 360x1192 actual 360x1192 diff_px 692 (0.16%) first_row 625 bbox x 254-288, y 625-662 max_channel_delta 158
+mountain_dark_font200_controls: golden 360x2123 actual 360x2123 diff_px 3031 (0.40%) first_row 1888 bbox x 34-178, y 1888-1925 max_channel_delta 175
+mountain_dark_font200_navigation_settings: golden 360x1340 actual 360x1340 diff_px 545 (0.11%) first_row 1055 bbox x 24-157, y 1055-1062 max_channel_delta 168
+mountain_dark_font200_states: golden 360x931 actual 360x931 diff_px 9033 (2.70%) first_row 219 bbox x 0-297, y 219-303 max_channel_delta 211
+mountain_light_font100_cards: golden 360x953 actual 360x953 diff_px 516 (0.15%) first_row 530 bbox x 268-297, y 530-557 max_channel_delta 201
+mountain_light_font100_controls: golden 360x1292 actual 360x1256 diff_px 18639 (4.01%) first_row 1041 bbox x 24-335, y 1041-1255 max_channel_delta 209
+mountain_light_font100_navigation_settings: golden 360x724 actual 360x724 diff_px 545 (0.21%) first_row 439 bbox x 24-157, y 439-446 max_channel_delta 201
+mountain_light_font100_states: golden 360x770 actual 360x770 diff_px 4732 (1.71%) first_row 154 bbox x 1-359, y 154-193 max_channel_delta 219
+mountain_light_font200_cards: golden 360x1192 actual 360x1192 diff_px 690 (0.16%) first_row 625 bbox x 254-288, y 625-662 max_channel_delta 201
+mountain_light_font200_controls: golden 360x2123 actual 360x2123 diff_px 3025 (0.40%) first_row 1888 bbox x 34-178, y 1888-1925 max_channel_delta 209
+mountain_light_font200_navigation_settings: golden 360x1340 actual 360x1340 diff_px 545 (0.11%) first_row 1055 bbox x 24-157, y 1055-1062 max_channel_delta 201
+mountain_light_font200_states: golden 360x931 actual 360x931 diff_px 9021 (2.69%) first_row 219 bbox x 0-297, y 219-303 max_channel_delta 219
+identical: 0
+# core:brand
+brand_beach_dark: golden 360x366 actual 360x366 diff_px 7923 (6.01%) first_row 24 bbox x 22-159, y 24-333 max_channel_delta 232
+brand_beach_light: golden 360x366 actual 360x366 diff_px 7920 (6.01%) first_row 24 bbox x 22-159, y 24-333 max_channel_delta 224
+brand_mountain_dark: golden 360x366 actual 360x366 diff_px 7924 (6.01%) first_row 24 bbox x 22-159, y 24-333 max_channel_delta 232
+brand_mountain_light: golden 360x366 actual 360x366 diff_px 7921 (6.01%) first_row 24 bbox x 22-159, y 24-333 max_channel_delta 224
+identical: 0

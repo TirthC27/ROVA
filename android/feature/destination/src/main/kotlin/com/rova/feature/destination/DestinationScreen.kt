@@ -42,6 +42,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,6 +65,10 @@ import com.rova.core.model.CrowdCondition
 import com.rova.core.model.Destination
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.Photo
+import com.rova.core.common.attribution.OpenDataAttribution
+import com.rova.core.ui.OpenDataNotice
+import com.rova.core.ui.SourceAttributionCredit
+import com.rova.core.ui.hasOpenDataNotice
 import com.rova.core.ui.UiStateContent
 
 data class DestinationActions(
@@ -145,8 +150,12 @@ fun DestinationRouteScreen(actions: DestinationActions, viewModel: DestinationVi
     }
 }
 
+internal const val PROVENANCE_CREDIT_TAG = "destination-provenance-credit"
+internal const val ATTRIBUTION_CREDIT_TAG = "destination-attribution-credit"
+internal const val OPEN_DATA_NOTICE_TAG = "destination-open-data-notice"
+
 @Composable
-private fun DestinationContent(preview: String?, destination: Destination, actions: DestinationActions, onNavigate: (String) -> Unit) {
+internal fun DestinationContent(preview: String?, destination: Destination, actions: DestinationActions, onNavigate: (String) -> Unit) {
     val c = RovaTheme.colors
     val t = RovaTheme.typography
     val point = destination.location
@@ -154,8 +163,15 @@ private fun DestinationContent(preview: String?, destination: Destination, actio
     var information by remember(destination.id) { mutableStateOf(false) }
     val description = destination.description?.takeIf { it.isNotBlank() }
     val hours = destination.openingHours
-    val hasInfo = destination.provenance != null || destination.descriptionAttribution != null ||
-        (hours.verified && hours.weekly.isNotEmpty()) || description != null
+    // Data credits shown on the page: provenance first, then the other server sources (contract
+    // 0.6.0 `attributions`), OpenStreetMap once.
+    val credits = OpenDataAttribution.distinctCredits(listOfNotNull(destination.provenance) + destination.attributions)
+    val extraCredits = if (destination.provenance != null) credits.drop(1) else credits
+    val licenceSources = listOfNotNull(destination.provenance) + destination.attributions
+    // Provenance alone no longer needs the dialog: it is shown on the page below. The ODbL notice
+    // and ROVA open-data link (when the server sends them) are only in the dialog.
+    val hasInfo = destination.descriptionAttribution != null ||
+        (hours.verified && hours.weekly.isNotEmpty()) || description != null || hasOpenDataNotice(licenceSources)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 700.dp
         val gap = if (compact) 3.dp else 9.dp
@@ -269,6 +285,10 @@ private fun DestinationContent(preview: String?, destination: Destination, actio
                     }
                 }
             }
+            // Venue provenance stays visible on the page (ODbL / OSMF attribution, B-31), outside
+            // the information dialog; it opens the source's copyright page.
+            destination.provenance?.let { SourceAttributionCredit(it, inner.testTag(PROVENANCE_CREDIT_TAG)) }
+            extraCredits.forEach { SourceAttributionCredit(it, inner.testTag(ATTRIBUTION_CREDIT_TAG)) }
             if (destination.related.isNotEmpty()) {
                 Text(stringResource(R.string.destination_related), inner, style = t.titleSmall)
                 LazyRow(modifier = inner, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -283,8 +303,9 @@ private fun DestinationContent(preview: String?, destination: Destination, actio
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     description?.let { Text(it) }
-                    destination.descriptionAttribution?.let { Credit(it.text) }
-                    destination.provenance?.let { Credit(it.text.ifBlank { it.sourceName }) }
+                    destination.descriptionAttribution?.let { SourceAttributionCredit(it) }
+                    credits.forEach { SourceAttributionCredit(it) }
+                    OpenDataNotice(licenceSources, Modifier.testTag(OPEN_DATA_NOTICE_TAG))
                     if (hours.verified && hours.weekly.isNotEmpty()) HoursCard(destination)
                 }
             }, confirmButton = {

@@ -5,7 +5,8 @@
     <string name="intro_1_headline">Escape the crowds.</string>
     <string name="intro_1_body">Find quieter places with live crowd insights.</string>
     <string name="intro_2_headline">Go beyond the obvious.</string>
-    <string name="intro_2_body">Discover hidden gems and local experiences.</string>
+    <!-- A-COPY-02 interim: deletion-only text ("and local experiences" removed, excluded feature). -->
+    <string name="intro_2_body">Discover hidden gems.</string>
     <string name="intro_3_headline">Offline. Never lost.</string>
     <string name="intro_3_body">Download maps and explore without internet.</string>
     <!-- Accessibility labels for the next button (not visible copy). -->

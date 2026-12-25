@@ -98,6 +98,12 @@ data class DiscoveryAttributionDto(
     @SerialName("license_url") val licenseUrl: String?,
     @SerialName("text") val text: String,
     @SerialName("source_url") val sourceUrl: String?,
+    /** Page to link from [text] (OpenStreetMap: the copyright page). 0.6.0. */
+    @SerialName("attribution_url") val attributionUrl: String? = null,
+    /** ODbL sources only: the ODbL 4.3 notice, shown where source and licence details are listed. 0.6.0. */
+    @SerialName("license_notice") val licenseNotice: String? = null,
+    /** ODbL sources only: where ROVA offers its OSM-derived database (ROVA-OpenData). Null until published. 0.6.0. */
+    @SerialName("database_url") val databaseUrl: String? = null,
 )
 
 /** Map package attribution (`app__domains__maps__schemas__Attribution`). */
