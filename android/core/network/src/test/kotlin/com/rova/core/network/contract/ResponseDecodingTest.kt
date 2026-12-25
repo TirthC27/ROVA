@@ -131,7 +131,7 @@ class ResponseDecodingTest {
         }
         println("Decoded $count generated responses; mappers refused ${refusedMinimal.size} minimal sample(s): $refusedMinimal")
         assertTrue("Response decoding problems:\n" + problems.joinToString("\n"), problems.isEmpty())
-        assertEquals("JSON response operations in 0.6.0", 62, jsonOperations)
+        assertEquals("JSON response operations in 0.7.0", 62, jsonOperations)
         assertEquals("decoded responses (2 per JSON response operation)", 2 * jsonOperations, count)
     }
 

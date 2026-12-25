@@ -193,6 +193,7 @@ fun QuietNearbyResponseDto.toDomain(): QuietNearbyResult {
         originDestinationId = originDestinationId,
         originCrowd = originCrowd?.toDomain(),
         availability = mappedAvailability,
+        attributions = attributions.toAttributions(),
     )
 }
 

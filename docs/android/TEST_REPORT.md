@@ -497,3 +497,20 @@ New or extended tests:
 | `:app:assembleDemoDebug :app:assembleLiveDebug` | BUILD SUCCESSFUL (`app-demo-debug.apk`, `app-live-debug.apk`; live without `config.local.properties`, template defaults) |
 
 Not run: device or emulator checks, calls to a running backend (the demo or live API), Roborazzi goldens for feature screens (none exist), lint.
+
+## 2026-12-25: Contract 0.7.0 (CC-24), Quiet Nearby and Hidden Gems venue credits (Kiro Local)
+
+Changes: `QuietNearbyResponseDto.attributions` → `QuietNearbyResult.attributions`; `QuietNearbyContent.attributions`
+(explore feed + quiet-nearby sources, per carousel page) passed to `VenueDataCredit`; `HiddenGemsUiState.attributions`
+(page `attributions`, merged over pages, cleared on lock/error) and `VenueDataCredit` on `HiddenGemsRoute`; pin 0.7.0.
+
+| Check | Result |
+|---|---|
+| `verifyContractPin` | PASS (0.7.0, `5746842f…05429`) |
+| `testDebugUnitTest` of `:core:network`, `:core:ui`, `:core:data`, `:feature:hiddengems`, `:feature:quietnearby`, `:feature:explore`, `:feature:search` | 181 tests, 0 failures, 0 skipped (network 56, ui 9, data 62, hiddengems 15, quietnearby 21, explore 10, search 8). New: `VenuesAndAttributionsTest.quietNearbyAttributionsAreMappedAndOptional`, `QuietNearbyViewModelTest` "venue credit combines explore and quiet nearby attributions without duplicates", `HiddenGemsViewModelTest.pageAttributionsFeedTheVenueCreditAndAreClearedWhenLocked` |
+| `verifyExcludedFeatures` | PASS |
+| `:app:assembleDemoDebug :app:assembleLiveDebug` | BUILD SUCCESSFUL |
+
+Not re-run: unit tests of modules whose code did not change, Roborazzi goldens (no shared component changed; Hidden
+Gems and Quiet Nearby have no goldens). Not run: device or emulator checks, a running backend, lint.
+Open item found: Hidden Gems cards show the gem photo without a photo credit (CC-20 rule for other screens).

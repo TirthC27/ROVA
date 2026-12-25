@@ -14,6 +14,7 @@ import com.rova.core.data.repository.WishlistRepository
 import com.rova.core.location.LocationFix
 import com.rova.core.location.LocationProvider
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.Attribution
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdCondition
 import com.rova.core.model.CrowdLevel
@@ -83,6 +84,12 @@ data class QuietNearbyContent(
     val alternativesStatus: AlternativesStatus,
     val favourites: List<DestinationSummary>,
     val pages: Map<EntityId, QuietNearbyContent> = emptyMap(),
+    /**
+     * Data sources of what this page shows: the `/explore` feed (hero and favourites) plus the
+     * `/quiet-nearby` response (alternatives, contract 0.7.0), duplicates removed. Empty keeps the
+     * static OpenStreetMap credit.
+     */
+    val attributions: List<Attribution> = emptyList(),
 )
 
 enum class QuietNearbyMessage { WISHLIST_FAILED, ALERT_CONSENT_REQUIRED, ALERT_FAILED, NO_NAVIGATION_APP }
@@ -197,6 +204,7 @@ class QuietNearbyViewModel @Inject constructor(
                 hero = hero,
                 favourites = nearby.filter { it.id != hero?.id },
                 quiet = quiet,
+                feedAttributions = feed.attributions,
             )
             _state.update {
                 it.copy(
@@ -216,6 +224,7 @@ class QuietNearbyViewModel @Inject constructor(
                         hero = place,
                         favourites = nearby.filter { it.id != place.id },
                         quiet = crowd.quietNearby(area, place.id),
+                        feedAttributions = feed.attributions,
                     )
                     publishPage(withPhotos(page, nearby))
                 }
@@ -391,6 +400,7 @@ internal fun buildContent(
     hero: DestinationSummary?,
     favourites: List<DestinationSummary>,
     quiet: DataResult<QuietNearbyResult>,
+    feedAttributions: List<Attribution> = emptyList(),
 ): QuietNearbyContent {
     val result = (quiet as? DataResult.Success)?.data
     val status = when {
@@ -414,6 +424,7 @@ internal fun buildContent(
         alternatives = alternatives,
         alternativesStatus = if (alternatives.isEmpty() && status != AlternativesStatus.UNAVAILABLE) AlternativesStatus.NONE else status,
         favourites = favourites,
+        attributions = (feedAttributions + result?.attributions.orEmpty()).distinct(),
     )
 }
 

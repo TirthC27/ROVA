@@ -36,10 +36,10 @@ fun SourceAttributionCredit(
 
 /**
  * Compact venue-data credit for screens that list venues without a map (a map carries its own
- * credit). [attributions] is the server list (contract 0.6.0 top-level `attributions`): when present
- * it replaces the static "Venue data © OpenStreetMap contributors" line, one line per distinct source
- * (OpenStreetMap once, linked to its copyright page). Endpoints without `attributions` (Quiet
- * Nearby) and empty lists keep the static line.
+ * credit). [attributions] is the server list (top-level `attributions`: contract 0.6.0 on destination
+ * pages, explore and search, 0.7.0 on Quiet Nearby): when present it replaces the static "Venue data
+ * © OpenStreetMap contributors" line, one line per distinct source (OpenStreetMap once, linked to its
+ * copyright page). An empty list keeps the static line.
  */
 @Composable
 fun VenueDataCredit(

@@ -3,7 +3,7 @@ package com.rova.core.network.dto
 import kotlinx.serialization.Serializable
 
 /*
- * Contract enums (inline `enum` lists in contracts/openapi.yaml 0.6.0). One Kotlin enum per
+ * Contract enums (inline `enum` lists in contracts/openapi.yaml 0.7.0). One Kotlin enum per
  * distinct value set; the conformance test checks that each DTO enum has exactly the contract's
  * values. See WireEnum for the UNKNOWN handling.
  */

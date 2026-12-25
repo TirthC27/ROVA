@@ -76,6 +76,7 @@ import com.rova.core.navigation.PlusUpgradeRoute
 import com.rova.core.navigation.RovaNavigator
 import com.rova.core.navigation.SignInRoute
 import com.rova.core.ui.UiStateContent
+import com.rova.core.ui.VenueDataCredit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -214,6 +215,12 @@ private fun GemStack(
             }
         }
         ActionRow(enabled = state.front != null, onSkip = onSkip, onSave = onSave, onUnsave = onUnsave)
+        // Gems are OpenStreetMap venues shown without a map, so the venue credit is required here
+        // (docs/backend/venues/OSM_LICENSING.md §5): one line per server source, OpenStreetMap once.
+        VenueDataCredit(
+            Modifier.fillMaxWidth().padding(start = 30.dp, end = 30.dp, bottom = 12.dp),
+            attributions = state.attributions,
+        )
     }
 }
 

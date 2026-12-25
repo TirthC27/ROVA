@@ -397,10 +397,12 @@ private fun QuietNearbyContentList(
                     }
                 }
             }
-            // Venues are listed here without a map; the crowd map carries its own credit.
-            // QuietNearbyResponse has no `attributions` (contract 0.6.0), so the static OSM line stays.
+            // Venues are listed here without a map; the crowd map carries its own credit. The
+            // sources of the shown page (explore feed + quiet-nearby, contract 0.7.0); OpenStreetMap
+            // once, and the static OSM line when the server sent none.
             VenueDataCredit(
                 Modifier.fillMaxWidth().padding(horizontal = inset),
+                attributions = (page ?: content).attributions,
             )
         }
     }

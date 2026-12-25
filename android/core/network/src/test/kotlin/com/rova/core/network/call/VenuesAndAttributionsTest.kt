@@ -11,6 +11,7 @@ import com.rova.core.network.dto.DestinationDetailDto
 import com.rova.core.network.dto.DestinationPageDto
 import com.rova.core.network.dto.OsmRoleDto
 import com.rova.core.network.dto.OsmTypeDto
+import com.rova.core.network.dto.QuietNearbyResponseDto
 import com.rova.core.network.mapper.toBboxQuery
 import com.rova.core.network.mapper.toDomain
 import com.rova.core.network.mapper.withAttributions
@@ -26,7 +27,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Contract 0.5.0 (venues, boundaries, `bbox`) and 0.6.0 (`attributions`) on the wire and in the mappers. */
+/**
+ * Contract 0.5.0 (venues, boundaries, `bbox`), 0.6.0 (`attributions`) and 0.7.0 (Quiet Nearby
+ * `attributions`) on the wire and in the mappers.
+ */
 class VenuesAndAttributionsTest {
     private lateinit var server: MockWebServer
     private val json = RovaJson.instance
@@ -113,6 +117,19 @@ class VenuesAndAttributionsTest {
         assertEquals(BoundaryTypeDto.NONE, dto.items.single().boundaryType)
         assertEquals(BoundaryType.NONE, dto.items.single().toDomain().boundaryType)
         assertEquals(emptyList<Any>(), dto.toPage { it.toDomain() }.withAttributions(dto.attributions).attributions)
+    }
+
+    @Test
+    fun quietNearbyAttributionsAreMappedAndOptional() {
+        val body = """{"origin":{"lat":15.0,"lon":74.0},"origin_destination_id":null,"origin_crowd":null,"alternatives":[],
+            "availability":"no_candidates","freshness":{"generated_at":"2026-12-25T08:00:00Z","as_of":null,"stale_after":null,
+            "max_age_seconds":300}"""
+        val with = json.decodeFromString(QuietNearbyResponseDto.serializer(), "$body,\"attributions\":[$OSM,$WIKIDATA]}")
+        assertEquals(listOf("OpenStreetMap", "Wikidata"), with.toDomain().attributions.map { it.sourceName })
+        assertEquals("https://www.openstreetmap.org/copyright", with.toDomain().attributions.first().attributionUrl)
+        // A 0.6.0-shaped response has no attributions: the screen keeps the static OSM credit.
+        val without = json.decodeFromString(QuietNearbyResponseDto.serializer(), "$body}")
+        assertEquals(emptyList<Any>(), without.toDomain().attributions)
     }
 
     @Test

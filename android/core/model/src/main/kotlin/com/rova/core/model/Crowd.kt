@@ -107,6 +107,8 @@ data class QuietNearbyResult(
     val originDestinationId: EntityId? = null,
     val originCrowd: CrowdCondition? = null,
     val availability: QuietNearbyAvailability = QuietNearbyAvailability.NO_CANDIDATES,
+    /** Distinct data sources of the origin and the alternatives (contract 0.7.0 `attributions`). */
+    val attributions: List<Attribution> = emptyList(),
 )
 
 /** Plus-only crowd prediction for a future time window. */

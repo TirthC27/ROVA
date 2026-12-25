@@ -95,7 +95,7 @@ import retrofit2.http.Query
 import retrofit2.http.Streaming
 
 /*
- * Retrofit services for every app-facing operation of contracts/openapi.yaml 0.6.0 (every
+ * Retrofit services for every app-facing operation of contracts/openapi.yaml 0.7.0 (every
  * `/api/v1` path except the internal, billing-webhook and ingest paths). Paths are absolute and
  * identical to the contract; the Retrofit base URL is the host root (ApiBaseUrl).
  * Function names are the contract operationIds. ContractConformanceTest checks methods, paths,
