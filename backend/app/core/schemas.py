@@ -50,6 +50,45 @@ class Availability(ApiModel):
     reason: str | None = Field(default=None, description="Machine-readable reason when not available.")
 
 
+class Attribution(ApiModel):
+    # Defined here so discovery and crowd responses can share it (app.domains.discovery.schemas imports the crowd
+    # schemas). The module name keeps the published component name `app__domains__discovery__schemas__Attribution`
+    # (another `Attribution` exists in maps); app.domains.discovery.schemas re-exports the class.
+    __module__ = "app.domains.discovery.schemas"
+
+    source_name: str
+    license_name: str
+    license_url: str | None
+    text: str = Field(description="Attribution text that must be displayed with the content.")
+    source_url: str | None
+    attribution_url: str | None = Field(
+        default=None,
+        description="Page to link from `text`, about the source and its licence "
+        "(OpenStreetMap: https://www.openstreetmap.org/copyright).",
+    )
+    license_notice: str | None = Field(
+        default=None,
+        description="Only for content from an ODbL database (OpenStreetMap): the ODbL 4.3 notice that the content "
+        "comes from that database and is available under the ODbL. Show it where the source and licence details "
+        "are listed (e.g. 'Open data & licences').",
+    )
+    database_url: str | None = Field(
+        default=None,
+        description="Only for ODbL content: where ROVA offers its OpenStreetMap-derived database under the ODbL "
+        "(ROVA-OpenData). Null until it is published.",
+    )
+
+
+ATTRIBUTIONS_DOC = (
+    "Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata), for "
+    "the attribution line shown with the list. Photos carry their own `attribution`."
+)
+
+
+def attributions_field() -> Any:
+    return Field(default_factory=list, description=ATTRIBUTIONS_DOC)
+
+
 def encode_cursor(payload: dict[str, Any]) -> str:
     raw = json.dumps(payload, separators=(",", ":"), default=str).encode()
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")

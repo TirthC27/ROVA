@@ -6,43 +6,18 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from app.core.schemas import ApiModel, Availability, Freshness, GeoPoint, Latitude, Longitude
+from app.core.schemas import (
+    ApiModel,
+    Attribution,  # defined in core so crowd responses can use it too (no discovery <-> crowds import cycle)
+    Availability,
+    Freshness,
+    GeoPoint,
+    Latitude,
+    Longitude,
+    attributions_field,
+)
 from app.core.stickers import StickerId
 from app.domains.crowds.schemas import CrowdCondition
-
-
-class Attribution(ApiModel):
-    source_name: str
-    license_name: str
-    license_url: str | None
-    text: str = Field(description="Attribution text that must be displayed with the content.")
-    source_url: str | None
-    attribution_url: str | None = Field(
-        default=None,
-        description="Page to link from `text`, about the source and its licence "
-        "(OpenStreetMap: https://www.openstreetmap.org/copyright).",
-    )
-    license_notice: str | None = Field(
-        default=None,
-        description="Only for content from an ODbL database (OpenStreetMap): the ODbL 4.3 notice that the content "
-        "comes from that database and is available under the ODbL. Show it where the source and licence details "
-        "are listed (e.g. 'Open data & licences').",
-    )
-    database_url: str | None = Field(
-        default=None,
-        description="Only for ODbL content: where ROVA offers its OpenStreetMap-derived database under the ODbL "
-        "(ROVA-OpenData). Null until it is published.",
-    )
-
-
-ATTRIBUTIONS_DOC = (
-    "Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata), for "
-    "the attribution line shown with the list. Photos carry their own `attribution`."
-)
-
-
-def _attributions() -> Any:
-    return Field(default_factory=list, description=ATTRIBUTIONS_DOC)
 
 
 class Photo(ApiModel):
@@ -175,14 +150,14 @@ class DestinationDetail(DestinationSummary):
     venue: VenueInfo | None = Field(
         default=None, description="Venue catalogue fields (OpenStreetMap-derived venues and linked destinations)."
     )
-    attributions: list[Attribution] = _attributions()
+    attributions: list[Attribution] = attributions_field()
 
 
 class DestinationPage(ApiModel):
     items: list[DestinationSummary]
     next_cursor: str | None
     freshness: Freshness
-    attributions: list[Attribution] = _attributions()
+    attributions: list[Attribution] = attributions_field()
 
 
 class ExploreSection(ApiModel):
@@ -201,7 +176,7 @@ class ExploreResponse(ApiModel):
         description="Whether GET /explore/hidden-gems is available to this caller."
     )
     freshness: Freshness
-    attributions: list[Attribution] = _attributions()
+    attributions: list[Attribution] = attributions_field()
 
 
 class SearchResult(ApiModel):
@@ -216,7 +191,7 @@ class SearchResponse(ApiModel):
     query: str
     items: list[SearchResult]
     next_cursor: str | None
-    attributions: list[Attribution] = _attributions()
+    attributions: list[Attribution] = attributions_field()
 
 
 # --- Local Awareness -------------------------------------------------------------------------

@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.6.0
+  version: 0.7.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -9738,6 +9738,13 @@ components:
           title: Availability
         freshness:
           $ref: '#/components/schemas/Freshness'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - origin

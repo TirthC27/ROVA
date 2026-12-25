@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from app.core.schemas import ApiModel, Freshness, GeoPoint, Latitude, Longitude
+from app.core.schemas import ApiModel, Attribution, Freshness, GeoPoint, Latitude, Longitude, attributions_field
 
 CrowdLevel = Literal["low", "moderate", "high"]
 Confidence = Literal["low", "medium", "high"]
@@ -113,6 +113,7 @@ class QuietNearbyResponse(ApiModel):
     alternatives: list[QuietAlternative]
     availability: Literal["available", "unverified_only", "no_candidates"]
     freshness: Freshness
+    attributions: list[Attribution] = attributions_field()
 
 
 class HeatCell(ApiModel):

@@ -242,6 +242,27 @@ async def test_empty_responses_have_no_attribution(client, imported):
     assert empty["items"] == [] and empty["attributions"] == []
 
 
+async def test_quiet_nearby_carries_attributions(client, session, imported):
+    """Quiet Nearby lists catalogue venues (contract 0.7.0): OpenStreetMap once, for a point origin and for a venue
+    origin; no alternatives and no origin venue means no attribution."""
+    near = (await client.get("/api/v1/quiet-nearby", params={"lat": 10.15, "lon": 70.15, "radius_m": 5000})).json()
+    assert near["alternatives"]
+    _osm_only(near["attributions"])
+    beach = await _id(session, "TEST Sunny Beach")
+    from_venue = (await client.get("/api/v1/quiet-nearby", params={"destination_id": beach, "radius_m": 5000})).json()
+    assert from_venue["origin_destination_id"] == beach
+    _osm_only(from_venue["attributions"])
+    empty = (await client.get("/api/v1/quiet-nearby", params={"lat": -40.0, "lon": -100.0, "radius_m": 1000})).json()
+    assert empty["alternatives"] == [] and empty["attributions"] == []
+
+
+async def test_quiet_nearby_lists_each_source_once(client, session, imported):
+    await f.destination(session, "Other Source Cove", 10.1502, 70.1502)
+    near = (await client.get("/api/v1/quiet-nearby", params={"lat": 10.15, "lon": 70.15, "radius_m": 2000})).json()
+    assert "TEST Other Source Cove" in {a["name"] for a in near["alternatives"]}
+    assert [a["source_name"] for a in near["attributions"]] == ["OpenStreetMap", "TEST source test-fixture"]
+
+
 async def test_mixed_sources_are_listed_once_each(client, session, imported):
     await f.destination(session, "Other Source Cove", 10.1502, 70.1502)
     await f.destination(session, "Other Source Bay", 10.1503, 70.1503)
