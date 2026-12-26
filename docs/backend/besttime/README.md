@@ -143,7 +143,7 @@ working: they ignore new fields, map `provider_live` to an unknown basis and nev
 | `BESTTIME_UNSUPPORTED_COOLDOWN_DAYS` / `_AMBIGUOUS_` / `_TEMPORARY_COOLDOWN_MINUTES` | 30 / 30 / 30 | Cooldowns |
 | `BESTTIME_LIVE_UNAVAILABLE_STREAK` / `_COOLDOWN_HOURS` | 3 / 24 | Stop live checks for venues without live data |
 | `BESTTIME_USER_DAILY_TRIGGERS` / `_IP_HOURLY_TRIGGERS` | 30 / 30 | Abuse limits (billable triggers only) |
-| `BESTTIME_QUIET_NEARBY_MAX_ENRICHMENTS` | 3 | Candidates enriched per Quiet Nearby request |
+| `BESTTIME_QUIET_NEARBY_MAX_ENRICHMENTS` | 3 (maximum 3) | Candidates enriched per Quiet Nearby request; founder cap ≤ 12 credits per uncached request (2026-12-26) |
 | `BESTTIME_PROACTIVE_LIVE_ENABLED` / `_HOURS_PER_DAY` | `false` / 8 | Optional proactive plan |
 | `BESTTIME_TIMEOUT_SECONDS`, `_MAX_CONCURRENCY`, `_CIRCUIT_*`, `_SINGLEFLIGHT_WAIT_SECONDS` | 20, 4, 5 failures / 300 s, 25 | Client protection |
 

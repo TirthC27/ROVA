@@ -1,70 +1,114 @@
-# Venue catalogue backup and restore (development sandboxes and production)
+# Venue catalogue baseline: backup and restore
 
-Why: re-importing from Geofabrik takes ≈ 40 GB of downloads and ≈ 2-3 hours, and it gives every venue a **new UUID**.
-Venue ids stay stable only when a database is loaded from one chosen dump. Commands and measurements:
-`venues/PRODUCTION_REPRODUCIBILITY.md` (path B, and "Kiro Cloud sandbox restore").
+Re-importing from Geofabrik takes ≈ 40 GB of downloads and 2-3 hours, and it gives every venue a **new UUID**.
+Venue ids stay stable only when a database is loaded from the canonical dump below. Background and measurements:
+`venues/PRODUCTION_REPRODUCIBILITY.md` (path B and "Kiro Cloud sandbox restore").
 
-## 1. The verified backup
+## 1. Canonical baseline (adopted by the founder 2026-12-26)
 
 | Item | Value |
 |---|---|
 | File | `rova_catalogue_sprint2.dump` (`pg_dump -Fc -Z 6 --data-only`, PostgreSQL 16) |
 | Size | 1,764,804,800 bytes (1.64 GiB) |
-| sha256 | `85c30d63fc24920438aa5142bf1e7f69686a73f0e14c03fef072865b9493ed21` |
-| Tables | `data_sources`, `places`, `destinations`, `destination_osm_refs`, `destination_photos` (0 rows), `timezone_areas`, `venue_ingestion_runs` |
-| Content | 1,199,216 active venues, 176,142 places, 419 timezones; OSM rules v5, extracts of 2026-12-24 |
-| Schema head required | `0010` or later (`0011` adds only `besttime_*` tables) |
-| Verified | Restored into a scratch database on 2026-12-26 in 138.8 s; `verify_catalogue.sql` output identical to the source |
-| Current location | Kiro sandbox disk only: `/projects/sandbox/.runtime/backup/` (outside git). **Lost when the sandbox is recycled** |
+| sha256 | `85c30d63fc24920438aa5142bf1e7f69686a73f0e14c03fef072865b9493ed21` (`venues/catalogue_baseline/rova_catalogue_sprint2.dump.sha256`) |
+| Tables | `data_sources` (2), `places` (176,142), `destinations` (1,199,216), `destination_osm_refs` (1,211,072), `destination_photos` (0), `timezone_areas` (71,538), `venue_ingestion_runs` (16) |
+| Content checksums | `venues/catalogue_baseline/source_checksums.txt`, produced by `venues/catalogue_baseline/verify_catalogue.sql` |
+| Source | OSM extracts of 2026-12-24 21:21 UTC, rules v5 (`1b98e37ef4f3`), timezones `2026f` |
+| Schema head | `0010` or later (`0011` adds only `besttime_*` tables) |
+| Authorized location | Release `catalogue-2026-12-26` in the **private** repository `TirthC27/ROVA-DevData`. Never committed to git history. $0 |
 
-The Sprint 1 dump (1.80 GB) is not available in any location this session could reach. This Sprint 2 dump is the new
-baseline: its UUIDs differ from Sprint 1. No production or Android data references Sprint 1 UUIDs yet, so the
-founder should adopt this dump as the id baseline (decision listed in § 4).
+### Content audit (2026-12-26)
 
-Sensitivity: the dump holds OpenStreetMap-derived catalogue data (ODbL) and the two OSM `data_sources` rows. It
-contains **no user data, no credentials and no BestTime data** (BestTime tables are not in the dump). It is not a
-production database backup, so the founder's 2026-12-25 rule against production backups on R2 does not directly
-apply, but any upload still needs approval.
+The whole dump was decoded to SQL (4.33 GB) and searched:
 
-## 2. Recommended storage (not done; needs founder approval)
+* **No user data.** No user, auth, session, consent, footprint, wishlist, purchase or crowd-observation table is
+  included. `destination_photos` is empty.
+* **No BestTime data.** No `besttime_*` table. No BestTime venue ids (`ven_` + hex), no "besttime" text, no keys.
+* **No credentials or secrets.** Neither BestTime key value occurs. There are no ROVA secrets, since none are
+  stored in these tables.
+* **Contact data.** 179 address-like strings are public venue contacts mapped in OSM. They appear in `name` (148
+  rows where the mapper typed `@` or an address into the name), `website` (17), `opening_hours_raw` (8), and the
+  localized and alternative names. Every one of these columns is already part of the public ODbL OpenData export.
+  None of them is ROVA user data.
+* Only two `data_sources` rows, both OpenStreetMap (`osm-destinations`, `osm-boundaries`).
 
-| Option | Cost | Fit | Notes |
-|---|---|---|---|
-| **A. Release asset in the private repository `TirthC27/ROVA`** (draft release `catalogue-2026-12-26`, assets: dump + `.sha256`) | $0 (existing account; GitHub release storage and bandwidth are not quota-limited, files must be < 2 GiB: [GitHub docs](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases), fetched 2026-12-26) | **Recommended now.** Same access control as the code; any new Kiro sandbox can download it with the pre-configured `gh`; no new account | 1.64 GiB is under the 2 GiB limit; a larger future catalogue must be split (`split -b 1900M`). Never attach it to the public `ROVA-OpenData` repository (that repository publishes GeoJSON exports, not dumps) |
-| B. Private Cloudflare R2 bucket | ≈ $0.03/month storage, no egress fee | Later, once the R2 account exists (§ 11 of the cost policy) | Needs the Cloudflare account and checkout approval |
-| C. Private S3 bucket in `ap-south-1` | ≈ $0.05/month + egress | Plan A only | Needs the AWS account |
+### Existing destination references (verified 2026-12-26)
 
-Upload steps for option A, run only after approval:
+The repository contains 367 distinct UUIDs:
+
+* The 31 in `besttime/coverage_sample.json` all resolve to baseline venues.
+* The 330 in Sprint 1 audit records (`venues/b33_refresh_measurements.json`, `corrections_comparison.json`,
+  `heritage2_correction.json`, `reproducibility_measurements.json`, `OPEN_DATA_EXPORT_PREVIEW.md`) are Sprint 1
+  database ids. They are historical evidence only, and no code or test reads them.
+* The rest are test constants, map-region ids or Android fixtures, not venue ids.
+* `backend/scripts/ci/tz_db_checks.py` uses deterministic TEST ids that it creates itself.
+* No Android build, demo seed or production database references catalogue ids.
+
+Adopting the baseline therefore breaks no reference. From now on, venue ids are those of this dump.
+
+## 2. Publishing (one time)
+
+The sandbox's GitHub token cannot create repositories (HTTP 403 on `POST /user/repos`, 2026-12-26), so:
+
+1. **Founder:** create an empty **private** repository `TirthC27/ROVA-DevData` (GitHub, New repository, Private,
+   no template). No paid plan is needed.
+2. **Agent:** run `backend/scripts/publish_catalogue_baseline.sh /projects/sandbox/.runtime/backup/rova_catalogue_sprint2.dump`.
+   The script:
+   - refuses to upload unless the repository exists and is private;
+   - creates release `catalogue-2026-12-26` and uploads the dump, `.sha256`, `source_checksums.txt` and
+     `verify_catalogue.sql`;
+   - downloads the dump again and verifies its checksum.
+
+GitHub limits release assets to < 2 GiB per file, with no total-size or bandwidth quota
+([docs](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases), fetched 2026-12-26).
+A larger future dump must be split (`split -b 1900M`) and joined with `cat` before restoring.
+
+Never attach a dump to the public `ROVA-OpenData` repository or to `TirthC27/ROVA`.
+
+## 3. Restore in a new Kiro Cloud session
 
 ```bash
-cd /projects/sandbox/.runtime/backup && sha256sum -c rova_catalogue_sprint2.dump.sha256
-gh release create catalogue-2026-12-26 --repo TirthC27/ROVA --draft --title "Venue catalogue dump 2026-12-26 (private)" \
-  --notes "Catalogue-only pg_dump (OSM-derived, ODbL). Not for public distribution. sha256 in the .sha256 asset." \
-  rova_catalogue_sprint2.dump rova_catalogue_sprint2.dump.sha256
+# 1. Runtime (once per sandbox): PostgreSQL 16 + PostGIS 3.4 from conda-forge and a cluster on port 55432,
+#    exactly as in venues/PRODUCTION_REPRODUCIBILITY.md ("Kiro Cloud sandbox restore").
+export UV_PYTHON_INSTALL_DIR=/projects/sandbox/.runtime/uv-python UV_CACHE_DIR=/projects/sandbox/.runtime/uv-cache
+cd /projects/sandbox/ROVA/backend && uv sync
+
+# 2. Download the baseline (about 2 minutes) and check it.
+mkdir -p /projects/sandbox/.runtime/backup
+gh release download catalogue-2026-12-26 --repo TirthC27/ROVA-DevData --dir /projects/sandbox/.runtime/backup
+
+# 3. Restore into an EMPTY database, migrate to head and verify against the baseline checksums (about 150 s).
+scripts/with_local_pg.sh scripts/restore_catalogue.sh /projects/sandbox/.runtime/backup/rova_catalogue_sprint2.dump rova
 ```
 
-A draft release in a private repository is visible only to collaborators with write access.
+`scripts/restore_catalogue.sh` performs these steps:
 
-## 3. Restore procedure (new Kiro sandbox)
+1. Checks the sha256.
+2. Refuses a non-empty target.
+3. Runs `alembic upgrade head`.
+4. Restores with `pg_restore --data-only --single-transaction --disable-triggers`.
+5. Resets the sequences and runs `VACUUM ANALYZE`.
+6. Compares `verify_catalogue.sql` with `source_checksums.txt`. It exits non-zero on any mismatch.
 
-1. Install PostgreSQL 16 + PostGIS 3.4 and create the cluster ("Kiro Cloud sandbox restore" in
-   `venues/PRODUCTION_REPRODUCIBILITY.md`).
-2. Download and verify the backup:
-   `gh release download catalogue-2026-12-26 --repo TirthC27/ROVA --dir /projects/sandbox/.runtime/backup`
-   then `sha256sum -c rova_catalogue_sprint2.dump.sha256`. Stop if the checksum differs.
-3. Migrate an empty database: `scripts/with_local_pg.sh uv run alembic upgrade head`.
-4. Restore data as superuser:
-   `scripts/with_local_pg.sh pg_restore -h 127.0.0.1 -p 55432 -U rova -d rova --data-only --single-transaction --disable-triggers <dump>`.
-5. Reset sequences and analyze (`setval` statements in path B), then `VACUUM ANALYZE`.
-6. Verify: run `verify_catalogue.sql` (path B) and compare with the counts in § 1.
-7. Never re-run the importer against an empty database to "repair" a restore; that creates new UUIDs.
+It was tested on 2026-12-26: checksum ok, "catalogue identical to the baseline" in 152 s, 1,199,216 active venues.
+The scratch database was dropped afterwards.
 
-Production uses the same steps on the approved host, from the same dump, at the same migration head.
+Rules:
 
-## 4. Open decisions
+* Never "repair" a restore by running the importer against an empty database; that creates new UUIDs.
+* Refreshing an existing restored database with `scripts/venue_refresh.sh` is fine. It keeps ids (stable-id
+  resolution).
+* BestTime tables are not part of the baseline. After a restore, venues are matched again on first demand,
+  costing ≈ 2 credits each. Do not dump or upload `besttime_*` tables until BestTime confirms that storing its
+  venue ids is permitted (clarification e-mail, question 8).
+* Production uses the same script on the approved host, from the same dump, at the same migration head.
 
-1. Approve option A (or B/C) as the authorized private location, and the upload.
-2. Adopt the Sprint 2 dump as the venue-id baseline.
-3. Whether the BestTime mappings (`besttime_venue_mappings`, `besttime_venues`) should be dumped too, so matched
-   venues are not re-forecast after a restore (≈ 22 rows today). They are provider data: same private location only,
-   never public, and only once BestTime confirms that storing venue ids is permitted (clarification e-mail, question 8).
+## 4. Updating the baseline
+
+Create a new baseline only after a deliberate catalogue change, for example a new rules version, imported on top
+of a restored baseline so ids are kept:
+
+1. Create the dump with path B (`venues/PRODUCTION_REPRODUCIBILITY.md`).
+2. Generate new `source_checksums.txt` and `.sha256` files under `venues/catalogue_baseline/`.
+3. Publish it as a new release tag. Keep the previous release.
+4. Update § 1.

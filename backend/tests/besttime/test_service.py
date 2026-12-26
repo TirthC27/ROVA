@@ -591,3 +591,16 @@ async def test_unsupported_venues_stay_in_the_catalogue(client, session, fake): 
     shown = {a["destination_id"] for a in r.json()["alternatives"]}
     assert {str(d) for d in ids} <= shown
     assert all(a["verification"] == "unverified" for a in r.json()["alternatives"] if a["destination_id"] in shown)
+
+
+def test_quiet_nearby_enrichment_cannot_exceed_founder_cap() -> None:
+    """Origin (forecast 2 + live 1) + at most 3 alternatives x 3 = 12 credits per uncached request."""
+    import pydantic
+
+    from app.core.config import Settings
+
+    with pytest.raises(pydantic.ValidationError):
+        Settings(besttime_quiet_nearby_max_enrichments=4)
+    n = Settings().besttime_quiet_nearby_max_enrichments
+    worst = credits.COSTS["forecast_new"].reserve + credits.COSTS["live"].reserve
+    assert worst * (1 + n) <= 12

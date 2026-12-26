@@ -9,7 +9,8 @@ costs are in `../INFRASTRUCTURE_COST_POLICY.md` § 4, § 9, § 11, § 14.1 and �
 | Track | Status | Evidence |
 |---|---|---|
 | **Technical** | **Complete** | Section 1 (features). Section 7: 415 backend tests pass, and CI is green on the closure commit (PR #5). Section 2: the real-provider validation stayed inside the allowance |
-| **Production approvals (founder)** | **Open** | Section 8 A. No plan purchased, no coupon redeemed, no allowance raised, no backup uploaded, nothing deployed |
+| **Production approvals (founder)** | **Partly decided** | 2026-12-26: backup repository and baseline approved; Quiet Nearby cap of 12 credits approved. Still open: paid plan, coupon, credit limits, sending the e-mail (section 8 A). Nothing purchased or deployed |
+| **Catalogue baseline** | **Verified; upload pending one founder step** | Content audit, reference check and restore test pass (`../DATABASE_RESTORE.md`). The sandbox token cannot create `TirthC27/ROVA-DevData` (HTTP 403), so the founder creates the empty private repository and an agent then runs `scripts/publish_catalogue_baseline.sh` |
 | **Provider licensing and billing clarification (BestTime)** | **Open** | Section 8 B. Final e-mail draft in `BESTTIME_CLARIFICATION_EMAIL.md`, not sent. Until BestTime answers, the restrictive retention in section 6 applies |
 | **Android (Kiro Local)** | **Not started** | Prompt in `KIRO_LOCAL_PROMPT_0.8.0.md`. Older apps keep working; without the update they never request BestTime data |
 
@@ -95,19 +96,18 @@ All five are question 2 of the clarification e-mail.
 
 ### 2.5 Lifespan of each bucket (projection)
 
-Projected monthly forecast-bucket use comes from section 4. It assumes no Quiet Nearby enrichment (see 4.2), and
-"steady" means venues already matched. The query bucket is unused by design.
+Projected forecast-bucket use per month comes from section 4. The query bucket is unused by design.
 
-| MAU | Traffic | Forecast credits/month (month 1 / steady) | Forecast bucket (9,929) lasts | Query bucket (9,999) |
+| MAU | Traffic | Credits/month, steady (no QN / 3 QN per user) | Forecast bucket (9,929) lasts | Query bucket (9,999) |
 |---:|---|---|---|---|
-| 100 | concentrated | 590 / 533 (645 with sample shares) | **15-19 months** | not consumed (0/month) |
-| 100 | dispersed | 1,277 / 1,253 (1,343) | **7-8 months** | not consumed |
-| 1,000 | concentrated | 3,438 / 2,760 | ≈ 3 months | not consumed |
-| 1,000 | dispersed | 12,270 / 11,369 | < 1 month | not consumed |
+| 100 | concentrated | 602 / 854-1,142 | **16.5 / 8.7-11.6 months** | not consumed |
+| 100 | dispersed | 1,595 / 3,061-3,107 | **6.2 / 3.2 months** | not consumed |
+| 1,000 | concentrated | 2,920 / 4,133-5,214 | 3.4 / 1.9-2.4 months | not consumed |
+| 1,000 | dispersed | 14,253 / 25,251-26,408 | 0.7 / 0.4 months | not consumed |
 
-The two buckets are not interchangeable. The query credits could only be used by reading typical weeks with
+The two buckets are not interchangeable. Query credits could only be used by reading typical weeks with
 `GET /forecasts/week` (1 query credit) instead of refreshing them (1-2 forecast credits). That read returns
-BestTime's stored week without a refresh, so it would change behaviour and needs a decision (section 8 A.6). The
+BestTime's stored week without a refresh, so it would change behaviour and needs a decision (section 8 A). The
 free credits' expiry date is unknown (e-mail question 1c).
 
 ## 3. Venue coverage (31 real catalogue venues, a sample and not a census)
@@ -155,25 +155,34 @@ free credits' expiry date is unknown (e-mail question 1c).
 |---|---|---|
 | **Measured: real provider** | Billing (section 2), coverage (section 3), forecast latency median 1.0 s (0.35-19.1 s, n = 30), live latency 268-646 ms (n = 10) | 42 real requests |
 | **Measured: ROVA code, mocked provider** | 100 concurrent requests → 1 forecast + 1 live. A concurrent budget test stays within its 6-credit limit. Cached API response median 7.4-9.0 ms; uncached ROVA overhead 18-21 ms | tests and `besttime_workload_sim.py` |
-| **Simulated workload through real code** | A 100-MAU month (600 lookups + 210 week views) through the real API, ledger and cache with a mocked provider: concentrated 259-528 credits (5 seeds), dispersed 1,007 (1 seed). Credits are ledger counts against fake provider outcomes | `workload_sim.json` |
+| **Simulated workload through real code** | A 100-MAU month through the real API, ledger and cache with a mocked provider. Without Quiet Nearby: concentrated 226-528 credits (8 seeds), dispersed 907-1,007 (4 seeds). With 3 Quiet Nearby requests per user: 338-450 and 1,337-1,467 (3 seeds). Credits are ledger counts against fake provider outcomes | `workload_sim.json` |
 | **Projection (model)** | Monte Carlo replay of the same caching rules for 100-100,000 MAU | `cost_projection.json`, cost policy § 14.1 |
 
-Calibration: on the 100-MAU simulation pools the model gives 210-421 credits (concentrated, 40 seeds) and
-955-1,099 (dispersed). That brackets the database replay, except one seed (528) where the most-requested venues
-happened to have live data. Live availability drives concentrated costs.
+Calibration of the model against the replay: section 4.2.
 
 ### 4.2 Assumptions
 
 | Item | Assumption | Basis |
 |---|---|---|
 | Users and demand | 60 % of MAU use crowd information, 10 lookups each per month; 35 % of lookups also open the typical week; lookups fall at 08:00-20:00 venue-local | Founder's workload; the week share is a ROVA estimate |
-| Venue matching | One `forecast_new` per venue on first demand: 2 credits if BestTime has data, 1 if not. Unsupported venues are not retried within the month (30-day cooldown). Ambiguous venues are modelled as supported, which slightly overestimates live calls | Implemented rules; 404 cost measured |
-| Supported share / live share | 60 % / 30 % (base). Sample sensitivity: 71 % / 60 % raises steady 100-MAU use to 645 / 1,343 | Coverage: 22/31 matched, 6/10 live |
-| Live requests | At most one per venue per local clock hour with demand, then shared. No request while the cached week says the venue is closed. 24 h pause after 3 open-hour misses. Charged 1 (conservative, although section 2.3 suggests misses at open venues are free) | Implemented rules |
-| Typical-week refresh | On demand only, when older than 14 days, 2 credits reserved. No scheduled refresh. Proactive live polling disabled | Implemented rules |
-| Alternative enrichment (Quiet Nearby) | **Not modelled.** Upper bound: one Quiet Nearby request with nothing cached costs at most 12 credits (origin 3 + 3 candidates × 3). If 20 % of 100-MAU lookups also opened Quiet Nearby, the month-1 worst case would add ≤ 1,440 credits. Real cost is lower, because the origin is usually cached from the crowd sheet and candidates repeat. To be measured in real usage; the monthly limits cap it | Implemented limit of 3 |
-| Pools | Concentrated: Zipf (s = 1.1) over 2,000 popular venues. Dispersed: Zipf (s = 0.5) over 100,000 venues in 14 countries (500 and 40 venues for the 100-MAU database replay) | Model choice |
-| Prices | Pro Usage $99 + marginal tiers (fetched 2026-12-25); no discount applied | Pricing page |
+| Venue matching | One `forecast_new` per venue on first demand: 2 credits with data, 1 without. A typical-week view matches without a live call. No retry within the month (30-day cooldown). Ambiguous venues are modelled as supported, which slightly overestimates live calls | Implemented rules; costs measured |
+| Supported / live share | 60 % / 30 % (base). Sample sensitivity: 71 % / 60 % gives +1-29 % | Coverage: 22/31 matched, 6/10 live |
+| Live requests | At most one per venue per local hour, then shared. None while the cached week says closed. 24 h pause after 3 misses. Charged 1 (conservative; section 2.3 suggests misses are free) | Implemented rules |
+| Typical-week refresh | On demand only, when older than 14 days, 2 credits reserved; no scheduled refresh; proactive polling disabled | Implemented rules |
+| Quiet Nearby (cap approved 2026-12-26: ≤ 12 credits per uncached request) | 0, 1, 3 or 5 requests per participating user per month. The origin is served like a lookup (shared hourly cache). Then at most 3 of the 10 ranked alternatives without current live evidence are enriched. Unsupported candidates in cooldown cost 0. Candidates are either "popular" (warm cache) or "long tail" (cold) | Implemented rules (`router.quiet_nearby`) |
+| Pools | Concentrated: Zipf (s = 1.1) over 2,000 popular venues. Dispersed: Zipf (s = 0.5) over 100,000 venues in 14 countries (the 100-MAU database replay uses 40 and 500) | Model choice |
+| Prices | Pro Usage $99 + marginal tiers (fetched 2026-12-25), no discount | Pricing page |
+
+Calibration (100 MAU, real API and database with a mocked provider, 3 seeds, against the model):
+
+| | Database replay | Model |
+|---|---|---|
+| Concentrated, no Quiet Nearby | 226-344 | 251-359 |
+| Dispersed, no Quiet Nearby | 907-954 | 1,002-1,077 |
+| Concentrated, 3 QN per user | 338-450 | 340-493 |
+| Dispersed, 3 QN per user | 1,337-1,467 | 1,538-1,640 |
+
+The model matches or overestimates the replay, so it is conservative.
 
 ### 4.3 The 2,220-credit unoptimized baseline (100 MAU)
 
@@ -184,23 +193,27 @@ The baseline counts what an integration without mappings or caching would pay:
 * 35 % of lookups also open the typical week: 210 × a new forecast (2) → **420 credits**.
 * Total: **2,220 credits**.
 
-The baseline assumes every venue is supported, and it excludes Quiet Nearby. It is a reference point, not a
-real alternative design.
+The baseline assumes every venue is supported and excludes Quiet Nearby. With 3 Quiet Nearby requests per user at
+12 credits each, the naive figure becomes 4,380.
 
 ### 4.4 Projected monthly BestTime cost (Pro Usage, steady month, no discount)
 
-| MAU | Concentrated credits / $ | Dispersed credits / $ | Naive credits / $ |
-|---:|---|---|---|
-| 100 | 533 / $104 | 1,253 / $110 | 2,220 / $119 |
-| 1,000 | 2,760 / $124 | 11,369 / $197 | 22,200 / $262 |
-| 10,000 | 11,994 / $201 | 73,727 / $571 | 222,000 / $851 |
-| 100,000 | 36,371 / $347 | 404,099 / $1,033 | 2,220,000 / $2,849 |
+Each cell shows credits / $ per month. The two figures in the Quiet Nearby column are for "popular" and "long
+tail" candidates.
 
-* Incremental hosting cost is about $0; storage stays at or below 1.1 GB/month in the largest case. AWS credits do
-  not cover BestTime, so Plan A and Plan B are identical here. The full table, including month 1 and the "shared
-  cache only" column, is in cost policy § 14.1.
-* With the sample shares (71 % supported, 60 % live), steady costs rise by 1-29 %: for example $105 / $111 at
-  100 MAU, $445 / $1,125 at 100,000 MAU.
+| MAU | Concentrated, no QN | Concentrated, 3 QN/user | Dispersed, no QN | Dispersed, 3 QN/user | Naive, no QN | Naive, 3 QN/user |
+|---:|---|---|---|---|---|---|
+| 100 | 602 / $104 | 854-1,142 / $107-109 | 1,595 / $113 | 3,061-3,107 / $127 | 2,220 / $119 | 4,380 / $138 |
+| 1,000 | 2,920 / $125 | 4,133-5,214 / $136-146 | 14,253 / $215 | 25,251-26,408 / $281-287 | 22,200 / $262 | 43,800 / $392 |
+| 10,000 | 11,993 / $201 | 15,595-21,488 / $223-258 | 83,681 / $631 | 121,353-121,771 / $750-751 | 222,000 / $851 | 438,000 / $1,067 |
+| 100,000 | 36,371 / $347 | 41,150-48,625 / $376-421 | 403,893 / $1,033 | 648,619-676,576 / $1,278-1,306 | 2,220,000 / $2,849 | 4,380,000 / $5,009 |
+
+* Quiet Nearby averages **0.1-8.8 credits per request**, well under the 12-credit cap. The cost falls with scale and
+  concentration as candidates become cached. Dispersed traffic at low MAU is the expensive case, because most
+  candidates are first-time matches.
+* Sweeps for 1 and 5 requests per user, and the cache-hit ratios (2-96 %), are in cost policy § 14.1.
+* Incremental hosting cost is about $0; storage is ≤ 1.2 GB/month in the largest case. AWS credits do not cover
+  BestTime, so Plan A and Plan B are identical here.
 
 ## 5. Catalogue preservation
 
@@ -250,15 +263,22 @@ synthesized.
 
 ### A. Founder approvals (production)
 
-1. **Plan after the free credits.** Pro Usage is recommended because it includes live data; Pro Venues fits only
-   if demand stays within about 50 venues a month. Decide on redeeming the coupon only after BestTime confirms its
-   scope.
-2. Raising ROVA's credit limits above the Sprint 2 allowance (currently 100/100 per month) before launch.
-3. **Backup location**: approve the private release asset in `TirthC27/ROVA` (recommended, $0) or R2 or S3, and
-   the upload. Adopt the Sprint 2 dump as the venue-id baseline (`../DATABASE_RESTORE.md` § 4).
-4. Approve sending the clarification e-mail.
+Decided 2026-12-26:
+
+* The backup goes to the private `TirthC27/ROVA-DevData`, and that dump is the canonical venue baseline.
+* Quiet Nearby may use at most 12 credits per uncached request.
+
+Still open:
+
+1. **Create the empty private repository `TirthC27/ROVA-DevData`.** The sandbox token cannot (HTTP 403). An agent
+   then runs `backend/scripts/publish_catalogue_baseline.sh`, which uploads and re-verifies the dump.
+2. **Paid plan after the free credits.** Pro Usage is recommended because it includes live data. Decide on the
+   coupon once BestTime confirms its scope.
+3. Raising ROVA's credit limits above the Sprint 2 allowance (100/100 per month) before launch. With Quiet Nearby,
+   100 MAU may need up to ≈ 3,100 forecast credits per month (section 4.4).
+4. Send the clarification e-mail.
 5. Hand `KIRO_LOCAL_PROMPT_0.8.0.md` to Kiro Local.
-6. Optional: use query credits for typical-week reads (section 2.5) instead of forecast refreshes.
+6. Optional: use query credits for typical-week reads (section 2.5).
 
 ### B. Provider clarification (BestTime, `BESTTIME_CLARIFICATION_EMAIL.md`)
 
@@ -269,7 +289,7 @@ ids; scope of the coupon.
 ### C. Known technical limits (no action needed for closure)
 
 * The circuit breaker and the concurrency limit are per process.
-* The Quiet Nearby credit impact is bounded but not measured.
+* The Quiet Nearby credit impact is modelled (section 4.4) but not yet observed with real users.
 * Goa venues without a locality produce coarse queries.
 * The catalogue rebuild exposed a slow admin-attribution step, which is documented and not fixed here
   (`../venues/PRODUCTION_REPRODUCIBILITY.md`).

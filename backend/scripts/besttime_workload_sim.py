@@ -198,6 +198,7 @@ async def run_scenario(name: str, args: argparse.Namespace) -> dict:
     lat_uncached: list[float] = []
     statuses: dict[str, int] = {}
     venue_hours: set[tuple] = set()
+    qn_requests = qn_calls = 0
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://sim") as http:
         for t in times:
             clock.now = t
@@ -211,6 +212,11 @@ async def run_scenario(name: str, args: argparse.Namespace) -> dict:
             item = r.json()["items"][0]
             key = item["status"] if item["status"] != "unavailable" else f"unavailable:{item['reason']}"
             statuses[key] = statuses.get(key, 0) + 1
+            if rng.random() < args.qn_per_user / args.lookups_per_user:
+                before_qn = sum(fake.calls.values())
+                await http.get("/api/v1/quiet-nearby", params={"destination_id": str(did)})
+                qn_requests += 1
+                qn_calls += sum(fake.calls.values()) - before_qn
             if rng.random() < args.week_share:
                 await http.get("/api/v1/crowds/typical-week", params={"destination_id": str(did), "fetch": "demand"})
     async with sm() as session:
@@ -248,6 +254,8 @@ async def run_scenario(name: str, args: argparse.Namespace) -> dict:
         "typical_week_opens": week_lookups,
         "unique_venues_requested": int(unique or 0),
         "distinct_venue_hours_with_live_demand": len(venue_hours),
+        "quiet_nearby_requests": qn_requests,
+        "quiet_nearby_upstream_calls": qn_calls,
         "supported_venues": sum(1 for ok, _ in fake.profile.values() if ok),
         "live_venues": sum(1 for v in fake.live_profile.values() if v),
         "upstream_calls": dict(fake.calls),
@@ -287,6 +295,7 @@ async def main() -> int:
     ap.add_argument("--live-share", type=float, default=0.3)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--scenarios", default="concentrated,dispersed")
+    ap.add_argument("--qn-per-user", type=float, default=0.0, help="Quiet Nearby requests per participating user/month")
     args = ap.parse_args()
     os.environ["ROVA_DATABASE_URL"] = args.db_url
     os.environ.setdefault("ROVA_LOG_LEVEL", "WARNING")

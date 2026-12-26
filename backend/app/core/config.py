@@ -108,7 +108,8 @@ class Settings(BaseSettings):
     # Abuse protection for requests that may trigger a billable call (cache hits are not limited by these).
     besttime_user_daily_triggers: int = Field(default=30, ge=1)
     besttime_ip_hourly_triggers: int = Field(default=30, ge=1)
-    besttime_quiet_nearby_max_enrichments: int = Field(default=3, ge=0, le=10)
+    # Founder cap 2026-12-26: <= 12 credits per uncached Quiet Nearby request = origin (3) + 3 alternatives x 3.
+    besttime_quiet_nearby_max_enrichments: int = Field(default=3, ge=0, le=3)
     besttime_circuit_failure_threshold: int = Field(default=5, ge=1)
     besttime_circuit_open_seconds: int = Field(default=300, ge=10, le=3600)
     besttime_singleflight_wait_seconds: float = Field(default=25.0, ge=1.0, le=60.0)

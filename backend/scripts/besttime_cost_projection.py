@@ -34,21 +34,30 @@ class Scenario:
     name: str
     pool: int
     zipf_s: float
+    neighbours: str = "popular"  # Quiet Nearby candidates: "popular" (Zipf) or "long_tail" (uniform over the pool)
+
+
+QN_MAX = 3  # ROVA_BESTTIME_QUIET_NEARBY_MAX_ENRICHMENTS
+QN_CANDIDATES = 10  # nearby alternatives ranked per request (API default limit)
 
 
 def zipf_weights(n: int, s: float) -> list[float]:
     return [1 / (r + 1) ** s for r in range(n)]
 
 
-def simulate(mau: int, sc: Scenario, a: argparse.Namespace, seed: int, policy: str, warm: bool = False) -> dict:
+def simulate(
+    mau: int, sc: Scenario, a: argparse.Namespace, seed: int, policy: str, warm: bool = False, qn_per_user: float = 0.0
+) -> dict:
     """One simulated month. warm=True replays a previous month first (mappings, cooldowns and weeks persist) and
-    reports only the second month: the steady state of an app whose venues were already matched."""
+    reports only the second month. qn_per_user = Quiet Nearby requests (with a selected origin) per participating
+    user per month; each enriches at most QN_MAX candidates without current evidence, as the API does."""
     import bisect
 
     rng = random.Random(seed)
     users = round(mau * a.crowd_share)
     lookups = users * a.lookups_per_user
     weeks = round(lookups * a.week_share)
+    qns = round(users * qn_per_user)
     cum, tot = [], 0.0
     for w in zipf_weights(sc.pool, sc.zipf_s):
         tot += w
@@ -56,15 +65,19 @@ def simulate(mau: int, sc: Scenario, a: argparse.Namespace, seed: int, policy: s
     months = 2 if warm else 1
     events = [(rng.random() * 30 * months, rng.choice(HOURS), "live") for _ in range(lookups * months)]
     events += [(rng.random() * 30 * months, rng.choice(HOURS), "week") for _ in range(weeks * months)]
+    events += [(rng.random() * 30 * months, rng.choice(HOURS), "qn") for _ in range(qns * months)]
     events.sort()
     start = 30.0 if warm else 0.0
     profile: dict[int, tuple[bool, bool]] = {}
     mapped: set[int] = set()
     week_at: dict[int, float] = {}
     live_until: dict[int, float] = {}
+    live_ok_until: dict[int, float] = {}
     streak: dict[int, int] = {}
+    neighbours: dict[int, list[int]] = {}
     cr = {"forecast_new": 0, "forecast_refresh": 0, "live": 0}
     calls = {"forecast_new": 0, "forecast_refresh": 0, "live": 0}
+    qn = {"requests": 0, "credits": 0, "zero_credit": 0}
     unique: set[int] = set()
     served = hits = 0
 
@@ -73,19 +86,13 @@ def simulate(mau: int, sc: Scenario, a: argparse.Namespace, seed: int, policy: s
             calls[op] += 1
             cr[op] += credits
 
-    for day, hour, kind in events:
-        v = bisect.bisect(cum, rng.random() * tot)
-        t = math.floor(day) * 24 + hour + (day % 1) * 0.999
-        count = day >= start
+    def pick() -> int:
+        return bisect.bisect(cum, rng.random() * tot)
+
+    def lookup(v: int, t: float, count: bool) -> None:
+        """ensure_fresh(want_live=True): match once, then live at most once per venue-hour."""
         if count:
             unique.add(v)
-            served += 1
-        before = sum(calls.values())
-        if policy == "naive":
-            spend("forecast_new", 2, count)
-            if kind == "live":
-                spend("live", 1, count)
-            continue
         if v not in profile:
             profile[v] = (rng.random() < a.supported_share, rng.random() < a.live_share)
         supported, has_live = profile[v]
@@ -93,23 +100,72 @@ def simulate(mau: int, sc: Scenario, a: argparse.Namespace, seed: int, policy: s
             mapped.add(v)
             spend("forecast_new", 2 if supported else 1, count)
             week_at[v] = t
-        elif supported and kind == "week" and t - week_at[v] > 14 * 24:
-            spend("forecast_refresh", 2, count)
-            week_at[v] = t
-        elif supported and kind == "live" and live_until.get(v, -1) <= t:
-            spend("live", 1, count)
-            if has_live or policy == "shared":
-                live_until[v] = math.floor(t) + 1
-                streak[v] = 0
+        if not supported or live_until.get(v, -1) > t:
+            return
+        spend("live", 1, count)
+        if has_live or policy == "shared":
+            live_until[v] = math.floor(t) + 1
+            if has_live:
+                live_ok_until[v] = live_until[v]
+            streak[v] = 0
+        else:
+            streak[v] = streak.get(v, 0) + 1
+            live_until[v] = t + 24 if streak[v] >= a.live_streak else math.floor(t) + 1
+
+    for day, hour, kind in events:
+        t = math.floor(day) * 24 + hour + (day % 1) * 0.999
+        count = day >= start
+        before = sum(cr.values())
+        v = pick()
+        if count:
+            served += 1
+        if policy == "naive":
+            if kind == "qn":  # origin + QN_MAX candidates, each forecast + live, no cache
+                spend("forecast_new", 2 * (1 + QN_MAX), count)
+                spend("live", 1 + QN_MAX, count)
             else:
-                streak[v] = streak.get(v, 0) + 1
-                live_until[v] = t + 24 if streak[v] >= a.live_streak else math.floor(t) + 1
-        if count and sum(calls.values()) == before:
+                spend("forecast_new", 2, count)
+                if kind == "live":
+                    spend("live", 1, count)
+        elif kind == "week":
+            if count:
+                unique.add(v)
+            if v not in profile:
+                profile[v] = (rng.random() < a.supported_share, rng.random() < a.live_share)
+            if v not in mapped:  # typical-week demand matches without a live call (want_live=False)
+                mapped.add(v)
+                spend("forecast_new", 2 if profile[v][0] else 1, count)
+                week_at[v] = t
+            elif profile[v][0] and t - week_at[v] > 14 * 24:
+                spend("forecast_refresh", 2, count)
+                week_at[v] = t
+        elif kind == "live":
+            lookup(v, t, count)
+        else:
+            lookup(v, t, count)  # the origin
+            if v not in neighbours:
+                nrng = random.Random(seed * 1_000_003 + v)
+                neighbours[v] = [
+                    (bisect.bisect(cum, nrng.random() * tot) if sc.neighbours == "popular" else nrng.randrange(sc.pool))
+                    for _ in range(QN_CANDIDATES)
+                ]
+            todo = [n for n in neighbours[v] if n != v and live_ok_until.get(n, -1) <= t][:QN_MAX]
+            for n in todo:
+                lookup(n, t, count)
+        spent = sum(cr.values()) - before
+        if count and kind == "qn":
+            qn["requests"] += 1
+            qn["credits"] += spent
+            qn["zero_credit"] += spent == 0
+        if count and spent == 0:
             hits += 1
     return {
         "users_requesting_crowd": users,
         "crowd_lookups": lookups,
         "typical_week_opens": weeks,
+        "quiet_nearby_requests": qn["requests"],
+        "quiet_nearby_credits": qn["credits"],
+        "quiet_nearby_zero_credit_share": round(qn["zero_credit"] / qn["requests"], 3) if qn["requests"] else None,
         "unique_venues": len(unique),
         "external_calls": calls,
         "external_calls_total": sum(calls.values()),
@@ -139,6 +195,49 @@ def storage_bytes(unique_venues: int, calls_total: int) -> dict:
         "db_bytes_ledger_per_month": calls_total * 370,
         "db_bytes_demand_per_month": unique_venues * 30 * 220,
     }
+
+
+def qn_sweep(a: argparse.Namespace, scen: dict[str, Scenario], maus: list[int]) -> list[dict]:
+    """Quiet Nearby on top of the base workload: requests per participating user per month x candidate locality."""
+    rows = []
+    for mau in maus:
+        for sc in scen.values():
+            for mode in ("popular", "long_tail"):
+                sc2 = Scenario(sc.name, sc.pool, sc.zipf_s, mode)
+                for qpu in (0, 1, 3, 5):
+                    row: dict = {"mau": mau, "scenario": sc.name, "candidates": mode, "qn_per_user": qpu}
+                    for label, policy, warm in (
+                        ("naive", "naive", False),
+                        ("month1", "shared_demand", False),
+                        ("steady", "shared_demand", True),
+                    ):
+                        runs = [simulate(mau, sc2, a, seed, policy, warm, qpu) for seed in range(a.runs)]
+                        m = {
+                            k: round(sum(r[k] for r in runs) / len(runs))
+                            for k in (
+                                "credits_total",
+                                "quiet_nearby_requests",
+                                "quiet_nearby_credits",
+                                "external_calls_total",
+                            )
+                        }
+                        m["cache_hit_ratio"] = round(sum(r["cache_hit_ratio"] for r in runs) / len(runs), 3)
+                        z = [
+                            r["quiet_nearby_zero_credit_share"]
+                            for r in runs
+                            if r["quiet_nearby_zero_credit_share"] is not None
+                        ]
+                        m["qn_zero_credit_share"] = round(sum(z) / len(z), 3) if z else None
+                        m["qn_credits_per_request"] = (
+                            round(m["quiet_nearby_credits"] / m["quiet_nearby_requests"], 2)
+                            if m["quiet_nearby_requests"]
+                            else None
+                        )
+                        m["pro_usage_usd"] = round(pro_usage(m["credits_total"]), 2)
+                        row[label] = m
+                    row["qn_worst_case_credits"] = 12 * row["steady"]["quiet_nearby_requests"]
+                    rows.append(row)
+    return rows
 
 
 def main() -> int:
@@ -202,7 +301,20 @@ def main() -> int:
                 "usd_pro_usage": round(pro_usage(n) - pro_usage(sd), 2),
             }
             out["results"].append(row)
+    if not a.calibrate:
+        out["quiet_nearby"] = qn_sweep(a, scen, maus)
     Path(a.out).write_text(json.dumps(out, indent=1))
+    for r in out.get("quiet_nearby", []):
+        print(
+            "QN",
+            r["mau"],
+            r["scenario"],
+            r["candidates"],
+            r["qn_per_user"],
+            r["steady"]["credits_total"],
+            r["steady"]["qn_credits_per_request"],
+            r["steady"]["pro_usage_usd"],
+        )
     for r in out["results"]:
         print(
             r["mau"],
