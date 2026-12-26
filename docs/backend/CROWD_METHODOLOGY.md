@@ -5,7 +5,7 @@
 | Status | Source | Claim | Never claimed |
 |---|---|---|---|
 | `observed` | Authorized source with real counts (operator gate counts, etc.) | Level from count/capacity (or the source's level); `estimated_visitors` = the reported count | Counts for places the source does not cover |
-| `estimated` | ROVA users with a current location authorization | **Relative busyness at this place compared with its own recent history** | Visitor numbers, percentages of capacity, whole-venue attendance |
+| `estimated` | ROVA users with a current location authorization (legacy window pipeline) | **Relative busyness at this place compared with its own recent history**. Not published by default (Sprint 3, see below) | Visitor numbers, percentages of capacity, whole-venue attendance |
 | `predicted` | Validated historical model (Plus) | Expected level per hour plus best time to visit | Predictions for places without enough validated history |
 | `unavailable` | — | "We don't have reliable information right now" | **Quiet, empty or zero visitors** |
 
@@ -13,14 +13,17 @@
 
 1. **Authorization**: fixes are accepted only from users whose unified location authorization is `granted` under the current disclosure version (AUTHENTICATION.md). Contribution is automatic while location is authorized; revoking location stops it and deletes retained raw fixes. _(Superseded 2026-12-17: the separate optional `location_contribution` consent.)_
 2. **Validation**: fixes older than 10 min, more than 1 min in the future, or with accuracy worse than 100 m are discarded.
-3. **Minimisation**: each fix is matched to the nearest active destination whose geofence contains it. Unmatched
+3. **Minimisation**: each fix is matched to the nearest active destination whose geofence contains it. Sprint 3 disables
+   this coordinate route by default (`LEGACY_COORDINATE_OBSERVATIONS_ENABLED=false`, 503 when off). Venue presence
+   (section below) replaces it for the app. Unmatched
    fixes are discarded and never stored. What is stored is `(destination, 15-min window, HMAC(secret, user id, date))`.
    There are no coordinates and no user id. The hash changes every day, so contributors cannot be linked
    across days. The row is deleted after 48 h.
 4. **De-duplication**: the unique key `(destination, window, hash)` counts each contributor once per window.
    Rate limit: 60 fixes per user per hour.
 5. **Aggregation** (every 5 min, last two completed windows): distinct contributors per destination and window.
-   **Counts below k = 5 are suppressed** (stored as NULL, never published).
+   **Counts below k = 10 are suppressed** (stored as NULL, never published). Sprint 3 raised k from 5 to 10
+   (`CROWD_MIN_COHORT`, one threshold for all ROVA community data).
 6. **Level**: the percentile of the current count within the destination's publishable (≥ k) windows of the
    last 28 days. Suppressed windows are excluded (ADR-B019). At least 12 such windows are required. Thresholds: ≤ 40th percentile = low,
    ≤ 80th = moderate, otherwise high.
@@ -28,6 +31,25 @@
    Clients receive `sample_size_band` internally only. The public response has no counts.
 8. **Publication**: `crowd_conditions` is valid for 60 min after the window ends (`valid_until`). After that the
    API reports `unavailable` with reason `stale`.
+
+## Venue presence (Sprint 3)
+
+Presence is a separate input from the window pipeline above. It is specified in contract 0.9.0 and documented in
+[geofencing/PRESENCE_HEARTBEAT.md](geofencing/PRESENCE_HEARTBEAT.md).
+
+* **Unit of count.** Distinct accounts with an unexpired current record at the venue. One account counts at one venue
+  at a time. Heartbeats update that record and never add a visitor.
+* **Expiry.** A record stops counting 45 minutes after its last accepted confirmation (fresh 30 min, grace 15 min).
+  A missed heartbeat is not an exit. It only means that presence can no longer be confirmed.
+* **Threshold.** Fewer than 10 distinct contributors returns `insufficient_data` (`below_threshold`). No count, identity
+  or per-user time is returned.
+* **Bands.** `contributor_band` is `10-24`, `25-99` or `100+`. `freshness` is `fresh` when at least 10 contributors were
+  confirmed in the last 30 minutes, otherwise `recent`.
+* **Display.** Off by default (`PRESENCE_PUBLIC_ENABLED=false`, response `display_disabled`).
+* **Meaning.** Counts describe participating ROVA users only. They are not the total number of people at the place, not
+  a footfall multiplier, and not a prediction. No venue is classified as quiet because it has no participating user.
+* **Storage.** Presence never writes `crowd_aggregates` or `crowd_conditions`, so it does not change BestTime values or
+  the heatmap.
 
 ## Sampling bias and calibration
 

@@ -534,6 +534,17 @@ A001–A099 platform, A100–A199 design/brand, A200–A299 contract/data, A300�
 Owner decision: footprint points are exclusive to approved creators. The `ROVA_FOOTPRINT_POINTS_SCOPE` switch
 was removed.
 
+### ADR-A410: Background venue monitoring (reverses the background part of ADR-A307)
+* **Status**: Proposed (Sprint 3, contract 0.9.0 §10). Takes effect only with founder approval (B-38) and the Google Play
+  background-location declaration and prominent disclosure review (B-36). Until then LIVE stays foreground only.
+* **Decision**: Android may request `ACCESS_BACKGROUND_LOCATION` after the disclosure, and only with fine location, server
+  authorization `granted` and the 18+ self-declaration. Native circular geofences are wake-up signals only. Each wake-up
+  takes one bounded fix, checked locally against the venue polygon. No foreground service, no exact alarms, no periodic
+  location updates, and no FCM-triggered location checks.
+* **Consequences**: ADR-A307's foreground-only rule is superseded for venue monitoring. The permission state machine and
+  `AndroidLocationPermissionController` states are unchanged. The manifest gains `RECEIVE_BOOT_COMPLETED` and the
+  geofence and boot receivers. Details: docs/backend/geofencing/ANDROID.md.
+
 ### ADR-A415: The demo flavour uses Kiro Cloud's demo backend; the in-app demo backend is retired
 * **Date**: 2026-12-18.
 * **Context**: Kiro Cloud has published contract 0.3.0 and a runnable demo environment (`docs/HANDOVER_KIRO_LOCAL.md`). It provides real Goa data (303 places), simulated crowds, demo sign-in (`POST /auth/demo`), simulated payments (`provider: demo`) and real map packages. The owner asked us to connect the demo APK to it and not to duplicate backends.
@@ -733,3 +744,16 @@ was removed.
   compared across venues.
 * **Consequences**: contract 0.8.0 (additive). Proactive polling exists but is off. Circuit breaker and concurrency
   limit are per process. Details: docs/backend/besttime/README.md.
+
+### ADR-B032: Venue presence is one current record per account; the server stores a client claim
+* **Decision**: Presence is stored in `sensitive.venue_presence` with the keyed hash of the account as primary key, so each
+  account has at most one current venue. Event hashes are kept for 48 hours in `sensitive.presence_events`. Heartbeats
+  update the record and never add a visitor. Ingestion, consent withdrawal and account deletion share one per-account
+  transaction-level advisory lock taken before authorization. Public display is off by default. The server does not
+  verify physical location.
+* **Why**: The window table `sensitive.crowd_observations` counts one row per window and cannot be refreshed by a
+  heartbeat (audit §14.3). SPEC_V2 §16 requires one current record per contributor and venue. The database lock avoids
+  Redis and a distributed lock (directive §1, finding 16).
+* **Consequences**: Additive migration 0012 (contract §8). `POST /crowds/observations` (coordinate matching) is disabled
+  unless `LEGACY_COORDINATE_OBSERVATIONS_ENABLED=true`. Threshold for any published community figure is 10 distinct
+  contributors (`CROWD_MIN_COHORT`). Presence never writes aggregates or conditions. Details: docs/backend/geofencing/.

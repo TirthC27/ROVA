@@ -32,6 +32,38 @@ contributions it still holds. You can also use ROVA without location by choosing
 * Foreground use only. Background location collection is not part of this flow; it would need a separate
   Google Play prominent disclosure and an owner decision.
 
+## Sprint 3 visit-based draft (NOT APPROVED, for owner and legal review)
+
+This draft covers background venue detection, which Sprint 3 specifies (contract 0.9.0 §7, §10, §19). It replaces the
+foreground-only wording above only after the owner approves it, gives it a new version id, and the Play background
+location declaration is made (ADR-A410). Until then, the foreground-only text stays in force.
+
+**Venue visits in the background**
+ROVA can notice when you enter a mapped place, such as a beach, park or market, while background location is allowed.
+Your phone checks the place's outline on the phone itself. Your exact position is not sent for this. When your phone
+confirms you are inside a place, ROVA sends one short message with the place, the time rounded to five minutes and a
+rough accuracy band. While you stay, it confirms again about every half hour. Your visit stops counting 45 minutes after
+the last confirmation. Nothing is sent when you leave.
+
+**Area downloads**
+To know which places are nearby, ROVA downloads place outlines for the rough area around you (about 11 km square). It
+asks for an area, not for your position.
+
+**You stay in control**
+You can turn off background location in Android settings, or withdraw consent in ROVA at any time. Withdrawing removes
+ROVA's record of your current visit and stops downloads. You can use ROVA fully without background location.
+
+**Age**
+Visit detection is for people aged 18 or over. Confirm your age in the settings to turn it on. (Owner and legal to
+approve the wording and the approach. See B-29.)
+
+### Rules for this draft
+
+* Its version id is not chosen. `ROVA_LOCATION_DISCLOSURE_VERSION` stays empty in live until an approved version exists.
+* A change from the foreground-only text needs a new version. Existing grants become `reauthorization_required`.
+* The Google Play background-location declaration and prominent disclosure review are required before release. They are
+  listed in DEVELOPMENT_STATUS.md, "External blockers and approvals".
+
 ## Owner / legal review points
 
 * **Bundled purposes.** India's DPDP Act 2023 and the GDPR expect consent that is specific to its purposes.
