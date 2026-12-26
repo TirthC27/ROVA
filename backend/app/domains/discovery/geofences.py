@@ -6,9 +6,12 @@ The server receives a coarse grid cell id (about 11 km) or a venue id, never a d
 
 from __future__ import annotations
 
+import gzip
+import hashlib
 import json
 import uuid
-from typing import Any
+from collections import OrderedDict
+from typing import Any, NamedTuple
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -33,10 +36,13 @@ _ELIGIBLE = """
     AND d.category <> ALL(CAST(:disabled_categories AS text[]))
     AND d.id <> ALL(CAST(:disabled_ids AS uuid[]))
 """
-# Greatest geodesic distance from the centroid to any vertex, plus 50 m, at least 100 m.
+# Greatest geodesic distance from the centroid to any vertex, plus 50 m, at least 100 m. The farthest vertex is on
+# the convex hull, so only hull vertices are measured. OFFSET 0 keeps the centroid and hull computed once per venue.
 _RADIUS_M = """
-    greatest(100, ceil((SELECT max(ST_Distance(ST_Centroid(d.boundary::geometry)::geography, dp.geom::geography))
-                        FROM ST_DumpPoints(d.boundary::geometry) AS dp)) + 50)
+    greatest(100, ceil((SELECT max(ST_Distance(h.c, dp.geom::geography))
+                        FROM (SELECT ST_Centroid(d.boundary::geometry)::geography AS c,
+                                     ST_ConvexHull(d.boundary::geometry) AS hull OFFSET 0) AS h,
+                             ST_DumpPoints(h.hull) AS dp)) + 50)
 """
 _VERSION = "left(md5(ST_AsBinary(d.boundary)), 16)"
 
@@ -75,6 +81,25 @@ CELL_SQL = text(f"""
 """)  # noqa: S608 - module constants only; values are bound
 
 
+# Changes whenever a row that a cell body is built from is added, updated or removed (xmin is the row version).
+FINGERPRINT_SQL = text("""
+    SELECT md5(coalesce(string_agg(d.id::text || ':' || d.xmin::text, ',' ORDER BY d.id), ''))
+           || coalesce((SELECT s.xmin::text FROM data_sources s WHERE s.key = :source_key), '')
+    FROM destinations d
+    WHERE ST_Intersects(d.location, ST_MakeEnvelope(:min_lon, :min_lat, :max_lon, :max_lat, 4326)::geography)
+""")
+
+
+class CellPayload(NamedTuple):
+    body: bytes
+    gzipped: bytes
+    etag: str  # quoted strong validator of `body`
+
+
+CELL_CACHE_MAX_BYTES = 32 * 1024 * 1024  # per process; the densest catalogue cell takes about 1.3 MB
+_cell_cache: OrderedDict[str, tuple[tuple[str, ...], CellPayload]] = OrderedDict()
+
+
 def _eligibility_params() -> dict[str, Any]:
     s = get_settings()
     return {
@@ -110,6 +135,45 @@ def cell_params(cell: str) -> dict[str, Any]:
     }
 
 
+def _policy() -> PresencePolicy:
+    s = get_settings()
+    return PresencePolicy(
+        min_dwell_seconds=s.presence_min_dwell_seconds,
+        heartbeat_interval_seconds=s.presence_heartbeat_seconds,
+        fresh_window_seconds=s.presence_fresh_seconds,
+        expiry_grace_seconds=s.presence_grace_seconds,
+        queue_expiry_seconds=s.presence_queue_expiry_seconds,
+        observation_bucket_seconds=s.presence_bucket_seconds,
+        max_accuracy_m=s.presence_max_accuracy_m,
+    )
+
+
+def encode_payload(response: GeofenceCellResponse) -> CellPayload:
+    body = response.model_dump_json().encode()
+    return CellPayload(body, gzip.compress(body, 6, mtime=0), f'"{hashlib.sha256(body).hexdigest()[:32]}"')
+
+
+async def cell_payload(session: AsyncSession, cell: str) -> CellPayload:
+    """The serialized cell, rebuilt only when its rows or the settings it depends on change.
+
+    Every call reads the row fingerprint, so a cached body is never served after a committed change. The
+    fingerprint is read before the body: a concurrent commit can only cause one extra rebuild.
+    """
+    params = cell_params(cell)
+    fingerprint = await session.scalar(FINGERPRINT_SQL, {**params, "source_key": OSM_SOURCE["key"]})
+    key = (str(fingerprint), repr(params), _policy().model_dump_json(), get_settings().open_data_url or "")
+    cached = _cell_cache.get(cell)
+    if cached and cached[0] == key:
+        _cell_cache.move_to_end(cell)
+        return cached[1]
+    payload = encode_payload(await cell_response(session, cell))
+    _cell_cache[cell] = (key, payload)
+    _cell_cache.move_to_end(cell)
+    while sum(len(p.body) + len(p.gzipped) for _, p in _cell_cache.values()) > CELL_CACHE_MAX_BYTES:
+        _cell_cache.popitem(last=False)
+    return payload
+
+
 async def cell_response(session: AsyncSession, cell: str) -> GeofenceCellResponse:
     s = get_settings()
     rows = (await session.execute(CELL_SQL, cell_params(cell))).all()
@@ -133,14 +197,6 @@ async def cell_response(session: AsyncSession, cell: str) -> GeofenceCellRespons
             for r in rows[: s.presence_cell_max_venues]
         ],
         truncated=len(rows) > s.presence_cell_max_venues,
-        policy=PresencePolicy(
-            min_dwell_seconds=s.presence_min_dwell_seconds,
-            heartbeat_interval_seconds=s.presence_heartbeat_seconds,
-            fresh_window_seconds=s.presence_fresh_seconds,
-            expiry_grace_seconds=s.presence_grace_seconds,
-            queue_expiry_seconds=s.presence_queue_expiry_seconds,
-            observation_bucket_seconds=s.presence_bucket_seconds,
-            max_accuracy_m=s.presence_max_accuracy_m,
-        ),
+        policy=_policy(),
         attributions=[attribution(osm)],
     )

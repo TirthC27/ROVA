@@ -7,6 +7,7 @@ import math
 import uuid
 
 from app.core.config import get_settings
+from app.domains.discovery import geofences
 from tests import factories as f
 
 URL = "/api/v1/geofences"
@@ -188,6 +189,50 @@ async def test_etag_revalidation_and_boundary_version_follow_the_geometry(client
     changed = await client.get(URL, params={"cell": CELL}, headers={"If-None-Match": etag})
     assert changed.status_code == 200 and changed.headers["etag"] != etag
     assert changed.json()["venues"][0]["boundary_version"] != version
+
+
+async def test_compressed_and_identity_responses_carry_the_same_document(client, session):
+    await venue(session, "A")
+    await venue(session, "B", lat=LAT + 0.01)
+    plain = await client.get(URL, params={"cell": CELL}, headers={"Accept-Encoding": "identity"})
+    packed = await client.get(URL, params={"cell": CELL}, headers={"Accept-Encoding": "br, gzip"})
+    refused = await client.get(URL, params={"cell": CELL}, headers={"Accept-Encoding": "gzip;q=0"})
+    assert "content-encoding" not in plain.headers and "content-encoding" not in refused.headers
+    assert packed.headers["content-encoding"] == "gzip"
+    assert int(packed.headers["content-length"]) < len(plain.content)
+    assert packed.content == plain.content and len(plain.json()["venues"]) == 2  # httpx decompresses
+    assert packed.headers["etag"] == "W/" + plain.headers["etag"]
+    for r in (plain, packed):
+        assert r.headers["vary"] == "Accept-Encoding"
+        for encoding in ("identity", "gzip"):
+            again = await client.get(
+                URL, params={"cell": CELL}, headers={"Accept-Encoding": encoding, "If-None-Match": r.headers["etag"]}
+            )
+            assert again.status_code == 304 and again.content == b""
+
+
+async def test_cached_cell_is_rebuilt_only_when_its_rows_or_settings_change(client, session, monkeypatch):
+    first = await venue(session, "First")
+    built = []
+    original = geofences.cell_response
+
+    async def counting(db, cell_id):
+        built.append(cell_id)
+        return await original(db, cell_id)
+
+    monkeypatch.setattr(geofences, "cell_response", counting)
+    assert ids(await cell(client)) == ids(await cell(client)) == {str(first)} and len(built) == 1
+
+    second = await venue(session, "Second", lat=LAT + 0.01)
+    assert ids(await cell(client)) == {str(first), str(second)} and len(built) == 2
+    await f.raw(session, "update destinations set status = 'inactive' where id = :id", id=first)
+    await session.commit()
+    assert ids(await cell(client)) == {str(second)} and len(built) == 3
+    await f.raw(session, "delete from destinations where id = :id", id=second)
+    await session.commit()
+    assert ids(await cell(client)) == set() and len(built) == 4
+    monkeypatch.setattr(get_settings(), "presence_heartbeat_seconds", 3600)
+    assert (await cell(client))["policy"]["heartbeat_interval_seconds"] == 3600 and len(built) == 5
 
 
 async def test_cap_validation_and_rate_limit(client, session, monkeypatch):

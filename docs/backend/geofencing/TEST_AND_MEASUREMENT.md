@@ -1,7 +1,7 @@
 # Sprint 3 tests, fixtures and measurements
 
 > **Status.** Fixtures, the measurement harness, backend and Android tests, and the sandbox measurements are complete
-> for the implementation on `backend/sprint3-geofencing-heartbeat` (head `da820b9`). The measurements ran on the
+> for the implementation on `backend/sprint3-geofencing-heartbeat` (head `da820b9`); §4 was re-measured at the technical closure. The measurements ran on the
 > sandbox, not on production hardware, and no physical device was used. Every number below is labelled **measured**,
 > **simulated** or **projected**. The summary is in [SPRINT3_REPORT.md](SPRINT3_REPORT.md).
 
@@ -132,53 +132,284 @@ The cost tests are assertions in the test files, not a separate harness:
 | No continuous coordinate uploads | Serialized event contains no `lat`, `lon`, accuracy metres | presence schema test, `check_fixtures.py` |
 | No repeated counting | Heartbeats do not add visitors | H02, H03, H06, H21 |
 
-## 4. Densest-cell benchmark (directive §4)
+## 4. `GET /geofences` benchmark (closure directive §5 and §6)
 
-Measures the final geofence cell query (`backend/scripts/geofencing_measure/geofence_cell_query.sql`, contract §3-§4) on
-the densest cells of the restored catalogue (most eligible venues per cell), plus the Goa and Mumbai reference cells.
+Before: code at `943e327`. After: gzip, an in-process response cache and a cheaper radius expression (below). Every
+number in this section is **measured** on the sandbox. It is not production hardware.
+
+### 4.1 Environment
+
+* Host: 8 vCPU (Intel Xeon Platinum 8488C), 30.8 GiB RAM, Linux 6.1, shared with the load generator.
+* PostgreSQL 16.10, PostGIS 3.4.3 (GEOS 3.12.2), Python 3.12.16. `shared_buffers` 128 MB, `work_mem` 4 MB,
+  `effective_cache_size` 4 GB, `max_connections` 100, `max_parallel_workers_per_gather` 2, `jit` on.
+* Database: restored canonical catalogue, 1,199,311 active venues, about 3.0 GB, migration `0012`. The benchmark
+  only reads it. No venue IDs changed and no catalogue was rebuilt.
+* API: one uvicorn worker, rate limits off, no Redis.
+
+Indexes on `destinations`:
+
+| Index | Size | Role |
+|---|---:|---|
+| `idx_destinations_location` | 81 MB | used by both queries (GiST on `location`) |
+| `ix_destinations_country_status` | 10 MB | not used here |
+| `ix_destinations_hidden_gem` | 0 MB | not used here |
+| `ix_destinations_name_trgm` | 94 MB | not used here |
+| `ix_destinations_place_id` | 15 MB | not used here |
+| `pk_destinations` | 47 MB | not used here |
+| `uq_destinations_source_ref` | 82 MB | not used here |
+
+### 4.2 Reproduce
+
+From `backend/`, with the catalogue restored (`docs/backend/DATABASE_RESTORE.md`) into the sandbox cluster:
 
 ```
-# Plan only. No database connection. Safe to run at any time.
-python3 backend/scripts/geofencing_measure/bench_cell_query.py --plan-only
+uv sync --frozen
+scripts/with_local_pg.sh uv run python scripts/geofencing_measure/bench_cell_query.py --out /tmp/after.json
 
-# Measurement. Read-only. Uses the database URL from the named environment variable (never printed).
-python3 backend/scripts/geofencing_measure/bench_cell_query.py --top 5 --repeat 20 \
-  --database-url-env ROVA_DATABASE_URL --out <path outside the repository>/densest_cells.json
+# Before: the same script against a checkout of the previous code.
+git worktree add --detach /tmp/rova-before 943e327
+scripts/with_local_pg.sh uv run python scripts/geofencing_measure/bench_cell_query.py \
+  --app-dir /tmp/rova-before/backend --out /tmp/before.json
+git worktree remove /tmp/rova-before
 ```
 
-Output per cell: rows returned, truncation at the 1,000 cap, total GeoJSON bytes, wall-clock P50, P95, P99 and median
-over 20 runs after 2 warm-ups, the `EXPLAIN ANALYZE` execution time, and the index names used. Every output is
-`measured`.
+The script imports `CELL_SQL`, the fingerprint query and the serializer from the application, so it holds no copy of
+the SQL. `--modes db,http,cold` selects parts of the run. `cold` restarts the local PostgreSQL cluster and evicts its
+files from the OS page cache with `posix_fadvise`.
 
-**Measured results (sandbox, restored catalogue, 2026-12-26).** 100 timed runs per cell after 5 warm-ups. Every plan is an
-index scan on `idx_destinations_location`, and every buffer was a shared hit (warm cache, no cold-cache run).
-The first five rows are the densest cells. The last three are the Goa and Mumbai reference cells.
+### 4.3 Optimizations, in the directive's order
 
-| Cell | Venues | GeoJSON bytes | SQL P50 / P95 / P99 (ms) | `EXPLAIN ANALYZE` (ms) | Buffers |
-|---|---:|---:|---|---:|---:|
-| `g1:1388:1823` | 933 | 698,975 | 370.3 / 388.1 / 391.7 | 371.7 | 36,884 |
-| `g1:1415:1798` | 606 | 377,185 | 165.0 / 177.2 / 179.8 | 168.3 | 11,634 |
-| `g1:1413:1923` | 582 | 203,754 | 67.3 / 71.0 / 75.0 | 63.9 | 739 |
-| `g1:561:3312` | 571 | 370,744 | 253.0 / 262.9 / 268.8 | 249.9 | 31,545 |
-| `g1:561:3311` | 567 | 290,103 | 88.7 / 93.8 / 106.5 | 86.2 | 943 |
-| `g1:1055:2537` (Goa) | 25 | 16,583 | 7.3 / 7.9 / 8.5 | 6.0 | 53 |
-| `g1:1089:2528` (Mumbai) | 100 | 29,387 | 10.3 / 11.6 / 12.0 | 8.5 | 135 |
-| `g1:1091:2528` (Mumbai) | 149 | 42,798 | 242.1 / 251.0 / 256.6 | 246.8 | 43,843 |
+| Step | Result |
+|---|---|
+| 1. HTTP compression | **Applied** to this route only: gzip level 6 when `Accept-Encoding` allows it. Densest cell 1,028,403 to 253,532 bytes (75.3% less). No global middleware, so authenticated responses are unchanged |
+| 2. Removing fields | **Rejected.** Every field of `GeofenceVenue` is required in contract 0.9.0 and non-nullable in the Android DTOs, so removing one breaks released parsing |
+| 3. ETag and conditional requests | **Applied.** A 304 no longer builds the body. Gzipped responses carry the weak form `W/"…"` of the same validator |
+| 4. Reusing cached data | **Applied.** Each API process keeps serialized cells (identity and gzip, at most 32 MiB, least recently used). Every request first reads a fingerprint of the row versions (`id` and `xmin`) of all rows in the cell envelope, plus the attribution row. A committed insert, update or delete changes it, so no time-to-live is needed and no stale body is served. Settings that shape the body are part of the key. The Android client already keeps a cell for 7 days before revalidating |
+| 5. Geometry serialization | **No change.** Coordinates already have 6 decimals. Fewer decimals or a coarser tolerance could move an outline outside the stored boundary |
+| 6. Query and indexes | **Applied:** the monitoring radius now measures the convex hull vertices only, with the centroid computed once. Compared over all 606,105 venues the delivery filter can select: 0 radius differences and 0 eligibility changes. **No new index:** both queries already use `idx_destinations_location` |
 
-The HTTP responses of the same cells (`GET /geofences`, measured, uncompressed, no `Content-Encoding`): densest cell
-1,028,403 bytes (252,143 gzipped), 200 P50 / P95 / P99 411.5 / 510.2 / 513.6 ms. Goa 25,988 bytes, 12.4 ms P50. A 304
-response costs as much server time as a 200, because the body is built before the ETag check.
+Cell partitioning was not considered further: compression alone passes the 60% target. No polygon, venue, cap,
+policy value or boundary version changed. The identity bodies and ETags before and after are byte-identical for all
+seven cells below.
 
-Stress case, densest cell: with 10 concurrent clients and 200 requests, P50 was 1,439.6 ms, P99 2,223.9 ms and
-6.8 requests per second. The API used 0.61 cores and 165 MiB. PostgreSQL averaged 3.8 cores and peaked at 7.65.
-A device caches a cell for days, so this case is a stress test. It would saturate a 2-vCPU host.
+### 4.4 Transferred bytes
 
-**Reproducibility gap.** The timings above used the implementation's `CELL_SQL` (imported by the run artifact
-`work/bench.py`, not committed). The committed `scripts/geofencing_measure/geofence_cell_query.sql`, which
-`bench_cell_query.py` reads, is an earlier copy and differs from the implementation. The densest-cell selection was
-taken from that file. Until `bench_cell_query.py` imports the implementation's SQL, a re-run from the repository
-will not reproduce these numbers exactly. The plan-only path still works:
-`python3 backend/scripts/geofencing_measure/bench_cell_query.py --plan-only`.
+| Cell | Id | Venues | Uncompressed bytes (before = after) | Bytes sent before | Bytes sent after (gzip) | Reduction |
+|---|---|---:|---:|---:|---:|---:|
+| Goa | `g1:1055:2537` | 25 | 25,988 | 25,988 | 7,292 | 71.9% |
+| Mumbai | `g1:1089:2528` | 100 | 65,103 | 65,103 | 15,929 | 75.5% |
+| Mumbai 2 | `g1:1091:2528` | 149 | 95,531 | 95,531 | 23,354 | 75.6% |
+| Densest | `g1:1388:1823` | 933 | 1,028,403 | 1,028,403 | 253,532 | 75.3% |
+| Melbourne (AU) | `g1:521:3249` | 345 | 314,078 | 314,078 | 73,855 | 76.5% |
+| Berlin (DE) | `g1:1425:1934` | 227 | 254,943 | 254,943 | 65,069 | 74.5% |
+| Rural France | `g1:1370:1816` | 4 | 7,260 | 7,260 | 2,360 | 67.5% |
+
+A 304 has no body and about 341 header bytes (316 before; the difference is `Vary` and the `W/` prefix). A 200 has about 410 header bytes.
+
+### 4.5 Latency, P50 / P95 / P99 (ms)
+
+100 requests at 1 client, 200 at 10 and 50 clients, closed loop. "After" requests are served from a warm cache; the
+cost of a cache miss is in §4.7 and §4.8. P99 of 200 requests is the third-slowest request.
+
+200 with `Accept-Encoding: gzip` (the Android case; "before" ignored the header):
+
+| Cell | 1 client, before | 1 client, after | 10 clients, before | 10 clients, after | 50 clients, before | 50 clients, after |
+|---|---|---|---|---|---|---|
+| Goa | 12.8 / 14.2 / 14.9 | 4.2 / 5.4 / 5.8 | 31.9 / 77.3 / 135 | 11.2 / 53.7 / 127 | 154 / 457 / 770 | 61.7 / 245 / 326 |
+| Mumbai | 16.4 / 18.0 / 20.5 | 4.4 / 5.7 / 6.2 | 51.0 / 152 / 168 | 10.0 / 31.9 / 60.4 | 247 / 739 / 939 | 70.2 / 266 / 372 |
+| Mumbai 2 | 231 / 236 / 329 | 4.8 / 6.3 / 6.7 | 476 / 698 / 763 | 10.6 / 27.9 / 38.2 | 2,198 / 4,613 / 5,541 | 70.4 / 237 / 350 |
+| Densest | 400 / 513 / 526 | 14.0 / 15.4 / 15.9 | 1,515 / 1,934 / 2,166 | 24.4 / 36.5 / 42.6 | 6,498 / 13,026 / 18,103 | 214 / 554 / 622 |
+| Melbourne (AU) | 69.7 / 171 / 172 | 8.7 / 10.9 / 11.3 | 324 / 468 / 601 | 15.5 / 30.4 / 40.7 | 1,631 / 3,075 / 4,533 | 131 / 456 / 536 |
+| Berlin (DE) | 79.4 / 182 / 184 | 10.1 / 12.9 / 14.0 | 315 / 463 / 491 | 19.1 / 31.3 / 35.2 | 1,322 / 2,889 / 3,735 | 127 / 347 / 495 |
+| Rural France | 9.0 / 10.3 / 10.7 | 4.4 / 6.3 / 6.8 | 19.4 / 26.6 / 32.2 | 10.8 / 38.1 / 54.0 | 85.8 / 332 / 422 | 80.7 / 274 / 380 |
+
+304 (`If-None-Match`):
+
+| Cell | 1 client, before | 1 client, after | 10 clients, before | 10 clients, after | 50 clients, before | 50 clients, after |
+|---|---|---|---|---|---|---|
+| Goa | 12.8 / 14.1 / 14.6 | 4.2 / 5.7 / 5.9 | 31.8 / 72.5 / 138 | 10.5 / 34.0 / 50.4 | 143 / 555 / 700 | 65.7 / 226 / 274 |
+| Mumbai | 16.2 / 17.9 / 19.7 | 4.7 / 6.2 / 6.6 | 50.9 / 156 / 160 | 10.2 / 24.6 / 34.5 | 222 / 804 / 1,248 | 76.2 / 218 / 302 |
+| Mumbai 2 | 232 / 235 / 237 | 5.1 / 6.8 / 7.2 | 475 / 650 / 734 | 11.5 / 35.2 / 66.7 | 2,064 / 4,951 / 6,883 | 137 / 289 / 400 |
+| Densest | 398 / 505 / 516 | 13.9 / 15.4 / 15.5 | 1,481 / 1,936 / 2,121 | 24.5 / 33.6 / 40.6 | 6,034 / 11,632 / 14,980 | 142 / 470 / 574 |
+| Melbourne (AU) | 68.7 / 169 / 174 | 8.1 / 10.0 / 10.5 | 316 / 457 / 481 | 16.4 / 35.5 / 124 | 1,441 / 3,262 / 4,417 | 114 / 421 / 487 |
+| Berlin (DE) | 78.0 / 177 / 182 | 9.9 / 11.6 / 12.8 | 304 / 454 / 467 | 18.5 / 27.7 / 31.4 | 1,473 / 3,126 / 3,897 | 113 / 300 / 349 |
+| Rural France | 9.1 / 10.3 / 11.4 | 4.0 / 5.4 / 6.7 | 20.6 / 27.4 / 30.5 | 10.2 / 33.4 / 72.4 | 124 / 350 / 366 | 73.1 / 250 / 363 |
+
+200 with `Accept-Encoding: identity`:
+
+| Cell | 1 client, before | 1 client, after | 10 clients, before | 10 clients, after | 50 clients, before | 50 clients, after |
+|---|---|---|---|---|---|---|
+| Goa | 12.3 / 13.7 / 14.4 | 2.9 / 4.5 / 5.3 | 32.2 / 82.9 / 138 | 9.9 / 42.0 / 49.1 | 151 / 588 / 656 | 62.1 / 208 / 256 |
+| Mumbai | 16.6 / 17.9 / 18.2 | 4.8 / 6.2 / 6.8 | 50.5 / 154 / 171 | 11.4 / 31.0 / 39.2 | 252 / 833 / 1,022 | 80.6 / 302 / 377 |
+| Mumbai 2 | 231 / 237 / 327 | 5.2 / 6.5 / 7.2 | 472 / 647 / 717 | 11.1 / 30.0 / 44.4 | 2,153 / 4,478 / 5,764 | 80.5 / 310 / 394 |
+| Densest | 392 / 502 / 506 | 14.9 / 16.6 / 16.9 | 1,405 / 1,857 / 1,969 | 27.0 / 40.0 / 43.4 | 6,219 / 11,809 / 16,126 | 161 / 611 / 739 |
+| Melbourne (AU) | 68.2 / 165 / 168 | 8.5 / 9.8 / 10.2 | 316 / 459 / 490 | 17.1 / 25.6 / 31.6 | 1,486 / 3,713 / 4,725 | 108 / 522 / 661 |
+| Berlin (DE) | 78.6 / 179 / 183 | 10.1 / 13.1 / 13.5 | 315 / 456 / 483 | 18.8 / 30.4 / 38.1 | 1,378 / 2,790 / 4,965 | 139 / 536 / 600 |
+| Rural France | 8.9 / 10.8 / 11.2 | 4.4 / 6.0 / 6.5 | 20.5 / 28.6 / 48.3 | 11.6 / 43.6 / 53.4 | 58.9 / 366 / 430 | 60.6 / 253 / 300 |
+
+Throughput:
+
+| Cell, 200 gzip | req/s at 10 clients before / after | req/s at 50 clients before / after |
+|---|---|---|
+| Goa | 257.4 / 506.9 | 247.3 / 530.8 |
+| Mumbai | 151.0 / 718.0 | 157.4 / 478.2 |
+| Mumbai 2 | 19.4 / 721.6 | 20.3 / 499.0 |
+| Densest | 6.6 / 385.3 | 7.1 / 185.5 |
+| Melbourne (AU) | 28.0 / 557.6 | 29.3 / 265.6 |
+| Berlin (DE) | 30.2 / 483.7 | 31.4 / 281.2 |
+| Rural France | 485.1 / 652.9 | 362.7 / 413.0 |
+
+### 4.6 CPU per request (ms, API process + PostgreSQL), 1 client
+
+| Cell | 200 gzip, before | 200 gzip, after | 200 identity, after | 304, before | 304, after |
+|---|---|---|---|---|---|
+| Goa | 3.5 + 8.0 | 1.4 + 1.7 | 1.1 + 0.8 | 3.6 + 7.6 | 1.3 + 1.5 |
+| Mumbai | 5.8 + 9.9 | 1.4 + 1.7 | 1.5 + 2.0 | 5.8 + 10.3 | 1.4 + 1.9 |
+| Mumbai 2 | 10.0 + 222.5 | 1.3 + 2.3 | 1.5 + 2.2 | 7.9 + 224.1 | 1.5 + 2.0 |
+| Densest | 89.2 + 350.7 | 2.3 + 10.0 | 2.3 + 10.2 | 88.0 + 350.8 | 2.2 + 9.9 |
+| Melbourne (AU) | 29.3 + 55.3 | 2.1 + 5.4 | 1.9 + 4.6 | 27.7 + 55.1 | 1.8 + 5.3 |
+| Berlin (DE) | 23.2 + 66.7 | 2.2 + 6.7 | 2.1 + 7.1 | 22.9 + 66.1 | 2.1 + 6.7 |
+| Rural France | 2.7 + 4.5 | 1.5 + 1.5 | 1.5 + 1.6 | 2.6 + 4.1 | 1.5 + 1.3 |
+
+Values come from `/proc` CPU ticks over 100 requests, so treat differences below about 1 ms as noise.
+
+### 4.7 Database and serialization, warm PostgreSQL cache
+
+| Cell | `CELL_SQL` P50 before (ms) | `CELL_SQL` P50 after (ms) | Fingerprint P50 (ms) | Build response before / after (ms) | gzip level 6 (ms) |
+|---|---:|---:|---:|---|---:|
+| Goa | 7.3 | 5.6 | 1.7 | 9.1 / 6.8 | 0.6 |
+| Mumbai | 10.3 | 8.8 | 2.1 | 13.2 / 11.4 | 1.3 |
+| Mumbai 2 | 230.2 | 14.1 | 2.1 | 225.9 / 17.1 | 2.1 |
+| Densest | 359.8 | 141.8 | 9.1 | 409.2 / 170.4 | 31.4 |
+| Melbourne (AU) | 55.0 | 38.5 | 3.7 | 62.1 / 46.0 | 7.4 |
+| Berlin (DE) | 65.9 | 39.6 | 5.3 | 71.5 / 45.7 | 7.4 |
+| Rural France | 4.4 | 2.4 | 0.8 | 5.4 / 3.1 | 0.1 |
+
+"Build response" is the query, the attribution read and object construction, which happen on a cache miss. A miss also
+pays JSON encoding (6 ms for the densest cell) and gzip. A hit pays only the fingerprint query.
+
+### 4.8 Cold cache
+
+PostgreSQL restarted, its files evicted from the OS page cache, and a new API process. One sample per cell, so read
+these as orders of magnitude. The second request hits the response cache.
+
+| Cell | First request before / after (ms) | Second request before / after (ms) | Cold `CELL_SQL` before / after (ms) | Cold buffers after |
+|---|---|---|---|---|
+| Goa | 59 / 66 | 12.3 / 4.0 | 10 / 8 | hit=83 read=61 |
+| Mumbai | 53 / 60 | 16.6 / 4.0 | 17 / 16 | hit=86 read=140 |
+| Mumbai 2 | 297 / 72 | 231.9 / 4.7 | 232 / 24 | hit=176 read=188 |
+| Densest | 607 / 434 | 384.3 / 14.4 | 455 / 214 | hit=845 read=1660 |
+| Melbourne (AU) | 126 / 120 | 68.1 / 7.4 | 109 / 56 | hit=205 read=530 |
+| Berlin (DE) | 164 / 139 | 114.0 / 8.4 | 139 / 83 | hit=166 read=817 |
+| Rural France | 45 / 47 | 7.6 / 4.5 | 5 / 6 | hit=80 read=30 |
+
+### 4.9 Query plans, densest cell (`EXPLAIN (ANALYZE, BUFFERS)`, warm)
+
+Before (`CELL_SQL` at `943e327`):
+
+```
+Nested Loop Left Join  (cost=13191.66..13192.83 rows=1 width=278) (actual time=251.954..348.951 rows=933 loops=1)
+  Join Filter: (st_npoints(candidates.g) > 64)
+  Rows Removed by Join Filter: 823
+  Buffers: shared hit=36884
+  CTE candidates
+    ->  Index Scan using idx_destinations_location on destinations d  (cost=0.29..13191.63 rows=1 width=157) (actual time=0.145..250.273 rows=934 loops=1)
+          Index Cond: (location && '<cell envelope>'::geography)
+          Filter: (crowd_contribution_eligible AND ((boundary_confidence)::text = ANY ('{high,medium}'::text[])) AND ((status)::text = 'active'::text) AND ((boundary_type)::text = 'mapped'::text) AND (floor(((st_y((location)::geometry) + '90'::double precision) * '10'::double precision)) = '1388'::double precision) AND (floor(((st_x((location)::geometry) + '180'::double precision) * '10'::double precision)) = '1823'::double precision) AND st_intersects(location, '<cell envelope>'::geography) AND st_isvalid((boundary)::geometry))
+          Rows Removed by Filter: 1530
+          Buffers: shared hit=36884
+          SubPlan 1
+            ->  Aggregate  (cost=13157.50..13157.51 rows=1 width=8) (actual time=0.249..0.249 rows=1 loops=934)
+                  Buffers: shared hit=34533
+                  ->  Function Scan on st_dumppoints dp  (cost=12.50..22.50 rows=1000 width=32) (actual time=0.008..0.010 rows=39 loops=934)
+                        Buffers: shared hit=20
+  ->  Limit  (cost=0.03..0.04 rows=1 width=294) (actual time=251.468..251.734 rows=933 loops=1)
+        Buffers: shared hit=36884
+        ->  Sort  (cost=0.03..0.04 rows=1 width=294) (actual time=251.466..251.655 rows=933 loops=1)
+              Sort Key: candidates.id
+              Sort Method: quicksort  Memory: 1045kB
+              Buffers: shared hit=36884
+              ->  CTE Scan on candidates  (cost=0.00..0.02 rows=1 width=294) (actual time=0.148..251.010 rows=933 loops=1)
+                    Filter: (radius_m <= '2500'::double precision)
+                    Rows Removed by Filter: 1
+                    Buffers: shared hit=36884
+  ->  Result  (cost=0.00..0.01 rows=1 width=32) (actual time=0.099..0.099 rows=1 loops=933)
+Planning:
+  Buffers: shared hit=1
+Planning Time: 1.158 ms
+Execution Time: 349.177 ms
+```
+
+After:
+
+```
+Nested Loop Left Join  (cost=12584.80..12585.97 rows=1 width=278) (actual time=44.355..140.155 rows=933 loops=1)
+  Join Filter: (st_npoints(candidates.g) > 64)
+  Rows Removed by Join Filter: 823
+  Buffers: shared hit=2391
+  CTE candidates
+    ->  Index Scan using idx_destinations_location on destinations d  (cost=0.29..12584.77 rows=1 width=157) (actual time=0.171..43.106 rows=934 loops=1)
+          Index Cond: (location && '<cell envelope>'::geography)
+          Filter: (crowd_contribution_eligible AND ((boundary_confidence)::text = ANY ('{high,medium}'::text[])) AND ((status)::text = 'active'::text) AND ((boundary_type)::text = 'mapped'::text) AND (floor(((st_y((location)::geometry) + '90'::double precision) * '10'::double precision)) = '1388'::double precision) AND (floor(((st_x((location)::geometry) + '180'::double precision) * '10'::double precision)) = '1823'::double precision) AND st_intersects(location, '<cell envelope>'::geography) AND st_isvalid((boundary)::geometry))
+          Rows Removed by Filter: 1530
+          Buffers: shared hit=2391
+          SubPlan 1
+            ->  Aggregate  (cost=12550.64..12550.65 rows=1 width=8) (actual time=0.028..0.028 rows=1 loops=934)
+                  Buffers: shared hit=40
+                  ->  Nested Loop  (cost=12.50..45.64 rows=1000 width=64) (actual time=0.014..0.016 rows=12 loops=934)
+                        Buffers: shared hit=40
+                        ->  Result  (cost=0.00..13.14 rows=1 width=64) (actual time=0.011..0.011 rows=1 loops=934)
+                              Buffers: shared hit=40
+                        ->  Function Scan on st_dumppoints dp  (cost=12.50..22.50 rows=1000 width=32) (actual time=0.003..0.003 rows=12 loops=934)
+  ->  Limit  (cost=0.03..0.04 rows=1 width=294) (actual time=43.860..44.104 rows=933 loops=1)
+        Buffers: shared hit=2391
+        ->  Sort  (cost=0.03..0.04 rows=1 width=294) (actual time=43.858..44.021 rows=933 loops=1)
+              Sort Key: candidates.id
+              Sort Method: quicksort  Memory: 1045kB
+              Buffers: shared hit=2391
+              ->  CTE Scan on candidates  (cost=0.00..0.02 rows=1 width=294) (actual time=0.174..43.575 rows=933 loops=1)
+                    Filter: (radius_m <= '2500'::double precision)
+                    Rows Removed by Filter: 1
+                    Buffers: shared hit=2391
+  ->  Result  (cost=0.00..0.01 rows=1 width=32) (actual time=0.098..0.098 rows=1 loops=933)
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.659 ms
+Execution Time: 140.282 ms
+```
+
+Fingerprint:
+
+```
+Aggregate  (cost=25.26..25.28 rows=1 width=32) (actual time=8.152..8.154 rows=1 loops=1)
+  Buffers: shared hit=2272
+  InitPlan 1 (returns $0)
+    ->  Seq Scan on data_sources s  (cost=0.00..1.03 rows=1 width=32) (actual time=0.008..0.010 rows=1 loops=1)
+          Filter: ((key)::text = 'osm-destinations'::text)
+          Rows Removed by Filter: 1
+          Buffers: shared hit=1
+  ->  Sort  (cost=22.87..23.04 rows=68 width=20) (actual time=7.255..7.348 rows=2397 loops=1)
+        Sort Key: d.id
+        Sort Method: quicksort  Memory: 209kB
+        Buffers: shared hit=2271
+        ->  Index Scan using idx_destinations_location on destinations d  (cost=0.29..20.80 rows=68 width=20) (actual time=0.032..6.885 rows=2397 loops=1)
+              Index Cond: (location && '<cell envelope>'::geography)
+              Filter: st_intersects(location, '<cell envelope>'::geography)
+              Rows Removed by Filter: 67
+              Buffers: shared hit=2271
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.413 ms
+Execution Time: 8.178 ms
+```
+
+### 4.10 Limits
+
+* The load generator shares the host, and one uvicorn worker is used. These are not target-host numbers.
+* The cache is per process. Each extra worker builds a cell once itself.
+* The first request after a change to any row in a cell pays the miss cost. A venue refresh therefore makes the
+  touched cells cold once.
+* Concurrent misses for the same cell are not merged, so a burst on a cold cell builds it more than once.
 
 ## 5. Resource measurement harness (SPEC_V2 §23, directive §6)
 
@@ -243,7 +474,7 @@ Measured payloads (serialised by the harness with the contract field names):
 | Presence event response body (accepted) | 174 bytes | measured |
 | Boundary response, Goa cell (Stage B, restored catalogue) | 8–17 kB | measured |
 | Boundary response, Mumbai cell (Stage B) | 30–114 kB | measured |
-| Boundary response, densest mapped cell (Stage B) | 700 kB | measured |
+| Boundary response, densest mapped cell (Stage B) | 700 kB | measured (geometry only; full response sizes are in §4.4) |
 
 Simulated and projected values, baseline variant (SPEC_V2 §23 arithmetic: 6 visits, 2 h, 4 submissions per visit):
 
