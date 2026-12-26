@@ -112,15 +112,16 @@ open item before any production deployment.
 
 ## 8. Age
 
-Contribution is for users who declare they are 18 or older. The declaration is stored as `age_confirmed` and is a
-self-declaration. ROVA's app-wide age range is not documented and is not decided here. India's DPDP Act (section 9)
-defines a child as a person under 18, and ROVA has no parental-consent mechanism. Under the contract, a user who cannot
-give that declaration keeps every other feature. Legal review of the self-declaration is an open owner and legal
-item.
+Automatic background contribution is only for users who declare they are 18 or older (`age_18_or_over`, stored as
+`adult_confirmed`). The intended general application age range is 13 or over (ADR-B033, decided 2026-12-26). The
+declaration is a self-declaration, not verified age assurance. India's DPDP Act (section 9) defines a child as a person
+under 18, and ROVA has no parental-consent mechanism. Under contract 0.9.0 §7, a user who cannot give that declaration,
+including every user under 18, keeps every feature except background detection and contribution. Counsel must review
+how that applies to users aged 13 to 17 before launch. Final wording, the adult threshold per jurisdiction and the handling of 13 to 17 year olds need founder and counsel approval (B-37).
 
 ## 9. Open items
 
 * Disclosure text (`ROVA_LOCATION_DISCLOSURE_VERSION`) approved by the owner and reviewed by counsel (B-13, B-29).
-* Age range and the 18+ self-declaration wording (owner and legal).
+* Age range, the adult threshold and the self-declaration wording (B-37; owner and legal).
 * Google Play Data safety and background-location declarations (external).
 * Associated-boundary screening before enabling Type B (product and data).
