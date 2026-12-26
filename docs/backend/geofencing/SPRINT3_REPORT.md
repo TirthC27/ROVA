@@ -500,6 +500,13 @@ Android CI workflow.
 
 The development database `rova` is still at migration `0012`. Run `alembic upgrade head` before presence writes there.
 
+### Final review of the closure
+
+The focused review (directive §10) requested one change. The foreground disclosure draft said that turning location off
+in Android settings removes the server visit record when the phone reconnects, but the app makes no such call. The draft
+and its app rules now say that the record expires within 45 minutes and that in-app withdrawal removes it sooner. The fix
+changes documentation only, so no test suite or APK build was rerun.
+
 ### Remaining issues
 
 #### 1. Technical implementation
@@ -512,6 +519,8 @@ No open item blocks this sprint's scope. Known limits:
   uninstalled or its data cleared first, the pending withdrawal is lost, and the server keeps the consent as granted
   (presence records still expire within 45 minutes).
 * The reverse proxy must not log the cell query string. This is set when a host exists.
+* Revoking the location permission in Android settings stops monitoring on the phone but is not reported to the server.
+  The server keeps the consent as granted until the user withdraws in the app; presence records expire within 45 minutes.
 
 #### 2. Physical-device verification
 

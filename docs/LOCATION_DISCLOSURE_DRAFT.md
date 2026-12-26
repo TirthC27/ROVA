@@ -18,7 +18,7 @@ confirms, as described below. Those visit records send no coordinates. Crowd lev
 people contribute.
 
 You can turn location off at any time in Android settings. ROVA then stops using your location on your phone at once.
-If your phone is offline at that moment, ROVA removes your visit record from its server when your phone next connects.
+A visit record already on ROVA's server expires within 45 minutes. To remove it sooner, withdraw consent in ROVA.
 You can also use ROVA without location by choosing a place manually.
 
 ## Rules the app and server enforce
@@ -26,7 +26,8 @@ You can also use ROVA without location by choosing a place manually.
 * The text names both purposes (nearby discovery and crowd intelligence). Any material change to it needs a new
   version id. Existing grants then become `reauthorization_required` and the screen must be shown again.
 * The app reports the result with `PUT /api/v1/me/location-authorization {granted, disclosure_version}` after the
-  screen, and again whenever the OS permission changes (checked at app start and resume).
+  screen. A later permission change in Android settings is not reported to the server: the app stops monitoring on the
+  phone, and a visit record expires within 45 minutes. Withdrawing consent in ROVA is reported to the server.
 * Foreground use only. Background location collection is not part of this flow; it would need a separate
   Google Play prominent disclosure and an owner decision.
 

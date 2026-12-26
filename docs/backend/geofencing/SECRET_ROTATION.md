@@ -39,6 +39,7 @@ The script may run before or after the new value reaches the running processes. 
 ## Verification
 
 * `--check` prints `registered secret: matches` and exits 0.
+* `registered secret: none` (exit 0) means no secret has been registered yet: nothing was written since migration 0013.
 * After the restart, one synthetic submission from a test account returns `accepted`. A 503 means that process still
   has another secret.
 * The log shows no new `contributor_secret_mismatch` lines.
