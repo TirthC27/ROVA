@@ -21,14 +21,14 @@ Withdrawal is checked at app start and resume and before every job. Withdrawal r
 work, clears the state, the pending set and the upload queue. An in-app withdrawal also calls
 `PUT /me/location-authorization` with `granted=false`.
 
-**Withdrawal, target behaviour (directive 2026-12-26 §2).** An in-app withdrawal takes effect on the phone at once:
-monitoring, heartbeat collection and pending presence uploads stop. The withdrawal is kept as a durable pending record
-across app restarts. A WorkManager job sends `PUT /me/location-authorization` with `granted=false` when the network
-returns, with bounded exponential backoff. Monitoring does not resume while the record is pending. The record belongs to
-the account that made it and is never sent under another account's session. The server deletes the account's presence
-rows when it processes the request, so the app must not say the server data is deleted while the request is pending.
-This is the required behaviour of the section 2 change. Until that change is merged and verified, scenario S11 of
-`PHYSICAL_DEVICE_CHECKLIST.md` is the check, and it is not performed (B-35).
+**Offline withdrawal (directive 2026-12-26 §2).** An in-app withdrawal takes effect on the phone at once: monitoring,
+heartbeat collection and pending presence uploads stop. `ConsentWithdrawals` stores the withdrawal with the account ID,
+and it survives app restarts, sign-out and another account's use of the phone. The unique WorkManager job
+`rova-consent-withdrawal` (network constraint, exponential backoff from 30 s, WorkManager's 5-hour cap) sends
+`PUT /me/location-authorization` with `granted=false` until the server confirms. It is sent only with that account's
+token, so it waits while the account is signed out. Monitoring does not resume while it is pending, and the privacy
+screen says ROVA's servers are not updated yet. A later explicit grant that the server accepts supersedes it. Unit tests
+cover this; no device run exists (scenario S11 of `PHYSICAL_DEVICE_CHECKLIST.md`, B-35).
 
 ## 2. Monitoring cycle
 
@@ -134,7 +134,6 @@ not approved. Google Play background-location declaration and prominent disclosu
 
 Known limits in the code:
 
-* The old coordinate-upload client remains in the network layer with no caller. Removing it is a follow-up.
 * The contract mentions `DemoBackendInterceptor` coverage, but that interceptor does not exist in the code.
 * A geofence broadcast has 9 seconds to finish. An ENTER with no usable triggering location and a slow GPS fix can be
   missed.

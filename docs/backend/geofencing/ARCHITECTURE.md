@@ -106,7 +106,7 @@ Full findings: `.kiro/tasks/sprint3-geofencing/audit.md` (not in git). Result:
 |---|---|---|
 | Android location | Foreground only. `play-services-location` is already a dependency. No geofence, boot or background-work receiver | Add registrar, boot receiver and background permission (ADR-A410) |
 | Background work | `WorkManagerSyncScheduler`, `UserDataSyncWorker` and `SyncTriggers` are reusable | Reuse the one-time unique-work pattern. No periodic presence worker, no foreground service |
-| Crowd contribution | `POST /crowds/observations` accepts coordinates and matches a circle. The Android raw-fix submit has no caller | Keep the route, deprecated and off by default. Retire the raw-fix client path |
+| Crowd contribution | `POST /crowds/observations` accepts coordinates and matches a circle. The Android raw-fix submit has no caller | Keep the route, deprecated and off by default. The raw-fix client path is removed |
 | Aggregation | Window table, `uq_obs_dedupe`, threshold 5, publication on by default | Threshold 10. ROVA estimates stay unpublished by default. Presence has its own current-record table |
 | Consent and deletion | Account deletion does not purge retained observations | Deletion calls the purge first, under the account lock |
 | Venue schema | `boundary_type`, `boundary_confidence`, `crowd_contribution_eligible` and `boundary_updated_at` exist. No bulk boundary endpoint | Add `GET /geofences`, reuse the simplification pattern and `parse_bbox` |

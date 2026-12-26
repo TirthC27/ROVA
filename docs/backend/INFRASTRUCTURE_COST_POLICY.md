@@ -493,7 +493,8 @@ runs: 2.84 h.
 | GitHub Actions since 2026-12-24 | 6 runs (5 `backend`, 1 `docker-timezones`), all on 2026-12-25; 948 s job time = **15.8 min**, **19 min** if each job is rounded up to a whole minute. December 2026 (29 runs since 2026-12-17): 58 min rounded. The `…/runs/{id}/timing` endpoint returned `billable.UBUNTU.total_ms = 0` for every run; GitHub documents that endpoint as "closing down", so job start/end times were used. At $0.006/min: $0.09–0.11 of included compute ⇒ **$0, within the free quota if the account is on GitHub Free (2,000 min/month)** | `gh api repos/TirthC27/ROVA/actions/runs` and `…/jobs` (read 2026-12-25); https://docs.github.com/en/rest/actions/workflow-runs (fetched 2026-12-25) |
 
 **Sprint 3 measured workload (sandbox, 2026-12-26, not production hardware).** Source: the Sprint 3 measurement run
-(`docs/backend/geofencing/TEST_AND_MEASUREMENT.md` §4 and §5). Figures are measured unless marked.
+(`docs/backend/geofencing/TEST_AND_MEASUREMENT.md` §4 and §5). Figures are measured unless marked. The `GET /geofences`
+rows are from before the closure optimisation; current sizes and latencies are in `TEST_AND_MEASUREMENT.md` §4 and § 14.3.
 
 | Item | Measured value |
 |---|---|

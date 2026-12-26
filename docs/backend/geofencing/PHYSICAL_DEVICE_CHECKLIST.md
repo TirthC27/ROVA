@@ -224,10 +224,10 @@ Repeat at V1 and V2. Then run the same steps at V3 (point-only) and V4 (ineligib
 
 ## S11. Offline consent withdrawal and later synchronization
 
-This scenario needs the Sprint 3 build with the durable pending-withdrawal change (directive §2). It checks the target
-behaviour below. Verify each point against the build commit and record it. Do not mark a point passed from the code alone.
+This scenario needs a build with the durable pending-withdrawal change (directive §2, commit `4b47bdc` or later). It
+checks the implemented behaviour below on a device. Verify each point against the build commit and record it. Do not mark a point passed from the code alone.
 
-Target behaviour (directive §2):
+Expected behaviour (directive §2):
 
 * Local withdrawal is immediate: monitoring, heartbeats and pending presence uploads stop on the phone at once.
 * The withdrawal is persisted across app restarts and retried by WorkManager when the network returns, with bounded
@@ -235,8 +235,8 @@ Target behaviour (directive §2):
 * Monitoring does not resume while the withdrawal is pending.
 * The server processes the withdrawal idempotently. It deletes the account's presence row and event hashes when it processes
   the request, not when the phone goes offline.
-* The app says "stopped on this phone" and "server deletion pending" until the server confirms. It does not say the data is
-  deleted from the server while the request is pending.
+* Until the server confirms, the privacy screen says contribution is off on this device and ROVA's servers are not
+  updated yet. It does not say the data is deleted from the server.
 
 * **Setup.** Account A at V1 with presence confirmed and one row on the server.
 * **Steps.**

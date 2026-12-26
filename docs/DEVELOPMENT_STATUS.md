@@ -141,6 +141,11 @@ Specification: `SPEC_V2.md` and the Stage B close-out directive. Contract **0.9.
 | F. Measurements, docs, report | Done on this branch. Measurements are in `TEST_AND_MEASUREMENT.md`, the report in `SPRINT3_REPORT.md` |
 | Pull request and CI | Pending. CI is not yet confirmed green |
 
+**Technical closure (2026-12-26).** Offline withdrawal, secret rotation (migration `0013`), removal of the Android
+coordinate upload, compressed and cached geofence cells, and cost projections are integrated. Backend 475 passed, 2
+deselected; Android 826 tests, 0 failed, 3 skipped; both debug APKs and app lint pass. Details:
+`backend/geofencing/SPRINT3_REPORT.md`, "Technical closure". The figures below are from before the closure.
+
 **Verified (sandbox, not production hardware)**
 
 * Backend full suite: 462 passed, 0 failed, 0 skipped, 2 perf/live deselected (`da820b9`, backend unchanged since `30a380b`).
@@ -155,7 +160,8 @@ Specification: `SPEC_V2.md` and the Stage B close-out directive. Contract **0.9.
 * Any Android behaviour on a physical device or emulator: geofence callbacks, background jobs, Doze, GPS accuracy,
   battery use. Not performed (B-35).
 * Google Play background-location requirements (B-36) and the 18+ and disclosure wording (B-29, B-37).
-* Secret rotation for `ROVA_CONTRIBUTOR_HASH_SECRET`: the purge and runbook entry are not implemented (`PRIVACY.md` §7).
+* A secret rotation against a real deployment. The procedure (`backend/geofencing/SECRET_ROTATION.md`) is tested with
+  synthetic secrets only.
 * Infrastructure cost policy: merged with PR #6's documentation on this branch (`docs: reconcile PR #6 catalogue backup docs and cost policy`). Either PR can merge first; see `.kiro/tasks/sprint3-geofencing/closure/pr6-reconciliation.md`.
 
 **Documentation updated in this step (2026-12-26):** `backend/geofencing/` (architecture, Android behaviour, heartbeat,
@@ -176,9 +182,8 @@ or a physical device.
 | B-38 | Founder approval to reverse the foreground-only decision (ADR-A307, replaced by ADR-A410) and to keep associated boundaries off until outline screening exists | Founder | Background release; enabling Type B |
 | B-07 | Plan A (AWS credits, not assumed) or Plan B hosting, which fixes the priced rows of the cost projection | Founder | Final infrastructure projections at 10,000 and 100,000 users |
 
-Also outstanding and not a blocker to this branch: the merge of PR #6 with the cost-policy update (O-8), the
-secret-rotation purge and runbook (`PRIVACY.md` §7), the cell benchmark reproduction gap (`TEST_AND_MEASUREMENT.md` §4),
-and migration `0012` on the development database when it is next used for presence work.
+Also outstanding and not a blocker to this branch: merging PR #6 (its documentation is already on this branch, so either
+pull request can merge first), and `alembic upgrade head` (`0013`) on the development database before presence writes.
 
 ### Implemented but not integrated
 

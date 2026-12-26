@@ -3,6 +3,10 @@
 Branch `backend/sprint3-geofencing-heartbeat`. Specification: `SPEC_V2.md` and the Stage B close-out directive.
 Contract 0.9.0, frozen on 2026-12-26 (commit `4d74439`, `contracts/openapi.sha256` = `55ac846d…ac28`).
 
+**Technical closure (2026-12-26).** [§ Technical closure](#technical-closure-2026-12-26) records what changed after the
+first version of this report, the verification results on the integrated branch and the remaining issues. Where an
+older figure differs, the closure section is current.
+
 Labels used throughout:
 
 * **Measured**: read from a run on the sandbox (8 vCPU shared VM, PostgreSQL 16.10, PostGIS 3.4, restored
@@ -84,8 +88,7 @@ them by AC number.
   the secret is missing. The legacy coordinate route also takes the lock when its flag is on.
 * The Android presence logic lives in `core/data`, not `core/location` as the plan said. Cells are cached as JSON
   files and state is in DataStore, both under `noBackupFilesDir`. No Room migration was added.
-* The old coordinate-upload client remains in the Android network layer with no caller. The plan said to remove it.
-  This is a follow-up.
+* The old coordinate-upload client in the Android app was removed at the technical closure.
 * Integration added the three missing contract 0.8.0 items in the Android network layer (typical week, `fetch`,
   provider fields) because the Android suite failed without them. The UI is unchanged.
 * The smoke script expects 503 from the old coordinate route. The smoke script itself was not run (see Verification).
@@ -215,8 +218,8 @@ individuals, and below 10 distinct contributors the response is `insufficient_da
   `age_confirmation_required` otherwise).
 * In-app withdrawal stores a device flag before it contacts the server. The device stops monitoring until a grant made on
   that device succeeds (`da820b9`, final review blocker B1).
-* Open gap: a withdrawal request that fails is not retried. The server keeps the consent as granted until the user
-  withdraws again online. The device submits nothing in the meantime, and server records expire within 45 minutes.
+* A withdrawal that cannot reach the server is stored per account and retried by WorkManager until the server confirms
+  it (technical closure). The server keeps the consent as granted until then, and records expire within 45 minutes.
 * The device flag belongs to the device, so another account on the same device must grant again there.
 
 **Retention**
@@ -234,10 +237,9 @@ purges presence and event rows before deleting the user. Two-connection PostgreS
 left the tables exactly (presence 600 to 400, events 700 to 400). Sign-out keeps the device preferences, so the consent
 flag survives sign-in, which errs toward not monitoring.
 
-**Open privacy items.** The secret-rotation purge and runbook do not exist. A rotation would make withdrawal and
-deletion unable to find old rows (`PRIVACY.md` §7). The reverse-proxy query-string rule is a deployment requirement,
-not confirmed, because no host is chosen (B-07). The 18+ wording and the disclosure text need owner and legal approval
-(B-29, B-37).
+**Open privacy items.** The reverse-proxy query-string rule is a deployment requirement, not confirmed, because no host
+is chosen (B-07). The 18+ wording and the disclosure text need owner and legal approval (B-29, B-37). Secret rotation
+has a documented procedure (`SECRET_ROTATION.md`); no production secret was rotated.
 
 ---
 
@@ -270,7 +272,8 @@ not confirmed, because no host is chosen (B-07). The 18+ wording and the disclos
 | `GET /geofences`, Mumbai cells (100 and 149 venues) | 65,103 and 95,531 bytes |
 | `GET /geofences`, densest cell (933 venues) | 1,028,403 bytes uncompressed, 252,143 gzip |
 
-The app does not compress the cell response. A 304 costs the same server time as a 200.
+These are the figures before the technical closure. The cell response is now gzip-compressed and a 304 no longer builds
+the body (see Technical closure).
 
 **Projected expenses (cost policy §14.2; host prices from §13.2 and §14)**
 
@@ -381,42 +384,14 @@ final review (Opus, two passes).
 **Physical-device validation.** Not performed (B-35). No device or emulator run exists. The checklist is in
 `PHYSICAL_DEVICE_CHECKLIST.md`. Every item there reads "Not performed".
 
-**CI.** CI: checked on the PR after push; the result is recorded in the PR description.
+**CI.** Recorded on the PR for the head before the closure. See Technical closure for the current state.
 
-**Remaining blockers**
+**Remaining blockers.** See Technical closure, "Remaining issues".
 
-* Physical-device validation (B-35).
-* Google Play background-location requirements (B-36).
-* Disclosure and legal review (B-29, B-13), and the 18+ placeholder (B-37).
-* Founder approval for background contribution and associated boundaries (B-38).
-* Hosting decision (B-07), which fixes the priced 10,000 and 100,000 user rows.
-* Repository: PR #6 changes the cost policy, so the merge conflicts with this branch.
+### Densest-cell query results
 
-### Densest-cell query results (measured)
-
-The cell query on the restored catalogue, 100 timed runs per cell after 5 warm-ups. Every plan is an index scan on
-`idx_destinations_location`. Every buffer was a shared hit, so this is a warm-cache result, and no cold-cache run exists.
-
-| Cell | Venues | GeoJSON bytes | SQL P50 / P95 / P99 (ms) | `EXPLAIN ANALYZE` (ms) | Buffers |
-|---|---:|---:|---|---:|---:|
-| `g1:1388:1823` (densest) | 933 | 698,975 | 370.3 / 388.1 / 391.7 | 371.7 | 36,884 |
-| `g1:1415:1798` | 606 | 377,185 | 165.0 / 177.2 / 179.8 | 168.3 | 11,634 |
-| `g1:1413:1923` | 582 | 203,754 | 67.3 / 71.0 / 75.0 | 63.9 | 739 |
-| `g1:561:3312` | 571 | 370,744 | 253.0 / 262.9 / 268.8 | 249.9 | 31,545 |
-| `g1:561:3311` | 567 | 290,103 | 88.7 / 93.8 / 106.5 | 86.2 | 943 |
-| `g1:1055:2537` (Goa) | 25 | 16,583 | 7.3 / 7.9 / 8.5 | 6.0 | 53 |
-| `g1:1089:2528` (Mumbai) | 100 | 29,387 | 10.3 / 11.6 / 12.0 | 8.5 | 135 |
-| `g1:1091:2528` (Mumbai) | 149 | 42,798 | 242.1 / 251.0 / 256.6 | 246.8 | 43,843 |
-
-HTTP for the densest cell (measured, 200 P50/P95/P99): 411.5 / 510.2 / 513.6 ms, 1,028,403 bytes. With 10 concurrent
-clients (200 requests), P50 was 1,439.6 ms and P99 2,223.9 ms, at 6.8 requests per second. The API used 0.61 cores and
-165 MiB, and PostgreSQL averaged 3.8 cores with a 7.65 peak. The 700 kB in the Stage B notes is the geometry alone. The
-HTTP body is larger.
-
-**Reproducibility gap.** These timings used the implementation's `CELL_SQL`. The committed
-`scripts/geofencing_measure/geofence_cell_query.sql`, which `bench_cell_query.py` reads, is an earlier copy. It was
-used only for the densest-cell selection. Until `bench_cell_query.py` imports the implemented SQL, a run from the
-repository will not reproduce these figures exactly.
+The pre-closure timings that stood here are superseded by `TEST_AND_MEASUREMENT.md` §4, which the committed script
+reproduces.
 
 ### Directive §6 validation items
 
@@ -441,59 +416,118 @@ Each item is labelled. Sandbox means the 8-vCPU shared VM.
 
 ---
 
-## Sprint status
+## Technical closure (2026-12-26)
 
-**Overall: partially complete.** The implementation, the contract, the local tests, the documentation, backend CI and
-the pull request are done. Physical-device validation is not done. The release is also blocked by external
-approvals.
+### Changes by directive section
 
-**PR link:** https://github.com/TirthC27/ROVA/pull/7 (PR #7, head `557a1fb6a4d25cc47ee94abc4416c7a496798dfa` at the time of opening)
-
-Checklist from directive §7:
-
-| Requirement | Status | Evidence |
+| § | Change | Commits |
 |---|---|---|
-| All blocking contract findings resolved | Done | Findings 16 to 19 closed in `contract.md` and `contract-review.md` (close-out). `contract-close-review.md`: APPROVED. Freeze in `4d74439` |
-| Backend implementation complete | Done, with gaps | `d6d269d`, `30a380b`. Gaps: secret-rotation purge not implemented; smoke script not run; legacy route off |
-| Android implementation complete | Done, with gaps | `00fc40b`, `da820b9`. Gaps: not device-tested; old coordinate client still present |
-| Relevant unit and integration tests passing | Done | Backend 462 passed (full suite). Android 816 tests, 0 failed |
-| Full backend regression suite passing | Done | 462 passed, 0 failed (`da820b9`) |
-| Android build successful | Done | BUILD SUCCESSFUL. Demo and live debug APKs built |
-| Database concurrency tests passing | Done | 4 lock-ordering tests passed. Integration concurrency tests passed |
-| Performance benchmarks recorded | Done, sandbox only | Measured tables in `TEST_AND_MEASUREMENT.md`. Target host not measured (B-07) |
-| Infrastructure cost policy updated | Done on this branch | §9, §11, §12, §13.1, §14.2, §16.3. Merge conflict with PR #6 expected |
-| API contract synchronized | Done | 0.9.0. Export and docs checks clean. Android pin matches |
-| Sprint 1 and Sprint 2 functionality preserved | Suite passes | Full backend suite includes Sprint 1 and 2 tests. Smoke script not run |
-| CI green | Done (backend workflow) | `backend.yml` runs 51972640675 (push) and 51972642835 (pull_request) succeeded on `e93a8be`. No Android CI workflow exists in the repository |
-| Sprint 3 report completed | Done | This document |
-| Pull request created or updated | Done | https://github.com/TirthC27/ROVA/pull/7 |
+| 1 Approvals | Decisions recorded in ADR-B033 and ADR-A410, blockers B-36 to B-38 (all still open), `DEVELOPMENT_STATUS.md` and `PRIVACY.md` | `49f6171` |
+| 2 Offline withdrawal | Android stores the withdrawal per account and a unique WorkManager job (network constraint, exponential backoff from 30 s, WorkManager's 5-hour cap) sends it until the server confirms. It is sent only with that account's token. Monitoring stays off while it is pending, and the privacy screen says the server is not yet updated. The server treats a repeat as a no-op | `4b47bdc`, `2e2c082` |
+| 3 Secret rotation | Migration `0013` stores a fingerprint of the secret in use. A process with another secret gets 503 on writes; its withdrawals and deletions remove every transient record. `scripts/rotate_contributor_secret.py` purges and registers in one transaction under an exclusive lock. Runbook: `SECRET_ROTATION.md`. Tested with synthetic secrets only | `2e2c082` |
+| 4 Legacy coordinates | Android upload path, DTOs, mapper and models removed. Server route kept, deprecated and off (decision below). Tests assert that heartbeats carry no coordinates | `4b47bdc`, `2e2c082` |
+| 5 Cell responses | gzip on this route, a per-process cache checked against the cell's row versions on every request, 304 without rebuilding, radius measured over convex hull vertices | `7355a55` |
+| 6 Reproducible benchmarks | `bench_cell_query.py` imports the production query and serializer. The stale SQL copy is gone. Commands, configuration, indexes and plans are in `TEST_AND_MEASUREMENT.md` §4 | `7355a55` |
+| 7 Cost projections | `INFRASTRUCTURE_COST_POLICY.md` §14.3 and §16.4 | `abb9ac6` |
+| 8 PR #6 | Reconciled (below) | `3bdddfc` |
+| 9 Device plan and Play drafts | `PHYSICAL_DEVICE_CHECKLIST.md` and `PLAY_DECLARATIONS_DRAFT.md`. Nothing on a device was run | `aab77ba` |
+| 12 Lint | Android lint reported 5 errors in `backup_rules.xml`, a file unchanged since the scaffold. The redundant excludes were removed. What is backed up does not change | integration commit |
 
-**Items that do not block the code but block release or claims**
+Contract stays **0.9.0**, SHA-256 `55ac846d…ac28`. No file under `contracts/` changed during the closure.
 
-* Physical-device validation of every item in SPEC_V2 §25 is not performed. No background, GPS, Doze or battery
-  behaviour is verified.
-* Background location needs the Google Play declaration and disclosure review (B-36, B-29, B-13).
-* The 18+ self-declaration is a placeholder, and the app-wide age range is undecided (B-37).
-* Background contribution and associated boundaries need founder approval (B-38).
+### Benchmarks before and after (measured, sandbox, one API worker)
 
-Sprint 4 is not started. Nothing has been merged, deployed or released.
+| Cell | Venues | Bytes sent before → after | 10 clients, 200 gzip, P50/P95/P99 ms, before | after |
+|---|---:|---|---|---|
+| Goa | 25 | 25,988 → 7,292 | 31.9 / 77.3 / 135 | 11.2 / 53.7 / 127 |
+| Mumbai | 100 | 65,103 → 15,929 | 51.0 / 152 / 168 | 10.0 / 31.9 / 60.4 |
+| Mumbai 2 | 149 | 95,531 → 23,354 | 476 / 698 / 763 | 10.6 / 27.9 / 38.2 |
+| Densest | 933 | 1,028,403 → 253,532 (75.3 % less; target 60 %) | 1,515 / 1,934 / 2,166 | 24.4 / 36.5 / 42.6 |
+| Melbourne | 345 | 314,078 → 73,855 | 324 / 468 / 601 | 15.5 / 30.4 / 40.7 |
+| Berlin | 227 | 254,943 → 65,069 | 315 / 463 / 491 | 19.1 / 31.3 / 35.2 |
+| Rural France | 4 | 7,260 → 2,360 | 19.4 / 26.6 / 32.2 | 10.8 / 38.1 / 54.0 |
 
----
+"After" latencies are warm response-cache hits. A cache miss costs the query and build: the densest cell took 434 ms on a
+cold first request (607 ms before). Full results, 1 and 50 clients, 304s, CPU, cold cache and plans are in
+`TEST_AND_MEASUREMENT.md` §4. The script was run again on the integrated branch: payload sizes are identical and the
+latencies agree (densest, 10 clients, gzip: P50 24.9, P95 35.9, P99 40.6 ms).
 
-## External blockers and approvals
+### Legacy coordinate route: kept, deprecated, off
 
-These are not technical implementation tasks. None is closed. No record shows any of them done.
+`POST /api/v1/crowds/observations` returns 503 unless `ROVA_LEGACY_COORDINATE_OBSERVATIONS_ENABLED=true`. Evidence: the
+only release, `v0.1.0`, contains the client call but no production caller of it; no file under `deploy/` sets the flag;
+the path is part of frozen contract 0.9.0, so removing it is a breaking change with no privacy gain while it is off.
+The geofence presence path is therefore the only enabled automatic contribution. Remove the route in the next breaking
+contract version.
+
+### PR #6
+
+PR #6 (catalogue backup, head `c8f10a1`) was open and unmerged when checked. Its documentation, including the verified
+backup records, is copied onto this branch, and both sides of the cost policy are kept. `git merge-tree` gave the same
+clean tree in either merge order on `aab77ba`. PR #6 changes no contract, application or test file. Its
+`restore_catalogue.sh`, `publish_catalogue_baseline.sh` and steering change arrive with PR #6 itself.
+
+### Cost-policy headline (planning estimates, not quotes)
+
+| MAU | Plan A before credits, USD/month | Plan B, cash, USD/month |
+|---:|---|---|
+| 100 and 1,000 | 56.05 to 56.54 | 69.50 (about 46 at the constrained floor) |
+| 10,000 | 101.45 to 101.94 | 69.60 |
+| 100,000 | 314.90 to 331.67 | 188.86 |
+
+Plan A after credits is $0 cash only while a credit balance covers it; no credit is assumed. Sprint 3 is allocated 7.8 to
+13.6 % of host compute and forces no host step at any tier. Assumptions and sources: cost policy §14.3. Nothing was
+provisioned and nothing was charged.
+
+### Verification on the integrated branch
+
+| Check | Result |
+|---|---|
+| Targeted backend: privacy (withdrawal, rotation), presence, presence integration, geofences, location authorization, crowds, contract | 82 passed |
+| Full backend suite, restored-catalogue tests enabled (includes Sprint 1 and 2 tests) | 475 passed, 0 failed, 2 perf/live deselected |
+| `ruff check app tests scripts migrations` | Clean |
+| `export_openapi.py --check`, `gen_api_docs.py --check`, `openapi.sha256` | Clean, hash matches |
+| Migrations on a scratch database: upgrade, downgrade to base, upgrade, `alembic check` | Passed, head `0013` |
+| Android unit tests (demo and live), `verifyContractPin`, `verifyExcludedFeatures`, `verifyRoborazziDebug` | 826 tests, 0 failed, 3 skipped (pre-existing, `core/maps`) |
+| `assembleDemoDebug`, `assembleLiveDebug` | Both APKs built |
+| `:app:lintDemoDebug`, `:app:lintLiveDebug` | 0 errors, 11 warnings (mostly newer dependency versions) |
+| `bench_cell_query.py` | Reproduced (above) |
+| `scripts/smoke_demo_http.sh` | Not run |
+| Emulator or physical device | Not run |
+
+CI for the final head is checked after the push, by a later step. This report does not claim it. The repository has no
+Android CI workflow.
+
+The development database `rova` is still at migration `0012`. Run `alembic upgrade head` before presence writes there.
+
+### Remaining issues
+
+#### 1. Technical implementation
+
+No open item blocks this sprint's scope. Known limits:
+
+* The legacy coordinate route stays in the contract, off, until the next breaking version.
+* The cell cache is per process, and concurrent misses for one cell are not merged.
+* A withdrawal made while signed out of that account waits until the same account signs in on the device. If the app is
+  uninstalled or its data cleared first, the pending withdrawal is lost, and the server keeps the consent as granted
+  (presence records still expire within 45 minutes).
+* The reverse proxy must not log the cell query string. This is set when a host exists.
+
+#### 2. Physical-device verification
+
+Nothing was run on a device (B-35): geofence callbacks, screen-off and background behaviour, removal from recents, force
+stop, reboot, Doze and battery savers, heartbeat timing, intercity switching, offline withdrawal and synchronization,
+permission revocation, account switching, GPS accuracy and battery use. Plan: `PHYSICAL_DEVICE_CHECKLIST.md`.
+
+#### 3. External founder, legal, Google Play and deployment approvals
 
 | ID | Item | Owner | Status |
 |---|---|---|---|
-| B-35 | Physical-device validation of SPEC_V2 §25 (`PHYSICAL_DEVICE_CHECKLIST.md`): screen-off monitoring, background operation, real entry and exit, intercity switching, battery saver, GPS drift, delayed geofence events, delayed heartbeat, internet interruption, permission revocation, battery consumption, app not open, poor connectivity, withdrawal and deletion on device | Owner, Kiro Local | **Not performed.** Needs a physical device and Kiro Local time |
-| B-36 | Google Play background-location requirements: `ACCESS_BACKGROUND_LOCATION` declaration, the prominent in-app disclosure review, and the Data safety update | Founder | **Open.** The records hold no evidence of a filing or review |
-| B-29 and B-13 | Disclosure text (`ROVA_LOCATION_DISCLOSURE_VERSION`) approval and legal review of the visit-based draft (`docs/LOCATION_DISCLOSURE_DRAFT.md`) | Owner, counsel | **Open.** Settings row stays hidden until a disclosure version is published |
-| B-37 | 18+ self-declaration: wording is a placeholder. App-wide age range undecided (contract §11). DPDP review (§9 of `PRIVACY.md`) | Founder, counsel | **Open** |
-| B-38 | Founder approval to reverse the foreground-only rule (ADR-A307, replaced for venue monitoring by ADR-A410), and to keep associated boundaries off | Founder | **Open** |
-| B-07 | Hosting plan (Plan A AWS credits, not assumed, or Plan B). Fixes the priced rows for 10,000 and 100,000 users | Founder | **Open** |
+| B-36 | Google Play background-location declaration, prominent disclosure review, Data safety update (drafts only) | Founder | Open |
+| B-29, B-13 | Disclosure text approval and legal review | Owner, counsel | Open |
+| B-37 | 18+ self-declaration wording, adult threshold, users aged 13 to 17 under India's DPDP Act. The declaration is not age verification | Founder, counsel | Open |
+| B-38 | Founder sign-off for background release | Founder | Open |
+| B-07 | Hosting plan and deployment. No production host exists | Founder | Open |
+| — | Merging PR #7 and PR #6 | Founder | Open |
 
-Technical follow-ups, separate from the table above: the secret-rotation purge and runbook, the reverse-proxy
-query-string configuration on the chosen host, the failed-withdrawal retry (not implemented), the removal of the old
-coordinate client, the import of the implemented SQL in `bench_cell_query.py`, and the merge of the cost-policy update
-with PR #6.
+Sprint 4 is not started. Nothing has been merged, deployed or released. This branch is not production-ready.

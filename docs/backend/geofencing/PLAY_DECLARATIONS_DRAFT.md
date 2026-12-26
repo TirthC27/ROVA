@@ -5,8 +5,8 @@
 > B-38) and a physical-device run that matches the demo video (B-35). Check the current Google Play Console policy pages at
 > the time of submission. This draft does not quote Google policy text.
 
-This draft describes the implementation at the Sprint 3 base commit, plus the offline withdrawal change required by
-directive §2 (marked as such). Where the implementation and an answer differ, the implementation is right and the answer
+This draft describes the implementation on the Sprint 3 branch, including offline withdrawal (not yet run on a
+device). Where the implementation and an answer differ, the implementation is right and the answer
 changes.
 
 ## 1. What the feature does (implementation)
@@ -25,7 +25,7 @@ changes.
 | Point-only venues | No contribution. They stay discoverable | ADR-B033 |
 | Public display | Off by default (`ROVA_PRESENCE_PUBLIC_ENABLED=false`). Counts below 10 contributors show "insufficient data" | `PRESENCE_HEARTBEAT.md` §6 |
 | Withdrawal, online | In the app: monitoring stops, the account's presence row and event hashes are deleted in the same server transaction | `PRIVACY.md` §4 |
-| Withdrawal, offline (directive §2, required change) | Monitoring and submissions stop on the phone at once. The withdrawal stays pending on the phone and is sent when the network returns. The server deletes the rows when it processes the request. The app must not say the server data is deleted while the request is pending | `ANDROID.md` §1, `PRIVACY.md` §4 |
+| Withdrawal, offline | Monitoring and submissions stop on the phone at once. The withdrawal stays pending on the phone and is sent when the network returns and that account is signed in. The server deletes the rows when it processes the request. The app must not say the server data is deleted while the request is pending | `ANDROID.md` §1, `PRIVACY.md` §4 |
 | OS revocation | Monitoring stops at the next start, resume or job. The server is not told. Its record expires within 45 minutes | `PRIVACY.md` §4 |
 | Not used | Presence never feeds BestTime-backed values | `PRIVACY.md` §3 |
 

@@ -1,7 +1,7 @@
 # Sprint 3 tests, fixtures and measurements
 
 > **Status.** Fixtures, the measurement harness, backend and Android tests, and the sandbox measurements are complete
-> for the implementation on `backend/sprint3-geofencing-heartbeat` (head `da820b9`); §4 was re-measured at the technical closure. The measurements ran on the
+> for the implementation on `backend/sprint3-geofencing-heartbeat` (head `da820b9`); §4 was re-measured at the technical closure, whose test results are in SPRINT3_REPORT.md. The measurements ran on the
 > sandbox, not on production hardware, and no physical device was used. Every number below is labelled **measured**,
 > **simulated** or **projected**. The summary is in [SPRINT3_REPORT.md](SPRINT3_REPORT.md).
 
@@ -525,7 +525,7 @@ Still not measured, or measured only on the sandbox:
 ## 6. Infrastructure cost policy
 
 The cost policy (`docs/backend/INFRASTRUCTURE_COST_POLICY.md`) is updated on this branch: §9, §11, §12, §13.1, §14
-(Sprint 3 subsection) and §16.3. PR #6 (`backend/catalogue-baseline-rebuild`, unmerged) changes the same file. A merge
-conflict is therefore expected, and the resolution keeps the entries of both changes. Both deployment plans stay in the
+(Sprint 3 subsection) and §16.3. PR #6 (`backend/catalogue-baseline-rebuild`, unmerged) changes the same file. Its changes are
+already merged into this branch, so either pull request can merge first. Both deployment plans stay in the
 policy: Plan A (credit-supported, AWS `ap-south-1`) and Plan B (lowest cost). The same application and database run
 under both plans, so the projections above apply to both.
