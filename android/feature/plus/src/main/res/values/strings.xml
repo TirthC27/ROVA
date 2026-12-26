@@ -26,6 +26,12 @@
     <string name="plus_plan_unavailable">This plan can\'t be bought right now.</string>
     <string name="plus_plans_empty">No ROVA Plus plans are offered right now.</string>
     <string name="plus_store_not_configured_title">Purchases not available</string>
+    <!-- Pre-purchase disclosure above the buy buttons (refunds.md §3, terms 12.5). Keep the no-refund line consistent with refunds.md §1. -->
+    <string name="plus_disclosure_monthly">Renews automatically every month at the price shown until you cancel. You can cancel at any time in your Google Play subscriptions.</string>
+    <string name="plus_disclosure_trip_pass">One-time payment for the days you choose. A trip pass does not renew. Minimum %1$d days.</string>
+    <string name="plus_disclosure_trip_pass_no_min">One-time payment for the days you choose. A trip pass does not renew.</string>
+    <string name="plus_disclosure_no_refund">Completed payments are final and non-refundable, except where a refund is required by law or Google Play\'s policies.</string>
+    <string name="plus_refund_policy">Refund and cancellation policy</string>
     <string name="plus_store_not_configured_body">ROVA Plus purchases aren\'t set up in this version of the app yet. Nothing has been charged.</string>
     <!-- INV-PLUS-02 Trip pass dialog -->
     <string name="trip_pass_title">Trip pass</string>

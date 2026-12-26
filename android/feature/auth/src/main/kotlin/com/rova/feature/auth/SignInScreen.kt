@@ -30,6 +30,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextDecoration
+import com.rova.core.navigation.LegalLinks
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -124,9 +128,26 @@ internal fun SignInContent(
                     fontSize = (u.value * 32).sp, color = brown,
                 )
             }
-            Row(Modifier.padding(top = h * .011f), horizontalArrangement = Arrangement.spacedBy(u * 20)) {
-                for (id in listOf(R.string.auth_terms, R.string.auth_legal_separator, R.string.auth_privacy)) {
-                    Text(stringResource(id), fontFamily = FontFamily.Monospace, fontSize = (u.value * 29).sp, color = OnArt)
+            val uriHandler = LocalUriHandler.current
+            Row(
+                Modifier.padding(top = h * .011f),
+                horizontalArrangement = Arrangement.spacedBy(u * 20),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Terms and Privacy open the published pages on the website (no account needed).
+                val legal = listOf(
+                    R.string.auth_terms to LegalLinks.TERMS,
+                    R.string.auth_legal_separator to null,
+                    R.string.auth_privacy to LegalLinks.PRIVACY,
+                )
+                for ((id, url) in legal) {
+                    Text(
+                        stringResource(id), fontFamily = FontFamily.Monospace, fontSize = (u.value * 29).sp, color = OnArt,
+                        textDecoration = if (url != null) TextDecoration.Underline else null,
+                        modifier = if (url == null) Modifier else Modifier
+                            .clickable(role = Role.Button) { runCatching { uriHandler.openUri(url) } }
+                            .minimumInteractiveComponentSize(),
+                    )
                 }
             }
         }
