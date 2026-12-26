@@ -32,7 +32,7 @@ Quiet Nearby changes (task A1 to A5) and the Android changes (B-1 to B-6) are no
 | Android display states and fetch boundaries | Agent B | Done (`d18e2e2`, `b6152b0`, `a4786e2`) |
 | Regression tests (task section 18) | Agent C, coordinator | Pass (25 tests) |
 | Cost model Scenarios A, B, C | Agent C | Done (simulated) |
-| Benchmark script | Agent C | Written, not run |
+| Benchmarks (task section 16) | Agent C, Stage E | Run (section 11) |
 
 ## 3. Final crowd-source selection rules
 
@@ -131,11 +131,15 @@ Contract **0.9.0 to 0.10.0**, additive, committed by the coordinator:
 
 ## 11. Measured benchmarks
 
-**Not run.** The benchmark (`backend/scripts/crowd_benchmark.py`) is ready. It runs in Stage E against a scratch
-database, with the test provider, and writes its JSON outside the repository. The results template is
-[`BENCHMARK_RESULTS_TEMPLATE.md`](BENCHMARK_RESULTS_TEMPLATE.md). Suggested sandbox targets are optimization goals, not
-SLAs: cached destination state P95 under 100 ms; cache-only Quiet Nearby P95 under 250 ms. Simulated provider latency
-is reported separately from local processing.
+Measured in the sandbox with a mock provider; details, conditions and the reproduce command are in
+[`BENCHMARK_RESULTS.md`](BENCHMARK_RESULTS.md).
+
+- One client: destination crowd state P95 6 ms, cache-only Quiet Nearby P95 146 to 150 ms. Both targets met.
+- 10 to 100 clients on one app process: 81 to 96 req/s, and both targets missed because requests queue (at 100
+  clients P95 is 3.0 to 3.3 s for crowd state).
+- Local processing P95: 111 ms for an uncached destination, 474 ms for Quiet Nearby enrichment on an empty cache.
+- Deduplication, the 12-credit cap and budget exhaustion behaved as designed.
+- One N+1 query in `GET /quiet-nearby` was found and fixed.
 
 ## 12. Financial projections
 
@@ -193,7 +197,6 @@ Not available from this environment. Not recorded.
   429 responses, closed-hour skips for unknown weeks, or Android carousel behaviour except as a sensitivity.
   The live-low share is an assumption (`--live-low-share`, default 0.33).
 - Typical-week levels are not modelled by the simulation. Typical-low alternatives do not count as early stops.
-- The benchmark has not run (Stage E).
 - Unlike the backend, the simulation keeps enriching after a failed provider call. This affects only the
   failure-share sensitivity.
 - Concurrency at 100 clients is measured in one process with an in-process ASGI transport. It is not a multi-process

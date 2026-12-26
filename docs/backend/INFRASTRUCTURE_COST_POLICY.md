@@ -1313,7 +1313,8 @@ Concentrated traffic is shown above. Dispersed values are in the JSON file.
   month of added ledger. This uses EBS as a proxy: RDS storage prices are not verified (§ 13.2). The shared PostgreSQL
   instance and its backups are already in the Sprint 2 and Sprint 3 estimates and are not counted again here.
 - Compute and egress: the extra Quiet Nearby calls are provider calls, not ROVA traffic. Cache-only reads add database
-  queries, not new hosting. Not measured. The benchmark (`backend/scripts/crowd_benchmark.py`) measures it in Stage E.
+  queries, not new hosting. Their hosting cost is not measured;
+  sandbox latency and resource figures are in `crowd-intelligence/BENCHMARK_RESULTS.md`.
 - Plan A (credits) and Plan B (no credits): the Sprint 4 increment is the same under both. Provider expenditure is the
   only cost that depends on usage.
 

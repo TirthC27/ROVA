@@ -8,7 +8,7 @@ FastAPI + PostgreSQL/PostGIS modular monolith for ROVA (offline-first travel dis
 * Schema: [`../docs/backend/DATABASE_SCHEMA.md`](../docs/backend/DATABASE_SCHEMA.md)
 * Venue catalogue (OpenStreetMap, 14 countries): [`../docs/backend/venues/README.md`](../docs/backend/venues/README.md), Sprint 1 report [`../docs/backend/venues/SPRINT1_REPORT.md`](../docs/backend/venues/SPRINT1_REPORT.md)
 * Status and blockers: [`../docs/DEVELOPMENT_STATUS.md`](../docs/DEVELOPMENT_STATUS.md), [`../docs/BLOCKERS.md`](../docs/BLOCKERS.md)
-* Crowd intelligence (Sprint 4, in progress): [`../docs/backend/crowd-intelligence/SPRINT4_REPORT.md`](../docs/backend/crowd-intelligence/SPRINT4_REPORT.md); BestTime cost model `scripts/besttime_cost_projection.py`; benchmark `scripts/crowd_benchmark.py` (scratch database only)
+* Crowd intelligence (Sprint 4, in progress): [`../docs/backend/crowd-intelligence/SPRINT4_REPORT.md`](../docs/backend/crowd-intelligence/SPRINT4_REPORT.md); BestTime cost model `scripts/besttime_cost_projection.py`; benchmark `scripts/crowd_benchmark.py` (scratch clone only; results in `../docs/backend/crowd-intelligence/BENCHMARK_RESULTS.md`)
 
 ```
 app/

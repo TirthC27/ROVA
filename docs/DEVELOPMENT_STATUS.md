@@ -255,7 +255,7 @@ Working status. Only verified facts are recorded. Full report: `docs/backend/cro
 | Source selection, typical fallback, live backoff, runtime 12-credit guard, cache-first Quiet Nearby | Done (`c838267`, `6ed4dff`) and integrated |
 | Android states and fetch boundaries | Done (`d18e2e2`, `b6152b0`, `a4786e2`) and integrated. 296 unit tests and `assembleDemoDebug` passed; no emulator, theme or release-build check |
 | Cost model, Scenarios A, B, C (simulated) | Done. `backend/scripts/besttime_cost_projection.py`; Sprint 2 rows reproduced exactly. Output `docs/backend/crowd-intelligence/cost_projection_sprint4.json`; summary in `INFRASTRUCTURE_COST_POLICY.md` § 14.4 |
-| Benchmark script | Written, not run (Stage E, scratch database): `backend/scripts/crowd_benchmark.py` |
+| Benchmarks | Run in the sandbox with a mock provider: `docs/backend/crowd-intelligence/BENCHMARK_RESULTS.md` |
 | Regression tests section 18 A to D | 25 tests pass. Stage D focused run: 304 passed, 2 skipped. The full suite runs in Stage F |
 | BestTime calls during Sprint 4 | Zero. Mocks and synthetic responses only |
 | Decision S4-D1 | Quiet Nearby slot rule kept by the coordinator; the founder may reverse it (BLOCKERS.md) |
