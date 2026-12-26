@@ -24,7 +24,7 @@ Scenarios (model labels from `besttime_cost_projection.py`):
 * **B, existing Sprint 2.** Shared mapping and live cache, demand-only live calls, one live call per venue per local
   hour, a 24-hour pause after three live misses, 30-day negative cache, 14-day typical-week refresh, and Quiet Nearby
   walking 3 attempts over 10 candidates. The steady month is shown.
-* **C, final Sprint 4.** B plus the frozen Sprint 4 rules (`CONTRACT_FREEZE.md`, summary in
+* **C, final Sprint 4.** B plus the implemented Sprint 4 rules (`SPRINT4_REPORT.md` §3 to §5; policy summary in
   `INFRASTRUCTURE_COST_POLICY.md` § 14.4): cache-only browsing, cache-first Quiet Nearby with early stop at the first
   cached low reading, 30 candidates where only callable candidates use a slot, one provider run per origin per hour,
   a 12-credit request cap, a 30-minute backoff after a failed live call, and the existing credit limits. Steady month.

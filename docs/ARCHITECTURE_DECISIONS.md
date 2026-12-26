@@ -784,8 +784,8 @@ was removed.
   background release cannot happen until founder and counsel sign off, and nothing in this ADR is a release approval.
 
 ### ADR-B034: Sprint 4 crowd-source precedence, typical fallback and cache-first Quiet Nearby
-* **Status**: Accepted for implementation (2026-12-26, frozen design in the Sprint 4 working set, not committed). Not yet implemented. Open decision S4-D1 (BLOCKERS.md) about the Quiet Nearby slot rule.
-* **Decision**: One selector (`conditions_for`) keeps the precedence in CONTRACT_FREEZE.md section 2. A fresh provider live reading
+* **Status**: Accepted and implemented (2026-12-26, branch `backend/sprint4-crowd-intelligence`, not merged). The Quiet Nearby slot rule is kept by the coordinator; the founder may reverse it (open decision S4-D1, BLOCKERS.md).
+* **Decision**: One selector (`conditions_for`) applies the precedence in `crowd-intelligence/SPRINT4_REPORT.md` section 3. A fresh provider live reading
   outranks a stored ROVA contributor row. A usable cached typical week for the local hour is attached as `typical` inside an
   `unavailable` condition, so an older client cannot show it as live. A closed state derived from the cached week gives
   `typically_closed` and yields to any unexpired provider reading. Live failures are backed off for 30 minutes. Unsupported

@@ -180,13 +180,13 @@ Final draft for founder review: `BESTTIME_CLARIFICATION_EMAIL.md` (not sent). Bi
 behaviour that differs from the documentation: `SPRINT2_REPORT.md` § 2. Android: `KIRO_LOCAL_PROMPT_0.8.0.md`.
 Catalogue backup and restore: `../DATABASE_RESTORE.md`. BestTime unavailability never removes or hides a ROVA venue.
 
-## 9. Sprint 4 changes (planned, not yet implemented)
+## 9. Sprint 4 changes (implemented on branch, not merged)
 
-Design: ADR-B034 (`docs/ARCHITECTURE_DECISIONS.md`) and `docs/backend/crowd-intelligence/SPRINT4_REPORT.md`.
+Rules and results: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md` (sections 3 to 6). Decision: ADR-B034
+(`docs/ARCHITECTURE_DECISIONS.md`). Cost projection: `docs/backend/INFRASTRUCTURE_COST_POLICY.md` § 14.4.
 
 * Typical-week fallback inside an `unavailable` condition (`typical`), labelled as a usual pattern, never as live.
 * `typically_closed` from the cached week when no provider reading is unexpired.
 * 30-minute backoff after a failed live call; unsupported venues retried only when their query changes.
 * Quiet Nearby: cache first, at most three enrichment slots and 12 credits per request, one provider run per origin per hour,
-  `fetch=cache` for carousel pages. The slot rule is an open decision (BLOCKERS S4-D1).
-* Cost projection for these rules: `docs/backend/INFRASTRUCTURE_COST_POLICY.md` § 14.4.
+  `fetch=cache` for carousel pages. The slot rule is an open founder decision (BLOCKERS S4-D1).

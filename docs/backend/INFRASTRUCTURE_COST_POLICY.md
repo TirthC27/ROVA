@@ -1249,8 +1249,8 @@ Source: `backend/scripts/besttime_cost_projection.py` (Sprint 2 model, extended)
 `python3 scripts/besttime_cost_projection.py --runs 3` from `backend/`. Projections of monthly volume. Not customer traffic.
 
 Scenarios: **A** naive (no shared cache). **B** Sprint 2 as implemented (shared cache, demand-only live, 3-miss live
-cooldown, 14-day week refresh, Quiet Nearby walk of 3 attempts over 10 candidates). **C** Sprint 4 as frozen in
-`CONTRACT_FREEZE.md` (cache-first Quiet Nearby with early stop, one run per origin per hour, 12-credit cap, 30-minute live
+cooldown, 14-day week refresh, Quiet Nearby walk of 3 attempts over 10 candidates). **C** Sprint 4 as implemented (rules in
+`crowd-intelligence/SPRINT4_REPORT.md` §3 to §6; cache-first Quiet Nearby with early stop, one run per origin per hour, 12-credit cap, 30-minute live
 backoff after a failure, 30-day negative cache, 30-candidate walk where skipped candidates use no slot). Demand profiles:
 **typical** (10 lookups per participating user per month, 35 % week views, 1 Quiet Nearby request) and **higher** (25
 lookups, 50 % week views, 3 Quiet Nearby requests). Geography: concentrated (2,000 venues, Zipf 1.1) and dispersed (100,000
@@ -1465,7 +1465,7 @@ calls were official price pages (§ 14.3.9).
 7. **Prices.** Re-checked on 2026-12-26 from official pages: public IPv4, Lightsail, ALB (US East rates), R2 and the
    100 GB transfer allowance. Feed rows are carried from 2026-12-25, with the same feed publication (§ 14.3.9).
 
-### 16.5 Sprint 4 (2026-12-26, crowd intelligence, in progress)
+### 16.5 Sprint 4 (2026-12-26, crowd intelligence, implemented on branch, not merged)
 
 1. **New paid resources: none.** No service, database, queue, job or migration. Head stays `0013`.
 2. **BestTime (simulated, § 14.4).** The frozen Sprint 4 rules spend more than Sprint 2 in 14 of 16 simulated rows (up to 16 %),

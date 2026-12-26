@@ -172,7 +172,7 @@ privacy, physical-device checklist, tests and measurements, report), `backend/IN
 #### Sprint 3 release gates (open)
 
 Sprint 3 is recorded as technically complete. Each gate below stays open. None is closed by the code, the tests or
-the sandbox measurements. Sprint 4 has not started. Nothing is deployed or publicly released.
+the sandbox measurements. Sprint 4 (below) does not close them. Nothing is deployed or publicly released.
 
 | Gate | Blocker | Owner | Status |
 |---|---|---|---|
@@ -245,21 +245,21 @@ The 0.7.0 hash was `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed0
 (`contracts/openapi.sha256`), generated from code; `export_openapi.py --check` and `gen_api_docs.py --check` up to
 date (2026-12-26). Android pins 0.9.0 in `android/contract/CONTRACT_PIN`.
 
-### Sprint 4: crowd intelligence (in progress, branch `backend/sprint4-crowd-intelligence`, 2026-12-26)
+### Sprint 4: crowd intelligence (implemented, not merged, branch `backend/sprint4-crowd-intelligence`, 2026-12-26)
 
-Working status. Only verified facts are recorded. Full report: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md`.
+Full report: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md`. Branch not pushed; pull request and CI status are in that report, section 17.
 
 | Area | State |
 |---|---|
-| Stage A audit (classified against the brief) and Stage B contract freeze | Done. Contract **0.10.0** (additive): `CrowdCondition.typical`, `fetch` on `/quiet-nearby`. No migration, head `0013`. Commits `e160a4e`, `064d377`, `207326e` |
-| Source selection, typical fallback, live backoff, runtime 12-credit guard, cache-first Quiet Nearby | Done (`c838267`, `6ed4dff`) and integrated |
-| Android states and fetch boundaries | Done (`d18e2e2`, `b6152b0`, `a4786e2`) and integrated. 296 unit tests and `assembleDemoDebug` passed; no emulator, theme or release-build check |
-| Cost model, Scenarios A, B, C (simulated) | Done. `backend/scripts/besttime_cost_projection.py`; Sprint 2 rows reproduced exactly. Output `docs/backend/crowd-intelligence/cost_projection_sprint4.json`; summary in `INFRASTRUCTURE_COST_POLICY.md` § 14.4 |
-| Benchmarks | Run in the sandbox with a mock provider: `docs/backend/crowd-intelligence/BENCHMARK_RESULTS.md` |
-| Regression tests section 18 A to D | 25 tests pass. Stage D focused run: 304 passed, 2 skipped. The full suite runs in Stage F |
+| Stage A audit and Stage B contract freeze | Done. Contract **0.10.0** (additive): `CrowdCondition.typical`, `typically_closed`, `fetch` on `/quiet-nearby`. No migration, head `0013` |
+| Source selection, typical fallback, live backoff, 12-credit guard, cache-first Quiet Nearby | Implemented and integrated. Rules: SPRINT4_REPORT §3 to §5 |
+| Android states and fetch boundaries | Implemented and integrated. 833 Android unit tests pass; debug APKs build. No emulator, device or visual check |
+| Cost model, Scenarios A, B, C | Simulated. Output `cost_projection_sprint4.json`; results `COST_RESULTS_SPRINT4.md`; policy §14.4 and §16.5 |
+| Benchmarks | Measured with a mock provider in the sandbox: `BENCHMARK_RESULTS.md`. Multi-client targets missed from 10 clients in one process |
+| Backend tests | Full suite: 512 passed, 0 failed, 2 skipped (Stage F, `7d6176d`). Sprint 4 regressions: 26 tests |
 | BestTime calls during Sprint 4 | Zero. Mocks and synthetic responses only |
-| Decision S4-D1 | Quiet Nearby slot rule kept by the coordinator; the founder may reverse it (BLOCKERS.md) |
-| Release gates | Unchanged and open (B-35 to B-38; BLOCKERS.md, Sprint 4 section) |
+| Decision S4-D1 | Quiet Nearby slot rule kept by the coordinator; the founder may reverse it (BLOCKERS.md). Costs more than Sprint 2 in 14 of 16 simulated rows |
+| Release gates | Unchanged and open (B-35 to B-38; BLOCKERS.md, Sprint 4 section). Sprint 4 closes none |
 
 ## Android
 
