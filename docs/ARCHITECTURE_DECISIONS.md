@@ -782,3 +782,23 @@ was removed.
   Counsel must review that handling before launch in the 13 or over range.
 * **Consequences**: No code or contract change. Blocker wording is updated in `BLOCKERS.md` (B-36, B-37, B-38). The
   background release cannot happen until founder and counsel sign off, and nothing in this ADR is a release approval.
+
+### ADR-B034: Sprint 4 crowd-source precedence, typical fallback and cache-first Quiet Nearby
+* **Status**: Accepted for implementation (2026-12-26, frozen design in the Sprint 4 working set, not committed). Not yet implemented. Open decision S4-D1 (BLOCKERS.md) about the Quiet Nearby slot rule.
+* **Decision**: One selector (`conditions_for`) keeps the precedence in CONTRACT_FREEZE.md section 2. A fresh provider live reading
+  outranks a stored ROVA contributor row. A usable cached typical week for the local hour is attached as `typical` inside an
+  `unavailable` condition, so an older client cannot show it as live. A closed state derived from the cached week gives
+  `typically_closed` and yields to any unexpired provider reading. Live failures are backed off for 30 minutes. Unsupported
+  venues are retried only when their query changes or an operator resets them. Quiet Nearby is cache-first, makes at most
+  three paid enrichment slots and 12 credits per request, makes one provider run per origin per local hour, and offers
+  `fetch=cache` for carousel and swipe pages. Contract 0.10.0 is additive. No migration.
+* **Why**: Task sections 7 to 11 and 13. A typical value shown as live, a failed request shown as zero, and a closed venue
+  offered as quiet are the three correctness failures the brief rules out. The Sprint 2 Android carousel spent credits on
+  every favourite. The cache must be shared across users, and the existing PostgreSQL mechanisms already provide it.
+* **Trade-off**: Under the frozen slot rule (a candidate with no possible live call uses no slot), Quiet Nearby spends more
+  credits than Sprint 2 in 14 of 16 simulated rows (up to 16 %), while it finds a low alternative more often in concentrated
+  traffic (57 % against 11 % at 1,000 MAU). Counting skipped candidates as slots would restore Sprint 2's spend and lose
+  that gain. The founder or coordinator decides (S4-D1). Numbers: INFRASTRUCTURE_COST_POLICY.md § 14.4.
+* **Consequences**: Android sends `fetch=demand` for one destination when Crowd Insights opens and for the Quiet Nearby hero only.
+  Typical week stays free and predictions stay Plus. Negative-cache and live-backoff rules reuse existing columns and tables.
+  Provider data retention is unchanged, and the 30-day typical-week figure is a planning target only.
