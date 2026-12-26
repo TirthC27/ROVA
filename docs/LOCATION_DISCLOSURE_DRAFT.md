@@ -12,16 +12,14 @@ there is no separate crowd-contribution screen or toggle.
 ## Draft text (version id to be chosen at approval, e.g. `2027-01-location-v1`)
 
 **Location**
-ROVA uses your location to show nearby places and navigation, **and to estimate how crowded places are**.
-When you allow location, ROVA sends your position from time to time while you use the app. It is matched to
-the nearest place and counted anonymously with other travellers. ROVA does not store your coordinates, never
-shows your location to anyone, and only publishes crowd levels when enough people contribute. Raw contributions
-are deleted within 48 hours.
+ROVA uses your location to show nearby places and navigation. When you search for nearby places, ROVA sends your
+position with that search so it can return places near you. Crowd estimates come from venue visits that your phone
+confirms, as described below. Those visit records send no coordinates. Crowd levels are published only when enough
+people contribute.
 
-You can turn location off at any time in Android settings. ROVA then stops using your location and deletes
-contributions it still holds. You can also use ROVA without location by choosing a place manually.
-
-[Allow] [Not now]
+You can turn location off at any time in Android settings. ROVA then stops using your location on your phone at once.
+If your phone is offline at that moment, ROVA removes your visit record from its server when your phone next connects.
+You can also use ROVA without location by choosing a place manually.
 
 ## Rules the app and server enforce
 
@@ -47,22 +45,26 @@ the last confirmation. Nothing is sent when you leave.
 
 **Area downloads**
 To know which places are nearby, ROVA downloads place outlines for the rough area around you (about 11 km square). It
-asks for an area, not for your position.
+asks for an area, not for your position. The request shows the area, so the server can see which area your phone asks for.
 
 **You stay in control**
-You can turn off background location in Android settings, or withdraw consent in ROVA at any time. Withdrawing removes
-ROVA's record of your current visit and stops downloads. You can use ROVA fully without background location.
+You can turn off background location in Android settings, or withdraw consent in ROVA at any time. Withdrawing stops
+everything on your phone at once, including visit confirmations and downloads. If your phone is offline when you
+withdraw, ROVA keeps that withdrawal on your phone and removes your visit record from its server when your phone next
+connects. Until then, the app shows that the server removal is pending. You can use ROVA fully without background location.
 
 **Age**
-Visit detection is for people aged 18 or over. Confirm your age in the settings to turn it on. (Owner and legal to
-approve the wording and the approach. See B-29.)
+ROVA is for people aged 13 and over. Visit detection is only for adults, and you confirm that you are 18 or over in the
+settings to turn it on. ROVA does not check your age. Your confirmation is your own statement. (Owner and legal to approve
+the wording and the approach. See B-37.)
 
 ### Rules for this draft
 
 * Its version id is not chosen. `ROVA_LOCATION_DISCLOSURE_VERSION` stays empty in live until an approved version exists.
 * A change from the foreground-only text needs a new version. Existing grants become `reauthorization_required`.
-* The Google Play background-location declaration and prominent disclosure review are required before release. They are
-  listed in DEVELOPMENT_STATUS.md, "External blockers and approvals".
+* The Google Play background-location declaration and prominent disclosure review are required before release. The draft
+  declaration and Data safety answers are in `docs/backend/geofencing/PLAY_DECLARATIONS_DRAFT.md`. They are listed in
+  DEVELOPMENT_STATUS.md, "External blockers and approvals".
 
 ## Owner / legal review points
 
@@ -70,7 +72,10 @@ approve the wording and the approach. See B-29.)
   Combining crowd contribution with location for discovery is defensible only if the notice itemises both
   purposes and the app stays usable without location (manual place choice, which the API supports). Please
   confirm with counsel before approving.
-* **Google Play.** The Data safety form must declare approximate/precise location collected for app
-  functionality and analytics (crowd estimates), not shared, with deletion on request.
+* **Age range.** The intended general range is 13 and over (ADR-B033). Under India's DPDP Act a child is a person under 18.
+  Counsel must review the handling of users aged 13 to 17 before launch.
+* **Google Play.** The Data safety answers are drafted in `PLAY_DECLARATIONS_DRAFT.md` (approximate location for the area
+  requests and visit confirmations; precise location processed on the phone only; not shared; deletion on request). Purposes
+  and collection categories need founder and counsel confirmation before submission.
 * Approximate-only permission (Android "approximate") yields fixes worse than 100 m. These are discarded by the
   server, so crowd contribution effectively needs precise location; nearby discovery still works.

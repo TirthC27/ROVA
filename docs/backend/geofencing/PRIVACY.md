@@ -63,6 +63,11 @@ and presence never feeds the BestTime-backed condition values.
   `age_confirmation_required` otherwise). A changed disclosure version moves the state to `reauthorization_required`.
 * In-app withdrawal (`granted=false`) deletes the account's presence row and event rows in the same transaction, and clears
   the age declaration. The device clears its state, queue and registrations.
+* **Offline withdrawal (directive §2, target behaviour).** When the phone is offline, the withdrawal takes effect on the phone at
+  once and stays pending in a durable record. The server deletes the presence rows and event hashes only when it processes that
+  request, after the phone reconnects. Until then the app says "stopped on this phone, server deletion pending". Neither the app
+  nor this document claims immediate server-side deletion while offline. The server request is idempotent, so a repeat does
+  nothing new.
 * OS-level revocation of background location stops monitoring at the next app start, resume or job. The server is not
   notified in that case. The device stops sending, and records on the server expire within 45 minutes.
 
