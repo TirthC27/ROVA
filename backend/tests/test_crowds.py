@@ -86,7 +86,7 @@ async def test_small_cohorts_are_suppressed_and_unavailable(client, session):
     d = await f.destination(session, "Cola", *COLA)
     w = engine.window_floor(utcnow(), 15) - timedelta(minutes=15)
     await _history(session, d, [10] * 20, w)
-    await _contributors(session, d, 4, w)  # below k=5
+    await _contributors(session, d, 9, w)  # below k=10
     await engine.aggregate_window(session, w)
     await engine.refresh_conditions(session)
     await session.commit()
@@ -102,8 +102,8 @@ async def test_small_cohorts_are_suppressed_and_unavailable(client, session):
 async def test_level_is_relative_to_own_baseline(client, session):
     d = await f.destination(session, "Cola", *COLA)
     w = engine.window_floor(utcnow(), 15) - timedelta(minutes=15)
-    await _history(session, d, [None] * 5 + [6, 7, 8, 9, 10, 20, 25, 30, 35, 40, 45, 50], w)
-    await _contributors(session, d, 6, w)
+    await _history(session, d, [None] * 5 + [11, 12, 13, 14, 15, 30, 35, 40, 45, 50, 55, 60], w)
+    await _contributors(session, d, 11, w)
     await engine.aggregate_window(session, w)
     await engine.refresh_conditions(session)
     await session.commit()

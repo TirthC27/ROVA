@@ -1,0 +1,247 @@
+{
+  "schema_version": "1",
+  "status": "planning assumptions from SPEC_V2 §23. Not measured traffic.",
+  "user_targets": [
+    100,
+    1000,
+    10000,
+    100000
+  ],
+  "illustrative_monthly_submissions_spec": {
+    "100": 2400,
+    "1000": 24000,
+    "10000": 240000,
+    "100000": 2400000
+  },
+  "variants": {
+    "baseline": {
+      "participating_share": 1.0,
+      "visits_per_user_per_month": 6,
+      "avg_visit_hours": 2.0,
+      "submissions_per_visit": 4,
+      "heartbeat_seconds": 1800,
+      "intercity_trips_per_user_per_month": 1,
+      "regional_recentres_per_user_per_month": 4,
+      "cell_requests_per_refresh": 9,
+      "cache_hit_rate": 0.5,
+      "distribution": {
+        "type": "uniform_india_west_coast",
+        "cells": [
+          "g1:1054:2536",
+          "g1:1054:2537",
+          "g1:1054:2538",
+          "g1:1055:2536",
+          "g1:1055:2537",
+          "g1:1055:2538",
+          "g1:1056:2536",
+          "g1:1056:2537",
+          "g1:1056:2538",
+          "g1:1088:2527",
+          "g1:1088:2528",
+          "g1:1088:2529",
+          "g1:1089:2527",
+          "g1:1089:2528",
+          "g1:1089:2529",
+          "g1:1090:2527",
+          "g1:1090:2528",
+          "g1:1090:2529"
+        ]
+      },
+      "source": "SPEC_V2 §23 baseline; cache_hit_rate, intercity_trips and regional_recentres are assumptions (TODO-SPRINT3-FILL from device measurement)"
+    },
+    "high_travel": {
+      "participating_share": 1.0,
+      "visits_per_user_per_month": 12,
+      "avg_visit_hours": 2.0,
+      "submissions_per_visit": 4,
+      "heartbeat_seconds": 1800,
+      "intercity_trips_per_user_per_month": 2,
+      "regional_recentres_per_user_per_month": 4,
+      "cell_requests_per_refresh": 9,
+      "cache_hit_rate": 0.5,
+      "distribution": {
+        "type": "uniform_india_west_coast",
+        "cells": [
+          "g1:1054:2536",
+          "g1:1054:2537",
+          "g1:1054:2538",
+          "g1:1055:2536",
+          "g1:1055:2537",
+          "g1:1055:2538",
+          "g1:1056:2536",
+          "g1:1056:2537",
+          "g1:1056:2538",
+          "g1:1088:2527",
+          "g1:1088:2528",
+          "g1:1088:2529",
+          "g1:1089:2527",
+          "g1:1089:2528",
+          "g1:1089:2529",
+          "g1:1090:2527",
+          "g1:1090:2528",
+          "g1:1090:2529"
+        ]
+      },
+      "source": "assumption: double the baseline travel"
+    },
+    "concentrated_regional": {
+      "participating_share": 1.0,
+      "visits_per_user_per_month": 6,
+      "avg_visit_hours": 2.0,
+      "submissions_per_visit": 4,
+      "heartbeat_seconds": 1800,
+      "intercity_trips_per_user_per_month": 1,
+      "regional_recentres_per_user_per_month": 4,
+      "cell_requests_per_refresh": 9,
+      "cache_hit_rate": 0.9,
+      "distribution": {
+        "type": "concentrated",
+        "cells": [
+          "g1:1054:2536",
+          "g1:1054:2537",
+          "g1:1054:2538",
+          "g1:1055:2536",
+          "g1:1055:2537",
+          "g1:1055:2538",
+          "g1:1056:2536",
+          "g1:1056:2537",
+          "g1:1056:2538"
+        ],
+        "note": "all users in the Goa 3x3 neighbourhood"
+      },
+      "source": "assumption: cache hit rate 0.9 for one neighbourhood"
+    },
+    "internationally_dispersed": {
+      "participating_share": 1.0,
+      "visits_per_user_per_month": 6,
+      "avg_visit_hours": 2.0,
+      "submissions_per_visit": 4,
+      "heartbeat_seconds": 1800,
+      "intercity_trips_per_user_per_month": 1,
+      "regional_recentres_per_user_per_month": 4,
+      "cell_requests_per_refresh": 9,
+      "cache_hit_rate": 0.1,
+      "distribution": {
+        "type": "dispersed",
+        "cells": {
+          "AE": "g1:1152:2352",
+          "AU": "g1:561:3312",
+          "CA": "g1:1336:1006",
+          "DE": "g1:1425:1934",
+          "ES": "g1:1304:1762",
+          "FR": "g1:1388:1823",
+          "GB": "g1:1415:1798",
+          "IN": "g1:1090:2528",
+          "IT": "g1:1319:1924",
+          "MY": "g1:931:2816",
+          "NL": "g1:1423:1849",
+          "PH": "g1:1045:3009",
+          "SG": "g1:913:2838",
+          "US": "g1:1307:1059"
+        },
+        "note": "one representative city per selected country"
+      },
+      "source": "assumption: cache hit rate 0.1 across 14 countries"
+    },
+    "frequent_intercity": {
+      "participating_share": 1.0,
+      "visits_per_user_per_month": 6,
+      "avg_visit_hours": 2.0,
+      "submissions_per_visit": 4,
+      "heartbeat_seconds": 1800,
+      "intercity_trips_per_user_per_month": 4,
+      "regional_recentres_per_user_per_month": 4,
+      "cell_requests_per_refresh": 9,
+      "cache_hit_rate": 0.5,
+      "distribution": {
+        "type": "uniform_india_west_coast",
+        "cells": [
+          "g1:1054:2536",
+          "g1:1054:2537",
+          "g1:1054:2538",
+          "g1:1055:2536",
+          "g1:1055:2537",
+          "g1:1055:2538",
+          "g1:1056:2536",
+          "g1:1056:2537",
+          "g1:1056:2538",
+          "g1:1088:2527",
+          "g1:1088:2528",
+          "g1:1088:2529",
+          "g1:1089:2527",
+          "g1:1089:2528",
+          "g1:1089:2529",
+          "g1:1090:2527",
+          "g1:1090:2528",
+          "g1:1090:2529"
+        ]
+      },
+      "source": "assumption: four intercity trips per user per month"
+    }
+  },
+  "contract_measured_inputs": {
+    "source": "contract.md §2 and §4 (Stage B measurements on the restored catalogue, 2026-12-26, sandbox)",
+    "goa_cell_geojson_kb": [
+      8,
+      17
+    ],
+    "mumbai_cell_geojson_kb": [
+      30,
+      114
+    ],
+    "densest_cell_geojson_kb": 700,
+    "cell_sql_ms": [
+      4,
+      830
+    ],
+    "largest_eligible_cell_venues": 935,
+    "eligible_before_radius_cut": 604905,
+    "goa_9_cell_eligible_venues": 163
+  },
+  "storage_assumptions": {
+    "status": "simulated: TODO-SPRINT3-FILL with pg_total_relation_size measurements (harness database mode)",
+    "venue_presence_row_bytes": 110,
+    "presence_events_row_bytes": 110,
+    "index_overhead_ratio": 0.5,
+    "device_cache_bytes_per_venue": 1100,
+    "device_cache_max_venues": 2000,
+    "http_overhead_bytes_per_request": 800,
+    "event_retention_hours": 48,
+    "presence_expiry_s": 2700
+  },
+  "prices_usd_month": {
+    "status": "from docs/backend/INFRASTRUCTURE_COST_POLICY.md on main (§13.2, §13.3, §14), ap-south-1, verified 2026-12-25",
+    "plan_a_100_1000": {
+      "low": 53.51,
+      "high": 55.0,
+      "components": "EC2 m7g.large 24x7 $42.56 + gp3 80 GB $7.30 + IPv4 $3.65 (+ refresh $0.64-1.13)"
+    },
+    "plan_a_10000": {
+      "low": 100.0,
+      "high": 110.0,
+      "components": "policy §14 planning range"
+    },
+    "plan_a_100000": {
+      "low": null,
+      "high": null,
+      "components": "policy §14: planning range $250-400, to be priced"
+    },
+    "plan_b_100_1000": {
+      "low": 44.0,
+      "high": 67.59,
+      "components": "Lightsail 8 GB $44 minimum, EC2 r7g.large all-in $67.59"
+    },
+    "plan_b_10000": {
+      "low": 68.0,
+      "high": 98.0,
+      "components": "policy §14 planning range"
+    },
+    "plan_b_100000": {
+      "low": null,
+      "high": null,
+      "components": "policy §14: planning range $200-300, to be priced"
+    },
+    "egress_usd_per_gb": 0.1093,
+    "egress_free_gb_month": 100
+  }
+}

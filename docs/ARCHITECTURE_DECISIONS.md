@@ -534,6 +534,19 @@ A001–A099 platform, A100–A199 design/brand, A200–A299 contract/data, A300�
 Owner decision: footprint points are exclusive to approved creators. The `ROVA_FOOTPRINT_POINTS_SCOPE` switch
 was removed.
 
+### ADR-A410: Background venue monitoring (reverses the background part of ADR-A307)
+* **Status**: Architecture approved 2026-12-26 (founder directive, Sprint 3 closure, section 1; see ADR-B033). The release
+  is still gated: the Google Play background-location declaration and prominent disclosure review (B-36), the founder
+  approval of background contribution and of associated boundaries staying off (B-38), and the age rule (B-37). Until
+  those close, LIVE stays foreground only and nothing requests `ACCESS_BACKGROUND_LOCATION`.
+* **Decision**: Android may request `ACCESS_BACKGROUND_LOCATION` after the disclosure, and only with fine location, server
+  authorization `granted` and the adult self-declaration (`age_18_or_over`, ADR-B033). Native circular geofences are wake-up signals only. Each wake-up
+  takes one bounded fix, checked locally against the venue polygon. No foreground service, no exact alarms, no periodic
+  location updates, and no FCM-triggered location checks.
+* **Consequences**: ADR-A307's foreground-only rule is superseded for venue monitoring. The permission state machine and
+  `AndroidLocationPermissionController` states are unchanged. The manifest gains `RECEIVE_BOOT_COMPLETED` and the
+  geofence and boot receivers. Details: docs/backend/geofencing/ANDROID.md.
+
 ### ADR-A415: The demo flavour uses Kiro Cloud's demo backend; the in-app demo backend is retired
 * **Date**: 2026-12-18.
 * **Context**: Kiro Cloud has published contract 0.3.0 and a runnable demo environment (`docs/HANDOVER_KIRO_LOCAL.md`). It provides real Goa data (303 places), simulated crowds, demo sign-in (`POST /auth/demo`), simulated payments (`provider: demo`) and real map packages. The owner asked us to connect the demo APK to it and not to duplicate backends.
@@ -733,3 +746,39 @@ was removed.
   compared across venues.
 * **Consequences**: contract 0.8.0 (additive). Proactive polling exists but is off. Circuit breaker and concurrency
   limit are per process. Details: docs/backend/besttime/README.md.
+
+### ADR-B032: Venue presence is one current record per account; the server stores a client claim
+* **Decision**: Presence is stored in `sensitive.venue_presence` with the keyed hash of the account as primary key, so each
+  account has at most one current venue. Event hashes are kept for 48 hours in `sensitive.presence_events`. Heartbeats
+  update the record and never add a visitor. Ingestion, consent withdrawal and account deletion share one per-account
+  transaction-level advisory lock taken before authorization. Public display is off by default. The server does not
+  verify physical location.
+* **Why**: The window table `sensitive.crowd_observations` counts one row per window and cannot be refreshed by a
+  heartbeat (audit §14.3). SPEC_V2 §16 requires one current record per contributor and venue. The database lock avoids
+  Redis and a distributed lock (directive §1, finding 16).
+* **Consequences**: Additive migration 0012 (contract §8). `POST /crowds/observations` (coordinate matching) is disabled
+  unless `LEGACY_COORDINATE_OBSERVATIONS_ENABLED=true`. Threshold for any published community figure is 10 distinct
+  contributors (`CROWD_MIN_COHORT`). Presence never writes aggregates or conditions. Details: docs/backend/geofencing/.
+
+### ADR-B033: Sprint 3 closure approvals and age policy (2026-12-26)
+* **Status**: Accepted 2026-12-26 (founder directive, Sprint 3 final closure, section 1). It approves architecture only. The
+  release gates B-29, B-36, B-37 and B-38 stay **OPEN**. Nothing here is a legal or Google Play approval.
+* **Decision**:
+  * Consent-based background geofence monitoring is approved (ADR-A410). Regional geofence registration stays automatic
+    when a user travels between cities.
+  * Architecture kept as approved: best-effort 30-minute heartbeat; 45-minute presence expiry; one active venue presence
+    per account (ADR-B032); no continuous GPS; no server-initiated device polling; no raw coordinates in crowd
+    contributions; no ROVA crowd predictions; both deployment plans (ADR-B029).
+  * Venue boundaries for automatic contributions: mapped, eligible venue boundaries are enabled. Associated boundaries
+    stay disabled. Point-only venues are excluded from automatic contributions. Every legitimate venue stays discoverable,
+    whatever its contribution eligibility.
+  * Age: the intended general application age range is 13 or over. Automatic background contributions stay restricted to
+    users with a confirmed adult declaration (`age_18_or_over`, stored as `adult_confirmed`, contract 0.9.0), pending final
+    founder and legal approval (B-37). The existing self-declaration is **not** verified age assurance. Store listings,
+    disclosures and in-app copy must not describe it as verification.
+* **Assumptions**: "Adult" keeps the threshold of 18 or over used in contract 0.9.0. Counsel must confirm that threshold per
+  jurisdiction. The Indian DPDP Act (`PRIVACY.md` §8) defines a child as a person under 18. Contract 0.9.0 §7 keeps users under 18
+  on every feature except background detection and contribution, including foreground location for nearby discovery.
+  Counsel must review that handling before launch in the 13 or over range.
+* **Consequences**: No code or contract change. Blocker wording is updated in `BLOCKERS.md` (B-36, B-37, B-38). The
+  background release cannot happen until founder and counsel sign off, and nothing in this ADR is a release approval.

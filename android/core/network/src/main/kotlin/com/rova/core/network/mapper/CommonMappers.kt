@@ -100,7 +100,8 @@ private fun CrowdBasisDto?.toDomain(): CrowdBasis? = when (this) {
     CrowdBasisDto.ROVA_CONTRIBUTOR_SAMPLE -> CrowdBasis.ROVA_CONTRIBUTOR_SAMPLE
     CrowdBasisDto.HISTORICAL_MODEL -> CrowdBasis.HISTORICAL_MODEL
     CrowdBasisDto.SIMULATED -> CrowdBasis.SIMULATED
-    CrowdBasisDto.UNKNOWN, null -> null
+    // Provider data (0.8.0) is not shown by the app yet.
+    CrowdBasisDto.PROVIDER_LIVE, CrowdBasisDto.UNKNOWN, null -> null
 }
 
 /** Reason recorded when the server sent a crowd status this app version does not know. */

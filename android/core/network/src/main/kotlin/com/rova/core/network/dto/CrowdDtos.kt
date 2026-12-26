@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 data class ConditionsResponseDto(
     @SerialName("items") val items: List<CrowdConditionDto>,
     @SerialName("freshness") override val freshness: FreshnessDto,
+    @SerialName("attributions") val attributions: List<DiscoveryAttributionDto> = emptyList(),
 ) : FreshnessCarrier
 
 /** Venue-level aggregate; never an individual position. */
@@ -27,7 +28,66 @@ data class HeatCellDto(
 data class HeatmapResponseDto(
     @SerialName("cells") val cells: List<HeatCellDto>,
     @SerialName("freshness") override val freshness: FreshnessDto,
+    @SerialName("provider_cells") val providerCells: List<ProviderHeatCellDto> = emptyList(),
+    @SerialName("attributions") val attributions: List<DiscoveryAttributionDto> = emptyList(),
 ) : FreshnessCarrier
+
+@Serializable
+@SerialName("ProviderHeatCell")
+data class ProviderHeatCellDto(
+    @SerialName("destination_id") val destinationId: String,
+    @SerialName("location") val location: GeoPointDto,
+    @SerialName("level") val level: CrowdLevelDto,
+    @SerialName("relative_busyness") val relativeBusyness: Int,
+    @SerialName("as_of") val asOf: String?,
+    @SerialName("valid_until") val validUntil: String,
+)
+
+/** BestTime typical week (0.8.0). Not live and not a visitor count; no screen uses it yet. */
+@Serializable
+@SerialName("TypicalWeekResponse")
+data class TypicalWeekResponseDto(
+    @SerialName("destination_id") val destinationId: String,
+    @SerialName("status") val status: TypicalWeekStatusDto,
+    @SerialName("reason") val reason: String?,
+    @SerialName("data_type") val dataType: String = "typical_week",
+    @SerialName("source") val source: String = "besttime",
+    @SerialName("timezone") val timezone: String?,
+    @SerialName("retrieved_at") val retrievedAt: String?,
+    @SerialName("stale") val stale: Boolean,
+    @SerialName("days") val days: List<TypicalDayDto>,
+    @SerialName("today") val today: Int?,
+    @SerialName("dwell_time_minutes") val dwellTimeMinutes: Map<String, Int>?,
+    @SerialName("disclaimer") val disclaimer: String = "",
+    @SerialName("attributions") val attributions: List<DiscoveryAttributionDto> = emptyList(),
+)
+
+@Serializable
+@SerialName("TypicalDay")
+data class TypicalDayDto(
+    @SerialName("day") val day: Int,
+    @SerialName("hours") val hours: List<TypicalHourDto>,
+    @SerialName("busy_hours") val busyHours: List<Int>,
+    @SerialName("quiet_hours") val quietHours: List<Int>,
+    @SerialName("quietest_open_hours") val quietestOpenHours: List<Int>,
+    @SerialName("busiest_hours") val busiestHours: List<Int>,
+    @SerialName("opening") val opening: List<TypicalOpeningDto>,
+    @SerialName("open_24h") val open24h: Boolean,
+)
+
+@Serializable
+@SerialName("TypicalHour")
+data class TypicalHourDto(
+    @SerialName("hour") val hour: Int,
+    @SerialName("relative_busyness") val relativeBusyness: Int?,
+)
+
+@Serializable
+@SerialName("TypicalOpening")
+data class TypicalOpeningDto(
+    @SerialName("opens") val opens: String,
+    @SerialName("closes") val closes: String,
+)
 
 @Serializable
 @SerialName("PredictionWindow")
@@ -117,31 +177,4 @@ data class AlertSubscriptionDto(
     @SerialName("trigger_level") val triggerLevel: AlertTriggerDto,
     @SerialName("created_at") val createdAt: String,
     @SerialName("last_notified_at") val lastNotifiedAt: String?,
-)
-
-/** One opted-in device fix. Never logged. */
-@Serializable
-@SerialName("ObservationIn")
-data class ObservationInDto(
-    @SerialName("lat") val lat: Double,
-    @SerialName("lon") val lon: Double,
-    /** (0, 100] metres. */
-    @SerialName("accuracy_m") val accuracyM: Double,
-    @SerialName("observed_at") val observedAt: String,
-) {
-    override fun toString(): String = "ObservationInDto(<redacted>)"
-}
-
-/** 1..20 observations. */
-@Serializable
-@SerialName("ObservationBatch")
-data class ObservationBatchDto(
-    @SerialName("observations") val observations: List<ObservationInDto>,
-)
-
-@Serializable
-@SerialName("ObservationResult")
-data class ObservationResultDto(
-    @SerialName("accepted") val accepted: Int,
-    @SerialName("discarded") val discarded: Int,
 )

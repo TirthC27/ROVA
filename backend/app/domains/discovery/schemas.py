@@ -137,6 +137,50 @@ class DestinationBoundary(ApiModel):
     attribution: Attribution
 
 
+class MonitoringCircle(ApiModel):
+    """Coarse wake-up circle for a native geofence. Entering it is not evidence of a visit."""
+
+    center: GeoPoint
+    radius_m: int = Field(description="Covers the whole venue polygon.")
+
+
+class GeofenceVenue(ApiModel):
+    venue_id: uuid.UUID
+    category: str
+    location: GeoPoint = Field(description="Representative point of the venue.")
+    geometry: dict[str, Any] = Field(
+        description="GeoJSON Polygon or MultiPolygon (WGS84), holes included. May be simplified, but never covers "
+        "ground outside the stored boundary."
+    )
+    boundary_type: Literal["mapped", "associated"]
+    boundary_confidence: Literal["high", "medium"]
+    boundary_version: str = Field(
+        pattern=r"^[0-9a-f]{16}$", description="Changes when the stored geometry changes. Echoed in presence events."
+    )
+    contribution_eligible: bool
+    monitoring: MonitoringCircle
+
+
+class PresencePolicy(ApiModel):
+    """Server-configured presence parameters. Devices use these instead of their built-in defaults."""
+
+    min_dwell_seconds: int
+    heartbeat_interval_seconds: int
+    fresh_window_seconds: int
+    expiry_grace_seconds: int
+    queue_expiry_seconds: int = Field(description="Discard a queued event this long after its observation window.")
+    observation_bucket_seconds: int = Field(description="`observation_window` is UTC floored to this many seconds.")
+    max_accuracy_m: int = Field(description="Fixes less accurate than this never confirm presence.")
+
+
+class GeofenceCellResponse(ApiModel):
+    cell: str = Field(description="Requested cell id.")
+    venues: list[GeofenceVenue] = Field(description="Venues eligible for presence observations in this cell.")
+    truncated: bool = Field(description="True when the cell holds more eligible venues than the server returns.")
+    policy: PresencePolicy
+    attributions: list[Attribution]
+
+
 class DestinationDetail(DestinationSummary):
     description: str | None
     description_attribution: Attribution | None

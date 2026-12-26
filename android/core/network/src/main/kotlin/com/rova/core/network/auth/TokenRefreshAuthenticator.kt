@@ -117,6 +117,7 @@ class TokenRefreshAuthenticator(private val coordinator: TokenRefreshCoordinator
 
     override fun authenticate(route: Route?, response: Response): Request? {
         val failedRequest = response.request
+        if (failedRequest.tag(AccountBound::class.java) != null) return null
         val staleToken = TokenRefreshCoordinator.bearerToken(failedRequest) ?: return null
         val newToken = coordinator.tokenForRetry(
             staleToken = staleToken,

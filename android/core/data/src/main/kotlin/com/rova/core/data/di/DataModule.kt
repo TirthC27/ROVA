@@ -5,7 +5,6 @@ import com.rova.core.data.account.NetworkSupportRepository
 import com.rova.core.data.cache.DataClock
 import com.rova.core.data.community.NetworkFootprintRepository
 import com.rova.core.data.community.NetworkLocalAwarenessRepository
-import com.rova.core.data.crowd.NetworkCrowdContributionRepository
 import com.rova.core.data.crowd.NetworkCrowdRepository
 import com.rova.core.data.discovery.NetworkDestinationRepository
 import com.rova.core.data.discovery.NetworkExploreRepository
@@ -18,7 +17,6 @@ import com.rova.core.data.plus.NetworkCreatorRepository
 import com.rova.core.data.plus.NetworkPlansRepository
 import com.rova.core.data.plus.NetworkPurchaseRepository
 import com.rova.core.data.repository.CreatorRepository
-import com.rova.core.data.repository.CrowdContributionRepository
 import com.rova.core.data.repository.CrowdRepository
 import com.rova.core.data.repository.DestinationRepository
 import com.rova.core.data.repository.ExploreRepository
@@ -58,7 +56,6 @@ internal abstract class RepositoryModule {
 
     @Binds abstract fun crowd(impl: NetworkCrowdRepository): CrowdRepository
 
-    @Binds abstract fun crowdContribution(impl: NetworkCrowdContributionRepository): CrowdContributionRepository
 
     @Binds abstract fun localAwareness(impl: NetworkLocalAwarenessRepository): LocalAwarenessRepository
 
@@ -86,6 +83,10 @@ internal abstract class RepositoryModule {
     @Binds abstract fun offlineManifestSource(impl: ApiOfflineManifestSource): OfflineManifestSource
 
     @Binds abstract fun syncScheduler(impl: WorkManagerSyncScheduler): SyncScheduler
+
+    @Binds abstract fun withdrawalScheduler(impl: com.rova.core.data.presence.WorkManagerWithdrawalScheduler): com.rova.core.data.presence.WithdrawalScheduler
+
+    @Binds abstract fun venuePresence(impl: com.rova.core.data.presence.VenuePresenceController): com.rova.core.data.presence.VenuePresence
 
     companion object {
         @Provides

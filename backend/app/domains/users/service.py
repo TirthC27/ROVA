@@ -211,10 +211,13 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID, request_id: 
 
     Retained after deletion (unlinked from the person): purchases and billing events (financial records,
     user_id set NULL) and the audit event recording the deletion. Crowd observations are never linked to
-    users and expire on their own retention schedule.
+    users and expire on their own retention schedule. Presence records and retained observations are keyed by
+    a hash of the user id and are deleted here, under the account's presence lock.
     """
     from app.domains.billing.models import Purchase
+    from app.domains.users import location
 
+    await location.lock_presence_account(session, user_id)
     renewing = bool(
         await session.scalar(
             select(Purchase.id)
@@ -244,6 +247,8 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID, request_id: 
         request_id=request_id,
         details={"subscription_still_renewing": renewing},
     )
+    await location.purge_presence(session, user_id)
+    await location.purge_retained_observations(session, user_id)
     await session.execute(delete(User).where(User.id == user_id))
     await session.commit()
     for key in media_keys:  # photo files are personal data: remove them after the rows are gone

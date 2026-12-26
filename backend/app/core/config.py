@@ -7,6 +7,7 @@ pretending to succeed.
 
 from __future__ import annotations
 
+import uuid
 from functools import lru_cache
 from typing import Annotated, Literal
 
@@ -68,12 +69,37 @@ class Settings(BaseSettings):
     location_disclosure_version: str | None = None
 
     # --- Crowd engine ----------------------------------------------------------------------
-    crowd_min_cohort: int = 5  # k-anonymity threshold for any published aggregate.
+    crowd_min_cohort: int = 10  # k-anonymity threshold for any published aggregate.
     crowd_window_minutes: int = 15
     crowd_observation_retention_hours: int = 48
     crowd_condition_validity_minutes: int = 60
     crowd_min_baseline_windows: int = 12
     contributor_hash_secret: SecretStr = SecretStr("")
+    # POST /crowds/observations takes raw coordinates; superseded by POST /crowds/presence and off by default.
+    legacy_coordinate_observations_enabled: bool = False
+
+    # --- Venue presence (Sprint 3): geofence cells and on-device confirmations -----------------------
+    # Associated outlines are not screened by the import exclusions, so they stay off until they are.
+    presence_associated_enabled: bool = False
+    # Administrative disable, kept in configuration because re-imports rewrite crowd_contribution_eligible.
+    presence_disabled_categories: Csv = Field(default_factory=list)
+    presence_disabled_venue_ids: Annotated[list[uuid.UUID], NoDecode] = Field(default_factory=list)
+    presence_max_monitor_radius_m: int = Field(default=2500, ge=100)
+    presence_geometry_tolerance_m: float = Field(default=5.0, gt=0, le=50)
+    presence_cell_max_venues: int = Field(default=1000, ge=1, le=5000)
+    presence_min_dwell_seconds: int = Field(default=240, ge=180, le=300)
+    presence_heartbeat_seconds: int = Field(default=1800, ge=900)
+    presence_fresh_seconds: int = Field(default=1800, ge=60)
+    presence_grace_seconds: int = Field(default=900, ge=0)  # a record expires fresh + grace after confirmation
+    presence_queue_expiry_seconds: int = Field(default=1800, ge=0)
+    presence_bucket_seconds: int = Field(default=300, ge=60, le=3600)
+    presence_max_future_seconds: int = Field(default=120, ge=0)
+    presence_min_interval_seconds: int = Field(default=600, ge=0)
+    presence_max_accuracy_m: int = Field(default=50, ge=1)
+    presence_rate_per_hour: int = Field(default=30, ge=1)
+    geofence_cell_rate_per_hour: int = Field(default=600, ge=1)  # per IP
+    presence_read_rate_per_hour: int = Field(default=120, ge=1)  # per IP
+    presence_public_enabled: bool = False
 
     # --- BestTime crowd-data provider (Sprint 2; docs/backend/besttime/README.md) --------------------
     # Off unless explicitly enabled AND both keys are set. Keys are server-side only: never sent to clients, logged
@@ -169,7 +195,14 @@ class Settings(BaseSettings):
     # --- Rate limiting ------------------------------------------------------------------------
     rate_limit_enabled: bool = True
 
-    @field_validator("google_oauth_client_ids", "cors_allow_origins", "google_issuers", mode="before")
+    @field_validator(
+        "google_oauth_client_ids",
+        "cors_allow_origins",
+        "google_issuers",
+        "presence_disabled_categories",
+        "presence_disabled_venue_ids",
+        mode="before",
+    )
     @classmethod
     def _split_csv(cls, v: object) -> object:
         if isinstance(v, str):

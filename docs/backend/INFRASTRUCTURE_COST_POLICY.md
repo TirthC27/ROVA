@@ -5,7 +5,7 @@ Rules for agents: `.kiro/steering/rova-backend-rules.md`. Decision record: ADR-B
 `docs/ARCHITECTURE_DECISIONS.md`. Blockers: B-07 (hosting and object storage) and B-32 (refresh host) in
 `docs/BLOCKERS.md`.
 
-Last updated: 2026-12-25 (Sprint 1 end-of-sprint update, § 16.1). All prices below were fetched on
+Last updated: 2026-12-26 (Sprint 3 closure: § 14.3 projections and § 16.4; Sprint 1 update § 16.1). All prices below were fetched on
 **2026-12-25** unless a row says otherwise. Prices are in USD, exclude taxes, and are planning figures. Re-verify a
 price on its official page before any purchase.
 
@@ -355,6 +355,8 @@ Upgrade only on **measured** need. MAU tiers in § 14 are planning checkpoints, 
 | BestTime credits | Budget alert ≥ 75 % of a monthly bucket limit, or free credits projected to run out within 2 months | Founder review: raise limits, choose Pro Usage vs Pro Venues (§ 14.1) |
 | BestTime cache efficiency | Live cache hit ratio < 30 % for a month at > 1,000 lookups, or a single venue > 200 live calls/month | Review demand pattern; consider enabling the proactive plan only for hot venues, or Pro Venues for a fixed venue set |
 | BestTime match quality | > 10 % of attempted matches end `ambiguous` in a month | Review `besttime_venue_mappings` evidence; tune `matching.py` with recorded cases |
+| Presence submissions (Sprint 3) | More than 10 per second at peak, measured at the API. The projection is 9.1 per second at 100,000 users (§ 14.2) | Review the host size before adding an API instance |
+| Geofence cell requests (Sprint 3) | More than 1 per second at peak, or the densest cell (933 venues, 1,028 kB uncompressed) above P95 500 ms with 10 concurrent clients on the target host (sandbox: P50 1.44 s at 10 clients) | Compress the cell response first (about 252 kB with gzip), then review the host size |
 
 ---
 
@@ -394,8 +396,10 @@ Nothing in this list may be done by an agent without a recorded founder decision
 | Plan A activation: benchmark launches (§ 7), then `deploy/aws/` schedule `ENABLED`; instance type `m7g.large` (measurement-based, § 13.3); whether Spot is allowed | Plan A | **Open** |
 | Production host and database location (B-07): Plan A host (`m7g.large` + temporary refresh instance) or Plan B all-in-one (2 vCPU / 16 GiB recommended, 8 GiB minimum, § 13.3). Production stays **not operational** until a host is configured and tested end to end | Both | **Open** |
 | Refresh host (B-32): Plan A temporary instance, the production host's systemd timer, or an authorized developer machine | Both | **Open** |
+| Sprint 3 presence contribution: disclosure and 18+ wording (B-29, B-37), Google Play background-location declaration (B-36), and founder approval of background contribution and of associated boundaries staying off (B-38) | Both | **Open.** Code is implemented; no approval is recorded |
 | Cloudflare R2: ROVA-owned Cloudflare account (2FA), R2 subscription checkout with a payment method (expected charge $0), one private bucket with location hint `apac`, two bucket-scoped tokens, then the acceptance run (Range 206, expiry 403, throughput from an Indian mobile network) (`R2_STORAGE_EVALUATION.md` § 10) | Both (B-07, B-10) | **Open.** R2 preferred and validated technically; pending the account |
 | Database backups on R2 or S3 (personal data; DPDP cross-border question) | Both | **Not allowed for now** (founder 2026-12-25): no production database backup is uploaded to R2 until the privacy (DPDP) and storage-location requirements have been reviewed. Separate from map storage |
+| Database backup location, retention and cost (11 copies, § 14.3.4). Costed on EBS or Lightsail disk until decided; no R2 or S3 backup without the DPDP review | Both | **Open.** Costed in § 14.3 as a placeholder |
 | `ROVA-OpenData` publication: GitHub owner and public repository, public **contact e-mail** for `README.md`, first release (37 assets, 927 MiB), `ROVA_OPEN_DATA_URL` in production (`OPEN_DATA_EXPORT_PREVIEW.md` § 9) | Both (B-31) | **Open.** Option A decided; nothing published |
 | Whether Kiro usage credits are tracked in this policy | — | **Open (flag).** Currently outside the policy |
 | Any paid service, any new external service, any permanent compute | Both | Always required |
@@ -430,6 +434,7 @@ gate the live launch and the `ROVA-OpenData` publication but cost nothing in inf
 | 2026-12-26 | **Catalogue baseline rebuild** approved after the first dump was lost with its sandbox. Constraints: the existing pipeline and current rules, all 14 countries, local extracts reused where available, no BestTime credits, no paid infrastructure, upload and verification in the same session. Result: `rova_catalogue_2026-12-26.dump` published in `ROVA-DEV-DATA`, $0 (§ 16.2 item 9) | Founder | (1) the canonical id baseline must exist off the sandbox; (2) existing sandbox and GitHub; (3) none (the lost file could not be recovered); (4)–(6) $0: 40.2 GB of free Geofabrik downloads, about 3 h of sandbox time; (7) none; (8) the same scripts run on any host; (9) private repository, OSM-only data, token never printed or committed |
 | 2026-12-25 | **BestTime adopted** as the external crowd provider within the free credits (10,000 forecast + 10,000 query). Sprint 2 testing allowance: 10 + 10 for the smoke test, 100 + 100 for all validation. No subscription, no coupon redemption, no paid infrastructure. PostgreSQL for the credit ledger and shared cache; Redis optional | Founder (Sprint 2 brief) | — |
 | 2026-12-25 | **No production database backups on R2** until the privacy (DPDP) and storage-location requirements are reviewed. R2 stays the preferred object storage, subject to compatibility, cost and security validation on a real bucket. Plan A and Plan B both stay maintained; Activate approval is not assumed; no paid production infrastructure without authorization (reconfirmed) | Founder | — |
+| 2026-12-26 | **Sprint 3: automatic venue presence on the existing stack.** No new service, database, provider or paid location API. Plan A and Plan B stay on one codebase. Presence uses the existing PostgreSQL/PostGIS, API and crowd purge. Associated boundaries stay off | Founder (SPEC_V2 and the Stage B directive) | (1) background release waits for B-36 and B-38; (2) host not chosen (B-07); (3) none needed; (4) none; (5)–(6) $0 added (§ 14.2); (7) low: one presence table, one event table and two routes, removable by migration; (8) `PRESENCE_PUBLIC_ENABLED=false`, `LEGACY_COORDINATE_OBSERVATIONS_ENABLED=false`, rollback by config; (9) on-device geofences, no coordinates uploaded, one current row per account |
 | 2026-12-25 | **New CI workflow `docker-timezones.yml`** (image tz database check, push/dispatch only) and **timezone-boundary-builder `2026f` data** adopted (ADR-B025) | Sprint 1 (no cost, existing GitHub account) | (1) `open_now` correctness depends on the image's tzdb 2026f; (2) yes, existing GitHub Actions; (3) run locally only; (4) included compute § 5; (5)–(6) 3 min per run, 6 billed minutes in Sprint 1 ⇒ $0 on GitHub Free; data free; (7) none; (8) the same checks run on any Docker host; (9) public data, no secrets in the workflow |
 | 2026-12-25 | **BestTime integration (Sprint 2), free offered credits only.** No paid plan, no coupon redemption; requests only on explicit user demand, under hard credit limits | Founder | (1) third-party typical-week and live busyness for venues without ROVA contributor data; (2) no: ROVA has no crowd source at launch; (3) none with comparable global coverage; (4) offered 10,000 forecast + 10,000 query credits, balance unverified; pricing page: "test all features for free"; (5)–(6) $0 within the offered credits; Pro Usage $99/month + tiered credits if ever subscribed (projections in Sprint 2 report); (7) medium: BestTime venue ids and response schema; ROVA venue ids stay authoritative, adapter isolated in one module; (8) disable with one setting, cached data expires, ROVA contributor engine unaffected; (9) private key server-side only, never logged or returned; terms forbid redistribution, so data stays out of OpenData; failures degrade to `unavailable` |
 
@@ -486,6 +491,26 @@ runs: 2.84 h.
 | Scheduler validation | 16 wrapper invocations: 10 ok, 2 killed (no summary), 1 interrupted, 2 `nothing_due` (1 s), 1 `already_running` (lock test); three interrupted runs recovered automatically and reused downloads and checkpoints | `scheduler_validation.json` |
 | Open data export | Full export 496 s, 180 MiB RSS; 37 release assets, 927 MiB; validation 116 s | `final_verification.json` `open_data_export` |
 | GitHub Actions since 2026-12-24 | 6 runs (5 `backend`, 1 `docker-timezones`), all on 2026-12-25; 948 s job time = **15.8 min**, **19 min** if each job is rounded up to a whole minute. December 2026 (29 runs since 2026-12-17): 58 min rounded. The `…/runs/{id}/timing` endpoint returned `billable.UBUNTU.total_ms = 0` for every run; GitHub documents that endpoint as "closing down", so job start/end times were used. At $0.006/min: $0.09–0.11 of included compute ⇒ **$0, within the free quota if the account is on GitHub Free (2,000 min/month)** | `gh api repos/TirthC27/ROVA/actions/runs` and `…/jobs` (read 2026-12-25); https://docs.github.com/en/rest/actions/workflow-runs (fetched 2026-12-25) |
+
+**Sprint 3 measured workload (sandbox, 2026-12-26, not production hardware).** Source: the Sprint 3 measurement run
+(`docs/backend/geofencing/TEST_AND_MEASUREMENT.md` §4 and §5). Figures are measured unless marked. The `GET /geofences`
+rows are from before the closure optimisation; current sizes and latencies are in `TEST_AND_MEASUREMENT.md` §4 and § 14.3.
+
+| Item | Measured value |
+|---|---|
+| Presence request body / accepted response body | 240 bytes / 174 bytes |
+| `GET /geofences`, Goa reference cell `g1:1055:2537` (25 venues) | 25,988 bytes (gzip 7,273); 200 P50 12.4 ms |
+| `GET /geofences`, Mumbai reference cells `g1:1089:2528` (100 venues) and `g1:1091:2528` (149 venues) | 65,103 and 95,531 bytes; SQL P50 10.3 ms and 242 ms |
+| Densest cell `g1:1388:1823` (933 venues) | 1,028,403 bytes uncompressed (gzip 252,143); 200 P50/P95/P99 411/510/514 ms; 10 concurrent clients P50 1.44 s, API 0.61 cores and 165 MiB, PostgreSQL 3.8 cores average |
+| Stored row with indexes, measured at 100,000 rows | `venue_presence` about 213 bytes per row; `presence_events` about 295 bytes per row |
+| API capacity, one worker, presence submissions | About 200 per second closed loop. 10 per second paced: P95 18.7 ms |
+| API and PostgreSQL CPU and memory, presence load | API 0.97–1.12 cores and 142–159 MiB. PostgreSQL 0.0–0.91 cores (lower bound) and 273–318 MiB |
+| Consent withdrawal, 100 accounts | All 200, P95 58 ms. Deletion P95 139 ms. Rows removed exactly |
+| Expired rows | 100,000 expired rows purged in 79 ms |
+| BestTime credits | 0. No BestTime request was made |
+| Infrastructure provisioned | None. Spend $0 |
+
+These are sandbox numbers from a shared 8-vCPU host. They are not measurements of the target host (B-07).
 
 ### 13.2 Prices
 
@@ -638,6 +663,480 @@ comparison. Open data on GitHub Releases: $0 at every row.
 Measured on the 8-vCPU sandbox: `GET /destinations` r=25 km P95 28.9 ms idle and 45.8 ms during the US refresh
 write phase (in-process API). That suggests one small host is enough up to 10,000 MAU. It is an inference; a load
 test on the chosen host must confirm it before launch (§ 13.3 D).
+
+### 14.2 Sprint 3 presence projections (simulated from SPEC_V2 § 23, projected costs)
+
+Assumptions (simulated, not measured): 6 venue visits per user per month, 2 hours each, 4 presence submissions per visit,
+1 trip and 4 re-centres per user per month, cache hit 0.5. Peak is 10 times the average. The baseline is one of five
+variants; the others are in `TEST_AND_MEASUREMENT.md` § 5.
+
+| Users | Presence submissions per month | Peak per second (projected) | Cell requests per month | Outbound per month, average cell (projected) | Outbound per month, densest cell for every request (projected worst case) | Concurrent presence rows (simulated) | Plan A host range | Plan B host range |
+|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 100 | 2,400 | 0.009 | 450 | 0.02 GB | 0.46 GB | 2 | $53.51–55.00 | $44–67.59 |
+| 1,000 | 24,000 | 0.09 | 4,500 | 0.22 GB | 4.6 GB | 16 | $53.51–55.00 | $44–67.59 |
+| 10,000 | 240,000 | 0.91 | 45,000 | 2.2 GB | 46 GB | 164 | $100–110 | $68–98 |
+| 100,000 | 2,400,000 | 9.1 | 450,000 | 21.7 GB | 463 GB (about $40 above the 100 GB allowance) | 1,644 | Planning range $250–400, to be priced | Planning range $200–300, to be priced |
+
+* Egress is charged only above 100 GB a month, at $0.1093/GB in `ap-south-1`. The allowance is shared with other AWS
+  services, so these are lower bounds. At the average cell size every row stays under the allowance. The worst-case column
+  exceeds it at 100,000 users.
+* Storage at the simulated concurrency: about 0.35 MB of `venue_presence` at 100,000 users (1,644 rows at 213 bytes).
+  `presence_events` for 48 hours is about 47 MB at 100,000 users (projected from the measured 295 bytes per row).
+* Host rows use the § 13.2 and § 14 prices. The 10,000 and 100,000 rows depend on the host decision (B-07). No host
+  is provisioned for these projections (§ 9).
+* Superseded for payload sizes and hosting totals by § 14.3. The 48 kB average cell size above assumed uncompressed bodies and the pre-optimisation sizes. § 14.3 uses the measured gzip sizes and 304 sizes.
+
+### 14.3 Closure projections at 100, 1,000, 10,000 and 100,000 MAU (Sprint 3 closure, 2026-12-26)
+
+This subsection replaces the planning ranges in § 14 and § 14.2 for hosting totals. It covers each tier under two
+geographic patterns and two usage levels. Per-request sizes, 304 sizes and CPU come from the measured values in
+`closure/benchmarks.md` (sandbox, 8 vCPU, PostgreSQL 16.10). Other inputs come from § 13.1 and § 13.2. Every other
+number is an assumption, labelled in § 14.3.8. Nothing was provisioned, no charge was incurred, and no BestTime or
+other paid provider was called.
+
+Scenarios:
+
+* **Concentrated (C):** the active users are in one metro area. Their requests hit a few cells, so the server cache
+  hits more often and devices keep the same cells longer.
+* **Distributed (D):** the users are spread over the 14 supported countries. Most cells differ, and about 60 % of
+  the cells are sparse.
+* **Typical (T)** and **high-demand (H)** usage: see § 14.3.1.
+
+Key results:
+
+* Hosting is set by minimum instance sizes, redundancy and disk, not by Sprint 3 traffic. Plan A before credits is
+  about $56 a month at 100 and 1,000 MAU, about $101 at 10,000 and $315 to $332 at 100,000 (refresh included).
+  Plan B in cash is about $70 at 100 to 10,000 MAU and $189 at 100,000 (§ 14.3.5).
+* Presence and geofence traffic is a small share of the bytes. Other API responses (assumed) dominate data transfer.
+* The geographic pattern changes the bytes of geofence responses by about 1.6 times (§ 14.3.2). It changes the
+  database rebuilds by about 6.7 times, because the distributed users miss the cache far more often.
+* Sprint 3 adds about 8 to 14 % of the compute of the shared host. Its incremental cash cost is between about $3 and
+  $7 a month at 100 to 1,000 MAU and between $4 and $12 at 10,000 MAU (§ 14.3.7). It adds no host step.
+
+#### 14.3.1 Usage and geography inputs
+
+| Usage input | Typical (T) | High-demand (H) | Basis |
+|---|---:|---:|---|
+| Venue visits per user per month | 6 | 12 | Assumption A1 |
+| Visit length | 2 h | 3 h | Assumption A1 |
+| Initial presence submission | 1 per visit | 1 per visit | Design: one submission when a visit starts |
+| 30-minute heartbeats per visit | 3 | 5 | Design: one every 30 min after the first submission |
+| Presence submissions per user per month | 24 | 72 | 6 × (1 + 3) and 12 × (1 + 5) |
+| Regional geofence downloads per user per month | 5 | 15 | Assumption A3 (1 trip and 4 re-centres, as in § 14.2) |
+| Other API requests per MAU per month | 300 | 600 | § 14: 40 requests per daily user, 25 % active daily (A7) |
+
+| Geography input | Concentrated (C) | Distributed (D) | Basis |
+|---|---:|---:|---|
+| Server cache-hit ratio on 200 responses (cell in process cache and unchanged) | 0.90 | 0.50 | Assumption A5 |
+| Device 304 share (device already holds the unchanged cell) | 0.40 | 0.20 | Assumption A4 |
+| Average gzip body per 200 response | 23,354 B (Mumbai 2, 149 venues) | 28,924 B (40 % urban, 60 % sparse) | benchmarks.md; mix A6 |
+| Uncompressed body | 95,531 B | 111,951 B | benchmarks.md; mix A6 |
+| Venues read per cache miss | 149 | 100 | benchmarks.md; mix A6 |
+| API + PostgreSQL CPU per 200 cache hit | 3.6 ms | 5.4 ms | benchmarks.md (sparse and urban mix for D) |
+| API + PostgreSQL CPU per 304 | 3.5 ms | 5.2 ms | benchmarks.md (sparse and urban mix for D) |
+| CPU per cache miss (200 responses only) | 30 ms | 30 ms | A10 |
+
+Other constants: 200 response headers 410 B and 304 headers 341 B (benchmarks.md); presence request 240 B and
+response 174 B, presence CPU 9.5 ms per submission, 295 B per event row and 213 B per presence row (§ 13.1); other
+API CPU 10 ms and response 4 kB (A7); geofence request 300 B (A12); 730 hours a month; peak is 10 times the
+average (§ 14); presence record expiry 45 min (`presence_fresh_seconds` 1,800 + `presence_grace_seconds` 900) and
+event retention 48 h (`crowd_observation_retention_hours`).
+
+#### 14.3.2 Monthly workload per tier
+
+The database counts are per month. A presence submission makes two reads and two writes: one upsert of the
+contributor's `venue_presence` row and one insert of a `presence_events` replay hash (A9). Expiry cleanup deletes
+one `venue_presence` row per visit and one event hash per submission after 48 h (`purge_expired`).
+
+| Monthly quantity | Concentrated, typical | Distributed, typical | Concentrated, high-demand | Distributed, high-demand |
+|---|---:|---:|---:|---:|
+| Venue visits | 600 | 600 | 1,200 | 1,200 |
+| Initial presence submissions (one per visit) | 600 | 600 | 1,200 | 1,200 |
+| 30-minute heartbeats | 1,800 | 1,800 | 6,000 | 6,000 |
+| Presence submissions, total | 2,400 | 2,400 | 7,200 | 7,200 |
+| Regional geofence downloads (`GET /geofences`) | 500 | 500 | 1,500 | 1,500 |
+|   of which 304 (device already holds the unchanged cell) | 200 | 100 | 600 | 300 |
+|   of which 200 with a body | 300 | 400 | 900 | 1,200 |
+|   server cache-hit ratio on 200 responses | 0.90 | 0.50 | 0.90 | 0.50 |
+|   cache misses (cell rebuilt and encoded) | 30 | 200 | 90 | 600 |
+| Other API requests (discovery, details, map) | 30,000 | 30,000 | 60,000 | 60,000 |
+| API requests, total (presence + geofence + other) | 32,900 | 32,900 | 68,700 | 68,700 |
+| Peak API requests per second (10x average) | 0.13 | 0.13 | 0.26 | 0.26 |
+| Peak presence submissions per second (10x average) | 0.01 | 0.01 | 0.03 | 0.03 |
+| Data out: geofence responses (GB) | 0.01 | 0.01 | 0.02 | 0.04 |
+| Data out: presence responses (GB) | 0.000 | 0.000 | 0.001 | 0.001 |
+| Data out: other API responses (GB) | 0.1 | 0.1 | 0.2 | 0.2 |
+| Data out, total (GB) | 0.1 | 0.1 | 0.3 | 0.3 |
+| PostgreSQL read statements | 35,330 | 35,500 | 75,990 | 76,500 |
+| PostgreSQL rows read on cache misses | 4,470 | 20,000 | 13,410 | 60,000 |
+| PostgreSQL writes and deletes (presence, events, expiry, purge) | 7,800 | 7,800 | 22,800 | 22,800 |
+| Presence records active at any moment (average) | 2 | 2 | 5 | 5 |
+| Presence event rows kept for 48 h | 158 | 158 | 473 | 473 |
+| Presence event storage kept for 48 h (MB) | 0.0 | 0.0 | 0.1 | 0.1 |
+| Expiry and purge deletes per day | 99 | 99 | 276 | 276 |
+| API + PostgreSQL CPU, average (cores) | < 0.01 | < 0.01 | < 0.01 | < 0.01 |
+| API + PostgreSQL CPU, peak (cores, 10x) | 0.00 | 0.00 | 0.00 | 0.00 |
+
+| Monthly quantity | Concentrated, typical | Distributed, typical | Concentrated, high-demand | Distributed, high-demand |
+|---|---:|---:|---:|---:|
+| Venue visits | 6,000 | 6,000 | 12,000 | 12,000 |
+| Initial presence submissions (one per visit) | 6,000 | 6,000 | 12,000 | 12,000 |
+| 30-minute heartbeats | 18,000 | 18,000 | 60,000 | 60,000 |
+| Presence submissions, total | 24,000 | 24,000 | 72,000 | 72,000 |
+| Regional geofence downloads (`GET /geofences`) | 5,000 | 5,000 | 15,000 | 15,000 |
+|   of which 304 (device already holds the unchanged cell) | 2,000 | 1,000 | 6,000 | 3,000 |
+|   of which 200 with a body | 3,000 | 4,000 | 9,000 | 12,000 |
+|   server cache-hit ratio on 200 responses | 0.90 | 0.50 | 0.90 | 0.50 |
+|   cache misses (cell rebuilt and encoded) | 300 | 2,000 | 900 | 6,000 |
+| Other API requests (discovery, details, map) | 300,000 | 300,000 | 600,000 | 600,000 |
+| API requests, total (presence + geofence + other) | 329,000 | 329,000 | 687,000 | 687,000 |
+| Peak API requests per second (10x average) | 1.25 | 1.25 | 2.61 | 2.61 |
+| Peak presence submissions per second (10x average) | 0.09 | 0.09 | 0.27 | 0.27 |
+| Data out: geofence responses (GB) | 0.07 | 0.12 | 0.22 | 0.35 |
+| Data out: presence responses (GB) | 0.004 | 0.004 | 0.013 | 0.013 |
+| Data out: other API responses (GB) | 1.2 | 1.2 | 2.4 | 2.4 |
+| Data out, total (GB) | 1.3 | 1.3 | 2.6 | 2.8 |
+| PostgreSQL read statements | 353,300 | 355,000 | 759,900 | 765,000 |
+| PostgreSQL rows read on cache misses | 44,700 | 200,000 | 134,100 | 600,000 |
+| PostgreSQL writes and deletes (presence, events, expiry, purge) | 78,000 | 78,000 | 228,000 | 228,000 |
+| Presence records active at any moment (average) | 16 | 16 | 49 | 49 |
+| Presence event rows kept for 48 h | 1,578 | 1,578 | 4,734 | 4,734 |
+| Presence event storage kept for 48 h (MB) | 0.5 | 0.5 | 1.4 | 1.4 |
+| Expiry and purge deletes per day | 987 | 987 | 2,763 | 2,763 |
+| API + PostgreSQL CPU, average (cores) | < 0.01 | < 0.01 | < 0.01 | < 0.01 |
+| API + PostgreSQL CPU, peak (cores, 10x) | 0.01 | 0.01 | 0.03 | 0.03 |
+
+| Monthly quantity | Concentrated, typical | Distributed, typical | Concentrated, high-demand | Distributed, high-demand |
+|---|---:|---:|---:|---:|
+| Venue visits | 60,000 | 60,000 | 120,000 | 120,000 |
+| Initial presence submissions (one per visit) | 60,000 | 60,000 | 120,000 | 120,000 |
+| 30-minute heartbeats | 180,000 | 180,000 | 600,000 | 600,000 |
+| Presence submissions, total | 240,000 | 240,000 | 720,000 | 720,000 |
+| Regional geofence downloads (`GET /geofences`) | 50,000 | 50,000 | 150,000 | 150,000 |
+|   of which 304 (device already holds the unchanged cell) | 20,000 | 10,000 | 60,000 | 30,000 |
+|   of which 200 with a body | 30,000 | 40,000 | 90,000 | 120,000 |
+|   server cache-hit ratio on 200 responses | 0.90 | 0.50 | 0.90 | 0.50 |
+|   cache misses (cell rebuilt and encoded) | 3,000 | 20,000 | 9,000 | 60,000 |
+| Other API requests (discovery, details, map) | 3,000,000 | 3,000,000 | 6,000,000 | 6,000,000 |
+| API requests, total (presence + geofence + other) | 3,290,000 | 3,290,000 | 6,870,000 | 6,870,000 |
+| Peak API requests per second (10x average) | 12.52 | 12.52 | 26.14 | 26.14 |
+| Peak presence submissions per second (10x average) | 0.91 | 0.91 | 2.74 | 2.74 |
+| Data out: geofence responses (GB) | 0.72 | 1.18 | 2.16 | 3.53 |
+| Data out: presence responses (GB) | 0.042 | 0.042 | 0.125 | 0.125 |
+| Data out: other API responses (GB) | 12.0 | 12.0 | 24.0 | 24.0 |
+| Data out, total (GB) | 12.8 | 13.2 | 26.3 | 27.7 |
+| PostgreSQL read statements | 3,533,000 | 3,550,000 | 7,599,000 | 7,650,000 |
+| PostgreSQL rows read on cache misses | 447,000 | 2,000,000 | 1,341,000 | 6,000,000 |
+| PostgreSQL writes and deletes (presence, events, expiry, purge) | 780,000 | 780,000 | 2,280,000 | 2,280,000 |
+| Presence records active at any moment (average) | 164 | 164 | 493 | 493 |
+| Presence event rows kept for 48 h | 15,781 | 15,781 | 47,342 | 47,342 |
+| Presence event storage kept for 48 h (MB) | 4.7 | 4.7 | 14.0 | 14.0 |
+| Expiry and purge deletes per day | 9,868 | 9,868 | 27,632 | 27,632 |
+| API + PostgreSQL CPU, average (cores) | 0.01 | 0.01 | 0.03 | 0.03 |
+| API + PostgreSQL CPU, peak (cores, 10x) | 0.12 | 0.13 | 0.26 | 0.26 |
+
+| Monthly quantity | Concentrated, typical | Distributed, typical | Concentrated, high-demand | Distributed, high-demand |
+|---|---:|---:|---:|---:|
+| Venue visits | 600,000 | 600,000 | 1,200,000 | 1,200,000 |
+| Initial presence submissions (one per visit) | 600,000 | 600,000 | 1,200,000 | 1,200,000 |
+| 30-minute heartbeats | 1,800,000 | 1,800,000 | 6,000,000 | 6,000,000 |
+| Presence submissions, total | 2,400,000 | 2,400,000 | 7,200,000 | 7,200,000 |
+| Regional geofence downloads (`GET /geofences`) | 500,000 | 500,000 | 1,500,000 | 1,500,000 |
+|   of which 304 (device already holds the unchanged cell) | 200,000 | 100,000 | 600,000 | 300,000 |
+|   of which 200 with a body | 300,000 | 400,000 | 900,000 | 1,200,000 |
+|   server cache-hit ratio on 200 responses | 0.90 | 0.50 | 0.90 | 0.50 |
+|   cache misses (cell rebuilt and encoded) | 30,000 | 200,000 | 90,000 | 600,000 |
+| Other API requests (discovery, details, map) | 30,000,000 | 30,000,000 | 60,000,000 | 60,000,000 |
+| API requests, total (presence + geofence + other) | 32,900,000 | 32,900,000 | 68,700,000 | 68,700,000 |
+| Peak API requests per second (10x average) | 125.19 | 125.19 | 261.42 | 261.42 |
+| Peak presence submissions per second (10x average) | 9.13 | 9.13 | 27.40 | 27.40 |
+| Data out: geofence responses (GB) | 7.20 | 11.77 | 21.59 | 35.30 |
+| Data out: presence responses (GB) | 0.418 | 0.418 | 1.253 | 1.253 |
+| Data out: other API responses (GB) | 120.0 | 120.0 | 240.0 | 240.0 |
+| Data out, total (GB) | 127.6 | 132.2 | 262.8 | 276.6 |
+| PostgreSQL read statements | 35,330,000 | 35,500,000 | 75,990,000 | 76,500,000 |
+| PostgreSQL rows read on cache misses | 4,470,000 | 20,000,000 | 13,410,000 | 60,000,000 |
+| PostgreSQL writes and deletes (presence, events, expiry, purge) | 7,800,000 | 7,800,000 | 22,800,000 | 22,800,000 |
+| Presence records active at any moment (average) | 1,644 | 1,644 | 4,932 | 4,932 |
+| Presence event rows kept for 48 h | 157,808 | 157,808 | 473,425 | 473,425 |
+| Presence event storage kept for 48 h (MB) | 46.6 | 46.6 | 139.7 | 139.7 |
+| Expiry and purge deletes per day | 98,684 | 98,684 | 276,316 | 276,316 |
+| API + PostgreSQL CPU, average (cores) | 0.12 | 0.13 | 0.26 | 0.26 |
+| API + PostgreSQL CPU, peak (cores, 10x) | 1.24 | 1.26 | 2.57 | 2.64 |
+
+Reading these tables: at 100,000 MAU, geofence responses are 7 to 35 GB a month, presence responses are 0.4 to
+1.3 GB, and other API responses are 120 to 240 GB (assumed). The distributed pattern rebuilds about 6.7 times as many
+cells as the concentrated one, because cache-miss builds are 200,000 against 30,000 a month at 100,000 typical.
+
+#### 14.3.3 CPU and memory
+
+| MAU | API + PostgreSQL CPU, average (cores) | Peak, 10 times average (cores) | Plan A hosts | Plan B hosts |
+|---:|---:|---:|---|---|
+| 100 | < 0.01 | 0.00 to 0.01 | 1 × 2 vCPU / 8 GiB (`m7g.large`) | 1 × 2 vCPU / 16 GiB (`r7g.large`) |
+| 1,000 | < 0.01 | 0.01 to 0.03 | 1 × 2 vCPU / 8 GiB | 1 × 2 vCPU / 16 GiB |
+| 10,000 | 0.01 to 0.03 | 0.12 to 0.26 | API 2 vCPU / 8 GiB + database 2 vCPU / 8 GiB | 1 × 2 vCPU / 16 GiB |
+| 100,000 | 0.12 to 0.26 | 1.24 to 2.64 | 2 API × 2 vCPU / 8 GiB + database primary and standby 4 vCPU / 16 GiB | 2 × Lightsail 4 vCPU / 16 GB |
+
+Measured memory (§ 13.1): the API used 142 to 159 MiB per worker under presence load, and PostgreSQL used 273 to
+318 MiB. The memory choice follows the database working set: about 2.2 GB of hot data plus the catalogue
+(4.8 GB with bloat). An 8 GiB database host holds the 2.2 GB hot set and the 4.8 GB catalogue with headroom, if the refresh
+runs elsewhere (§ 13.3 B). At 100,000 MAU the database host has 16 GiB and a standby. The peak CPU is 2.6 cores at most, so it does not decide the host size.
+Sprint 3 alone (presence and geofence) is 0.1 cores at the 100,000 typical peak (§ 14.3.7).
+
+#### 14.3.4 Database storage, presence storage, expiry cleanup and backups
+
+| MAU | Catalogue (GB, § 13.1 with bloat) | Sprint 2 ledger (GB, § 14.1 dispersed) | Presence records and events kept 48 h (MB) | User data (GB, A23) | Total data (GB) | Database volume, Plan A / Plan B (GB) | Backups, 11 copies (GB) |
+|---:|---:|---:|---:|---:|---:|---|---:|
+| 100 | 4.79 | 0.008 | 0.0 | 0.0001 | 4.8 | 80 / 100 | 20.9 |
+| 1,000 | 4.79 | 0.076 | 1.4 | 0.001 | 4.9 | 80 / 100 | 20.9 |
+| 10,000 | 4.79 | 0.508 | 14.1 | 0.01 | 5.3 | 80 / 100 | 22.0 |
+| 100,000 | 4.79 | 1.123 | 46.6 | 0.1 | 6.0 | 100 / 320 (bundle disk) | 28.6 |
+
+* **Presence storage:** `venue_presence` holds one row per active contributor, 213 B each. At 100,000 MAU the
+  average is 1,644 rows at typical use and 4,932 at high-demand use, about 0.35 MB and 1.05 MB.
+* **Expiry cleanup:** the purge task deletes expired presence rows and event hashes older than 48 h. At 100,000 MAU
+  this is 98,684 deletes a day at typical use and 276,316 at high-demand use. The Sprint 3 measurement removed
+  100,000 expired rows in 79 ms (§ 13.1), so the purge is not a limit at these volumes. The purge interval is not
+  verified in this step.
+* **Backups:** 11 retained copies (7 daily, 4 weekly) of the custom-format dump. A copy is 1.8 GB for the catalogue
+  (§ 13.1), rounded up to 1.9 GB, plus the user data. At 100,000 MAU the copy is estimated at 2.6 GB with the
+  Sprint 2 ledger. The costed location is EBS (Plan A and Plan B at 100 to 10,000 MAU) or Lightsail block storage
+  (Plan B at 100,000 MAU). This is a placeholder until the founder and DPDP review in § 11 decides the location.
+  No database backup goes to R2 or S3 (founder, 2026-12-25).
+
+#### 14.3.5 Hosting cost before promotional credits
+
+Each table lists the line items in USD per month. Values use Mumbai On-Demand prices (§ 14.3.9). Where a line
+varies by scenario, the range is shown. The Sprint 1 venue refresh is counted once, in Plan A only. On Plan B it runs
+on the host, at no extra cost (§ 2.2 and § 3).
+
+**100 and 1,000 MAU, one node.** Plan A is one `m7g.large` running the API, PostgreSQL and Redis. Plan B is one
+`r7g.large` (2 vCPU, 16 GiB). The Plan B floor with the § 13.3 C constraints is a Lightsail 8 GB bundle at $44 plus
+$2.09 of backup storage, about $46 a month. It stays out of the base case because it needs the on-host benchmark.
+
+| Plan | Line item | USD per month |
+|---|---|---:|
+| A | Compute: API + PostgreSQL + Redis, m7g.large 24x7 | 42.56 |
+| A | EBS gp3 database and OS volume (80 GB) | 7.30 |
+| A | Public IPv4 (1) | 3.65 |
+| A | Backup storage on EBS (location pending decision) | 1.91 |
+| A | Data transfer out above 100 GB free | 0.00 (within 100 GB free) |
+| A | Sprint 1 venue refresh, temporary instance (shared, 9–16 h) | 0.64 to 1.13 |
+| A | **Plan A total before credits** | **56.05 to 56.54** |
+| B | Compute: EC2 r7g.large 24x7 (2 vCPU, 16 GiB) | 54.82 |
+| B | EBS gp3 100 GB | 9.12 |
+| B | Public IPv4 (1) | 3.65 |
+| B | Backup storage on EBS (location pending decision) | 1.91 |
+| B | Data transfer out above 100 GB free | 0.00 (within 100 GB free) |
+| B | Sprint 1 venue refresh (runs on the host, incremental) | 0.00 |
+| B | **Plan B total (cash, no credits)** | **69.50** |
+
+| Plan | Line item | USD per month |
+|---|---|---:|
+| A | Compute: API + PostgreSQL + Redis, m7g.large 24x7 | 42.56 |
+| A | EBS gp3 database and OS volume (80 GB) | 7.30 |
+| A | Public IPv4 (1) | 3.65 |
+| A | Backup storage on EBS (location pending decision) | 1.91 |
+| A | Data transfer out above 100 GB free | 0.00 (within 100 GB free) |
+| A | Sprint 1 venue refresh, temporary instance (shared, 9–16 h) | 0.64 to 1.13 |
+| A | **Plan A total before credits** | **56.05 to 56.54** |
+| B | Compute: EC2 r7g.large 24x7 (2 vCPU, 16 GiB) | 54.82 |
+| B | EBS gp3 100 GB | 9.12 |
+| B | Public IPv4 (1) | 3.65 |
+| B | Backup storage on EBS (location pending decision) | 1.91 |
+| B | Data transfer out above 100 GB free | 0.00 (within 100 GB free) |
+| B | Sprint 1 venue refresh (runs on the host, incremental) | 0.00 |
+| B | **Plan B total (cash, no credits)** | **69.50** |
+
+**10,000 MAU.** Plan A splits the API and the database onto two `m7g.large` instances (§ 14, second topology). Plan B
+uses one `r7g.large`. The Plan B host was 4 vCPU in the earlier § 14 table. The measured and modelled CPU is 0.26
+cores at peak, so 2 vCPU is enough. The § 9 CPU trigger (more than 70 % for 7 days) decides any upgrade.
+
+| Plan | Line item | USD per month |
+|---|---|---:|
+| A | Compute: API m7g.large + DB m7g.large 24x7 | 85.12 |
+| A | EBS gp3: API 30 GB + DB 80 GB | 10.03 |
+| A | Public IPv4 (1, API node) | 3.65 |
+| A | Backup storage on EBS (location pending decision) | 2.01 |
+| A | Data transfer out above 100 GB free | 0.00 (within 100 GB free) |
+| A | Sprint 1 venue refresh, temporary instance (shared, 9–16 h) | 0.64 to 1.13 |
+| A | **Plan A total before credits** | **101.45 to 101.94** |
+| B | Compute: EC2 r7g.large 24x7 (2 vCPU, 16 GiB) | 54.82 |
+| B | EBS gp3 100 GB | 9.12 |
+| B | Public IPv4 (1) | 3.65 |
+| B | Backup storage on EBS (location pending decision) | 2.01 |
+| B | Data transfer out above 100 GB free | 0.00 (within 100 GB free) |
+| B | Sprint 1 venue refresh (runs on the host, incremental) | 0.00 |
+| B | **Plan B total (cash, no credits)** | **69.60** |
+
+**100,000 MAU.** Plan A runs two API instances behind an Application Load Balancer, with a PostgreSQL primary and a
+standby on `m7g.xlarge` instances. The standby is a reliability choice. Without it, the typical concentrated total is about $220 a
+month, refresh excluded. Plan B runs two 4 vCPU / 16 GB Lightsail bundles, one with the primary database
+and one with the standby, behind a $18 Lightsail load balancer. Each bundle includes 3 TB of transfer in Mumbai.
+
+| Plan | Line item | USD per month |
+|---|---|---:|
+| A | Compute: 2 x API m7g.large + DB primary m7g.xlarge + DB standby m7g.xlarge | 255.35 |
+| A | EBS gp3: API 2 x 30 GB + DB 2 x 100 GB | 23.71 |
+| A | ALB: hour charge + 1 LCU average (us-east-1 list) | 22.27 |
+| A | Public IPv4 (2, ALB) | 7.30 |
+| A | Backup storage on EBS (location pending decision) | 2.61 |
+| A | Data transfer out above 100 GB free | 3.02 to 19.30 (by scenario) |
+| A | Sprint 1 venue refresh, temporary instance (shared, 9–16 h) | 0.64 to 1.13 |
+| A | **Plan A total before credits** | **314.90 to 331.67** |
+| B | Compute: 2 x Lightsail 16 GB / 4 vCPU bundle (primary + standby) | 168.00 |
+| B | Load balancer (Lightsail) | 18.00 |
+| B | Backup storage on Lightsail block storage | 2.86 |
+| B | Data transfer: within Mumbai bundle allowance (3 TB each), no overage | 0.00 (within allowance) |
+| B | Sprint 1 venue refresh (runs on the host, incremental) | 0.00 |
+| B | **Plan B total (cash, no credits)** | **188.86** |
+
+**Totals before credits (USD per month, the range covers the four scenarios):**
+
+| MAU | Plan A, before credits (refresh included) | Plan B, cash (no credits) |
+|---:|---|---|
+| 100 | 56.05 to 56.54 | 69.50 (floor with constraints: about 46) |
+| 1,000 | 56.05 to 56.54 | 69.50 (floor with constraints: about 46) |
+| 10,000 | 101.45 to 101.94 | 69.60 |
+| 100,000 | 314.90 to 331.67 | 188.86 |
+
+#### 14.3.6 Costs before and after promotional credits
+
+AWS Activate credits are **not assumed**. Plan A is shown gross, and the credit columns show what a credit balance
+would have to cover. Plan B has no credits, so its cash cost is the same before and after credits.
+
+| MAU | Plan A before credits, gross (USD/month) | Plan A after credits: cash per month while the balance covers the gross | Credit balance needed for 12 months (USD) | Plan B before and after credits (USD/month) |
+|---:|---|---|---|---|
+| 100 | 56.05 to 56.54 | $0 | 673 to 678 | 69.50 |
+| 1,000 | 56.05 to 56.54 | $0 | 673 to 678 | 69.50 |
+| 10,000 | 101.45 to 101.94 | $0 | 1,217 to 1,223 | 69.60 |
+| 100,000 | 314.90 to 331.67 | $0 | 3,779 to 3,980 | 188.86 |
+
+After the balance runs out, Plan A cash equals the gross figure. Credit amounts are only illustrative. For example, a
+$1,000 award (not granted, not assumed) would cover about 18 months at 100 MAU and about 3 months at 100,000 MAU.
+
+#### 14.3.7 Incremental geofencing cost and total ROVA infrastructure
+
+Method. Sprint 3 is charged for three things. Compute is allocated by its share of API and PostgreSQL CPU seconds
+(7.8 % to 13.6 % of the total). Egress is allocated by its share of gigabytes, but only the part above the 100 GB free
+allowance costs money. Storage is allocated by the presence table and event bytes, which are negligible. The
+allocation is not a marginal cost. The marginal cost of Sprint 3 is $0 at every tier in this model, because no host
+step is needed for Sprint 3 alone.
+
+| MAU | Plan A: Sprint 3 allocated (USD/month) | Plan A: hosting excl. refresh | Plan B: Sprint 3 allocated | Plan B: hosting | Sprint 3 share of compute (range) |
+|---:|---:|---:|---:|---:|---|
+| 100 | 3.33 to 5.79 | 55.41 | 4.29 to 7.46 | 69.50 | 7.8 % to 13.6 % |
+| 1,000 | 3.33 to 5.79 | 55.41 | 4.29 to 7.46 | 69.50 | 7.8 % to 13.6 % |
+| 10,000 | 6.66 to 11.58 | 100.81 | 4.29 to 7.46 | 69.60 | 7.8 % to 13.6 % |
+| 100,000 | 20.17 to 37.29 | 314.26 to 330.54 | 13.16 to 22.86 | 188.86 | 7.8 % to 13.6 % |
+
+Total ROVA infrastructure is the host, database, backups, IPv4, load balancer and refresh lines in § 14.3.5. Sprint 3
+incremental cost is the allocated column. Sprint 1 and Sprint 2 cost is the remainder. The table above covers
+hosting only. The Sprint 2 BestTime Pro Usage projection (§ 14.1, about $104 to $127 a month at 100 MAU) is an external
+API cost and is not added to hosting.
+
+**Shared services across Sprint 1, Sprint 2 and Sprint 3 (counted once):**
+
+| Service or cost line | Sprint 1 | Sprint 2 | Sprint 3 | Where it is counted |
+|---|---|---|---|---|
+| API host (Plan A and Plan B) | Discovery and nearby API | BestTime cache and ledger endpoints | Presence and geofence endpoints | Host line. Sprint 3 gets the allocation only |
+| PostgreSQL/PostGIS volume | Catalogue (4.8 GB) | Credit ledger and cache (up to 1.1 GB at 100,000) | Presence tables and events (under 50 MB) | Database volume line |
+| Redis | Cache, queue | Optional cache | Not used by Sprint 3 | Host line (no separate cost) |
+| Venue refresh (temporary or on-host) | Yes | No | No new refresh | Sprint 1 line only |
+| Backups | Catalogue dump | Ledger | Negligible growth | Backup line |
+| Public IPv4, ALB, egress allowance | Shared | Shared | Geofence and presence bytes | Host lines. Overage allocated (§ 14.3.7) |
+| Cloudflare R2 (map packages) | Yes, $0 | No | No maps | Sprint 1 (B-10) |
+| GitHub CI and releases | Yes, $0 | Yes, $0 | No new use | Sprint 1 |
+| BestTime | No | Yes, $0 actual (§ 14.1 projection) | 0 credits | Not hosting |
+| Device geofencing (`GeofencingClient`) | No | No | Yes, on the device | $0 (no server cost) |
+
+#### 14.3.8 Sensitivity and triggers
+
+* **Densest cell for every request** (933 venues, 253,532 B gzip): 100,000 typical adds about $13 a month in egress
+  ($3.02 becomes $16.11). Without gzip (1,028,403 B), egress would be $58.46. Compression therefore saves
+  about $42 a month against that case at this tier. The densest cell is an upper bound, not the expected mix.
+* **§ 9 triggers reached at 100,000 MAU.** The geofence trigger (more than 1 request per second at peak) is reached:
+  1.9 per second at typical use and 5.7 per second at high-demand use. The presence trigger (more than 10 per second
+  at peak) is reached only at high-demand use: 27.4 per second. Both are review points. The modelled peak CPU is
+  1.2 to 2.6 cores, and the topology in § 14.3.5 already has two API nodes, so the trigger does not require a new
+  host. Measure on the chosen host before launch.
+* **Cache-hit ratios are assumptions.** The benchmark measured the hit path and the miss path, not the hit ratio in
+  production. A ratio of 0.5 instead of 0.9 for concentrated users adds 1.2 cell builds per user per month at
+  typical use, about 120,000 builds at 100,000 MAU. That adds about 0.001 cores on average and 0.014 at peak.
+  It does not change any host size.
+* **Other API size and CPU** (A7) are unmeasured. They drive most of the transfer and CPU in this model. If the real
+  response average is 10 kB, transfer at 100,000 typical rises to about 308 GB and the overage to about $23.
+
+#### 14.3.9 Price sources and retrieval dates
+
+Prices are in USD, exclude tax, and are for the region `ap-south-1` (Mumbai) unless stated. "Verified" means read
+today from the official page. "Carried" means the value in § 13.2 was read from the official feed on 2026-12-25, and
+the manifest of that feed was re-read today.
+
+| Price used | Value | Source | Retrieved | Status |
+|---|---|---|---|---|
+| EC2 On-Demand Linux, `m7g.large` / `m7g.xlarge` / `r7g.large` | $0.0583 / $0.1166 / $0.0751 per hour | https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/ec2/USD/current/ec2-ondemand-without-sec-sel/Asia%20Pacific%20(Mumbai)/Linux/index.json (publication 2026-12-24T17:23:08Z) | Values 2026-12-25; manifest 2026-12-26 | Carried. Manifest shows the same publication |
+| EBS gp3 storage | $0.0912 per GB-month | Feed `…/ec2/USD/current/ebs.json` (§ 13.2); https://aws.amazon.com/ebs/pricing/ | Values 2026-12-25; page 2026-12-26 | Carried. The page shows only a US example rate ($0.08) |
+| Public IPv4 address | $0.005 per hour, in use or idle | https://aws.amazon.com/vpc/pricing/ | 2026-12-26 | Verified |
+| Internet data transfer out (ap-south-1) | $0.1093 per GB beyond the first 100 GB a month | AWS Price List API, `AWSDataTransfer/current/ap-south-1` (§ 13.2); the 100 GB allowance on https://aws.amazon.com/ec2/pricing/on-demand/ | Rate 2026-12-25; allowance 2026-12-26 | Rate carried; allowance verified |
+| Lightsail bundles: 8 GB / 2 vCPU / 160 GB at $44; 16 GB / 4 vCPU / 320 GB at $84 | Monthly | https://aws.amazon.com/lightsail/pricing/ | 2026-12-26 | Verified. Mumbai bundles include half the transfer allowance (3 TB for the $84 bundle) |
+| Lightsail load balancer, block storage, snapshots | $18 a month; $0.10 and $0.05 per GB-month | https://aws.amazon.com/lightsail/pricing/ | 2026-12-26 | Verified. No Mumbai-specific rate shown, so the list price is assumed |
+| Application Load Balancer | $0.0225 per hour plus $0.008 per LCU-hour | https://aws.amazon.com/elasticloadbalancing/pricing/ | 2026-12-26 | The page shows US East (N. Virginia) rates only. Mumbai not verified (assumption A14) |
+| Cloudflare R2 (map packages) | Egress free; Class B 10 million a month free; Standard storage $0.015 per GB-month until 2027-01-01, then $0.0185 | https://developers.cloudflare.com/r2/pricing/ | 2026-12-26 | Verified. Map requests are not in the host totals |
+| AWS free data-transfer allowance | 100 GB a month, shared across services and regions | https://aws.amazon.com/ec2/pricing/on-demand/ | 2026-12-26 | Verified |
+
+#### 14.3.10 Assumptions
+
+Labelled assumptions. Items marked "measured" come from `closure/benchmarks.md`, § 13.1 or the code.
+
+* **A1.** 6 visits of 2 h (typical), 12 visits of 3 h (high-demand) per user per month. Assumed.
+* **A2.** One presence submission at the start of each visit, then one every 30 min while the user is in the venue.
+  Heartbeats are best-effort, so the real count can be lower. Design basis.
+* **A3.** Geofence requests: 5 (typical) and 15 (high-demand) per user per month. Assumed, based on § 14.2.
+* **A4.** Device 304 share: 0.40 (concentrated), 0.20 (distributed). Assumed. The device keeps the cell unchanged.
+* **A5.** Server cache hit on 200 responses: 0.90 (concentrated), 0.50 (distributed). Assumed, one process cache per
+  API worker. Not measured in production.
+* **A6.** Distributed mix: 40 % urban cells (Berlin-like, 227 venues) and 60 % sparse cells (4 to 25 venues,
+  Goa and rural France). Assumed. Concentrated cells: Mumbai 2 (149 venues), measured.
+* **A7.** Other API requests: 300 (typical) or 600 (high-demand) per MAU per month, from § 14 (40 requests per daily
+  user, 25 % daily active). CPU 10 ms and response 4 kB per request. Both unmeasured planning values.
+* **A8.** Presence CPU 9.5 ms per submission: about 5 ms API (1.0 core at 200 submissions per second, § 13.1) plus at
+  most 4.5 ms PostgreSQL. Derived from measurements.
+* **A9.** Each submission makes two reads (consent and destination checks; assumed) and two writes (`venue_presence`
+  upsert and `presence_events` insert; measured in code). Each visit ends with one expiry delete, and each event is
+  purged after 48 h. Measured in code.
+* **A10.** A cache miss costs 30 ms of CPU, applied to 200 responses only. The benchmark note gives up to 37 ms for
+  encoding and gzip on top of the build. 304 responses use the fingerprint path only (measured).
+* **A11.** Peak load is 10 times the monthly average (§ 14). Assumed.
+* **A12.** Clients accept gzip (the Android HTTP client does by default). Geofence request size 300 B. Assumed.
+* **A13.** One API node and one database on the same host at 100 to 10,000 MAU (Plan B), and at 100 to 1,000 MAU
+  (Plan A). Two API nodes and a standby at 100,000 MAU. A load balancer is added only at 100,000 MAU. Design choice.
+* **A14.** Plan A load balancer: one LCU on average at the US East list rate. Mumbai rate not verified.
+* **A15.** Plan B at 100,000 MAU: 2 Lightsail 4 vCPU / 16 GB bundles and one $18 load balancer. Node pair is a
+  reliability choice. The base Plan B for 100 to 10,000 MAU is one `r7g.large` (16 GiB).
+* **A16.** Backups: 11 copies; 1.9 GB, 2.0 GB and 2.6 GB per copy at the three size bands. Location is EBS or
+  Lightsail block storage, pending the § 11 decision. No R2 or S3 backup is costed.
+* **A17.** Database volume: 80 GB (up to 10,000 MAU) and 100 GB (100,000 MAU), gp3. Includes refresh staging headroom
+  (§ 2.3). API volume 30 GB.
+* **A18.** Sprint 1 refresh: 9 to 16 hours a month of an `m7g.large` temporary instance (§ 2.2). It is counted once,
+  in Plan A. On Plan B it runs on the host.
+* **A19.** AWS Activate credits are not assumed. Credit columns only show the balance needed.
+* **A20.** 730 hours a month. On-Demand prices only: no reserved instances, savings plans or Spot.
+* **A21.** Excluded: BestTime (Sprint 2, external), Google Play fees, domain, TLS, founder or staff time, and any
+  DPDP or legal cost.
+* **A22.** Sprint 3 incremental allocation: compute by CPU share, egress overage by GB share, storage by bytes. The
+  marginal cost is $0 at all tiers in this model.
+* **A23.** User data grows by 1 KB per MAU (assumed). The catalogue is 4.79 GB with bloat (§ 13.1).
+* **A24.** EventBridge, CloudWatch and SSM Parameter Store stay within their free tiers (§ 5).
+
+#### 14.3.11 Outstanding items for this subsection
+
+* The backup location and retention need a founder decision (§ 11).
+* Plan A needs an AWS account on the Paid plan and a founder decision on Activate. Neither is assumed.
+* The 10,000 and 100,000 MAU numbers need a load test on the chosen host (§ 13.3 D). The model is not a measurement.
+* The ALB price for `ap-south-1` and the Lightsail Mumbai prices must be read on the consoles before any purchase.
+
+---
 
 ### 14.1 BestTime projections (Sprint 2; projections, not measurements)
 
@@ -845,3 +1344,43 @@ Environment: Kiro sandbox (not production hardware). Real provider requests only
      (`security/INCIDENT_2026-12-26_CREDENTIAL_EXPOSURE.md`). No BestTime request was made, and no past forecast
      is recreated.
 
+### 16.3 Sprint 3 (2026-12-26, automatic venue presence)
+
+Environment: Kiro sandbox (not production hardware). No BestTime request. No paid service provisioned.
+
+1. **New or changed services (§ 4).** None. Presence uses the existing PostgreSQL/PostGIS, the API and the crowd purge.
+   Device geofencing uses Google Play services `GeofencingClient`, already a dependency. No paid geofencing or location
+   provider. § 4, § 7 and § 8 are unchanged, because no line item was added.
+2. **Actual resource consumption (§ 13.1).** BestTime: 0 credits. Infrastructure: $0. One additive migration (`0012`).
+   Measured figures are in § 13.1. Projections are in § 14.2.
+3. **Scaling review points (§ 9).** Two rows added: presence submissions above 10 per second at peak, and cell requests
+   above 1 per second at peak. Both are projections, not measured thresholds.
+4. **Approvals (§ 11).** Plan choice (B-07) unchanged. Sprint 3 adds the approval row for B-29, B-36, B-37 and B-38.
+5. **Open.** The secret-rotation code (`rotate_contributor_secret`, `backend/app/domains/users/location.py`) and the
+   runbook `docs/backend/geofencing/SECRET_ROTATION.md` exist on this branch. The purge is not priced: it deletes
+   transient rows only. The 100,000-user host rows are now priced in § 14.3.
+
+### 16.4 Sprint 3 closure (2026-12-26, directive section 7)
+
+Environment: Kiro sandbox and this repository only. No provisioning, no charge, no BestTime request. The only external
+calls were official price pages (§ 14.3.9).
+
+1. **New or changed services (§ 4).** None. No line item was added. Presence and geofence work runs on the API and
+   PostgreSQL already in § 1. The PR #6 rows (§ 4 `ROVA-DEV-DATA`, § 7 catalogue storage, § 8 decisions, § 16.2 items
+   7 and 9) are unchanged.
+2. **Actual resource consumption (§ 13.1).** No new measurement in this step. Per-request inputs come from
+   `closure/benchmarks.md`. The § 14.3 figures are planning values from the model in § 14.3.10.
+3. **One-time and recurring expenses (§ 7, § 8).** No change to actual spend ($0). Planning totals (§ 14.3.5):
+   Plan A before credits $56.05 to $56.54 at 100 and 1,000 MAU, $101.45 to $101.94 at 10,000 and $314.90 to $331.67
+   at 100,000. Plan B cash $69.50, $69.60 and $188.86 at the same tiers. Plan A after credits is $0 cash while a credit
+   balance covers the gross figure. No credit is assumed.
+4. **Savings (§ 12).** Compressed geofence responses save about $42 a month at 100,000 MAU against the uncompressed
+   densest-cell case (§ 14.3.8).
+5. **Scaling needs (§ 9).** At 100,000 MAU the geofence trigger (more than 1 request per second at peak) is reached:
+   1.9 per second typical, 5.7 high-demand. The presence trigger (more than 10 per second at peak) is reached at
+   high-demand use: 27.4 per second. Both are review points. The modelled peak CPU is 1.2 to 2.6 cores.
+6. **Outstanding founder decisions (§ 11).** Backup location and retention (new row); the AWS account and Activate
+   status; the production host (B-07). Mumbai prices for the Application Load Balancer and Lightsail are to be read on
+   the consoles before any purchase.
+7. **Prices.** Re-checked on 2026-12-26 from official pages: public IPv4, Lightsail, ALB (US East rates), R2 and the
+   100 GB transfer allowance. Feed rows are carried from 2026-12-25, with the same feed publication (§ 14.3.9).

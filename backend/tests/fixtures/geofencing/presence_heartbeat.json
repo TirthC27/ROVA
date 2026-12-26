@@ -1,0 +1,2125 @@
+{
+  "schema_version": "1",
+  "synthetic": true,
+  "time_origin_utc": "2026-12-26T10:00:00Z",
+  "time_unit": "seconds after time_origin_utc; observation_window_s is also an offset from time_origin_utc",
+  "parameters": {
+    "heartbeat_s": 1800,
+    "fresh_s": 1800,
+    "grace_s": 900,
+    "expiry_s": 2700,
+    "queue_expiry_s": 1800,
+    "bucket_s": 300,
+    "max_future_s": 120,
+    "min_interval_s": 600,
+    "dwell_min_s": 240,
+    "max_accuracy_m": 50,
+    "state_names": [
+      "OUTSIDE",
+      "CANDIDATE",
+      "CONFIRMED_INSIDE",
+      "ACTIVE_PRESENCE",
+      "OUTSIDE_OR_UNCERTAIN"
+    ]
+  },
+  "venues": {
+    "syn-beach": {
+      "venue_id": "17373982-92cb-54c3-8394-0dd63fe10f32",
+      "eligible": true,
+      "current_version": "@current"
+    },
+    "syn-museum": {
+      "venue_id": "f48a7f10-85ac-525d-9857-c0fc359fdbc7",
+      "eligible": true,
+      "current_version": "@current"
+    },
+    "syn-ineligible": {
+      "venue_id": "a77a0dd5-104b-5c57-a085-1d49dc40f2ab",
+      "eligible": false,
+      "current_version": "@current"
+    }
+  },
+  "symbols": {
+    "@current": "boundary version of the venue at the time of the step",
+    "@stale": "a boundary version that no longer matches (for example the one before a re-import)"
+  },
+  "cases": [
+    {
+      "id": "H01_initial_confirmed_presence",
+      "title": "Initial confirmed presence submission",
+      "spec_ref": "SPEC_V2 §24 heartbeat: initial confirmed presence; §14 initial confirmed visit",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "491b4263-e131-5546-8181-baf723cba907",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2699,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        },
+        {
+          "t_s": 2700,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "H02_successful_30_minute_heartbeat",
+      "title": "Successful subsequent 30-minute confirmation",
+      "spec_ref": "SPEC_V2 §24 heartbeat: successful subsequent confirmation; §14 subsequent heartbeat",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "642652c5-a6c5-50d1-88c5-ba7ee9099ec9",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2040,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "ba2982f3-e0a0-5326-900a-921670ec33e3",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 4500
+          },
+          "next_heartbeat_s": 3840
+        },
+        {
+          "t_s": 2100,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "H03_heartbeat_updates_existing_record",
+      "title": "Heartbeat updates the existing record and does not add a visitor",
+      "spec_ref": "SPEC_V2 §24 heartbeat: updates existing presence; §18 never count heartbeats as visitors",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "642652c5-a6c5-50d1-88c5-ba7ee9099ec9",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700,
+            "presence_rows": 1
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2040,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "ba2982f3-e0a0-5326-900a-921670ec33e3",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 4500,
+            "presence_rows": 1
+          },
+          "next_heartbeat_s": 3840
+        },
+        {
+          "t_s": 2100,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1,
+            "presence_rows": 1
+          }
+        }
+      ],
+      "note": "Same timeline as H02, asserting one record per contributor (presence_rows) throughout."
+    },
+    {
+      "id": "H04_leaves_before_next_heartbeat",
+      "title": "User leaves before the next heartbeat; the record expires without an exit upload",
+      "spec_ref": "SPEC_V2 §24 heartbeat: leaves before next heartbeat; §17 missed heartbeat is not a confirmed exit",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "f67c0947-7abb-5fec-a461-bf75a27dd4ba",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 900,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": false,
+          "reason": "outside_polygon",
+          "expect": {
+            "local_state": "OUTSIDE_OR_UNCERTAIN"
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        },
+        {
+          "t_s": 2700,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "H05_stays_inside_several_hours",
+      "title": "User stays inside for about 2 hours in this timeline, with heartbeats to 7440 s",
+      "spec_ref": "SPEC_V2 §24 heartbeat: stays inside several hours (timeline shortened to 2 h; longer runs repeat the same rule)",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "b947ab02-702f-5d45-b40b-43d4b4c11110",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2040,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "a8e3663a-beb3-5f47-a02d-906e241445f4",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 4500
+          }
+        },
+        {
+          "t_s": 3840,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 3840,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "d1f70cf0-8116-5d08-adba-e070db2ce603",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 3600,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 6300
+          }
+        },
+        {
+          "t_s": 5640,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 5640,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "3c19153c-80d4-5e73-9399-129a7dfcb884",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 5400,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 8100
+          }
+        },
+        {
+          "t_s": 7440,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 7440,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "98a71a6e-bb2e-5174-a090-7983d2362571",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 7200,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 9900
+          }
+        },
+        {
+          "t_s": 7500,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "H06_duplicate_heartbeat_retry",
+      "title": "Retried heartbeat with the same event id",
+      "spec_ref": "SPEC_V2 §24 heartbeat: duplicate retries; §16 idempotent retries",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "642652c5-a6c5-50d1-88c5-ba7ee9099ec9",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2040,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "ba2982f3-e0a0-5326-900a-921670ec33e3",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 4500
+          },
+          "next_heartbeat_s": 3840
+        },
+        {
+          "t_s": 2041,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "ba2982f3-e0a0-5326-900a-921670ec33e3",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "duplicate",
+            "distinct_contributors": 1,
+            "expires_at_s": 4500
+          },
+          "note_retry": true
+        },
+        {
+          "t_s": 2100,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "H07_too_soon_second_submission",
+      "title": "Second submission 300 s after the first for the same venue",
+      "spec_ref": "SPEC_V2 §16: reasonable request frequency; §16 do not accept repeated heartbeats within the interval",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "0a64257b-379d-5080-a71e-f6eef0230e7b",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 540,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "f454e97a-2b5f-5be8-9185-62fe5815aee9",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 300,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "too_soon",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          }
+        }
+      ]
+    },
+    {
+      "id": "H08_delayed_background_job",
+      "title": "Heartbeat job runs 360 s late (planned 2040 s, ran 2400 s)",
+      "spec_ref": "SPEC_V2 §24 heartbeat: delayed background job; §16 do not reject legitimate delayed Android execution",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "a0efc39c-45ea-595a-8db8-3dc47cc75fce",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2400,
+          "action": "job",
+          "expect": {
+            "next_heartbeat_s": 4200
+          },
+          "planned_s": 2040,
+          "ran_s": 2400
+        },
+        {
+          "t_s": 2400,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2400,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "7ee931bd-fb23-58bd-aa49-723d81ade4dc",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 2400,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 5100
+          },
+          "next_heartbeat_s": 4200
+        },
+        {
+          "t_s": 2500,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "H09_expired_record_then_delayed_heartbeat",
+      "title": "Record expires at 2700 s; a delayed heartbeat then arrives at 2800 s",
+      "spec_ref": "SPEC_V2 §24 heartbeat: expired presence record; §17 expiry is not an exit; §16 late heartbeat accepted",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "795e2dca-c4ac-5261-920d-223cfc35a5ba",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2750,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0
+          }
+        },
+        {
+          "t_s": 2800,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2800,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "2d05f0cc-5230-5b95-829f-ed68c5fc1f54",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 2700,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 5400
+          }
+        },
+        {
+          "t_s": 2850,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "H10_network_outage_recovered_within_queue_expiry",
+      "title": "Heartbeat queued offline and uploaded after 100 s",
+      "spec_ref": "SPEC_V2 §20 offline queue; §24 network outage",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "facd8ed9-ab8a-59f9-bbde-e95212a9a9e5",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2000,
+          "action": "network",
+          "expect": {},
+          "state": "down"
+        },
+        {
+          "t_s": 2040,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "queue",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE",
+            "queue_size": 1
+          },
+          "event": {
+            "event_id": "64f7ae03-3621-5b03-b93b-8ba9089928d3",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          }
+        },
+        {
+          "t_s": 2100,
+          "action": "network",
+          "expect": {},
+          "state": "up"
+        },
+        {
+          "t_s": 2100,
+          "action": "flush",
+          "device": "phone-1",
+          "event": {
+            "event_id": "64f7ae03-3621-5b03-b93b-8ba9089928d3",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 4500
+          }
+        },
+        {
+          "t_s": 2200,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "H11_network_outage_queue_expired_on_device",
+      "title": "Queued heartbeat is dropped on the device after its queue expiry",
+      "spec_ref": "SPEC_V2 §20 short queue expiry; §17 expired observations are discarded, not counted",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "2d2e8f9c-50d1-5d71-9cab-399067398515",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2000,
+          "action": "network",
+          "expect": {},
+          "state": "down"
+        },
+        {
+          "t_s": 2040,
+          "action": "queue",
+          "expect": {
+            "queue_size": 1
+          },
+          "event": {
+            "event_id": "bf448d6f-f3ca-5d15-8267-4a5e3970837e",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          }
+        },
+        {
+          "t_s": 4000,
+          "action": "network",
+          "expect": {},
+          "state": "up"
+        },
+        {
+          "t_s": 4000,
+          "action": "drop",
+          "expect": {
+            "queue_size": 0,
+            "server_requests": 0
+          }
+        },
+        {
+          "t_s": 4000,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0
+          }
+        }
+      ],
+      "note": "Drop rule: observation_window + 300 + queue_expiry (1800 + 300 + 1800 = 3900 s) < 4000 s."
+    },
+    {
+      "id": "H12_stale_upload_rejected_by_server",
+      "title": "Server rejects a window older than the queue limit",
+      "spec_ref": "SPEC_V2 §5 step 4 stale rule; §24 expired presence record",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "1927abc2-d461-5715-9d70-660abd4339cc",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 4000,
+          "action": "flush",
+          "device": "phone-1",
+          "event": {
+            "event_id": "6633a703-b73b-5634-8dc9-c430ccbe3ae3",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "stale",
+            "distinct_contributors": 0
+          }
+        },
+        {
+          "t_s": 4000,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "H13_permission_withdrawal_background",
+      "title": "Background location permission revoked; heartbeat stops, no exit is uploaded",
+      "spec_ref": "SPEC_V2 §19 permission withdrawal; §13 OUTSIDE_OR_UNCERTAIN; §17 no exit upload",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "0597a290-1daa-55e3-8d34-1b6b4e346428",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 1900,
+          "action": "permission",
+          "expect": {
+            "local_state": "OUTSIDE",
+            "queue_size": 0,
+            "server_requests": 0
+          },
+          "background_location": "revoked"
+        },
+        {
+          "t_s": 2040,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        },
+        {
+          "t_s": 2700,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "H14_consent_withdrawal_in_app",
+      "title": "In-app consent withdrawal deletes the presence row; a later attempt is refused",
+      "spec_ref": "SPEC_V2 §19 consent withdrawal; contract §7 withdrawal deletes presence rows; §24 consent withdrawal",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "a74d2a02-dd22-5420-805f-6d2cbbded833",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2000,
+          "action": "consent",
+          "expect": {
+            "distinct_contributors": 0,
+            "presence_rows": 0,
+            "local_state": "OUTSIDE"
+          },
+          "contributor": "A",
+          "granted": false
+        },
+        {
+          "t_s": 2000,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0,
+            "presence_rows": 0
+          }
+        },
+        {
+          "t_s": 2050,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "8e646150-e2f7-5790-be78-d1c90b2d423d",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "http_403:location_authorization_required",
+            "distinct_contributors": 0
+          }
+        },
+        {
+          "t_s": 2100,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0,
+            "presence_rows": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "H15_process_restart_resumes",
+      "title": "Process killed at 1000 s; state resumes from DataStore and the job still runs",
+      "spec_ref": "SPEC_V2 §24 heartbeat: application process restart; contract §10 lifecycle",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "f40c7879-18fa-5ce1-9578-7cbb96448a7f",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 1000,
+          "action": "restart",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "e0164634-c87d-5875-927a-4cf9daa2cfce",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 4500
+          }
+        },
+        {
+          "t_s": 2100,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "H16_stale_gps_reading",
+      "title": "Heartbeat fix is 90 s old: no submission; one retry after 2 min, then stop",
+      "spec_ref": "SPEC_V2 §24 heartbeat: stale GPS reading; §14 uncertain heartbeat; contract §10 uncertain heartbeat",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "a1402497-efba-5953-b266-a1f38c236689",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2040,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": null,
+          "reason": "stale_fix",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          },
+          "age_s": 90,
+          "server_requests": 0
+        },
+        {
+          "t_s": 2160,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": null,
+          "reason": "stale_fix",
+          "expect": {
+            "local_state": "OUTSIDE_OR_UNCERTAIN"
+          },
+          "server_requests": 0
+        },
+        {
+          "t_s": 2200,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        },
+        {
+          "t_s": 2700,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "H17_outdated_boundary_geometry",
+      "title": "Heartbeat carries an old boundary version; server refuses, device refetches",
+      "spec_ref": "SPEC_V2 §24 heartbeat: outdated boundary geometry; contract §5 boundary_version_mismatch, §10 409 handling",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "94ab8bef-68fe-5047-8fa6-1dcc23e1ff22",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 2040,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "e678263d-36be-5b48-b3d6-e2c84a0497db",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@stale",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "http_409:boundary_version_mismatch",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "refetch",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE",
+            "queue_size": 0
+          }
+        },
+        {
+          "t_s": 2100,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "H18_late_queued_event_superseded",
+      "title": "Queued event for the previous venue arrives after a newer confirmation",
+      "spec_ref": "SPEC_V2 §16 one current record per contributor; §24 heartbeat: delayed events; contract §5 superseded",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "e9368fd6-ed42-5b84-bab0-48e60b721c7c",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          },
+          "next_heartbeat_s": 2040
+        },
+        {
+          "t_s": 600,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 600,
+          "action": "queue",
+          "expect": {
+            "queue_size": 1
+          },
+          "event": {
+            "event_id": "a874d2af-66aa-5d7d-bb82-9e446a6bed94",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 600,
+            "accuracy_band": "high"
+          }
+        },
+        {
+          "t_s": 900,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": false,
+          "reason": "outside_polygon",
+          "expect": {
+            "local_state": "OUTSIDE_OR_UNCERTAIN"
+          }
+        },
+        {
+          "t_s": 900,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-museum",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 1200,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-museum",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 1200,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "8cceb70d-040b-5af7-bc41-17f6354a8723",
+            "event_type": "confirmed_presence",
+            "venue": "syn-museum",
+            "boundary_version": "@current",
+            "observation_window_s": 900,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 3600
+          }
+        },
+        {
+          "t_s": 1300,
+          "action": "flush",
+          "device": "phone-1",
+          "event": {
+            "event_id": "a874d2af-66aa-5d7d-bb82-9e446a6bed94",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 600,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "superseded",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 0
+          }
+        },
+        {
+          "t_s": 1300,
+          "action": "observe",
+          "venue": "syn-museum",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        },
+        {
+          "t_s": 1300,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0
+          }
+        }
+      ],
+      "note": "The beach record is overwritten by the museum confirmation, so BEACH shows 0 at 1300 s."
+    },
+    {
+      "id": "H19_future_timestamp_rejected",
+      "title": "Window 2160 s ahead of the server clock",
+      "spec_ref": "SPEC_V2 §16 server-validated timestamps; contract §5 step 2 (max future 120 s)",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "947b91ec-c8d5-516e-bcb6-28d72c9bc5d9",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 2400,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "http_422:observation_time_invalid",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 0
+          }
+        },
+        {
+          "t_s": 300,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 0
+          }
+        }
+      ],
+      "note": "Device drops the event and discards its stored clock offset (contract §10 clock rule)."
+    },
+    {
+      "id": "H20_venue_not_eligible_rejected",
+      "title": "Server refuses a venue that is no longer eligible",
+      "spec_ref": "SPEC_V2 §3 eligibility predicate; contract §5 step 3",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "ae07fd3d-3047-5cbe-97a4-a9e9dcf0edfa",
+            "event_type": "confirmed_presence",
+            "venue": "syn-ineligible",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "http_422:venue_not_eligible",
+            "local_state": "OUTSIDE",
+            "distinct_contributors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "H21_multi_device_latest_confirmation_wins",
+      "title": "Two devices on one account; the later confirmation holds the single record",
+      "spec_ref": "SPEC_V2 §16 account-level deduplication; contract §5 one active venue per account",
+      "contributors": {
+        "A": {
+          "consent_granted": true
+        }
+      },
+      "steps": [
+        {
+          "t_s": 0,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 240,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "b3355708-090b-57ec-95cb-82eddaad0749",
+            "event_type": "confirmed_presence",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 0,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 2700
+          }
+        },
+        {
+          "t_s": 600,
+          "action": "fix",
+          "device": "phone-2",
+          "venue": "syn-museum",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CANDIDATE"
+          }
+        },
+        {
+          "t_s": 840,
+          "action": "fix",
+          "device": "phone-2",
+          "venue": "syn-museum",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "CONFIRMED_INSIDE"
+          }
+        },
+        {
+          "t_s": 840,
+          "action": "send",
+          "device": "phone-2",
+          "event": {
+            "event_id": "6e52464e-a700-5bbf-af29-64643e727f96",
+            "event_type": "confirmed_presence",
+            "venue": "syn-museum",
+            "boundary_version": "@current",
+            "observation_window_s": 600,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 3300
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "fix",
+          "device": "phone-1",
+          "venue": "syn-beach",
+          "inside": true,
+          "reason": "in_polygon",
+          "expect": {
+            "local_state": "ACTIVE_PRESENCE"
+          }
+        },
+        {
+          "t_s": 2040,
+          "action": "send",
+          "device": "phone-1",
+          "event": {
+            "event_id": "6b1b2268-bfd4-5c1e-ab74-d43d3214f1c6",
+            "event_type": "presence_heartbeat",
+            "venue": "syn-beach",
+            "boundary_version": "@current",
+            "observation_window_s": 1800,
+            "accuracy_band": "high"
+          },
+          "expect": {
+            "server_status": "accepted",
+            "local_state": "ACTIVE_PRESENCE",
+            "distinct_contributors": 1,
+            "expires_at_s": 4500
+          }
+        },
+        {
+          "t_s": 2100,
+          "action": "observe",
+          "venue": "syn-beach",
+          "expect": {
+            "distinct_contributors": 1
+          }
+        },
+        {
+          "t_s": 2100,
+          "action": "observe",
+          "venue": "syn-museum",
+          "expect": {
+            "distinct_contributors": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -3,16 +3,18 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Header, Query, Request, Response
 from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.deps import DB, OptionalUser, PlusUser
 from app.core.errors import ApiError, ErrorResponse, FieldError, not_found
 from app.core.geo import parse_bbox, validate_radius
+from app.core.ratelimit import Limit as RateLimit
+from app.core.ratelimit import client_ip, enforce
 from app.core.schemas import Availability, GeoPoint, decode_cursor, encode_cursor
 from app.domains.billing.service import has_active_plus
-from app.domains.discovery import service
+from app.domains.discovery import geofences, service
 from app.domains.discovery.models import DestinationCategory
 from app.domains.discovery.schemas import (
     DestinationBoundary,
@@ -20,6 +22,7 @@ from app.domains.discovery.schemas import (
     DestinationPage,
     ExploreResponse,
     ExploreSection,
+    GeofenceCellResponse,
     PlaceRef,
     SearchResponse,
     SearchResult,
@@ -249,6 +252,61 @@ async def list_destinations(
         assert lat is not None and lon is not None
         rows = await service.nearby(session, lat, lon, radius_m, limit + 1, after, categories=category)
     return await _page(session, rows, limit)
+
+
+def _accepts_gzip(accept_encoding: str) -> bool:
+    for item in accept_encoding.lower().split(","):
+        coding, _, params = item.partition(";")
+        if coding.strip() == "gzip":
+            return params.replace(" ", "") not in ("q=0", "q=0.0", "q=0.00", "q=0.000")
+    return False
+
+
+@router.get(
+    "/geofences",
+    response_model=GeofenceCellResponse,
+    responses={
+        304: {"description": "Not modified (If-None-Match matched the current ETag)."},
+        422: {"model": ErrorResponse},
+        429: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
+    },
+    operation_id="getGeofenceCell",
+    summary="Eligible venue boundaries of one coarse grid cell, for on-device presence detection",
+)
+async def get_geofence_cell(
+    cell: Annotated[
+        str,
+        Query(
+            pattern=r"^g1:(0|[1-9]\d{0,2}|1[0-7]\d{2}):(0|[1-9]\d{0,2}|[12]\d{3}|3[0-5]\d{2})$",
+            description="0.1 degree grid cell `g1:{floor((lat+90)*10)}:{floor((lon+180)*10)}`, computed on the device.",
+        ),
+    ],
+    request: Request,
+    session: DB,
+    if_none_match: Annotated[str | None, Header()] = None,
+) -> Response:
+    """Public: send no `Authorization` header. The server receives a cell id (about 11 km), never a position. A
+    venue belongs to the cell containing its representative point. The response carries `ETag` and
+    `Cache-Control: public, max-age=86400`; revalidate with `If-None-Match`. Point-only, sensitive, disabled and
+    oversized venues are not returned. Limit: 600 requests per IP per hour.
+
+    The `Date` header of a cached copy (any response carrying `Age`, or one served from a local cache) may be stale:
+    do not derive a clock offset from it. Prefer `server_time` from presence responses."""
+    await enforce(RateLimit("geofence_cell", get_settings().geofence_cell_rate_per_hour, 3600), client_ip(request))
+    payload = await geofences.cell_payload(session, cell)
+    gzipped = _accepts_gzip(request.headers.get("accept-encoding", ""))
+    headers = {
+        # The compressed representation gets the weak form of the same validator.
+        "ETag": f"W/{payload.etag}" if gzipped else payload.etag,
+        "Cache-Control": "public, max-age=86400",
+        "Vary": "Accept-Encoding",
+    }
+    if if_none_match and any(t.strip().removeprefix("W/") in (payload.etag, "*") for t in if_none_match.split(",")):
+        return Response(status_code=304, headers=headers)
+    if gzipped:
+        headers["Content-Encoding"] = "gzip"
+    return Response(payload.gzipped if gzipped else payload.body, media_type="application/json", headers=headers)
 
 
 @router.get(

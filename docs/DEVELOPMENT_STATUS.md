@@ -3,7 +3,7 @@
 Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
 recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-_Last backend update: 2026-12-25, branch `backend/sprint1-venue-discovery`, contract **0.7.0** (additive; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
+_Last backend update: 2026-12-26, branch `backend/sprint3-geofencing-heartbeat`. Sprint 3 is technically complete; release gates stay open (see the Sprint 3 section). Contract **0.9.0** (Sprint 3, frozen; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
 
 > Owner instruction: test through the **demo** environment and demo APK only. No live-mode testing or production
 > deployment until explicitly authorised. PR #1 stays a draft.
@@ -120,9 +120,98 @@ Storage config fixes F1–F4 for R2 (docs/backend/R2_STORAGE_EVALUATION.md). Tes
 skipped, 2 deselected (perf run separately: 1 passed; live not run); Android 761 unit tests, 0 failures, 3
 pre-existing skips. Nothing deployed; $0 spent. Live database untouched.
 
+### Sprint 3: geofencing and venue presence (2026-12-26, branch `backend/sprint3-geofencing-heartbeat`)
+
+Specification: `SPEC_V2.md` and the Stage B close-out directive. Contract **0.9.0** is frozen (commit `4d74439`, SHA-256
+`55ac846daee17aa99cc46bf7c15447cd394efbbffff9d16a891002a1e964ac28`). Design and documentation:
+[backend/geofencing/README.md](backend/geofencing/README.md). Consolidated report:
+[backend/geofencing/SPRINT3_REPORT.md](backend/geofencing/SPRINT3_REPORT.md).
+
+**Status by stage**
+
+| Stage | Result |
+|---|---|
+| A. Audit and catalogue restore | Done. Catalogue `catalogue-2026-12-26` restored, 1,199,311 active venues, no re-import (`restore.md`, not published) |
+| B. Contract and review | Done. The first contract review loop stopped after iteration 2 with findings 16–19 open. The close-out step closed them (`contract-review.md`, close-out section) and froze 0.9.0 (`contract-close-review.md`, APPROVED) |
+| C. Fixtures, harness, documentation | Done. Fixtures, measurement harness and docs (`7d38998`) |
+| C'. Backend implementation | Done (`d6d269d`). Migration `0012`, `GET /geofences`, `POST` and `GET /crowds/presence`, per-account lock, purge changes. Legacy coordinate route off by default |
+| C''. Android implementation | Done (`00fc40b`). Geometry, presence engine, cell cache, queue, receivers, Settings row. Fix `da820b9` (final review B1: a failed withdrawal no longer restarts monitoring) |
+| D. Integration | Done (`30a380b`, merges `5d2d801` and `62c19ce`). Contract 0.9.0 agreed on both sides |
+| E. Final review | Pass 1 CHANGES_REQUESTED (B1). Pass 2 APPROVED on `da820b9` (`final-review.md`) |
+| F. Measurements, docs, report | Done on this branch. Measurements are in `TEST_AND_MEASUREMENT.md`, the report in `SPRINT3_REPORT.md` |
+| Pull requests | PR #6 merged into `main` at `45f1f3a`. PR #7 synchronized with that `main` at `6f43c55`. PR #7 merge and final CI are recorded in `.kiro/tasks/sprint3-geofencing/merge-results.md` |
+| Status | **Technically complete** (2026-12-26). Release gates open, listed below |
+
+**Technical closure (2026-12-26).** Offline withdrawal, secret rotation (migration `0013`), removal of the Android
+coordinate upload, compressed and cached geofence cells, and cost projections are integrated. Backend 475 passed, 2
+deselected; Android 826 tests, 0 failed, 3 skipped; both debug APKs and app lint pass. Details:
+`backend/geofencing/SPRINT3_REPORT.md`, "Technical closure". The figures below are from before the closure.
+
+**Verified (sandbox, not production hardware)**
+
+* Backend full suite: 462 passed, 0 failed, 0 skipped, 2 perf/live deselected (`da820b9`, backend unchanged since `30a380b`).
+* Android: 816 unit tests, 0 failed, 3 skipped (`core/maps`). Debug demo and live APKs build. `verifyContractPin`,
+  `verifyExcludedFeatures` and `verifyRoborazziDebug` pass.
+* Lock ordering for withdrawal and deletion: 4 PostgreSQL tests pass.
+* Migration `0012`: upgrade, downgrade, upgrade and `alembic check` pass on a scratch database.
+* Fixture checker: 920 checks, 0 failures (Stage C recorded 922; see `TEST_AND_MEASUREMENT.md` §1).
+
+**Not verified**
+
+* Any Android behaviour on a physical device or emulator: geofence callbacks, background jobs, Doze, GPS accuracy,
+  battery use. Not performed (B-35).
+* Google Play background-location requirements (B-36), the age wording and the disclosure text (B-29, B-37).
+* A secret rotation against a real deployment. The procedure (`backend/geofencing/SECRET_ROTATION.md`) is tested with
+  synthetic secrets only.
+* Infrastructure cost policy: merged with PR #6's documentation on this branch (`docs: reconcile PR #6 catalogue backup docs and cost policy`). Either PR can merge first; see `.kiro/tasks/sprint3-geofencing/closure/pr6-reconciliation.md`.
+
+**Documentation updated in this step (2026-12-26):** `backend/geofencing/` (architecture, Android behaviour, heartbeat,
+privacy, physical-device checklist, tests and measurements, report), `backend/INFRASTRUCTURE_COST_POLICY.md` (§9, §11,
+§12, §13.1, §14, §16.3), `backend/DATABASE_SCHEMA.md` (migration 0012 implemented). Blockers and approvals are listed below.
+
+#### Sprint 3 release gates (open)
+
+Sprint 3 is recorded as technically complete. Each gate below stays open. None is closed by the code, the tests or
+the sandbox measurements. Sprint 4 has not started. Nothing is deployed or publicly released.
+
+| Gate | Blocker | Owner | Status |
+|---|---|---|---|
+| 1. Physical-device verification (all scenarios in `PHYSICAL_DEVICE_CHECKLIST.md`) | B-35 | Owner, Kiro Local | Open. Not performed. Test prompt: `backend/geofencing/KIRO_LOCAL_DEVICE_TEST_PROMPT.md` |
+| 2. Google Play background-location declaration | B-36 | Founder | Open. Draft only (`backend/geofencing/PLAY_DECLARATIONS_DRAFT.md`) |
+| 3. Data safety review | B-36 | Founder | Open. Draft only |
+| 4. Privacy disclosure approval and legal review | B-29, B-13 | Owner, counsel | Open |
+| 5. Adults-only contribution eligibility and age-assurance review | B-37 | Founder, counsel | Open |
+| 6. Production background-monitoring authorization | B-38 | Founder | Open |
+| 7. Hosting selection | B-07 | Founder | Open. No production host exists |
+| 8. Credential rotation before production | none yet (this list) | Owner | Open. Procedure in `backend/geofencing/SECRET_ROTATION.md`; tested with synthetic secrets only |
+
+**Age policy.** The general application age range is 13 or over. Automatic background contributions are restricted to
+adults (`age_18_or_over` set through the API, which yields `adult_confirmed`). The self-declaration is not age
+verification. This policy is pending final release approval (gate 5). Users aged 13 to 17 need counsel's review under
+India's DPDP Act before any background contribution is offered to them.
+
+#### External blockers and approvals
+
+These are not technical implementation tasks. None is closed by this branch. Each needs an owner, lawyer, Google Play
+or a physical device.
+
+| ID | Item | Owner | Blocks |
+|---|---|---|---|
+| B-35 | Physical-device validation of every item in SPEC_V2 §25 (`backend/geofencing/PHYSICAL_DEVICE_CHECKLIST.md`). Not performed. Needs a device and Kiro Local time | Owner, Kiro Local | Any claim about background behaviour, GPS accuracy, battery use or Doze delays |
+| B-36 | Google Play background-location requirements: permission declaration for `ACCESS_BACKGROUND_LOCATION`, the prominent in-app disclosure review, and the Data safety update | Founder | Any release that requests background location |
+| B-29 / B-13 | Disclosure text approval and legal review, including the visit-based draft (`docs/LOCATION_DISCLOSURE_DRAFT.md`) and the `ROVA_LOCATION_DISCLOSURE_VERSION` id | Owner, counsel | Any live location authorization or presence contribution |
+| B-37 | Age rule, decided in principle 2026-12-26 (ADR-B033): intended general range 13 or over; background contribution for confirmed adults only (`age_18_or_over`). The self-declaration is not age verification. Open: final wording, adult threshold per jurisdiction, users aged 13 to 17 under India's DPDP Act (§9) | Founder, counsel | Live presence contribution and background contribution |
+| B-38 | Founder approval to reverse the foreground-only decision (ADR-A307, replaced by ADR-A410) and to keep associated boundaries off until outline screening exists | Founder | Background release; enabling Type B |
+| B-07 | Plan A (AWS credits, not assumed) or Plan B hosting, which fixes the priced rows of the cost projection | Founder | Final infrastructure projections at 10,000 and 100,000 users |
+
+The development database was upgraded to `0013` in the final verification, and the demo smoke script passed 10 of 10
+(with a synthetic map package). PR #6 is already merged (`45f1f3a`).
+
 ### Implemented but not integrated
 
-The whole API is in this state: **no Android client has called it yet** (B-25). Provider adapters for Google
+The Sprint 1–2 API is in this state: **no Android client has called it yet** (B-25). The Sprint 3 presence endpoints
+(`GET /geofences`, `POST` and `GET /crowds/presence`) are called by the Android code. No live Android-to-backend run has
+happened (`INTEGRATION_MATRIX.md`). Provider adapters for Google
 JWKS, Google Play, Pub/Sub and FCM are implemented, but have only been exercised with locally generated keys
 and test-only clients (B-01 to B-04).
 
@@ -149,10 +238,12 @@ and test-only clients (B-01 to B-04).
 
 ### Contract
 
-`contracts/openapi.yaml` **0.7.0** (additive over 0.6.0: `attributions` on `QuietNearbyResponse`; 0.6.0 added the
-other data attributions, B-31), SHA-256 `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed05429`
+`contracts/openapi.yaml` is **0.9.0** (frozen 2026-12-26 on `backend/sprint3-geofencing-heartbeat`; additive over 0.8.0:
+venue presence, see the Sprint 3 section). Earlier: 0.7.0 added `attributions` on `QuietNearbyResponse`, and 0.6.0 added
+the other data attributions (B-31). Current SHA-256 `55ac846daee17aa99cc46bf7c15447cd394efbbffff9d16a891002a1e964ac28`.
+The 0.7.0 hash was `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed05429`
 (`contracts/openapi.sha256`), generated from code; `export_openapi.py --check` and `gen_api_docs.py --check` up to
-date (2026-12-25). Android pins 0.7.0 in `android/contract/CONTRACT_PIN`.
+date (2026-12-26). Android pins 0.9.0 in `android/contract/CONTRACT_PIN`.
 
 ## Android
 

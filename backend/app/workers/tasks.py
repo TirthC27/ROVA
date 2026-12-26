@@ -16,7 +16,7 @@ from app.core.jobs import handler
 from app.core.models import IdempotencyKey, Job
 from app.domains.billing.models import Entitlement, Purchase
 from app.domains.creators.service import evaluate_rewards
-from app.domains.crowds import engine
+from app.domains.crowds import engine, presence
 from app.domains.crowds.models import CrowdAggregate
 from app.domains.discovery import ingestion as _ingestion  # noqa: F401  (registers ingest_wikidata)
 from app.domains.discovery.models import Destination
@@ -42,7 +42,7 @@ async def crowd_alerts(session: AsyncSession, _: dict[str, Any]) -> None:
 
 @handler("crowd_purge")
 async def crowd_purge(session: AsyncSession, _: dict[str, Any]) -> None:
-    n = await engine.purge_observations(session)
+    n = await engine.purge_observations(session) + await presence.purge_expired(session)
     # Aggregates are kept 400 days (enough for seasonal models), then dropped.
     await session.execute(delete(CrowdAggregate).where(CrowdAggregate.window_start < utcnow() - timedelta(days=400)))
     log.info("crowd_purge", extra={"job": "crowd_purge", "error_code": f"deleted={n}"})

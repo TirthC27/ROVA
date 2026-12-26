@@ -1,12 +1,18 @@
 package com.rova.feature.settings
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +24,7 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -31,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +47,7 @@ import com.rova.core.designsystem.component.RovaBackground
 import com.rova.core.designsystem.component.RovaCompactDialog
 import com.rova.core.designsystem.component.RovaToolbar
 import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.location.LocationPermissions
 import com.rova.core.model.ConsentPurpose
 import com.rova.core.model.DataExport
 import com.rova.core.navigation.RovaNavigator
@@ -70,6 +80,7 @@ fun PrivacyScreen(navigator: RovaNavigator, viewModel: PrivacyViewModel = hiltVi
                 PrivacyMessage.EXPORT_FAILED -> R.string.privacy_export_failed
                 PrivacyMessage.DELETE_FAILED -> R.string.privacy_delete_failed
                 PrivacyMessage.OFFLINE -> R.string.privacy_offline
+                PrivacyMessage.WITHDRAWAL_PENDING -> R.string.privacy_withdrawal_pending
             },
         )
     }
@@ -120,6 +131,30 @@ fun PrivacyScreen(navigator: RovaNavigator, viewModel: PrivacyViewModel = hiltVi
                             )
                         }
 
+                        if (state.withdrawalPending) {
+                            Text(
+                                stringResource(R.string.privacy_withdrawal_pending),
+                                style = RovaTheme.typography.bodySmall,
+                                color = RovaTheme.colors.textPrimary,
+                                modifier = Modifier.padding(vertical = RovaTheme.spacing.xs),
+                            )
+                        }
+
+                        state.venueDetection?.takeIf { it.disclosureVersion != null }?.let { setup ->
+                            SettingsRow(
+                                Icons.Outlined.Place,
+                                stringResource(R.string.privacy_venue_title),
+                                stringResource(
+                                    when {
+                                        !setup.authorized -> R.string.privacy_venue_off
+                                        hasVenuePermissions(context) -> R.string.privacy_venue_on
+                                        else -> R.string.privacy_venue_needs_permission
+                                    },
+                                ),
+                                onClick = viewModel::onVenueDetectionClick,
+                            )
+                        }
+
                         SectionLabel(stringResource(R.string.privacy_your_data))
                         SettingsRow(
                             Icons.Outlined.Download,
@@ -153,6 +188,41 @@ fun PrivacyScreen(navigator: RovaNavigator, viewModel: PrivacyViewModel = hiltVi
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }
+    val backgroundLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        viewModel.onVenuePermissionResult()
+    }
+    // Android requires background location to be requested on its own, after precise location.
+    val requestBackground = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        } else {
+            viewModel.onVenuePermissionResult()
+        }
+    }
+    val foregroundLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+        if (LocationPermissions.precise(results)) requestBackground()
+    }
+    LaunchedEffect(state.requestVenuePermissions) {
+        if (!state.requestVenuePermissions) return@LaunchedEffect
+        viewModel.onVenuePermissionsRequested()
+        if (granted(context, LocationPermissions.FINE)) requestBackground() else foregroundLauncher.launch(LocationPermissions.FOREGROUND)
+    }
+    if (state.venueDisclosureOpen) {
+        RovaCompactDialog(
+            title = stringResource(R.string.privacy_venue_title),
+            onDismiss = viewModel::cancelVenueDisclosure,
+            confirmLabel = stringResource(R.string.privacy_venue_agree),
+            onConfirm = viewModel::acceptVenueDisclosure,
+            dismissLabel = stringResource(R.string.settings_cancel),
+        ) {
+            Text(
+                stringResource(R.string.privacy_venue_disclosure),
+                style = RovaTheme.typography.body,
+                color = RovaTheme.colors.textPrimary,
+                modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
+            )
+        }
+    }
     if (state.confirmingDelete) {
         RovaCompactDialog(
             title = stringResource(R.string.privacy_delete_confirm_title),
@@ -176,6 +246,12 @@ fun PrivacyScreen(navigator: RovaNavigator, viewModel: PrivacyViewModel = hiltVi
         }
     }
 }
+
+private fun granted(context: Context, permission: String) =
+    ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+private fun hasVenuePermissions(context: Context) = granted(context, Manifest.permission.ACCESS_FINE_LOCATION) &&
+    (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || granted(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION))
 
 @Composable
 private fun exportSummary(export: DataExport): String {

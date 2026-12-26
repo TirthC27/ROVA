@@ -12,11 +12,11 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.deps import DB, CurrentUser, OptionalUser, PlusUser, ServiceCaller, service_scope
-from app.core.errors import ApiError, ErrorResponse, FieldError, conflict, forbidden, not_found
+from app.core.errors import ApiError, ErrorResponse, FieldError, conflict, forbidden, not_configured, not_found
 from app.core.geo import bbox_envelope, lat_expr, lon_expr, parse_bbox
 from app.core.ratelimit import Limit, client_ip, enforce
 from app.core.schemas import Freshness, GeoPoint
-from app.domains.crowds import engine, quiet
+from app.domains.crowds import engine, presence, quiet
 from app.domains.crowds.besttime import read as bt_read
 from app.domains.crowds.besttime import service as besttime
 from app.domains.crowds.models import CrowdAlertSubscription, CrowdCondition, CrowdSourceReading
@@ -24,6 +24,7 @@ from app.domains.crowds.schemas import (
     AlertCreate,
     AlertSubscription,
     BestTime,
+    CommunityPresence,
     ConditionsResponse,
     HeatCell,
     HeatmapResponse,
@@ -31,6 +32,8 @@ from app.domains.crowds.schemas import (
     ObservationResult,
     PredictionResponse,
     PredictionWindow,
+    PresenceEventIn,
+    PresenceEventResult,
     ProviderHeatCell,
     QuietNearbyResponse,
     SourceReadingBatch,
@@ -65,6 +68,7 @@ def _fresh(as_of: datetime | None) -> Freshness:
     response_model=ObservationResult,
     responses=E,
     operation_id="submitCrowdObservations",
+    deprecated=True,
     summary="Location fixes for anonymised crowd intelligence (automatic while location is authorized)",
 )
 async def submit_observations(body: ObservationBatch, p: CurrentUser, session: DB) -> ObservationResult:
@@ -73,10 +77,53 @@ async def submit_observations(body: ObservationBatch, p: CurrentUser, session: D
     contribution setting. Each fix is matched to a destination geofence and reduced
     to (destination, 15-minute window, per-day keyed contributor hash). Coordinates and user id are not
     stored; unmatched fixes are discarded. Duplicate submissions in the same window are ignored.
-    Limit: 60 fixes per user per hour."""
+    Limit: 60 fixes per user per hour.
+
+    Superseded by `POST /crowds/presence` since 0.9.0, which takes no coordinates. Disabled by default: returns
+    503 `coordinate_observations_not_configured`."""
+    if not get_settings().legacy_coordinate_observations_enabled:
+        raise not_configured("coordinate_observations")
     await enforce(Limit("crowd_obs", 60, 3600), str(p.user_id))
+    await location.lock_presence_account(session, p.user_id)
     await location.require_authorized(session, p.user_id)
     return await engine.ingest_observations(session, p.user_id, body)
+
+
+@router.post(
+    "/crowds/presence",
+    response_model=PresenceEventResult,
+    responses={**E, 409: {"model": ErrorResponse}},
+    operation_id="submitPresenceEvent",
+    summary="Confirm or reconfirm presence inside an eligible venue (no coordinates)",
+)
+async def submit_presence(body: PresenceEventIn, p: CurrentUser, session: DB) -> PresenceEventResult:
+    """The device validates the polygon locally; the server receives its claim, not proof of physical presence.
+
+    Requires location authorization `granted` (403 `location_authorization_required`) and `adult_confirmed`
+    (403 `age_confirmation_required`). Errors: 404 `not_found` (venue); 422 `venue_not_eligible`; 409
+    `boundary_version_mismatch` (refetch the cell); 422 `observation_time_invalid` (not bucket-aligned or in the
+    future); 429 `rate_limited` (30 per user per hour); 503 `crowd_contributions_not_configured`.
+
+    One current record per user and venue, updated by heartbeats. A newer confirmation at another venue replaces
+    the user's earlier record. A record counts for 45 minutes from the `observation_window` of the last accepted
+    confirmation."""
+    await enforce(Limit("presence", get_settings().presence_rate_per_hour, 3600), str(p.user_id))
+    return await presence.ingest(session, p.user_id, body)
+
+
+@router.get(
+    "/crowds/presence",
+    response_model=CommunityPresence,
+    responses=E,
+    operation_id="getCommunityPresence",
+    summary="Aggregated recent ROVA participant presence at one venue (public display disabled by default)",
+)
+async def get_community_presence(destination_id: uuid.UUID, request: Request, session: DB) -> CommunityPresence:
+    """`insufficient_data` with `display_disabled` while public display is off (the default), and with
+    `below_threshold` under 10 distinct contributors. Never merged into crowd conditions, the heatmap or BestTime
+    data. Limit: 120 requests per IP per hour."""
+    await enforce(Limit("presence_read", get_settings().presence_read_rate_per_hour, 3600), client_ip(request))
+    return await presence.community(session, destination_id)
 
 
 @router.get(

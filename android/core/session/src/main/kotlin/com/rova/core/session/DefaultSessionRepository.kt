@@ -1,6 +1,7 @@
 package com.rova.core.session
 import com.rova.core.common.result.DataResult
 import com.rova.core.network.RovaJson
+import com.rova.core.network.auth.AccountToken
 import com.rova.core.network.auth.AuthTokenSource
 import com.rova.core.network.call.ContractMappingException
 import com.rova.core.network.call.Timestamps
@@ -217,6 +218,15 @@ class DefaultSessionRepository(
         }
         if (revoked) finishSessionEnd(SessionEndReason.SESSION_EXPIRED, SessionState.Expired(ExpiryReason.REVOKED))
     }
+    override suspend fun accountId(): String? =
+        (credentials ?: if (loaded) null else mutex.withLock { loadLocked() })?.account?.userId
+
+    /** Both values come from one [Credentials] snapshot, so they always belong together. */
+    override suspend fun accountToken(): AccountToken? {
+        accessToken() ?: return null
+        return credentials?.let { AccountToken(it.account.userId, it.tokens.accessToken) }
+    }
+
     // ---- internals ----
     /**
      * Single-flight refresh. The rotation runs non-cancellably: once `/auth/refresh` is sent, the

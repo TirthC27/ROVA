@@ -17,6 +17,7 @@ import com.rova.core.data.sync.SyncTriggers
 import com.rova.core.database.RovaCacheDatabase
 import com.rova.core.database.cache.RoomCacheStore
 import com.rova.core.network.RovaJson
+import com.rova.core.network.auth.AccountToken
 import com.rova.core.network.auth.AuthTokenSource
 import com.rova.core.network.call.RovaRetrofit
 import com.rova.core.network.di.NetworkModule
@@ -109,7 +110,14 @@ class OfflineSwitch : Interceptor {
 }
 
 class FakeTokenSource(@Volatile var token: String?) : AuthTokenSource {
+    @Volatile
+    var account: String = "user-1"
+
     override suspend fun accessToken(): String? = token
+
+    override suspend fun accountId(): String? = account.takeIf { token != null }
+
+    override suspend fun accountToken(): AccountToken? = token?.let { AccountToken(account, it) }
 
     override suspend fun refreshAccessToken(staleToken: String?): String? = null
 

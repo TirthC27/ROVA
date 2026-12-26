@@ -50,6 +50,9 @@ class SchemaSamples(private val contract: ContractDocument) {
     private fun objectSample(node: Node, mode: Mode, depth: Int): JsonElement {
         val properties = node.properties()
         if (properties.isEmpty()) {
+            // A typed map (`additionalProperties: {type: ...}`) needs a value of that type.
+            val values = node.nodeOrNull("additionalProperties")
+            if (mode == Mode.FULL && values != null) return JsonObject(mapOf("key" to generate(values, mode, depth + 1)))
             return if (mode == Mode.FULL) JsonObject(mapOf("key" to JsonPrimitive("value"))) else JsonObject(emptyMap())
         }
         val required = node.strings("required").toSet()

@@ -67,6 +67,7 @@
     <string name="privacy_deleted_title">Account deleted</string>
     <string name="privacy_deleted_ok">OK</string>
     <string name="privacy_offline">You are offline. Connect to the internet and try again.</string>
+    <string name="privacy_withdrawal_pending">Location contribution is off on this device. ROVA\'s servers are not updated yet. The app sends the change automatically when you are online and signed in to this account.</string>
     <string name="privacy_revoke_contribution">Stop contributing location data to crowd estimates</string>
     <!-- Open data & licences (B-31). Keep "© OpenStreetMap contributors" and licence names verbatim. -->
     <string name="settings_about">About</string>
@@ -85,4 +86,12 @@
     <string name="open_data_timezones">Timezone boundaries: timezone-boundary-builder (ODbL)</string>
     <string name="open_data_maps">Maps: base maps built from OpenStreetMap data (© OpenStreetMap contributors). Each map shows its source credit.</string>
     <string name="open_data_photos">Photos and place descriptions are credited where they appear, with their source and licence.</string>
+    <!-- Venue visit detection (contract 0.9.0). Shown only when the server publishes a disclosure
+        version. The wording is pending owner and legal approval (B-29). -->
+    <string name="privacy_venue_title">Venue visit detection</string>
+    <string name="privacy_venue_off">Off</string>
+    <string name="privacy_venue_on">On</string>
+    <string name="privacy_venue_needs_permission">Needs precise location allowed all the time</string>
+    <string name="privacy_venue_disclosure">ROVA can detect when you are at an eligible place, such as a beach or museum, even when the app is closed or not in use. This needs precise location allowed all the time.\n\nYour phone checks your position against the place\'s boundary. Your coordinates are not sent with a visit. ROVA receives the place, a rounded time and how accurate the check was, linked to your account through a coded identifier. While you stay, your phone tries to confirm this about every 30 minutes.\n\nTo know which places are nearby, your phone downloads boundaries for coarse map areas of about 11 km.\n\nThis is optional. You can turn it off here at any time, or remove location access in system settings.\n\nOnly for people aged 18 or older.</string>
+    <string name="privacy_venue_agree">I am 18 or older and agree</string>
 </resources>
