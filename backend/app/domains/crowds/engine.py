@@ -305,6 +305,9 @@ def unavailable(dest_id: uuid.UUID, reason: str) -> CrowdConditionOut:
     )
 
 
+OPERATOR_BASES = ("authorized_source", "simulated")
+
+
 async def conditions_for(session: AsyncSession, dest_ids: list[uuid.UUID]) -> dict[uuid.UUID, CrowdConditionOut]:
     now = utcnow()
     out = {d: unavailable(d, "no_recent_data") for d in dest_ids}
@@ -327,13 +330,21 @@ async def conditions_for(session: AsyncSession, dest_ids: list[uuid.UUID]) -> di
             valid_until=c.valid_until,
             source="rova",
         )
-    # ROVA's own evidence comes first. Where it has none, a cached BestTime reading (cache only: this function never
-    # calls the provider, so lists and map viewports cannot spend credits) fills in, or explains why it is missing.
-    missing = [d for d, c in out.items() if c.status == "unavailable"]
-    if missing:
+    # Precedence: operator and demo rows, then BestTime live, then the legacy ROVA contributor sample, then what the
+    # cache can say without a current level (closed, typical, why it is missing). Cache only: this function never calls
+    # the provider, so lists and map viewports cannot spend credits.
+    others = [d for d, c in out.items() if c.status == "unavailable" or c.basis not in OPERATOR_BASES]
+    if others:
         from app.domains.crowds.besttime.read import cached_live
 
-        out.update(await cached_live(session, missing))
+        for d, cached in (await cached_live(session, others)).items():
+            current = out[d]
+            if cached.status == "unavailable":
+                if current.status != "unavailable":
+                    continue
+                if cached.reason == "no_recent_data":
+                    cached = cached.model_copy(update={"reason": current.reason})
+            out[d] = cached
     return out
 
 

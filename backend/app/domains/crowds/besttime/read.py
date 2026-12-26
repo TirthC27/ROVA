@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timedelta
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -13,7 +14,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.db import utcnow
 from app.domains.crowds.besttime.models import BestTimeMapping, BestTimeVenue
-from app.domains.crowds.schemas import CrowdCondition, TypicalDay, TypicalHour, TypicalOpening, TypicalWeekResponse
+from app.domains.crowds.schemas import (
+    CrowdCondition,
+    TypicalDay,
+    TypicalHour,
+    TypicalNow,
+    TypicalOpening,
+    TypicalWeekResponse,
+)
 
 # Mapping state -> unavailable reason shown to clients (no data is never "quiet").
 STATE_REASON = {
@@ -23,6 +31,63 @@ STATE_REASON = {
 }
 
 
+# Level from BestTime busyness (% of this venue's busiest typical hour), live or typical. Venue-relative only.
+LIVE_LOW_MAX = 40
+LIVE_MODERATE_MAX = 75
+
+
+def level_for(pct: int | None) -> str | None:
+    if pct is None:
+        return None
+    return "low" if pct <= LIVE_LOW_MAX else "moderate" if pct <= LIVE_MODERATE_MAX else "high"
+
+
+def zone(name: str | None) -> ZoneInfo | None:
+    if not name:
+        return None
+    try:
+        return ZoneInfo(name)
+    except Exception:  # noqa: BLE001 - unknown timezone name
+        return None
+
+
+def hour_window(now: datetime, tz: ZoneInfo) -> tuple[datetime, datetime]:
+    """UTC start and end of the local clock hour containing `now`. Subtracting the elapsed part of the hour in UTC
+    stays correct in the repeated hour when clocks go back."""
+    local = now.astimezone(tz)
+    start = now.astimezone(UTC) - timedelta(minutes=local.minute, seconds=local.second, microseconds=local.microsecond)
+    return start, start + timedelta(hours=1)
+
+
+@dataclass(frozen=True)
+class WeekHour:
+    hour_start: datetime
+    hour_end: datetime
+    value: int | None  # None = the typical week shows the venue closed at this hour
+
+
+def week_hour(v: BestTimeVenue, now: datetime) -> WeekHour | None:
+    """What the cached typical week says about the current local hour. None when unknown. Never a request."""
+    tz = zone(v.timezone)
+    if not v.week or v.forecast_status != "ok" or tz is None or v.week_fetched_at is None:
+        return None
+    if v.week_fetched_at < now - timedelta(days=get_settings().besttime_typical_stale_days):
+        return None
+    days = v.week.get("days") or []
+    if len(days) != 7:
+        return None
+    local = now.astimezone(tz)
+    day = days[local.weekday()]
+    hours = day.get("hours") or []
+    if len(hours) != 24 or all(h is None for h in hours):
+        return None  # no hourly information: unknown
+    value = hours[local.hour]
+    if value is None and day.get("open_24h"):
+        return None
+    start, end = hour_window(now, tz)
+    return WeekHour(start, end, value)
+
+
 def _iso(v: str | None) -> datetime | None:
     return datetime.fromisoformat(v) if v else None
 
@@ -30,23 +95,43 @@ def _iso(v: str | None) -> datetime | None:
 def live_condition(
     dest_id: uuid.UUID, m: BestTimeMapping, v: BestTimeVenue | None, now: datetime
 ) -> CrowdCondition | None:
-    """Contract condition from the cached live reading, or None when BestTime has nothing to say."""
+    """Contract condition from the shared cache (live reading, else typical week), or None when BestTime has
+    nothing to say. A level is only set from a live reading; the typical week is reported in `typical`."""
     if m.state != "matched" or v is None:
         reason = STATE_REASON.get(m.state)
         if reason is None:
             return None
         return _unavailable(dest_id, reason)
-    if v.live_valid_until is None or v.live_valid_until <= now or not v.live:
-        return None
-    live: dict[str, Any] = v.live
-    if not v.live_available or v.live_level is None:
-        reason = live.get("reason") or "live_unavailable"
-        return _unavailable(
-            dest_id,
-            reason if reason in ("closed", "live_unavailable") else "live_unavailable",
-            valid_until=v.live_valid_until,
-            retrieved_at=v.live_fetched_at,
-        )
+    live: dict[str, Any] | None = None
+    if v.live and v.live_valid_until is not None and v.live_valid_until > now:
+        live = v.live
+    if live is not None and live.get("source") == "typical_week_hours":
+        # Written from the typical week, not read from the provider: never reported as a current closure.
+        return _unavailable(dest_id, "typically_closed", valid_until=v.live_valid_until, retrieved_at=v.week_fetched_at)
+    if live is None or not v.live_available or v.live_level is None:
+        if live is not None and live.get("reason") == "closed":
+            return _unavailable(dest_id, "closed", valid_until=v.live_valid_until, retrieved_at=v.live_fetched_at)
+        hour = week_hour(v, now)
+        if live is None and hour is not None and hour.value is None:
+            return _unavailable(dest_id, "typically_closed", valid_until=hour.hour_end, retrieved_at=v.week_fetched_at)
+        typical = None
+        if hour is not None and hour.value:  # 0 can also mean closed: neither typical nor closed
+            typical = TypicalNow(
+                level=level_for(hour.value),
+                relative_busyness=hour.value,
+                hour_start=hour.hour_start,
+                valid_until=hour.hour_end,
+                retrieved_at=v.week_fetched_at,
+            )
+        if live is not None:
+            c = _unavailable(
+                dest_id, "live_unavailable", valid_until=v.live_valid_until, retrieved_at=v.live_fetched_at
+            )
+        elif typical is not None:
+            c = _unavailable(dest_id, "no_recent_data")
+        else:
+            return None
+        return c.model_copy(update={"typical": typical, "source": "besttime"}) if typical else c
     return CrowdCondition(
         destination_id=dest_id,
         status="estimated",
