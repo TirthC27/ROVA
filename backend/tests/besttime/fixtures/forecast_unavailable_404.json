@@ -1,0 +1,16 @@
+{
+ "status": "Error",
+ "message": "Error: Venue found, but could not forecast this venue. Potential issues: This place is too new, or not does not have enough volume (visitors) to make a forecast.",
+ "venue_info": {
+  "venue_id": "ven_TEST_BEACH_0003",
+  "place_id": "TEST_PLACE_3",
+  "venue_name": "Test Beach",
+  "address": "Goa, India"
+ },
+ "request_url": "https://besttime.app/venue-requests?venue_id=ven_TEST_BEACH_0003",
+ "resolution_info": {
+  "code": "forecast_unavailable",
+  "note": "Venue found. Foot traffic data is not available for this venue right now.",
+  "candidates": []
+ }
+}

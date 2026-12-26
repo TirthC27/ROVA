@@ -2,20 +2,23 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime, time, timedelta
-from typing import Annotated
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
+from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.deps import DB, CurrentUser, OptionalUser, PlusUser, ServiceCaller, service_scope
 from app.core.errors import ApiError, ErrorResponse, FieldError, conflict, forbidden, not_found
 from app.core.geo import bbox_envelope, lat_expr, lon_expr, parse_bbox
-from app.core.ratelimit import Limit, enforce
+from app.core.ratelimit import Limit, client_ip, enforce
 from app.core.schemas import Freshness, GeoPoint
 from app.domains.crowds import engine, quiet
+from app.domains.crowds.besttime import read as bt_read
+from app.domains.crowds.besttime import service as besttime
 from app.domains.crowds.models import CrowdAlertSubscription, CrowdCondition, CrowdSourceReading
 from app.domains.crowds.schemas import (
     AlertCreate,
@@ -28,8 +31,10 @@ from app.domains.crowds.schemas import (
     ObservationResult,
     PredictionResponse,
     PredictionWindow,
+    ProviderHeatCell,
     QuietNearbyResponse,
     SourceReadingBatch,
+    TypicalWeekResponse,
 )
 from app.domains.discovery import service as discovery
 from app.domains.discovery.models import Destination
@@ -82,12 +87,30 @@ async def submit_observations(body: ObservationBatch, p: CurrentUser, session: D
     summary="Current crowd conditions (free)",
 )
 async def get_conditions(
+    request: Request,
     session: DB,
+    p: OptionalUser,
     destination_id: Annotated[list[uuid.UUID] | None, Query(max_length=100)] = None,
     bbox: str | None = None,
+    fetch: Annotated[
+        Literal["cache", "demand"],
+        Query(
+            description="cache (default): only data ROVA already holds; never triggers a provider request. demand: "
+            "the user opened crowd information for exactly one destination; ROVA may fetch current provider data "
+            "for it (shared by all users, budget-limited). Only allowed with a single destination_id."
+        ),
+    ] = "cache",
 ) -> ConditionsResponse:
     """Pass up to 100 `destination_id` values, or a `bbox` (min_lon,min_lat,max_lon,max_lat). Destinations
-    without reliable current evidence are returned as `unavailable` (never as quiet)."""
+    without reliable current evidence are returned as `unavailable` (never as quiet). Lists and map viewports must
+    use `fetch=cache`."""
+    if fetch == "demand" and (bbox or not destination_id or len(set(destination_id)) != 1):
+        raise ApiError(
+            422,
+            "demand_requires_single_destination",
+            "fetch=demand is only allowed for exactly one destination_id.",
+            [FieldError(field="fetch", code="invalid", message="single destination_id required")],
+        )
     if destination_id:
         ids = list(dict.fromkeys(destination_id))
     elif bbox:
@@ -108,9 +131,69 @@ async def get_conditions(
             "destination_id or bbox is required.",
             [FieldError(field="destination_id", code="missing", message="destination_id or bbox")],
         )
+    outcome = None
+    if fetch == "demand":
+        dest = await session.get(Destination, ids[0])
+        if dest is None or dest.status != "active":
+            raise not_found("destination")
+        outcome = await besttime.ensure_fresh(
+            session,
+            dest,
+            besttime.Demand(
+                trigger="destination_view", user_id=p.user_id if p else None, ip=client_ip(request), want_live=True
+            ),
+        )
     conds = await engine.conditions_for(session, ids)
+    if outcome is not None and conds[ids[0]].status == "unavailable" and outcome.live_reason:
+        conds[ids[0]] = conds[ids[0]].model_copy(update={"reason": outcome.live_reason})
+    attributions = [await besttime.attribution(session)] if any(c.source == "besttime" for c in conds.values()) else []
+    await session.commit()
     as_of = max((c.as_of for c in conds.values() if c.as_of), default=None)
-    return ConditionsResponse(items=[conds[i] for i in ids], freshness=_fresh(as_of))
+    return ConditionsResponse(items=[conds[i] for i in ids], freshness=_fresh(as_of), attributions=attributions)
+
+
+@router.get(
+    "/crowds/typical-week",
+    response_model=TypicalWeekResponse,
+    responses=E,
+    operation_id="getTypicalWeek",
+    summary="Typical weekly busyness by hour (provider pattern, not live)",
+)
+async def typical_week(
+    request: Request,
+    session: DB,
+    p: OptionalUser,
+    destination_id: uuid.UUID,
+    fetch: Annotated[
+        Literal["cache", "demand"],
+        Query(description="demand = the user opened this destination's typical week; ROVA may fetch it once."),
+    ] = "cache",
+) -> TypicalWeekResponse:
+    """BestTime's typical week for the destination, by venue-local weekday and hour, with busy and quiet hours.
+    It describes usual patterns from past weeks; it is never current conditions and never a visitor count."""
+    dest = await session.get(Destination, destination_id)
+    if dest is None or dest.status != "active":
+        raise not_found("destination")
+    reason = None
+    if fetch == "demand":
+        outcome = await besttime.ensure_fresh(
+            session,
+            dest,
+            besttime.Demand(
+                trigger="typical_week",
+                user_id=p.user_id if p else None,
+                ip=client_ip(request),
+                want_live=False,
+                want_week=True,
+            ),
+        )
+        reason = outcome.week_reason
+    elif not besttime.configured():
+        reason = "provider_disabled"
+    m, v = (await besttime.mappings_for(session, [destination_id])).get(destination_id, (None, None))
+    attrs = [await besttime.attribution(session)] if v is not None and v.week else []
+    await session.commit()
+    return bt_read.typical_response(destination_id, m, v, reason, attrs)
 
 
 @router.get(
@@ -146,7 +229,57 @@ async def heatmap(session: DB, bbox: str) -> HeatmapResponse:
         )
         for c, la, lo in rows
     ]
-    return HeatmapResponse(cells=cells, freshness=_fresh(max((c.as_of for c, *_ in rows if c.as_of), default=None)))
+    provider_cells = await _provider_cells(session, b, now, {c.destination_id for c in cells})
+    attrs = [await besttime.attribution(session)] if provider_cells else []
+    await session.commit()
+    return HeatmapResponse(
+        cells=cells,
+        freshness=_fresh(max((c.as_of for c, *_ in rows if c.as_of), default=None)),
+        provider_cells=provider_cells,
+        attributions=attrs,
+    )
+
+
+async def _provider_cells(session, b, now: datetime, skip: set[uuid.UUID]) -> list[ProviderHeatCell]:  # noqa: ANN001
+    """Cached BestTime live readings inside the box. Cache only: the map never triggers provider requests."""
+    from app.domains.crowds.besttime.models import BestTimeMapping, BestTimeVenue
+
+    rows = (
+        await session.execute(
+            select(
+                BestTimeMapping.destination_id,
+                BestTimeVenue,
+                lat_expr(Destination.location),
+                lon_expr(Destination.location),
+            )
+            .join(BestTimeVenue, BestTimeVenue.venue_id == BestTimeMapping.besttime_venue_id)
+            .join(Destination, Destination.id == BestTimeMapping.destination_id)
+            .where(
+                BestTimeMapping.state == "matched",
+                Destination.status == "active",
+                func.ST_Intersects(Destination.location, bbox_envelope(*b)),
+                BestTimeVenue.live_available.is_(True),
+                BestTimeVenue.live_valid_until > now,
+            )
+            .limit(1000)
+        )
+    ).all()
+    out = []
+    for dest_id, v, la, lo in rows:
+        if dest_id in skip or v.live is None or v.live.get("live_busyness") is None:
+            continue
+        hs = v.live.get("hour_start")
+        out.append(
+            ProviderHeatCell(
+                destination_id=dest_id,
+                location=GeoPoint(lat=la, lon=lo),
+                level=v.live_level,
+                relative_busyness=v.live["live_busyness"],
+                as_of=datetime.fromisoformat(hs) if hs else v.live_fetched_at,
+                valid_until=v.live_valid_until,
+            )
+        )
+    return out
 
 
 @router.get(
@@ -237,6 +370,7 @@ def _best_time(windows: list[PredictionWindow]) -> BestTime | None:
     summary="Quieter alternatives near a destination or location (free)",
 )
 async def quiet_nearby(
+    request: Request,
     session: DB,
     p: OptionalUser,
     destination_id: uuid.UUID | None = None,
@@ -264,13 +398,34 @@ async def quiet_nearby(
     else:
         raise ApiError(422, "location_required", "Provide destination_id or lat/lon.")
     theme = (await ensure_preferences(session, p.user_id)).travel_theme if p else None
+    demand = besttime.Demand(trigger="quiet_nearby", user_id=p.user_id if p else None, ip=client_ip(request))
+    if origin is not None and besttime.configured():
+        # The user asked for quieter alternatives to a selected place: a meaningful, single-venue demand.
+        await besttime.ensure_fresh(session, origin, demand)
+        origin_crowd = (await engine.conditions_for(session, [origin.id]))[origin.id]
     alts = await quiet.rank(session, olat, olon, radius_m, origin, origin_crowd, theme, limit)
+    if origin is not None and besttime.configured():
+        # Bounded enrichment: at most N candidates without current evidence, cached data first, budget permitting.
+        n = get_settings().besttime_quiet_nearby_max_enrichments
+        todo = [a.destination_id for a in alts if a.verification == "unverified"][:n]
+        enriched = 0
+        for did in todo:
+            d = await session.get(Destination, did)
+            if d is not None:
+                out = await besttime.ensure_fresh(session, d, demand)
+                enriched += 1
+                if out.live_reason in ("budget_limited", "provider_outage", "request_limited", "provider_disabled"):
+                    break
+        if enriched:
+            alts = await quiet.rank(session, olat, olon, radius_m, origin, origin_crowd, theme, limit)
     # The origin's location and every alternative come from the venue catalogue (OpenStreetMap for most), so the
     # response carries the same `attributions` as the discovery lists (B-31). rank() loaded these rows into this
     # session, so get() reads them from the identity map.
     shown = [origin] if origin else []
     shown += [d for a in alts if (d := await session.get(Destination, a.destination_id)) is not None]
     attributions = await discovery.attributions_for(session, shown)
+    if any(a.crowd.source == "besttime" for a in alts) or (origin_crowd and origin_crowd.source == "besttime"):
+        attributions.append(await besttime.attribution(session))
     await session.commit()
     availability = (
         "no_candidates"

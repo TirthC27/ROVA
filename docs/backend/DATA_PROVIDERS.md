@@ -97,3 +97,12 @@ database: 1,184,844 active venues, 66.3 % with a mapped or associated boundary (
 Used only internally to compute an IANA id per venue (`destinations.timezone`); the polygons are not served.
 New releases appear every few months and are loaded by hand. Details: docs/backend/venues/README.md (Timezones),
 ADR-B025.
+
+## BestTime.app crowd data (Sprint 2, 2026-12-26)
+
+| Domain | Provider | Status | Licence / terms | Credentials | Cost |
+|---|---|---|---|---|---|
+| Crowd: typical week + live (relative busyness) | BestTime.app API, server-side adapter `app/domains/crowds/besttime/` | IMPLEMENTED; real requests verified within the founder allowance (72 credits); `ROVA_BESTTIME_ENABLED=false` by default | BestTime Terms § 5: in-app display only, no redistribution; caching/retention/attribution pending written clarification | `ROVA_BESTTIME_API_KEY_PRIVATE`, `ROVA_BESTTIME_API_KEY_PUBLIC` (set in the Kiro environment; never in code) | Free credits (9,929 F / 9,999 Q left); paid plans not started |
+
+Details, costs and caching rules: docs/backend/besttime/README.md. Never included in ROVA-OpenData.
+

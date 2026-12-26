@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.7.0
+  version: 0.8.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -1476,8 +1476,12 @@ paths:
       summary: Current crowd conditions (free)
       description: 'Pass up to 100 `destination_id` values, or a `bbox` (min_lon,min_lat,max_lon,max_lat). Destinations
 
-        without reliable current evidence are returned as `unavailable` (never as quiet).'
+        without reliable current evidence are returned as `unavailable` (never as quiet). Lists and map viewports must
+
+        use `fetch=cache`.'
       operationId: getCrowdConditions
+      security:
+      - BearerAuth: []
       parameters:
       - name: destination_id
         in: query
@@ -1499,6 +1503,22 @@ paths:
           - type: string
           - type: 'null'
           title: Bbox
+      - name: fetch
+        in: query
+        required: false
+        schema:
+          enum:
+          - cache
+          - demand
+          type: string
+          description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user
+            opened crowd information for exactly one destination; ROVA may fetch current provider data for it (shared by all
+            users, budget-limited). Only allowed with a single destination_id.'
+          default: cache
+          title: Fetch
+        description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user opened
+          crowd information for exactly one destination; ROVA may fetch current provider data for it (shared by all users,
+          budget-limited). Only allowed with a single destination_id.'
       responses:
         '200':
           description: Successful Response
@@ -1506,6 +1526,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConditionsResponse'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+  /api/v1/crowds/typical-week:
+    get:
+      tags:
+      - crowds
+      summary: Typical weekly busyness by hour (provider pattern, not live)
+      description: 'BestTime''s typical week for the destination, by venue-local weekday and hour, with busy and quiet hours.
+
+        It describes usual patterns from past weeks; it is never current conditions and never a visitor count.'
+      operationId: getTypicalWeek
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: destination_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Destination Id
+      - name: fetch
+        in: query
+        required: false
+        schema:
+          enum:
+          - cache
+          - demand
+          type: string
+          description: demand = the user opened this destination's typical week; ROVA may fetch it once.
+          default: cache
+          title: Fetch
+        description: demand = the user opened this destination's typical week; ROVA may fetch it once.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TypicalWeekResponse'
         '401':
           content:
             application/json:
@@ -5823,6 +5917,108 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       security:
       - BearerAuth: []
+  /api/v1/internal/admin/besttime/usage:
+    get:
+      tags:
+      - internal-admin
+      summary: Besttime Usage
+      description: Credit budget, ledger by operation and country, cache counters, budget alerts and mapping states.
+      operationId: adminBestTimeUsage
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Adminbesttimeusage
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+  /api/v1/internal/admin/besttime/reconcile:
+    post:
+      tags:
+      - internal-admin
+      summary: Besttime Reconcile
+      description: Read the provider balance (GET /keys, free of charge) and store it next to ROVA's ledger totals.
+      operationId: adminBestTimeReconcile
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Adminbesttimereconcile
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
 components:
   schemas:
     AdminApplication:
@@ -6383,6 +6579,12 @@ components:
           title: Items
         freshness:
           $ref: '#/components/schemas/Freshness'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Attribution for third-party crowd data in `items` (e.g. BestTime.app).
       type: object
       required:
       - items
@@ -6532,8 +6734,9 @@ components:
           - predicted
           - unavailable
           title: Status
-          description: observed = authorized source count; estimated = relative busyness from opted-in ROVA contributor sample;
-            predicted = model forecast (Plus); unavailable = insufficient evidence.
+          description: observed = authorized source count; estimated = current relative busyness (from opted-in ROVA contributors,
+            or live provider data when `basis` is provider_live); predicted = model forecast (Plus); unavailable = insufficient
+            evidence.
         level:
           anyOf:
           - type: string
@@ -6552,9 +6755,11 @@ components:
             - rova_contributor_sample
             - historical_model
             - simulated
+            - provider_live
           - type: 'null'
           title: Basis
-          description: '''simulated'' appears only in the demo environment (synthetic contributors).'
+          description: '''simulated'' appears only in the demo environment (synthetic contributors). ''provider_live'' = BestTime
+            live foot traffic for the current local hour (venue-relative; see `relative_busyness`).'
         estimated_visitors:
           anyOf:
           - type: integer
@@ -6589,6 +6794,30 @@ components:
             format: date-time
           - type: 'null'
           title: Valid Until
+        source:
+          anyOf:
+          - type: string
+            enum:
+            - rova
+            - besttime
+          - type: 'null'
+          title: Source
+          description: Who produced this condition. Null for older responses and for unavailable.
+        relative_busyness:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Relative Busyness
+          description: 'provider_live only: current busyness as a percentage of this venue''s own busiest typical hour (can
+            exceed 100). Not a visitor count, not a share of capacity, not comparable between venues.'
+        retrieved_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Retrieved At
+          description: When ROVA retrieved the provider data (provider_live only). `as_of` = start of the provider's hourly
+            observation window.
       type: object
       required:
       - destination_id
@@ -7729,6 +7958,18 @@ components:
           description: Venue-level aggregates only; never individual positions.
         freshness:
           $ref: '#/components/schemas/Freshness'
+        provider_cells:
+          items:
+            $ref: '#/components/schemas/ProviderHeatCell'
+          type: array
+          title: Provider Cells
+          description: Cached BestTime live readings in the box (never fetched for the map). Venue-relative levels.
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Attribution for provider_cells.
       type: object
       required:
       - cells
@@ -9572,6 +9813,44 @@ components:
           title: Capacity
       type: object
       title: ProgrammeUpdate
+    ProviderHeatCell:
+      properties:
+        destination_id:
+          type: string
+          format: uuid
+          title: Destination Id
+        location:
+          $ref: '#/components/schemas/GeoPoint'
+        level:
+          type: string
+          enum:
+          - low
+          - moderate
+          - high
+          title: Level
+        relative_busyness:
+          type: integer
+          title: Relative Busyness
+          description: Venue-relative live busyness (% of its busiest typical hour).
+        as_of:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: As Of
+        valid_until:
+          type: string
+          format: date-time
+          title: Valid Until
+      type: object
+      required:
+      - destination_id
+      - location
+      - level
+      - relative_busyness
+      - as_of
+      - valid_until
+      title: ProviderHeatCell
     ProviderProduct:
       properties:
         provider:
@@ -10406,6 +10685,181 @@ components:
       - refresh_token
       - refresh_expires_at
       title: TokenPair
+    TypicalDay:
+      properties:
+        day:
+          type: integer
+          maximum: 6.0
+          minimum: 0.0
+          title: Day
+          description: 0 = Monday ... 6 = Sunday (venue-local calendar day).
+        hours:
+          items:
+            $ref: '#/components/schemas/TypicalHour'
+          type: array
+          title: Hours
+        busy_hours:
+          items:
+            type: integer
+          type: array
+          title: Busy Hours
+        quiet_hours:
+          items:
+            type: integer
+          type: array
+          title: Quiet Hours
+        quietest_open_hours:
+          items:
+            type: integer
+          type: array
+          title: Quietest Open Hours
+          description: 'Computed by ROVA from `hours`: up to 3 lowest open hours.'
+        busiest_hours:
+          items:
+            type: integer
+          type: array
+          title: Busiest Hours
+          description: 'Computed by ROVA from `hours`: up to 3 highest hours.'
+        opening:
+          items:
+            $ref: '#/components/schemas/TypicalOpening'
+          type: array
+          title: Opening
+        open_24h:
+          type: boolean
+          title: Open 24H
+      type: object
+      required:
+      - day
+      - hours
+      - busy_hours
+      - quiet_hours
+      - quietest_open_hours
+      - busiest_hours
+      - opening
+      - open_24h
+      title: TypicalDay
+    TypicalHour:
+      properties:
+        hour:
+          type: integer
+          maximum: 23.0
+          minimum: 0.0
+          title: Hour
+          description: Venue-local hour of the day.
+        relative_busyness:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Relative Busyness
+          description: Typical busyness, % of this venue's busiest typical hour of the week. Null = usually closed.
+      type: object
+      required:
+      - hour
+      - relative_busyness
+      title: TypicalHour
+    TypicalOpening:
+      properties:
+        opens:
+          type: string
+          title: Opens
+          description: Local time HH:MM.
+        closes:
+          type: string
+          title: Closes
+          description: Local time HH:MM; earlier than `opens` when the period crosses midnight.
+      type: object
+      required:
+      - opens
+      - closes
+      title: TypicalOpening
+    TypicalWeekResponse:
+      properties:
+        destination_id:
+          type: string
+          format: uuid
+          title: Destination Id
+        status:
+          type: string
+          enum:
+          - available
+          - unavailable
+          title: Status
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+          description: 'When unavailable: unsupported_venue, ambiguous_match, insufficient_information, provider_outage, budget_limited,
+            request_limited, pending, provider_disabled, not_requested.'
+        data_type:
+          type: string
+          const: typical_week
+          title: Data Type
+          default: typical_week
+        source:
+          type: string
+          const: besttime
+          title: Source
+          default: besttime
+        timezone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Timezone
+        retrieved_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Retrieved At
+          description: When ROVA retrieved this week from the provider.
+        stale:
+          type: boolean
+          title: Stale
+          description: True when the cached week is older than the configured staleness limit.
+        days:
+          items:
+            $ref: '#/components/schemas/TypicalDay'
+          type: array
+          title: Days
+        today:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Today
+          description: Venue-local weekday now (0 = Monday), to highlight in the UI.
+        dwell_time_minutes:
+          anyOf:
+          - additionalProperties:
+              type: integer
+            type: object
+          - type: 'null'
+          title: Dwell Time Minutes
+          description: min / max / avg typical visit, when provided.
+        disclaimer:
+          type: string
+          title: Disclaimer
+          default: Typical busyness for this weekday and hour, based on past weeks (BestTime.app). Not live, not a visitor
+            count; 100 = this venue's busiest typical hour.
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+      type: object
+      required:
+      - destination_id
+      - status
+      - reason
+      - timezone
+      - retrieved_at
+      - stale
+      - days
+      - today
+      - dwell_time_minutes
+      title: TypicalWeekResponse
+      description: Provider-generated typical week. Historical pattern, never current conditions.
     Update:
       properties:
         status:

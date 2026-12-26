@@ -718,3 +718,18 @@ was removed.
   tag class they correct (`heritage=2`), each id documented with its official source in HERITAGE2_AUDIT.md. They
   never replace a general rule. v5 restored 10 verified public sites and excluded 16 unsuitable ones; the impact
   check on all 8,322 fetched objects showed exactly those 26 changes.
+
+### ADR-B031: BestTime as the external crowd provider, demand-driven, PostgreSQL ledger and shared cache
+* **Decision** (Sprint 2, 2026-12-25; founder-approved provider): one BestTime adapter in
+  `app/domains/crowds/besttime/`. Paid requests only for explicit single-venue demand (`fetch=demand`, typical-week
+  demand, Quiet Nearby with at most 3 enrichments); every list, map and search path is cache-only. The ROVA venue id
+  stays authoritative; a BestTime id is stored only after validation (distance, names, type, commercial namesake,
+  country). Shared cache, single-flight markers and the credit ledger live in PostgreSQL (advisory-lock
+  reservations before every call); Redis is not required. Live is cached until the end of the venue's local clock
+  hour; typical weeks refresh on demand after 14 days. Provider data stays in `besttime_*` tables, outside the
+  OpenData export, with restrictive retention until BestTime confirms caching and retention rights.
+* **Why**: 1.2 M venues cannot be enriched; credits are scarce; the cache must be shared across users and
+  processes without new infrastructure; provider levels are venue-relative and must not be shown as counts or
+  compared across venues.
+* **Consequences**: contract 0.8.0 (additive). Proactive polling exists but is off. Circuit breaker and concurrency
+  limit are per process. Details: docs/backend/besttime/README.md.

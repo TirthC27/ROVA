@@ -326,7 +326,15 @@ async def conditions_for(session: AsyncSession, dest_ids: list[uuid.UUID]) -> di
             reason=c.reason,
             as_of=c.as_of,
             valid_until=c.valid_until,
+            source="rova",
         )
+    # ROVA's own evidence comes first. Where it has none, a cached BestTime reading (cache only: this function never
+    # calls the provider, so lists and map viewports cannot spend credits) fills in, or explains why it is missing.
+    missing = [d for d, c in out.items() if c.status == "unavailable"]
+    if missing:
+        from app.domains.crowds.besttime.read import cached_live
+
+        out.update(await cached_live(session, missing))
     return out
 
 

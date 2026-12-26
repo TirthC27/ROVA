@@ -19,6 +19,8 @@ SCHEDULE: dict[str, timedelta] = {
     "entitlement_expire": timedelta(minutes=30),
     "creator_rewards": timedelta(hours=6),
     "housekeeping": timedelta(hours=1),
+    "besttime_housekeeping": timedelta(hours=1),
+    "besttime_proactive_live": timedelta(minutes=30),  # no-op unless ROVA_BESTTIME_PROACTIVE_LIVE_ENABLED
 }
 
 

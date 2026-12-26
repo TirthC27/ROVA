@@ -1,0 +1,48 @@
+{
+ "status": "Error",
+ "message": "No live data available: the venue is closed now (opens Sat 09:30).",
+ "analysis": {
+  "venue_live_busyness_available": false,
+  "venue_forecast_busyness_available": true,
+  "venue_forecasted_busyness": 0
+ },
+ "venue_info": {
+  "venue_id": "ven_TEST_FORT_0001",
+  "venue_name": "Fort Test",
+  "venue_address": "Fort Test Rd, Testville, Goa 403000 India",
+  "venue_timezone": "Asia/Calcutta",
+  "venue_lat": 15.492,
+  "venue_lon": 73.774,
+  "venue_dwell_time_min": 25,
+  "venue_dwell_time_max": 60,
+  "venue_dwell_time_avg": 42,
+  "venue_open_close_v2": {
+   "day_int": 5,
+   "day_text": "Saturday",
+   "24h": [
+    {
+     "opens": 9,
+     "closes": 18,
+     "opens_minutes": 30,
+     "closes_minutes": 0
+    }
+   ],
+   "12h": [
+    "9:30AM\u20136PM"
+   ],
+   "special_day": null,
+   "open_24h": false,
+   "crosses_midnight": false
+  },
+  "venue_current_gmttime": "Friday 2026-12-25 08:35PM",
+  "venue_current_localtime": "Saturday 2026-12-26 02:05AM",
+  "venue_open": "Closed",
+  "venue_next_open": "2026-12-26T09:30:00+05:30"
+ },
+ "request_url": "https://besttime.app/venue-requests?venue_id=ven_TEST_FORT_0001",
+ "resolution_info": {
+  "code": "live_unavailable",
+  "note": "Venue found. Live foot traffic data is not available for this venue right now.",
+  "candidates": []
+ }
+}

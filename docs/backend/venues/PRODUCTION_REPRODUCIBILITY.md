@@ -411,3 +411,63 @@ stamped the restored database as live. Items are page lengths (default page size
 **Environment**: Kiro Cloud sandbox, 8 CPUs, 33,093,271,552 bytes RAM, local loop-device disk, PostgreSQL 16.10
 (conda-forge build), PostGIS 3.4.3 (GEOS 3.12.2, PROJ 9.5.1). Not a production server; times on production
 hardware will differ.
+
+## Kiro Cloud sandbox restore (Sprint 2)
+
+The Sprint 1 dump was not kept, so on 2026-12-25/26 the development catalogue was rebuilt with path A in a new
+Kiro Cloud sandbox, then dumped and restored with path B. No Docker; PostgreSQL comes from conda-forge.
+
+**Install** (once, under `/projects/sandbox/.runtime`; root's `~/.local` is read-only there):
+
+```bash
+cd /projects/sandbox/.runtime
+curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xvj bin/micromamba
+./bin/micromamba create -y -q -p /projects/sandbox/.runtime/pg -c conda-forge postgresql=16 postgis=3.4
+# -> postgresql 16.10, postgis 3.4.3. The cluster (pgdata, user rova, trust auth, 127.0.0.1, port 55432) is owned
+#    by uid 65534 because PostgreSQL refuses to run as root.
+export UV_PYTHON_INSTALL_DIR=/projects/sandbox/.runtime/uv-python UV_CACHE_DIR=/projects/sandbox/.runtime/uv-cache
+cd /projects/sandbox/ROVA/backend && uv sync --group ingest
+```
+
+**`scripts/with_local_pg.sh`** starts the server, runs one command and stops it, because background processes do
+not survive a tool call. It switches to uid 65534 with `setpriv`; where the sandbox denies setgroups/setresgid it
+falls back to changing only the uid. `ROVA_PGDATA` and `ROVA_PG_PORT` select a separate data directory and port,
+so concurrent agents each run their own cluster. Import settings were set with `ALTER SYSTEM`
+(`maintenance_work_mem = 1GB`, `work_mem = 64MB`, `max_wal_size = 8GB`; `shared_buffers = 1GB`).
+
+**Source data.** All 13 Geofabrik extracts were byte-identical to the Sprint 1 files (OSM timestamp
+2026-12-24 21:21:14 UTC), and every run recorded rules version 5 (digest `1b98e37ef4f3`). The result therefore
+equals the Sprint 1 coverage report per country: 1,199,216 active venues, 0 inactive (fresh database),
+1,211,072 OSM refs, 176,142 places, 72 active venues without timezone (the documented exceptions).
+
+**Measured times** (8 vCPU sandbox; downloads overlapped the imports up to Great Britain)
+
+| Step | Result |
+|---|---|
+| Download, 13 extracts with `curl -C -` plus the Geofabrik `.md5` check | 40.2 GB in 2,470 s (16.3 MB/s average, 9–29 MB/s per file; the US alone 896 s) |
+| Timezone polygons `2026f` | 55 s (419 zones, 71,538 parts) |
+| Imports (`run --extract <key> --pbf <file>`), run elapsed in s, Sprint 1 in brackets | MY+SG 85 (85), AE 51 (103), PH 106 (143), NL 217 (351), IN 404 (376), AU 855 (424), ES 607 (432), IT 927 (510), GB 518 (505), DE 297 (1,124), FR 1,028 (525), CA 1,207 (1,558), US 1,138 (1,299) |
+| Successful runs total | 7,436 s; plus 3 runs killed by the 30-minute tool limit (DE runs 10 and 11, US run 15), whose filter checkpoints the retries reused (DE pass A about 600 s, US 1,646 s) |
+| Dump (`pg_dump -Fc -Z 6 --data-only`, 7 tables) | 176.5 s, 1,764,804,800 bytes, sha256 `85c30d63fc24920438aa5142bf1e7f69686a73f0e14c03fef072865b9493ed21` |
+| Restore into scratch `rova_restore`: create + extensions, migrate, `pg_restore`, `setval`, `VACUUM ANALYZE` | 0.5 + 1.9 + 107.7 + 0.2 + 28.5 = 138.8 s; sorted `verify_catalogue.sql` output identical to the source; 3,032,691,171 bytes. Scratch database dropped afterwards |
+
+**Slow admin attribution (not fixed).** `assign_admin` took 551 s (AU), 301 s (ES), 540 s (IT) and 1,654 s (DE,
+killed) against 20–46 s in Sprint 1. Cause: the staging table `adm` is never analyzed after `assign_admin` sets
+`adm.country`. When autovacuum has already analyzed `adm` with `country` all NULL, the planner estimates 1 row
+(actual 8,331 in Spain) and seq-scans `admp` once per admin area (59 million rows removed by the join filter,
+45 s per statement). A Spain dry run in a scratch database took 284 s with autovacuum on and 42 s with
+`autovacuum = off`, so DE, FR, CA and US were imported with autovacuum off; it was turned back on and the database
+vacuumed afterwards. Plans change only the speed, not the rows. Proposed fix, not applied in this task:
+`ANALYZE` the `adm` table right after the country update in `staging.assign_admin`.
+
+**Venue ids.** The rebuilt catalogue has new random UUIDs. They differ from the Sprint 1 database and from any
+earlier export, and the same will happen on every re-import into an empty database. Ids stay stable only by
+restoring a dump, so production must be loaded with path B from one chosen dump, not re-imported.
+
+**Backup location: open founder decision.** The dump is stored only on the sandbox disk
+(`/projects/sandbox/.runtime/backup/`, outside the git repository) and is lost with the sandbox. The repository is
+private, but uploading a database dump anywhere needs founder approval; never upload it to a public location.
+
+**Head mismatch during the test.** The restore target migrated to `0011` (an uncommitted BestTime migration in the
+working tree), the source was at `0010`. `0011` does not change the 7 catalogue tables, so the checksums matched;
+production must still dump and restore at the same head.

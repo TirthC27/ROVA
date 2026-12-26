@@ -75,6 +75,48 @@ class Settings(BaseSettings):
     crowd_min_baseline_windows: int = 12
     contributor_hash_secret: SecretStr = SecretStr("")
 
+    # --- BestTime crowd-data provider (Sprint 2; docs/backend/besttime/README.md) --------------------
+    # Off unless explicitly enabled AND both keys are set. Keys are server-side only: never sent to clients, logged
+    # or put in error responses. Every billable call reserves credits in the PostgreSQL ledger first.
+    besttime_enabled: bool = False
+    besttime_api_key_private: SecretStr = SecretStr("")
+    besttime_api_key_public: SecretStr = SecretStr("")
+    besttime_base_url: str = "https://besttime.app/api/v1"
+    besttime_timeout_seconds: float = Field(default=40.0, ge=2.0, le=60.0)  # new forecasts measured up to 19 s
+    besttime_max_concurrency: int = Field(default=4, ge=1, le=16)  # upstream calls in flight per process
+    besttime_live_enabled: bool = True  # live entitlement verified on the current account 2026-12-25
+    # Typical week: refresh only when requested and older than this (hot venues: the shorter interval).
+    besttime_typical_refresh_days: int = Field(default=14, ge=1, le=60)
+    besttime_typical_refresh_days_hot: int = Field(default=7, ge=1, le=60)
+    besttime_hot_venue_requests_7d: int = Field(default=50, ge=1)
+    besttime_typical_stale_days: int = Field(default=35, ge=7, le=120)  # after this the cached week is "stale"
+    # Live: cached until the end of the venue's current local clock hour, never longer than this.
+    besttime_live_max_age_minutes: int = Field(default=60, ge=15, le=60)
+    # Cooldowns that stop repeated spending on venues that cannot be served.
+    besttime_unsupported_cooldown_days: int = Field(default=30, ge=1, le=365)
+    besttime_ambiguous_cooldown_days: int = Field(default=30, ge=1, le=365)
+    besttime_temporary_cooldown_minutes: int = Field(default=30, ge=1, le=1440)
+    # After N consecutive open-hour live checks without live data, stop live checks for this long (typical week only).
+    besttime_live_unavailable_streak: int = Field(default=3, ge=1, le=24)
+    besttime_live_unavailable_cooldown_hours: int = Field(default=24, ge=1, le=336)
+    # Credit budget (credits, per bucket). Defaults = the founder-approved Sprint 2 validation allowance.
+    besttime_forecast_daily_limit: int = Field(default=50, ge=0)
+    besttime_forecast_monthly_limit: int = Field(default=100, ge=0)
+    besttime_query_daily_limit: int = Field(default=50, ge=0)
+    besttime_query_monthly_limit: int = Field(default=100, ge=0)
+    besttime_total_monthly_limit: int = Field(default=200, ge=0)
+    # Abuse protection for requests that may trigger a billable call (cache hits are not limited by these).
+    besttime_user_daily_triggers: int = Field(default=30, ge=1)
+    besttime_ip_hourly_triggers: int = Field(default=30, ge=1)
+    # Founder cap 2026-12-26: <= 12 credits per uncached Quiet Nearby request = origin (3) + 3 alternatives x 3.
+    besttime_quiet_nearby_max_enrichments: int = Field(default=3, ge=0, le=3)
+    besttime_circuit_failure_threshold: int = Field(default=5, ge=1)
+    besttime_circuit_open_seconds: int = Field(default=300, ge=10, le=3600)
+    besttime_singleflight_wait_seconds: float = Field(default=25.0, ge=1.0, le=60.0)
+    # Proactive refresh is OFF (Sprint 2 decision). The optional plan polls only the N most relevant open hours.
+    besttime_proactive_live_enabled: bool = False
+    besttime_proactive_hours_per_day: int = Field(default=8, ge=1, le=24)
+
     # --- Community --------------------------------------------------------------------------
     community_min_cohort: int = 3
     footprint_verification_max_age_minutes: int = 30
@@ -210,6 +252,9 @@ class Settings(BaseSettings):
         need("support", bool(self.support_email), "ROVA_SUPPORT_EMAIL")
         need("support", bool(self.travel_agency_contact_email), "ROVA_TRAVEL_AGENCY_CONTACT_EMAIL")
         need("licensing", bool(self.open_data_url), "ROVA_OPEN_DATA_URL")
+        if self.besttime_enabled:
+            need("besttime", bool(self.besttime_api_key_private.get_secret_value()), "ROVA_BESTTIME_API_KEY_PRIVATE")
+            need("besttime", bool(self.besttime_api_key_public.get_secret_value()), "ROVA_BESTTIME_API_KEY_PUBLIC")
         return missing
 
 
