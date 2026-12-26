@@ -66,8 +66,8 @@ class CrowdCondition(ApiModel):
     )
     retrieved_at: datetime | None = Field(
         default=None,
-        description="When ROVA retrieved the provider data (provider_live only). `as_of` = start of "
-        "the provider's hourly observation window.",
+        description="When ROVA retrieved the provider data: live readings, and closed or unavailable states "
+        "derived from provider data. `as_of` = start of the provider's hourly observation window (provider_live).",
     )
     typical: TypicalNow | None = Field(
         default=None,
