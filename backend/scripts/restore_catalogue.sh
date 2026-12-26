@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restore the canonical venue catalogue baseline (docs/backend/DATABASE_RESTORE.md) into an empty database and verify it.
 #
-#   scripts/with_local_pg.sh scripts/restore_catalogue.sh /path/rova_catalogue_sprint2.dump [db_name]
+#   scripts/with_local_pg.sh scripts/restore_catalogue.sh /path/rova_catalogue_2026-12-26.dump [db_name]
 #
 # Needs psql/pg_restore 16 on PATH and a superuser connection (pg_restore --disable-triggers). Refuses a non-empty target.
 set -euo pipefail
@@ -9,7 +9,10 @@ DUMP="${1:?dump file}"; DB="${2:-rova}"
 HERE="$(cd "$(dirname "$0")" && pwd)"; BASE="$HERE/../../docs/backend/venues/catalogue_baseline"
 HOST="${PGHOST:-127.0.0.1}"; PORT="${ROVA_PG_PORT:-55432}"; USER_="${PGUSER:-rova}"
 PSQL=(psql -h "$HOST" -p "$PORT" -U "$USER_" -v ON_ERROR_STOP=1)
-expected="$(awk '{print $1}' "$BASE/rova_catalogue_sprint2.dump.sha256")"
+# The expected sha256 is the committed <dump name>.sha256 of the canonical baseline (older ones: $BASE/history/).
+SHAFILE="$BASE/$(basename "$DUMP").sha256"
+[[ -f "$SHAFILE" ]] || { echo "no committed checksum $SHAFILE: not the canonical baseline" >&2; exit 2; }
+expected="$(awk '{print $1}' "$SHAFILE")"
 actual="$(sha256sum "$DUMP" | awk '{print $1}')"
 [[ "$expected" == "$actual" ]] || { echo "checksum mismatch: $actual" >&2; exit 2; }
 echo "checksum ok"
