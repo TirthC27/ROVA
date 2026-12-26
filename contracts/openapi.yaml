@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.8.0
+  version: 0.9.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -461,11 +461,11 @@ paths:
 
         `granted: true` requires `disclosure_version` = `required_disclosure_version` (else 422
 
-        `disclosure_version_outdated`); it covers nearby discovery **and** anonymised crowd intelligence, so the app
+        `disclosure_version_outdated`); it covers nearby discovery **and** anonymised crowd intelligence, including
 
-        then sends fixes to POST /crowds/observations automatically. `granted: false` stops acceptance immediately
+        venue presence detection (POST /crowds/presence, which also requires `age_18_or_over`). `granted: false` stops
 
-        and deletes the user''s retained raw observations.'
+        acceptance immediately and deletes the user''s retained observations and presence records.'
       operationId: setLocationAuthorization
       requestBody:
         content:
@@ -795,6 +795,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Unprocessable Entity
+  /api/v1/geofences:
+    get:
+      tags:
+      - explore
+      summary: Eligible venue boundaries of one coarse grid cell, for on-device presence detection
+      description: 'Public: send no `Authorization` header. The server receives a cell id (about 11 km), never a position.
+        A
+
+        venue belongs to the cell containing its representative point. The response carries `ETag` and
+
+        `Cache-Control: public, max-age=86400`; revalidate with `If-None-Match`. Point-only, sensitive, disabled and
+
+        oversized venues are not returned.'
+      operationId: getGeofenceCell
+      parameters:
+      - name: cell
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^g1:(0|[1-9]\d{0,2}|1[0-7]\d{2}):(0|[1-9]\d{0,2}|[12]\d{3}|3[0-5]\d{2})$
+          description: 0.1 degree grid cell `g1:{floor((lat+90)*10)}:{floor((lon+180)*10)}`, computed on the device.
+          title: Cell
+        description: 0.1 degree grid cell `g1:{floor((lat+90)*10)}:{floor((lon+180)*10)}`, computed on the device.
+      - name: if-none-match
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: If-None-Match
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeofenceCellResponse'
+        '304':
+          description: Not modified (If-None-Match matched the current ETag).
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
   /api/v1/destinations/{destination_id}/boundary:
     get:
       tags:
@@ -1416,7 +1475,12 @@ paths:
 
         stored; unmatched fixes are discarded. Duplicate submissions in the same window are ignored.
 
-        Limit: 60 fixes per user per hour.'
+        Limit: 60 fixes per user per hour.
+
+
+        Superseded by `POST /crowds/presence` since 0.9.0, which takes no coordinates. Disabled by default: returns
+
+        503 `coordinate_observations_not_configured`.'
       operationId: submitCrowdObservations
       requestBody:
         content:
@@ -1467,8 +1531,148 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+      deprecated: true
       security:
       - BearerAuth: []
+  /api/v1/crowds/presence:
+    post:
+      tags:
+      - crowds
+      summary: Confirm or reconfirm presence inside an eligible venue (no coordinates)
+      description: 'The device validates the polygon locally; the server receives its claim, not proof of physical presence.
+
+
+        Requires location authorization `granted` (403 `location_authorization_required`) and `adult_confirmed`
+
+        (403 `age_confirmation_required`). Errors: 404 `not_found` (venue); 422 `venue_not_eligible`; 409
+
+        `boundary_version_mismatch` (refetch the cell); 422 `observation_time_invalid` (not bucket-aligned or in the
+
+        future); 429 `rate_limited` (30 per user per hour); 503 `crowd_contributions_not_configured`.
+
+
+        One current record per user and venue, updated by heartbeats. A newer confirmation at another venue replaces
+
+        the user''s earlier record. A record counts for 45 minutes after the last accepted confirmation.'
+      operationId: submitPresenceEvent
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresenceEventIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresenceEventResult'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+    get:
+      tags:
+      - crowds
+      summary: Aggregated recent ROVA participant presence at one venue (public display disabled by default)
+      description: '`insufficient_data` with `display_disabled` while public display is off (the default), and with
+
+        `below_threshold` under 10 distinct contributors. Never merged into crowd conditions, the heatmap or BestTime
+
+        data.'
+      operationId: getCommunityPresence
+      parameters:
+      - name: destination_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Destination Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityPresence'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
   /api/v1/crowds/conditions:
     get:
       tags:
@@ -6542,6 +6746,66 @@ components:
       - next_cursor
       - freshness
       title: CommunityFootprintPage
+    CommunityPresence:
+      properties:
+        destination_id:
+          type: string
+          format: uuid
+          title: Destination Id
+        status:
+          type: string
+          enum:
+          - available
+          - insufficient_data
+          title: Status
+        reason:
+          anyOf:
+          - type: string
+            enum:
+            - display_disabled
+            - below_threshold
+          - type: 'null'
+          title: Reason
+        contributor_band:
+          anyOf:
+          - type: string
+            enum:
+            - 10-24
+            - 25-99
+            - 100+
+          - type: 'null'
+          title: Contributor Band
+        freshness:
+          anyOf:
+          - type: string
+            enum:
+            - fresh
+            - recent
+          - type: 'null'
+          title: Freshness
+          description: 'fresh: enough contributors confirmed within the fresh window to meet the threshold alone.'
+        window_seconds:
+          type: integer
+          title: Window Seconds
+          description: 'Observation window: how long a confirmation can count.'
+        as_of:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: As Of
+          description: Floored to the observation bucket.
+      type: object
+      required:
+      - destination_id
+      - status
+      - reason
+      - contributor_band
+      - freshness
+      - window_seconds
+      - as_of
+      title: CommunityPresence
+      description: Participating ROVA users only. Not the number of people at the venue, and never evidence that it is quiet.
     CommunitySummary:
       properties:
         destination_id:
@@ -7863,6 +8127,88 @@ components:
       - lat
       - lon
       title: GeoPoint
+    GeofenceCellResponse:
+      properties:
+        cell:
+          type: string
+          title: Cell
+          description: Requested cell id.
+        venues:
+          items:
+            $ref: '#/components/schemas/GeofenceVenue'
+          type: array
+          title: Venues
+          description: Venues eligible for presence observations in this cell.
+        truncated:
+          type: boolean
+          title: Truncated
+          description: True when the cell holds more eligible venues than the server returns.
+        policy:
+          $ref: '#/components/schemas/PresencePolicy'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+      type: object
+      required:
+      - cell
+      - venues
+      - truncated
+      - policy
+      - attributions
+      title: GeofenceCellResponse
+    GeofenceVenue:
+      properties:
+        venue_id:
+          type: string
+          format: uuid
+          title: Venue Id
+        category:
+          type: string
+          title: Category
+        location:
+          $ref: '#/components/schemas/GeoPoint'
+          description: Representative point of the venue.
+        geometry:
+          additionalProperties: true
+          type: object
+          title: Geometry
+          description: GeoJSON Polygon or MultiPolygon (WGS84), holes included. May be simplified, but never covers ground
+            outside the stored boundary.
+        boundary_type:
+          type: string
+          enum:
+          - mapped
+          - associated
+          title: Boundary Type
+        boundary_confidence:
+          type: string
+          enum:
+          - high
+          - medium
+          title: Boundary Confidence
+        boundary_version:
+          type: string
+          title: Boundary Version
+          description: Changes when the stored geometry changes. Echoed in presence events.
+        contribution_eligible:
+          type: boolean
+          title: Contribution Eligible
+        monitoring:
+          $ref: '#/components/schemas/MonitoringCircle'
+      type: object
+      required:
+      - venue_id
+      - category
+      - location
+      - geometry
+      - boundary_type
+      - boundary_confidence
+      - boundary_version
+      - contribution_eligible
+      - monitoring
+      title: GeofenceVenue
     GoogleSignInRequest:
       properties:
         id_token:
@@ -8463,6 +8809,12 @@ components:
             format: date-time
           - type: 'null'
           title: Updated At
+        adult_confirmed:
+          type: boolean
+          title: Adult Confirmed
+          description: The user declared being 18 or older under the accepted disclosure. Venue presence contribution (POST
+            /crowds/presence) requires status `granted` and this flag.
+          default: false
       type: object
       required:
       - status
@@ -8474,9 +8826,9 @@ components:
       title: LocationAuthorization
       description: 'Single disclosed location authorization covering nearby discovery and anonymised crowd intelligence.
 
-        There is no separate crowd-contribution setting: while `status` is `granted`, fixes the app sends to
+        There is no separate crowd-contribution setting. Venue presence events (POST /crowds/presence) additionally
 
-        POST /crowds/observations are accepted.'
+        require `adult_confirmed`.'
     LocationAuthorizationUpdate:
       properties:
         granted:
@@ -8490,6 +8842,13 @@ components:
           minLength: 1
           title: Disclosure Version
           description: Version of the disclosure text the user was shown.
+        age_18_or_over:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Age 18 Or Over
+          description: 'The user''s own declaration on the disclosure screen. Omitted: the stored value is kept while the
+            disclosure version is unchanged. Cleared when `granted` is false.'
       type: object
       required:
       - granted
@@ -8814,6 +9173,20 @@ components:
       - amount_minor
       - currency
       title: Money
+    MonitoringCircle:
+      properties:
+        center:
+          $ref: '#/components/schemas/GeoPoint'
+        radius_m:
+          type: integer
+          title: Radius M
+          description: Covers the whole venue polygon.
+      type: object
+      required:
+      - center
+      - radius_m
+      title: MonitoringCircle
+      description: Coarse wake-up circle for a native geofence. Entering it is not evidence of a visit.
     Navigation:
       properties:
         destination:
@@ -9755,6 +10128,131 @@ components:
           title: Distance Unit
       type: object
       title: PreferencesUpdate
+    PresenceEventIn:
+      properties:
+        venue_id:
+          type: string
+          format: uuid
+          title: Venue Id
+        event_id:
+          type: string
+          format: uuid
+          title: Event Id
+          description: Random UUID per event; reuse it when retrying the same event.
+        boundary_version:
+          type: string
+          maxLength: 32
+          minLength: 1
+          title: Boundary Version
+        event_type:
+          type: string
+          enum:
+          - confirmed_presence
+          - presence_heartbeat
+          title: Event Type
+          description: 'confirmed_presence: first confirmation of a visit. presence_heartbeat: a later reconfirmation.'
+        observation_window:
+          type: string
+          format: date-time
+          title: Observation Window
+          description: UTC time of the confirmation, floored to `policy.observation_bucket_seconds` (300).
+        accuracy_band:
+          type: string
+          enum:
+          - high
+          - medium
+          title: Accuracy Band
+          description: 'high: fix accuracy <= 20 m. medium: <= 50 m.'
+      additionalProperties: false
+      type: object
+      required:
+      - venue_id
+      - event_id
+      - boundary_version
+      - event_type
+      - observation_window
+      - accuracy_band
+      title: PresenceEventIn
+      description: 'A minimized venue presence observation. It has no coordinate or device identifier fields, and unknown
+
+        fields are rejected.'
+    PresenceEventResult:
+      properties:
+        event_id:
+          type: string
+          format: uuid
+          title: Event Id
+        status:
+          type: string
+          enum:
+          - accepted
+          - duplicate
+          - too_soon
+          - stale
+          - superseded
+          title: Status
+          description: 'accepted: presence recorded or refreshed. duplicate: event_id already processed. too_soon: refreshed
+            too recently, record unchanged. stale: older than the queue expiry, discard. superseded: a newer confirmation
+            at another venue exists, discard. All are final: never retry.'
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Expires At
+          description: When the current record for this venue stops counting.
+        next_heartbeat_seconds:
+          type: integer
+          title: Next Heartbeat Seconds
+        server_time:
+          type: string
+          format: date-time
+          title: Server Time
+      type: object
+      required:
+      - event_id
+      - status
+      - expires_at
+      - next_heartbeat_seconds
+      - server_time
+      title: PresenceEventResult
+    PresencePolicy:
+      properties:
+        min_dwell_seconds:
+          type: integer
+          title: Min Dwell Seconds
+        heartbeat_interval_seconds:
+          type: integer
+          title: Heartbeat Interval Seconds
+        fresh_window_seconds:
+          type: integer
+          title: Fresh Window Seconds
+        expiry_grace_seconds:
+          type: integer
+          title: Expiry Grace Seconds
+        queue_expiry_seconds:
+          type: integer
+          title: Queue Expiry Seconds
+          description: Discard a queued event this long after its observation window.
+        observation_bucket_seconds:
+          type: integer
+          title: Observation Bucket Seconds
+          description: '`observation_window` is UTC floored to this many seconds.'
+        max_accuracy_m:
+          type: integer
+          title: Max Accuracy M
+          description: Fixes less accurate than this never confirm presence.
+      type: object
+      required:
+      - min_dwell_seconds
+      - heartbeat_interval_seconds
+      - fresh_window_seconds
+      - expiry_grace_seconds
+      - queue_expiry_seconds
+      - observation_bucket_seconds
+      - max_accuracy_m
+      title: PresencePolicy
+      description: Server-configured presence parameters. Devices use these instead of their built-in defaults.
     Programme:
       properties:
         capacity:

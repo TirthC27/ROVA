@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from app.core.schemas import ApiModel, Attribution, Freshness, GeoPoint, Latitude, Longitude, attributions_field
 
@@ -67,6 +67,50 @@ class ObservationBatch(ApiModel):
 class ObservationResult(ApiModel):
     accepted: int = Field(description="Observations matched to a destination and counted.")
     discarded: int = Field(description="Observations not near any destination, duplicate or invalid; not stored.")
+
+
+class PresenceEventIn(ApiModel):
+    """A minimized venue presence observation. It has no coordinate or device identifier fields, and unknown
+    fields are rejected."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    venue_id: uuid.UUID
+    event_id: uuid.UUID = Field(description="Random UUID per event; reuse it when retrying the same event.")
+    boundary_version: str = Field(min_length=1, max_length=32)
+    event_type: Literal["confirmed_presence", "presence_heartbeat"] = Field(
+        description="confirmed_presence: first confirmation of a visit. presence_heartbeat: a later reconfirmation."
+    )
+    observation_window: datetime = Field(
+        description="UTC time of the confirmation, floored to `policy.observation_bucket_seconds` (300)."
+    )
+    accuracy_band: Literal["high", "medium"] = Field(description="high: fix accuracy <= 20 m. medium: <= 50 m.")
+
+
+class PresenceEventResult(ApiModel):
+    event_id: uuid.UUID
+    status: Literal["accepted", "duplicate", "too_soon", "stale", "superseded"] = Field(
+        description="accepted: presence recorded or refreshed. duplicate: event_id already processed. too_soon: "
+        "refreshed too recently, record unchanged. stale: older than the queue expiry, discard. superseded: a "
+        "newer confirmation at another venue exists, discard. All are final: never retry."
+    )
+    expires_at: datetime | None = Field(description="When the current record for this venue stops counting.")
+    next_heartbeat_seconds: int
+    server_time: datetime
+
+
+class CommunityPresence(ApiModel):
+    """Participating ROVA users only. Not the number of people at the venue, and never evidence that it is quiet."""
+
+    destination_id: uuid.UUID
+    status: Literal["available", "insufficient_data"]
+    reason: Literal["display_disabled", "below_threshold"] | None
+    contributor_band: Literal["10-24", "25-99", "100+"] | None
+    freshness: Literal["fresh", "recent"] | None = Field(
+        description="fresh: enough contributors confirmed within the fresh window to meet the threshold alone."
+    )
+    window_seconds: int = Field(description="Observation window: how long a confirmation can count.")
+    as_of: datetime | None = Field(description="Floored to the observation bucket.")
 
 
 class ConditionsResponse(ApiModel):

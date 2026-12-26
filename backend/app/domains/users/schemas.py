@@ -45,8 +45,8 @@ class ConsentUpdate(ApiModel):
 
 class LocationAuthorization(ApiModel):
     """Single disclosed location authorization covering nearby discovery and anonymised crowd intelligence.
-    There is no separate crowd-contribution setting: while `status` is `granted`, fixes the app sends to
-    POST /crowds/observations are accepted."""
+    There is no separate crowd-contribution setting. Venue presence events (POST /crowds/presence) additionally
+    require `adult_confirmed`."""
 
     status: LocationStatus = Field(
         description="granted: authorized under the current disclosure. not_granted: never granted. revoked: "
@@ -62,6 +62,11 @@ class LocationAuthorization(ApiModel):
     )
     crowd_contribution_active: bool = Field(description="True only when status is granted.")
     updated_at: datetime | None
+    adult_confirmed: bool = Field(
+        default=False,
+        description="The user declared being 18 or older under the accepted disclosure. Venue presence "
+        "contribution (POST /crowds/presence) requires status `granted` and this flag.",
+    )
 
 
 class LocationAuthorizationUpdate(ApiModel):
@@ -71,6 +76,11 @@ class LocationAuthorizationUpdate(ApiModel):
     )
     disclosure_version: str = Field(
         min_length=1, max_length=32, description="Version of the disclosure text the user was shown."
+    )
+    age_18_or_over: bool | None = Field(
+        default=None,
+        description="The user's own declaration on the disclosure screen. Omitted: the stored value is kept while "
+        "the disclosure version is unchanged. Cleared when `granted` is false.",
     )
 
 

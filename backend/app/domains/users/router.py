@@ -162,9 +162,9 @@ async def set_location_authorization(
 ) -> LocationAuthorization:
     """Call after the permission screen (one user interaction) and whenever the OS location permission changes.
     `granted: true` requires `disclosure_version` = `required_disclosure_version` (else 422
-    `disclosure_version_outdated`); it covers nearby discovery **and** anonymised crowd intelligence, so the app
-    then sends fixes to POST /crowds/observations automatically. `granted: false` stops acceptance immediately
-    and deletes the user's retained raw observations."""
+    `disclosure_version_outdated`); it covers nearby discovery **and** anonymised crowd intelligence, including
+    venue presence detection (POST /crowds/presence, which also requires `age_18_or_over`). `granted: false` stops
+    acceptance immediately and deletes the user's retained observations and presence records."""
     out = await location.set_authorization(
         session, p.user_id, body.granted, body.disclosure_version, getattr(request.state, "request_id", None)
     )
