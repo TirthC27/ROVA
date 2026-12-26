@@ -3,7 +3,7 @@
 Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
 recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-_Last backend update: 2026-12-26, branch `backend/sprint3-geofencing-heartbeat` (Sprint 3 complete except CI, PR and device validation; see the Sprint 3 section). Contract **0.9.0** (Sprint 3, frozen; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
+_Last backend update: 2026-12-26, branch `backend/sprint3-geofencing-heartbeat`. Sprint 3 is technically complete; release gates stay open (see the Sprint 3 section). Contract **0.9.0** (Sprint 3, frozen; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
 
 > Owner instruction: test through the **demo** environment and demo APK only. No live-mode testing or production
 > deployment until explicitly authorised. PR #1 stays a draft.
@@ -139,7 +139,8 @@ Specification: `SPEC_V2.md` and the Stage B close-out directive. Contract **0.9.
 | D. Integration | Done (`30a380b`, merges `5d2d801` and `62c19ce`). Contract 0.9.0 agreed on both sides |
 | E. Final review | Pass 1 CHANGES_REQUESTED (B1). Pass 2 APPROVED on `da820b9` (`final-review.md`) |
 | F. Measurements, docs, report | Done on this branch. Measurements are in `TEST_AND_MEASUREMENT.md`, the report in `SPRINT3_REPORT.md` |
-| Pull request and CI | Pending. CI is not yet confirmed green |
+| Pull requests | PR #6 merged into `main` at `45f1f3a`. PR #7 synchronized with that `main` at `6f43c55`. PR #7 merge and final CI are recorded in `.kiro/tasks/sprint3-geofencing/merge-results.md` |
+| Status | **Technically complete** (2026-12-26). Release gates open, listed below |
 
 **Technical closure (2026-12-26).** Offline withdrawal, secret rotation (migration `0013`), removal of the Android
 coordinate upload, compressed and cached geofence cells, and cost projections are integrated. Backend 475 passed, 2
@@ -159,7 +160,7 @@ deselected; Android 826 tests, 0 failed, 3 skipped; both debug APKs and app lint
 
 * Any Android behaviour on a physical device or emulator: geofence callbacks, background jobs, Doze, GPS accuracy,
   battery use. Not performed (B-35).
-* Google Play background-location requirements (B-36) and the 18+ and disclosure wording (B-29, B-37).
+* Google Play background-location requirements (B-36), the age wording and the disclosure text (B-29, B-37).
 * A secret rotation against a real deployment. The procedure (`backend/geofencing/SECRET_ROTATION.md`) is tested with
   synthetic secrets only.
 * Infrastructure cost policy: merged with PR #6's documentation on this branch (`docs: reconcile PR #6 catalogue backup docs and cost policy`). Either PR can merge first; see `.kiro/tasks/sprint3-geofencing/closure/pr6-reconciliation.md`.
@@ -167,6 +168,27 @@ deselected; Android 826 tests, 0 failed, 3 skipped; both debug APKs and app lint
 **Documentation updated in this step (2026-12-26):** `backend/geofencing/` (architecture, Android behaviour, heartbeat,
 privacy, physical-device checklist, tests and measurements, report), `backend/INFRASTRUCTURE_COST_POLICY.md` (§9, §11,
 §12, §13.1, §14, §16.3), `backend/DATABASE_SCHEMA.md` (migration 0012 implemented). Blockers and approvals are listed below.
+
+#### Sprint 3 release gates (open)
+
+Sprint 3 is recorded as technically complete. Each gate below stays open. None is closed by the code, the tests or
+the sandbox measurements. Sprint 4 has not started. Nothing is deployed or publicly released.
+
+| Gate | Blocker | Owner | Status |
+|---|---|---|---|
+| 1. Physical-device verification (all scenarios in `PHYSICAL_DEVICE_CHECKLIST.md`) | B-35 | Owner, Kiro Local | Open. Not performed. Test prompt: `backend/geofencing/KIRO_LOCAL_DEVICE_TEST_PROMPT.md` |
+| 2. Google Play background-location declaration | B-36 | Founder | Open. Draft only (`backend/geofencing/PLAY_DECLARATIONS_DRAFT.md`) |
+| 3. Data safety review | B-36 | Founder | Open. Draft only |
+| 4. Privacy disclosure approval and legal review | B-29, B-13 | Owner, counsel | Open |
+| 5. Adults-only contribution eligibility and age-assurance review | B-37 | Founder, counsel | Open |
+| 6. Production background-monitoring authorization | B-38 | Founder | Open |
+| 7. Hosting selection | B-07 | Founder | Open. No production host exists |
+| 8. Credential rotation before production | none yet (this list) | Owner | Open. Procedure in `backend/geofencing/SECRET_ROTATION.md`; tested with synthetic secrets only |
+
+**Age policy.** The general application age range is 13 or over. Automatic background contributions are restricted to
+adults (`age_18_or_over` set through the API, which yields `adult_confirmed`). The self-declaration is not age
+verification. This policy is pending final release approval (gate 5). Users aged 13 to 17 need counsel's review under
+India's DPDP Act before any background contribution is offered to them.
 
 #### External blockers and approvals
 
@@ -182,8 +204,8 @@ or a physical device.
 | B-38 | Founder approval to reverse the foreground-only decision (ADR-A307, replaced by ADR-A410) and to keep associated boundaries off until outline screening exists | Founder | Background release; enabling Type B |
 | B-07 | Plan A (AWS credits, not assumed) or Plan B hosting, which fixes the priced rows of the cost projection | Founder | Final infrastructure projections at 10,000 and 100,000 users |
 
-Also outstanding and not a blocker to this branch: merging PR #6 (its documentation is already on this branch, so either
-pull request can merge first), and `alembic upgrade head` (`0013`) on the development database before presence writes.
+Also outstanding and not a blocker to Sprint 3 closure: `alembic upgrade head` (`0013`) on the development database before
+presence writes. PR #6 is already merged (`45f1f3a`).
 
 ### Implemented but not integrated
 

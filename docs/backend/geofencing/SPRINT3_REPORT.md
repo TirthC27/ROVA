@@ -537,6 +537,30 @@ permission revocation, account switching, GPS accuracy and battery use. Plan: `P
 | B-37 | 18+ self-declaration wording, adult threshold, users aged 13 to 17 under India's DPDP Act. The declaration is not age verification | Founder, counsel | Open |
 | B-38 | Founder sign-off for background release | Founder | Open |
 | B-07 | Hosting plan and deployment. No production host exists | Founder | Open |
-| — | Merging PR #7 and PR #6 | Founder | Open |
+| — | Merging PR #7 (PR #6 is merged, `45f1f3a`) | Founder | Open until the PR #7 merge is recorded |
+| — | Credential rotation before production | Owner | Open (`SECRET_ROTATION.md`) |
 
-Sprint 4 is not started. Nothing has been merged, deployed or released. This branch is not production-ready.
+Sprint 4 is not started. Nothing is deployed or publicly released. Sprint 3 is not production-ready until gates 1 to 8 close.
+
+### Status and release gates (2026-12-26)
+
+Sprint 3 is **technically complete**. The implementation, the backend and Android test suites, the migration check, the
+contract checks and the measurements listed above support that status. Eight release gates stay open. Each one must close
+before production or public release, and none is closed by this report:
+
+1. Physical-device verification (B-35). Not performed. The copy-pastable Kiro Local prompt is
+   `KIRO_LOCAL_DEVICE_TEST_PROMPT.md`, derived from `PHYSICAL_DEVICE_CHECKLIST.md`.
+2. Google Play background-location declaration (B-36).
+3. Data safety review (B-36).
+4. Privacy disclosure approval and legal review (B-29, B-13).
+5. Adults-only contribution eligibility and age-assurance review (B-37).
+6. Production background-monitoring authorization (B-38).
+7. Hosting selection (B-07).
+8. Credential rotation before production (`SECRET_ROTATION.md`; no blocker ID yet).
+
+**Age policy.** The general application age range stays at 13 or over. Automatic background contributions are restricted to
+adults through `age_18_or_over` (`adult_confirmed`). That restriction is subject to final release approval (gate 5). The
+declaration is a self-statement and not age verification.
+
+PR #6 is merged into `main` (`45f1f3a`). PR #7 is synchronized with that `main` (`6f43c55`). The PR #7 merge and its final
+CI are recorded in `.kiro/tasks/sprint3-geofencing/merge-results.md`.
