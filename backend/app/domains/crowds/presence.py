@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import utcnow
-from app.core.errors import ApiError, conflict, not_configured, not_found
+from app.core.errors import ApiError, conflict, not_found
 from app.core.security import keyed_hash
 from app.domains.crowds.models import PresenceEvent, VenuePresence
 from app.domains.crowds.schemas import CommunityPresence, PresenceEventIn, PresenceEventResult
@@ -33,12 +33,10 @@ def _floor(t: datetime, seconds: int) -> datetime:
 async def ingest(session: AsyncSession, user_id: uuid.UUID, event: PresenceEventIn) -> PresenceEventResult:
     """Process one event in one transaction. 4xx/5xx leave the event id unconsumed."""
     s = get_settings()
-    secret = s.contributor_hash_secret.get_secret_value()
-    if len(secret) < 32:
-        raise not_configured("crowd_contributions")
     # The lock comes before the authorization check, so a concurrent withdrawal or deletion either sees this
     # event's rows and deletes them, or commits first and makes the check fail.
     await location.lock_presence_account(session, user_id)
+    secret = await location.require_current_secret(session)
     await location.require_presence_authorized(session, user_id)
 
     now = utcnow()

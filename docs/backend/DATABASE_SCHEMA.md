@@ -102,6 +102,7 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `crowd_alert_subscriptions` | user_id, destination_id, trigger_level (low/high), last_notified_at/level | `UNIQUE(user_id, destination_id)`; deleted when crowd_alerts consent is revoked |
 | `sensitive.venue_presence` _(migration 0012, Sprint 3)_ | contributor_hash (PK, keyed hash of the account), destination_id, confirmed_at, expires_at, accuracy_band | One current record per account, so one active venue per account. `CHECK expires_at > confirmed_at`. Indexes `(destination_id, expires_at)` and `(expires_at)`. Deleted at expiry (hourly), on withdrawal and on account deletion |
 | `sensitive.presence_events` _(migration 0012)_ | event_hash (PK, keyed hash of the account and event id), contributor_hash, received_at | Duplicate detection only. Holds no venue and no coordinates. Purged after 48 h |
+| `sensitive.contributor_secret_epoch` _(migration 0013)_ | id (always 1), fingerprint, registered_at | Fingerprint of the contributor secret that transient records are keyed under. See geofencing/SECRET_ROTATION.md. Holds no personal data |
 
 ### Offline maps
 
@@ -186,6 +187,7 @@ Contract 0.9.0 §8. Additive only. No change to `destinations` and no data rewri
 | `user_consents.age_confirmed` | Nullable boolean on the location row. Set by the 18+ self-declaration. Cleared on withdrawal |
 | `sensitive.venue_presence` | See the crowds table above |
 | `sensitive.presence_events` | See the crowds table above |
+| `sensitive.contributor_secret_epoch` | See the crowds table above |
 
 Downgrade drops the two tables and the column. Migration checks: `alembic upgrade head`, `downgrade base`, `upgrade head`,
 `alembic check`, all against PostgreSQL with PostGIS. Run on a scratch database on 2026-12-26 (head `30a380b`): passed. The load measurements used a copy of the restored

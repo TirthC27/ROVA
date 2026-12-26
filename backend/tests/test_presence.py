@@ -335,8 +335,8 @@ async def test_coordinate_observations_are_off_by_default(client, session, monke
 # --- Per-account lock ordering (contract AC-16a..d): two real connections, order forced by lock state ---------
 
 
-async def _wait_for_blocked_lock() -> None:
-    """Return once another connection is waiting on the presence advisory lock (observed in pg_locks)."""
+async def _wait_for_blocked_lock(ns: int = location.PRESENCE_LOCK_NS) -> None:
+    """Return once another connection is waiting on an advisory lock of namespace `ns` (observed in pg_locks)."""
     async with get_sessionmaker()() as observer:
         async with asyncio.timeout(10):
             while True:
@@ -344,7 +344,7 @@ async def _wait_for_blocked_lock() -> None:
                     observer,
                     "select count(*) from pg_locks where locktype = 'advisory' and not granted "
                     "and classid::bigint = :ns",
-                    ns=location.PRESENCE_LOCK_NS,
+                    ns=ns,
                 )
                 if waiting:
                     return

@@ -65,16 +65,17 @@ outlines cannot be screened yet, so they stay off (follow-up in §8).
   intersected with the original, so the simplified polygon cannot grow outward. The stored geometry is never modified.
 * Monitoring circle: centroid, and radius = farthest vertex + 50 m, at least 100 m.
 * `boundary_version = left(md5(ST_AsBinary(boundary)), 16)`. It changes only when the geometry changes.
-* Strong ETag, `Cache-Control: public, max-age=86400`, `If-None-Match` returns 304.
+* Strong ETag (weak `W/` form on gzipped responses), `Cache-Control: public, max-age=86400`, `Vary: Accept-Encoding`,
+  `If-None-Match` returns 304.
+* gzip when the client accepts it. This route only.
+* Each API process caches serialized cells (at most 32 MiB). A fingerprint of the row versions in the cell is read on
+  every request, so a committed change is served immediately.
 * At most 1,000 venues per cell (`truncated=true` beyond that).
 
-Measured on the restored catalogue (sandbox, measured): the densest mapped cell `g1:1388:1823` has 933 venues, 370 ms
-SQL P50 (100 warm runs, index scan on `idx_destinations_location`), and a 1,028 kB uncompressed HTTP response (about
-252 kB gzipped). The 700 kB recorded in Stage B is the GeoJSON geometry alone. The Goa reference cell `g1:1055:2537`
-returns 25 venues in 26 kB, with 7 ms SQL P50. The Mumbai reference cells return 100 to 149 venues in 65 to 96 kB, with
-10 ms and 242 ms SQL P50. The full table is in [TEST_AND_MEASUREMENT.md](TEST_AND_MEASUREMENT.md) §4.
-The response is not compressed by the app, and a 304 costs the same server time as a 200 (the body is built before the
-ETag check). Both are open items for a host decision.
+Measured on the restored catalogue (sandbox): the densest mapped cell `g1:1388:1823` has 933 venues and a 1,028,403
+byte body, sent as 253,532 bytes with gzip. A cache hit takes 14 ms P50 at one client; a miss takes about 0.2 s. The
+Goa reference cell `g1:1055:2537` returns 25 venues in 7 kB on the wire. The full tables are in
+[TEST_AND_MEASUREMENT.md](TEST_AND_MEASUREMENT.md) §4.
 
 ## 5. Presence storage
 

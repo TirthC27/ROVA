@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import uuid
 from typing import Annotated, Literal
 
@@ -255,6 +254,14 @@ async def list_destinations(
     return await _page(session, rows, limit)
 
 
+def _accepts_gzip(accept_encoding: str) -> bool:
+    for item in accept_encoding.lower().split(","):
+        coding, _, params = item.partition(";")
+        if coding.strip() == "gzip":
+            return params.replace(" ", "") not in ("q=0", "q=0.0", "q=0.00", "q=0.000")
+    return False
+
+
 @router.get(
     "/geofences",
     response_model=GeofenceCellResponse,
@@ -287,12 +294,19 @@ async def get_geofence_cell(
     The `Date` header of a cached copy (any response carrying `Age`, or one served from a local cache) may be stale:
     do not derive a clock offset from it. Prefer `server_time` from presence responses."""
     await enforce(RateLimit("geofence_cell", get_settings().geofence_cell_rate_per_hour, 3600), client_ip(request))
-    body = (await geofences.cell_response(session, cell)).model_dump_json().encode()
-    etag = f'"{hashlib.sha256(body).hexdigest()[:32]}"'
-    headers = {"ETag": etag, "Cache-Control": "public, max-age=86400"}
-    if if_none_match and any(t.strip().removeprefix("W/") in (etag, "*") for t in if_none_match.split(",")):
+    payload = await geofences.cell_payload(session, cell)
+    gzipped = _accepts_gzip(request.headers.get("accept-encoding", ""))
+    headers = {
+        # The compressed representation gets the weak form of the same validator.
+        "ETag": f"W/{payload.etag}" if gzipped else payload.etag,
+        "Cache-Control": "public, max-age=86400",
+        "Vary": "Accept-Encoding",
+    }
+    if if_none_match and any(t.strip().removeprefix("W/") in (payload.etag, "*") for t in if_none_match.split(",")):
         return Response(status_code=304, headers=headers)
-    return Response(body, media_type="application/json", headers=headers)
+    if gzipped:
+        headers["Content-Encoding"] = "gzip"
+    return Response(payload.gzipped if gzipped else payload.body, media_type="application/json", headers=headers)
 
 
 @router.get(
