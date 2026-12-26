@@ -17,9 +17,11 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
+from sqlalchemy import event as sa_event
 from sqlalchemy import func, select, update
 
 from app.core.config import Settings, get_settings
+from app.core.db import get_engine
 from app.domains.crowds.besttime import read, service
 from app.domains.crowds.besttime.models import BestTimeInflight, BestTimeMapping, BestTimeUsage, BestTimeVenue
 from app.domains.crowds.besttime.types import BestTimeError
@@ -307,6 +309,30 @@ async def test_quiet_nearby_without_candidates_reports_no_candidates(client, ses
     body = r.json()
     assert r.status_code == 200 and body["alternatives"] == []
     assert body["availability"] == "no_candidates"
+
+
+async def test_quiet_nearby_query_count_does_not_grow_with_the_number_of_alternatives(client, session, fake):
+    origin = await _dest(session, "Query Origin")
+    await _dest(session, ALTS[0], GOA[0] + 0.0003, GOA[1])
+    statements: list[str] = []
+
+    def record(conn, cursor, statement, *args):  # noqa: ANN001, ANN002
+        statements.append(statement)
+
+    async def queries(expected: int) -> int:
+        statements.clear()
+        r = await client.get(QN, params={"destination_id": str(origin), "fetch": "cache"})
+        assert len(r.json()["alternatives"]) == expected
+        return len(statements)
+
+    sa_event.listen(get_engine().sync_engine, "before_cursor_execute", record)
+    try:
+        one = await queries(1)
+        for i in range(1, 8):
+            await _dest(session, ALTS[i], GOA[0] + 0.0003 * (i + 1), GOA[1])
+        assert await queries(8) == one
+    finally:
+        sa_event.remove(get_engine().sync_engine, "before_cursor_execute", record)
 
 
 async def test_typical_alternative_is_never_compared_with_a_live_origin(client, session, fake):

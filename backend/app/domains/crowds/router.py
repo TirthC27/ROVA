@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import defer
 
 from app.core.config import get_settings
 from app.core.db import utcnow
@@ -422,6 +423,18 @@ def _best_time(windows: list[PredictionWindow]) -> BestTime | None:
     return BestTime(start=windows[best[0]].window_start, end=windows[best[1]].window_end, level=windows[best[0]].level)
 
 
+async def _destinations(session: DB, ids: list[uuid.UUID]) -> list[Destination]:
+    """The destinations for `ids`, in that order, with one query. The session's identity map is weak, so the rows
+    quiet.rank() loaded are gone by now and get() would query once per alternative."""
+    if not ids:
+        return []
+    rows = await session.scalars(
+        select(Destination).where(Destination.id.in_(ids)).options(defer(Destination.boundary))
+    )
+    by_id = {d.id: d for d in rows}
+    return [by_id[i] for i in ids if i in by_id]
+
+
 @router.get(
     "/quiet-nearby",
     response_model=QuietNearbyResponse,
@@ -486,10 +499,10 @@ async def quiet_nearby(
                 s = get_settings()
                 # Paid enrichment only when the cache offers no verified alternative.
                 if s.besttime_live_enabled and all(a.verification == "unverified" for a in ranked):
-                    dests = [await session.get(Destination, a.destination_id) for a in ranked]
+                    dests = await _destinations(session, [a.destination_id for a in ranked])
                     tried, shared = await besttime.enrich(
                         session,
-                        [d for d in dests if d is not None],
+                        dests,
                         demand,
                         s.besttime_quiet_nearby_max_enrichments,
                     )
@@ -503,10 +516,9 @@ async def quiet_nearby(
     if alts is None:
         alts = await quiet.rank(session, olat, olon, radius_m, origin, origin_crowd, theme, limit)
     # The origin's location and every alternative come from the venue catalogue (OpenStreetMap for most), so the
-    # response carries the same `attributions` as the discovery lists (B-31). rank() loaded these rows into this
-    # session, so get() reads them from the identity map.
+    # response carries the same `attributions` as the discovery lists (B-31).
     shown = [origin] if origin else []
-    shown += [d for a in alts if (d := await session.get(Destination, a.destination_id)) is not None]
+    shown += await _destinations(session, [a.destination_id for a in alts])
     attributions = await discovery.attributions_for(session, shown)
     if any(a.crowd.source == "besttime" for a in alts) or (origin_crowd and origin_crowd.source == "besttime"):
         attributions.append(await besttime.attribution(session))
