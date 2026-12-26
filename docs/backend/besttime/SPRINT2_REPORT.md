@@ -1,72 +1,120 @@
-# Sprint 2 report: BestTime integration
+# Sprint 2 closure report: BestTime integration
 
-Date 2026-12-26. Branch `backend/sprint2-besttime`. Contract 0.8.0 (additive). Environment: Kiro Cloud sandbox,
-not production hardware. Operations and configuration: `README.md`. Cost policy: `../INFRASTRUCTURE_COST_POLICY.md`
-§ 4, § 9, § 11, § 14.1, § 16.2.
+Closed 2026-12-26 on branch `backend/sprint2-besttime` (PR #5), contract 0.8.0 (additive). Every measurement
+comes from the Kiro Cloud sandbox, not production hardware. Operations and configuration are in `README.md`;
+costs are in `../INFRASTRUCTURE_COST_POLICY.md` § 4, § 9, § 11, § 14.1 and § 16.2.
 
-**Status: partially completed.** The integration, the controls and the tests are done and verified. Real requests ran
-inside the approved allowance, and the 100-MAU workload was validated with a mocked provider. Four items depend on
-people outside this sprint: BestTime's written answers on caching, retention and attribution (e-mail drafted, not
-sent), the founder's plan and coupon decision before the free credits run out, the Android `fetch=demand` change
-(Kiro Local), and a durable backup location. Production behaviour that depends on unconfirmed rights is restricted
-(see § 6).
+## 0. Status
+
+| Track | Status | Evidence |
+|---|---|---|
+| **Technical** | **Complete** | Section 1 (features). Section 7: 415 backend tests pass, and CI is green on the closure commit (PR #5). Section 2: the real-provider validation stayed inside the allowance |
+| **Production approvals (founder)** | **Open** | Section 8 A. No plan purchased, no coupon redeemed, no allowance raised, no backup uploaded, nothing deployed |
+| **Provider licensing and billing clarification (BestTime)** | **Open** | Section 8 B. Final e-mail draft in `BESTTIME_CLARIFICATION_EMAIL.md`, not sent. Until BestTime answers, the restrictive retention in section 6 applies |
+| **Android (Kiro Local)** | **Not started** | Prompt in `KIRO_LOCAL_PROMPT_0.8.0.md`. Older apps keep working; without the update they never request BestTime data |
+
+Closure work requested on 2026-12-26 sent **no** further real requests to BestTime. The only call was the free
+balance read, `GET /keys`.
 
 ## 1. Implementation summary
 
 | Area | What exists | Where |
 |---|---|---|
-| Provider adapter | One client: new forecast, refresh by venue id, query week, live, key status, venue lookup. Bounded timeouts (5 s connect, 40 s total), one retry only when the connection never opened, error mapping with a "may have been charged" flag, response validation, keys redacted from errors and the `httpx`/`httpcore` logs | `crowds/besttime/client.py` |
-| Week normalization | BestTime's 06:00-05:59 "day" mapped to venue-local calendar days; closed hours null; opening periods; busy/quiet/peak lists; dwell time | `client.parse_week` |
-| Venue matching | Query from OSM name + locality + region + country (no geocoding, nothing invented). Validation by distance (size class, boundary radius), name similarity (alt and localized names), BestTime type compatibility, commercial-namesake trap, country. States: unmapped, matched, ambiguous, unsupported, temporarily_unavailable, invalidated. Free alias reuse; unrelated venues cannot share a BestTime id | `matching.py`, `service.py` |
-| Storage | 8 `besttime_*` tables (migration 0011, additive, round trip tested) | `models.py` |
-| Credit ledger | Advisory-lock reservation before every call; daily, monthly and combined limits per bucket; conservative accounting of unknown outcomes; alerts at 50/75/90/100 %; reconciliation with the free balance endpoint | `credits.py` |
-| Shared cache + single flight | PostgreSQL cache shared by all users and processes; one upstream call per (operation, venue) across processes, crash-safe markers | `service.py` |
-| Demand gate | Paid calls only for `fetch=demand` (one destination), typical-week demand, and Quiet Nearby (origin + ≤ 3). Lists, bbox, heatmap, search, ingestion: cache only | `router.py`, `engine.conditions_for` |
-| Live caching | Until the end of the venue's local clock hour (zoneinfo/DST); closed hours skipped without a request; 24 h live cooldown after 3 open-hour misses | `service.py` |
-| Typical week | Arrives with the match (no extra request); refresh on demand after 14 days (7 for hot venues) | `service.py`, `read.py` |
-| Failure handling | Circuit breaker, cooldowns, 30-minute outage state, abuse limits per user and IP; discovery unaffected | `service.py` |
-| API | `CrowdCondition` (+`provider_live`, `source`, `relative_busyness`, `retrieved_at`), `fetch` parameter, `GET /crowds/typical-week`, heatmap `provider_cells`, attributions, admin usage + reconcile | `contracts/openapi.yaml` 0.8.0 |
-| Quiet Nearby | Cached data first, ≤ 3 enrichments, provider levels never compared across venues (`verified_low` only), BestTime attribution added | `quiet.py`, `router.py` |
-| Jobs | `besttime_housekeeping` (retention, stale reservations); `besttime_proactive_live` (top-N busiest open hours of hot venues; **disabled**) | `workers/` |
-| OpenData isolation | Exporter reads no `besttime_*` table; new test with BestTime data on an exported venue | `tests/test_venue_open_data.py` |
-| Tools | Coverage runner (only real-request path), DB workload replay (mocked), cost model | `scripts/besttime_*.py` |
+| Provider adapter | Operations: new forecast, refresh by venue id, query week, live, key status. Bounded timeouts: 5 s connect, 40 s total. A single retry, only when the connection never opened. Each error records whether it may have been charged. Responses are validated. Keys are redacted from errors and from the `httpx`/`httpcore` logs | `crowds/besttime/client.py` |
+| Week normalization | BestTime's 06:00-05:59 day is mapped onto venue-local calendar days. Closed hours become null. Opening periods, busy/quiet/peak lists and dwell time are kept | `client.parse_week` |
+| Venue matching | Query built from OSM name + locality + region + country; no geocoding and nothing invented. Validation: distance (size class, boundary radius), names (alt and localized), type compatibility, commercial namesakes, country. Six mapping states. Free alias reuse. Unrelated venues cannot share an id | `matching.py`, `service.py` |
+| Storage | 8 `besttime_*` tables (migration 0011, additive, round trip tested). No writes to the venue catalogue (section 5) | `models.py` |
+| Credit ledger | Advisory-lock reservation before every call. Daily, monthly and combined limits per bucket. Unknown outcomes counted conservatively. Alerts at 50/75/90/100 %. Reconciliation against `GET /keys` | `credits.py` |
+| Shared cache + single flight | One PostgreSQL cache for all users and processes. At most one upstream call per (operation, venue). A leader re-checks the cache before calling (fix for a CI race, section 7) | `service.py` |
+| Demand gate | Paid calls happen only for `fetch=demand` (one destination), a typical-week demand, or Quiet Nearby (origin + at most 3 alternatives). Lists, bbox, heatmap, search and ingestion read the cache only | `router.py`, `engine.conditions_for` |
+| Live / typical / failures | Live: cached to the end of the local hour; no request during closed hours; 24 h cooldown after 3 open-hour misses. Typical week: arrives with the match, refreshed on demand after 14 days. Failures: circuit breaker, cooldowns, per-user and per-IP abuse limits | `service.py`, `read.py` |
+| API 0.8.0 | `provider_live`, `source`, `relative_busyness`, `retrieved_at`, `fetch`, `GET /crowds/typical-week`, heatmap `provider_cells`, attributions, admin usage and reconcile endpoints | `contracts/openapi.yaml` |
+| OpenData isolation | The exporter reads no `besttime_*` table (tested) | `tests/test_venue_open_data.py` |
 
-Parallel work: two delegated agents with exclusive write scopes ran at the same time as the coordinator. One built
-the adapter and matching modules and their 67 tests, with no network access. The other restored the catalogue. Each
-used its own PostgreSQL cluster or port, because the sandbox cannot share one server between concurrent sessions.
-The coordinator owned the schema, migration, ledger, service, API, contract, every real BestTime request and all
-documentation.
+## 2. Credit accounting and reconciliation
 
-## 2. Credit report
+### 2.1 Balances (`GET /keys`, free)
 
 | | Forecast bucket | Query bucket |
 |---|---:|---:|
-| Starting balance (`GET /keys`, matches the founder's screenshot) | 10,000 | 10,000 |
-| Smoke test, 3 Goa venues + 1 US check (cap 10 / 10) | 9 | 1 |
-| Coverage sample (30 forecasts, 10 live) | 62 | 0 |
-| **Total consumed (provider balance)** | **71** | **1** |
-| Remaining (provider balance 2026-12-26 01:59 UTC) | **9,929** | **9,999** |
+| Start (matches the founder's screenshot) | 10,000 | 10,000 |
+| Smoke test | 9 | 1 |
+| Coverage sample | 62 | 0 |
+| **Consumed** | **71** | **1** |
+| **Remaining (re-read 2026-12-26, closure)** | **9,929** | **9,999** |
 | Sprint 2 allowance | 100 | 100 |
 
-By operation (measured from the balance and consistent with the documentation): a new forecast costs 2, or 1 when
-BestTime cannot forecast the venue; a live call costs 1, even when the venue is closed or has no live data. Both draw
-on the forecast bucket. A week query costs 1 from the query bucket, even within a day of a forecast, which
-contradicts the documented free window. ROVA's ledger estimated 66 for the sample. The 4-credit difference is
-mainly a timeout that the ledger counted conservatively as 2. The `/keys` balance updates within seconds to a
-minute. Actual expenditure: **$0**. At Pro Usage list prices the 72 credits would have cost ≈ $0.65.
+Actual expenditure: **$0**. At Pro Usage list price the 72 credits would have cost about $0.65.
 
-Credits avoided: all automated, concurrency and load tests used mocks. The 100-concurrent-request test and the
-month-long replays would otherwise have cost ≈ 3,000+ credits. Three further real calls were avoided by design:
-the closed-hour skip, the typical week arriving with the match, and the cache-only lookups that are free.
+### 2.2 Which bucket live uses
 
-## 3. Venue coverage (sample, not a census)
+**Live requests are charged to the forecast bucket.** The query balance stayed at 9,999 through 12 live
+requests, and the forecast balance absorbed them. The query bucket moved exactly once, for the single
+`GET /forecasts/week` call. ROVA's normal request flow uses **no** query credits, because the typical week arrives
+with the forecast response.
 
-Real ROVA catalogue venues, 31 attempts in 14 countries (Goa first), tested at 01:55 UTC on 2026-12-26.
-Venues not found in the catalogue under the expected name cost nothing and are listed separately.
+### 2.3 Reconciliation by operation
 
-| Country | Tested | Matched | Ambiguous | Unsupported | Outage | Typical week | Live requested / available | Credits | Forecast latency (ms) |
+The provider reports only balances, not charges per call, so per-call costs are inferred. All 42 real requests
+are in the ledger (smoke `ledger.jsonl` plus `besttime_usage`):
+
+| Request class | Count | Documented cost | Inferred actual cost each | Credits |
+|---|---:|---|---:|---:|
+| New forecast, successful (matched or ambiguous) | 27 (3 smoke + 24 sample) | 2 | 2 | 54 |
+| New forecast, BestTime cannot forecast (HTTP 404) | 7 (1 + 6) | 1 | 1 | 7 |
+| New forecast, client timeout after 20 s (Butterfly Beach) | 1 | not documented | 1 | 1 |
+| Live, live data returned | 7 (1 + 6) | 1 | 1 | 7 |
+| Live, venue closed (`venue_open: Closed`) | 2 (1 + 1) | 1 | 1 | 2 |
+| Live, venue open but no live data | 3 | 1 | **0** | 0 |
+| **Forecast bucket total** | | | | **71** ✔ provider |
+| Query week, one day after the forecast | 1 | 1, "free within one day" | **1** | **1** ✔ provider |
+
+Method: the smoke balance gives 6 + u + c + 1 = 9, where u is the cost of an unsupported forecast and c the cost
+of a closed-venue live call. The sample gives 48 + 6u + 6 + 3n + c + t = 62, where n is the cost of an
+open-venue live call without data and t the cost of the timeout. With every live call costing at most 1 credit,
+the only integer solution is u = 1, c = 1, n = 0, t = 1. The Goa batch matches it exactly (9). Batches 1 and 3
+match in sum (53) but not individually (+1 / −1), which fits a balance update arriving between the two reads.
+
+ROVA's ledger estimated 66 for the sample against the provider's 62. The ledger deliberately over-counts the
+three open-venue live calls without data (3) and the timeout (2 reserved, 1 charged), following the founder's
+"use the more conservative estimate" rule. The ledger is not changed until BestTime confirms the costs.
+
+### 2.4 Billing behaviour that differs from the documentation
+
+1. A `GET /forecasts/week` query **was charged 1 query credit** one day after the forecast. The documentation says
+   it is free within one day.
+2. A live call at an open venue with no live data **appears to be free** (inferred, n = 0). The pricing page says
+   live costs 1 credit per call.
+3. A request that ROVA timed out after 20 s was **charged 1 credit**, apparently billed as an unsuccessful
+   forecast. The documentation exempts only server errors.
+4. Forecast refresh by `venue_id` costs 1 credit on the pricing page and 2 in the documentation table. It was not
+   exercised in Sprint 2 (no refresh was due); ROVA reserves 2.
+5. The balance shown by `GET /keys` lags real usage by seconds to about a minute.
+
+All five are question 2 of the clarification e-mail.
+
+### 2.5 Lifespan of each bucket (projection)
+
+Projected monthly forecast-bucket use comes from section 4. It assumes no Quiet Nearby enrichment (see 4.2), and
+"steady" means venues already matched. The query bucket is unused by design.
+
+| MAU | Traffic | Forecast credits/month (month 1 / steady) | Forecast bucket (9,929) lasts | Query bucket (9,999) |
+|---:|---|---|---|---|
+| 100 | concentrated | 590 / 533 (645 with sample shares) | **15-19 months** | not consumed (0/month) |
+| 100 | dispersed | 1,277 / 1,253 (1,343) | **7-8 months** | not consumed |
+| 1,000 | concentrated | 3,438 / 2,760 | ≈ 3 months | not consumed |
+| 1,000 | dispersed | 12,270 / 11,369 | < 1 month | not consumed |
+
+The two buckets are not interchangeable. The query credits could only be used by reading typical weeks with
+`GET /forecasts/week` (1 query credit) instead of refreshing them (1-2 forecast credits). That read returns
+BestTime's stored week without a refresh, so it would change behaviour and needs a decision (section 8 A.6). The
+free credits' expiry date is unknown (e-mail question 1c).
+
+## 3. Venue coverage (31 real catalogue venues, a sample and not a census)
+
+| Country | Tested | Matched | Ambiguous | Unsupported | Outage | Typical week | Live requested / available | Credits (ledger) | Forecast latency (ms) |
 |---|---:|---:|---:|---:|---:|---:|---|---:|---|
-| India (5 Goa + Taj Mahal) | 6 | 3 | 0 | 2 | 1 | 3 | 2 / 0 (1 closed) | 12 | 354-19,141 |
+| India (5 Goa + Taj Mahal) | 6 | 3 | 0 | 2 | 1 | 3 | 2 / 0 | 12 | 354-19,141 |
 | United States | 2 | 2 | 0 | 0 | 0 | 2 | 2 / 1 | 6 | 857-1,286 |
 | United Kingdom | 2 | 2 | 0 | 0 | 0 | 2 | 0 / – | 4 | 588-677 |
 | Canada | 2 | 2 | 0 | 0 | 0 | 2 | 1 / 1 | 5 | 630-1,300 |
@@ -80,98 +128,148 @@ Venues not found in the catalogue under the expected name cost nothing and are l
 | Netherlands | 2 | 2 | 0 | 0 | 0 | 2 | 1 / 1 | 5 | 523-954 |
 | Spain | 2 | 2 | 0 | 0 | 0 | 2 | 0 / – | 4 | 999-1,530 |
 | Italy | 2 | 1 | 1 | 0 | 0 | 1 | 0 / – | 4 | 466-1,008 |
-| **Total** | **31** | **22** | **2** | **6** | **1** | **22** | **10 / 6** | **66 (ledger)** | median 1,002 |
+| **Total** | **31** | **22** | **2** | **6** | **1** | **22** | **10 / 6** | 66 (provider 62) | median 1,002 |
 
-* Matched (all spot-checked, no incorrect match found): Dudhsagar Falls, Chapora Fort, Goa State Museum, Griffith
-  Observatory, Multnomah Falls, British Museum, Tower of London, Royal Ontario Museum, Stanley Park, Australian Museum,
-  Louvre Abu Dhabi, The Dubai Mall, National Museum of Singapore, Rizal Park, Musée d'Orsay, Jardin du Luxembourg,
-  Englischer Garten, Rijksmuseum, Vondelpark, Museo del Prado, Parque del Retiro, Colosseo. Distances 5-323 m.
-* Ambiguous (not served, 30-day cooldown, evidence kept): Gardens by the Bay (BestTime type not verifiable),
-  Galleria degli Uffizi (BestTime returned a differently named record 71 m away; name similarity 0.43).
-* Unsupported (BestTime found no foot-traffic data, HTTP 404): Calangute Beach, Taj Mahal, Bondi Beach, Hyams Beach,
-  Pergamonmuseum (closed for renovation), Islamic Arts Museum Malaysia (catalogue name is the Malay
-  "Muzium Kesenian Islam Malaysia"). Beaches are the weakest category: 0 of 3 beaches had data (Baga Beach also
-  had none in the smoke test).
-* Outage: Butterfly Beach hit the client timeout, which was 20 s at the time. Forecasts take up to 19 s, so the
-  timeout is now 40 s.
-* Live: available at 6 of 10 requests (US, CA, AU, PH, DE, NL). At the other 4 the venue was closed or had no
-  live data. One live call (Goa State Museum, closed) was a real charge before the cached opening hours took
-  effect. Opening hours now prevent such calls.
-* Not in the catalogue under the tested name (0 credits): Batu Caves, Museo Nacional del Prado (found as
-  "Museo del Prado"), Fort Santiago, Lodhi Garden, National Museum of Fine Arts (PH), Kinderdijk.
-* Not tested because the allowance was reached (credits kept for users): about 18 further venues, mostly lesser-known
-  beaches, gorges and parks.
-* Limitations: 31 venues. Do not extrapolate to the 1.2 M catalogue. The sample favours popular venues. Goa beaches
-  and lesser-known nature sites are under-covered by BestTime. Goa venues often lack a locality, so the address was
-  "Goa, India". Live results depend on the local hour of the test.
+* **Matched**, all spot-checked with no incorrect match: Dudhsagar Falls, Chapora Fort, Goa State Museum,
+  Griffith Observatory, Multnomah Falls, British Museum, Tower of London, Royal Ontario Museum, Stanley Park,
+  Australian Museum, Louvre Abu Dhabi, The Dubai Mall, National Museum of Singapore, Rizal Park, Musée d'Orsay,
+  Jardin du Luxembourg, Englischer Garten, Rijksmuseum, Vondelpark, Museo del Prado, Parque del Retiro, Colosseo.
+  Match distances ranged from 5 to 323 m.
+* **Ambiguous** (not served, evidence kept, 30-day cooldown):
+  - Gardens by the Bay: the BestTime type could not be verified.
+  - Galleria degli Uffizi: BestTime returned a differently named record 71 m away (name similarity 0.43).
+* **Unsupported** (BestTime has no foot-traffic data, HTTP 404): Calangute Beach, Bondi Beach, Hyams Beach, the Taj
+  Mahal, the Pergamonmuseum (closed for renovation) and the Islamic Arts Museum Malaysia. All 4 beaches tried had
+  no data, counting Baga Beach in the smoke test. **All of them stay in the ROVA catalogue** (section 5).
+* **Live data**: available at 6 of 10 requests. Two venues were closed (Goa State Museum, and Fort Aguada in the
+  smoke test); three were open without live data (Dudhsagar, Multnomah, Luxembourg).
+* **Limitations**: the sample favours popular venues, and Goa venues often lack a locality, so their address
+  sent to BestTime was "Goa, India". About 18 further venues were not tested, to keep credits for users. Do not
+  extrapolate this sample to the 1.2 M catalogue.
 
-## 4. Performance
+## 4. Cost projections: verification
 
-| Measure | Result | Source |
+### 4.1 What is measured and what is simulated
+
+| Kind | What | Values |
 |---|---|---|
-| Cached crowd response (API in-process, sandbox) | median 7.4-9.0 ms | DB replay, 600 lookups |
-| Uncached response with a mocked provider (ROVA overhead) | median 18-21 ms | DB replay |
-| Real forecast latency | median 1.0 s, range 0.35-19.1 s (n = 30) | coverage |
-| Real live latency | 268-646 ms (n = 10) | coverage |
-| 100 concurrent requests, same uncached venue | 1 forecast + 1 live, all 100 answered | test |
-| Concurrent budget test (12 venues, 6-credit limit) | ≤ 6 credits reserved, the rest `budget_limited` | test |
-| Cache-hit ratio, 100 MAU (mocked month) | concentrated 41-51 %, dispersed 6 % (first-time matching dominates) | DB replay |
-| Provider failures in the sample | 1 timeout (20 s), 0 errors | coverage |
+| **Measured: real provider** | Billing (section 2), coverage (section 3), forecast latency median 1.0 s (0.35-19.1 s, n = 30), live latency 268-646 ms (n = 10) | 42 real requests |
+| **Measured: ROVA code, mocked provider** | 100 concurrent requests → 1 forecast + 1 live. A concurrent budget test stays within its 6-credit limit. Cached API response median 7.4-9.0 ms; uncached ROVA overhead 18-21 ms | tests and `besttime_workload_sim.py` |
+| **Simulated workload through real code** | A 100-MAU month (600 lookups + 210 week views) through the real API, ledger and cache with a mocked provider: concentrated 259-528 credits (5 seeds), dispersed 1,007 (1 seed). Credits are ledger counts against fake provider outcomes | `workload_sim.json` |
+| **Projection (model)** | Monte Carlo replay of the same caching rules for 100-100,000 MAU | `cost_projection.json`, cost policy § 14.1 |
 
-## 5. Financial projections (estimates)
+Calibration: on the 100-MAU simulation pools the model gives 210-421 credits (concentrated, 40 seeds) and
+955-1,099 (dispersed). That brackets the database replay, except one seed (528) where the most-requested venues
+happened to have live data. Live availability drives concentrated costs.
 
-Full table and assumptions: cost policy § 14.1. Pro Usage, no discount, shared cache with demand rules, steady
-month:
+### 4.2 Assumptions
 
-| MAU | Concentrated credits / $ | Dispersed credits / $ | Naive (no cache) credits / $ |
+| Item | Assumption | Basis |
+|---|---|---|
+| Users and demand | 60 % of MAU use crowd information, 10 lookups each per month; 35 % of lookups also open the typical week; lookups fall at 08:00-20:00 venue-local | Founder's workload; the week share is a ROVA estimate |
+| Venue matching | One `forecast_new` per venue on first demand: 2 credits if BestTime has data, 1 if not. Unsupported venues are not retried within the month (30-day cooldown). Ambiguous venues are modelled as supported, which slightly overestimates live calls | Implemented rules; 404 cost measured |
+| Supported share / live share | 60 % / 30 % (base). Sample sensitivity: 71 % / 60 % raises steady 100-MAU use to 645 / 1,343 | Coverage: 22/31 matched, 6/10 live |
+| Live requests | At most one per venue per local clock hour with demand, then shared. No request while the cached week says the venue is closed. 24 h pause after 3 open-hour misses. Charged 1 (conservative, although section 2.3 suggests misses at open venues are free) | Implemented rules |
+| Typical-week refresh | On demand only, when older than 14 days, 2 credits reserved. No scheduled refresh. Proactive live polling disabled | Implemented rules |
+| Alternative enrichment (Quiet Nearby) | **Not modelled.** Upper bound: one Quiet Nearby request with nothing cached costs at most 12 credits (origin 3 + 3 candidates × 3). If 20 % of 100-MAU lookups also opened Quiet Nearby, the month-1 worst case would add ≤ 1,440 credits. Real cost is lower, because the origin is usually cached from the crowd sheet and candidates repeat. To be measured in real usage; the monthly limits cap it | Implemented limit of 3 |
+| Pools | Concentrated: Zipf (s = 1.1) over 2,000 popular venues. Dispersed: Zipf (s = 0.5) over 100,000 venues in 14 countries (500 and 40 venues for the 100-MAU database replay) | Model choice |
+| Prices | Pro Usage $99 + marginal tiers (fetched 2026-12-25); no discount applied | Pricing page |
+
+### 4.3 The 2,220-credit unoptimized baseline (100 MAU)
+
+The baseline counts what an integration without mappings or caching would pay:
+
+* 100 MAU × 60 % = 60 users, × 10 lookups = **600 lookups**.
+* Each lookup: a new forecast by name and address (2) + one live call (1) = 3 credits → **1,800 credits**.
+* 35 % of lookups also open the typical week: 210 × a new forecast (2) → **420 credits**.
+* Total: **2,220 credits**.
+
+The baseline assumes every venue is supported, and it excludes Quiet Nearby. It is a reference point, not a
+real alternative design.
+
+### 4.4 Projected monthly BestTime cost (Pro Usage, steady month, no discount)
+
+| MAU | Concentrated credits / $ | Dispersed credits / $ | Naive credits / $ |
 |---:|---|---|---|
 | 100 | 533 / $104 | 1,253 / $110 | 2,220 / $119 |
 | 1,000 | 2,760 / $124 | 11,369 / $197 | 22,200 / $262 |
 | 10,000 | 11,994 / $201 | 73,727 / $571 | 222,000 / $851 |
 | 100,000 | 36,371 / $347 | 404,099 / $1,033 | 2,220,000 / $2,849 |
 
-* Savings against naive requests: 42-98 % of credits, more as concentration and scale grow.
-* Incremental hosting cost: ≈ $0, because the work fits the planned host. Storage stays under 1.1 GB/month even
-  in the largest dispersed scenario.
-* The free credits cover ≈ 8-18 months at 100 MAU (estimate). After that the $99 Pro base fee dominates at low scale.
-* The 50 % coupon would roughly halve these figures only if it covers both the base fee and usage, which is
-  unconfirmed.
-* AWS credits do not pay for BestTime. Plan A and Plan B are identical here.
+* Incremental hosting cost is about $0; storage stays at or below 1.1 GB/month in the largest case. AWS credits do
+  not cover BestTime, so Plan A and Plan B are identical here. The full table, including month 1 and the "shared
+  cache only" column, is in cost policy § 14.1.
+* With the sample shares (71 % supported, 60 % live), steady costs rise by 1-29 %: for example $105 / $111 at
+  100 MAU, $445 / $1,125 at 100,000 MAU.
 
-## 6. Data rights and restrictions applied
+## 5. Catalogue preservation
 
-The Terms allow use inside the app UI and forbid redistribution or resale. They say nothing on caching, retention,
-attribution or internal analysis. Until BestTime answers, ROVA applies these restrictions:
+BestTime availability never changes the ROVA venue catalogue:
 
-* Normalized values only, overwritten in place, with no history.
-* Live data cleared one day after it expires; typical weeks cleared 60 days after the last refresh.
-* No ML or analysis use.
-* The public OpenData export never contains BestTime data.
-* Attribution "Foot traffic data: BestTime.app" is added wherever BestTime data appears.
+* The BestTime package contains no write to `destinations`; the code was checked and finds none.
+* An unsupported venue keeps its OSM record, status, id and boundary. Its BestTime state is stored only in
+  `besttime_venue_mappings`.
+* Discovery, venue detail and maps never filter on BestTime state.
+* In Quiet Nearby, an unsupported venue stays listed as an `unverified` discovery alternative. It is never
+  claimed to be quieter.
+* New test `test_unsupported_venues_stay_in_the_catalogue`: a beach, a waterfall and a viewpoint without BestTime
+  data stay `active`, stay reachable through the detail endpoint, and stay listed in Quiet Nearby.
+* The real unsupported venues (Calangute, Bondi, Hyams, Baga, the Taj Mahal and others) are unchanged in the
+  catalogue.
 
-Historical data: the API documents only typical-week forecasts plus current-hour live data. Nothing historical was
-bought, stored or synthesized.
+## 6. Data rights applied until BestTime answers
 
-## 7. Tests
+The Terms (§ 5) allow in-app display and forbid redistribution; they do not address caching, retention,
+attribution or internal analysis. Until BestTime answers, ROVA applies these rules:
 
-* Backend suite: **413 passed**, 0 failed (real PostGIS 3.4.3, 2026-12-26). The BestTime tests are 94: adapter and
-  matching 67, service and API 27.
-* Lint and format: clean. OpenAPI is regenerated and passes `--check`. The migration round trip is exercised by the
-  test harness (downgrade base → upgrade head).
-* No real BestTime request runs in tests or CI: tests use `service.set_client()` fakes and synthetic fixtures that
-  copy the real schema.
+* Only normalized values are stored, overwritten in place, with no history.
+* Live readings are deleted one day after they expire.
+* Typical weeks are deleted 60 days after the last refresh.
+* No analysis or ML use.
+* Attribution "Foot traffic data: BestTime.app" is shown with the data.
+* BestTime data is never included in OpenData or in the catalogue dump.
 
-## 8. Outstanding decisions (founder, provider or external)
+The API documents no historical data beyond the typical week. Nothing historical was bought, stored or
+synthesized.
 
-1. Send, or edit and send, `BESTTIME_CLARIFICATION_EMAIL.md`, which asks about live entitlement, credit costs,
-   caching, retention, attribution and internal analysis.
-2. Choose a plan before the free credits run out: Pro Usage is recommended (live included); Pro Venues fits only
-   if demand stays within about 50 venues a month. Also decide on redeeming the coupon once BestTime confirms its
+## 7. Tests and CI
+
+* Local run: **415 passed**, 0 failed, on real PostGIS 3.4.3 (96 BestTime tests: 67 adapter/matching, 29
+  service/API). Lint and format are clean; `export_openapi.py --check` passes; the 0011 migration was tested
+  down to 0010 and back up.
+* CI on the first PR #5 commit `d0a0056` **failed** in `test_hundred_concurrent_requests_one_upstream_call`
+  (2 live calls instead of 1). The cause was a real race. A request that read the cache before the first leader
+  finished could become leader after the first leader released its marker, and then paid again. The fix: every
+  leader re-reads the cache before calling the provider. It is covered by the deterministic test
+  `test_late_leader_rechecks_cache_before_calling` and by 15 repeated concurrency runs. CI on the closure commit
+  is recorded in the PR #5 description.
+* No real BestTime request runs in tests or CI. The tests use `service.set_client()` fakes and synthetic fixtures
+  with the real schema.
+
+## 8. Outstanding items
+
+### A. Founder approvals (production)
+
+1. **Plan after the free credits.** Pro Usage is recommended because it includes live data; Pro Venues fits only
+   if demand stays within about 50 venues a month. Decide on redeeming the coupon only after BestTime confirms its
    scope.
-3. Approve any increase of the ROVA credit limits above the Sprint 2 allowance before launch (currently 100/100
-   per month).
-4. Kiro Local: Android sends `fetch=demand` only from the crowd sheet and the typical-week view, and shows
-   attributions (no UI redesign).
-5. Provide a durable, authorized location for the ≈ 1.8 GB catalogue dump so future sandboxes restore it instead of
-   re-importing 40 GB. Restoring is also required to keep the Sprint 1 venue UUIDs. This sandbox's rebuild produced
-   new UUIDs; production must restore from a dump, not re-import.
+2. Raising ROVA's credit limits above the Sprint 2 allowance (currently 100/100 per month) before launch.
+3. **Backup location**: approve the private release asset in `TirthC27/ROVA` (recommended, $0) or R2 or S3, and
+   the upload. Adopt the Sprint 2 dump as the venue-id baseline (`../DATABASE_RESTORE.md` § 4).
+4. Approve sending the clarification e-mail.
+5. Hand `KIRO_LOCAL_PROMPT_0.8.0.md` to Kiro Local.
+6. Optional: use query credits for typical-week reads (section 2.5) instead of forecast refreshes.
+
+### B. Provider clarification (BestTime, `BESTTIME_CLARIFICATION_EMAIL.md`)
+
+Live entitlement and credit expiry; exact costs and the five billing differences in section 2.4; caching
+durations; retention; historical data; attribution wording; internal analysis and ML; long-term storage of venue
+ids; scope of the coupon.
+
+### C. Known technical limits (no action needed for closure)
+
+* The circuit breaker and the concurrency limit are per process.
+* The Quiet Nearby credit impact is bounded but not measured.
+* Goa venues without a locality produce coarse queries.
+* The catalogue rebuild exposed a slow admin-attribution step, which is documented and not fixed here
+  (`../venues/PRODUCTION_REPRODUCIBILITY.md`).

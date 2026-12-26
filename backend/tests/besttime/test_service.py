@@ -550,3 +550,44 @@ async def test_repeated_missing_live_data_triggers_live_cooldown(client, session
     n = fake.count("live")
     await _demand(client, did)
     assert fake.count("live") == n
+
+
+async def test_late_leader_rechecks_cache_before_calling(client, session, fake):  # noqa: ANN001
+    """A request that read the cache before another request finished must not pay again when it becomes leader."""
+    from app.domains.discovery.models import Destination
+
+    did = await _dest(session)
+    stale_mapping = await service._get_mapping(session, did)  # snapshot: unmapped, attempts 0
+    snapshot = BestTimeMapping(destination_id=did, state="unmapped", attempts=stale_mapping.attempts)
+    await _demand(client, did)  # another request completes match + live
+    assert (fake.count("forecast_new"), fake.count("live")) == (1, 1)
+    dest = await session.get(Destination, did)
+    demand = service.Demand(trigger="destination_view")
+    out = service.Outcome("unmapped")
+    await service._match(session, dest, snapshot, demand, out)
+    venue = await session.get(BestTimeVenue, "ven_TEST_FORT_0001", populate_existing=True)
+    stale_venue = BestTimeVenue(venue_id=venue.venue_id, week_fetched_at=None, live_valid_until=None)
+    await service._refresh_live(session, dest, stale_venue, demand, service.Outcome("matched"))
+    await service._refresh_week(session, dest, stale_venue, demand, service.Outcome("matched"))
+    assert (fake.count("forecast_new"), fake.count("live"), fake.count("forecast_refresh")) == (1, 1, 0)
+
+
+async def test_unsupported_venues_stay_in_the_catalogue(client, session, fake):  # noqa: ANN001
+    """BestTime having no data never removes or hides a ROVA venue (beach, waterfall, viewpoint, ...)."""
+    fake.forecast = "unavailable"
+    ids = [
+        await _dest(session, "Quiet Beach", 15.40, 73.70, "beach"),
+        await _dest(session, "Hidden Falls", 15.41, 73.71, "waterfall"),
+        await _dest(session, "Cliff Viewpoint", 15.42, 73.72, "viewpoint"),
+    ]
+    for d in ids:
+        item = (await _demand(client, d))["items"][0]
+        assert item["status"] == "unavailable" and item["reason"] == "unsupported_venue"
+    rows = await f.raw(session, "select status from destinations where id = any(:i)", i=ids)
+    assert [r[0] for r in rows] == ["active"] * 3
+    for d in ids:
+        assert (await client.get(f"/api/v1/destinations/{d}")).status_code == 200
+    r = await client.get("/api/v1/quiet-nearby", params={"lat": 15.41, "lon": 73.71})
+    shown = {a["destination_id"] for a in r.json()["alternatives"]}
+    assert {str(d) for d in ids} <= shown
+    assert all(a["verification"] == "unverified" for a in r.json()["alternatives"] if a["destination_id"] in shown)

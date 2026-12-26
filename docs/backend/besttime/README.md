@@ -14,9 +14,9 @@ https://besttime.app/terms (fetched 2026-12-25), plus controlled real requests (
 
 | Operation | Endpoint | Key | Credits (docs) | Bucket (measured) | ROVA reserves |
 |---|---|---|---|---|---|
-| New forecast by name + address | `POST /forecasts?venue_name&venue_address` | private | 2 success, 1 unsuccessful (server errors free) | forecast | 2 |
+| New forecast by name + address | `POST /forecasts?venue_name&venue_address` | private | 2 success, 1 unsuccessful (server errors free) | forecast; measured 2 / 1; a client timeout after 20 s was charged 1 | 2 |
 | Forecast refresh by venue id | `POST /forecasts?venue_id` | private | pricing page: 1; docs table: 2 | forecast (assumed) | 2 (founder rule until billing confirms) |
-| Live | `POST /forecasts/live?venue_id` | private | 1 | forecast | 1 |
+| Live | `POST /forecasts/live?venue_id` | private | 1 | forecast; measured 1 with data and when closed, **0 inferred** when open without live data | 1 |
 | Query week | `GET /forecasts/week?venue_id` | public | 1 ("free within one day of a forecast" per docs) | query, **charged 1 within the day** | not used |
 | Key status / balance | `GET /keys/{private_key}` | private | free (balance unchanged across repeated calls) | none | 0 |
 | Venue search / filter | not used | | 1 per 20 venues + 2 per auto-forecast venue | | blocked by design |
@@ -161,4 +161,6 @@ Defaults equal the founder-approved Sprint 2 validation allowance. Raising any l
 
 ## 8. Open provider questions
 
-Draft e-mail: `BESTTIME_CLARIFICATION_EMAIL.md` (not sent).
+Final draft for founder review: `BESTTIME_CLARIFICATION_EMAIL.md` (not sent). Billing reconciliation and the
+behaviour that differs from the documentation: `SPRINT2_REPORT.md` § 2. Android: `KIRO_LOCAL_PROMPT_0.8.0.md`.
+Catalogue backup and restore: `../DATABASE_RESTORE.md`. BestTime unavailability never removes or hides a ROVA venue.

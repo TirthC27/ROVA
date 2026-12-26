@@ -591,6 +591,7 @@ def _error_reason(err: BestTimeError) -> str:
 async def _match(session: AsyncSession, dest: Destination, m: BestTimeMapping, demand: Demand, out: Outcome) -> None:
     s = get_settings()
     now = utcnow()
+    seen_attempts = m.attempts
     rv = await rova_venue(session, dest)
     ok, why = matching.is_eligible(rv)
     if not ok:
@@ -611,6 +612,12 @@ async def _match(session: AsyncSession, dest: Destination, m: BestTimeMapping, d
         return
 
     async def run() -> str:
+        # Re-check as leader: another request may have finished the match after our cache read (no second charge).
+        await _end_tx(session)
+        m_now = await session.get(BestTimeMapping, dest.id, populate_existing=True)
+        if m_now is not None and (m_now.attempts > seen_attempts or m_now.state == "matched"):
+            await credits.count(session, "forecast_new", "deduplicated")
+            return "deduplicated"
         if not await _abuse_ok(demand):
             return "request_limited"
         try:
@@ -793,9 +800,15 @@ async def _refresh_week(
     session: AsyncSession, dest: Destination, venue: BestTimeVenue, demand: Demand, out: Outcome
 ) -> None:
     now = utcnow()
+    seen_week = venue.week_fetched_at
     vid = venue.venue_id
 
     async def run() -> str:
+        await _end_tx(session)
+        v_now = await session.get(BestTimeVenue, vid, populate_existing=True)
+        if v_now is not None and v_now.week_fetched_at != seen_week:
+            await credits.count(session, "forecast_refresh", "deduplicated")
+            return "ok"
         if not await _abuse_ok(demand):
             return "request_limited"
         try:
@@ -840,6 +853,11 @@ async def _refresh_live(
     vid = venue.venue_id
 
     async def run() -> str:
+        await _end_tx(session)
+        v_now = await session.get(BestTimeVenue, vid, populate_existing=True)
+        if v_now is not None and v_now.live_valid_until is not None and v_now.live_valid_until > utcnow():
+            await credits.count(session, "live", "deduplicated")
+            return "ok"
         if not await _abuse_ok(demand):
             return "request_limited"
         try:

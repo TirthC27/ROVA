@@ -399,6 +399,7 @@ Nothing in this list may be done by an agent without a recorded founder decision
 | Any paid service, any new external service, any permanent compute | Both | Always required |
 | BestTime use within the free credits; Sprint 2 testing allowance 100 forecast + 100 query credits (founder follow-up 2026-12-25; supersedes the brief's initial 1,000 + 1,000) | Sprint 2 | **Approved** (founder, Sprint 2 brief 2026-12-25). Used: 71 forecast + 1 query (provider balance) |
 | Any BestTime paid plan (Basic / Pro Usage / Pro Venues), coupon redemption, or raising the ROVA credit limits (`ROVA_BESTTIME_*_LIMIT`) above the Sprint 2 allowance | Launch | **Open.** Not done |
+| Catalogue dump storage (`docs/backend/DATABASE_RESTORE.md`): recommended a draft release asset in the private repo `TirthC27/ROVA` ($0, < 2 GiB per file); alternatives R2 / S3. The dump holds OSM catalogue data only (no user or BestTime data) | Both | **Open.** Not uploaded |
 | BestTime written clarification (live entitlement, costs, caching, retention, attribution, internal analysis): draft `docs/backend/besttime/BESTTIME_CLARIFICATION_EMAIL.md` | Launch | **Open.** Draft ready, not sent |
 | Any other paid crowd provider | — | Not requested |
 
@@ -665,6 +666,13 @@ the second month (venues already matched). Pro Usage prices, marginal tiers, fet
   40 seeds) and 955-1,099 (dispersed). The database replay through the real API (`besttime_workload_sim.py`, mocked
   provider) gave 259-449 (5 seeds) and 1,007 (1 seed): consistent. One earlier seed gave 528 because 9 of 30
   supported venues had live data, including the most requested ones; live share dominates concentrated costs.
+* Baseline 2,220 (100 MAU) = 600 lookups × (forecast 2 + live 1) + 210 week views × forecast 2. Quiet Nearby
+  enrichment is **not modelled**; bound ≤ 12 credits per uncached request (origin + 3 candidates). Sensitivity with
+  the sample shares (71 % supported, 60 % live): steady cost +1-29 % (e.g. 645 / 1,343 credits at 100 MAU).
+  Measured vs simulated vs projected values: `docs/backend/besttime/SPRINT2_REPORT.md` § 4.
+* Bucket lifespan: live and forecasts draw on the forecast bucket (9,929 left): ≈ 15-19 months at 100 MAU
+  concentrated, 7-8 months dispersed, ≈ 3 / < 1 month at 1,000 MAU. The query bucket (9,999) is not used by the
+  current design.
 * Additional compute: none. All BestTime work is a few PostgreSQL rows per request on the existing API/DB host
   (§ 13.3). Redis is not needed. Storage grows ≈ 3 KB per mapped venue plus ≈ 0.4 KB per provider call per month
   of ledger (kept). At 100,000 dispersed MAU ≈ 1.1 GB/month including the demand table (90-day retention): inside
@@ -752,7 +760,10 @@ Environment: Kiro sandbox (not production hardware). Real provider requests only
    uncached venue: 1 forecast + 1 live (tested). Real credits saved during development: all automated, concurrency
    and load tests used mocks (0 credits).
 5. **Scaling needs (§ 9).** No trigger fired. Three BestTime triggers added.
-6. **Outstanding founder decisions (§ 11).** BestTime paid plan choice (after free credits), coupon scope and
+6. **Closure review (2026-12-26).** Reconciled per operation: live charged to the forecast bucket; documentation
+   differences (week query charged within one day, open-venue live without data apparently free, a client
+   timeout charged 1) recorded in `besttime/SPRINT2_REPORT.md` § 2.4. No further real requests.
+7. **Outstanding founder decisions (§ 11).** BestTime paid plan choice (after free credits), coupon scope and
    redemption, sending the clarification e-mail, raising ROVA credit limits beyond the Sprint 2 allowance, a durable
    authorized location for the catalogue dump, and the Android `fetch=demand` update (Kiro Local).
 
