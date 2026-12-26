@@ -443,8 +443,8 @@ Each item is labelled. Sandbox means the 8-vCPU shared VM.
 
 ## Sprint status
 
-**Overall: partially complete.** The implementation, the contract, the local tests and the documentation are done on
-this branch. CI, the pull request and physical-device validation are not done. The release is also blocked by external
+**Overall: partially complete.** The implementation, the contract, the local tests, the documentation, backend CI and
+the pull request are done. Physical-device validation is not done. The release is also blocked by external
 approvals.
 
 **PR link:** https://github.com/TirthC27/ROVA/pull/7 (PR #7, head `557a1fb6a4d25cc47ee94abc4416c7a496798dfa` at the time of opening)
@@ -464,9 +464,9 @@ Checklist from directive §7:
 | Infrastructure cost policy updated | Done on this branch | §9, §11, §12, §13.1, §14.2, §16.3. Merge conflict with PR #6 expected |
 | API contract synchronized | Done | 0.9.0. Export and docs checks clean. Android pin matches |
 | Sprint 1 and Sprint 2 functionality preserved | Suite passes | Full backend suite includes Sprint 1 and 2 tests. Smoke script not run |
-| CI green | Not confirmed | CI: checked on the PR after push; the result is recorded in the PR description |
+| CI green | Done (backend workflow) | `backend.yml` runs 51972640675 (push) and 51972642835 (pull_request) succeeded on `e93a8be`. No Android CI workflow exists in the repository |
 | Sprint 3 report completed | Done | This document |
-| Pull request created or updated | Pending | `pr` step |
+| Pull request created or updated | Done | https://github.com/TirthC27/ROVA/pull/7 |
 
 **Items that do not block the code but block release or claims**
 
