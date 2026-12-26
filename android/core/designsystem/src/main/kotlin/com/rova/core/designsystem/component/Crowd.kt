@@ -20,7 +20,9 @@ import com.rova.core.designsystem.R
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdDisplayState
 import com.rova.core.model.CrowdLevel
+import com.rova.core.model.displayState
 
 /** Semantic colour for a crowd level. Never a brand accent. */
 @Composable
@@ -63,32 +65,50 @@ fun RovaCrowdMeter(
     }
 }
 
+/** The words for a crowd state. A typical or closed state never reads as current activity. */
+@Composable
+fun crowdStateLabel(state: CrowdDisplayState): String = stringResource(
+    when (state) {
+        is CrowdDisplayState.Live -> levelRes(state.level)
+        is CrowdDisplayState.Rova -> levelRes(state.level)
+        is CrowdDisplayState.Typical -> when (state.level) {
+            CrowdLevel.LOW -> R.string.rova_ds_crowd_typically_quiet
+            CrowdLevel.MODERATE -> R.string.rova_ds_crowd_typically_moderate
+            CrowdLevel.HIGH -> R.string.rova_ds_crowd_typically_busy
+            CrowdLevel.UNKNOWN -> R.string.rova_ds_crowd_unknown
+        }
+        CrowdDisplayState.Closed -> R.string.rova_ds_crowd_closed
+        CrowdDisplayState.TypicallyClosed -> R.string.rova_ds_crowd_typically_closed
+        CrowdDisplayState.TemporarilyUnavailable -> R.string.rova_ds_crowd_temporarily_unavailable
+        CrowdDisplayState.Unavailable -> R.string.rova_ds_crowd_unknown
+    },
+)
+
+private fun levelRes(level: CrowdLevel): Int = when (level) {
+    CrowdLevel.LOW -> R.string.rova_ds_crowd_low
+    CrowdLevel.MODERATE -> R.string.rova_ds_crowd_moderate
+    CrowdLevel.HIGH -> R.string.rova_ds_crowd_high
+    CrowdLevel.UNKNOWN -> R.string.rova_ds_crowd_unknown
+}
+
 /**
  * Crowd badge: semantic colour dot plus a text label (colour is never the only signal).
- * Unavailable/insufficient data is labelled as such, never as "Low".
+ * Unavailable/insufficient data is labelled as such, never as "Low". Only a current value is coloured.
  */
 @Composable
 fun CrowdBadge(condition: CrowdCondition?, modifier: Modifier = Modifier) {
-    val usable = condition?.isUsable == true
-    val level = if (usable) condition!!.level else CrowdLevel.UNKNOWN
-    val label = if (usable) {
-        stringResource(
-            when (level) {
-                CrowdLevel.LOW -> R.string.rova_ds_crowd_low
-                CrowdLevel.MODERATE -> R.string.rova_ds_crowd_moderate
-                CrowdLevel.HIGH -> R.string.rova_ds_crowd_high
-                CrowdLevel.UNKNOWN -> R.string.rova_ds_crowd_unknown
-            },
-        )
-    } else {
-        stringResource(R.string.rova_ds_crowd_unknown)
-    }
+    val state = condition.displayState()
+    val label = crowdStateLabel(state)
     val qualifier = when (condition?.classification) {
         CrowdClassification.ESTIMATED -> stringResource(R.string.rova_ds_crowd_estimated)
         CrowdClassification.PREDICTED -> stringResource(R.string.rova_ds_crowd_predicted)
         else -> null
     }
-    val text = if (qualifier != null && usable) "$label · $qualifier" else label
+    val text = when {
+        state is CrowdDisplayState.Live -> "${stringResource(R.string.rova_ds_crowd_live)} · $label"
+        state is CrowdDisplayState.Rova && qualifier != null -> "$label · $qualifier"
+        else -> label
+    }
     Row(
         modifier = modifier
             .background(RovaTheme.colors.surfaceCard, RovaTheme.shapes.pill)
@@ -97,7 +117,7 @@ fun CrowdBadge(condition: CrowdCondition?, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.size(8.dp).background(crowdColor(level), CircleShape))
+        Box(Modifier.size(8.dp).background(crowdColor(state.currentLevel ?: CrowdLevel.UNKNOWN), CircleShape))
         Text(text = text, style = RovaTheme.typography.label, color = RovaTheme.colors.textPrimary)
     }
 }

@@ -24,7 +24,7 @@
     <string name="qn_crowd_confidence_high">High confidence</string>
     <string name="qn_crowd_as_of">As of %1$s</string>
     <string name="qn_crowd_stale_as_of">Out of date, as of %1$s</string>
-    <string name="qn_crowd_unavailable">Crowd unavailable</string>
+    <string name="qn_crowd_unavailable">Crowd data unavailable</string>
     <string name="qn_crowd_reason_insufficient">Not enough recent evidence.</string>
     <string name="qn_crowd_reason_no_recent">No recent data.</string>
     <string name="qn_crowd_reason_stale">The last value is out of date.</string>
@@ -45,7 +45,7 @@
     <string name="qn_alternatives_title">Alternatives nearby</string>
     <string name="qn_label_quieter">Quieter Alternative</string>
     <string name="qn_label_low_now">Low crowd now</string>
-    <string name="qn_label_unverified">Crowd unavailable</string>
+    <string name="qn_label_unverified">Nearby alternative — crowd information unavailable</string>
     <string name="qn_alternatives_unverified_only">No verified quieter place right now. These nearby places have no current crowd evidence.</string>
     <string name="qn_alternatives_none">No alternatives found nearby.</string>
     <string name="qn_alternatives_unavailable">Alternatives could not be loaded.</string>
@@ -60,6 +60,10 @@
 
     <!-- Crowd insights (INV-QN-03). -->
     <string name="ci_title">Crowd Insights</string>
+    <string name="ci_community_activity">Recent activity from participating ROVA users: %1$s</string>
+    <string name="ci_community_band_10">10–24</string>
+    <string name="ci_community_band_25">25–99</string>
+    <string name="ci_community_band_100">100 or more</string>
     <string name="ci_close">Close</string>
     <string name="ci_today">Today</string>
     <string name="ci_tomorrow">Tomorrow</string>

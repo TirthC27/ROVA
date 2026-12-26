@@ -1,22 +1,15 @@
 package com.rova.feature.quietnearby
 
-import com.rova.core.designsystem.component.RovaArtwork
-import androidx.compose.ui.graphics.Color
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.clip
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.window.Dialog
-import androidx.compose.foundation.layout.BoxWithConstraints
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,6 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
@@ -39,7 +35,9 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.NorthEast
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Route
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -48,57 +46,65 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.rova.core.common.ui.UiState
+import com.rova.core.designsystem.R as DsR
 import com.rova.core.designsystem.component.PhotoUnavailable
+import com.rova.core.designsystem.component.RovaArtwork
 import com.rova.core.designsystem.component.RovaBackground
 import com.rova.core.designsystem.component.RovaCard
 import com.rova.core.designsystem.component.RovaCompactDialog
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.font.FontWeight
-import kotlinx.coroutines.launch
 import com.rova.core.designsystem.component.RovaSkeletonCard
 import com.rova.core.designsystem.component.RovaStateView
 import com.rova.core.designsystem.component.RovaStatusBanner
 import com.rova.core.designsystem.component.StateViewKind
+import com.rova.core.designsystem.component.crowdStateLabel
 import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.model.CrowdDisplayState
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.Photo
+import com.rova.core.model.creditsBestTime
+import com.rova.core.model.displayState
 import com.rova.core.ui.MainTabHeader
 import com.rova.core.ui.UiStateContent
 import com.rova.core.ui.VenueDataCredit
+import java.time.Instant
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 data class QuietNearbyActions(
     val onNotifications: () -> Unit,
@@ -328,8 +334,8 @@ private fun QuietNearbyContentList(
                 }
             }
             Box(Modifier.fillMaxWidth().height(v * 150).padding(horizontal = u * 32), contentAlignment = Alignment.Center) {
-                val alternatives = page?.alternatives.orEmpty().let { all ->
-                    all.filter { it.photo != null }.ifEmpty { all }
+                val alternatives = page?.alternatives.orEmpty().map { it.at(Instant.now()) }.let { all ->
+                    all.filter { it.photo != null || it.label != AlternativeLabel.UNVERIFIED }.ifEmpty { all }
                 }
                 if (alternatives.isNotEmpty()) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -507,12 +513,18 @@ private fun AlternativeCard(item: AlternativeItem, compact: Boolean, referenceNa
                 PhotoOrPlaceholder(item.photo, item.name)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                AlternativeLabelRow(item.label)
+                AlternativeLabelRow(item.label, item.crowd)
                 Text(item.name, style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val distance = item.distanceMeters?.let { stringResource(R.string.qn_distance_km, formatKm(it)) }
                     ?: item.distanceFromReferenceMeters?.takeIf { referenceName != null }
                         ?.let { stringResource(R.string.qn_distance_from, formatKm(it), referenceName!!) }
-                distance?.let { Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                val temporary = if ((item.crowd.displayState() as? CrowdDisplayState.Typical)?.liveTemporarilyUnavailable == true) {
+                    stringResource(DsR.string.rova_ds_crowd_temporarily_unavailable)
+                } else null
+                val credit = if (item.crowd.creditsBestTime()) stringResource(DsR.string.rova_ds_crowd_besttime_credit) else null
+                val details = listOfNotNull(distance, temporary, credit)
+                if (details.isNotEmpty()) Text(details.joinToString(" · "), style = RovaTheme.typography.labelSmall,
+                    color = RovaTheme.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = RovaTheme.semantic.success, modifier = Modifier.size(32.dp).background(RovaTheme.semantic.success.copy(alpha = .17f), CircleShape).padding(6.dp))
         }
@@ -520,18 +532,21 @@ private fun AlternativeCard(item: AlternativeItem, compact: Boolean, referenceNa
 }
 
 @Composable
-private fun AlternativeLabelRow(label: AlternativeLabel) {
-    val text = stringResource(
-        when (label) {
-            AlternativeLabel.QUIETER -> R.string.qn_label_quieter
-            AlternativeLabel.LOW_NOW -> R.string.qn_label_low_now
-            AlternativeLabel.UNVERIFIED -> R.string.qn_label_unverified
-        },
-    )
+private fun AlternativeLabelRow(label: AlternativeLabel, crowd: com.rova.core.model.CrowdCondition?) {
+    val state = crowd.displayState()
+    val text = when (label) {
+        AlternativeLabel.QUIETER -> stringResource(R.string.qn_label_quieter)
+        AlternativeLabel.LOW_NOW -> stringResource(R.string.qn_label_low_now)
+        AlternativeLabel.UNVERIFIED -> when (state) {
+            is CrowdDisplayState.Typical, CrowdDisplayState.TypicallyClosed,
+            CrowdDisplayState.TemporarilyUnavailable -> crowdStateLabel(state)
+            else -> stringResource(R.string.qn_label_unverified)
+        }
+    }
     val color = if (label == AlternativeLabel.UNVERIFIED) RovaTheme.colors.textSecondary else RovaTheme.semantic.success
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (label != AlternativeLabel.UNVERIFIED) Icon(Icons.Outlined.Eco, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
-        Text(text, style = RovaTheme.typography.labelSmall, color = color)
+        Text(text, style = RovaTheme.typography.labelSmall, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

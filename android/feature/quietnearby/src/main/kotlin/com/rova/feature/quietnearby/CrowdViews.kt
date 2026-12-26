@@ -28,9 +28,12 @@ import com.rova.core.designsystem.component.RovaCrowdMeter
 import com.rova.core.model.CrowdLevel
 import com.rova.core.designsystem.component.RovaPillTag
 import com.rova.core.designsystem.component.RovaTagStyle
+import com.rova.core.designsystem.component.crowdStateLabel
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.ConfidenceLevel
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdDisplayState
+import com.rova.core.model.creditsBestTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -48,42 +51,57 @@ internal fun CrowdSummary(condition: CrowdCondition?, modifier: Modifier = Modif
             if (facts.level != null) {
                 CrowdBadge(condition)
             } else {
-                RovaPillTag(stringResource(R.string.qn_crowd_unavailable), style = RovaTagStyle.Surface)
+                RovaPillTag(crowdStateLabel(facts.state), style = RovaTagStyle.Surface)
             }
             facts.confidence?.let { RovaPillTag(confidenceLabel(it), style = RovaTagStyle.Muted) }
         }
+        CrowdSourceNotes(condition, facts.state)
         CrowdFootnote(facts)
     }
 }
 
+/** "Live data temporarily unavailable" beside a typical value, and the BestTime.app credit. */
 @Composable
-private fun levelLabel(level: CrowdLevel?): String = stringResource(
-    when (level) {
-        CrowdLevel.LOW -> DsR.string.rova_ds_crowd_low
-        CrowdLevel.MODERATE -> DsR.string.rova_ds_crowd_moderate
-        CrowdLevel.HIGH -> DsR.string.rova_ds_crowd_high
-        CrowdLevel.UNKNOWN, null -> R.string.qn_crowd_unavailable
-    },
-)
+private fun CrowdSourceNotes(condition: CrowdCondition?, state: CrowdDisplayState) {
+    val lines = listOfNotNull(
+        if ((state as? CrowdDisplayState.Typical)?.liveTemporarilyUnavailable == true) {
+            stringResource(DsR.string.rova_ds_crowd_temporarily_unavailable)
+        } else null,
+        if (condition.creditsBestTime()) stringResource(DsR.string.rova_ds_crowd_besttime_credit) else null,
+    )
+    lines.forEach { Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary) }
+}
 
 /** Frosted crowd panel on the hero photo (reference: "High Crowd" with the bar gauge). */
 @Composable
 internal fun HeroCrowdBadge(condition: CrowdCondition?, compact: Boolean = false) {
     val facts = crowdFacts(condition)
-    val text = levelLabel(facts.level)
+    val state = facts.state
+    val lines = listOfNotNull(
+        if (state is CrowdDisplayState.Live) stringResource(DsR.string.rova_ds_crowd_live) else null,
+        crowdStateLabel(state),
+        if ((state as? CrowdDisplayState.Typical)?.liveTemporarilyUnavailable == true) {
+            stringResource(DsR.string.rova_ds_crowd_temporarily_unavailable)
+        } else null,
+    )
+    val credit = if (condition.creditsBestTime()) stringResource(DsR.string.rova_ds_crowd_besttime_credit) else null
+    val description = (lines + listOfNotNull(credit)).joinToString(", ")
     Column(
         Modifier
             .background(Color.Black.copy(alpha = 0.48f), RoundedCornerShape(16.dp))
             .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
             .padding(horizontal = 10.dp, vertical = 8.dp)
-            .semantics(mergeDescendants = true) { contentDescription = text },
+            .semantics(mergeDescendants = true) { contentDescription = description },
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(Icons.Outlined.Groups, contentDescription = null, tint = RovaTheme.colors.onScrim, modifier = Modifier.size(18.dp))
-            Text(text, style = RovaTheme.typography.label, color = RovaTheme.colors.onScrim)
+            Column {
+                lines.forEach { Text(it, style = RovaTheme.typography.label, color = RovaTheme.colors.onScrim) }
+            }
         }
         facts.level?.let { RovaCrowdMeter(it, barWidth = 7.dp, maxHeight = if (compact) 12.dp else 17.dp, emptyColor = Color.White.copy(alpha = 0.45f)) }
+        credit?.let { Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.onScrim) }
     }
 }
 
@@ -109,13 +127,21 @@ internal fun CompactCrowd(condition: CrowdCondition?) {
     val facts = crowdFacts(condition)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         facts.level?.let { RovaCrowdMeter(it, barWidth = 2.dp, maxHeight = 12.dp) }
-        val label = when (facts.level) {
-            CrowdLevel.LOW -> R.string.qn_short_low
-            CrowdLevel.MODERATE -> R.string.qn_short_moderate
-            CrowdLevel.HIGH -> R.string.qn_short_high
-            else -> R.string.qn_crowd_unavailable
+        val short = when (facts.level) {
+            CrowdLevel.LOW -> stringResource(R.string.qn_short_low)
+            CrowdLevel.MODERATE -> stringResource(R.string.qn_short_moderate)
+            CrowdLevel.HIGH -> stringResource(R.string.qn_short_high)
+            else -> null
         }
-        Text(stringResource(label), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textPrimary, maxLines = 2)
+        val label = when {
+            short == null -> crowdStateLabel(facts.state)
+            facts.state is CrowdDisplayState.Live -> stringResource(DsR.string.rova_ds_crowd_live_level, short)
+            else -> short
+        }
+        val text = if (condition.creditsBestTime()) {
+            label + "\n" + stringResource(DsR.string.rova_ds_crowd_besttime_credit)
+        } else label
+        Text(text, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textPrimary, maxLines = 2)
     }
 }
 
@@ -125,7 +151,8 @@ internal fun CrowdFootnote(facts: CrowdFacts) {
         facts.asOf?.let {
             stringResource(if (facts.stale) R.string.qn_crowd_stale_as_of else R.string.qn_crowd_as_of, crowdTimeFormatter.format(it))
         },
-        facts.unavailableReason?.let { reasonText(it) },
+        // A typical, closed or temporary state already says why there is no current value.
+        facts.unavailableReason?.takeIf { facts.state == CrowdDisplayState.Unavailable }?.let { reasonText(it) },
     )
     lines.forEach { Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary) }
 }
