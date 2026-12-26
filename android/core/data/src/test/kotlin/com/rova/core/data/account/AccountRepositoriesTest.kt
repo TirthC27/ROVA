@@ -4,6 +4,8 @@ import app.cash.turbine.test
 import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
 import com.rova.core.data.preferences.hostPreferencesDataStore
+import com.rova.core.data.presence.ConsentWithdrawals
+import com.rova.core.data.presence.FakeWithdrawalScheduler
 import com.rova.core.data.presence.VenuePresence
 import com.rova.core.data.presence.VenuePresenceSetup
 import com.rova.core.data.testing.DataTestHarness
@@ -72,7 +74,9 @@ class AccountRepositoriesTest {
     private fun TestScope.newProfileRepository(): NetworkProfileRepository {
         val h = DataTestHarness(server, backgroundScope).also { harness = it }
         preferences = RovaPreferencesDataSource(hostPreferencesDataStore(backgroundScope, File(tmp.root, "prefs.preferences_pb")))
-        return NetworkProfileRepository(h.service<ProfileService>(), h.cache, preferences, { presence })
+        val withdrawals =
+            ConsentWithdrawals({ h.service<ProfileService>() }, preferences, h.tokenSource, FakeWithdrawalScheduler(), h.cache)
+        return NetworkProfileRepository(h.service<ProfileService>(), h.cache, preferences, { presence }, withdrawals)
     }
 
     @Test
@@ -125,6 +129,7 @@ class AccountRepositoriesTest {
         assertEquals(1, withdrawals)
         assertFalse(preferences.data.first().crowdContributionConsent)
         assertTrue(preferences.data.first().contributionRevoked)
+        assertEquals(1, preferences.pendingWithdrawals.first().size)
 
         assertEquals(DataResult.Failure(RovaError.Offline), repository.setConsent(ConsentPurpose.LOCATION_CONTRIBUTION, true, "2026-12"))
         assertFalse(preferences.data.first().crowdContributionConsent)
@@ -136,6 +141,7 @@ class AccountRepositoriesTest {
         assertTrue(profile.consent(ConsentPurpose.LOCATION_CONTRIBUTION)!!.granted)
         assertTrue(preferences.data.first().crowdContributionConsent)
         assertFalse(preferences.data.first().contributionRevoked)
+        assertTrue(preferences.pendingWithdrawals.first().isEmpty())
         val put = harness.takeRequest()
         assertEquals("/api/v1/me/location-authorization", put.url.encodedPath)
         assertEquals("{\"granted\":true,\"disclosure_version\":\"2026-12\"}", put.body!!.utf8())

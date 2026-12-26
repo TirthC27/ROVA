@@ -5,6 +5,7 @@ import com.rova.core.data.testing.DataTestHarness
 import com.rova.core.data.testing.error
 import com.rova.core.data.testing.json
 import com.rova.core.location.device.RawFix
+import com.rova.core.network.RovaJson
 import com.rova.core.network.service.CrowdService
 import com.rova.core.network.service.GeofenceService
 import kotlinx.coroutines.CoroutineScope
@@ -12,10 +13,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonObject
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import okio.Buffer
+import okio.GzipSink
+import okio.buffer
 import okhttp3.Headers
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -102,12 +107,15 @@ internal class Backend : Dispatcher() {
     var presenceStatus = "accepted"
     var serverTime = "2026-12-17T10:00:00Z"
     var statusFor: ((String) -> String)? = null
+    var gzipCells = false
+    val cellConditions = mutableListOf<Pair<String?, String?>>()
 
     override fun dispatch(request: RecordedRequest): MockResponse {
         val path = request.url.encodedPath
         if (path.endsWith("/geofences")) {
             val cell = request.url.queryParameter("cell")!!
             cellRequests += cell
+            cellConditions += request.headers["If-None-Match"] to request.headers["Accept-Encoding"]
             cellOverride?.let { return it }
             val inCell = venues.filter {
                 "g1:${Math.floor((it.lat + 90) * 10).toInt()}:${Math.floor((it.lon + 180) * 10).toInt()}" == cell
@@ -118,6 +126,10 @@ internal class Backend : Dispatcher() {
                 "attributions":[]}"""
             val headers = Headers.Builder().add("Content-Type", "application/json").add("ETag", "\"v1\"")
             cellHeaders.forEach { (name, value) -> headers.add(name, value) }
+            if (gzipCells) {
+                val zipped = Buffer().also { sink -> GzipSink(sink).buffer().use { it.writeUtf8(body) } }
+                return MockResponse.Builder().code(200).headers(headers.add("Content-Encoding", "gzip").build()).body(zipped).build()
+            }
             return MockResponse(code = 200, headers = headers.build(), body = body)
         }
         val sent = request.body!!.utf8()
@@ -250,6 +262,70 @@ class PresenceEngineTest {
         assertFalse(state().authorized)
         assertTrue(geofencing.fences.isEmpty())
         assertTrue(scheduler.jobs.isEmpty())
+    }
+
+    @Test
+    fun aWithdrawalRecordedBeforeAProcessDeathStopsMonitoringOnTheNextRun() = test {
+        confirmed()
+        // The process died after the withdrawal was persisted and before monitoring stopped.
+        revoked = true
+        heartbeat()
+        assertEquals(1, backend.events.size)
+        assertTrue(geofencing.fences.isEmpty())
+        assertTrue(scheduler.jobs.isEmpty())
+        assertFalse(state().authorized)
+    }
+
+    @Test
+    fun withdrawalDropsAQueuedEventSoItIsNeverUploaded() = test {
+        monitoring()
+        enter()
+        advance(240)
+        h.offline = true
+        engine.runDwell()
+        assertEquals(1, state().queue.size)
+
+        revoked = true
+        engine.withdraw()
+        h.offline = false
+        engine.runUpload()
+
+        assertTrue(state().queue.isEmpty())
+        assertTrue(scheduler.jobs.isEmpty())
+        assertTrue(backend.events.isEmpty())
+    }
+
+    @Test
+    fun heartbeatSubmissionsCarryNoRawCoordinates() = test {
+        confirmed()
+        repeat(3) { heartbeat() }
+        val allowed = setOf("venue_id", "event_id", "boundary_version", "event_type", "observation_window", "accuracy_band")
+        assertEquals(4, backend.events.size)
+        backend.events.forEach { body ->
+            assertEquals(allowed, RovaJson.instance.parseToJsonElement(body).jsonObject.keys)
+            listOf("15.55", "73.75").forEach { assertFalse(body, body.contains(it)) }
+        }
+    }
+
+    @Test
+    fun cachedCellsAreRevalidatedConditionallyAndGzipIsAccepted() = test {
+        backend.gzipCells = true
+        monitoring()
+        assertTrue("beach" in geofencing.venueIds)
+        assertTrue(backend.cellConditions.all { it.first == null && it.second == "gzip" })
+
+        // Within the revalidation period nothing is fetched again.
+        val downloaded = backend.cellRequests.size
+        engine.runRegion(PresenceJob.REGION)
+        assertEquals(downloaded, backend.cellRequests.size)
+
+        backend.cellOverride = MockResponse(code = 304)
+        advance(8 * 86_400)
+        engine.runRegion(PresenceJob.REGION)
+        val conditional = backend.cellConditions.drop(downloaded)
+        assertEquals(downloaded, conditional.size)
+        assertTrue(conditional.all { it.first == "\"v1\"" })
+        assertTrue("beach" in geofencing.venueIds)
     }
 
     // ---- Visit, dwell and heartbeat ----

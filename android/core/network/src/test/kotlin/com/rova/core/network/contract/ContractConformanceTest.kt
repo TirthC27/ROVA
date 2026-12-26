@@ -23,7 +23,10 @@ class ContractConformanceTest {
     private val methods = ServiceMethod.all
 
     /** Transport headers the client may send although the operation does not declare them. */
-    private val transportHeaders = mapOf("downloadMapFile" to setOf(RovaHeaders.RANGE))
+    private val transportHeaders = mapOf(
+        "downloadMapFile" to setOf(RovaHeaders.RANGE),
+        "setLocationAuthorization" to setOf(RovaHeaders.AUTHORIZATION),
+    )
 
     @Test
     fun pinnedContractIsCanonical060() {
@@ -80,7 +83,7 @@ class ContractConformanceTest {
             "App-facing contract operations without a Retrofit method:\n" + missing.joinToString("\n") { " - $it (${it.id})" },
             missing.isEmpty(),
         )
-        assertEquals("app-facing operations in 0.9.0", 79, contract.appFacingOperations.size)
+        assertEquals("app-facing operations in 0.9.0", 78, contract.appFacingOperations.size)
         assertEquals("Retrofit methods", contract.appFacingOperations.size, methods.size)
     }
 

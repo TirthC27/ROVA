@@ -10,7 +10,6 @@ import com.rova.core.common.config.BuildEnvironment
 import com.rova.core.common.config.PushProviderKind
 import com.rova.core.data.cleanup.DataCleanup
 import com.rova.core.data.repository.CreatorRepository
-import com.rova.core.data.repository.CrowdContributionRepository
 import com.rova.core.data.repository.CrowdRepository
 import com.rova.core.data.repository.DestinationRepository
 import com.rova.core.data.repository.ExploreRepository
@@ -62,7 +61,6 @@ class DataGraphTest {
     @Inject lateinit var search: SearchRepository
     @Inject lateinit var destination: DestinationRepository
     @Inject lateinit var crowd: CrowdRepository
-    @Inject lateinit var crowdContribution: CrowdContributionRepository
     @Inject lateinit var localAwareness: LocalAwarenessRepository
     @Inject lateinit var footprint: FootprintRepository
     @Inject lateinit var mapRegion: MapRegionRepository

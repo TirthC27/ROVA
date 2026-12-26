@@ -67,6 +67,7 @@
     <string name="privacy_deleted_title">Account deleted</string>
     <string name="privacy_deleted_ok">OK</string>
     <string name="privacy_offline">You are offline. Connect to the internet and try again.</string>
+    <string name="privacy_withdrawal_pending">Location contribution is off on this device. ROVA\'s servers are not updated yet. The app sends the change automatically when you are online and signed in to this account.</string>
     <string name="privacy_revoke_contribution">Stop contributing location data to crowd estimates</string>
     <!-- Open data & licences (B-31). Keep "© OpenStreetMap contributors" and licence names verbatim. -->
     <string name="settings_about">About</string>

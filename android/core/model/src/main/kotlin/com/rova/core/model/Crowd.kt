@@ -175,11 +175,3 @@ data class CrowdAlertSubscription(
     val createdAt: Instant? = null,
     val lastNotifiedAt: Instant? = null,
 )
-
-/** One opted-in location fix for `POST /crowds/observations`. Never logged. */
-data class CrowdObservation(val coordinates: Coordinates, val accuracyMeters: Double, val observedAt: Instant) {
-    override fun toString(): String = "CrowdObservation(<redacted>)"
-}
-
-/** Contract `ObservationResult`. Discarded fixes are not stored by the server. */
-data class CrowdObservationReceipt(val accepted: Int, val discarded: Int)

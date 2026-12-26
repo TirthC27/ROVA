@@ -150,6 +150,25 @@ class PrivacyViewModelTest {
         assertTrue(vm.state.value.updating.isEmpty())
     }
 
+    @Test fun anOfflineWithdrawalShowsOffHereAndPendingOnTheServer() {
+        val granted = profile(listOf(Consent(ConsentPurpose.LOCATION_CONTRIBUTION, true, "2026-11", Instant.EPOCH)))
+        val presence = FakeVenuePresence()
+        val prefs = FakePreferences(log)
+        val profiles = FakeProfiles(log, refreshed = DataResult.Success(granted), consentResult = { _, _ ->
+            presence.withdrawalPending.value = true
+            DataResult.Failure(RovaError.Offline)
+        })
+        val vm = PrivacyViewModel(profiles, prefs, FakeSession(log), presence)
+        vm.setConsent(ConsentPurpose.LOCATION_CONTRIBUTION, false)
+        assertEquals(PrivacyMessage.WITHDRAWAL_PENDING, vm.state.value.message)
+        assertTrue(vm.state.value.withdrawalPending)
+        assertFalse(vm.state.value.granted(ConsentPurpose.LOCATION_CONTRIBUTION))
+        assertTrue(log.calls.contains("localConsent:false"))
+
+        presence.withdrawalPending.value = false
+        assertFalse(vm.state.value.withdrawalPending)
+    }
+
     @Test fun offlineShowsCachedConsentsReadOnly() {
         val vm = model(FakeProfiles(log, refreshed = DataResult.Failure(RovaError.Offline)))
         assertTrue(vm.state.value.profile is UiState.Offline)

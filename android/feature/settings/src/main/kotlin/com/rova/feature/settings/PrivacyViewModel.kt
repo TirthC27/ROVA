@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class PrivacyMessage { CONSENT_FAILED, EXPORT_FAILED, DELETE_FAILED, OFFLINE }
+enum class PrivacyMessage { CONSENT_FAILED, EXPORT_FAILED, DELETE_FAILED, OFFLINE, WITHDRAWAL_PENDING }
 
 data class PrivacyUiState(
     val profile: UiState<UserProfile> = UiState.Loading,
@@ -45,8 +45,11 @@ data class PrivacyUiState(
     val venueDisclosureOpen: Boolean = false,
     /** One-shot: ask for precise, then background location. */
     val requestVenuePermissions: Boolean = false,
+    /** Location contribution is off on this device and the server has not confirmed it yet. */
+    val withdrawalPending: Boolean = false,
 ) {
     fun granted(purpose: ConsentPurpose): Boolean =
+        !(withdrawalPending && purpose == ConsentPurpose.LOCATION_CONTRIBUTION) &&
         ((profile as? UiState.Content)?.data ?: (profile as? UiState.Offline)?.cached)?.consent(purpose)?.granted == true
 }
 
@@ -67,6 +70,13 @@ class PrivacyViewModel @Inject constructor(
 
     init {
         load()
+        viewModelScope.launch {
+            venuePresence.withdrawalPending.collect { pending ->
+                val confirmed = _state.value.withdrawalPending && !pending
+                _state.update { it.copy(withdrawalPending = pending) }
+                if (confirmed) load()
+            }
+        }
     }
 
     fun load() {
@@ -141,11 +151,22 @@ class PrivacyViewModel @Inject constructor(
                     _state.update { it.copy(profile = UiState.Content(result.data), updating = it.updating - purpose) }
                     if (purpose == ConsentPurpose.LOCATION_CONTRIBUTION) refreshVenueDetection()
                 }
-                is DataResult.Failure -> _state.update {
-                    it.copy(
-                        updating = it.updating - purpose,
-                        message = if (result.error == RovaError.Offline) PrivacyMessage.OFFLINE else PrivacyMessage.CONSENT_FAILED,
-                    )
+                is DataResult.Failure -> {
+                    val pending = !granted && purpose == ConsentPurpose.LOCATION_CONTRIBUTION &&
+                        venuePresence.withdrawalPending.first()
+                    if (pending) preferences.setCrowdContributionConsent(false)
+                    _state.update {
+                        it.copy(
+                            updating = it.updating - purpose,
+                            withdrawalPending = it.withdrawalPending || pending,
+                            message = when {
+                                pending -> PrivacyMessage.WITHDRAWAL_PENDING
+                                result.error == RovaError.Offline -> PrivacyMessage.OFFLINE
+                                else -> PrivacyMessage.CONSENT_FAILED
+                            },
+                        )
+                    }
+                    if (pending) refreshVenueDetection()
                 }
             }
         }

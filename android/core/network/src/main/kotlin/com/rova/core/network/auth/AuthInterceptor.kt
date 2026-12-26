@@ -25,6 +25,7 @@ class AuthInterceptor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val original = chain.request()
+        if (original.tag(AccountBound::class.java) != null) return chain.proceed(original)
         val request = if (original.header(RovaHeaders.AUTHORIZATION) != null) {
             original
         } else {

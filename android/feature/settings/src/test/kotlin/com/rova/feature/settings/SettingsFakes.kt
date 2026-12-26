@@ -155,6 +155,7 @@ internal class FakeDemoControls(private val log: CallLog) : DemoControls {
 }
 
 internal class FakeVenuePresence : VenuePresence {
+    override val withdrawalPending = MutableStateFlow(false)
     override suspend fun setup(): DataResult<VenuePresenceSetup> = DataResult.Success(VenuePresenceSetup(null, false))
     override suspend fun authorize(disclosureVersion: String) = setup()
     override fun onAppStart() = Unit
