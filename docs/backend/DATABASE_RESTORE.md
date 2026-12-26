@@ -15,7 +15,7 @@ Venue ids stay stable only when a database is loaded from the canonical dump bel
 | Content checksums | `venues/catalogue_baseline/source_checksums.txt`, produced by `venues/catalogue_baseline/verify_catalogue.sql` |
 | Source | OSM extracts of 2026-12-24 21:21 UTC, rules v5 (`1b98e37ef4f3`), timezones `2026f` |
 | Schema head | `0010` or later (`0011` adds only `besttime_*` tables) |
-| Authorized location | Release `catalogue-2026-12-26` in the **private** repository `TirthC27/ROVA-DevData`. Never committed to git history. $0 |
+| Authorized location | Release `catalogue-2026-12-26` (id 498192967) in the **private** repository [`TirthC27/ROVA-DEV-DATA`](https://github.com/TirthC27/ROVA-DEV-DATA). Never committed to git history. $0. **Asset upload pending** (§ 2) |
 
 ### Content audit (2026-12-26)
 
@@ -46,18 +46,32 @@ The repository contains 367 distinct UUIDs:
 
 Adopting the baseline therefore breaks no reference. From now on, venue ids are those of this dump.
 
-## 2. Publishing (one time)
+## 2. Publishing status (2026-12-26)
 
-The sandbox's GitHub token cannot create repositories (HTTP 403 on `POST /user/repos`, 2026-12-26), so:
+| Step | Status |
+|---|---|
+| Repository `TirthC27/ROVA-DEV-DATA` created by the founder | Done; **private** (`visibility: private`, verified through the API) |
+| Initial commit (`README.md` only; the repository was empty and a release needs a commit to tag) | Done: `f0153e4` |
+| Release `catalogue-2026-12-26` (id 498192967) | Created as a **draft**, notes say "PENDING"; **no assets yet** |
+| Upload the dump, `.sha256`, `source_checksums.txt`, `verify_catalogue.sql`; re-download; verify sha256; publish | **Blocked.** The Kiro sandbox GitHub connector does not support release asset uploads: the uploads endpoint is not proxied (HTTP 404), direct `uploads.github.com` calls have no credentials (HTTP 401), and `gh release upload` uses GraphQL, which the connector rejects |
 
-1. **Founder:** create an empty **private** repository `TirthC27/ROVA-DevData` (GitHub, New repository, Private,
-   no template). No paid plan is needed.
-2. **Agent:** run `backend/scripts/publish_catalogue_baseline.sh /projects/sandbox/.runtime/backup/rova_catalogue_sprint2.dump`.
+To finish:
+
+1. **Founder:** create a fine-grained personal access token on GitHub (Settings → Developer settings → Fine-grained
+   tokens) with these settings:
+   - resource owner `TirthC27`;
+   - **repository access: only `ROVA-DEV-DATA`**;
+   - permission **Contents: Read and write**;
+   - expiry 7 days.
+2. **Founder:** add it to the Kiro environment as the secret `ROVA_DEVDATA_GITHUB_TOKEN`. Do not paste it in chat.
+3. **Agent:** run
+   `ROVA_DEVDATA_REPO=TirthC27/ROVA-DEV-DATA backend/scripts/publish_catalogue_baseline.sh /projects/sandbox/.runtime/backup/rova_catalogue_sprint2.dump`.
    The script:
-   - refuses to upload unless the repository exists and is private;
-   - creates release `catalogue-2026-12-26` and uploads the dump, `.sha256`, `source_checksums.txt` and
-     `verify_catalogue.sql`;
-   - downloads the dump again and verifies its checksum.
+   - refuses to upload unless the repository is private;
+   - uploads the four assets;
+   - downloads the dump again and stops on any checksum mismatch;
+   - publishes the release, which stays visible only to repository members.
+4. **Founder:** revoke the token once the upload is verified, or keep a read-only variant for future restores.
 
 GitHub limits release assets to < 2 GiB per file, with no total-size or bandwidth quota
 ([docs](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases), fetched 2026-12-26).
@@ -73,9 +87,17 @@ Never attach a dump to the public `ROVA-OpenData` repository or to `TirthC27/ROV
 export UV_PYTHON_INSTALL_DIR=/projects/sandbox/.runtime/uv-python UV_CACHE_DIR=/projects/sandbox/.runtime/uv-cache
 cd /projects/sandbox/ROVA/backend && uv sync
 
-# 2. Download the baseline (about 2 minutes) and check it.
-mkdir -p /projects/sandbox/.runtime/backup
-gh release download catalogue-2026-12-26 --repo TirthC27/ROVA-DevData --dir /projects/sandbox/.runtime/backup
+# 2. Download the baseline (about 2 minutes). Needs ROVA_DEVDATA_GITHUB_TOKEN (Contents: read on ROVA-DEV-DATA) in the
+#    Kiro environment; the sandbox connector cannot fetch release assets. The token is never printed.
+mkdir -p /projects/sandbox/.runtime/backup && cd /projects/sandbox/.runtime/backup
+H=(-H "Authorization: Bearer $ROVA_DEVDATA_GITHUB_TOKEN" -H "Accept: application/vnd.github+json")
+REL=$(curl -fsS "${H[@]}" "https://api.github.com/repos/TirthC27/ROVA-DEV-DATA/releases/tags/catalogue-2026-12-26")
+for name in rova_catalogue_sprint2.dump rova_catalogue_sprint2.dump.sha256; do
+  id=$(echo "$REL" | NAME=$name python3 -c 'import json,os,sys; print(next(a["id"] for a in json.load(sys.stdin)["assets"] if a["name"]==os.environ["NAME"]))')
+  curl -fsSL -H "Authorization: Bearer $ROVA_DEVDATA_GITHUB_TOKEN" -H "Accept: application/octet-stream" -o "$name" \
+    "https://api.github.com/repos/TirthC27/ROVA-DEV-DATA/releases/assets/$id"
+done
+sha256sum -c rova_catalogue_sprint2.dump.sha256 && cd /projects/sandbox/ROVA/backend
 
 # 3. Restore into an EMPTY database, migrate to head and verify against the baseline checksums (about 150 s).
 scripts/with_local_pg.sh scripts/restore_catalogue.sh /projects/sandbox/.runtime/backup/rova_catalogue_sprint2.dump rova

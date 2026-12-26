@@ -10,7 +10,7 @@ costs are in `../INFRASTRUCTURE_COST_POLICY.md` § 4, § 9, § 11, § 14.1 and �
 |---|---|---|
 | **Technical** | **Complete** | Section 1 (features). Section 7: 415 backend tests pass, and CI is green on the closure commit (PR #5). Section 2: the real-provider validation stayed inside the allowance |
 | **Production approvals (founder)** | **Partly decided** | 2026-12-26: backup repository and baseline approved; Quiet Nearby cap of 12 credits approved. Still open: paid plan, coupon, credit limits, sending the e-mail (section 8 A). Nothing purchased or deployed |
-| **Catalogue baseline** | **Verified; upload pending one founder step** | Content audit, reference check and restore test pass (`../DATABASE_RESTORE.md`). The sandbox token cannot create `TirthC27/ROVA-DevData` (HTTP 403), so the founder creates the empty private repository and an agent then runs `scripts/publish_catalogue_baseline.sh` |
+| **Catalogue baseline** | **Verified; upload blocked by tooling** | Content audit, reference check and restore test pass (`../DATABASE_RESTORE.md`). `TirthC27/ROVA-DEV-DATA` exists and is private, with a draft release `catalogue-2026-12-26`. The sandbox GitHub connector cannot upload release assets, so the 1.64 GiB upload needs a repository-scoped token `ROVA_DEVDATA_GITHUB_TOKEN` in the Kiro environment (`../DATABASE_RESTORE.md` § 2) |
 | **Provider licensing and billing clarification (BestTime)** | **Open** | Section 8 B. Final e-mail draft in `BESTTIME_CLARIFICATION_EMAIL.md`, not sent. Until BestTime answers, the restrictive retention in section 6 applies |
 | **Android (Kiro Local)** | **Not started** | Prompt in `KIRO_LOCAL_PROMPT_0.8.0.md`. Older apps keep working; without the update they never request BestTime data |
 
@@ -265,13 +265,17 @@ synthesized.
 
 Decided 2026-12-26:
 
-* The backup goes to the private `TirthC27/ROVA-DevData`, and that dump is the canonical venue baseline.
+* The backup goes to the private `TirthC27/ROVA-DEV-DATA`, and that dump is the canonical venue baseline.
 * Quiet Nearby may use at most 12 credits per uncached request.
 
 Still open:
 
-1. **Create the empty private repository `TirthC27/ROVA-DevData`.** The sandbox token cannot (HTTP 403). An agent
-   then runs `backend/scripts/publish_catalogue_baseline.sh`, which uploads and re-verifies the dump.
+1. **Backup upload.** `TirthC27/ROVA-DEV-DATA` is created and private. To finish:
+   - create a fine-grained token limited to that repository (Contents: read and write, short expiry);
+   - add it to the Kiro environment as `ROVA_DEVDATA_GITHUB_TOKEN`;
+   - an agent runs `backend/scripts/publish_catalogue_baseline.sh`, which uploads, re-downloads, verifies the
+     checksum and publishes the private release;
+   - revoke the token afterwards.
 2. **Paid plan after the free credits.** Pro Usage is recommended because it includes live data. Decide on the
    coupon once BestTime confirms its scope.
 3. Raising ROVA's credit limits above the Sprint 2 allowance (100/100 per month) before launch. With Quiet Nearby,
