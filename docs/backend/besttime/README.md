@@ -57,6 +57,21 @@ https://besttime.app/terms (fetched 2026-12-25), plus controlled real requests (
   The plan name is not exposed by the API; the screenshot shows the free-credit plan. No subscription was started,
   no coupon redeemed.
 
+### Key rotation (2026-12-26)
+
+Both keys were rotated after they were exposed in a Kiro session's tool output
+(`../security/INCIDENT_2026-12-26_CREDENTIAL_EXPOSURE.md`). To rotate:
+
+1. Set the new values in the environment.
+2. Restart the API and worker processes. Keys are read once per process.
+
+No data references a key. The new keys have not been verified: the next approved reconciliation does that with the
+free `GET /keys` read. Past forecasts are **not** recreated.
+
+A database restored from the catalogue baseline starts with an empty ledger. In December 2026, either keep
+BestTime disabled, or lower the monthly limits to the unspent Sprint 2 allowance: forecast 29, query 99, total
+128.
+
 ## 3. Request flow and cost controls
 
 1. Lists, map viewports (`/crowds/conditions?bbox`), `/crowds/heatmap`, search, discovery, imports and migrations

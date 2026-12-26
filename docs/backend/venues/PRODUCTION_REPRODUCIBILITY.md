@@ -464,10 +464,68 @@ vacuumed afterwards. Plans change only the speed, not the rows. Proposed fix, no
 earlier export, and the same will happen on every re-import into an empty database. Ids stay stable only by
 restoring a dump, so production must be loaded with path B from one chosen dump, not re-imported.
 
-**Backup location: open founder decision.** The dump is stored only on the sandbox disk
-(`/projects/sandbox/.runtime/backup/`, outside the git repository) and is lost with the sandbox. The repository is
+**Backup location** (decided later the same day: private `TirthC27/ROVA-DEV-DATA`; this dump was lost before upload
+and replaced by the rebuild below). The dump was stored only on the sandbox disk
+(`/projects/sandbox/.runtime/backup/`, outside the git repository) and was lost with the sandbox. The repository is
 private, but uploading a database dump anywhere needs founder approval; never upload it to a public location.
 
 **Head mismatch during the test.** The restore target migrated to `0011` (an uncommitted BestTime migration in the
 working tree), the source was at `0010`. `0011` does not change the 7 catalogue tables, so the checksums matched;
 production must still dump and restore at the same head.
+
+## Kiro Cloud sandbox rebuild and publication (2026-12-26, canonical baseline)
+
+The dump above (`85c30d63…`) was lost with its sandbox before upload. With founder approval, the catalogue was
+rebuilt with path A in a new sandbox, dumped with path B, uploaded to the private `TirthC27/ROVA-DEV-DATA`,
+downloaded again, checksum-verified, restore-tested from the downloaded copy and published, all in one session.
+Raw values: `catalogue_baseline/rebuild_2026-12-26.json`. Baseline record: `docs/backend/DATABASE_RESTORE.md` § 1.
+
+**Setup differences from the install above** (fresh sandbox, PostgreSQL run as uid 65534):
+
+* micromamba needs a writable `HOME` (`HOME=/projects/sandbox/.runtime/home`), because `/root/.conda` is read-only.
+* `initdb -D /projects/sandbox/.runtime/pgdata -U rova --auth=trust` as uid 65534, with `listen_addresses =
+  '127.0.0.1'`, `port = 55432` and the import settings above in `postgresql.conf`.
+* `unix_socket_directories = ''`: the sandbox `/tmp` is not writable for uid 65534, so the server could not
+  create its socket lock file. All tools connect over TCP (`-h 127.0.0.1`).
+* `/projects/sandbox/.runtime/pg.log` must exist and be owned by uid 65534 before `with_local_pg.sh` starts
+  the server.
+* Each tool call runs in a fresh process namespace, so nothing survives it in the background. Imports therefore
+  ran in a resumable loop with a time budget per call: one extract after another, each marked done on exit 0.
+
+**Source.** No local extracts existed in the sandbox, so none could be reused. All 13 Geofabrik extracts (14
+countries) were downloaded, 40,223,141,578 bytes, 5 in parallel with `curl -C -`, and every one passed its
+Geofabrik `.md5` check. The download took about 15 minutes (08:56–09:11 UTC). OSM timestamp 2026-12-25
+21:21:35 UTC, one day newer than the lost dump. Timezone zip `2026f`: sha256 as documented, 419 zones and
+71,538 parts in 57 s. All runs used rules v5 (`1b98e37ef4f3`, the current `venue_rules.yaml`).
+
+**Imports.** Autovacuum was off during the imports (see "Slow admin attribution" above), then turned back on,
+followed by `VACUUM ANALYZE` (32 s). Run elapsed in seconds:
+
+| MY+SG | AE | PH | NL | IN | AU | ES | IT | GB | DE | FR | CA | US |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 84 | 51 | 105 | 221 | 382 | 333 | 341 | 169¹ | 503 | 309¹ | 1,017 | 1,195 | 1,109¹ |
+
+¹ Retry after a run stopped by the tool-call window, reusing the completed filter checkpoints (IT run 8, DE run
+11, US run 17). US run 16 and Canada run 14 were stopped before their first checkpoint. With autovacuum off,
+`assign_admin` took AU 22 s, ES 41 s, IT 28 s and DE 55 s, against 551 s, 301 s, 540 s and 1,654 s (killed) in the
+earlier rebuild.
+
+**Result.** 1,199,311 active venues, 0 inactive; 176,141 places; 1,211,168 OSM refs; boundaries 65.7 %
+(785,062 mapped, 3,001 associated, 411,248 point-only); 72 active venues without timezone. Integrity checks all
+zero: invalid geometries, mapped points outside their boundary, orphan or duplicate refs, unknown or simulated
+sources, running runs, invalid indexes.
+
+**Dump, upload, restore**
+
+| Step | Result |
+|---|---|
+| `verify_catalogue.sql` on the source | 24 s → `catalogue_baseline/source_checksums.txt` |
+| Dump (`pg_dump -Fc -Z 6 --data-only`, 7 tables) | 170 s, 1,763,946,338 bytes, sha256 `6b9c2fa9b5979ae6e71f3c841dd10c9c626c75f57c63718f9ad74b7a1af79db5` |
+| Content audit (decoded SQL, 4.33 GB) | No user, BestTime or secret data (`DATABASE_RESTORE.md` § 1) |
+| Upload + re-download (`publish_catalogue_baseline.sh … upload`) | 130 s; downloaded sha256 = local = GitHub digest |
+| Restore of the downloaded copy into scratch `rova_restore_test` (`restore_catalogue.sh`) | 176 s; sorted `verify_catalogue.sql` output identical; 3,033,543,139 bytes; 7 of 7 indexes valid; scratch database dropped |
+| API on the restored copy (in-process) | nearby 10 km Goa 200 in 104.8 ms, bbox 200 in 15.2 ms, detail 200 in 38.1 ms, boundary 200 in 22.7 ms |
+| Publish (`publish_catalogue_baseline.sh … publish`) | Release `catalogue-2026-12-26` published 12:10:01 UTC, repository still private |
+
+Ids: as always after path A, every venue has a new UUID. The reference check before adoption is in
+`DATABASE_RESTORE.md` § 1.

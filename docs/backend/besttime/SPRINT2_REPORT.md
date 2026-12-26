@@ -10,7 +10,7 @@ costs are in `../INFRASTRUCTURE_COST_POLICY.md` § 4, § 9, § 11, § 14.1 and �
 |---|---|---|
 | **Technical** | **Complete** | Section 1 (features). Section 7: 415 backend tests pass, and CI is green on the closure commit (PR #5). Section 2: the real-provider validation stayed inside the allowance |
 | **Production approvals (founder)** | **Partly decided** | 2026-12-26: backup repository and baseline approved; Quiet Nearby cap of 12 credits approved. Still open: paid plan, coupon, credit limits, sending the e-mail (section 8 A). Nothing purchased or deployed |
-| **Catalogue baseline** | **Verified; upload blocked by tooling** | Content audit, reference check and restore test pass (`../DATABASE_RESTORE.md`). `TirthC27/ROVA-DEV-DATA` exists and is private, with a draft release `catalogue-2026-12-26`. The sandbox GitHub connector cannot upload release assets, so the 1.64 GiB upload needs a repository-scoped token `ROVA_DEVDATA_GITHUB_TOKEN` in the Kiro environment (`../DATABASE_RESTORE.md` § 2) |
+| **Catalogue baseline** | **Complete (2026-12-26)** | The first verified dump (`85c30d63…`) was lost with its sandbox before upload. With founder approval it was rebuilt with the same pipeline and rules v5: 14 countries, 1,199,311 active venues, 0 BestTime credits, $0. The rebuilt `rova_catalogue_2026-12-26.dump` (sha256 `6b9c2fa9…af79db5`) passed the integrity, content and reference checks. It was uploaded to the private `TirthC27/ROVA-DEV-DATA`, downloaded again, checksum-verified and restore-tested from the downloaded copy. Release `catalogue-2026-12-26` is published (`../DATABASE_RESTORE.md` § 1–2). The old record is kept in § 5 there |
 | **Provider licensing and billing clarification (BestTime)** | **Open** | Section 8 B. Final e-mail draft in `BESTTIME_CLARIFICATION_EMAIL.md`, not sent. Until BestTime answers, the restrictive retention in section 6 applies |
 | **Android (Kiro Local)** | **Not started** | Prompt in `KIRO_LOCAL_PROMPT_0.8.0.md`. Older apps keep working; without the update they never request BestTime data |
 
@@ -266,16 +266,17 @@ synthesized.
 Decided 2026-12-26:
 
 * The backup goes to the private `TirthC27/ROVA-DEV-DATA`, and that dump is the canonical venue baseline.
+* Rebuild of the lost baseline (later the same day). Done: `rova_catalogue_2026-12-26.dump` is published and
+  verified, and it is now the canonical baseline. Section 3 used ids of the lost baseline; the mapping to the
+  rebuilt ids is in `../venues/catalogue_baseline/coverage_sample_id_crosswalk.json`.
 * Quiet Nearby may use at most 12 credits per uncached request.
 
 Still open:
 
-1. **Backup upload.** `TirthC27/ROVA-DEV-DATA` is created and private. To finish:
-   - create a fine-grained token limited to that repository (Contents: read and write, short expiry);
-   - add it to the Kiro environment as `ROVA_DEVDATA_GITHUB_TOKEN`;
-   - an agent runs `backend/scripts/publish_catalogue_baseline.sh`, which uploads, re-downloads, verifies the
-     checksum and publishes the private release;
-   - revoke the token afterwards.
+1. **Credential exposure follow-up** (`../security/INCIDENT_2026-12-26_CREDENTIAL_EXPOSURE.md`). The read-only
+   `ROVA_DEVDATA_GITHUB_TOKEN` is issued and the BestTime keys are rotated (founder). Still to do: confirm in
+   GitHub that the old write token is revoked. The running session still saw a write-capable token. Until the
+   next approved reconciliation, the new BestTime keys have not been used.
 2. **Paid plan after the free credits.** Pro Usage is recommended because it includes live data. Decide on the
    coupon once BestTime confirms its scope.
 3. Raising ROVA's credit limits above the Sprint 2 allowance (100/100 per month) before launch. With Quiet Nearby,
