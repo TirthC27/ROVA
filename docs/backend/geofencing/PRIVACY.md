@@ -63,6 +63,8 @@ and presence never feeds the BestTime-backed condition values.
   `age_confirmation_required` otherwise). A changed disclosure version moves the state to `reauthorization_required`.
 * In-app withdrawal (`granted=false`) deletes the account's presence row and event rows in the same transaction, and clears
   the age declaration. The device clears its state, queue and registrations.
+* Withdrawal is idempotent. A repeated `granted=false` returns the same body as the first (same `updated_at` and
+  `disclosure_version`) and records no second audit event.
 * OS-level revocation of background location stops monitoring at the next app start, resume or job. The server is not
   notified in that case. The device stops sending, and records on the server expire within 45 minutes.
 
@@ -102,13 +104,10 @@ Account deletion calls the presence purge before deleting the user, under the sa
 
 ## 7. Secret rotation
 
-Rows are keyed with `ROVA_CONTRIBUTOR_HASH_SECRET`. After a rotation, withdrawal and deletion can no longer find rows
-written under the old secret. A rotation must therefore delete all rows of `sensitive.venue_presence` and
-`sensitive.presence_events` in the same deployment.
-
-**Not implemented on this branch.** No rotation purge exists in the code, and no runbook entry exists. Until both
-are added and reviewed, do not rotate `ROVA_CONTRIBUTOR_HASH_SECRET` while presence data is present. Treat this as an
-open item before any production deployment.
+Rows are keyed with `ROVA_CONTRIBUTOR_HASH_SECRET`, so a rotation deletes all transient contributor records. The
+database holds a fingerprint of the secret in use: writers with another secret get 503, and a withdrawal or deletion
+that cannot compute the account's hash deletes every account's transient records. Procedure, verification and
+recovery: [SECRET_ROTATION.md](SECRET_ROTATION.md).
 
 ## 8. Age
 

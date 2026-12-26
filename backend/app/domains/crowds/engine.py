@@ -27,7 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import utcnow
-from app.core.errors import ApiError, not_configured
+from app.core.errors import ApiError
 from app.core.geo import point
 from app.core.security import keyed_hash
 from app.domains.crowds.models import (
@@ -42,6 +42,7 @@ from app.domains.crowds.models import (
 from app.domains.crowds.schemas import CrowdCondition as CrowdConditionOut
 from app.domains.crowds.schemas import ObservationBatch, ObservationResult
 from app.domains.discovery.models import Destination
+from app.domains.users import location
 
 LEVEL_RANK = {"low": 0, "moderate": 1, "high": 2}
 MAX_OBS_AGE = timedelta(minutes=10)
@@ -59,9 +60,7 @@ def window_floor(t: datetime, minutes: int) -> datetime:
 async def ingest_observations(session: AsyncSession, user_id: uuid.UUID, batch: ObservationBatch) -> ObservationResult:
     """Caller must have verified location authorization (app.domains.users.location.require_authorized)."""
     s = get_settings()
-    secret = s.contributor_hash_secret.get_secret_value()
-    if len(secret) < 32:
-        raise not_configured("crowd_contributions")
+    secret = await location.require_current_secret(session)
     now = utcnow()
     accepted = discarded = 0
     for obs in batch.observations:

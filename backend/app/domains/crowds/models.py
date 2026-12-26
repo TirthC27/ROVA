@@ -79,6 +79,16 @@ class PresenceEvent(Base):
     )
 
 
+class ContributorSecretEpoch(Base):
+    """Fingerprint of the contributor secret that the transient records are keyed under. At most one row."""
+
+    __tablename__ = "contributor_secret_epoch"
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
+    fingerprint: Mapped[bytes] = mapped_column(LargeBinary(32))
+    registered_at: Mapped[datetime] = created_at_col()
+    __table_args__ = (CheckConstraint("id = 1", name="single_row"), {"schema": "sensitive"})
+
+
 class CrowdSourceReading(Base):
     """Readings from an authorized external source (e.g. operator gate counts). Never scraped."""
 
