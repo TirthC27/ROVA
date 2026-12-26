@@ -4,6 +4,10 @@ Re-importing from Geofabrik takes ≈ 40 GB of downloads and 2-3 hours, and it g
 Venue ids stay stable only when a database is loaded from the canonical dump below. Background and measurements:
 `venues/PRODUCTION_REPRODUCIBILITY.md` (path B and "Kiro Cloud sandbox restore").
 
+**Rule (founder, 2026-12-26).** The published release in § 1 is the canonical development database baseline.
+Every new Kiro Cloud session that needs a catalogue database restores it first (§ 3). A full OSM re-import is
+considered only when a restore has failed or is impossible, and only with founder approval.
+
 ## 1. Canonical baseline (rebuilt and published 2026-12-26)
 
 | Item | Value |
@@ -96,8 +100,24 @@ separate download header file. The upload was then repeated and verified.
 The script passes the token to curl through a mode-600 header file, so the token never appears in the command
 line, in logs or in commits.
 
-**Token.** The write token was needed only for this upload. Revoke it, and use a token with **Contents: Read-only**
-on `ROVA-DEV-DATA` only for future restores (§ 3).
+**Token.** The write token was used only for this upload, and it was also exposed in the session's tool output
+(`security/INCIDENT_2026-12-26_CREDENTIAL_EXPOSURE.md`). From now on, `ROVA_DEVDATA_GITHUB_TOKEN` is a
+fine-grained token with **Contents: Read-only** on `ROVA-DEV-DATA` only, and restores (§ 3) need nothing more. To
+check a session's token without changing anything, request
+`POST /repos/TirthC27/ROVA-DEV-DATA/git/refs` with an all-zero sha:
+
+* HTTP 403: the token is read-only;
+* HTTP 422: the token can write, so stop and ask the founder.
+
+Uploading a new baseline (§ 4) needs a separate, short-lived write token that the founder issues for that task.
+
+**Local copies.** On 2026-12-26 the release was downloaded once more and checked:
+* `sha256sum -c` OK;
+* byte-identical to the local dump;
+* GitHub digest equal.
+
+Then the local dumps, both copies, and the 38 GB of OSM extracts were deleted from the sandbox. The release is the
+only copy.
 
 GitHub limits release assets to < 2 GiB per file, with no total-size or bandwidth quota
 ([docs](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases), fetched 2026-12-26).
@@ -113,7 +133,7 @@ Never attach a dump to the public `ROVA-OpenData` repository or to `TirthC27/ROV
 export UV_PYTHON_INSTALL_DIR=/projects/sandbox/.runtime/uv-python UV_CACHE_DIR=/projects/sandbox/.runtime/uv-cache
 cd /projects/sandbox/ROVA/backend && uv sync
 
-# 2. Download the baseline (11 s measured on 2026-12-26). Needs ROVA_DEVDATA_GITHUB_TOKEN (Contents: read-only on ROVA-DEV-DATA) in the
+# 2. Download the baseline (11 s measured on 2026-12-26). Needs ROVA_DEVDATA_GITHUB_TOKEN (read-only, Contents on ROVA-DEV-DATA) in the
 #    Kiro environment; the sandbox connector cannot fetch release assets. The token is never printed.
 mkdir -p /projects/sandbox/.runtime/backup && cd /projects/sandbox/.runtime/backup
 H=(-H "Authorization: Bearer $ROVA_DEVDATA_GITHUB_TOKEN" -H "Accept: application/vnd.github+json")

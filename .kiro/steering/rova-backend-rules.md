@@ -49,3 +49,37 @@ Decision record: ADR-B029 in `docs/ARCHITECTURE_DECISIONS.md`. Do not duplicate 
 - Do not describe production as operational until a real, authorized host is configured and tested end to
   end (B-07, B-32).
 - Secrets only in environment variables or a secret store. Never in code, logs or commits.
+
+## Secret handling (mandatory; incident `docs/backend/security/INCIDENT_2026-12-26_CREDENTIAL_EXPOSURE.md`)
+- Never print environment variables: no `env`, `printenv`, `set`, `export -p`, `declare -x`, `cat
+  /proc/*/environ`, `echo $SECRET`. To check a credential, print only its name, whether it is set, and its length.
+- Never print process command lines: no `cat /proc/*/cmdline`, `ps -ef`/`ps aux` with full arguments, or
+  `xargs -0 < /proc/…`. In the Kiro sandbox the process command line carries the environment, including secrets.
+- Never log authentication headers or tokens. Pass tokens to curl through a mode-600 header file
+  (`-H @file`), never `-v`/`--trace`, and never echo request headers or URLs that carry keys (BestTime
+  puts keys in query parameters).
+- Never put a secret value in reports, docs, commits, PR text, test fixtures, dumps or tool output. Tests use
+  obvious fakes. Before every commit and upload, scan the diff or file for the actual secret values with
+  `grep -cF "$VAR"`, which prints counts only.
+- Report any accidental credential exposure **immediately**, in the same reply. Say which credentials (by name)
+  and where they appeared, then stop using them until the founder decides on rotation. Record the incident under
+  `docs/backend/security/` without values.
+- Keep external-provider testing within the approved budget. BestTime: no request without a founder-approved
+  credit allowance for the task. Never recreate past forecasts or re-run coverage samples on your own initiative.
+  A restored database has an empty `besttime_*` ledger, so account for credits already spent this month
+  (`docs/backend/besttime/README.md`) before enabling BestTime.
+
+## Venue catalogue baseline (mandatory)
+- The canonical development database baseline is the published release `catalogue-2026-12-26` in the private
+  `TirthC27/ROVA-DEV-DATA` (`rova_catalogue_2026-12-26.dump`, sha256 in
+  `docs/backend/venues/catalogue_baseline/`). Venue ids are those of this dump.
+- Every new Kiro Cloud session that needs a catalogue database **restores this backup first**
+  (`docs/backend/DATABASE_RESTORE.md` § 3, read-only token `ROVA_DEVDATA_GITHUB_TOKEN`). A full OSM re-import
+  (path A) creates new venue ids. Use it only with founder approval, after a restore has been attempted and has
+  failed or is impossible.
+- Never "repair" a restore by importing into an empty database. Refresh a restored database with
+  `scripts/venue_refresh.sh` (ids are kept).
+- A new baseline needs a deliberate catalogue change and founder approval, and follows `DATABASE_RESTORE.md` § 4:
+  - keep the history;
+  - upload under a new tag;
+  - restore-test the downloaded copy before publishing.

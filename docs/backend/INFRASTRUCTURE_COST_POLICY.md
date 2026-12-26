@@ -838,4 +838,10 @@ Environment: Kiro sandbox (not production hardware). Real provider requests only
      release storage $0.
    - Release `catalogue-2026-12-26` in the private `ROVA-DEV-DATA` is published. The write token should be revoked
      and replaced by a read-only token.
+   - Afterwards, the local dumps and the 38 GB of extracts were deleted, once the release had been re-verified.
+     The release is now the only copy and the canonical development baseline. New sessions restore it before any
+     re-import.
+   - Credentials exposed in the session's tool output were rotated by the founder, at no cost
+     (`security/INCIDENT_2026-12-26_CREDENTIAL_EXPOSURE.md`). No BestTime request was made, and no past forecast
+     is recreated.
 

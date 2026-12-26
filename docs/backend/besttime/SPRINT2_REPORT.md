@@ -273,9 +273,10 @@ Decided 2026-12-26:
 
 Still open:
 
-1. **Backup token.** The upload is done (`../DATABASE_RESTORE.md` § 2). Revoke the write token
-   `ROVA_DEVDATA_GITHUB_TOKEN` and replace it with a fine-grained **read-only** token (Contents: Read-only,
-   `ROVA-DEV-DATA` only) for future restores.
+1. **Credential exposure follow-up** (`../security/INCIDENT_2026-12-26_CREDENTIAL_EXPOSURE.md`). The read-only
+   `ROVA_DEVDATA_GITHUB_TOKEN` is issued and the BestTime keys are rotated (founder). Still to do: confirm in
+   GitHub that the old write token is revoked. The running session still saw a write-capable token. Until the
+   next approved reconciliation, the new BestTime keys have not been used.
 2. **Paid plan after the free credits.** Pro Usage is recommended because it includes live data. Decide on the
    coupon once BestTime confirms its scope.
 3. Raising ROVA's credit limits above the Sprint 2 allowance (100/100 per month) before launch. With Quiet Nearby,
