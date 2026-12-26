@@ -204,8 +204,8 @@ or a physical device.
 | B-38 | Founder approval to reverse the foreground-only decision (ADR-A307, replaced by ADR-A410) and to keep associated boundaries off until outline screening exists | Founder | Background release; enabling Type B |
 | B-07 | Plan A (AWS credits, not assumed) or Plan B hosting, which fixes the priced rows of the cost projection | Founder | Final infrastructure projections at 10,000 and 100,000 users |
 
-Also outstanding and not a blocker to Sprint 3 closure: `alembic upgrade head` (`0013`) on the development database before
-presence writes. PR #6 is already merged (`45f1f3a`).
+The development database was upgraded to `0013` in the final verification, and the demo smoke script passed 10 of 10
+(with a synthetic map package). PR #6 is already merged (`45f1f3a`).
 
 ### Implemented but not integrated
 

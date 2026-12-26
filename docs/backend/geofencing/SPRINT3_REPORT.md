@@ -91,7 +91,7 @@ them by AC number.
 * The old coordinate-upload client in the Android app was removed at the technical closure.
 * Integration added the three missing contract 0.8.0 items in the Android network layer (typical week, `fetch`,
   provider fields) because the Android suite failed without them. The UI is unchanged.
-* The smoke script expects 503 from the old coordinate route. The smoke script itself was not run (see Verification).
+* The smoke script expects 503 from the old coordinate route. The smoke script was not run during implementation; it passed in the final verification (see Verification).
 
 ---
 
@@ -498,7 +498,16 @@ provisioned and nothing was charged.
 CI for the final head is checked after the push, by a later step. This report does not claim it. The repository has no
 Android CI workflow.
 
-The development database `rova` is still at migration `0012`. Run `alembic upgrade head` before presence writes there.
+#### Final verification (2026-12-26, head `8af18d2`)
+
+The two "Not run" smoke rows above describe earlier stages.
+
+* `scripts/smoke_demo_http.sh`: 10 of 10 checks passed against an isolated demo database with simulated providers.
+  The ranged map download used a synthetic published package (200,000 random bytes, local storage) registered for the
+  seeded South Goa region. It tests the manifest, signed URL and `206` range response. It does not test real PMTiles
+  content or the `--with-maps` build, which downloads external basemaps and was not run.
+* The development database `rova` was upgraded from `0012` to `0013`. It holds 1,199,311 active venues, and the
+  fingerprint of their IDs was the same before and after.
 
 ### Final review of the closure
 
