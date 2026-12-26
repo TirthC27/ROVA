@@ -143,7 +143,10 @@ Measured in the sandbox with a mock provider; details, conditions and the reprod
 
 ## 12. Financial projections
 
-Simulated, not measured. Source: `cost_projection_sprint4.json`, 3 seeds per row, reproduced with
+Simulated, not measured. Full Scenario A, B and C results for every population, geography and demand profile, with
+savings, provider expenditure, hosting increment, cache effectiveness and sensitivities: [`COST_RESULTS_SPRINT4.md`](COST_RESULTS_SPRINT4.md).
+
+Source: `cost_projection_sprint4.json`, 3 seeds per row, reproduced with
 `python3 backend/scripts/besttime_cost_projection.py --runs 3`. Full tables and the sensitivity analysis:
 [`INFRASTRUCTURE_COST_POLICY.md` section 14.4](../INFRASTRUCTURE_COST_POLICY.md).
 

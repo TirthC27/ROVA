@@ -4,6 +4,17 @@ Measured in the development sandbox with a **mock provider** (test double, no ne
 synthetic demand. Raw numbers: [`benchmark_results_sprint4.json`](benchmark_results_sprint4.json). These are sandbox
 measurements, not production figures or SLAs.
 
+## Result labels
+
+The same labels as the cost results in [`COST_RESULTS_SPRINT4.md`](COST_RESULTS_SPRINT4.md):
+
+| Label | Where it applies in this file |
+|---|---|
+| Measured resource consumption | Latency, throughput, CPU seconds, resident memory and database query counts from this run |
+| Simulated usage | Provider calls, credits and cache results. They come from the mock provider (300 ms per call) and a synthetic demand mix |
+| Actual expenditure | None: no BestTime call, balance check or paid resource was used |
+| Projected monthly expenses | Not in this file. The monthly projections are in `COST_RESULTS_SPRINT4.md` |
+
 ## Conditions
 
 | Item | Value |

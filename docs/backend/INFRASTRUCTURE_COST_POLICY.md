@@ -1242,6 +1242,8 @@ Values are for the steady month: credits / Pro Usage $.
 
 ### 14.4 Sprint 4 BestTime projections and incremental infrastructure (simulated, not measured)
 
+Full results per scenario, with savings, expenditure, hosting increment and sensitivities: `crowd-intelligence/COST_RESULTS_SPRINT4.md`.
+
 Source: `backend/scripts/besttime_cost_projection.py` (Sprint 2 model, extended), output
 `docs/backend/crowd-intelligence/cost_projection_sprint4.json`, 3 seeds per row. Reproduce with
 `python3 scripts/besttime_cost_projection.py --runs 3` from `backend/`. Projections of monthly volume. Not customer traffic.
@@ -1471,4 +1473,5 @@ calls were official price pages (§ 14.3.9).
    carousel calls are the largest avoidable cost, and Sprint 4 removes them. The coordinator kept the slot rule (BLOCKERS S4-D1); the founder may reverse it.
 3. **Storage.** At 100,000 MAU, ledger growth rises by about 0.03 GB a month (C against B). Cost under EBS proxy price: about $0.003
    per month for each month of added ledger. RDS prices are not verified.
-4. **Projections only.** No measured benchmark exists yet (Stage E). No BestTime credit was used.
+4. **Projections and sandbox benchmarks.** Projections are in `crowd-intelligence/COST_RESULTS_SPRINT4.md`. Sandbox benchmark
+   results are in `crowd-intelligence/BENCHMARK_RESULTS.md` (mock provider, measured locally). No BestTime credit was used.
