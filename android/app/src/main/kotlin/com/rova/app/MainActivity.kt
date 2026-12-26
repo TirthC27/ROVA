@@ -11,6 +11,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rova.app.ui.AppShellViewModel
 import com.rova.app.ui.RovaAppShell
+import com.rova.core.data.presence.VenuePresence
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.navigation.FeatureEntry
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,7 +23,15 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var featureEntries: Set<@JvmSuppressWildcards FeatureEntry>
 
+    @Inject
+    lateinit var venuePresence: VenuePresence
+
     private val shellViewModel: AppShellViewModel by viewModels()
+
+    override fun onResume() {
+        super.onResume()
+        venuePresence.onAppForeground()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
@@ -31,6 +40,7 @@ class MainActivity : ComponentActivity() {
         // Keep the system splash until the start gate has decided (Task 12).
         splash.setKeepOnScreenCondition { shellViewModel.startRoute.value == null }
         if (savedInstanceState == null) shellViewModel.onDeepLink(intent?.dataString)
+        if (savedInstanceState == null) venuePresence.onAppStart()
         setContent {
             val look by shellViewModel.appearance.collectAsStateWithLifecycle()
             RovaTheme(visualTheme = look.visualTheme, appearance = look.appearance) {

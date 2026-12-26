@@ -113,7 +113,7 @@ class PrivacyViewModelTest {
     private val log = CallLog()
 
     private fun model(profiles: FakeProfiles = FakeProfiles(log), prefs: FakePreferences = FakePreferences(log)) =
-        PrivacyViewModel(profiles, prefs, FakeSession(log))
+        PrivacyViewModel(profiles, prefs, FakeSession(log), FakeVenuePresence())
 
     @Test fun showsConsentsFromMe() {
         val granted = profile(listOf(Consent(ConsentPurpose.COMMUNITY_SHARING, true, "v1", Instant.EPOCH)))

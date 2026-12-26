@@ -153,8 +153,14 @@ data class LocationAuthorizationDto(
     val purposes: List<LocationPurposeDto>,
     @SerialName("crowd_contribution_active") val active: Boolean,
     @SerialName("updated_at") val updatedAt: String?,
+    /** 18+ declaration under the accepted disclosure; required for venue presence (0.9.0). */
+    @SerialName("adult_confirmed") val adultConfirmed: Boolean = false,
 )
 
 @Serializable
 @SerialName("LocationAuthorizationUpdate")
-data class LocationAuthorizationUpdateDto(val granted: Boolean, @SerialName("disclosure_version") val version: String)
+data class LocationAuthorizationUpdateDto(
+    val granted: Boolean,
+    @SerialName("disclosure_version") val version: String,
+    @SerialName("age_18_or_over") val age18OrOver: Boolean? = null,
+)

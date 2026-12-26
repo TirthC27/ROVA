@@ -11,7 +11,11 @@ import com.rova.core.network.dto.ApplicationCreateDto
 import com.rova.core.network.dto.ApplicationDto
 import com.rova.core.network.dto.CommunityFootprintPageDto
 import com.rova.core.network.dto.CommunitySortDto
+import com.rova.core.network.dto.CommunityPresenceDto
 import com.rova.core.network.dto.CommunitySummaryDto
+import com.rova.core.network.dto.GeofenceCellResponseDto
+import com.rova.core.network.dto.PresenceEventInDto
+import com.rova.core.network.dto.PresenceEventResultDto
 import com.rova.core.network.dto.ConditionsResponseDto
 import com.rova.core.network.dto.ConsentPurposeDto
 import com.rova.core.network.dto.ConsentUpdateDto
@@ -269,7 +273,23 @@ interface LocalAwarenessService {
     suspend fun deleteLocalAwarenessReport(@Path("report_id") reportId: String): Response<Unit>
 }
 
+/** Public venue boundaries (contract 0.9.0). Bound to the token-free client: no `Authorization` header. */
+interface GeofenceService {
+    @GET("/api/v1/geofences")
+    suspend fun getGeofenceCell(
+        @Query("cell") cell: String,
+        @Header("if-none-match") ifNoneMatch: String? = null,
+    ): Response<GeofenceCellResponseDto>
+}
+
 interface CrowdService {
+    /** Minimized venue presence event: no coordinates. */
+    @POST("/api/v1/crowds/presence")
+    suspend fun submitPresenceEvent(@Body body: PresenceEventInDto): Response<PresenceEventResultDto>
+
+    @GET("/api/v1/crowds/presence")
+    suspend fun getCommunityPresence(@Query("destination_id") destinationId: String): Response<CommunityPresenceDto>
+
     /** Requires the `location_contribution` consent. 1..20 fixes per batch. */
     @POST("/api/v1/crowds/observations")
     suspend fun submitCrowdObservations(@Body body: ObservationBatchDto): Response<ObservationResultDto>
@@ -532,6 +552,7 @@ object RovaApiServices {
         ExploreService::class.java,
         LocalAwarenessService::class.java,
         CrowdService::class.java,
+        GeofenceService::class.java,
         MapsService::class.java,
         WishlistService::class.java,
         FootprintsService::class.java,

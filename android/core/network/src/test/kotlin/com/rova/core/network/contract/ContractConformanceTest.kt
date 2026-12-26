@@ -27,7 +27,7 @@ class ContractConformanceTest {
 
     @Test
     fun pinnedContractIsCanonical060() {
-        assertEquals("0.7.0", contract.version)
+        assertEquals("0.9.0", contract.version)
         assertEquals(contract.version, contract.pinnedVersion)
         assertTrue(contract.sourceFile.path.replace('\\', '/').endsWith("contracts/openapi.yaml"))
     }
@@ -80,7 +80,7 @@ class ContractConformanceTest {
             "App-facing contract operations without a Retrofit method:\n" + missing.joinToString("\n") { " - $it (${it.id})" },
             missing.isEmpty(),
         )
-        assertEquals("app-facing operations in 0.7.0", 75, contract.appFacingOperations.size)
+        assertEquals("app-facing operations in 0.9.0", 79, contract.appFacingOperations.size)
         assertEquals("Retrofit methods", contract.appFacingOperations.size, methods.size)
     }
 

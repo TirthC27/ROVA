@@ -7,6 +7,8 @@ import com.rova.core.common.config.PushProviderKind
 import com.rova.core.common.demo.DemoControls
 import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
+import com.rova.core.data.presence.VenuePresence
+import com.rova.core.data.presence.VenuePresenceSetup
 import com.rova.core.data.repository.ProfileRepository
 import com.rova.core.data.repository.UserPreferencesRepository
 import com.rova.core.entitlements.FeatureAccess
@@ -150,4 +152,13 @@ internal class FakeDemoControls(private val log: CallLog) : DemoControls {
         log.calls += "resetDemoData"
     }
     override val datasetLabel: String = "Goa demo dataset v1"
+}
+
+internal class FakeVenuePresence : VenuePresence {
+    override suspend fun setup(): DataResult<VenuePresenceSetup> = DataResult.Success(VenuePresenceSetup(null, false))
+    override suspend fun authorize(disclosureVersion: String) = setup()
+    override fun onAppStart() = Unit
+    override fun onAppForeground() = Unit
+    override fun onPermissionsChanged() = Unit
+    override suspend fun withdraw() = Unit
 }
