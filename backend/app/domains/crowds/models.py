@@ -46,6 +46,39 @@ class CrowdObservation(Base):
     )
 
 
+class VenuePresence(Base):
+    """One current presence record per contributor (account), so at most one per contributor and venue.
+    Updated by heartbeats and purged after expiry: no visit history. Pseudonymous personal data."""
+
+    __tablename__ = "venue_presence"
+    contributor_hash: Mapped[bytes] = mapped_column(LargeBinary(32), primary_key=True)
+    destination_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("destinations.id", ondelete="CASCADE"))
+    confirmed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    accuracy_band: Mapped[str] = mapped_column(String(8))
+    __table_args__ = (
+        CheckConstraint("accuracy_band in ('high','medium')", name="accuracy_band"),
+        CheckConstraint("expires_at > confirmed_at", name="expiry"),
+        Index("ix_presence_destination_expires", "destination_id", "expires_at"),
+        Index("ix_presence_expires", "expires_at"),
+        {"schema": "sensitive"},
+    )
+
+
+class PresenceEvent(Base):
+    """Keyed hashes of processed event ids (replay protection), kept for the raw retention window. No venue."""
+
+    __tablename__ = "presence_events"
+    event_hash: Mapped[bytes] = mapped_column(LargeBinary(32), primary_key=True)
+    contributor_hash: Mapped[bytes] = mapped_column(LargeBinary(32))
+    received_at: Mapped[datetime] = created_at_col()
+    __table_args__ = (
+        Index("ix_presence_events_contributor", "contributor_hash"),
+        Index("ix_presence_events_received", "received_at"),
+        {"schema": "sensitive"},
+    )
+
+
 class CrowdSourceReading(Base):
     """Readings from an authorized external source (e.g. operator gate counts). Never scraped."""
 

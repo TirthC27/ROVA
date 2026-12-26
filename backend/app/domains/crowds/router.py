@@ -16,7 +16,7 @@ from app.core.errors import ApiError, ErrorResponse, FieldError, conflict, forbi
 from app.core.geo import bbox_envelope, lat_expr, lon_expr, parse_bbox
 from app.core.ratelimit import Limit, client_ip, enforce
 from app.core.schemas import Freshness, GeoPoint
-from app.domains.crowds import engine, quiet
+from app.domains.crowds import engine, presence, quiet
 from app.domains.crowds.besttime import read as bt_read
 from app.domains.crowds.besttime import service as besttime
 from app.domains.crowds.models import CrowdAlertSubscription, CrowdCondition, CrowdSourceReading
@@ -81,7 +81,10 @@ async def submit_observations(body: ObservationBatch, p: CurrentUser, session: D
 
     Superseded by `POST /crowds/presence` since 0.9.0, which takes no coordinates. Disabled by default: returns
     503 `coordinate_observations_not_configured`."""
+    if not get_settings().legacy_coordinate_observations_enabled:
+        raise not_configured("coordinate_observations")
     await enforce(Limit("crowd_obs", 60, 3600), str(p.user_id))
+    await location.lock_presence_account(session, p.user_id)
     await location.require_authorized(session, p.user_id)
     return await engine.ingest_observations(session, p.user_id, body)
 
@@ -104,7 +107,8 @@ async def submit_presence(body: PresenceEventIn, p: CurrentUser, session: DB) ->
     One current record per user and venue, updated by heartbeats. A newer confirmation at another venue replaces
     the user's earlier record. A record counts for 45 minutes from the `observation_window` of the last accepted
     confirmation."""
-    raise not_configured("venue_presence")
+    await enforce(Limit("presence", get_settings().presence_rate_per_hour, 3600), str(p.user_id))
+    return await presence.ingest(session, p.user_id, body)
 
 
 @router.get(
@@ -114,11 +118,12 @@ async def submit_presence(body: PresenceEventIn, p: CurrentUser, session: DB) ->
     operation_id="getCommunityPresence",
     summary="Aggregated recent ROVA participant presence at one venue (public display disabled by default)",
 )
-async def get_community_presence(destination_id: uuid.UUID) -> CommunityPresence:
+async def get_community_presence(destination_id: uuid.UUID, request: Request, session: DB) -> CommunityPresence:
     """`insufficient_data` with `display_disabled` while public display is off (the default), and with
     `below_threshold` under 10 distinct contributors. Never merged into crowd conditions, the heatmap or BestTime
     data. Limit: 120 requests per IP per hour."""
-    raise not_configured("venue_presence")
+    await enforce(Limit("presence_read", get_settings().presence_read_rate_per_hour, 3600), client_ip(request))
+    return await presence.community(session, destination_id)
 
 
 @router.get(

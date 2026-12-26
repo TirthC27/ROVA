@@ -166,7 +166,12 @@ async def set_location_authorization(
     venue presence detection (POST /crowds/presence, which also requires `age_18_or_over`). `granted: false` stops
     acceptance immediately and deletes the user's retained observations and presence records."""
     out = await location.set_authorization(
-        session, p.user_id, body.granted, body.disclosure_version, getattr(request.state, "request_id", None)
+        session,
+        p.user_id,
+        body.granted,
+        body.disclosure_version,
+        getattr(request.state, "request_id", None),
+        body.age_18_or_over,
     )
     await session.commit()
     return out

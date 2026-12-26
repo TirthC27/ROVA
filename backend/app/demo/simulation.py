@@ -106,11 +106,11 @@ async def tick(session: AsyncSession, now: datetime | None = None) -> int:
     activity = {
         "Butterfly Beach": 44,
         "Agonda Beach": 38,
-        "Cola Beach": 8,
-        "Cabo de Rama": 7,
+        "Cola Beach": 16,
+        "Cabo de Rama": 14,
         "Palolem Beach": 85,
         "Patnem Beach": 12,
-        "Rajbag Beach": 6,
+        "Rajbag Beach": 12,
     }
     for dest_id, name, cat, peak in sims:
         popularity = min(1.5, max(0.1, (peak or 10) / 90))

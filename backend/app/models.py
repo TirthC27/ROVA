@@ -42,6 +42,8 @@ from app.domains.crowds.models import (  # noqa: F401
     CrowdPrediction,
     CrowdSourceReading,
     PredictionModel,
+    PresenceEvent,
+    VenuePresence,
 )
 from app.domains.discovery.models import (  # noqa: F401
     Destination,

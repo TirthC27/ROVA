@@ -6,7 +6,7 @@ Methodology (docs/backend/CROWD_METHODOLOGY.md):
   geofence; unmatched fixes are discarded, never stored. No coordinates or user ids are stored, only a
   per-day keyed contributor hash used to count distinct contributors per window.
 * Aggregates count distinct contributors per destination per window. Counts below the minimum cohort
-  (ROVA_CROWD_MIN_COHORT, default 5) are suppressed (stored as NULL) and never published.
+  (ROVA_CROWD_MIN_COHORT, default 10) are suppressed (stored as NULL) and never published.
 * The level is *relative busyness for that place*: the percentile of the current distinct-contributor
   count within the destination's own publishable (>= k) windows of the last 28 days. It needs at least
   ROVA_CROWD_MIN_BASELINE_WINDOWS such windows. It is a sample-based indicator, not a visitor count.
