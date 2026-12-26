@@ -245,6 +245,22 @@ The 0.7.0 hash was `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed0
 (`contracts/openapi.sha256`), generated from code; `export_openapi.py --check` and `gen_api_docs.py --check` up to
 date (2026-12-26). Android pins 0.9.0 in `android/contract/CONTRACT_PIN`.
 
+### Sprint 4: crowd intelligence (in progress, branch `backend/sprint4-crowd-intelligence`, 2026-12-26)
+
+Working status. Only verified facts are recorded. Full report: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md`.
+
+| Area | State |
+|---|---|
+| Stage A audit (classified against the brief) and Stage B contract freeze | Done. Contract **0.10.0** (additive): `CrowdCondition.typical`, `fetch` on `/quiet-nearby`. No migration, head `0013`. Commits `e160a4e`, `064d377`, `207326e` |
+| Source selection, typical fallback, live backoff, runtime 12-credit guard, cache-first Quiet Nearby | Pending (Agent A) |
+| Android states and fetch boundaries | Pending (Agent B). Android SDK not verified |
+| Cost model, Scenarios A, B, C (simulated) | Done. `backend/scripts/besttime_cost_projection.py`; Sprint 2 rows reproduced exactly. Output `docs/backend/crowd-intelligence/cost_projection_sprint4.json`; summary in `INFRASTRUCTURE_COST_POLICY.md` § 14.4 |
+| Benchmark script | Written, not run (Stage E, scratch database): `backend/scripts/crowd_benchmark.py` |
+| Regression tests section 18 A to D | Written, not run. 23 tests collected (`backend/tests/test_sprint4_regressions.py`); run in Stage D |
+| BestTime calls during Sprint 4 | Zero. Mocks and synthetic responses only |
+| Open decision | S4-D1, Quiet Nearby slot rule (BLOCKERS.md). The simulation shows higher credit spend under the frozen rule |
+| Release gates | Unchanged and open (B-35 to B-38; BLOCKERS.md, Sprint 4 section) |
+
 ## Android
 
 _Maintained by Kiro Local on branch `android/initial` (local, not pushed). Code is in `android/`, docs in `docs/android/`. Last update: 2026-12-17._
