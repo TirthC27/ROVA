@@ -178,30 +178,3 @@ data class AlertSubscriptionDto(
     @SerialName("created_at") val createdAt: String,
     @SerialName("last_notified_at") val lastNotifiedAt: String?,
 )
-
-/** One opted-in device fix. Never logged. */
-@Serializable
-@SerialName("ObservationIn")
-data class ObservationInDto(
-    @SerialName("lat") val lat: Double,
-    @SerialName("lon") val lon: Double,
-    /** (0, 100] metres. */
-    @SerialName("accuracy_m") val accuracyM: Double,
-    @SerialName("observed_at") val observedAt: String,
-) {
-    override fun toString(): String = "ObservationInDto(<redacted>)"
-}
-
-/** 1..20 observations. */
-@Serializable
-@SerialName("ObservationBatch")
-data class ObservationBatchDto(
-    @SerialName("observations") val observations: List<ObservationInDto>,
-)
-
-@Serializable
-@SerialName("ObservationResult")
-data class ObservationResultDto(
-    @SerialName("accepted") val accepted: Int,
-    @SerialName("discarded") val discarded: Int,
-)

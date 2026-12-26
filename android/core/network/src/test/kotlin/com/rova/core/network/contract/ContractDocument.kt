@@ -27,7 +27,9 @@ data class Operation(val path: String, val method: String, val node: Node) {
         get() = path.startsWith("/api/v1/") &&
             !path.startsWith("/api/v1/internal/") &&
             !path.startsWith("/api/v1/billing/webhooks/") &&
-            !path.startsWith("/api/v1/ingest/")
+            !path.startsWith("/api/v1/ingest/") &&
+            // Deprecated raw-coordinate upload: this client must not send it.
+            path != "/api/v1/crowds/observations"
 
     override fun toString(): String = "${method.uppercase()} $path"
 }

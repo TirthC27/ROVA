@@ -21,8 +21,6 @@ import com.rova.core.model.CrowdCondition
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
-import com.rova.core.model.CrowdObservation
-import com.rova.core.model.CrowdObservationReceipt
 import com.rova.core.model.DataExport
 import com.rova.core.model.Destination
 import com.rova.core.model.DestinationSummary
@@ -136,14 +134,6 @@ interface CrowdRepository {
     /** POST /crowd-alerts. [threshold] must be LOW or HIGH; other levels fail without a request. */
     suspend fun subscribeAlert(destinationId: EntityId, threshold: CrowdLevel): DataResult<CrowdAlertSubscription>
     suspend fun unsubscribeAlert(subscriptionId: EntityId): DataResult<Unit>
-}
-
-/**
- * POST /crowds/observations: opt-in anonymous contributions (`location_contribution` consent).
- * Batches of 1..20 fixes, accuracy within 100 m, at most 10 minutes old.
- */
-interface CrowdContributionRepository {
-    suspend fun submit(observations: List<CrowdObservation>): DataResult<CrowdObservationReceipt>
 }
 
 /** /local-awareness: community tips with votes and flags (ADR-B011). */

@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.rova.core.model.Appearance
 import com.rova.core.model.Area
@@ -47,6 +48,19 @@ class RovaPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setContributionRevoked(revoked: Boolean) = edit { it[Keys.ContributionRevoked] = revoked }
 
+    /**
+     * Location withdrawals the server has not confirmed, one opaque entry per account. Not part of
+     * [LocalPreferences]: it belongs to the accounts, not to the device user.
+     */
+    val pendingWithdrawals: Flow<Set<String>> = dataStore.data
+        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
+        .map { it[Keys.PendingWithdrawals].orEmpty() }
+        .distinctUntilChanged()
+
+    /** One atomic change of [pendingWithdrawals]. */
+    suspend fun updatePendingWithdrawals(change: (Set<String>) -> Set<String>) =
+        edit { it[Keys.PendingWithdrawals] = change(it[Keys.PendingWithdrawals].orEmpty()) }
+
     suspend fun setIntroCompleted(completed: Boolean) = edit { it[Keys.IntroCompleted] = completed }
 
     suspend fun setNameConfirmed(confirmed: Boolean) = edit { it[Keys.NameConfirmed] = confirmed }
@@ -74,8 +88,15 @@ class RovaPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    /** Resets every key to its default (account deletion). */
-    suspend fun clear() = edit { it.clear() }
+    /**
+     * Resets every key to its default (account deletion). Pending withdrawals stay: another
+     * account's withdrawal must still reach the server.
+     */
+    suspend fun clear() = edit { prefs ->
+        val pending = prefs[Keys.PendingWithdrawals]
+        prefs.clear()
+        if (pending != null) prefs[Keys.PendingWithdrawals] = pending
+    }
 
     private suspend fun edit(block: (MutablePreferences) -> Unit) {
         dataStore.edit { block(it) }
@@ -86,6 +107,7 @@ class RovaPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val Appearance = stringPreferencesKey("appearance")
         val CrowdContributionConsent = booleanPreferencesKey("crowd_contribution_consent")
         val ContributionRevoked = booleanPreferencesKey("contribution_revoked")
+        val PendingWithdrawals = stringSetPreferencesKey("pending_withdrawals")
         val IntroCompleted = booleanPreferencesKey("intro_completed")
         val NameConfirmed = booleanPreferencesKey("name_confirmed")
         val ThemeChosen = booleanPreferencesKey("theme_chosen")

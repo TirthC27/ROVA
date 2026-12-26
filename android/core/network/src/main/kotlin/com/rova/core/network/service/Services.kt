@@ -51,8 +51,6 @@ import com.rova.core.network.dto.MediaOutDto
 import com.rova.core.network.dto.NotificationPageDto
 import com.rova.core.network.dto.NotificationPrefsDto
 import com.rova.core.network.dto.NotificationPrefsUpdateDto
-import com.rova.core.network.dto.ObservationBatchDto
-import com.rova.core.network.dto.ObservationResultDto
 import com.rova.core.network.dto.PackageManifestDto
 import com.rova.core.network.dto.PlansResponseDto
 import com.rova.core.network.dto.PredictionResponseDto
@@ -97,6 +95,7 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Tag
 import retrofit2.http.Streaming
 
 /*
@@ -153,7 +152,12 @@ interface ProfileService {
     suspend fun getLocationAuthorization(): Response<com.rova.core.network.dto.LocationAuthorizationDto>
 
     @PUT("/api/v1/me/location-authorization")
-    suspend fun setLocationAuthorization(@Body body: com.rova.core.network.dto.LocationAuthorizationUpdateDto): Response<com.rova.core.network.dto.LocationAuthorizationDto>
+    suspend fun setLocationAuthorization(
+        @Body body: com.rova.core.network.dto.LocationAuthorizationUpdateDto,
+        /** Set, with [bound], to send for one account only; otherwise the client adds the current token. */
+        @Header("Authorization") authorization: String? = null,
+        @Tag bound: com.rova.core.network.auth.AccountBound? = null,
+    ): Response<com.rova.core.network.dto.LocationAuthorizationDto>
 
     @GET("/api/v1/me")
     suspend fun getMe(): Response<MeDto>
@@ -290,10 +294,6 @@ interface CrowdService {
 
     @GET("/api/v1/crowds/presence")
     suspend fun getCommunityPresence(@Query("destination_id") destinationId: String): Response<CommunityPresenceDto>
-
-    /** Requires the `location_contribution` consent. 1..20 fixes per batch. */
-    @POST("/api/v1/crowds/observations")
-    suspend fun submitCrowdObservations(@Body body: ObservationBatchDto): Response<ObservationResultDto>
 
     /** Up to 100 [destinationIds], or a [bbox] `min_lon,min_lat,max_lon,max_lat`. */
     @GET("/api/v1/crowds/conditions")

@@ -64,6 +64,16 @@ class DefaultSessionRepositoryTest {
         )
         return harness
     }
+    @Test
+    fun accountTokenPairsTheStoredAccountWithItsToken() = runBlocking {
+        signedInHarness()
+        val bound = repository.accountToken()!!
+        assertEquals(USER_ID, bound.accountId)
+        assertEquals(ACCESS_1, bound.accessToken)
+        assertEquals(USER_ID, repository.accountId())
+        assertNull(SessionHarness(server.url("/").toString()).repository.accountToken())
+    }
+
     // ---- sign-in ----
     @Test
     fun signInStoresTokensSecurelyAndPublishesSignedIn() = runBlocking {

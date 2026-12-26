@@ -3,18 +3,14 @@ package com.rova.core.data.crowd
 import app.cash.turbine.test
 import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
-import com.rova.core.data.preferences.hostPreferencesDataStore
 import com.rova.core.data.testing.DataTestHarness
 import com.rova.core.data.testing.Fixtures
 import com.rova.core.data.testing.error
 import com.rova.core.data.testing.json
 import com.rova.core.data.testing.noContent
-import com.rova.core.datastore.RovaPreferencesDataSource
 import com.rova.core.model.AreaSelection
-import com.rova.core.model.Coordinates
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdLevel
-import com.rova.core.model.CrowdObservation
 import com.rova.core.model.GeoBounds
 import com.rova.core.model.PredictionDay
 import com.rova.core.network.call.ApiErrorCodes
@@ -31,7 +27,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 class CrowdRepositoriesTest {
@@ -132,31 +127,5 @@ class CrowdRepositoriesTest {
             assertTrue(offline.freshness.isStaleAt(h.clock.now.plusMillis(1)))
             cancelAndIgnoreRemainingEvents()
         }
-    }
-
-    @Test
-    fun contributionNeedsLocalConsentAndDropsOldFixes() = runTest {
-        val h = newHarness()
-        val preferences = RovaPreferencesDataSource(hostPreferencesDataStore(backgroundScope, File(tmp.root, "prefs.preferences_pb")))
-        val repository = NetworkCrowdContributionRepository(h.service<CrowdService>(), preferences, h.account, h.dataClock)
-        val fresh = CrowdObservation(Coordinates(15.0451, 74.0234), accuracyMeters = 20.0, observedAt = h.clock.now.minusSeconds(60))
-        val old = fresh.copy(observedAt = h.clock.now.minusSeconds(3600))
-
-        val noConsent = repository.submit(listOf(fresh)) as DataResult.Failure
-        assertEquals(ApiErrorCodes.CONSENT_REQUIRED, (noConsent.error as RovaError.Forbidden).code)
-        assertEquals(0, server.requestCount)
-
-        preferences.setCrowdContributionConsent(true)
-        assertTrue((repository.submit(listOf(old)) as DataResult.Failure).error is RovaError.Validation)
-        assertEquals(0, server.requestCount)
-
-        server.enqueue(json(200, """{"accepted":20,"discarded":0}"""))
-        server.enqueue(json(200, """{"accepted":4,"discarded":1}"""))
-        val receipt = (repository.submit(List(25) { fresh } + old) as DataResult.Success).data
-        assertEquals(20, h.takeRequest().body!!.utf8().split("\"accuracy_m\"").size - 1)
-        assertEquals(5, h.takeRequest().body!!.utf8().split("\"accuracy_m\"").size - 1)
-        assertEquals(24, receipt.accepted)
-        // 1 dropped on the device (too old) + 1 discarded by the server.
-        assertEquals(2, receipt.discarded)
     }
 }

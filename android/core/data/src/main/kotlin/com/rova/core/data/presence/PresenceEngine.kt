@@ -114,7 +114,8 @@ internal class PresenceEngine(
     private suspend fun guard(): Boolean {
         val s = mutex.withLock { store.load() }
         if (!s.authorized) return false
-        if (!permissions.canMonitor() || !account.isSignedIn()) {
+        // Also covers a process that died between recording a withdrawal and stopping monitoring.
+        if (!permissions.canMonitor() || !account.isSignedIn() || revokedOnDevice()) {
             withdraw()
             return false
         }

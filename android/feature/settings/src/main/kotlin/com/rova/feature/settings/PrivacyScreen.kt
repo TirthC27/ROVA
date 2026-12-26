@@ -80,6 +80,7 @@ fun PrivacyScreen(navigator: RovaNavigator, viewModel: PrivacyViewModel = hiltVi
                 PrivacyMessage.EXPORT_FAILED -> R.string.privacy_export_failed
                 PrivacyMessage.DELETE_FAILED -> R.string.privacy_delete_failed
                 PrivacyMessage.OFFLINE -> R.string.privacy_offline
+                PrivacyMessage.WITHDRAWAL_PENDING -> R.string.privacy_withdrawal_pending
             },
         )
     }
@@ -127,6 +128,15 @@ fun PrivacyScreen(navigator: RovaNavigator, viewModel: PrivacyViewModel = hiltVi
                                 // Consents change only online (PUT /me/consents/{purpose}).
                                 enabled = purpose !in state.updating && state.profile is com.rova.core.common.ui.UiState.Content,
                                 onChange = { viewModel.setConsent(purpose, it) },
+                            )
+                        }
+
+                        if (state.withdrawalPending) {
+                            Text(
+                                stringResource(R.string.privacy_withdrawal_pending),
+                                style = RovaTheme.typography.bodySmall,
+                                color = RovaTheme.colors.textPrimary,
+                                modifier = Modifier.padding(vertical = RovaTheme.spacing.xs),
                             )
                         }
 
