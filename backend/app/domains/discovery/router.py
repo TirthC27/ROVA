@@ -277,7 +277,7 @@ async def get_geofence_cell(
     """Public: send no `Authorization` header. The server receives a cell id (about 11 km), never a position. A
     venue belongs to the cell containing its representative point. The response carries `ETag` and
     `Cache-Control: public, max-age=86400`; revalidate with `If-None-Match`. Point-only, sensitive, disabled and
-    oversized venues are not returned."""
+    oversized venues are not returned. Limit: 600 requests per IP per hour."""
     raise not_configured("geofences")
 
 

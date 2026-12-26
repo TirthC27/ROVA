@@ -807,7 +807,7 @@ paths:
 
         `Cache-Control: public, max-age=86400`; revalidate with `If-None-Match`. Point-only, sensitive, disabled and
 
-        oversized venues are not returned.'
+        oversized venues are not returned. Limit: 600 requests per IP per hour.'
       operationId: getGeofenceCell
       parameters:
       - name: cell
@@ -1553,7 +1553,9 @@ paths:
 
         One current record per user and venue, updated by heartbeats. A newer confirmation at another venue replaces
 
-        the user''s earlier record. A record counts for 45 minutes after the last accepted confirmation.'
+        the user''s earlier record. A record counts for 45 minutes from the `observation_window` of the last accepted
+
+        confirmation.'
       operationId: submitPresenceEvent
       security:
       - BearerAuth: []
@@ -1620,7 +1622,7 @@ paths:
 
         `below_threshold` under 10 distinct contributors. Never merged into crowd conditions, the heatmap or BestTime
 
-        data.'
+        data. Limit: 120 requests per IP per hour.'
       operationId: getCommunityPresence
       parameters:
       - name: destination_id
@@ -8190,6 +8192,7 @@ components:
           title: Boundary Confidence
         boundary_version:
           type: string
+          pattern: ^[0-9a-f]{16}$
           title: Boundary Version
           description: Changes when the stored geometry changes. Echoed in presence events.
         contribution_eligible:
@@ -10141,8 +10144,7 @@ components:
           description: Random UUID per event; reuse it when retrying the same event.
         boundary_version:
           type: string
-          maxLength: 32
-          minLength: 1
+          pattern: ^[0-9a-f]{16}$
           title: Boundary Version
         event_type:
           type: string
@@ -10155,7 +10157,8 @@ components:
           type: string
           format: date-time
           title: Observation Window
-          description: UTC time of the confirmation, floored to `policy.observation_bucket_seconds` (300).
+          description: UTC time of the confirmation, floored to `policy.observation_bucket_seconds` (300). Correct the device
+            clock with `server_time` (or the `Date` header) before flooring.
         accuracy_band:
           type: string
           enum:

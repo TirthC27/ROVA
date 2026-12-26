@@ -2,6 +2,6 @@
 # verifyContractPin fails the build if the file at `source` (CRLF normalised to LF) does not match `sha256`.
 source=../contracts/openapi.yaml
 version=0.9.0
-sha256=1b7d483fce770f97a60769a97bee5a20a3e1b9259de7707b5afcd090fdca5119
+sha256=337c5a9d0ce44e3341ea7a532b0c4489287790b595e221c27db17f9d2577a640
 published_by=ROVA backend scripts/export_openapi.py (0.9.0 venue presence and geofence cells; 0.8.0 BestTime crowd data; 0.7.0 Quiet Nearby attributions)
 pinned_at=2026-12-26

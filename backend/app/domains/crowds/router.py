@@ -102,7 +102,8 @@ async def submit_presence(body: PresenceEventIn, p: CurrentUser, session: DB) ->
     future); 429 `rate_limited` (30 per user per hour); 503 `crowd_contributions_not_configured`.
 
     One current record per user and venue, updated by heartbeats. A newer confirmation at another venue replaces
-    the user's earlier record. A record counts for 45 minutes after the last accepted confirmation."""
+    the user's earlier record. A record counts for 45 minutes from the `observation_window` of the last accepted
+    confirmation."""
     raise not_configured("venue_presence")
 
 
@@ -116,7 +117,7 @@ async def submit_presence(body: PresenceEventIn, p: CurrentUser, session: DB) ->
 async def get_community_presence(destination_id: uuid.UUID) -> CommunityPresence:
     """`insufficient_data` with `display_disabled` while public display is off (the default), and with
     `below_threshold` under 10 distinct contributors. Never merged into crowd conditions, the heatmap or BestTime
-    data."""
+    data. Limit: 120 requests per IP per hour."""
     raise not_configured("venue_presence")
 
 

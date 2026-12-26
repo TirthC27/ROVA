@@ -77,12 +77,13 @@ class PresenceEventIn(ApiModel):
 
     venue_id: uuid.UUID
     event_id: uuid.UUID = Field(description="Random UUID per event; reuse it when retrying the same event.")
-    boundary_version: str = Field(min_length=1, max_length=32)
+    boundary_version: str = Field(pattern=r"^[0-9a-f]{16}$")
     event_type: Literal["confirmed_presence", "presence_heartbeat"] = Field(
         description="confirmed_presence: first confirmation of a visit. presence_heartbeat: a later reconfirmation."
     )
     observation_window: datetime = Field(
-        description="UTC time of the confirmation, floored to `policy.observation_bucket_seconds` (300)."
+        description="UTC time of the confirmation, floored to `policy.observation_bucket_seconds` (300). Correct the "
+        "device clock with `server_time` (or the `Date` header) before flooring."
     )
     accuracy_band: Literal["high", "medium"] = Field(description="high: fix accuracy <= 20 m. medium: <= 50 m.")
 

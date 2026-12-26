@@ -154,7 +154,9 @@ class GeofenceVenue(ApiModel):
     )
     boundary_type: Literal["mapped", "associated"]
     boundary_confidence: Literal["high", "medium"]
-    boundary_version: str = Field(description="Changes when the stored geometry changes. Echoed in presence events.")
+    boundary_version: str = Field(
+        pattern=r"^[0-9a-f]{16}$", description="Changes when the stored geometry changes. Echoed in presence events."
+    )
     contribution_eligible: bool
     monitoring: MonitoringCircle
 
