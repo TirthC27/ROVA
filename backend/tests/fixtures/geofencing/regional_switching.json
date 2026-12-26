@@ -1,0 +1,881 @@
+{
+  "schema_version": "1",
+  "synthetic": true,
+  "cell_formula": "g1:{floor((lat+90)*10)}:{floor((lon+180)*10)}",
+  "named_venue_ids": {
+    "baga_beach": "61945ea9-b0b8-4c42-8ba6-e9cd60bfa64f",
+    "calangute_beach": "ab33fed5-fc5d-491d-9846-15890f92fff4",
+    "csmvs_museum": "5310c87d-80fe-4efd-9d8d-8b80170e8800",
+    "juhu_beach": "9828d4bf-a459-4e5a-acd9-8db97aa274af"
+  },
+  "cell_catalogue": {
+    "g1:1055:2537": {
+      "venue_count": 25,
+      "named": [
+        "baga_beach",
+        "calangute_beach"
+      ],
+      "source": "contract.md §2 (restored catalogue)"
+    },
+    "g1:1054:2537": {
+      "venue_count": 15,
+      "source": "contract.md §2"
+    },
+    "g1:1054:2538": {
+      "venue_count": 44,
+      "source": "contract.md §2"
+    },
+    "g1:1055:2538": {
+      "venue_count": 49,
+      "source": "contract.md §2"
+    },
+    "g1:1056:2536": {
+      "venue_count": 1,
+      "source": "contract.md §2"
+    },
+    "g1:1056:2537": {
+      "venue_count": 24,
+      "source": "contract.md §2"
+    },
+    "g1:1056:2538": {
+      "venue_count": 5,
+      "source": "contract.md §2"
+    },
+    "g1:1054:2536": {
+      "venue_count": 0,
+      "source": "contract.md §2 (empty)"
+    },
+    "g1:1055:2536": {
+      "venue_count": 0,
+      "source": "contract.md §2 (empty)"
+    },
+    "g1:1089:2528": {
+      "venue_count": 100,
+      "named": [
+        "csmvs_museum"
+      ],
+      "source": "contract.md §2"
+    },
+    "g1:1090:2528": {
+      "venue_count": 186,
+      "source": "contract.md §2"
+    },
+    "g1:1091:2528": {
+      "venue_count": 149,
+      "named": [
+        "juhu_beach"
+      ],
+      "source": "contract.md §2"
+    },
+    "g1:1092:2528": {
+      "venue_count": 164,
+      "source": "contract.md §2"
+    },
+    "g1:1085:2537": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1084:2538": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1092:2530": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1090:2527": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1085:2539": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1093:2529": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1093:2530": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1088:2529": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1086:2537": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1088:2528": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1091:2529": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1089:2529": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1091:2530": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1086:2539": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1086:2538": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1089:2527": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1092:2529": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1090:2529": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1084:2539": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1085:2538": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1084:2537": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1088:2527": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    },
+    "g1:1093:2528": {
+      "venue_count": "TODO-SPRINT3-FILL",
+      "source": "not yet queried from the restored catalogue"
+    }
+  },
+  "cell_catalogue_note": "venue_count is taken from contract.md §2 where known. Other cells are TODO-SPRINT3-FILL and must not be asserted exactly.",
+  "rules": {
+    "regional_radius_m": 5000,
+    "neighbourhood_cells_per_refresh": 9,
+    "download_cooldown_s": 900,
+    "cache_revalidate_days": 7,
+    "cache_usable_days": 30,
+    "max_cell_requests_per_day": 100,
+    "fast_speed_mps": 20,
+    "max_fast_rechecks": 12,
+    "venue_cap": 80,
+    "regional_exit_debounce_s": 60
+  },
+  "scenarios": [
+    {
+      "id": "R01_same_city_no_action",
+      "title": "User stays in the same city",
+      "spec_ref": "SPEC_V2 §24 regional: same city",
+      "description": "No regional exit callback arrives, so nothing is registered, downloaded or changed.",
+      "initial": {
+        "region_centre": {
+          "lat": 15.55,
+          "lon": 73.75
+        },
+        "registered_named": [
+          "baga_beach",
+          "calangute_beach"
+        ],
+        "cached_cells": {
+          "cells": [
+            "g1:1054:2536",
+            "g1:1054:2537",
+            "g1:1054:2538",
+            "g1:1055:2536",
+            "g1:1055:2537",
+            "g1:1055:2538",
+            "g1:1056:2536",
+            "g1:1056:2537",
+            "g1:1056:2538"
+          ],
+          "age_days": 1
+        }
+      },
+      "network": "up",
+      "authorization": "granted",
+      "events": [
+        {
+          "at_s": 0,
+          "type": "location_fix",
+          "lat": 15.5574,
+          "lon": 73.751,
+          "accuracy_m": 10,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "cell": "g1:1055:2537"
+        },
+        {
+          "at_s": 900,
+          "type": "location_fix",
+          "lat": 15.53,
+          "lon": 73.77,
+          "accuracy_m": 10,
+          "age_s": 5,
+          "speed_mps": 1.5,
+          "cell": "g1:1055:2537"
+        }
+      ],
+      "expect": {
+        "cell_requests_total": 0,
+        "download_cycles": 0,
+        "work_runs": 0,
+        "regional_registered": true,
+        "named_registered_at_end": [
+          "baga_beach",
+          "calangute_beach"
+        ]
+      }
+    },
+    {
+      "id": "R02_regional_exit_inside_cache",
+      "title": "Regional exit inside cached cells",
+      "spec_ref": "SPEC_V2 §9 steps 4-8",
+      "description": "The new position is 1 cell east of the centre. The neighbourhood is cached, so no request is made.",
+      "initial": {
+        "region_centre": {
+          "lat": 15.55,
+          "lon": 73.75
+        },
+        "registered_named": [
+          "baga_beach",
+          "calangute_beach"
+        ],
+        "cached_cells": {
+          "cells": [
+            "g1:1054:2536",
+            "g1:1054:2537",
+            "g1:1054:2538",
+            "g1:1055:2536",
+            "g1:1055:2537",
+            "g1:1055:2538",
+            "g1:1056:2536",
+            "g1:1056:2537",
+            "g1:1056:2538"
+          ],
+          "age_days": 1
+        }
+      },
+      "network": "up",
+      "authorization": "granted",
+      "events": [
+        {
+          "at_s": 600,
+          "type": "region_exit",
+          "occurred_at_s": 600,
+          "delivered_at_s": 600
+        },
+        {
+          "at_s": 601,
+          "type": "location_fix",
+          "lat": 15.53,
+          "lon": 73.82,
+          "accuracy_m": 12,
+          "age_s": 3,
+          "speed_mps": 2.0,
+          "cell": "g1:1055:2538"
+        }
+      ],
+      "expect": {
+        "cell_requests_total": 0,
+        "download_cycles": 0,
+        "work_runs": 1,
+        "regional_registered": true,
+        "venue_registrations_max": 80
+      }
+    },
+    {
+      "id": "R03_mumbai_to_goa_without_opening_rova",
+      "title": "Mumbai to Goa without opening ROVA (two exits, cache for Mumbai only)",
+      "spec_ref": "SPEC_V2 §9 example; §24 regional: travel Mumbai to Goa",
+      "description": "Intermediate highway exits are omitted. Route request volume is simulated in the workload fixture.",
+      "initial": {
+        "region_centre": {
+          "lat": 18.94,
+          "lon": 72.83
+        },
+        "registered_named": [
+          "csmvs_museum"
+        ],
+        "cached_cells": {
+          "cells": [
+            "g1:1088:2527",
+            "g1:1088:2528",
+            "g1:1088:2529",
+            "g1:1089:2527",
+            "g1:1089:2528",
+            "g1:1089:2529",
+            "g1:1090:2527",
+            "g1:1090:2528",
+            "g1:1090:2529"
+          ],
+          "age_days": 2
+        }
+      },
+      "network": "up",
+      "authorization": "granted",
+      "events": [
+        {
+          "at_s": 1200,
+          "type": "region_exit",
+          "occurred_at_s": 1200,
+          "delivered_at_s": 1200
+        },
+        {
+          "at_s": 1201,
+          "type": "location_fix",
+          "lat": 19.22,
+          "lon": 72.98,
+          "accuracy_m": 20,
+          "age_s": 3,
+          "speed_mps": 0.0,
+          "cell": "g1:1092:2529"
+        },
+        {
+          "at_s": 32400,
+          "type": "region_exit",
+          "occurred_at_s": 32400,
+          "delivered_at_s": 32400
+        },
+        {
+          "at_s": 32401,
+          "type": "location_fix",
+          "lat": 15.5574,
+          "lon": 73.751,
+          "accuracy_m": 15,
+          "age_s": 4,
+          "speed_mps": 0.0,
+          "cell": "g1:1055:2537"
+        }
+      ],
+      "expect": {
+        "cell_requests_total": 18,
+        "download_cycles": 2,
+        "work_runs": 2,
+        "regional_registered": true,
+        "venue_registrations_max": 80,
+        "named_registered_at_end": [
+          "baga_beach",
+          "calangute_beach"
+        ],
+        "named_absent_at_end": [
+          "csmvs_museum"
+        ],
+        "coverage_unavailable_cells": 0
+      }
+    },
+    {
+      "id": "R04_cache_available_for_intercity_exit",
+      "title": "Intercity exits with every needed cell cached (age 2 days)",
+      "spec_ref": "SPEC_V2 §10 reuse unchanged data; §24 regional: cache available",
+      "description": "Revalidation is due only after 7 days (contract §10), so no request is made.",
+      "initial": {
+        "region_centre": {
+          "lat": 18.94,
+          "lon": 72.83
+        },
+        "registered_named": [
+          "csmvs_museum"
+        ],
+        "cached_cells": {
+          "cells": [
+            "g1:1054:2536",
+            "g1:1054:2537",
+            "g1:1054:2538",
+            "g1:1055:2536",
+            "g1:1055:2537",
+            "g1:1055:2538",
+            "g1:1056:2536",
+            "g1:1056:2537",
+            "g1:1056:2538",
+            "g1:1088:2527",
+            "g1:1088:2528",
+            "g1:1088:2529",
+            "g1:1089:2527",
+            "g1:1089:2528",
+            "g1:1089:2529",
+            "g1:1090:2527",
+            "g1:1090:2528",
+            "g1:1090:2529",
+            "g1:1091:2528",
+            "g1:1091:2529",
+            "g1:1091:2530",
+            "g1:1092:2528",
+            "g1:1092:2529",
+            "g1:1092:2530",
+            "g1:1093:2528",
+            "g1:1093:2529",
+            "g1:1093:2530"
+          ],
+          "age_days": 2
+        }
+      },
+      "network": "up",
+      "authorization": "granted",
+      "events": [
+        {
+          "at_s": 1200,
+          "type": "region_exit",
+          "occurred_at_s": 1200,
+          "delivered_at_s": 1200
+        },
+        {
+          "at_s": 1201,
+          "type": "location_fix",
+          "lat": 19.22,
+          "lon": 72.98,
+          "accuracy_m": 20,
+          "age_s": 3,
+          "speed_mps": 0.0,
+          "cell": "g1:1092:2529"
+        },
+        {
+          "at_s": 32400,
+          "type": "region_exit",
+          "occurred_at_s": 32400,
+          "delivered_at_s": 32400
+        },
+        {
+          "at_s": 32401,
+          "type": "location_fix",
+          "lat": 15.5574,
+          "lon": 73.751,
+          "accuracy_m": 15,
+          "age_s": 4,
+          "speed_mps": 0.0,
+          "cell": "g1:1055:2537"
+        }
+      ],
+      "expect": {
+        "cell_requests_total": 0,
+        "download_cycles": 0,
+        "work_runs": 2,
+        "regional_registered": true,
+        "venue_registrations_max": 80,
+        "named_registered_at_end": [
+          "baga_beach",
+          "calangute_beach"
+        ]
+      }
+    },
+    {
+      "id": "R05_download_required_after_exit",
+      "title": "Exit into an uncached region with network",
+      "spec_ref": "SPEC_V2 §24 regional: new regional data must be downloaded",
+      "description": "",
+      "initial": {
+        "region_centre": {
+          "lat": 18.94,
+          "lon": 72.83
+        },
+        "registered_named": [
+          "csmvs_museum"
+        ],
+        "cached_cells": {
+          "cells": [
+            "g1:1088:2527",
+            "g1:1088:2528",
+            "g1:1088:2529",
+            "g1:1089:2527",
+            "g1:1089:2528",
+            "g1:1089:2529",
+            "g1:1090:2527",
+            "g1:1090:2528",
+            "g1:1090:2529"
+          ],
+          "age_days": 2
+        }
+      },
+      "network": "up",
+      "authorization": "granted",
+      "events": [
+        {
+          "at_s": 32400,
+          "type": "region_exit",
+          "occurred_at_s": 32400,
+          "delivered_at_s": 32400
+        },
+        {
+          "at_s": 32401,
+          "type": "location_fix",
+          "lat": 15.5574,
+          "lon": 73.751,
+          "accuracy_m": 15,
+          "age_s": 4,
+          "speed_mps": 0.0,
+          "cell": "g1:1055:2537"
+        }
+      ],
+      "expect": {
+        "cell_requests_total": 9,
+        "download_cycles": 1,
+        "work_runs": 1,
+        "regional_registered": true,
+        "venue_registrations_max": 80,
+        "venue_registrations_exact": 80,
+        "named_registered_at_end": [
+          "baga_beach",
+          "calangute_beach"
+        ],
+        "note": "Goa 9-cell neighbourhood holds 163 eligible venues (contract §2), so the 80-venue cap applies."
+      }
+    },
+    {
+      "id": "R06_no_network",
+      "title": "Exit into an uncached region without network",
+      "spec_ref": "SPEC_V2 §24 regional: network connection unavailable; §20 offline boundary data",
+      "description": "Regional geofence is re-centred without network. Missing cells mark coverage unavailable; nothing is invented.",
+      "initial": {
+        "region_centre": {
+          "lat": 18.94,
+          "lon": 72.83
+        },
+        "registered_named": [
+          "csmvs_museum"
+        ],
+        "cached_cells": {
+          "cells": [
+            "g1:1088:2527",
+            "g1:1088:2528",
+            "g1:1088:2529",
+            "g1:1089:2527",
+            "g1:1089:2528",
+            "g1:1089:2529",
+            "g1:1090:2527",
+            "g1:1090:2528",
+            "g1:1090:2529"
+          ],
+          "age_days": 2
+        }
+      },
+      "network": "down",
+      "authorization": "granted",
+      "events": [
+        {
+          "at_s": 32400,
+          "type": "region_exit",
+          "occurred_at_s": 32400,
+          "delivered_at_s": 32400
+        },
+        {
+          "at_s": 32401,
+          "type": "location_fix",
+          "lat": 15.5574,
+          "lon": 73.751,
+          "accuracy_m": 15,
+          "age_s": 4,
+          "speed_mps": 0.0,
+          "cell": "g1:1055:2537"
+        }
+      ],
+      "expect": {
+        "cell_requests_total": 0,
+        "download_cycles": 0,
+        "work_runs": 1,
+        "regional_registered": true,
+        "venue_registrations_exact": 0,
+        "deferred_work": "rova-presence-cells",
+        "coverage_unavailable_cells": 9
+      }
+    },
+    {
+      "id": "R07_repeated_exit_callbacks",
+      "title": "Five exit callbacks within 40 s for one movement",
+      "spec_ref": "SPEC_V2 §24 regional: repeated regional exit callbacks; contract §10 KEEP debounce",
+      "description": "",
+      "initial": {
+        "region_centre": {
+          "lat": 18.94,
+          "lon": 72.83
+        },
+        "registered_named": [
+          "csmvs_museum"
+        ],
+        "cached_cells": {
+          "cells": [
+            "g1:1088:2527",
+            "g1:1088:2528",
+            "g1:1088:2529",
+            "g1:1089:2527",
+            "g1:1089:2528",
+            "g1:1089:2529",
+            "g1:1090:2527",
+            "g1:1090:2528",
+            "g1:1090:2529"
+          ],
+          "age_days": 2
+        }
+      },
+      "network": "up",
+      "authorization": "granted",
+      "events": [
+        {
+          "at_s": 32400,
+          "type": "region_exit",
+          "occurred_at_s": 32400,
+          "delivered_at_s": 32400
+        },
+        {
+          "at_s": 32402,
+          "type": "region_exit",
+          "occurred_at_s": 32402,
+          "delivered_at_s": 32402
+        },
+        {
+          "at_s": 32405,
+          "type": "region_exit",
+          "occurred_at_s": 32405,
+          "delivered_at_s": 32405
+        },
+        {
+          "at_s": 32411,
+          "type": "region_exit",
+          "occurred_at_s": 32411,
+          "delivered_at_s": 32411
+        },
+        {
+          "at_s": 32420,
+          "type": "region_exit",
+          "occurred_at_s": 32420,
+          "delivered_at_s": 32420
+        },
+        {
+          "at_s": 32421,
+          "type": "location_fix",
+          "lat": 15.5574,
+          "lon": 73.751,
+          "accuracy_m": 15,
+          "age_s": 4,
+          "speed_mps": 0.0,
+          "cell": "g1:1055:2537"
+        }
+      ],
+      "expect": {
+        "cell_requests_total": 9,
+        "download_cycles": 1,
+        "work_runs": 1,
+        "regional_registered": true,
+        "venue_registrations_exact": 80,
+        "note": "Five callbacks enqueue one unique debounced job (KEEP). Later callbacks change nothing."
+      }
+    },
+    {
+      "id": "R08_late_callback",
+      "title": "Exit callback delivered 1500 s after it occurred; the user is now near Pune",
+      "spec_ref": "SPEC_V2 §24 regional: late callback; contract §10 step 2 uses a fix taken when work runs",
+      "description": "",
+      "initial": {
+        "region_centre": {
+          "lat": 15.55,
+          "lon": 73.75
+        },
+        "registered_named": [
+          "baga_beach",
+          "calangute_beach"
+        ],
+        "cached_cells": {
+          "cells": [
+            "g1:1054:2536",
+            "g1:1054:2537",
+            "g1:1054:2538",
+            "g1:1055:2536",
+            "g1:1055:2537",
+            "g1:1055:2538",
+            "g1:1056:2536",
+            "g1:1056:2537",
+            "g1:1056:2538"
+          ],
+          "age_days": 1
+        }
+      },
+      "network": "up",
+      "authorization": "granted",
+      "events": [
+        {
+          "at_s": 0,
+          "type": "region_exit",
+          "occurred_at_s": 0,
+          "delivered_at_s": 1500
+        },
+        {
+          "at_s": 1500,
+          "type": "location_fix",
+          "lat": 18.5204,
+          "lon": 73.8567,
+          "accuracy_m": 25,
+          "age_s": 4,
+          "speed_mps": 0.0,
+          "cell": "g1:1085:2538"
+        }
+      ],
+      "expect": {
+        "cell_requests_total": 9,
+        "download_cycles": 1,
+        "work_runs": 1,
+        "regional_registered": true,
+        "named_absent_at_end": [
+          "baga_beach",
+          "calangute_beach"
+        ],
+        "note": "Requests use the Pune neighbourhood, not the cells of the stale callback position."
+      }
+    },
+    {
+      "id": "R09_rapid_travel_several_regions",
+      "title": "Three regions in 1200 s at 25 m/s",
+      "spec_ref": "SPEC_V2 §9 fast movement; contract §10 fast movement rule",
+      "description": "Above 20 m/s the device registers only the regional geofence and defers downloads.",
+      "initial": {
+        "region_centre": {
+          "lat": 18.94,
+          "lon": 72.83
+        },
+        "registered_named": [
+          "csmvs_museum"
+        ],
+        "cached_cells": {
+          "cells": [
+            "g1:1088:2527",
+            "g1:1088:2528",
+            "g1:1088:2529",
+            "g1:1089:2527",
+            "g1:1089:2528",
+            "g1:1089:2529",
+            "g1:1090:2527",
+            "g1:1090:2528",
+            "g1:1090:2529"
+          ],
+          "age_days": 2
+        }
+      },
+      "network": "up",
+      "authorization": "granted",
+      "events": [
+        {
+          "at_s": 0,
+          "type": "location_fix",
+          "lat": 18.94,
+          "lon": 72.83,
+          "accuracy_m": 10,
+          "age_s": 5,
+          "speed_mps": 25.0,
+          "cell": "g1:1089:2528"
+        },
+        {
+          "at_s": 600,
+          "type": "region_exit",
+          "occurred_at_s": 600,
+          "delivered_at_s": 600
+        },
+        {
+          "at_s": 600,
+          "type": "location_fix",
+          "lat": 19.1,
+          "lon": 73.0,
+          "accuracy_m": 10,
+          "age_s": 5,
+          "speed_mps": 25.0,
+          "cell": "g1:1091:2530"
+        },
+        {
+          "at_s": 1200,
+          "type": "region_exit",
+          "occurred_at_s": 1200,
+          "delivered_at_s": 1200
+        },
+        {
+          "at_s": 1200,
+          "type": "location_fix",
+          "lat": 19.22,
+          "lon": 73.2,
+          "accuracy_m": 10,
+          "age_s": 5,
+          "speed_mps": 25.0,
+          "cell": "g1:1092:2532"
+        }
+      ],
+      "expect": {
+        "cell_requests_total": 0,
+        "download_cycles": 0,
+        "work_runs": 2,
+        "regional_registered": true,
+        "venue_geofences_max_during_fast": 0,
+        "recheck_after_s": [
+          900
+        ]
+      }
+    },
+    {
+      "id": "R10_authorization_withdrawn_at_exit",
+      "title": "Exit arrives after location authorization was withdrawn",
+      "spec_ref": "SPEC_V2 §9 step 1: verify permission and consent first; contract §10 regional exit step 1",
+      "description": "The withdrawal path runs instead of monitoring: every registration is removed.",
+      "initial": {
+        "region_centre": {
+          "lat": 15.55,
+          "lon": 73.75
+        },
+        "registered_named": [
+          "baga_beach",
+          "calangute_beach"
+        ],
+        "cached_cells": {
+          "cells": [
+            "g1:1054:2536",
+            "g1:1054:2537",
+            "g1:1054:2538",
+            "g1:1055:2536",
+            "g1:1055:2537",
+            "g1:1055:2538",
+            "g1:1056:2536",
+            "g1:1056:2537",
+            "g1:1056:2538"
+          ],
+          "age_days": 1
+        }
+      },
+      "network": "up",
+      "authorization": "revoked",
+      "events": [
+        {
+          "at_s": 600,
+          "type": "region_exit",
+          "occurred_at_s": 600,
+          "delivered_at_s": 600
+        },
+        {
+          "at_s": 601,
+          "type": "location_fix",
+          "lat": 15.5574,
+          "lon": 73.751,
+          "accuracy_m": 10,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "cell": "g1:1055:2537"
+        }
+      ],
+      "expect": {
+        "cell_requests_total": 0,
+        "download_cycles": 0,
+        "work_runs": 1,
+        "regional_registered": false,
+        "venue_registrations_exact": 0
+      }
+    }
+  ]
+}

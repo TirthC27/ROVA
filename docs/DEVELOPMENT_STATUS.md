@@ -3,7 +3,7 @@
 Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
 recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-_Last backend update: 2026-12-25, branch `backend/sprint1-venue-discovery`, contract **0.7.0** (additive; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
+_Last backend update: 2026-12-26, branch `backend/sprint3-geofencing-heartbeat-testdocs` (Sprint 3 Stage C: fixtures, measurement harness, documentation). Contract **0.9.0** (Sprint 3, frozen; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
 
 > Owner instruction: test through the **demo** environment and demo APK only. No live-mode testing or production
 > deployment until explicitly authorised. PR #1 stays a draft.
@@ -119,6 +119,59 @@ tests 311 passed, 2 deselected.
 Storage config fixes F1–F4 for R2 (docs/backend/R2_STORAGE_EVALUATION.md). Tests: 273 passed, 0 failed, 0
 skipped, 2 deselected (perf run separately: 1 passed; live not run); Android 761 unit tests, 0 failures, 3
 pre-existing skips. Nothing deployed; $0 spent. Live database untouched.
+
+### Sprint 3: geofencing and venue presence (2026-12-26, branch `backend/sprint3-geofencing-heartbeat-testdocs`)
+
+Specification: `SPEC_V2.md` and the Stage B close-out directive. Contract **0.9.0** is frozen. Design and
+user-facing docs: [backend/geofencing/README.md](backend/geofencing/README.md).
+
+**Status by stage**
+
+| Stage | Result |
+|---|---|
+| A. Audit and catalogue restore | Done. Catalogue `catalogue-2026-12-26` restored into the sandbox database, 1,199,311 active venues (`restore.md`, not published) |
+| B. Contract and review | Done. Contract 0.9.0 frozen after findings 16-19. Findings 16 (account lock), 17 (Juhu Beach 2,302 m), 18 (clock) and 19 (recheck cancellation) closed in the contract |
+| C. Fixtures, harness, documentation (this branch) | Done. 15 geometry cases, 21 heartbeat timelines, 10 regional scenarios, workload variants; fixture checker passes (922 checks). Simulated measurements for 100-100,000 users. Densest-cell plan only. Docs updated (below) |
+| C'. Backend implementation | **Not on this branch.** Migration 0012, `GET /geofences`, `POST /crowds/presence`, `GET /crowds/presence`, the lock, and the purge changes are Stage 3 work |
+| C''. Android implementation | **Not on this branch.** Registrar, visit detector, cache, queue, and background permission are Stage 3 work |
+| D-E. Integration, review, PR | Not started |
+
+**Verified in this step (no database, no external services, no BestTime calls):**
+* `check_fixtures.py --mirror`: 922 checks, 0 failures (geometry labels and confirmations, presence replay of contract
+  §5, cell identifiers, §23 arithmetic, payload privacy, Android copies byte-identical).
+* `run.py --scale 100|1000|10000|100000 --variant all` in simulate mode: output in the run artifact folder, outside git.
+* `bench_cell_query.py --plan-only`: parameters and envelopes printed. The database was not touched.
+
+**Not verified:** every Android and backend implementation test, the PostgreSQL concurrency tests, migration 0012, the
+densest-cell benchmark on the database, API latency, server CPU and memory, and all physical-device behaviour. Full
+measurement status: [backend/geofencing/TEST_AND_MEASUREMENT.md](backend/geofencing/TEST_AND_MEASUREMENT.md).
+
+**Documentation updated in this step:** `backend/geofencing/` (architecture, Android behaviour, privacy, presence
+heartbeat, physical-device checklist, tests and measurements, index), `backend/CROWD_METHODOLOGY.md` (threshold 10,
+publication off by default, presence semantics), `backend/DATABASE_SCHEMA.md` (planned 0012 tables),
+`LOCATION_DISCLOSURE_DRAFT.md` (visit-based draft, not approved), `ARCHITECTURE_DECISIONS.md` (ADR-B025, ADR-A410),
+`BLOCKERS.md` (B-35 to B-38).
+
+**Not updated in this step:** `backend/INFRASTRUCTURE_COST_POLICY.md` (PR #6 changes the same file; update after it
+merges, audit §13). `docs/backend/API_ROUTES.md` and `docs/INTEGRATION_MATRIX.md` (coordinator-owned at contract freeze).
+
+#### External blockers and approvals
+
+These are not technical implementation tasks. None is closed by this branch. Each needs an owner, lawyer, Google Play
+or a physical device.
+
+| ID | Item | Owner | Blocks |
+|---|---|---|---|
+| B-35 | Physical-device validation of every item in SPEC_V2 §25 (`backend/geofencing/PHYSICAL_DEVICE_CHECKLIST.md`). Not performed. Needs a device and Kiro Local time | Owner, Kiro Local | Any claim about background behaviour, GPS accuracy, battery use or Doze delays |
+| B-36 | Google Play background-location requirements: permission declaration for `ACCESS_BACKGROUND_LOCATION`, the prominent in-app disclosure review, and the Data safety update | Founder | Any release that requests background location |
+| B-29 / B-13 | Disclosure text approval and legal review, including the visit-based draft (`docs/LOCATION_DISCLOSURE_DRAFT.md`) and the `ROVA_LOCATION_DISCLOSURE_VERSION` id | Owner, counsel | Any live location authorization or presence contribution |
+| B-37 | 18+ self-declaration: the wording is a placeholder, and the app-wide age range is undecided (contract §11). Legal review under India's DPDP Act (§9) | Founder, counsel | Live presence contribution, and the age gate in the app |
+| B-38 | Founder approval to reverse the foreground-only decision (ADR-A307, replaced by ADR-A410) and to keep associated boundaries off until outline screening exists | Founder | Background release; enabling Type B |
+| B-07 | Plan A (AWS credits, not assumed) or Plan B hosting, which fixes the priced rows of the cost projection | Founder | Final infrastructure projections at 10,000 and 100,000 users |
+
+Also outstanding and not a blocker to this branch: the cost-policy update after PR #6 merges (O-8), the database
+measurement run (densest cells, aggregation, API latency) by the owner of the database step, and migration 0012 on the
+development database.
 
 ### Implemented but not integrated
 
