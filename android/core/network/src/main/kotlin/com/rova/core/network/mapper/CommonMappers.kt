@@ -10,10 +10,12 @@ import com.rova.core.model.CrowdBasis
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
 import com.rova.core.model.CrowdLevel
+import com.rova.core.model.CrowdSource
 import com.rova.core.model.GeoBounds
 import com.rova.core.model.Money
 import com.rova.core.model.Photo
 import com.rova.core.model.PlaceRef
+import com.rova.core.model.TypicalNow
 import com.rova.core.network.call.ApiErrorCodes
 import com.rova.core.network.call.ContractMappingException
 import com.rova.core.network.call.Timestamps
@@ -22,12 +24,14 @@ import com.rova.core.network.dto.ConfidenceDto
 import com.rova.core.network.dto.CrowdBasisDto
 import com.rova.core.network.dto.CrowdConditionDto
 import com.rova.core.network.dto.CrowdLevelDto
+import com.rova.core.network.dto.CrowdSourceDto
 import com.rova.core.network.dto.CrowdStatusDto
 import com.rova.core.network.dto.DiscoveryAttributionDto
 import com.rova.core.network.dto.GeoPointDto
 import com.rova.core.network.dto.MoneyDto
 import com.rova.core.network.dto.PhotoDto
 import com.rova.core.network.dto.PlaceRefDto
+import com.rova.core.network.dto.TypicalNowDto
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -100,8 +104,25 @@ private fun CrowdBasisDto?.toDomain(): CrowdBasis? = when (this) {
     CrowdBasisDto.ROVA_CONTRIBUTOR_SAMPLE -> CrowdBasis.ROVA_CONTRIBUTOR_SAMPLE
     CrowdBasisDto.HISTORICAL_MODEL -> CrowdBasis.HISTORICAL_MODEL
     CrowdBasisDto.SIMULATED -> CrowdBasis.SIMULATED
-    // Provider data (0.8.0) is not shown by the app yet.
-    CrowdBasisDto.PROVIDER_LIVE, CrowdBasisDto.UNKNOWN, null -> null
+    CrowdBasisDto.PROVIDER_LIVE -> CrowdBasis.PROVIDER_LIVE
+    CrowdBasisDto.UNKNOWN, null -> null
+}
+
+private fun CrowdSourceDto?.toDomain(): CrowdSource? = when (this) {
+    CrowdSourceDto.ROVA -> CrowdSource.ROVA
+    CrowdSourceDto.BESTTIME -> CrowdSource.BESTTIME
+    CrowdSourceDto.UNKNOWN, null -> null
+}
+
+/** Dropped when the level is unknown or a time is missing: then there is nothing safe to show. */
+private fun TypicalNowDto.toDomainOrNull(): TypicalNow? {
+    return TypicalNow(
+        level = level.toDomain().takeIf { it != CrowdLevel.UNKNOWN } ?: return null,
+        relativeBusyness = relativeBusyness,
+        hourStart = Timestamps.parseOrNull(hourStart) ?: return null,
+        validUntil = Timestamps.parseOrNull(validUntil) ?: return null,
+        retrievedAt = Timestamps.parseOrNull(retrievedAt) ?: return null,
+    )
 }
 
 /** Reason recorded when the server sent a crowd status this app version does not know. */
@@ -131,7 +152,13 @@ fun CrowdConditionDto?.toDomain(): CrowdCondition {
         return CrowdCondition.unavailable(
             destinationId = destinationId,
             reason = if (status == CrowdStatusDto.UNKNOWN) CROWD_REASON_UNKNOWN_STATUS else reason,
-        ).copy(asOf = Timestamps.parseOrNull(asOf), validUntil = Timestamps.parseOrNull(validUntil))
+        ).copy(
+            asOf = Timestamps.parseOrNull(asOf),
+            validUntil = Timestamps.parseOrNull(validUntil),
+            source = source.toDomain(),
+            retrievedAt = Timestamps.parseOrNull(retrievedAt),
+            typical = typical?.takeIf { status == CrowdStatusDto.UNAVAILABLE }?.toDomainOrNull(),
+        )
     }
     return CrowdCondition(
         classification = classification,
@@ -144,6 +171,9 @@ fun CrowdConditionDto?.toDomain(): CrowdCondition {
         basis = basis.toDomain(),
         estimatedVisitors = estimatedVisitors?.takeIf { classification == CrowdClassification.OBSERVED && it >= 0 },
         unavailableReason = reason,
+        source = source.toDomain(),
+        relativeBusyness = relativeBusyness,
+        retrievedAt = Timestamps.parseOrNull(retrievedAt),
     )
 }
 

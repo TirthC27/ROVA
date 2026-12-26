@@ -1,9 +1,11 @@
 package com.rova.core.network.mapper
 
 import com.rova.core.model.BestTimeWindow
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
@@ -23,7 +25,10 @@ import com.rova.core.network.dto.AlertCreateDto
 import com.rova.core.network.dto.AlertSubscriptionDto
 import com.rova.core.network.dto.AlertTriggerDto
 import com.rova.core.network.dto.BestTimeDto
+import com.rova.core.network.dto.CommunityPresenceDto
+import com.rova.core.network.dto.CommunityPresenceStatusDto
 import com.rova.core.network.dto.ConditionsResponseDto
+import com.rova.core.network.dto.ContributorBandDto
 import com.rova.core.network.dto.CrowdLevelDto
 import com.rova.core.network.dto.HeatCellDto
 import com.rova.core.network.dto.HeatCellStatusDto
@@ -71,6 +76,22 @@ fun HeatCellDto.toDomainOrNull(): CrowdHeatCell? {
 }
 
 fun HeatmapResponseDto.toDomain(): List<CrowdHeatCell> = cells.mapNotNull { it.toDomainOrNull() }
+
+fun CrowdFetch.toQuery(): String = when (this) {
+    CrowdFetch.CACHE -> "cache"
+    CrowdFetch.DEMAND -> "demand"
+}
+
+/** Null unless the server says `available` with a band this app knows: the UI then shows nothing. */
+fun CommunityPresenceDto.toDomainOrNull(): CommunityBand? {
+    if (status != CommunityPresenceStatusDto.AVAILABLE) return null
+    return when (contributorBand) {
+        ContributorBandDto.FROM_10 -> CommunityBand.FROM_10
+        ContributorBandDto.FROM_25 -> CommunityBand.FROM_25
+        ContributorBandDto.FROM_100 -> CommunityBand.FROM_100
+        ContributorBandDto.UNKNOWN, null -> null
+    }
+}
 
 fun PredictionDay.toQuery(): String = when (this) {
     PredictionDay.TODAY -> "today"
