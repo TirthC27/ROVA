@@ -30,7 +30,7 @@ Quiet Nearby changes (task A1 to A5) and the Android changes (B-1 to B-6) are no
 | Live failure backoff, retry on changed query, 12-credit runtime guard | Agent A (A2, A3) | Done (`c838267`) |
 | Cache-first Quiet Nearby, early stop, `fetch=cache` | Agent A (A4, A5) | Done (`6ed4dff`) |
 | Android display states and fetch boundaries | Agent B | Done (`d18e2e2`, `b6152b0`, `a4786e2`) |
-| Regression tests (task section 18) | Agent C, coordinator | Pass (25 tests) |
+| Regression tests (task section 18) | Agent C, coordinator | Pass (26 tests) |
 | Cost model Scenarios A, B, C | Agent C | Done (simulated) |
 | Benchmarks (task section 16) | Agent C, Stage E | Run (section 11) |
 
