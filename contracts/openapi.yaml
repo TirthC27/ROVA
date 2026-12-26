@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.9.0
+  version: 0.10.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -2029,6 +2029,22 @@ paths:
           minimum: 1
           default: 10
           title: Limit
+      - name: fetch
+        in: query
+        required: false
+        schema:
+          enum:
+          - cache
+          - demand
+          type: string
+          description: 'demand (default): the user asked for quieter alternatives to `destination_id`; ROVA may fetch current
+            provider data for it and a few alternatives (shared by all users, budget-limited). cache: only data ROVA already
+            holds; never triggers a provider request.'
+          default: demand
+          title: Fetch
+        description: 'demand (default): the user asked for quieter alternatives to `destination_id`; ROVA may fetch current
+          provider data for it and a few alternatives (shared by all users, budget-limited). cache: only data ROVA already
+          holds; never triggers a provider request.'
       responses:
         '200':
           description: Successful Response
@@ -7052,7 +7068,9 @@ components:
           - type: string
           - type: 'null'
           title: Reason
-          description: Why data is unavailable, e.g. insufficient_sample, no_recent_data, insufficient_history, stale.
+          description: Why data is unavailable, e.g. insufficient_sample, no_recent_data, insufficient_history, stale. closed
+            = the provider's live reading says closed; typically_closed = the typical week shows the venue closed at this
+            hour (usual pattern, not a current state).
         as_of:
           anyOf:
           - type: string
@@ -7073,7 +7091,8 @@ components:
             - besttime
           - type: 'null'
           title: Source
-          description: Who produced this condition. Null for older responses and for unavailable.
+          description: Who produced this condition. Set for typical and provider-derived unavailable states. Null for older
+            responses and for unavailable states with no provider data.
         relative_busyness:
           anyOf:
           - type: integer
@@ -7089,6 +7108,11 @@ components:
           title: Retrieved At
           description: When ROVA retrieved the provider data (provider_live only). `as_of` = start of the provider's hourly
             observation window.
+        typical:
+          anyOf:
+          - $ref: '#/components/schemas/TypicalNow'
+          - type: 'null'
+          description: The usual pattern for this hour, only when status is unavailable. Never present it as current.
       type: object
       required:
       - destination_id
@@ -11265,6 +11289,45 @@ components:
       - hour
       - relative_busyness
       title: TypicalHour
+    TypicalNow:
+      properties:
+        level:
+          type: string
+          enum:
+          - low
+          - moderate
+          - high
+          title: Level
+        relative_busyness:
+          type: integer
+          maximum: 100.0
+          minimum: 1.0
+          title: Relative Busyness
+          description: Typical busyness as a percentage of this venue's own busiest typical hour. Not a visitor count.
+        hour_start:
+          type: string
+          format: date-time
+          title: Hour Start
+          description: Start of the venue-local hour, in UTC.
+        valid_until:
+          type: string
+          format: date-time
+          title: Valid Until
+          description: End of that hour.
+        retrieved_at:
+          type: string
+          format: date-time
+          title: Retrieved At
+          description: When ROVA retrieved the typical week.
+      type: object
+      required:
+      - level
+      - relative_busyness
+      - hour_start
+      - valid_until
+      - retrieved_at
+      title: TypicalNow
+      description: The provider's usual pattern for the current venue-local hour. Never a current reading.
     TypicalOpening:
       properties:
         opens:

@@ -425,6 +425,14 @@ async def quiet_nearby(
     lon: Annotated[float | None, Query(ge=-180, le=180)] = None,
     radius_m: Annotated[int, Query(ge=500, le=50_000)] = 15_000,
     limit: Annotated[int, Query(ge=1, le=30)] = 10,
+    fetch: Annotated[
+        Literal["cache", "demand"],
+        Query(
+            description="demand (default): the user asked for quieter alternatives to `destination_id`; ROVA may "
+            "fetch current provider data for it and a few alternatives (shared by all users, budget-limited). "
+            "cache: only data ROVA already holds; never triggers a provider request."
+        ),
+    ] = "demand",
 ) -> QuietNearbyResponse:
     origin = None
     origin_crowd = None
@@ -446,12 +454,12 @@ async def quiet_nearby(
         raise ApiError(422, "location_required", "Provide destination_id or lat/lon.")
     theme = (await ensure_preferences(session, p.user_id)).travel_theme if p else None
     demand = besttime.Demand(trigger="quiet_nearby", user_id=p.user_id if p else None, ip=client_ip(request))
-    if origin is not None and besttime.configured():
+    if origin is not None and fetch == "demand" and besttime.configured():
         # The user asked for quieter alternatives to a selected place: a meaningful, single-venue demand.
         await besttime.ensure_fresh(session, origin, demand)
         origin_crowd = (await engine.conditions_for(session, [origin.id]))[origin.id]
     alts = await quiet.rank(session, olat, olon, radius_m, origin, origin_crowd, theme, limit)
-    if origin is not None and besttime.configured():
+    if origin is not None and fetch == "demand" and besttime.configured():
         # Bounded enrichment: at most N candidates without current evidence, cached data first, budget permitting.
         n = get_settings().besttime_quiet_nearby_max_enrichments
         todo = [a.destination_id for a in alts if a.verification == "unverified"][:n]
