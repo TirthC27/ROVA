@@ -26,11 +26,11 @@ Quiet Nearby changes (task A1 to A5) and the Android changes (B-1 to B-6) are no
 | Item | Owner | State |
 |---|---|---|
 | Contract 0.10.0 (`TypicalNow`, `CrowdCondition.typical`, `fetch` on quiet-nearby) | Coordinator | Committed (`e160a4e`, `064d377`, `207326e`) |
-| Typical-now fallback, cache-derived closed, typically-closed reason | Agent A (A1) | Pending |
-| Live failure backoff, retry on changed query, 12-credit runtime guard | Agent A (A2, A3) | Pending |
-| Cache-first Quiet Nearby, early stop, `fetch=cache` | Agent A (A4, A5) | Pending |
-| Android display states and fetch boundaries | Agent B | Pending |
-| Regression tests (task section 18) | Agent C | Written, not run (`backend/tests/test_sprint4_regressions.py`, 23 tests) |
+| Typical-now fallback, cache-derived closed, typically-closed reason | Agent A (A1) | Done (`c838267`) |
+| Live failure backoff, retry on changed query, 12-credit runtime guard | Agent A (A2, A3) | Done (`c838267`) |
+| Cache-first Quiet Nearby, early stop, `fetch=cache` | Agent A (A4, A5) | Done (`6ed4dff`) |
+| Android display states and fetch boundaries | Agent B | Done (`d18e2e2`, `b6152b0`, `a4786e2`) |
+| Regression tests (task section 18) | Agent C, coordinator | Pass (25 tests) |
 | Cost model Scenarios A, B, C | Agent C | Done (simulated) |
 | Benchmark script | Agent C | Written, not run |
 
@@ -69,9 +69,9 @@ Per the freeze, section 6:
 - Runtime 12-credit cap per request, counting the origin and all alternatives, with reservations never refunded.
 - `fetch=cache` makes no provider call. Only the hero card of Quiet Nearby sends `fetch=demand`.
 
-**Trade-off found by the simulation (decision pending).** Under the frozen rule, a skipped candidate uses no slot,
+**Trade-off found by the simulation.** Under the frozen rule, a skipped candidate uses no slot,
 so Sprint 4 spends its three slots on real provider calls, where Sprint 2 spent slots on cooldown no-ops. The
-simulated effect is shown in section 12. The coordinator must decide whether to keep this rule (BLOCKERS S4-D1).
+simulated effect is shown in section 12. The coordinator kept the rule (BLOCKERS S4-D1); the founder may reverse it.
 
 ## 6. Feature-level credit rules
 
@@ -92,7 +92,7 @@ Query credits: no flow calls `query_week` or Venue Search. The simulation keeps 
 - Budget levels as in the freeze, section 7. The existing 30 triggers per user per day, the 30 per IP per hour,
   the daily and monthly credit limits and the advisory-lock reservations are unchanged. No limit was raised.
 - Concurrency: single-flight with a recheck after acquiring the lock. Identical concurrent demands make one retrieval.
-- Test status: **pending Stage D**. The regression file exists but has not been run.
+- Test status: the regression tests and the BestTime service tests pass with a fake provider (section 13).
 
 ## 8. First-party privacy preservation
 
@@ -100,11 +100,15 @@ No change to presence, geofencing, consent, adult gating, the 10-contributor thr
 presence per account, secret rotation or deletion. Public community display stays disabled (`presence_public_enabled=false`).
 Presence and geofence endpoints never reach the provider. Community activity is shown only as a band with the words
 "participating ROVA users", and never as a total. The presence regression tests are in
-`backend/tests/test_sprint4_regressions.py` (not run).
+`backend/tests/test_sprint4_regressions.py`.
 
 ## 9. Actual files changed
 
-Committed on `s4-agent-c-tests` (Stage C, Agent C):
+Backend logic (`c838267`, `6ed4dff`): `crowds/{engine,quiet,router}.py`, `crowds/besttime/{read,service}.py`,
+`discovery/service.py`, `tests/besttime/test_service.py`. Android (`d18e2e2`, `b6152b0`, `a4786e2`): 24 files in
+`core/{model,network,data,designsystem}` and `feature/{quietnearby,destination,wishlist}`.
+
+Tests, cost model and scripts (Agent C):
 
 | Commit | Files |
 |---|---|
@@ -112,7 +116,7 @@ Committed on `s4-agent-c-tests` (Stage C, Agent C):
 | `26b7b96` | `backend/scripts/crowd_benchmark.py` |
 | `cf51bcd` | `backend/tests/test_sprint4_regressions.py` |
 
-Documentation commits are listed in CHECKPOINTS.md. Other files are pending the implementation agents.
+Stage D corrected the `CrowdCondition.retrieved_at` description and the regression tests.
 
 ## 10. API contract changes
 
@@ -122,6 +126,7 @@ Contract **0.9.0 to 0.10.0**, additive, committed by the coordinator:
   when `status=unavailable`.
 - `fetch` query parameter on `GET /quiet-nearby` (`cache` or `demand`, default `demand`).
 - `typically_closed` as a new `reason` value. No new operation, enum or removed field. Operation count stays 78.
+- Stage D corrected the `retrieved_at` description and republished 0.10.0 before release (no schema change).
 - Synchronised: `openapi.sha256`, `android/contract/CONTRACT_PIN`, `API_ROUTES.md`, `INTEGRATION_MATRIX.md`.
 
 ## 11. Measured benchmarks
@@ -164,11 +169,11 @@ Summary, steady month, typical demand, 1,000 MAU (credits per month):
 
 | Suite | Result |
 |---|---|
-| Existing backend suite | **Pending Stage D** (needs `rova_test`) |
-| `test_sprint4_regressions.py` | Collected: 23 tests. Not run |
+| Focused backend suites (BestTime, crowds, presence, geofences, auth, billing, discovery, venue API, engagement, contract, demo live, Sprint 4) | Stage D: 304 passed, 2 skipped. Full suite pending Stage F |
+| `test_sprint4_regressions.py` | 25 passed (in the run above) |
 | Contract checks (OpenAPI checksum, Android pin) | Done in Stage B (`e160a4e`, `064d377`). Re-run in Stage F |
-| Android unit tests | **Pending.** Android SDK availability not verified |
-| Debug APK builds | **Pending Stage F** |
+| Android unit tests (core network, data, designsystem; feature quietnearby, destination, wishlist) | 296 passed (Stage C). `:core:network` rerun after the contract republish: pass |
+| Debug APK builds | `:app:assembleDemoDebug` passed (Stage C). Private flavor and release not built |
 | Cost model reproduction (Sprint 2 rows) | Pass: identical to `docs/backend/besttime/cost_projection.json` (naive 2,220; B 707 and 602; shared 742 for 100 MAU concentrated) |
 | Ruff (scripts and new tests) | Pass |
 
@@ -188,10 +193,9 @@ Not available from this environment. Not recorded.
   429 responses, closed-hour skips for unknown weeks, or Android carousel behaviour except as a sensitivity.
   The live-low share is an assumption (`--live-low-share`, default 0.33).
 - Typical-week levels are not modelled by the simulation. Typical-low alternatives do not count as early stops.
-- The regression tests and the benchmark have not run. Their assumptions are listed in CHECKPOINTS.md.
-- Whether a closed alternative is excluded, and whether typical is never compared with live, need per-venue provider
-  fixtures. The current fake provider returns one venue id for every match. These tests are on the escalation list.
-- The timing of the next-hour Quiet Nearby enrichment needs a controllable clock. Not in the regression file.
+- The benchmark has not run (Stage E).
+- Unlike the backend, the simulation keeps enriching after a failed provider call. This affects only the
+  failure-share sensitivity.
 - Concurrency at 100 clients is measured in one process with an in-process ASGI transport. It is not a multi-process
   or network test.
 
