@@ -327,6 +327,8 @@ interface CrowdService {
         @Query("lon") lon: Double? = null,
         @Query("radius_m") radiusM: Int? = null,
         @Query("limit") limit: Int? = null,
+        /** `demand` (server default) or `cache`. */
+        @Query("fetch") fetch: String? = null,
     ): Response<QuietNearbyResponseDto>
 
     @GET("/api/v1/crowd-alerts")
