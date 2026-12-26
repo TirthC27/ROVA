@@ -8,7 +8,8 @@ Scenario labels used in the Sprint 4 output:
 * B, Sprint 2 (`shared_demand`): mapping and shared live cache, one live call per venue per local clock hour with
   demand, 3-miss live cooldown (24 h) for venues without live data, typical week refreshed after 14 days, and
   Quiet Nearby walks the first 3 non-verified candidates of 10 (attempts count as slots, no early stop).
-* C, Sprint 4 (`sprint4`): B plus the frozen Sprint 4 contract (docs/backend/crowd-intelligence, CONTRACT_FREEZE.md):
+* C, Sprint 4 (`sprint4`): B plus the frozen Sprint 4 contract (CONTRACT_FREEZE.md, Sprint 4 working
+  set; summary in docs/backend/INFRASTRUCTURE_COST_POLICY.md section 14.4):
   cache-first Quiet Nearby with early stop at the first low live reading, no enrichment when a low reading is already
   cached, up to 30 candidates walked where only candidates that can make a live call use a slot, one provider run per
   origin per local hour, a 12-credit request cap, and a 30-minute backoff after a failed live call.
@@ -49,7 +50,7 @@ from pathlib import Path
 
 HOURS = list(range(8, 20))
 QN_MAX = 3  # ROVA_BESTTIME_QUIET_NEARBY_MAX_ENRICHMENTS
-QN_CREDIT_CAP = 12  # Sprint 4 per-request cap (CONTRACT_FREEZE section 6, 12-credit guard)
+QN_CREDIT_CAP = 12  # Sprint 4 per-request cap (CONTRACT_FREEZE.md section 6, 12-credit guard)
 QN_CANDIDATES_SPRINT2 = 10  # nearby alternatives ranked per request (Sprint 2 walk, API default limit)
 QN_CANDIDATES_SPRINT4 = 30  # Sprint 4 walks up to 30 candidates, independent of the response limit
 LIVE_BACKOFF_HOURS = 0.5  # besttime_temporary_cooldown_minutes default (30 minutes)

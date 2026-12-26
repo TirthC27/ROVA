@@ -1240,6 +1240,83 @@ Values are for the steady month: credits / Pro Usage $.
 
 ---
 
+### 14.4 Sprint 4 BestTime projections and incremental infrastructure (simulated, not measured)
+
+Source: `backend/scripts/besttime_cost_projection.py` (Sprint 2 model, extended), output
+`docs/backend/crowd-intelligence/cost_projection_sprint4.json`, 3 seeds per row. Reproduce with
+`python3 scripts/besttime_cost_projection.py --runs 3` from `backend/`. Projections of monthly volume. Not customer traffic.
+
+Scenarios: **A** naive (no shared cache). **B** Sprint 2 as implemented (shared cache, demand-only live, 3-miss live
+cooldown, 14-day week refresh, Quiet Nearby walk of 3 attempts over 10 candidates). **C** Sprint 4 as frozen in
+`CONTRACT_FREEZE.md` (cache-first Quiet Nearby with early stop, one run per origin per hour, 12-credit cap, 30-minute live
+backoff after a failure, 30-day negative cache, 30-candidate walk where skipped candidates use no slot). Demand profiles:
+**typical** (10 lookups per participating user per month, 35 % week views, 1 Quiet Nearby request) and **higher** (25
+lookups, 50 % week views, 3 Quiet Nearby requests). Geography: concentrated (2,000 venues, Zipf 1.1) and dispersed (100,000
+venues, Zipf 0.5). Each row is the steady month (second month of replay). Query credits are 0 in every row.
+
+Credits per steady month. "C vs B" is the saving of C relative to B, so a negative value means C spends more.
+Pro Usage cost includes the $99 base fee and the marginal credit tiers (price source in the script header, fetched 2026-12-25,
+not rechecked in Sprint 4).
+
+| MAU | Geography | Demand | A naive | B Sprint 2 | C Sprint 4 | C vs B | Pro Usage B (USD) | Pro Usage C (USD) |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
+| 100 | concentrated | typical | 2,940 | 771 | 774 | -0.4 % | 105.94 | 105.97 |
+| 100 | concentrated | higher | 8,160 | 1,571 | 1,827 | -16.3 % | 113.14 | 115.44 |
+| 100 | dispersed | typical | 2,940 | 2,153 | 2,081 | +3.3 % | 118.38 | 117.73 |
+| 100 | dispersed | higher | 8,160 | 5,585 | 5,635 | -0.9 % | 149.26 | 149.72 |
+| 1,000 | concentrated | typical | 29,400 | 3,589 | 4,090 | -14.0 % | 131.30 | 135.81 |
+| 1,000 | concentrated | higher | 81,600 | 7,006 | 8,132 | -16.1 % | 162.05 | 172.19 |
+| 1,000 | dispersed | typical | 29,400 | 18,402 | 18,508 | -0.6 % | 239.41 | 240.05 |
+| 1,000 | dispersed | higher | 81,600 | 43,503 | 43,923 | -1.0 % | 390.02 | 392.54 |
+| 10,000 | concentrated | typical | 294,000 | 14,342 | 16,404 | -14.4 % | 215.05 | 227.42 |
+| 10,000 | concentrated | higher | 816,000 | 23,245 | 23,174 | +0.3 % | 268.47 | 268.04 |
+| 10,000 | dispersed | typical | 294,000 | 107,593 | 109,815 | -2.1 % | 736.59 | 738.82 |
+| 10,000 | dispersed | higher | 816,000 | 217,227 | 226,476 | -4.3 % | 846.23 | 855.48 |
+| 100,000 | concentrated | typical | 2,940,000 | 38,840 | 41,386 | -6.6 % | 362.04 | 377.32 |
+| 100,000 | concentrated | higher | 8,160,000 | 48,261 | 49,647 | -2.9 % | 418.57 | 426.88 |
+| 100,000 | dispersed | typical | 2,940,000 | 533,533 | 564,931 | -5.9 % | 1,162.53 | 1,193.93 |
+| 100,000 | dispersed | higher | 8,160,000 | 1,001,888 | 1,084,648 | -8.3 % | 1,630.89 | 1,713.65 |
+
+Reading the table:
+
+- Shared caching (A to B) is the large saving: 74 % to 99 % in concentrated traffic and 29 % to 87 % in dispersed traffic
+  (A to C, all rows). Sprint 4 does not change that part.
+- C costs more than B in 14 of 16 rows. The extra cost is Quiet Nearby enrichment: B's three attempts include
+  cooldown no-ops that cost nothing, while C's three slots are real calls. C gives the better answer: at 1,000 MAU,
+  typical, concentrated, C finds a low alternative for 57 % of Quiet Nearby requests, against 11 % for B (credits per
+  Quiet Nearby request 2.16 against 1.13). A product decision is open (BLOCKERS S4-D1).
+- In dispersed traffic, C and B find a low alternative about equally often (about 17 %). Few alternatives are cached.
+
+Sensitivities (one parameter changed at a time; typical demand, steady month, 1,000 MAU; credits per month):
+
+| Parameter | Value | B Sprint 2 | C Sprint 4 | Note |
+|---|---|---:|---:|---|
+| Base | — | 3,589 (conc.) / 18,402 (disp.) | 4,090 / 18,508 | |
+| Sprint 2 app carousel calls | 3 demand calls per hero call | 4,638 / 28,997 | unchanged | Removed by Sprint 4 (task B-3, `fetch=cache`) |
+| Quiet Nearby requests per user | 0 | 3,161 / 14,455 | 3,161 / 14,455 | B and C agree without Quiet Nearby |
+| Quiet Nearby requests per user | 3 | 4,448 | 5,594 (7,109 without early stop) | Early stop saves about 21 % here |
+| Live data share | 10 % / 60 % | 3,477 / 3,885 | 4,305 / 4,050 | |
+| Provider-supported share | 30 % / 90 % | 2,364 / 4,967 | 2,975 / 5,171 | |
+| Negative-cache days | 0 / 90 (30 base) | 5,541 / 3,317 | 5,922 / 3,816 | 0 means unsupported venues are re-matched on every lookup |
+| Typical-week refresh | 7 / 30 days (14 base) | 3,768 / 3,418 | 4,274 / 3,903 | Planning figure; retention terms still open |
+| Provider timeout share | 5 % | 3,724 | 4,218 | Timeouts charge the reservation |
+| Monthly credit cap | 50 % of B steady (1,794) | 1,794 (2,859 calls blocked) | 1,794 (3,425 blocked) | Budget exhaustion; blocked count is provider calls |
+
+Concentrated traffic is shown above. Dispersed values are in the JSON file.
+
+**Infrastructure increment for Sprint 4 (incremental, not total ROVA hosting):**
+
+- New paid resources: none. No new service, database, table, index, queue or job. No migration (head stays `0013`).
+- Storage: ledger rows are the only growing BestTime table that scales with calls. At 100,000 MAU, dispersed, higher demand, C
+  writes about 0.365 GB of ledger rows per month against 0.335 GB for B (+0.03 GB per month). At the ap-south-1 EBS gp3
+  price in § 13.2 ($0.0912 per GB-month, verified 2026-12-25), the extra storage costs about $0.003 per month for each
+  month of added ledger. This uses EBS as a proxy: RDS storage prices are not verified (§ 13.2). The shared PostgreSQL
+  instance and its backups are already in the Sprint 2 and Sprint 3 estimates and are not counted again here.
+- Compute and egress: the extra Quiet Nearby calls are provider calls, not ROVA traffic. Cache-only reads add database
+  queries, not new hosting. Not measured. The benchmark (`backend/scripts/crowd_benchmark.py`) measures it in Stage E.
+- Plan A (credits) and Plan B (no credits): the Sprint 4 increment is the same under both. Provider expenditure is the
+  only cost that depends on usage.
+
 ## 15. Sprint procedure
 
 **At sprint start (every sprint):**
@@ -1384,3 +1461,13 @@ calls were official price pages (§ 14.3.9).
    the consoles before any purchase.
 7. **Prices.** Re-checked on 2026-12-26 from official pages: public IPv4, Lightsail, ALB (US East rates), R2 and the
    100 GB transfer allowance. Feed rows are carried from 2026-12-25, with the same feed publication (§ 14.3.9).
+
+### 16.5 Sprint 4 (2026-12-26, crowd intelligence, in progress)
+
+1. **New paid resources: none.** No service, database, queue, job or migration. Head stays `0013`.
+2. **BestTime (simulated, § 14.4).** The frozen Sprint 4 rules spend more than Sprint 2 in 14 of 16 simulated rows (up to 16 %),
+   mainly on Quiet Nearby enrichment, and find low alternatives more often in concentrated traffic. The Sprint 2 Android
+   carousel calls are the largest avoidable cost, and Sprint 4 removes them. The slot rule is an open decision (BLOCKERS S4-D1).
+3. **Storage.** At 100,000 MAU, ledger growth rises by about 0.03 GB a month (C against B). Cost under EBS proxy price: about $0.003
+   per month for each month of added ledger. RDS prices are not verified.
+4. **Projections only.** No measured benchmark exists yet (Stage E). No BestTime credit was used.
