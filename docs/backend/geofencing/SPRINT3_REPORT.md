@@ -447,7 +447,7 @@ Each item is labelled. Sandbox means the 8-vCPU shared VM.
 this branch. CI, the pull request and physical-device validation are not done. The release is also blocked by external
 approvals.
 
-**PR link: pending**
+**PR link:** https://github.com/TirthC27/ROVA/pull/7 (PR #7, head `557a1fb6a4d25cc47ee94abc4416c7a496798dfa` at the time of opening)
 
 Checklist from directive §7:
 
