@@ -7,7 +7,8 @@ comparable origin evidence; otherwise `unverified` (offered as discovery only, n
 known to be as busy or busier than the origin are excluded.
 
 score = 0.45 * crowd + 0.25 * proximity + 0.20 * category similarity + 0.10 * theme match, where
-crowd = 1.0 verified_quieter/verified_low, 0.5 verified moderate below a busy origin, 0.2 unverified;
+crowd = 1.0 verified_quieter/verified_low, 0.5 verified moderate below a busy origin; unverified: 0.35 usually quiet
+at this hour (typical week), 0.2 nothing known, 0.1 usually moderate or busy;
 each verified component is scaled by confidence (high 1.0, medium 0.85, low 0.7).
 """
 
@@ -48,7 +49,9 @@ async def rank(
     for d, dlat, dlon, dist in rows:
         c = crowd[d.id]
         hours = discovery.opening_hours(d, None)
-        if hours.open_now is False:
+        if hours.open_now is False or c.reason == "closed":
+            continue
+        if c.reason == "typically_closed" and hours.open_now is not True:
             continue
         reasons: list[QuietReason] = []
         o_ok = _available(origin_crowd)
@@ -83,10 +86,15 @@ async def rank(
                 continue
         else:
             verification = "unverified"
-            crowd_score = 0.2
-            reasons.append(
-                QuietReason(code="unverified_crowd", text="No current crowd data; shown as a nearby alternative only")
-            )
+            # The usual pattern orders unverified places; it is never compared with live or with the origin.
+            if c.typical is None:
+                crowd_score = 0.2
+                text = "No current crowd data; shown as a nearby alternative only"
+            else:
+                crowd_score = 0.35 if c.typical.level == "low" else 0.1
+                usual = {"low": "quiet", "moderate": "moderate", "high": "busy"}[c.typical.level]
+                text = f"Typically {usual} at this hour (usual pattern, not live)"
+            reasons.append(QuietReason(code="unverified_crowd", text=text))
         proximity = max(0.0, 1 - dist / radius_m)
         if dist <= min(5_000, radius_m):
             reasons.append(QuietReason(code="nearby", text=f"{dist / 1000:.1f} km away"))
