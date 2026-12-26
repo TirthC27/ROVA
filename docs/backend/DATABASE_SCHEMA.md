@@ -100,8 +100,8 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `crowd_prediction_models` | destination_id, method, status (ready/insufficient_data/failed_validation), training/holdout windows, holdout_accuracy, baseline_accuracy | Model registry with validation metrics |
 | `crowd_predictions` | model_id, destination_id, window_start, level, confidence | |
 | `crowd_alert_subscriptions` | user_id, destination_id, trigger_level (low/high), last_notified_at/level | `UNIQUE(user_id, destination_id)`; deleted when crowd_alerts consent is revoked |
-| `sensitive.venue_presence` _(planned, migration 0012, Sprint 3)_ | contributor_hash (PK, keyed hash of the account), destination_id, confirmed_at, expires_at, accuracy_band | One current record per account, so one active venue per account. `CHECK expires_at > confirmed_at`. Indexes `(destination_id, expires_at)` and `(expires_at)`. Deleted at expiry (hourly), on withdrawal and on account deletion |
-| `sensitive.presence_events` _(planned, migration 0012)_ | event_hash (PK, keyed hash of the account and event id), contributor_hash, received_at | Duplicate detection only. Holds no venue and no coordinates. Purged after 48 h |
+| `sensitive.venue_presence` _(migration 0012, Sprint 3)_ | contributor_hash (PK, keyed hash of the account), destination_id, confirmed_at, expires_at, accuracy_band | One current record per account, so one active venue per account. `CHECK expires_at > confirmed_at`. Indexes `(destination_id, expires_at)` and `(expires_at)`. Deleted at expiry (hourly), on withdrawal and on account deletion |
+| `sensitive.presence_events` _(migration 0012)_ | event_hash (PK, keyed hash of the account and event id), contributor_hash, received_at | Duplicate detection only. Holds no venue and no coordinates. Purged after 48 h |
 
 ### Offline maps
 
@@ -177,7 +177,7 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `RV002` | self-referral | 422 `self_referral` (checked first in the service) |
 | `RV003` | invalid points reversal | 500 (programming error) |
 
-## Planned in 0012 (Sprint 3, not yet in the migrations of this branch)
+## Migration 0012 (Sprint 3, implemented on `backend/sprint3-geofencing-heartbeat`)
 
 Contract 0.9.0 §8. Additive only. No change to `destinations` and no data rewrite. Canonical venue IDs are untouched.
 
@@ -188,7 +188,8 @@ Contract 0.9.0 §8. Additive only. No change to `destinations` and no data rewri
 | `sensitive.presence_events` | See the crowds table above |
 
 Downgrade drops the two tables and the column. Migration checks: `alembic upgrade head`, `downgrade base`, `upgrade head`,
-`alembic check`, all against PostgreSQL with PostGIS. The migration is run once the database is released, not in Stage C.
+`alembic check`, all against PostgreSQL with PostGIS. Run on a scratch database on 2026-12-26 (head `30a380b`): passed. The load measurements used a copy of the restored
+catalogue migrated from `0011` to `0012` (`measurements.md`, environment).
 
 ## Added in 0003
 

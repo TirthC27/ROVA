@@ -1,7 +1,9 @@
 # Android location behaviour for venue presence
 
-> **Status: specified (contract 0.9.0, §10), not implemented or device-tested.** Nothing in this document is
-> verified on a physical device. The checklist for that work is in [PHYSICAL_DEVICE_CHECKLIST.md](PHYSICAL_DEVICE_CHECKLIST.md).
+> **Status: implemented (Android `00fc40b`, fix `da820b9`; contract 0.9.0, §10). Not device-tested.** Host tests
+> (Kotlin unit tests with fake clients and fixture replay) and the debug APK builds pass. Nothing in this document is
+> verified on a physical device or emulator. The checklist for that work is in
+> [PHYSICAL_DEVICE_CHECKLIST.md](PHYSICAL_DEVICE_CHECKLIST.md) and is not performed (B-35).
 
 ## 1. Permissions and eligibility to monitor
 
@@ -18,6 +20,13 @@ keep every unrelated feature. Nothing is forced.
 Withdrawal is checked at app start and resume and before every job. Withdrawal removes all geofences, cancels all
 work, clears the state, the pending set and the upload queue. An in-app withdrawal also calls
 `PUT /me/location-authorization` with `granted=false`.
+
+An in-app withdrawal stores a persisted `contribution_revoked` flag in DataStore before it contacts the server. The
+engine does not enable monitoring while the flag is set, so a failed withdrawal request cannot restart monitoring on
+the next resume. The flag is cleared only after a successful grant made on this device. The failed `granted=false`
+request is not retried. The server therefore keeps the consent as granted until the user withdraws again while
+online, and this device submits nothing in the meantime. The flag belongs to the device, so another account that
+signs in on the same device must grant again there.
 
 ## 2. Monitoring cycle
 
@@ -108,3 +117,23 @@ explain background venue monitoring, local polygon validation, minimized submiss
 region downloads, how to withdraw, and the 18+ declaration. The draft is in `docs/LOCATION_DISCLOSURE_DRAFT.md`. It is
 not approved. Google Play background-location declaration and prominent disclosure review are external blockers
 (see DEVELOPMENT_STATUS.md, "External blockers and approvals").
+
+## 10. Implementation map and known code limits
+
+| Concern | Location (`android/`) |
+|---|---|
+| Geometry: polygon, holes, multipolygon, overlap, accuracy rules | `core/location/.../geometry/` |
+| State machine, regional switching, dwell, recheck and heartbeat jobs, offline queue, clock handling | `core/data/.../presence/` |
+| Native geofence registration and receivers (boot, package replace, geofence, region) | `core/data/.../presence/` (Android adapters) and the app manifest |
+| Cached cells (JSON files) and state (DataStore), both under `noBackupFilesDir` | `core/data/.../presence/` (no Room migration) |
+| Privacy row in Settings: disclosure, 18+ self-declaration, background permission prompts | `app/` Settings > Privacy (hidden until the server publishes a disclosure version; B-29) |
+| Tests: geometry | `core/location/src/test/kotlin/.../geometry/VenueShapeTest.kt` |
+| Tests: engine, scheduler, fixture replay | `core/data/src/test/kotlin/.../presence/`: `PresenceEngineTest`, `PresenceSchedulerTest`, `PresenceFixtureTest` |
+
+Known limits in the code:
+
+* The old coordinate-upload client remains in the network layer with no caller. Removing it is a follow-up.
+* The contract mentions `DemoBackendInterceptor` coverage, but that interceptor does not exist in the code.
+* A geofence broadcast has 9 seconds to finish. An ENTER with no usable triggering location and a slow GPS fix can be
+  missed.
+* "App start" means the app is opened, not every background process start.

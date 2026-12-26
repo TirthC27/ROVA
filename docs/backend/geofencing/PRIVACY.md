@@ -27,7 +27,8 @@
 Coarse region downloads reveal the cell being monitored. They are public requests. The server does not store them per
 user, does not log the cell value and does not count them per user. The access log records the path without the query
 string (`middleware.py`), so the cell does not appear there. Any reverse proxy in front of a future host must also omit
-query strings from its logs. This is a deployment requirement: `TODO-SPRINT3-FILL` (confirm the proxy configuration on the chosen host).
+query strings from its logs. This is a deployment requirement. No host is chosen (B-07), so the proxy configuration is not confirmed. Confirm it
+on the chosen host before any deployment.
 
 ## 2. Pseudonymous observations are still personal data
 
@@ -103,8 +104,11 @@ Account deletion calls the presence purge before deleting the user, under the sa
 
 Rows are keyed with `ROVA_CONTRIBUTOR_HASH_SECRET`. After a rotation, withdrawal and deletion can no longer find rows
 written under the old secret. A rotation must therefore delete all rows of `sensitive.venue_presence` and
-`sensitive.presence_events` in the same deployment. Operators must follow this procedure. The implementation of the rotation purge and its runbook entry are
-`TODO-SPRINT3-FILL`.
+`sensitive.presence_events` in the same deployment.
+
+**Not implemented on this branch.** No rotation purge exists in the code, and no runbook entry exists. Until both
+are added and reviewed, do not rotate `ROVA_CONTRIBUTOR_HASH_SECRET` while presence data is present. Treat this as an
+open item before any production deployment.
 
 ## 8. Age
 

@@ -355,6 +355,8 @@ Upgrade only on **measured** need. MAU tiers in § 14 are planning checkpoints, 
 | BestTime credits | Budget alert ≥ 75 % of a monthly bucket limit, or free credits projected to run out within 2 months | Founder review: raise limits, choose Pro Usage vs Pro Venues (§ 14.1) |
 | BestTime cache efficiency | Live cache hit ratio < 30 % for a month at > 1,000 lookups, or a single venue > 200 live calls/month | Review demand pattern; consider enabling the proactive plan only for hot venues, or Pro Venues for a fixed venue set |
 | BestTime match quality | > 10 % of attempted matches end `ambiguous` in a month | Review `besttime_venue_mappings` evidence; tune `matching.py` with recorded cases |
+| Presence submissions (Sprint 3) | More than 10 per second at peak, measured at the API. The projection is 9.1 per second at 100,000 users (§ 14.2) | Review the host size before adding an API instance |
+| Geofence cell requests (Sprint 3) | More than 1 per second at peak, or the densest cell (933 venues, 1,028 kB uncompressed) above P95 500 ms with 10 concurrent clients on the target host (sandbox: P50 1.44 s at 10 clients) | Compress the cell response first (about 252 kB with gzip), then review the host size |
 
 ---
 
@@ -394,6 +396,7 @@ Nothing in this list may be done by an agent without a recorded founder decision
 | Plan A activation: benchmark launches (§ 7), then `deploy/aws/` schedule `ENABLED`; instance type `m7g.large` (measurement-based, § 13.3); whether Spot is allowed | Plan A | **Open** |
 | Production host and database location (B-07): Plan A host (`m7g.large` + temporary refresh instance) or Plan B all-in-one (2 vCPU / 16 GiB recommended, 8 GiB minimum, § 13.3). Production stays **not operational** until a host is configured and tested end to end | Both | **Open** |
 | Refresh host (B-32): Plan A temporary instance, the production host's systemd timer, or an authorized developer machine | Both | **Open** |
+| Sprint 3 presence contribution: disclosure and 18+ wording (B-29, B-37), Google Play background-location declaration (B-36), and founder approval of background contribution and of associated boundaries staying off (B-38) | Both | **Open.** Code is implemented; no approval is recorded |
 | Cloudflare R2: ROVA-owned Cloudflare account (2FA), R2 subscription checkout with a payment method (expected charge $0), one private bucket with location hint `apac`, two bucket-scoped tokens, then the acceptance run (Range 206, expiry 403, throughput from an Indian mobile network) (`R2_STORAGE_EVALUATION.md` § 10) | Both (B-07, B-10) | **Open.** R2 preferred and validated technically; pending the account |
 | Database backups on R2 or S3 (personal data; DPDP cross-border question) | Both | **Not allowed for now** (founder 2026-12-25): no production database backup is uploaded to R2 until the privacy (DPDP) and storage-location requirements have been reviewed. Separate from map storage |
 | `ROVA-OpenData` publication: GitHub owner and public repository, public **contact e-mail** for `README.md`, first release (37 assets, 927 MiB), `ROVA_OPEN_DATA_URL` in production (`OPEN_DATA_EXPORT_PREVIEW.md` § 9) | Both (B-31) | **Open.** Option A decided; nothing published |
@@ -429,6 +432,7 @@ gate the live launch and the `ROVA-OpenData` publication but cost nothing in inf
 | 2026-12-26 | **Catalogue backup** in a separate private repository `TirthC27/ROVA-DEV-DATA` (release asset, never in git history, $0) adopted as the canonical venue database baseline. **Quiet Nearby BestTime cap** ≤ 12 credits per uncached request approved as a ceiling. No subscription, no Sprint 3 | Founder | — |
 | 2026-12-25 | **BestTime adopted** as the external crowd provider within the free credits (10,000 forecast + 10,000 query). Sprint 2 testing allowance: 10 + 10 for the smoke test, 100 + 100 for all validation. No subscription, no coupon redemption, no paid infrastructure. PostgreSQL for the credit ledger and shared cache; Redis optional | Founder (Sprint 2 brief) | — |
 | 2026-12-25 | **No production database backups on R2** until the privacy (DPDP) and storage-location requirements are reviewed. R2 stays the preferred object storage, subject to compatibility, cost and security validation on a real bucket. Plan A and Plan B both stay maintained; Activate approval is not assumed; no paid production infrastructure without authorization (reconfirmed) | Founder | — |
+| 2026-12-26 | **Sprint 3: automatic venue presence on the existing stack.** No new service, database, provider or paid location API. Plan A and Plan B stay on one codebase. Presence uses the existing PostgreSQL/PostGIS, API and crowd purge. Associated boundaries stay off | Founder (SPEC_V2 and the Stage B directive) | (1) background release waits for B-36 and B-38; (2) host not chosen (B-07); (3) none needed; (4) none; (5)–(6) $0 added (§ 14.2); (7) low: one presence table, one event table and two routes, removable by migration; (8) `PRESENCE_PUBLIC_ENABLED=false`, `LEGACY_COORDINATE_OBSERVATIONS_ENABLED=false`, rollback by config; (9) on-device geofences, no coordinates uploaded, one current row per account |
 | 2026-12-25 | **New CI workflow `docker-timezones.yml`** (image tz database check, push/dispatch only) and **timezone-boundary-builder `2026f` data** adopted (ADR-B025) | Sprint 1 (no cost, existing GitHub account) | (1) `open_now` correctness depends on the image's tzdb 2026f; (2) yes, existing GitHub Actions; (3) run locally only; (4) included compute § 5; (5)–(6) 3 min per run, 6 billed minutes in Sprint 1 ⇒ $0 on GitHub Free; data free; (7) none; (8) the same checks run on any Docker host; (9) public data, no secrets in the workflow |
 | 2026-12-25 | **BestTime integration (Sprint 2), free offered credits only.** No paid plan, no coupon redemption; requests only on explicit user demand, under hard credit limits | Founder | (1) third-party typical-week and live busyness for venues without ROVA contributor data; (2) no: ROVA has no crowd source at launch; (3) none with comparable global coverage; (4) offered 10,000 forecast + 10,000 query credits, balance unverified; pricing page: "test all features for free"; (5)–(6) $0 within the offered credits; Pro Usage $99/month + tiered credits if ever subscribed (projections in Sprint 2 report); (7) medium: BestTime venue ids and response schema; ROVA venue ids stay authoritative, adapter isolated in one module; (8) disable with one setting, cached data expires, ROVA contributor engine unaffected; (9) private key server-side only, never logged or returned; terms forbid redistribution, so data stays out of OpenData; failures degrade to `unavailable` |
 
@@ -485,6 +489,25 @@ runs: 2.84 h.
 | Scheduler validation | 16 wrapper invocations: 10 ok, 2 killed (no summary), 1 interrupted, 2 `nothing_due` (1 s), 1 `already_running` (lock test); three interrupted runs recovered automatically and reused downloads and checkpoints | `scheduler_validation.json` |
 | Open data export | Full export 496 s, 180 MiB RSS; 37 release assets, 927 MiB; validation 116 s | `final_verification.json` `open_data_export` |
 | GitHub Actions since 2026-12-24 | 6 runs (5 `backend`, 1 `docker-timezones`), all on 2026-12-25; 948 s job time = **15.8 min**, **19 min** if each job is rounded up to a whole minute. December 2026 (29 runs since 2026-12-17): 58 min rounded. The `…/runs/{id}/timing` endpoint returned `billable.UBUNTU.total_ms = 0` for every run; GitHub documents that endpoint as "closing down", so job start/end times were used. At $0.006/min: $0.09–0.11 of included compute ⇒ **$0, within the free quota if the account is on GitHub Free (2,000 min/month)** | `gh api repos/TirthC27/ROVA/actions/runs` and `…/jobs` (read 2026-12-25); https://docs.github.com/en/rest/actions/workflow-runs (fetched 2026-12-25) |
+
+**Sprint 3 measured workload (sandbox, 2026-12-26, not production hardware).** Source: the Sprint 3 measurement run
+(`docs/backend/geofencing/TEST_AND_MEASUREMENT.md` §4 and §5). Figures are measured unless marked.
+
+| Item | Measured value |
+|---|---|
+| Presence request body / accepted response body | 240 bytes / 174 bytes |
+| `GET /geofences`, Goa reference cell `g1:1055:2537` (25 venues) | 25,988 bytes (gzip 7,273); 200 P50 12.4 ms |
+| `GET /geofences`, Mumbai reference cells `g1:1089:2528` (100 venues) and `g1:1091:2528` (149 venues) | 65,103 and 95,531 bytes; SQL P50 10.3 ms and 242 ms |
+| Densest cell `g1:1388:1823` (933 venues) | 1,028,403 bytes uncompressed (gzip 252,143); 200 P50/P95/P99 411/510/514 ms; 10 concurrent clients P50 1.44 s, API 0.61 cores and 165 MiB, PostgreSQL 3.8 cores average |
+| Stored row with indexes, measured at 100,000 rows | `venue_presence` about 213 bytes per row; `presence_events` about 295 bytes per row |
+| API capacity, one worker, presence submissions | About 200 per second closed loop. 10 per second paced: P95 18.7 ms |
+| API and PostgreSQL CPU and memory, presence load | API 0.97–1.12 cores and 142–159 MiB. PostgreSQL 0.0–0.91 cores (lower bound) and 273–318 MiB |
+| Consent withdrawal, 100 accounts | All 200, P95 58 ms. Deletion P95 139 ms. Rows removed exactly |
+| Expired rows | 100,000 expired rows purged in 79 ms |
+| BestTime credits | 0. No BestTime request was made |
+| Infrastructure provisioned | None. Spend $0 |
+
+These are sandbox numbers from a shared 8-vCPU host. They are not measurements of the target host (B-07).
 
 ### 13.2 Prices
 
@@ -637,6 +660,27 @@ comparison. Open data on GitHub Releases: $0 at every row.
 Measured on the 8-vCPU sandbox: `GET /destinations` r=25 km P95 28.9 ms idle and 45.8 ms during the US refresh
 write phase (in-process API). That suggests one small host is enough up to 10,000 MAU. It is an inference; a load
 test on the chosen host must confirm it before launch (§ 13.3 D).
+
+### 14.2 Sprint 3 presence projections (simulated from SPEC_V2 § 23, projected costs)
+
+Assumptions (simulated, not measured): 6 venue visits per user per month, 2 hours each, 4 presence submissions per visit,
+1 trip and 4 re-centres per user per month, cache hit 0.5. Peak is 10 times the average. The baseline is one of five
+variants; the others are in `TEST_AND_MEASUREMENT.md` § 5.
+
+| Users | Presence submissions per month | Peak per second (projected) | Cell requests per month | Outbound per month, average cell (projected) | Outbound per month, densest cell for every request (projected worst case) | Concurrent presence rows (simulated) | Plan A host range | Plan B host range |
+|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 100 | 2,400 | 0.009 | 450 | 0.02 GB | 0.46 GB | 2 | $53.51–55.00 | $44–67.59 |
+| 1,000 | 24,000 | 0.09 | 4,500 | 0.22 GB | 4.6 GB | 16 | $53.51–55.00 | $44–67.59 |
+| 10,000 | 240,000 | 0.91 | 45,000 | 2.2 GB | 46 GB | 164 | $100–110 | $68–98 |
+| 100,000 | 2,400,000 | 9.1 | 450,000 | 21.7 GB | 463 GB (about $40 above the 100 GB allowance) | 1,644 | Planning range $250–400, to be priced | Planning range $200–300, to be priced |
+
+* Egress is charged only above 100 GB a month, at $0.1093/GB in `ap-south-1`. The allowance is shared with other AWS
+  services, so these are lower bounds. At the average cell size every row stays under the allowance. The worst-case column
+  exceeds it at 100,000 users.
+* Storage at the simulated concurrency: about 0.35 MB of `venue_presence` at 100,000 users (1,644 rows at 213 bytes).
+  `presence_events` for 48 hours is about 47 MB at 100,000 users (projected from the measured 295 bytes per row).
+* Host rows use the § 13.2 and § 14 prices. The 10,000 and 100,000 rows depend on the host decision (B-07). No host
+  is provisioned for these projections (§ 9).
 
 ### 14.1 BestTime projections (Sprint 2; projections, not measurements)
 
@@ -827,3 +871,17 @@ Environment: Kiro sandbox (not production hardware). Real provider requests only
 8. **Outstanding founder decisions (§ 11).** BestTime paid plan choice (after free credits), coupon scope and
    redemption, sending the clarification e-mail, raising ROVA credit limits beyond the Sprint 2 allowance, and the Android `fetch=demand` update (Kiro Local).
 
+### 16.3 Sprint 3 (2026-12-26, automatic venue presence)
+
+Environment: Kiro sandbox (not production hardware). No BestTime request. No paid service provisioned.
+
+1. **New or changed services (§ 4).** None. Presence uses the existing PostgreSQL/PostGIS, the API and the crowd purge.
+   Device geofencing uses Google Play services `GeofencingClient`, already a dependency. No paid geofencing or location
+   provider. § 4, § 7 and § 8 are unchanged, because no line item was added.
+2. **Actual resource consumption (§ 13.1).** BestTime: 0 credits. Infrastructure: $0. One additive migration (`0012`).
+   Measured figures are in § 13.1. Projections are in § 14.2.
+3. **Scaling review points (§ 9).** Two rows added: presence submissions above 10 per second at peak, and cell requests
+   above 1 per second at peak. Both are projections, not measured thresholds.
+4. **Approvals (§ 11).** Plan choice (B-07) unchanged. Sprint 3 adds the approval row for B-29, B-36, B-37 and B-38.
+5. **Open.** The secret-rotation purge and runbook are not implemented. The cell benchmark does not yet import the
+   implemented SQL. The 100,000-user host rows are not priced.

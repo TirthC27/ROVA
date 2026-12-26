@@ -1,7 +1,8 @@
 # Presence heartbeat lifecycle
 
-> **Status: specified (contract 0.9.0 §5, §6, §10, §11). Implementation and device behaviour are not verified.**
-> `TODO-SPRINT3-FILL`: the measured timing and the device-side results of this lifecycle.
+> **Status: implemented (contract 0.9.0 §5, §6, §10, §11; backend `d6d269d`, Android `00fc40b`, `da820b9`).**
+> Server behaviour is measured in the sandbox (§9). Device-side timing is not measured. The physical-device checklist
+> is not performed (B-35), so the delay distribution of the 30-minute job is unknown.
 
 The heartbeat keeps one account's venue presence current while the device stays inside an eligible venue. It is
 device-initiated. The server never polls devices, never pushes requests for location, and never sends a message to
@@ -112,3 +113,21 @@ The 30-minute interval is a target. Doze, App Standby, battery optimisation, OEM
 delay a job for hours, or stop it. Background fixes may also fail the 60-second age rule. A delayed heartbeat is
 accepted if it is still within the record's rules. A missing heartbeat only means that presence cannot currently be
 confirmed. It is not a confirmed exit.
+
+## 9. Measured server behaviour (sandbox, not production hardware)
+
+Source: `measurements.md` in the run folder (not committed), head `30a380b`, restored catalogue, 1 API worker,
+no Redis. Users are synthetic, each with a real session and consent. Labels: measured.
+
+| Behaviour | Result |
+|---|---|
+| 600 replayed events | 600 `duplicate`, no rows added |
+| 100 heartbeats sent too soon | 100 `too_soon` |
+| 100 events with a window 1 h old | 100 `stale`, nothing stored |
+| 100,000 expired records | Not counted (`below_threshold`). The hourly purge removed them in 79 ms |
+| Paced submissions at 10 requests per second, 600 requests | P50 16.3 ms, P95 18.7 ms, P99 19.5 ms |
+| Closed loop, 20 in flight, 100,000 users | About 200 requests per second on one worker. Latency is queueing latency |
+
+The 21 heartbeat timelines in `presence_heartbeat.json` replay against PostGIS and against the Kotlin engine with the
+same results. Five users who keep heartbeating stay five rows, and two devices on one account leave one row.
+Device-side results (delay between scheduled and actual job, server result per run) are not measured.

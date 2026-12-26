@@ -10,8 +10,10 @@ Index of the Sprint 3 documentation. Each topic is documented once, in the file 
 | [PRIVACY.md](PRIVACY.md) | Data collected and not collected, consent, age, advisory lock, retention, deletion, logging, open legal items |
 | [PHYSICAL_DEVICE_CHECKLIST.md](PHYSICAL_DEVICE_CHECKLIST.md) | Device validation required by SPEC_V2 §25 (not performed) |
 | [TEST_AND_MEASUREMENT.md](TEST_AND_MEASUREMENT.md) | Fixtures, regression commands, densest-cell benchmark, resource measurements |
+| [SPRINT3_REPORT.md](SPRINT3_REPORT.md) | Consolidated Sprint 3 report: implementation, measured and projected results, verification, status, external blockers |
 
 Status and blockers: [DEVELOPMENT_STATUS.md](../../DEVELOPMENT_STATUS.md) (section "Sprint 3: geofencing and venue presence").
+Implementation is on `backend/sprint3-geofencing-heartbeat`. Physical-device validation is not performed.
 
 ## API contract (contract 0.9.0, additive over 0.8.0)
 

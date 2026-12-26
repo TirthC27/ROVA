@@ -1,8 +1,9 @@
 # Geofencing and presence architecture (Sprint 3)
 
-> **Status: specified, not yet implemented on this branch.** Contract 0.9.0 is frozen (`contracts/openapi.yaml`,
-> additive over 0.8.0). Backend and Android implementation are Stage 3 work. Markers `TODO-SPRINT3-FILL` mark values
-> that the implementation and measurement steps must fill.
+> **Status: implemented on `backend/sprint3-geofencing-heartbeat`** (backend `d6d269d`, Android `00fc40b` with fix
+> `da820b9`, integration `30a380b`). Contract 0.9.0 is frozen (`contracts/openapi.yaml`, additive over 0.8.0). Nothing
+> here is verified on a physical Android device. Measured, simulated and projected figures are labelled in
+> [TEST_AND_MEASUREMENT.md](TEST_AND_MEASUREMENT.md) and [SPRINT3_REPORT.md](SPRINT3_REPORT.md).
 
 Scope: automatic detection of a consenting user inside an eligible destination boundary, and a minimized presence
 observation for that venue. Not in scope: crowd predictions, BestTime changes, continuous tracking, route history,
@@ -67,9 +68,13 @@ outlines cannot be screened yet, so they stay off (follow-up in §8).
 * Strong ETag, `Cache-Control: public, max-age=86400`, `If-None-Match` returns 304.
 * At most 1,000 venues per cell (`truncated=true` beyond that).
 
-Measured in Stage B on the restored catalogue (sandbox): 8–17 kB of GeoJSON per Goa cell, 30–114 kB per Mumbai cell,
-700 kB for the densest mapped cell, and 4–830 ms of SQL. The final cell query is benchmarked in
-[TEST_AND_MEASUREMENT.md](TEST_AND_MEASUREMENT.md) (`bench_cell_query.py`), and that run is `TODO-SPRINT3-FILL`.
+Measured on the restored catalogue (sandbox, measured): the densest mapped cell `g1:1388:1823` has 933 venues, 370 ms
+SQL P50 (100 warm runs, index scan on `idx_destinations_location`), and a 1,028 kB uncompressed HTTP response (about
+252 kB gzipped). The 700 kB recorded in Stage B is the GeoJSON geometry alone. The Goa reference cell `g1:1055:2537`
+returns 25 venues in 26 kB, with 7 ms SQL P50. The Mumbai reference cells return 100 to 149 venues in 65 to 96 kB, with
+10 ms and 242 ms SQL P50. The full table is in [TEST_AND_MEASUREMENT.md](TEST_AND_MEASUREMENT.md) §4.
+The response is not compressed by the app, and a 304 costs the same server time as a 200 (the body is built before the
+ETag check). Both are open items for a host decision.
 
 ## 5. Presence storage
 

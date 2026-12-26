@@ -3,7 +3,7 @@
 Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
 recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-_Last backend update: 2026-12-26, branch `backend/sprint3-geofencing-heartbeat-testdocs` (Sprint 3 Stage C: fixtures, measurement harness, documentation). Contract **0.9.0** (Sprint 3, frozen; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
+_Last backend update: 2026-12-26, branch `backend/sprint3-geofencing-heartbeat` (Sprint 3 complete except CI, PR and device validation; see the Sprint 3 section). Contract **0.9.0** (Sprint 3, frozen; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
 
 > Owner instruction: test through the **demo** environment and demo APK only. No live-mode testing or production
 > deployment until explicitly authorised. PR #1 stays a draft.
@@ -120,40 +120,47 @@ Storage config fixes F1–F4 for R2 (docs/backend/R2_STORAGE_EVALUATION.md). Tes
 skipped, 2 deselected (perf run separately: 1 passed; live not run); Android 761 unit tests, 0 failures, 3
 pre-existing skips. Nothing deployed; $0 spent. Live database untouched.
 
-### Sprint 3: geofencing and venue presence (2026-12-26, branch `backend/sprint3-geofencing-heartbeat-testdocs`)
+### Sprint 3: geofencing and venue presence (2026-12-26, branch `backend/sprint3-geofencing-heartbeat`)
 
-Specification: `SPEC_V2.md` and the Stage B close-out directive. Contract **0.9.0** is frozen. Design and
-user-facing docs: [backend/geofencing/README.md](backend/geofencing/README.md).
+Specification: `SPEC_V2.md` and the Stage B close-out directive. Contract **0.9.0** is frozen (commit `4d74439`, SHA-256
+`55ac846daee17aa99cc46bf7c15447cd394efbbffff9d16a891002a1e964ac28`). Design and documentation:
+[backend/geofencing/README.md](backend/geofencing/README.md). Consolidated report:
+[backend/geofencing/SPRINT3_REPORT.md](backend/geofencing/SPRINT3_REPORT.md).
 
 **Status by stage**
 
 | Stage | Result |
 |---|---|
-| A. Audit and catalogue restore | Done. Catalogue `catalogue-2026-12-26` restored into the sandbox database, 1,199,311 active venues (`restore.md`, not published) |
-| B. Contract and review | Done. Contract 0.9.0 frozen after findings 16-19. Findings 16 (account lock), 17 (Juhu Beach 2,302 m), 18 (clock) and 19 (recheck cancellation) closed in the contract |
-| C. Fixtures, harness, documentation (this branch) | Done. 15 geometry cases, 21 heartbeat timelines, 10 regional scenarios, workload variants; fixture checker passes (922 checks). Simulated measurements for 100-100,000 users. Densest-cell plan only. Docs updated (below) |
-| C'. Backend implementation | **Not on this branch.** Migration 0012, `GET /geofences`, `POST /crowds/presence`, `GET /crowds/presence`, the lock, and the purge changes are Stage 3 work |
-| C''. Android implementation | **Not on this branch.** Registrar, visit detector, cache, queue, and background permission are Stage 3 work |
-| D-E. Integration, review, PR | Not started |
+| A. Audit and catalogue restore | Done. Catalogue `catalogue-2026-12-26` restored, 1,199,311 active venues, no re-import (`restore.md`, not published) |
+| B. Contract and review | Done. The first contract review loop stopped after iteration 2 with findings 16–19 open. The close-out step closed them (`contract-review.md`, close-out section) and froze 0.9.0 (`contract-close-review.md`, APPROVED) |
+| C. Fixtures, harness, documentation | Done. Fixtures, measurement harness and docs (`7d38998`) |
+| C'. Backend implementation | Done (`d6d269d`). Migration `0012`, `GET /geofences`, `POST` and `GET /crowds/presence`, per-account lock, purge changes. Legacy coordinate route off by default |
+| C''. Android implementation | Done (`00fc40b`). Geometry, presence engine, cell cache, queue, receivers, Settings row. Fix `da820b9` (final review B1: a failed withdrawal no longer restarts monitoring) |
+| D. Integration | Done (`30a380b`, merges `5d2d801` and `62c19ce`). Contract 0.9.0 agreed on both sides |
+| E. Final review | Pass 1 CHANGES_REQUESTED (B1). Pass 2 APPROVED on `da820b9` (`final-review.md`) |
+| F. Measurements, docs, report | Done on this branch. Measurements are in `TEST_AND_MEASUREMENT.md`, the report in `SPRINT3_REPORT.md` |
+| Pull request and CI | Pending. CI is not yet confirmed green |
 
-**Verified in this step (no database, no external services, no BestTime calls):**
-* `check_fixtures.py --mirror`: 922 checks, 0 failures (geometry labels and confirmations, presence replay of contract
-  §5, cell identifiers, §23 arithmetic, payload privacy, Android copies byte-identical).
-* `run.py --scale 100|1000|10000|100000 --variant all` in simulate mode: output in the run artifact folder, outside git.
-* `bench_cell_query.py --plan-only`: parameters and envelopes printed. The database was not touched.
+**Verified (sandbox, not production hardware)**
 
-**Not verified:** every Android and backend implementation test, the PostgreSQL concurrency tests, migration 0012, the
-densest-cell benchmark on the database, API latency, server CPU and memory, and all physical-device behaviour. Full
-measurement status: [backend/geofencing/TEST_AND_MEASUREMENT.md](backend/geofencing/TEST_AND_MEASUREMENT.md).
+* Backend full suite: 462 passed, 0 failed, 0 skipped, 2 perf/live deselected (`da820b9`, backend unchanged since `30a380b`).
+* Android: 816 unit tests, 0 failed, 3 skipped (`core/maps`). Debug demo and live APKs build. `verifyContractPin`,
+  `verifyExcludedFeatures` and `verifyRoborazziDebug` pass.
+* Lock ordering for withdrawal and deletion: 4 PostgreSQL tests pass.
+* Migration `0012`: upgrade, downgrade, upgrade and `alembic check` pass on a scratch database.
+* Fixture checker: 920 checks, 0 failures (Stage C recorded 922; see `TEST_AND_MEASUREMENT.md` §1).
 
-**Documentation updated in this step:** `backend/geofencing/` (architecture, Android behaviour, privacy, presence
-heartbeat, physical-device checklist, tests and measurements, index), `backend/CROWD_METHODOLOGY.md` (threshold 10,
-publication off by default, presence semantics), `backend/DATABASE_SCHEMA.md` (planned 0012 tables),
-`LOCATION_DISCLOSURE_DRAFT.md` (visit-based draft, not approved), `ARCHITECTURE_DECISIONS.md` (ADR-B025, ADR-A410),
-`BLOCKERS.md` (B-35 to B-38).
+**Not verified**
 
-**Not updated in this step:** `backend/INFRASTRUCTURE_COST_POLICY.md` (PR #6 changes the same file; update after it
-merges, audit §13). `docs/backend/API_ROUTES.md` and `docs/INTEGRATION_MATRIX.md` (coordinator-owned at contract freeze).
+* Any Android behaviour on a physical device or emulator: geofence callbacks, background jobs, Doze, GPS accuracy,
+  battery use. Not performed (B-35).
+* Google Play background-location requirements (B-36) and the 18+ and disclosure wording (B-29, B-37).
+* Secret rotation for `ROVA_CONTRIBUTOR_HASH_SECRET`: the purge and runbook entry are not implemented (`PRIVACY.md` §7).
+* Infrastructure cost policy: updated on this branch, not yet merged with PR #6, which changes the same file.
+
+**Documentation updated in this step (2026-12-26):** `backend/geofencing/` (architecture, Android behaviour, heartbeat,
+privacy, physical-device checklist, tests and measurements, report), `backend/INFRASTRUCTURE_COST_POLICY.md` (§9, §11,
+§12, §13.1, §14, §16.3), `backend/DATABASE_SCHEMA.md` (migration 0012 implemented). Blockers and approvals are listed below.
 
 #### External blockers and approvals
 
@@ -169,13 +176,15 @@ or a physical device.
 | B-38 | Founder approval to reverse the foreground-only decision (ADR-A307, replaced by ADR-A410) and to keep associated boundaries off until outline screening exists | Founder | Background release; enabling Type B |
 | B-07 | Plan A (AWS credits, not assumed) or Plan B hosting, which fixes the priced rows of the cost projection | Founder | Final infrastructure projections at 10,000 and 100,000 users |
 
-Also outstanding and not a blocker to this branch: the cost-policy update after PR #6 merges (O-8), the database
-measurement run (densest cells, aggregation, API latency) by the owner of the database step, and migration 0012 on the
-development database.
+Also outstanding and not a blocker to this branch: the merge of PR #6 with the cost-policy update (O-8), the
+secret-rotation purge and runbook (`PRIVACY.md` §7), the cell benchmark reproduction gap (`TEST_AND_MEASUREMENT.md` §4),
+and migration `0012` on the development database when it is next used for presence work.
 
 ### Implemented but not integrated
 
-The whole API is in this state: **no Android client has called it yet** (B-25). Provider adapters for Google
+The Sprint 1–2 API is in this state: **no Android client has called it yet** (B-25). The Sprint 3 presence endpoints
+(`GET /geofences`, `POST` and `GET /crowds/presence`) are called by the Android code. No live Android-to-backend run has
+happened (`INTEGRATION_MATRIX.md`). Provider adapters for Google
 JWKS, Google Play, Pub/Sub and FCM are implemented, but have only been exercised with locally generated keys
 and test-only clients (B-01 to B-04).
 
@@ -202,10 +211,12 @@ and test-only clients (B-01 to B-04).
 
 ### Contract
 
-`contracts/openapi.yaml` **0.7.0** (additive over 0.6.0: `attributions` on `QuietNearbyResponse`; 0.6.0 added the
-other data attributions, B-31), SHA-256 `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed05429`
+`contracts/openapi.yaml` is **0.9.0** (frozen 2026-12-26 on `backend/sprint3-geofencing-heartbeat`; additive over 0.8.0:
+venue presence, see the Sprint 3 section). Earlier: 0.7.0 added `attributions` on `QuietNearbyResponse`, and 0.6.0 added
+the other data attributions (B-31). Current SHA-256 `55ac846daee17aa99cc46bf7c15447cd394efbbffff9d16a891002a1e964ac28`.
+The 0.7.0 hash was `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed05429`
 (`contracts/openapi.sha256`), generated from code; `export_openapi.py --check` and `gen_api_docs.py --check` up to
-date (2026-12-25). Android pins 0.7.0 in `android/contract/CONTRACT_PIN`.
+date (2026-12-26). Android pins 0.9.0 in `android/contract/CONTRACT_PIN`.
 
 ## Android
 
