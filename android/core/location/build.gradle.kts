@@ -12,5 +12,6 @@ dependencies {
     api(project(":core:model"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.play.services.location)
+    implementation(libs.kotlinx.serialization.json)
     // Host tests use fakes only (no :core:testing, so a location test run compiles this module alone).
 }

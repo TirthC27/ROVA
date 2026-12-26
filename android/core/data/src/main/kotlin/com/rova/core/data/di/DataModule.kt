@@ -87,6 +87,8 @@ internal abstract class RepositoryModule {
 
     @Binds abstract fun syncScheduler(impl: WorkManagerSyncScheduler): SyncScheduler
 
+    @Binds abstract fun venuePresence(impl: com.rova.core.data.presence.VenuePresenceController): com.rova.core.data.presence.VenuePresence
+
     companion object {
         @Provides
         fun dataClock(): DataClock = DataClock.System

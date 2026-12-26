@@ -19,6 +19,7 @@ import com.rova.core.network.service.EnvironmentService
 import com.rova.core.network.service.MediaService
 import com.rova.core.network.service.ExploreService
 import com.rova.core.network.service.FootprintsService
+import com.rova.core.network.service.GeofenceService
 import com.rova.core.network.service.LocalAwarenessService
 import com.rova.core.network.service.MapsService
 import com.rova.core.network.service.NotificationsService
@@ -148,6 +149,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideCrowdService(@ApiRetrofit retrofit: RovaRetrofit): CrowdService = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun provideGeofenceService(@AuthRetrofit retrofit: RovaRetrofit): GeofenceService = retrofit.create()
 
     @Provides
     @Singleton

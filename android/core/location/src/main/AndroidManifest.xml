@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Foreground location only (ADR-A307). ROVA never requests ACCESS_BACKGROUND_LOCATION and never
-  scans for nearby devices (no Bluetooth/Wi-Fi scanning permissions).
+  The map and nearby features use location in the foreground only (ADR-A307). Background
+  location is used only for opt-in venue presence detection (Sprint 3 contract 0.9.0 §10): requested separately,
+  after the disclosure and consent. ROVA never scans for nearby devices.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <!-- GPS is optional: devices without it fall back to the network provider or show "unavailable". -->
     <uses-feature

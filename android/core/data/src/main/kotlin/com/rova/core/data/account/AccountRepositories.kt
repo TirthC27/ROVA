@@ -5,6 +5,7 @@ import com.rova.core.common.result.RovaError
 import com.rova.core.data.cache.CacheKeys
 import com.rova.core.data.cache.CachedReads
 import com.rova.core.data.cache.mapSafely
+import com.rova.core.data.presence.VenuePresence
 import com.rova.core.data.repository.ProfileRepository
 import com.rova.core.data.repository.SupportRepository
 import com.rova.core.datastore.RovaPreferencesDataSource
@@ -33,6 +34,7 @@ import com.rova.core.network.mapper.toPreferencesUpdate
 import com.rova.core.network.mapper.toUserPreferences
 import com.rova.core.network.service.ProfileService
 import com.rova.core.network.service.SupportService
+import dagger.Lazy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -61,6 +63,7 @@ internal class NetworkProfileRepository @Inject constructor(
     private val service: ProfileService,
     private val cache: CachedReads,
     private val preferences: RovaPreferencesDataSource,
+    private val presence: Lazy<VenuePresence>,
 ) : ProfileRepository {
     private val meKey = checkNotNull(CacheKeys.of(CacheKeys.PROFILE, "me"))
     private val preferencesKey = checkNotNull(CacheKeys.of(CacheKeys.PROFILE, "preferences"))
@@ -113,7 +116,11 @@ internal class NetworkProfileRepository @Inject constructor(
             .getOrElse { return invalidInput("policy_version", "Policy version must be 1 to 32 characters.") }
         val contribution = purpose == ConsentPurpose.LOCATION_CONTRIBUTION
         if (contribution) {
-            if (!granted) setLocalContributionConsent(false)
+            if (!granted) {
+                setLocalContributionConsent(false)
+                // Monitoring stops on the device before the request, so it also stops offline.
+                presence.get().withdraw()
+            }
             // Never substitute the server's current version for the disclosure the caller presented.
             val update = com.rova.core.network.dto.LocationAuthorizationUpdateDto(granted, policyVersion)
             val result = safeApiCall({ service.setLocationAuthorization(update) }) { it }
@@ -135,7 +142,10 @@ internal class NetworkProfileRepository @Inject constructor(
 
     override suspend fun deleteAccount(): DataResult<AccountDeletion> {
         val result = safeApiCall({ service.deleteAccount(DeleteAccountRequestDto.confirmed()) }) { it.toDomain() }
-        if (result is DataResult.Success) cache.invalidatePrefix(CacheKeys.PROFILE)
+        if (result is DataResult.Success) {
+            presence.get().withdraw()
+            cache.invalidatePrefix(CacheKeys.PROFILE)
+        }
         return result
     }
 

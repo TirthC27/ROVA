@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
 import android.os.Looper
+import androidx.core.location.LocationCompat
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.location.CurrentLocationRequest
@@ -80,11 +81,13 @@ class FusedLocationFixSource @Inject constructor(
     }
 }
 
-internal fun Location.toRawFix(): RawFix = RawFix(
+fun Location.toRawFix(): RawFix = RawFix(
     latitude = latitude,
     longitude = longitude,
     accuracyMeters = if (hasAccuracy()) accuracy else null,
     timeMillis = time,
+    speedMps = if (hasSpeed()) speed else null,
+    isMock = LocationCompat.isMock(this),
 )
 
 /** Awaits a Play services task without the kotlinx-coroutines-play-services dependency. */

@@ -131,7 +131,7 @@ class ResponseDecodingTest {
         }
         println("Decoded $count generated responses; mappers refused ${refusedMinimal.size} minimal sample(s): $refusedMinimal")
         assertTrue("Response decoding problems:\n" + problems.joinToString("\n"), problems.isEmpty())
-        assertEquals("JSON response operations in 0.7.0", 62, jsonOperations)
+        assertEquals("JSON response operations in 0.9.0", 65, jsonOperations)
         assertEquals("decoded responses (2 per JSON response operation)", 2 * jsonOperations, count)
     }
 
@@ -266,6 +266,10 @@ class ResponseDecodingTest {
                 dto.toDomain()
                 dto.toWallet()
             }
+            // Venue presence DTOs are consumed directly by :core:data; there is no domain mapper.
+            is com.rova.core.network.dto.GeofenceCellResponseDto -> check(dto.cell.isNotBlank())
+            is com.rova.core.network.dto.PresenceEventResultDto -> check(dto.serverTime.isNotBlank())
+            is com.rova.core.network.dto.CommunityPresenceDto -> check(dto.destinationId.isNotBlank())
             is List<*> -> dto.forEach(::mapToDomain)
             else -> error("No mapper exercised for ${dto::class.simpleName}")
         }
