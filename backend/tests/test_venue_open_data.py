@@ -232,3 +232,27 @@ async def test_synthetic_negative_relation_places_are_not_exported(session, tmp_
     assert art["place_id"] is None
     assert manifest["totals"]["places"] == 3
     assert (await open_data.estimate())["countries"]["IN"]["places"]["features"] == 3
+
+
+async def test_besttime_data_never_reaches_the_export(session, tmp_path, catalogue):
+    """Provider data (BestTime ids, typical weeks, live readings, mappings) on an exported OSM venue stays private."""
+    did = (await f.raw(session, "select id from destinations where name = 'TEST Sunny Beach'"))[0][0]
+    await f.raw(
+        session,
+        "insert into besttime_venues (venue_id, name, forecast_status, week, live, live_available, live_level) "
+        "values ('ven_SECRET_PROVIDER_ID', 'BestTimeName', 'ok', '{\"days\": []}', '{\"live_busyness\": 77}', "
+        "true, 'high')",
+    )
+    await f.raw(
+        session,
+        "insert into besttime_venue_mappings (destination_id, state, besttime_venue_id, match_reasons) "
+        "values (:d, 'matched', 'ven_SECRET_PROVIDER_ID', '{name_match}')",
+        d=did,
+    )
+    await session.commit()
+    rel, manifest = await _export(tmp_path, "rel")
+    blobs = [_decompressed(rel, manifest, k) for k in ("venues", "places")]
+    blobs += [p.read_bytes() for p in rel.rglob("*") if p.is_file() and not p.name.endswith(".gz")]
+    for b in blobs:
+        for needle in (b"ven_SECRET_PROVIDER_ID", b"BestTimeName", b"live_busyness", b"name_match"):
+            assert needle not in b

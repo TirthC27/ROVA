@@ -52,14 +52,18 @@ async def rank(
             continue
         reasons: list[QuietReason] = []
         o_ok = _available(origin_crowd)
+        # Provider (BestTime) levels are relative to each venue's own peak, so they are never compared across
+        # venues: such a candidate can only be "low right now", never "quieter than your place".
+        comparable = o_ok and "provider_live" not in (c.basis, origin_crowd.basis if origin_crowd else None)
         if _available(c):
-            assert c.level is not None and c.confidence is not None
-            if o_ok:
+            assert c.level is not None
+            conf = CONF.get(c.confidence or "", 0.85)
+            if comparable:
                 assert origin_crowd is not None and origin_crowd.level is not None
                 if LEVEL_RANK[c.level] >= LEVEL_RANK[origin_crowd.level]:
                     continue  # not quieter: never recommend as an alternative
                 verification = "verified_quieter"
-                crowd_score = (1.0 if c.level == "low" else 0.5) * CONF[c.confidence]
+                crowd_score = (1.0 if c.level == "low" else 0.5) * conf
                 reasons.append(
                     QuietReason(
                         code="less_crowded",
@@ -68,8 +72,13 @@ async def rank(
                 )
             elif c.level == "low":
                 verification = "verified_low"
-                crowd_score = CONF[c.confidence]
-                reasons.append(QuietReason(code="less_crowded", text="Low crowd right now"))
+                crowd_score = conf
+                text = (
+                    "Quieter than usual for this place right now (BestTime.app)"
+                    if c.basis == "provider_live"
+                    else "Low crowd right now"
+                )
+                reasons.append(QuietReason(code="less_crowded", text=text))
             else:
                 continue
         else:

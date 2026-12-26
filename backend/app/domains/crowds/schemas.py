@@ -17,12 +17,16 @@ class CrowdCondition(ApiModel):
 
     destination_id: uuid.UUID
     status: Literal["observed", "estimated", "predicted", "unavailable"] = Field(
-        description="observed = authorized source count; estimated = relative busyness from opted-in ROVA "
-        "contributor sample; predicted = model forecast (Plus); unavailable = insufficient evidence."
+        description="observed = authorized source count; estimated = current relative busyness (from opted-in ROVA "
+        "contributors, or live provider data when `basis` is provider_live); predicted = model forecast (Plus); "
+        "unavailable = insufficient evidence."
     )
     level: CrowdLevel | None = Field(description="Null when status is unavailable.")
-    basis: Literal["authorized_source", "rova_contributor_sample", "historical_model", "simulated"] | None = Field(
-        description="'simulated' appears only in the demo environment (synthetic contributors)."
+    basis: (
+        Literal["authorized_source", "rova_contributor_sample", "historical_model", "simulated", "provider_live"] | None
+    ) = Field(
+        description="'simulated' appears only in the demo environment (synthetic contributors). 'provider_live' = "
+        "BestTime live foot traffic for the current local hour (venue-relative; see `relative_busyness`)."
     )
     estimated_visitors: int | None = Field(
         description="Only present for `observed` data from an authorized source with a real count. ROVA never "
@@ -34,6 +38,19 @@ class CrowdCondition(ApiModel):
     )
     as_of: datetime | None
     valid_until: datetime | None
+    source: Literal["rova", "besttime"] | None = Field(
+        default=None, description="Who produced this condition. Null for older responses and for unavailable."
+    )
+    relative_busyness: int | None = Field(
+        default=None,
+        description="provider_live only: current busyness as a percentage of this venue's own busiest typical "
+        "hour (can exceed 100). Not a visitor count, not a share of capacity, not comparable between venues.",
+    )
+    retrieved_at: datetime | None = Field(
+        default=None,
+        description="When ROVA retrieved the provider data (provider_live only). `as_of` = start of "
+        "the provider's hourly observation window.",
+    )
 
 
 class ObservationIn(ApiModel):
@@ -55,6 +72,9 @@ class ObservationResult(ApiModel):
 class ConditionsResponse(ApiModel):
     items: list[CrowdCondition]
     freshness: Freshness
+    attributions: list[Attribution] = Field(
+        default_factory=list, description="Attribution for third-party crowd data in `items` (e.g. BestTime.app)."
+    )
 
 
 class PredictionWindow(ApiModel):
@@ -124,9 +144,70 @@ class HeatCell(ApiModel):
     confidence: Confidence
 
 
+class ProviderHeatCell(ApiModel):
+    destination_id: uuid.UUID
+    location: GeoPoint
+    level: CrowdLevel
+    relative_busyness: int = Field(description="Venue-relative live busyness (% of its busiest typical hour).")
+    as_of: datetime | None
+    valid_until: datetime
+
+
 class HeatmapResponse(ApiModel):
     cells: list[HeatCell] = Field(description="Venue-level aggregates only; never individual positions.")
     freshness: Freshness
+    provider_cells: list[ProviderHeatCell] = Field(
+        default_factory=list,
+        description="Cached BestTime live readings in the box (never fetched for the map). Venue-relative levels.",
+    )
+    attributions: list[Attribution] = Field(default_factory=list, description="Attribution for provider_cells.")
+
+
+class TypicalHour(ApiModel):
+    hour: int = Field(ge=0, le=23, description="Venue-local hour of the day.")
+    relative_busyness: int | None = Field(
+        description="Typical busyness, % of this venue's busiest typical hour of the week. Null = usually closed."
+    )
+
+
+class TypicalOpening(ApiModel):
+    opens: str = Field(description="Local time HH:MM.")
+    closes: str = Field(description="Local time HH:MM; earlier than `opens` when the period crosses midnight.")
+
+
+class TypicalDay(ApiModel):
+    day: int = Field(ge=0, le=6, description="0 = Monday ... 6 = Sunday (venue-local calendar day).")
+    hours: list[TypicalHour]
+    busy_hours: list[int]
+    quiet_hours: list[int]
+    quietest_open_hours: list[int] = Field(description="Computed by ROVA from `hours`: up to 3 lowest open hours.")
+    busiest_hours: list[int] = Field(description="Computed by ROVA from `hours`: up to 3 highest hours.")
+    opening: list[TypicalOpening]
+    open_24h: bool
+
+
+class TypicalWeekResponse(ApiModel):
+    """Provider-generated typical week. Historical pattern, never current conditions."""
+
+    destination_id: uuid.UUID
+    status: Literal["available", "unavailable"]
+    reason: str | None = Field(
+        description="When unavailable: unsupported_venue, ambiguous_match, insufficient_information, "
+        "provider_outage, budget_limited, request_limited, pending, provider_disabled, not_requested."
+    )
+    data_type: Literal["typical_week"] = "typical_week"
+    source: Literal["besttime"] = "besttime"
+    timezone: str | None
+    retrieved_at: datetime | None = Field(description="When ROVA retrieved this week from the provider.")
+    stale: bool = Field(description="True when the cached week is older than the configured staleness limit.")
+    days: list[TypicalDay]
+    today: int | None = Field(description="Venue-local weekday now (0 = Monday), to highlight in the UI.")
+    dwell_time_minutes: dict[str, int] | None = Field(description="min / max / avg typical visit, when provided.")
+    disclaimer: str = (
+        "Typical busyness for this weekday and hour, based on past weeks (BestTime.app). Not live, not a visitor "
+        "count; 100 = this venue's busiest typical hour."
+    )
+    attributions: list[Attribution] = Field(default_factory=list)
 
 
 class AlertSubscription(ApiModel):

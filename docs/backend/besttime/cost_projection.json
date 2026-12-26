@@ -1,0 +1,835 @@
+{
+ "assumptions": {
+  "out": "../docs/backend/besttime/cost_projection.json",
+  "crowd_share": 0.6,
+  "lookups_per_user": 10,
+  "week_share": 0.35,
+  "supported_share": 0.6,
+  "live_share": 0.3,
+  "live_streak": 3,
+  "runs": 3,
+  "calibrate": false,
+  "pools": {
+   "concentrated": {
+    "name": "concentrated",
+    "pool": 2000,
+    "zipf_s": 1.1
+   },
+   "dispersed": {
+    "name": "dispersed",
+    "pool": 100000,
+    "zipf_s": 0.5
+   }
+  }
+ },
+ "results": [
+  {
+   "mau": 100,
+   "scenario": "concentrated",
+   "naive": {
+    "unique_venues": 285,
+    "external_calls_total": 1410,
+    "credits_total": 2220,
+    "crowd_lookups": 600,
+    "users_requesting_crowd": 60,
+    "typical_week_opens": 210,
+    "cache_hit_ratio": 0.0,
+    "credits_by_operation": {
+     "forecast_new": 1620,
+     "forecast_refresh": 0,
+     "live": 600
+    },
+    "pro_usage_usd": 118.98,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 59.49,
+    "basic_usage_usd_no_live": 64.8,
+    "cost_per_mau_pro_usd": 1.1898,
+    "storage": {
+     "db_bytes_venues_and_mappings": 883500,
+     "db_bytes_ledger_per_month": 521700,
+     "db_bytes_demand_per_month": 1881000
+    }
+   },
+   "shared": {
+    "unique_venues": 275,
+    "external_calls_total": 451,
+    "credits_total": 625,
+    "crowd_lookups": 600,
+    "users_requesting_crowd": 60,
+    "typical_week_opens": 210,
+    "cache_hit_ratio": 0.443,
+    "credits_by_operation": {
+     "forecast_new": 436,
+     "forecast_refresh": 25,
+     "live": 163
+    },
+    "pro_usage_usd": 104.62,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 52.31,
+    "basic_usage_usd_no_live": 29.0,
+    "cost_per_mau_pro_usd": 1.0462,
+    "storage": {
+     "db_bytes_venues_and_mappings": 852500,
+     "db_bytes_ledger_per_month": 166870,
+     "db_bytes_demand_per_month": 1815000
+    }
+   },
+   "shared_demand": {
+    "unique_venues": 275,
+    "external_calls_total": 417,
+    "credits_total": 590,
+    "crowd_lookups": 600,
+    "users_requesting_crowd": 60,
+    "typical_week_opens": 210,
+    "cache_hit_ratio": 0.486,
+    "credits_by_operation": {
+     "forecast_new": 436,
+     "forecast_refresh": 25,
+     "live": 129
+    },
+    "pro_usage_usd": 104.31,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 52.16,
+    "basic_usage_usd_no_live": 29.0,
+    "cost_per_mau_pro_usd": 1.0431,
+    "storage": {
+     "db_bytes_venues_and_mappings": 852500,
+     "db_bytes_ledger_per_month": 154290,
+     "db_bytes_demand_per_month": 1815000
+    }
+   },
+   "shared_demand_steady": {
+    "unique_venues": 275,
+    "external_calls_total": 400,
+    "credits_total": 533,
+    "crowd_lookups": 600,
+    "users_requesting_crowd": 60,
+    "typical_week_opens": 210,
+    "cache_hit_ratio": 0.499,
+    "credits_by_operation": {
+     "forecast_new": 258,
+     "forecast_refresh": 77,
+     "live": 198
+    },
+    "pro_usage_usd": 103.8,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 51.9,
+    "basic_usage_usd_no_live": 29.0,
+    "cost_per_mau_pro_usd": 1.038,
+    "storage": {
+     "db_bytes_venues_and_mappings": 852500,
+     "db_bytes_ledger_per_month": 148000,
+     "db_bytes_demand_per_month": 1815000
+    }
+   },
+   "savings_vs_naive": {
+    "credits": 1630,
+    "pct": 73.4,
+    "usd_pro_usage": 14.67
+   }
+  },
+  {
+   "mau": 100,
+   "scenario": "dispersed",
+   "naive": {
+    "unique_venues": 801,
+    "external_calls_total": 1410,
+    "credits_total": 2220,
+    "crowd_lookups": 600,
+    "users_requesting_crowd": 60,
+    "typical_week_opens": 210,
+    "cache_hit_ratio": 0.0,
+    "credits_by_operation": {
+     "forecast_new": 1620,
+     "forecast_refresh": 0,
+     "live": 600
+    },
+    "pro_usage_usd": 118.98,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 59.49,
+    "basic_usage_usd_no_live": 64.8,
+    "cost_per_mau_pro_usd": 1.1898,
+    "storage": {
+     "db_bytes_venues_and_mappings": 2483100,
+     "db_bytes_ledger_per_month": 521700,
+     "db_bytes_demand_per_month": 5286600
+    }
+   },
+   "shared": {
+    "unique_venues": 798,
+    "external_calls_total": 806,
+    "credits_total": 1277,
+    "crowd_lookups": 600,
+    "users_requesting_crowd": 60,
+    "typical_week_opens": 210,
+    "cache_hit_ratio": 0.004,
+    "credits_by_operation": {
+     "forecast_new": 1269,
+     "forecast_refresh": 1,
+     "live": 7
+    },
+    "pro_usage_usd": 110.49,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 55.25,
+    "basic_usage_usd_no_live": 50.8,
+    "cost_per_mau_pro_usd": 1.1049,
+    "storage": {
+     "db_bytes_venues_and_mappings": 2473800,
+     "db_bytes_ledger_per_month": 298220,
+     "db_bytes_demand_per_month": 5266800
+    }
+   },
+   "shared_demand": {
+    "unique_venues": 798,
+    "external_calls_total": 806,
+    "credits_total": 1277,
+    "crowd_lookups": 600,
+    "users_requesting_crowd": 60,
+    "typical_week_opens": 210,
+    "cache_hit_ratio": 0.004,
+    "credits_by_operation": {
+     "forecast_new": 1269,
+     "forecast_refresh": 1,
+     "live": 7
+    },
+    "pro_usage_usd": 110.49,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 55.25,
+    "basic_usage_usd_no_live": 50.8,
+    "cost_per_mau_pro_usd": 1.1049,
+    "storage": {
+     "db_bytes_venues_and_mappings": 2473800,
+     "db_bytes_ledger_per_month": 298220,
+     "db_bytes_demand_per_month": 5266800
+    }
+   },
+   "shared_demand_steady": {
+    "unique_venues": 784,
+    "external_calls_total": 786,
+    "credits_total": 1253,
+    "crowd_lookups": 600,
+    "users_requesting_crowd": 60,
+    "typical_week_opens": 210,
+    "cache_hit_ratio": 0.014,
+    "credits_by_operation": {
+     "forecast_new": 1228,
+     "forecast_refresh": 9,
+     "live": 16
+    },
+    "pro_usage_usd": 110.28,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 55.14,
+    "basic_usage_usd_no_live": 49.48,
+    "cost_per_mau_pro_usd": 1.1028,
+    "storage": {
+     "db_bytes_venues_and_mappings": 2430400,
+     "db_bytes_ledger_per_month": 290820,
+     "db_bytes_demand_per_month": 5174400
+    }
+   },
+   "savings_vs_naive": {
+    "credits": 943,
+    "pct": 42.5,
+    "usd_pro_usage": 8.49
+   }
+  },
+  {
+   "mau": 1000,
+   "scenario": "concentrated",
+   "naive": {
+    "unique_venues": 1143,
+    "external_calls_total": 14100,
+    "credits_total": 22200,
+    "crowd_lookups": 6000,
+    "users_requesting_crowd": 600,
+    "typical_week_opens": 2100,
+    "cache_hit_ratio": 0.0,
+    "credits_by_operation": {
+     "forecast_new": 16200,
+     "forecast_refresh": 0,
+     "live": 6000
+    },
+    "pro_usage_usd": 262.2,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 131.1,
+    "basic_usage_usd_no_live": 648.0,
+    "cost_per_mau_pro_usd": 0.2622,
+    "storage": {
+     "db_bytes_venues_and_mappings": 3543300,
+     "db_bytes_ledger_per_month": 5217000,
+     "db_bytes_demand_per_month": 7543800
+    }
+   },
+   "shared": {
+    "unique_venues": 1141,
+    "external_calls_total": 2967,
+    "credits_total": 3782,
+    "crowd_lookups": 6000,
+    "users_requesting_crowd": 600,
+    "typical_week_opens": 2100,
+    "cache_hit_ratio": 0.633,
+    "credits_by_operation": {
+     "forecast_new": 1834,
+     "forecast_refresh": 243,
+     "live": 1705
+    },
+    "pro_usage_usd": 133.04,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 66.52,
+    "basic_usage_usd_no_live": 83.08,
+    "cost_per_mau_pro_usd": 0.133,
+    "storage": {
+     "db_bytes_venues_and_mappings": 3537100,
+     "db_bytes_ledger_per_month": 1097790,
+     "db_bytes_demand_per_month": 7530600
+    }
+   },
+   "shared_demand": {
+    "unique_venues": 1141,
+    "external_calls_total": 2623,
+    "credits_total": 3438,
+    "crowd_lookups": 6000,
+    "users_requesting_crowd": 600,
+    "typical_week_opens": 2100,
+    "cache_hit_ratio": 0.676,
+    "credits_by_operation": {
+     "forecast_new": 1834,
+     "forecast_refresh": 243,
+     "live": 1360
+    },
+    "pro_usage_usd": 129.94,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 64.97,
+    "basic_usage_usd_no_live": 83.12,
+    "cost_per_mau_pro_usd": 0.1299,
+    "storage": {
+     "db_bytes_venues_and_mappings": 3537100,
+     "db_bytes_ledger_per_month": 970510,
+     "db_bytes_demand_per_month": 7530600
+    }
+   },
+   "shared_demand_steady": {
+    "unique_venues": 1134,
+    "external_calls_total": 2246,
+    "credits_total": 2760,
+    "crowd_lookups": 6000,
+    "users_requesting_crowd": 600,
+    "typical_week_opens": 2100,
+    "cache_hit_ratio": 0.72,
+    "credits_by_operation": {
+     "forecast_new": 594,
+     "forecast_refresh": 579,
+     "live": 1587
+    },
+    "pro_usage_usd": 123.84,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 61.92,
+    "basic_usage_usd_no_live": 46.92,
+    "cost_per_mau_pro_usd": 0.1238,
+    "storage": {
+     "db_bytes_venues_and_mappings": 3515400,
+     "db_bytes_ledger_per_month": 831020,
+     "db_bytes_demand_per_month": 7484400
+    }
+   },
+   "savings_vs_naive": {
+    "credits": 18762,
+    "pct": 84.5,
+    "usd_pro_usage": 132.26
+   }
+  },
+  {
+   "mau": 1000,
+   "scenario": "dispersed",
+   "naive": {
+    "unique_venues": 7442,
+    "external_calls_total": 14100,
+    "credits_total": 22200,
+    "crowd_lookups": 6000,
+    "users_requesting_crowd": 600,
+    "typical_week_opens": 2100,
+    "cache_hit_ratio": 0.0,
+    "credits_by_operation": {
+     "forecast_new": 16200,
+     "forecast_refresh": 0,
+     "live": 6000
+    },
+    "pro_usage_usd": 262.2,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 131.1,
+    "basic_usage_usd_no_live": 648.0,
+    "cost_per_mau_pro_usd": 0.2622,
+    "storage": {
+     "db_bytes_venues_and_mappings": 23070200,
+     "db_bytes_ledger_per_month": 5217000,
+     "db_bytes_demand_per_month": 49117200
+    }
+   },
+   "shared": {
+    "unique_venues": 7447,
+    "external_calls_total": 7778,
+    "credits_total": 12270,
+    "crowd_lookups": 6000,
+    "users_requesting_crowd": 600,
+    "typical_week_opens": 2100,
+    "cache_hit_ratio": 0.04,
+    "credits_by_operation": {
+     "forecast_new": 11907,
+     "forecast_refresh": 64,
+     "live": 299
+    },
+    "pro_usage_usd": 202.62,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 101.31,
+    "basic_usage_usd_no_live": 478.84,
+    "cost_per_mau_pro_usd": 0.2026,
+    "storage": {
+     "db_bytes_venues_and_mappings": 23085700,
+     "db_bytes_ledger_per_month": 2877860,
+     "db_bytes_demand_per_month": 49150200
+    }
+   },
+   "shared_demand": {
+    "unique_venues": 7447,
+    "external_calls_total": 7778,
+    "credits_total": 12270,
+    "crowd_lookups": 6000,
+    "users_requesting_crowd": 600,
+    "typical_week_opens": 2100,
+    "cache_hit_ratio": 0.04,
+    "credits_by_operation": {
+     "forecast_new": 11907,
+     "forecast_refresh": 64,
+     "live": 299
+    },
+    "pro_usage_usd": 202.62,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 101.31,
+    "basic_usage_usd_no_live": 478.84,
+    "cost_per_mau_pro_usd": 0.2026,
+    "storage": {
+     "db_bytes_venues_and_mappings": 23085700,
+     "db_bytes_ledger_per_month": 2877860,
+     "db_bytes_demand_per_month": 49150200
+    }
+   },
+   "shared_demand_steady": {
+    "unique_venues": 7367,
+    "external_calls_total": 7329,
+    "credits_total": 11369,
+    "crowd_lookups": 6000,
+    "users_requesting_crowd": 600,
+    "typical_week_opens": 2100,
+    "cache_hit_ratio": 0.086,
+    "credits_by_operation": {
+     "forecast_new": 10311,
+     "forecast_refresh": 358,
+     "live": 700
+    },
+    "pro_usage_usd": 197.21,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 98.61,
+    "basic_usage_usd_no_live": 426.76,
+    "cost_per_mau_pro_usd": 0.1972,
+    "storage": {
+     "db_bytes_venues_and_mappings": 22837700,
+     "db_bytes_ledger_per_month": 2711730,
+     "db_bytes_demand_per_month": 48622200
+    }
+   },
+   "savings_vs_naive": {
+    "credits": 9930,
+    "pct": 44.7,
+    "usd_pro_usage": 59.58
+   }
+  },
+  {
+   "mau": 10000,
+   "scenario": "concentrated",
+   "naive": {
+    "unique_venues": 1986,
+    "external_calls_total": 141000,
+    "credits_total": 222000,
+    "crowd_lookups": 60000,
+    "users_requesting_crowd": 6000,
+    "typical_week_opens": 21000,
+    "cache_hit_ratio": 0.0,
+    "credits_by_operation": {
+     "forecast_new": 162000,
+     "forecast_refresh": 0,
+     "live": 60000
+    },
+    "pro_usage_usd": 851.0,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 425.5,
+    "basic_usage_usd_no_live": 6480.0,
+    "cost_per_mau_pro_usd": 0.0851,
+    "storage": {
+     "db_bytes_venues_and_mappings": 6156600,
+     "db_bytes_ledger_per_month": 52170000,
+     "db_bytes_demand_per_month": 13107600
+    }
+   },
+   "shared": {
+    "unique_venues": 1983,
+    "external_calls_total": 13868,
+    "credits_total": 15766,
+    "crowd_lookups": 60000,
+    "users_requesting_crowd": 6000,
+    "typical_week_opens": 21000,
+    "cache_hit_ratio": 0.829,
+    "credits_by_operation": {
+     "forecast_new": 3165,
+     "forecast_refresh": 1431,
+     "live": 11170
+    },
+    "pro_usage_usd": 223.6,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 111.8,
+    "basic_usage_usd_no_live": 183.84,
+    "cost_per_mau_pro_usd": 0.0224,
+    "storage": {
+     "db_bytes_venues_and_mappings": 6147300,
+     "db_bytes_ledger_per_month": 5131160,
+     "db_bytes_demand_per_month": 13087800
+    }
+   },
+   "shared_demand": {
+    "unique_venues": 1983,
+    "external_calls_total": 11307,
+    "credits_total": 13205,
+    "crowd_lookups": 60000,
+    "users_requesting_crowd": 6000,
+    "typical_week_opens": 21000,
+    "cache_hit_ratio": 0.861,
+    "credits_by_operation": {
+     "forecast_new": 3165,
+     "forecast_refresh": 1431,
+     "live": 8609
+    },
+    "pro_usage_usd": 208.23,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 104.11,
+    "basic_usage_usd_no_live": 183.84,
+    "cost_per_mau_pro_usd": 0.0208,
+    "storage": {
+     "db_bytes_venues_and_mappings": 6147300,
+     "db_bytes_ledger_per_month": 4183590,
+     "db_bytes_demand_per_month": 13087800
+    }
+   },
+   "shared_demand_steady": {
+    "unique_venues": 1982,
+    "external_calls_total": 10652,
+    "credits_total": 11994,
+    "crowd_lookups": 60000,
+    "users_requesting_crowd": 6000,
+    "typical_week_opens": 21000,
+    "cache_hit_ratio": 0.868,
+    "credits_by_operation": {
+     "forecast_new": 23,
+     "forecast_refresh": 2667,
+     "live": 9305
+    },
+    "pro_usage_usd": 200.96,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 100.48,
+    "basic_usage_usd_no_live": 107.56,
+    "cost_per_mau_pro_usd": 0.0201,
+    "storage": {
+     "db_bytes_venues_and_mappings": 6144200,
+     "db_bytes_ledger_per_month": 3941240,
+     "db_bytes_demand_per_month": 13081200
+    }
+   },
+   "savings_vs_naive": {
+    "credits": 208795,
+    "pct": 94.1,
+    "usd_pro_usage": 642.77
+   }
+  },
+  {
+   "mau": 10000,
+   "scenario": "dispersed",
+   "naive": {
+    "unique_venues": 48978,
+    "external_calls_total": 141000,
+    "credits_total": 222000,
+    "crowd_lookups": 60000,
+    "users_requesting_crowd": 6000,
+    "typical_week_opens": 21000,
+    "cache_hit_ratio": 0.0,
+    "credits_by_operation": {
+     "forecast_new": 162000,
+     "forecast_refresh": 0,
+     "live": 60000
+    },
+    "pro_usage_usd": 851.0,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 425.5,
+    "basic_usage_usd_no_live": 6480.0,
+    "cost_per_mau_pro_usd": 0.0851,
+    "storage": {
+     "db_bytes_venues_and_mappings": 151831800,
+     "db_bytes_ledger_per_month": 52170000,
+     "db_bytes_demand_per_month": 323254800
+    }
+   },
+   "shared": {
+    "unique_venues": 49121,
+    "external_calls_total": 64355,
+    "credits_total": 95361,
+    "crowd_lookups": 60000,
+    "users_requesting_crowd": 6000,
+    "typical_week_opens": 21000,
+    "cache_hit_ratio": 0.206,
+    "credits_by_operation": {
+     "forecast_new": 78642,
+     "forecast_refresh": 2969,
+     "live": 13750
+    },
+    "pro_usage_usd": 701.17,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 350.58,
+    "basic_usage_usd_no_live": 3264.44,
+    "cost_per_mau_pro_usd": 0.0701,
+    "storage": {
+     "db_bytes_venues_and_mappings": 152275100,
+     "db_bytes_ledger_per_month": 23811350,
+     "db_bytes_demand_per_month": 324198600
+    }
+   },
+   "shared_demand": {
+    "unique_venues": 49121,
+    "external_calls_total": 64115,
+    "credits_total": 95121,
+    "crowd_lookups": 60000,
+    "users_requesting_crowd": 6000,
+    "typical_week_opens": 21000,
+    "cache_hit_ratio": 0.208,
+    "credits_by_operation": {
+     "forecast_new": 78642,
+     "forecast_refresh": 2969,
+     "live": 13510
+    },
+    "pro_usage_usd": 699.73,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 349.86,
+    "basic_usage_usd_no_live": 3264.44,
+    "cost_per_mau_pro_usd": 0.07,
+    "storage": {
+     "db_bytes_venues_and_mappings": 152275100,
+     "db_bytes_ledger_per_month": 23722550,
+     "db_bytes_demand_per_month": 324198600
+    }
+   },
+   "shared_demand_steady": {
+    "unique_venues": 49009,
+    "external_calls_total": 53810,
+    "credits_total": 73727,
+    "crowd_lookups": 60000,
+    "users_requesting_crowd": 6000,
+    "typical_week_opens": 21000,
+    "cache_hit_ratio": 0.334,
+    "credits_by_operation": {
+     "forecast_new": 36213,
+     "forecast_refresh": 12601,
+     "live": 24913
+    },
+    "pro_usage_usd": 571.36,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 285.68,
+    "basic_usage_usd_no_live": 1952.56,
+    "cost_per_mau_pro_usd": 0.0571,
+    "storage": {
+     "db_bytes_venues_and_mappings": 151927900,
+     "db_bytes_ledger_per_month": 19909700,
+     "db_bytes_demand_per_month": 323459400
+    }
+   },
+   "savings_vs_naive": {
+    "credits": 126879,
+    "pct": 57.2,
+    "usd_pro_usage": 151.27
+   }
+  },
+  {
+   "mau": 100000,
+   "scenario": "concentrated",
+   "naive": {
+    "unique_venues": 2000,
+    "external_calls_total": 1410000,
+    "credits_total": 2220000,
+    "crowd_lookups": 600000,
+    "users_requesting_crowd": 60000,
+    "typical_week_opens": 210000,
+    "cache_hit_ratio": 0.0,
+    "credits_by_operation": {
+     "forecast_new": 1620000,
+     "forecast_refresh": 0,
+     "live": 600000
+    },
+    "pro_usage_usd": 2849.0,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 1424.5,
+    "basic_usage_usd_no_live": 64800.0,
+    "cost_per_mau_pro_usd": 0.0285,
+    "storage": {
+     "db_bytes_venues_and_mappings": 6200000,
+     "db_bytes_ledger_per_month": 521700000,
+     "db_bytes_demand_per_month": 13200000
+    }
+   },
+   "shared": {
+    "unique_venues": 2000,
+    "external_calls_total": 53319,
+    "credits_total": 56158,
+    "crowd_lookups": 600000,
+    "users_requesting_crowd": 60000,
+    "typical_week_opens": 210000,
+    "cache_hit_ratio": 0.934,
+    "credits_by_operation": {
+     "forecast_new": 3207,
+     "forecast_refresh": 3263,
+     "live": 49688
+    },
+    "pro_usage_usd": 465.95,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 232.97,
+    "basic_usage_usd_no_live": 258.8,
+    "cost_per_mau_pro_usd": 0.0047,
+    "storage": {
+     "db_bytes_venues_and_mappings": 6200000,
+     "db_bytes_ledger_per_month": 19728030,
+     "db_bytes_demand_per_month": 13200000
+    }
+   },
+   "shared_demand": {
+    "unique_venues": 2000,
+    "external_calls_total": 34588,
+    "credits_total": 37427,
+    "crowd_lookups": 600000,
+    "users_requesting_crowd": 60000,
+    "typical_week_opens": 210000,
+    "cache_hit_ratio": 0.957,
+    "credits_by_operation": {
+     "forecast_new": 3207,
+     "forecast_refresh": 3263,
+     "live": 30956
+    },
+    "pro_usage_usd": 353.56,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 176.78,
+    "basic_usage_usd_no_live": 258.84,
+    "cost_per_mau_pro_usd": 0.0035,
+    "storage": {
+     "db_bytes_venues_and_mappings": 6200000,
+     "db_bytes_ledger_per_month": 12797560,
+     "db_bytes_demand_per_month": 13200000
+    }
+   },
+   "shared_demand_steady": {
+    "unique_venues": 2000,
+    "external_calls_total": 33955,
+    "credits_total": 36371,
+    "crowd_lookups": 600000,
+    "users_requesting_crowd": 60000,
+    "typical_week_opens": 210000,
+    "cache_hit_ratio": 0.958,
+    "credits_by_operation": {
+     "forecast_new": 0,
+     "forecast_refresh": 4832,
+     "live": 31539
+    },
+    "pro_usage_usd": 347.23,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 173.61,
+    "basic_usage_usd_no_live": 193.28,
+    "cost_per_mau_pro_usd": 0.0035,
+    "storage": {
+     "db_bytes_venues_and_mappings": 6200000,
+     "db_bytes_ledger_per_month": 12563350,
+     "db_bytes_demand_per_month": 13200000
+    }
+   },
+   "savings_vs_naive": {
+    "credits": 2182573,
+    "pct": 98.3,
+    "usd_pro_usage": 2495.44
+   }
+  },
+  {
+   "mau": 100000,
+   "scenario": "dispersed",
+   "naive": {
+    "unique_venues": 99478,
+    "external_calls_total": 1410000,
+    "credits_total": 2220000,
+    "crowd_lookups": 600000,
+    "users_requesting_crowd": 60000,
+    "typical_week_opens": 210000,
+    "cache_hit_ratio": 0.0,
+    "credits_by_operation": {
+     "forecast_new": 1620000,
+     "forecast_refresh": 0,
+     "live": 600000
+    },
+    "pro_usage_usd": 2849.0,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 1424.5,
+    "basic_usage_usd_no_live": 64800.0,
+    "cost_per_mau_pro_usd": 0.0285,
+    "storage": {
+     "db_bytes_venues_and_mappings": 308381800,
+     "db_bytes_ledger_per_month": 521700000,
+     "db_bytes_demand_per_month": 656554800
+    }
+   },
+   "shared": {
+    "unique_venues": 99474,
+    "external_calls_total": 411369,
+    "credits_total": 499711,
+    "crowd_lookups": 600000,
+    "users_requesting_crowd": 60000,
+    "typical_week_opens": 210000,
+    "cache_hit_ratio": 0.492,
+    "credits_by_operation": {
+     "forecast_new": 159279,
+     "forecast_refresh": 57073,
+     "live": 283359
+    },
+    "pro_usage_usd": 1128.71,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 564.36,
+    "basic_usage_usd_no_live": 8654.08,
+    "cost_per_mau_pro_usd": 0.0113,
+    "storage": {
+     "db_bytes_venues_and_mappings": 308369400,
+     "db_bytes_ledger_per_month": 152206530,
+     "db_bytes_demand_per_month": 656528400
+    }
+   },
+   "shared_demand": {
+    "unique_venues": 99474,
+    "external_calls_total": 387150,
+    "credits_total": 475492,
+    "crowd_lookups": 600000,
+    "users_requesting_crowd": 60000,
+    "typical_week_opens": 210000,
+    "cache_hit_ratio": 0.522,
+    "credits_by_operation": {
+     "forecast_new": 159279,
+     "forecast_refresh": 57073,
+     "live": 259140
+    },
+    "pro_usage_usd": 1104.49,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 552.25,
+    "basic_usage_usd_no_live": 8654.08,
+    "cost_per_mau_pro_usd": 0.011,
+    "storage": {
+     "db_bytes_venues_and_mappings": 308369400,
+     "db_bytes_ledger_per_month": 143245500,
+     "db_bytes_demand_per_month": 656528400
+    }
+   },
+   "shared_demand_steady": {
+    "unique_venues": 99483,
+    "external_calls_total": 346475,
+    "credits_total": 404099,
+    "crowd_lookups": 600000,
+    "users_requesting_crowd": 60000,
+    "typical_week_opens": 210000,
+    "cache_hit_ratio": 0.572,
+    "credits_by_operation": {
+     "forecast_new": 824,
+     "forecast_refresh": 114625,
+     "live": 288651
+    },
+    "pro_usage_usd": 1033.1,
+    "pro_usage_usd_with_50pct_discount_if_it_covers_everything": 516.55,
+    "basic_usage_usd_no_live": 4617.92,
+    "cost_per_mau_pro_usd": 0.0103,
+    "storage": {
+     "db_bytes_venues_and_mappings": 308397300,
+     "db_bytes_ledger_per_month": 128195750,
+     "db_bytes_demand_per_month": 656587800
+    }
+   },
+   "savings_vs_naive": {
+    "credits": 1744508,
+    "pct": 78.6,
+    "usd_pro_usage": 1744.51
+   }
+  }
+ ]
+}

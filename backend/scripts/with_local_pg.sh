@@ -7,9 +7,11 @@
 set -euo pipefail
 RUNTIME="${ROVA_RUNTIME:-/projects/sandbox/.runtime}"
 PGBIN="$RUNTIME/pg/bin"
-PGDATA="$RUNTIME/pgdata"
+PGDATA="${ROVA_PGDATA:-$RUNTIME/pgdata}"  # separate data dir + ROVA_PG_PORT per concurrent user of the sandbox
 PORT="${ROVA_PG_PORT:-55432}"
 RUN_AS=(setpriv --reuid=65534 --regid="$(id -g)" --clear-groups env HOME="$RUNTIME/home")
+# Some sandboxes deny setgroups/setresgid; changing only the uid is enough for PostgreSQL (it refuses root).
+"${RUN_AS[@]}" true 2>/dev/null || RUN_AS=(setpriv --reuid=65534 env HOME="$RUNTIME/home")
 [[ "$(id -u)" != "0" ]] && RUN_AS=(env)
 
 "${RUN_AS[@]}" "$PGBIN/pg_ctl" -D "$PGDATA" -l "$RUNTIME/pg.log" -w -o "-p $PORT" start >/dev/null

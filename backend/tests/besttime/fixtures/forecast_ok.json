@@ -1,0 +1,1402 @@
+{
+ "status": "OK",
+ "venue_info": {
+  "venue_id": "ven_TEST_FORT_0001",
+  "venue_name": "Fort Test",
+  "venue_address": "Fort Test Rd, Testville, Goa 403000 India",
+  "venue_address_list": [
+   "Fort Test Rd",
+   "Testville, Goa 403000",
+   "India"
+  ],
+  "venue_timezone": "Asia/Calcutta",
+  "venue_dwell_time_min": 25,
+  "venue_dwell_time_max": 60,
+  "venue_dwell_time_avg": 42,
+  "venue_type": "TOURIST_DESTINATION",
+  "venue_types": [
+   "fortress",
+   "tourist_attraction"
+  ],
+  "venue_lat": 15.492,
+  "venue_lon": 73.774,
+  "place_id": "TEST_PLACE_1"
+ },
+ "analysis": [
+  {
+   "day_info": {
+    "day_int": 0,
+    "day_text": "Monday",
+    "venue_open": 9,
+    "venue_closed": 18,
+    "day_rank_mean": 1,
+    "day_rank_max": 1,
+    "day_mean": 63,
+    "day_max": 90,
+    "venue_open_close_v2": {
+     "24h": [
+      {
+       "opens": 9,
+       "closes": 18,
+       "opens_minutes": 0,
+       "closes_minutes": 0
+      }
+     ],
+     "12h": [
+      "9AM\u20136PM"
+     ],
+     "special_day": null,
+     "open_24h": false,
+     "crosses_midnight": false,
+     "day_text": "Monday"
+    },
+    "note": "Update: venue_open_close_v2 replaces venue_open and venue_closed and supports multiple opening times per day."
+   },
+   "busy_hours": [
+    12,
+    13,
+    14
+   ],
+   "quiet_hours": [],
+   "peak_hours": [
+    {
+     "peak_start": 11,
+     "peak_max": 13,
+     "peak_end": 15,
+     "peak_intensity": 4,
+     "peak_delta_mean_week": 30
+    }
+   ],
+   "surge_hours": {
+    "most_people_come": 9,
+    "most_people_leave": 17
+   },
+   "hour_analysis": [
+    {
+     "hour": 6,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 7,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 8,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 9,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 10,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 11,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 12,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 13,
+     "intensity_nr": 2,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 14,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 15,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 16,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 17,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 18,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 19,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 20,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 21,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 22,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 23,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 0,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 1,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 2,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 3,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 4,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 5,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    }
+   ],
+   "day_raw": [
+    0,
+    0,
+    0,
+    42,
+    54,
+    66,
+    78,
+    90,
+    78,
+    66,
+    54,
+    42,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "day_info": {
+    "day_int": 1,
+    "day_text": "Tuesday",
+    "venue_open": 9,
+    "venue_closed": 18,
+    "day_rank_mean": 2,
+    "day_rank_max": 2,
+    "day_mean": 53,
+    "day_max": 80,
+    "venue_open_close_v2": {
+     "24h": [
+      {
+       "opens": 9,
+       "closes": 18,
+       "opens_minutes": 0,
+       "closes_minutes": 0
+      }
+     ],
+     "12h": [
+      "9AM\u20136PM"
+     ],
+     "special_day": null,
+     "open_24h": false,
+     "crosses_midnight": false,
+     "day_text": "Tuesday"
+    },
+    "note": "Update: venue_open_close_v2 replaces venue_open and venue_closed and supports multiple opening times per day."
+   },
+   "busy_hours": [
+    13
+   ],
+   "quiet_hours": [],
+   "peak_hours": [
+    {
+     "peak_start": 11,
+     "peak_max": 13,
+     "peak_end": 15,
+     "peak_intensity": 4,
+     "peak_delta_mean_week": 30
+    }
+   ],
+   "surge_hours": {
+    "most_people_come": 9,
+    "most_people_leave": 17
+   },
+   "hour_analysis": [
+    {
+     "hour": 6,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 7,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 8,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 9,
+     "intensity_nr": -1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 10,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 11,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 12,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 13,
+     "intensity_nr": 2,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 14,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 15,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 16,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 17,
+     "intensity_nr": -1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 18,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 19,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 20,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 21,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 22,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 23,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 0,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 1,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 2,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 3,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 4,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 5,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    }
+   ],
+   "day_raw": [
+    0,
+    0,
+    0,
+    32,
+    44,
+    56,
+    68,
+    80,
+    68,
+    56,
+    44,
+    32,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "day_info": {
+    "day_int": 2,
+    "day_text": "Wednesday",
+    "venue_open": 9,
+    "venue_closed": 18,
+    "day_rank_mean": 3,
+    "day_rank_max": 3,
+    "day_mean": 53,
+    "day_max": 80,
+    "venue_open_close_v2": {
+     "24h": [
+      {
+       "opens": 9,
+       "closes": 18,
+       "opens_minutes": 0,
+       "closes_minutes": 0
+      }
+     ],
+     "12h": [
+      "9AM\u20136PM"
+     ],
+     "special_day": null,
+     "open_24h": false,
+     "crosses_midnight": false,
+     "day_text": "Wednesday"
+    },
+    "note": "Update: venue_open_close_v2 replaces venue_open and venue_closed and supports multiple opening times per day."
+   },
+   "busy_hours": [
+    13
+   ],
+   "quiet_hours": [],
+   "peak_hours": [
+    {
+     "peak_start": 11,
+     "peak_max": 13,
+     "peak_end": 15,
+     "peak_intensity": 4,
+     "peak_delta_mean_week": 30
+    }
+   ],
+   "surge_hours": {
+    "most_people_come": 9,
+    "most_people_leave": 17
+   },
+   "hour_analysis": [
+    {
+     "hour": 6,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 7,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 8,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 9,
+     "intensity_nr": -1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 10,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 11,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 12,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 13,
+     "intensity_nr": 2,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 14,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 15,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 16,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 17,
+     "intensity_nr": -1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 18,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 19,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 20,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 21,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 22,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 23,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 0,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 1,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 2,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 3,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 4,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 5,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    }
+   ],
+   "day_raw": [
+    0,
+    0,
+    0,
+    32,
+    44,
+    56,
+    68,
+    80,
+    68,
+    56,
+    44,
+    32,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "day_info": {
+    "day_int": 3,
+    "day_text": "Thursday",
+    "venue_open": 9,
+    "venue_closed": 18,
+    "day_rank_mean": 4,
+    "day_rank_max": 4,
+    "day_mean": 63,
+    "day_max": 90,
+    "venue_open_close_v2": {
+     "24h": [
+      {
+       "opens": 9,
+       "closes": 18,
+       "opens_minutes": 0,
+       "closes_minutes": 0
+      }
+     ],
+     "12h": [
+      "9AM\u20136PM"
+     ],
+     "special_day": null,
+     "open_24h": false,
+     "crosses_midnight": false,
+     "day_text": "Thursday"
+    },
+    "note": "Update: venue_open_close_v2 replaces venue_open and venue_closed and supports multiple opening times per day."
+   },
+   "busy_hours": [
+    12,
+    13,
+    14
+   ],
+   "quiet_hours": [],
+   "peak_hours": [
+    {
+     "peak_start": 11,
+     "peak_max": 13,
+     "peak_end": 15,
+     "peak_intensity": 4,
+     "peak_delta_mean_week": 30
+    }
+   ],
+   "surge_hours": {
+    "most_people_come": 9,
+    "most_people_leave": 17
+   },
+   "hour_analysis": [
+    {
+     "hour": 6,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 7,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 8,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 9,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 10,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 11,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 12,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 13,
+     "intensity_nr": 2,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 14,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 15,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 16,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 17,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 18,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 19,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 20,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 21,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 22,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 23,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 0,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 1,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 2,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 3,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 4,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 5,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    }
+   ],
+   "day_raw": [
+    0,
+    0,
+    0,
+    42,
+    54,
+    66,
+    78,
+    90,
+    78,
+    66,
+    54,
+    42,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "day_info": {
+    "day_int": 4,
+    "day_text": "Friday",
+    "venue_open": 9,
+    "venue_closed": 18,
+    "day_rank_mean": 5,
+    "day_rank_max": 5,
+    "day_mean": 63,
+    "day_max": 90,
+    "venue_open_close_v2": {
+     "24h": [
+      {
+       "opens": 9,
+       "closes": 18,
+       "opens_minutes": 0,
+       "closes_minutes": 0
+      }
+     ],
+     "12h": [
+      "9AM\u20136PM"
+     ],
+     "special_day": null,
+     "open_24h": false,
+     "crosses_midnight": false,
+     "day_text": "Friday"
+    },
+    "note": "Update: venue_open_close_v2 replaces venue_open and venue_closed and supports multiple opening times per day."
+   },
+   "busy_hours": [
+    12,
+    13,
+    14
+   ],
+   "quiet_hours": [],
+   "peak_hours": [
+    {
+     "peak_start": 11,
+     "peak_max": 13,
+     "peak_end": 15,
+     "peak_intensity": 4,
+     "peak_delta_mean_week": 30
+    }
+   ],
+   "surge_hours": {
+    "most_people_come": 9,
+    "most_people_leave": 17
+   },
+   "hour_analysis": [
+    {
+     "hour": 6,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 7,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 8,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 9,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 10,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 11,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 12,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 13,
+     "intensity_nr": 2,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 14,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 15,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 16,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 17,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 18,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 19,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 20,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 21,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 22,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 23,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 0,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 1,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 2,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 3,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 4,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 5,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    }
+   ],
+   "day_raw": [
+    0,
+    0,
+    0,
+    42,
+    54,
+    66,
+    78,
+    90,
+    78,
+    66,
+    54,
+    42,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "day_info": {
+    "day_int": 5,
+    "day_text": "Saturday",
+    "venue_open": 9,
+    "venue_closed": 18,
+    "day_rank_mean": 6,
+    "day_rank_max": 6,
+    "day_mean": 63,
+    "day_max": 90,
+    "venue_open_close_v2": {
+     "24h": [
+      {
+       "opens": 9,
+       "closes": 18,
+       "opens_minutes": 0,
+       "closes_minutes": 0
+      }
+     ],
+     "12h": [
+      "9AM\u20136PM"
+     ],
+     "special_day": null,
+     "open_24h": false,
+     "crosses_midnight": false,
+     "day_text": "Saturday"
+    },
+    "note": "Update: venue_open_close_v2 replaces venue_open and venue_closed and supports multiple opening times per day."
+   },
+   "busy_hours": [
+    12,
+    13,
+    14
+   ],
+   "quiet_hours": [],
+   "peak_hours": [
+    {
+     "peak_start": 11,
+     "peak_max": 13,
+     "peak_end": 15,
+     "peak_intensity": 4,
+     "peak_delta_mean_week": 30
+    }
+   ],
+   "surge_hours": {
+    "most_people_come": 9,
+    "most_people_leave": 17
+   },
+   "hour_analysis": [
+    {
+     "hour": 6,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 7,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 8,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 9,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 10,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 11,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 12,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 13,
+     "intensity_nr": 2,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 14,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 15,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 16,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 17,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 18,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 19,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 20,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 21,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 22,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 23,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 0,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 1,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 2,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 3,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 4,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 5,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    }
+   ],
+   "day_raw": [
+    0,
+    0,
+    0,
+    42,
+    54,
+    66,
+    78,
+    90,
+    78,
+    66,
+    54,
+    42,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "day_info": {
+    "day_int": 6,
+    "day_text": "Sunday",
+    "venue_open": 9,
+    "venue_closed": 18,
+    "day_rank_mean": 7,
+    "day_rank_max": 7,
+    "day_mean": 63,
+    "day_max": 90,
+    "venue_open_close_v2": {
+     "24h": [
+      {
+       "opens": 9,
+       "closes": 18,
+       "opens_minutes": 0,
+       "closes_minutes": 0
+      }
+     ],
+     "12h": [
+      "9AM\u20136PM"
+     ],
+     "special_day": null,
+     "open_24h": false,
+     "crosses_midnight": false,
+     "day_text": "Sunday"
+    },
+    "note": "Update: venue_open_close_v2 replaces venue_open and venue_closed and supports multiple opening times per day."
+   },
+   "busy_hours": [
+    12,
+    13,
+    14
+   ],
+   "quiet_hours": [],
+   "peak_hours": [
+    {
+     "peak_start": 11,
+     "peak_max": 13,
+     "peak_end": 15,
+     "peak_intensity": 4,
+     "peak_delta_mean_week": 30
+    }
+   ],
+   "surge_hours": {
+    "most_people_come": 9,
+    "most_people_leave": 17
+   },
+   "hour_analysis": [
+    {
+     "hour": 6,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 7,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 8,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 9,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 10,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 11,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 12,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 13,
+     "intensity_nr": 2,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 14,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 15,
+     "intensity_nr": 1,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 16,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 17,
+     "intensity_nr": 0,
+     "intensity_txt": "Average"
+    },
+    {
+     "hour": 18,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 19,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 20,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 21,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 22,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 23,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 0,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 1,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 2,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 3,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 4,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    },
+    {
+     "hour": 5,
+     "intensity_nr": 999,
+     "intensity_txt": "Closed"
+    }
+   ],
+   "day_raw": [
+    0,
+    0,
+    0,
+    42,
+    54,
+    66,
+    78,
+    90,
+    78,
+    66,
+    54,
+    42,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

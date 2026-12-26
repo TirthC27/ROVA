@@ -1,0 +1,28 @@
+{
+ "status": "OK",
+ "analysis": {
+  "venue_live_busyness_available": true,
+  "venue_forecast_busyness_available": true,
+  "venue_forecasted_busyness": 70,
+  "venue_live_busyness": 52,
+  "venue_live_forecasted_delta": -18,
+  "hour_start": 15,
+  "hour_start_12": "3PM",
+  "hour_end": 16,
+  "hour_end_12": "4PM"
+ },
+ "venue_info": {
+  "venue_id": "ven_TEST_FORT_0001",
+  "venue_name": "Fort Test",
+  "venue_address": "Fort Test Rd, Testville, Goa 403000 India",
+  "venue_timezone": "Asia/Calcutta",
+  "venue_open": "Open",
+  "venue_current_gmttime": "Friday 2026-12-25 09:40AM",
+  "venue_current_localtime": "Friday 2026-12-25 03:10PM",
+  "venue_lat": 15.492,
+  "venue_lon": 73.774,
+  "venue_dwell_time_min": 25,
+  "venue_dwell_time_max": 60,
+  "venue_dwell_time_avg": 42
+ }
+}

@@ -24,6 +24,16 @@ from app.domains.creators.models import (  # noqa: F401
     PointsLedgerEntry,
     ReferralAttribution,
 )
+from app.domains.crowds.besttime.models import (  # noqa: F401
+    BestTimeBalanceSnapshot,
+    BestTimeBudgetAlert,
+    BestTimeCounter,
+    BestTimeDemand,
+    BestTimeInflight,
+    BestTimeMapping,
+    BestTimeUsage,
+    BestTimeVenue,
+)
 from app.domains.crowds.models import (  # noqa: F401
     CrowdAggregate,
     CrowdAlertSubscription,

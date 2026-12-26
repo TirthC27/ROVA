@@ -253,7 +253,7 @@ provider under Plan A: R2 egress is free, while S3 `ap-south-1` egress would cos
 | Amazon S3 | Alternative object storage; optional backend artifact for Plan A | — | A | Not chosen | — |
 | Firebase project + FCM | Push | — | Both | Not configured (B-04) | FCM is no-cost |
 | Google Play Console | Billing, distribution | — | Both | Not configured (B-02) | Service fees on sales only (§ 13.2) |
-| BestTime | Crowd data provider (typical week, live) | ROVA account (founder); credentials not yet configured in the sandbox | Both | **Sprint 2 integration approved by the founder (2026-12-25); no subscription.** Offered 10,000 forecast + 10,000 query credits and a 50 % coupon (not redeemed); balance and plan unverified (`besttime/STAGE1_AUDIT.md`) | $0 so far (0 credits consumed) |
+| BestTime.app (`docs/backend/besttime/README.md`) | External crowd data: typical week + live, server-side only | Founder's BestTime account (free credits; no subscription) | Both (identical code; BestTime credits are independent of AWS credits) | **In use since Sprint 2** for development and validation. Balance 2026-12-26: 9,929 forecast + 9,999 query credits of 10,000 + 10,000 | **$0 actual** (free credits). Paid plans not started; 50 % coupon not redeemed |
 
 ---
 
@@ -310,6 +310,7 @@ status.
 | Item | Plan | Amount/month | Since | Approved by |
 |---|---|---:|---|---|
 | None. Nothing is provisioned. The Kiro sandbox incurs no ROVA-billed infrastructure cost (as reported); GitHub Actions use stays inside the included compute if the account is on GitHub Free | — | **$0 (actual, 2026-12-25)** | — | — |
+| BestTime: free credits only (no subscription) | Both | **$0 (actual, 2026-12-26)** | Sprint 2 | Founder (Sprint 2 brief) |
 
 **Projected, not approved** (Mumbai, On-Demand, 730 h/month; sizes from § 13.3; prices § 13.2):
 
@@ -321,6 +322,11 @@ status.
 | Open data (GitHub Releases) | $0 | $0 |
 | CI (GitHub Actions) | $0 within the included compute | $0 within the included compute |
 | **Total at 100–1,000 MAU** | **≈ $54–55** | **≈ $44–68** |
+
+**BestTime (projected, not approved; § 14.1).** Free credits first (≈ 9,929 forecast-bucket credits left; at the
+modelled 100-MAU demand of ≈ 530-1,250 credits/month they last ≈ 8-18 months, an estimate). After that the cheapest
+plan with live data is Pro Usage: $99 base + tiered usage ⇒ **≈ $104-110/month at 100 MAU**. Basic Usage ($29 minimum,
+$0.04/credit) has no live data. The 50 % coupon is not applied in any figure (its scope is unconfirmed).
 
 The refresh alone is the only item that Sprint 1 measured end to end. Host totals are planning figures until the
 § 13.3 benchmarks run on a real host.
@@ -344,6 +350,9 @@ Upgrade only on **measured** need. MAU tiers in § 14 are planning checkpoints, 
 | Object storage | R2/S3 usage > 80 % of a free-tier limit for 2 consecutive months | Founder review of the paid tier |
 | Credits | Burn rate exhausts credits before expiry, or > 50 % consumed | Founder review; prepare the Plan B migration |
 | Spend | Any unbudgeted charge > $1 | Stop, investigate, report in the sprint review |
+| BestTime credits | Budget alert ≥ 75 % of a monthly bucket limit, or free credits projected to run out within 2 months | Founder review: raise limits, choose Pro Usage vs Pro Venues (§ 14.1) |
+| BestTime cache efficiency | Live cache hit ratio < 30 % for a month at > 1,000 lookups, or a single venue > 200 live calls/month | Review demand pattern; consider enabling the proactive plan only for hot venues, or Pro Venues for a fixed venue set |
+| BestTime match quality | > 10 % of attempted matches end `ambiguous` in a month | Review `besttime_venue_mappings` evidence; tune `matching.py` with recorded cases |
 
 ---
 
@@ -388,7 +397,9 @@ Nothing in this list may be done by an agent without a recorded founder decision
 | `ROVA-OpenData` publication: GitHub owner and public repository, public **contact e-mail** for `README.md`, first release (37 assets, 927 MiB), `ROVA_OPEN_DATA_URL` in production (`OPEN_DATA_EXPORT_PREVIEW.md` § 9) | Both (B-31) | **Open.** Option A decided; nothing published |
 | Whether Kiro usage credits are tracked in this policy | — | **Open (flag).** Currently outside the policy |
 | Any paid service, any new external service, any permanent compute | Both | Always required |
-| BestTime: integration with offered free credits, development allowance 1,000 forecast + 1,000 query credits | Sprint 2 | **Approved** (founder, 2026-12-25, Sprint 2 brief). Raising either allowance, any paid plan, and redeeming the 50 % coupon each need a new approval |
+| BestTime use within the free credits; Sprint 2 testing allowance 100 forecast + 100 query credits (founder follow-up 2026-12-25; supersedes the brief's initial 1,000 + 1,000) | Sprint 2 | **Approved** (founder, Sprint 2 brief 2026-12-25). Used: 71 forecast + 1 query (provider balance) |
+| Any BestTime paid plan (Basic / Pro Usage / Pro Venues), coupon redemption, or raising the ROVA credit limits (`ROVA_BESTTIME_*_LIMIT`) above the Sprint 2 allowance | Launch | **Open.** Not done |
+| BestTime written clarification (live entitlement, costs, caching, retention, attribution, internal analysis): draft `docs/backend/besttime/BESTTIME_CLARIFICATION_EMAIL.md` | Launch | **Open.** Draft ready, not sent |
 | Any other paid crowd provider | — | Not requested |
 
 Not an infrastructure item, listed for completeness: the **legal review of ODbL compliance** (OSM_LICENSING.md
@@ -411,6 +422,7 @@ gate the live launch and the `ROVA-OpenData` publication but cost nothing in inf
 | 2026-12-25 | **Kiro sandbox approved for ingestion and scheduler validation at no cost.** Used for B-33 (10 extracts, 35.93 GB downloaded) and the scheduler validation (16 wrapper invocations, recovery, lock test) | Founder | (1) validate the refresh before choosing a host; (2) yes, existing; (3)–(6) $0; (7) none; (8) same scripts run on any host; (9) development database only, live database untouched |
 | 2026-12-25 | **B-31 Option A:** publish the OSM-derived venue database under the ODbL in a separate public GitHub repository `ROVA-OpenData`; main repository and private data stay private. Export prepared and validated locally; publication awaits approval (§ 11) | Founder | GitHub Releases: (1) ODbL share-alike offer (B-31); (2) the private repository cannot host public data; (3) self-hosted download server or object storage (R2 egress free but needs an account); (4) assets < 2 GiB, ≤ 1,000 per release, no size or bandwidth limit stated (§ 5); (5)–(6) $0; (7) none: plain gzip GeoJSON Lines files and a manifest, movable to any host; (8) re-upload the same assets elsewhere in hours; (9) public data only, private-data checks in the validator, no ROVA user data |
 | 2026-12-25 | **Cloudflare R2 preferred for object storage, subject to cost and compatibility validation.** Validation done the same day (`R2_STORAGE_EVALUATION.md`): compatible with the existing presigner, F1–F4 fixed, $0/month for maps up to 100,000 MAU. Status: **validated technically, pending the Cloudflare account and checkout** (§ 11) | Founder (preference); evaluation by Sprint 1 | (1) B-07/B-10 map package delivery; (2) local storage on the API host works but serves every byte from the host; (3) MinIO/self-hosted, S3; (4) § 5; (5)–(6) $0 up to 100,000 MAU; S3 ap-south-1 ≈ $32–419/month at 10,000–100,000 MAU; (7) low: standard SigV4 presigned GET; leaving changes five environment variables plus a copy of `maps/**`; (8) `ROVA_STORAGE_BACKEND=local` rollback or S3 in hours; (9) private bucket, read-only bucket-scoped API token, no India jurisdiction, latency from India unmeasured |
+| 2026-12-25 | **BestTime adopted** as the external crowd provider within the free credits (10,000 forecast + 10,000 query). Sprint 2 testing allowance: 10 + 10 for the smoke test, 100 + 100 for all validation. No subscription, no coupon redemption, no paid infrastructure. PostgreSQL for the credit ledger and shared cache; Redis optional | Founder (Sprint 2 brief) | — |
 | 2026-12-25 | **No production database backups on R2** until the privacy (DPDP) and storage-location requirements are reviewed. R2 stays the preferred object storage, subject to compatibility, cost and security validation on a real bucket. Plan A and Plan B both stay maintained; Activate approval is not assumed; no paid production infrastructure without authorization (reconfirmed) | Founder | — |
 | 2026-12-25 | **New CI workflow `docker-timezones.yml`** (image tz database check, push/dispatch only) and **timezone-boundary-builder `2026f` data** adopted (ADR-B025) | Sprint 1 (no cost, existing GitHub account) | (1) `open_now` correctness depends on the image's tzdb 2026f; (2) yes, existing GitHub Actions; (3) run locally only; (4) included compute § 5; (5)–(6) 3 min per run, 6 billed minutes in Sprint 1 ⇒ $0 on GitHub Free; data free; (7) none; (8) the same checks run on any Docker host; (9) public data, no secrets in the workflow |
 | 2026-12-25 | **BestTime integration (Sprint 2), free offered credits only.** No paid plan, no coupon redemption; requests only on explicit user demand, under hard credit limits | Founder | (1) third-party typical-week and live busyness for venues without ROVA contributor data; (2) no: ROVA has no crowd source at launch; (3) none with comparable global coverage; (4) offered 10,000 forecast + 10,000 query credits, balance unverified; pricing page: "test all features for free"; (5)–(6) $0 within the offered credits; Pro Usage $99/month + tiered credits if ever subscribed (projections in Sprint 2 report); (7) medium: BestTime venue ids and response schema; ROVA venue ids stay authoritative, adapter isolated in one module; (8) disable with one setting, cached data expires, ROVA contributor engine unaffected; (9) private key server-side only, never logged or returned; terms forbid redistribution, so data stays out of OpenData; failures degrade to `unavailable` |
@@ -482,6 +494,7 @@ and its regional files are multi-GB, so it was not used. Re-check on the pricing
 |---|---|---|---|---|
 | EC2 On-Demand Linux, 8 GiB types (vCPU) | `m7g.large` (2) $0.0816/h us-east-1, $0.0583/h ap-south-1 · `c7g.xlarge` (4) $0.1450 / $0.0982 · `t3.large` (2) $0.0832 / $0.0896 · `t4g.large` (2) $0.0672 / $0.0448 · `t3a.large` (2) $0.0752 / $0.0493 · `m6g.large` (2) $0.0770 / $0.0506 · `m8g.large` (2) $0.08976 / $0.06416 · `m7i.large` (2) $0.1008 / $0.10605 · `m7i-flex.large` (2) $0.09576 / $0.10075 · `c6g.xlarge` (4) $0.1360 / $0.0852 · `c7i.xlarge` (4) $0.1785 / $0.1785 · `c8g.xlarge` (4) $0.15952 / $0.10796 | https://aws.amazon.com/ec2/pricing/on-demand/ (page: no prices in fetched text); feed `…/ec2/USD/current/ec2-ondemand-without-sec-sel/{US East (N. Virginia), Asia Pacific (Mumbai)}/Linux/index.json` | Verified (feed) 2026-12-25 | 9–16 instance-hours/month (Plan A refresh, § 13.3) |
 | EC2 On-Demand Linux, sizing rows added at sprint end (vCPU / memory) | `m7g.medium` (1 / 4 GiB) $0.0408 us-east-1, $0.0292 ap-south-1 · `c7g.large` (2 / 4 GiB) $0.0725 / $0.0491 · `r7g.large` (2 / 16 GiB) $0.1071 / $0.0751 · `r6g.large` (2 / 16 GiB) $0.1008 / $0.0650 · `r8g.large` (2 / 16 GiB) $0.11782 / $0.08258 · `m7g.xlarge` (4 / 16 GiB) $0.1632 / $0.1166 · `m6g.xlarge` (4 / 16 GiB) $0.1540 / $0.1012 · `m8g.xlarge` (4 / 16 GiB) $0.17952 / $0.12832 · `t4g.xlarge` (4 / 16 GiB, burstable) $0.1344 / $0.0896. Re-read the same feed: `m7g.large` and `c7g.xlarge` unchanged | Same feed (publication 2026-12-24T17:23:08Z) | Verified (feed) 2026-12-25 | Plan B all-in-one host candidates (§ 13.3) |
+| BestTime.app API plans | Basic Usage $29/month minimum, $0.04/credit, no live · Pro Usage $99/month + $0.009/credit (first 10,000), $0.006 (10,000-100,000), $0.001 (> 100,000), live 1 credit/call · Pro Venues $96/month for 50 unique venues/month (unlimited forecast/query/live for them; Filter 100,000 results, Search 50) · credits: forecast by name+address 2, by venue id 1 (pricing page; docs table says 2), live 1, query 1, unsuccessful forecast 1 · student/non-profit: "contact us" (no published discount) | https://besttime.app/subscription/pricing , https://documentation.besttime.app/ | Verified 2026-12-25 | BestTime cost model (§ 14.1) |
 | EC2 billing granularity | Per second, 60 s minimum (also for EBS) | https://aws.amazon.com/ec2/pricing/ | Verified 2026-12-25 | Short refresh runs |
 | T-family Unlimited surplus | $0.05 per vCPU-hour (t3, us-east-1 example); T3 at 100 % ≈ 1.5× M5 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html | Partly verified (rate table on the On-Demand page not readable) | Avoided by using non-burstable types |
 | EC2 Spot | Savings vs On-Demand / interruption band. us-east-1: `m7g.large` 58 % / >20 %; `c7g.xlarge` 62 % / 5–10 %; `t3.large` 53 % / <5 %; `t4g.large` 58 % / 15–20 %. ap-south-1: `m7g.large` 45 % / 15–20 %; `c7g.xlarge` 44 % / 15–20 %; `m8g.large` 49 % / <5 %; `m7i.large` 61 % / <5 %; `t3.large` 56 % / 5–10 % | https://aws.amazon.com/ec2/spot/instance-advisor/ (data `https://spot-bid-advisor.s3.amazonaws.com/spot-advisor-data.json`) | Verified 2026-12-25. Absolute Spot prices **not verified** (https://aws.amazon.com/ec2/spot/pricing/ loads prices from a script feed that could not be fetched) | Not used yet |
@@ -620,6 +633,45 @@ Measured on the 8-vCPU sandbox: `GET /destinations` r=25 km P95 28.9 ms idle and
 write phase (in-process API). That suggests one small host is enough up to 10,000 MAU. It is an inference; a load
 test on the chosen host must confirm it before launch (§ 13.3 D).
 
+### 14.1 BestTime projections (Sprint 2; projections, not measurements)
+
+Model: `backend/scripts/besttime_cost_projection.py` (Monte Carlo replay of the implemented caching rules, 3 seeds),
+output `docs/backend/besttime/cost_projection.json`. Workload (founder assumptions): 60 % of MAU use crowd
+information, 10 lookups each per month, 35 % of lookups also open the typical week, lookups between 08:00 and 20:00
+venue-local. Provider shares from the Sprint 2 sample (§ 16.2): 60 % of venues supported (sample 22/31 = 71 %),
+30 % of supported venues with live data (sample 6/10 live requests = 60 %; conservative). Concentrated = Zipf over
+2,000 popular venues; dispersed = Zipf (s = 0.5) over 100,000 venues in 14 countries. Credits: forecast 2 (1 if
+unsupported), live 1, refresh 2. Naive = forecast + live on every lookup and a forecast per week view.
+"Shared" = mapping + shared cache; "+demand" adds the closed-hour skip and the live-unavailable cooldown; "steady" is
+the second month (venues already matched). Pro Usage prices, marginal tiers, fetched 2026-12-25; no discount.
+
+| MAU | Traffic | Users with crowd lookups | Lookups | Unique venues | Cache hit (month 1 / steady) | External calls | Credits naive / shared / +demand / steady | Pro Usage $/month naive / shared / +demand / steady | Credits saved vs naive | Steady $/MAU | DB storage MB (venues + 1 month ledger + demand) |
+|---:|---|---:|---:|---:|---|---:|---|---|---:|---:|---:|
+| 100 | concentrated | 60 | 600 | 275 | 49% / 50% | 417 | 2,220 / 625 / 590 / 533 | $119 / $105 / $104 / $104 | 73.4% | $1.038 | 2.8 |
+| 100 | dispersed | 60 | 600 | 798 | 0% / 1% | 806 | 2,220 / 1,277 / 1,277 / 1,253 | $119 / $110 / $110 / $110 | 42.5% | $1.103 | 8.0 |
+| 1,000 | concentrated | 600 | 6,000 | 1,141 | 68% / 72% | 2,623 | 22,200 / 3,782 / 3,438 / 2,760 | $262 / $133 / $130 / $124 | 84.5% | $0.124 | 12.0 |
+| 1,000 | dispersed | 600 | 6,000 | 7,447 | 4% / 9% | 7,778 | 22,200 / 12,270 / 12,270 / 11,369 | $262 / $203 / $203 / $197 | 44.7% | $0.197 | 75.1 |
+| 10,000 | concentrated | 6,000 | 60,000 | 1,983 | 86% / 87% | 11,307 | 222,000 / 15,766 / 13,205 / 11,994 | $851 / $224 / $208 / $201 | 94.1% | $0.020 | 23.4 |
+| 10,000 | dispersed | 6,000 | 60,000 | 49,121 | 21% / 33% | 64,115 | 222,000 / 95,361 / 95,121 / 73,727 | $851 / $701 / $700 / $571 | 57.2% | $0.057 | 500 |
+| 100,000 | concentrated | 60,000 | 600,000 | 2,000 | 96% / 96% | 34,588 | 2,220,000 / 56,158 / 37,427 / 36,371 | $2,849 / $466 / $354 / $347 | 98.3% | $0.003 | 32 |
+| 100,000 | dispersed | 60,000 | 600,000 | 99,474 | 52% / 57% | 387,150 | 2,220,000 / 499,711 / 475,492 / 404,099 | $2,849 / $1,129 / $1,104 / $1,033 | 78.6% | $0.010 | 1,108 |
+
+* "Cache hit" counts lookups and week views answered without any provider call. Dispersed traffic at low MAU
+  is dominated by first-time matching (one forecast per new venue), which no cache can avoid.
+* Pro Venues ($96/month for 50 unique venues/month) is cheaper only when monthly demand stays within ≈ 50 venues;
+  every row above exceeds that. Basic Usage has no live data; without live, credits per row fall by the live share
+  but $0.04/credit makes it dearer than Pro Usage above ≈ 1,800 credits/month.
+* Calibration: the same model on the 100-MAU database simulation pools gives 210-421 credits (concentrated,
+  40 seeds) and 955-1,099 (dispersed). The database replay through the real API (`besttime_workload_sim.py`, mocked
+  provider) gave 259-449 (5 seeds) and 1,007 (1 seed): consistent. One earlier seed gave 528 because 9 of 30
+  supported venues had live data, including the most requested ones; live share dominates concentrated costs.
+* Additional compute: none. All BestTime work is a few PostgreSQL rows per request on the existing API/DB host
+  (§ 13.3). Redis is not needed. Storage grows ≈ 3 KB per mapped venue plus ≈ 0.4 KB per provider call per month
+  of ledger (kept). At 100,000 dispersed MAU ≈ 1.1 GB/month including the demand table (90-day retention): inside
+  the § 13.3 disk sizes; review ledger retention at that scale.
+* Total incremental monthly cost of BestTime = the Pro Usage column (hosting increment ≈ $0). Plan A and Plan B are
+  identical here: AWS credits do not cover BestTime.
+
 ---
 
 ## 15. Sprint procedure
@@ -678,3 +730,29 @@ Done by the § 15 procedure. Environment for every measurement: the Kiro sandbox
 7. **Prices.** All prices the sprint relied on were fetched on 2026-12-25 (none is older than 90 days). Added at
    sprint end: nine EC2 sizing rows (feed publication 2026-12-24), ap-south-1 internet egress $0.1093/GB (from the
    R2 evaluation), R2 conditions, and the GitHub Actions included-compute table (re-fetched).
+
+### 16.2 Sprint 2 (2026-12-26, BestTime integration)
+
+Environment: Kiro sandbox (not production hardware). Real provider requests only by the coordinating agent.
+
+1. **New or changed services (§ 4).** New: BestTime.app (free credits; framework entry: § 0 answered in
+   `docs/backend/besttime/README.md` § 1: needed for crowd data where ROVA has none; no free alternative with
+   comparable coverage; free credits then Pro Usage; lock-in limited to the adapter and `besttime_*` tables; fallback
+   = ROVA's own crowd engine and honest `unavailable`). No new infrastructure; Redis not required.
+2. **Actual resource consumption (§ 13.1).** BestTime: **71 forecast-bucket credits and 1 query credit** (provider
+   balance 10,000/10,000 → 9,929/9,999). Smoke test 9 + 1 (cap 10 + 10); coverage sample 62 (ledger estimate 66;
+   the difference is a conservatively counted timeout and rounding). Real requests: 5 + 2 smoke, 30 forecasts and 10 live
+   in the sample. Sandbox: PostgreSQL rebuilt from Geofabrik (Sprint 1 dump not available in this sandbox):
+   14 countries, 1,199,216 active venues, new dump ≈ 1.8 GB kept outside git
+   (`PRODUCTION_REPRODUCIBILITY.md`, "Kiro Cloud sandbox restore").
+3. **One-time and recurring expenses (§ 7, § 8).** **$0 actual.** No subscription, coupon or purchase.
+   Projected BestTime recurring costs: § 14.1.
+4. **Savings (§ 12).** Measured on the 100-MAU database replay (mocked provider): 259-528 credits instead of 2,220 naive
+   (concentrated, 76-88 % saved) and 1,007 instead of 2,220 (dispersed, 55 %). 100 concurrent requests for one
+   uncached venue: 1 forecast + 1 live (tested). Real credits saved during development: all automated, concurrency
+   and load tests used mocks (0 credits).
+5. **Scaling needs (§ 9).** No trigger fired. Three BestTime triggers added.
+6. **Outstanding founder decisions (§ 11).** BestTime paid plan choice (after free credits), coupon scope and
+   redemption, sending the clarification e-mail, raising ROVA credit limits beyond the Sprint 2 allowance, a durable
+   authorized location for the catalogue dump, and the Android `fetch=demand` update (Kiro Local).
+

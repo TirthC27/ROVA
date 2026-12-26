@@ -1,0 +1,307 @@
+"""Central BestTime credit ledger and hard budget (PostgreSQL; safe across processes).
+
+Every billable call goes through `reserve()` first:
+
+1. One transaction takes `pg_advisory_xact_lock(LOCK_KEY)`, so reservations from every API and worker process are
+   serialized (they are rare: only cache misses reach this point).
+2. It sums today's and this month's usage per bucket: completed rows count their charged credits; open and unknown
+   rows count their reservation (conservative).
+3. If the reservation would exceed any daily / monthly / combined limit it raises `BudgetExceeded` and nothing is
+   sent upstream. Otherwise it inserts a `reserved` row and commits before the HTTP call starts.
+
+After the call `complete()` records the estimated charge, outcome, status and duration. A reservation left open (crash,
+timeout) is closed as `unknown` and keeps counting its reserved credits (`expire_stale()`).
+
+Costs (documentation 2026-12-25 + measured): new forecast by name/address 2 credits on success, 1 when BestTime
+cannot forecast (charged; server errors are not), live 1, query 1. Forecast by venue id: the pricing page says 1, the
+founder rule is to reserve 2 until billing confirms it. Live and forecasts draw from the forecast bucket, queries from
+the query bucket (measured: 4 forecasts + 2 live calls = 9 forecast credits; 1 week query = 1 query credit).
+"""
+
+from __future__ import annotations
+
+import logging
+import uuid
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import func, select, text, update
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import get_settings
+from app.core.db import utcnow
+from app.domains.crowds.besttime.models import (
+    BestTimeBalanceSnapshot,
+    BestTimeBudgetAlert,
+    BestTimeCounter,
+    BestTimeUsage,
+)
+from app.domains.crowds.besttime.types import Bucket, Operation
+
+log = logging.getLogger("rova.besttime.credits")
+
+LOCK_KEY = 7_201_126_001  # arbitrary constant, unique to the BestTime ledger
+STALE_RESERVATION = timedelta(minutes=10)
+THRESHOLDS = (50, 75, 90, 100)
+
+
+@dataclass(frozen=True)
+class Cost:
+    bucket: Bucket
+    reserve: int  # credits reserved before the call (the maximum the call can cost)
+
+
+COSTS: dict[Operation, Cost] = {
+    "forecast_new": Cost("forecast", 2),
+    "forecast_refresh": Cost("forecast", 2),
+    "live": Cost("forecast", 1),
+    "query_week": Cost("query", 1),
+}
+
+
+def charge_for(op: Operation, outcome: str, charged: bool | None) -> int:
+    """Estimated credits for a finished call.
+
+    `charged`: False = certainly free (not sent, 401/403, 429, 5xx), None = unknown (timeout after send: count the
+    full reservation), True/ok = billed. An unsuccessful forecast (BestTime found nothing usable) costs 1.
+    """
+    if charged is False:
+        return 0
+    if op in ("forecast_new", "forecast_refresh") and outcome != "ok" and charged is True:
+        return 1
+    return COSTS[op].reserve
+
+
+class BudgetExceeded(Exception):
+    def __init__(self, scope: str, used: int, limit: int) -> None:
+        super().__init__(f"BestTime budget reached: {scope} {used}/{limit}")
+        self.scope = scope
+        self.used = used
+        self.limit = limit
+
+
+def _day_start(now: datetime) -> datetime:
+    return now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def _month_start(now: datetime) -> datetime:
+    return _day_start(now).replace(day=1)
+
+
+_COUNTED = func.coalesce(BestTimeUsage.charged_credits, BestTimeUsage.reserved_credits)
+
+
+async def usage_since(session: AsyncSession, since: datetime) -> dict[str, int]:
+    rows = (
+        await session.execute(
+            select(BestTimeUsage.bucket, func.sum(_COUNTED))
+            .where(BestTimeUsage.created_at >= since)
+            .group_by(BestTimeUsage.bucket)
+        )
+    ).all()
+    out = {"forecast": 0, "query": 0}
+    for bucket, n in rows:
+        out[bucket] = int(n or 0)
+    return out
+
+
+def limits() -> dict[str, dict[str, int]]:
+    s = get_settings()
+    return {
+        "day": {"forecast": s.besttime_forecast_daily_limit, "query": s.besttime_query_daily_limit},
+        "month": {
+            "forecast": s.besttime_forecast_monthly_limit,
+            "query": s.besttime_query_monthly_limit,
+            "total": s.besttime_total_monthly_limit,
+        },
+    }
+
+
+async def budget_state(session: AsyncSession, now: datetime | None = None) -> dict[str, dict[str, dict[str, int]]]:
+    now = now or utcnow()
+    day = await usage_since(session, _day_start(now))
+    month = await usage_since(session, _month_start(now))
+    lim = limits()
+    month_total = month["forecast"] + month["query"]
+    return {
+        "day": {b: {"used": day[b], "limit": lim["day"][b]} for b in ("forecast", "query")},
+        "month": {
+            **{b: {"used": month[b], "limit": lim["month"][b]} for b in ("forecast", "query")},
+            "total": {"used": month_total, "limit": lim["month"]["total"]},
+        },
+    }
+
+
+async def _alerts(session: AsyncSession, state: dict, now: datetime) -> None:
+    periods = {"day": f"day:{now.date().isoformat()}", "month": f"month:{now.strftime('%Y-%m')}"}
+    for scope, buckets in state.items():
+        for bucket, v in buckets.items():
+            if v["limit"] <= 0:
+                continue
+            pct = 100 * v["used"] / v["limit"]
+            for t in THRESHOLDS:
+                if pct < t:
+                    break
+                res = await session.execute(
+                    insert(BestTimeBudgetAlert)
+                    .values(period=periods[scope], bucket=bucket, threshold=t, used=v["used"], limit_value=v["limit"])
+                    .on_conflict_do_nothing(constraint="uq_besttime_alert")
+                    .returning(BestTimeBudgetAlert.id)
+                )
+                if res.scalar_one_or_none() is not None:
+                    log.warning(
+                        "besttime_budget_alert",
+                        extra={"period": periods[scope], "bucket": bucket, "threshold": t, "used": v["used"]},
+                    )
+
+
+async def reserve(
+    session: AsyncSession,
+    op: Operation,
+    *,
+    trigger: str,
+    destination_id: uuid.UUID | None = None,
+    provider_venue_id: str | None = None,
+    country_code: str | None = None,
+) -> int:
+    """Atomically check every limit and insert a reservation. Commits. Returns the usage row id."""
+    cost = COSTS[op]
+    now = utcnow()
+    await session.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": LOCK_KEY})
+    state = await budget_state(session, now)
+    checks = [
+        (f"day.{cost.bucket}", state["day"][cost.bucket]),
+        (f"month.{cost.bucket}", state["month"][cost.bucket]),
+        ("month.total", state["month"]["total"]),
+    ]
+    for scope, v in checks:
+        if v["used"] + cost.reserve > v["limit"]:
+            await session.commit()  # read-only so far; ends the transaction and releases the lock
+            await count(session, op, "blocked_budget")
+            raise BudgetExceeded(scope, v["used"], v["limit"])
+    row_id = (
+        await session.execute(
+            insert(BestTimeUsage)
+            .values(
+                operation=op,
+                bucket=cost.bucket,
+                trigger=trigger[:24],
+                destination_id=destination_id,
+                provider_venue_id=provider_venue_id,
+                country_code=country_code,
+                status="reserved",
+                reserved_credits=cost.reserve,
+            )
+            .returning(BestTimeUsage.id)
+        )
+    ).scalar_one()
+    for _, v in checks:
+        v["used"] += cost.reserve
+    await _alerts(session, state, now)
+    await session.commit()
+    return int(row_id)
+
+
+async def complete(
+    session: AsyncSession,
+    usage_id: int,
+    *,
+    op: Operation,
+    outcome: str,
+    charged: bool | None,
+    http_status: int | None,
+    duration_ms: int | None,
+    failure_reason: str | None = None,
+    provider_venue_id: str | None = None,
+) -> int:
+    credits = charge_for(op, outcome, charged)
+    if charged is False:
+        status = "failed"
+    elif charged is None and outcome != "ok":
+        status = "unknown"
+    else:
+        status = "completed"
+    values: dict = {
+        "status": status,
+        "charged_credits": credits,
+        "outcome": outcome[:32],
+        "http_status": http_status,
+        "duration_ms": duration_ms,
+        "failure_reason": (failure_reason or None) and failure_reason[:200],
+        "completed_at": utcnow(),
+    }
+    if provider_venue_id:
+        values["provider_venue_id"] = provider_venue_id
+    await session.execute(update(BestTimeUsage).where(BestTimeUsage.id == usage_id).values(**values))
+    await session.commit()
+    return credits
+
+
+async def expire_stale(session: AsyncSession, now: datetime | None = None) -> int:
+    """Close reservations older than STALE_RESERVATION as `unknown` (they keep counting the reserved credits)."""
+    now = now or utcnow()
+    res = await session.execute(
+        update(BestTimeUsage)
+        .where(BestTimeUsage.status == "reserved", BestTimeUsage.created_at < now - STALE_RESERVATION)
+        .values(
+            status="unknown",
+            charged_credits=BestTimeUsage.reserved_credits,
+            failure_reason="reservation_expired",
+            completed_at=now,
+        )
+    )
+    await session.commit()
+    return res.rowcount or 0
+
+
+COUNTER_FIELDS = ("cache_hits", "cache_misses", "deduplicated", "blocked_budget", "blocked_cooldown", "blocked_circuit")
+
+
+async def count(session: AsyncSession, op: str, field: str, n: int = 1) -> None:
+    """Increment a daily counter (own short transaction; never fails the request)."""
+    assert field in COUNTER_FIELDS
+    try:
+        col = getattr(BestTimeCounter, field)
+        await session.execute(
+            insert(BestTimeCounter)
+            .values(day=utcnow().date(), operation=op, **{field: n})
+            .on_conflict_do_update(index_elements=["day", "operation"], set_={field: col + n})
+        )
+        await session.commit()
+    except Exception:  # noqa: BLE001 - metrics must not break serving
+        await session.rollback()
+        log.exception("besttime_counter_failed")
+
+
+async def record_balance(session: AsyncSession, credits_forecast: int | None, credits_query: int | None) -> dict:
+    """Store a provider balance snapshot next to ROVA's ledger totals (reconciliation)."""
+    totals = dict(
+        (
+            await session.execute(
+                select(BestTimeUsage.bucket, func.sum(func.coalesce(BestTimeUsage.charged_credits, 0))).group_by(
+                    BestTimeUsage.bucket
+                )
+            )
+        ).all()
+    )
+    snap = BestTimeBalanceSnapshot(
+        credits_forecast=credits_forecast,
+        credits_query=credits_query,
+        ledger_forecast=int(totals.get("forecast") or 0),
+        ledger_query=int(totals.get("query") or 0),
+    )
+    session.add(snap)
+    await session.commit()
+    first = await session.scalar(select(BestTimeBalanceSnapshot).order_by(BestTimeBalanceSnapshot.id).limit(1))
+    out = {"credits_forecast": credits_forecast, "credits_query": credits_query, "ledger": totals}
+    if first is not None and first.id != snap.id and None not in (first.credits_forecast, credits_forecast):
+        out["provider_delta_since_first"] = {
+            "forecast": (first.credits_forecast or 0) - (credits_forecast or 0),
+            "query": (first.credits_query or 0) - (credits_query or 0),
+        }
+        out["ledger_delta_since_first"] = {
+            "forecast": snap.ledger_forecast - first.ledger_forecast,
+            "query": snap.ledger_query - first.ledger_query,
+        }
+    return out
