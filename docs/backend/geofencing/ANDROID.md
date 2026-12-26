@@ -21,12 +21,14 @@ Withdrawal is checked at app start and resume and before every job. Withdrawal r
 work, clears the state, the pending set and the upload queue. An in-app withdrawal also calls
 `PUT /me/location-authorization` with `granted=false`.
 
-An in-app withdrawal stores a persisted `contribution_revoked` flag in DataStore before it contacts the server. The
-engine does not enable monitoring while the flag is set, so a failed withdrawal request cannot restart monitoring on
-the next resume. The flag is cleared only after a successful grant made on this device. The failed `granted=false`
-request is not retried. The server therefore keeps the consent as granted until the user withdraws again while
-online, and this device submits nothing in the meantime. The flag belongs to the device, so another account that
-signs in on the same device must grant again there.
+**Withdrawal, target behaviour (directive 2026-12-26 §2).** An in-app withdrawal takes effect on the phone at once:
+monitoring, heartbeat collection and pending presence uploads stop. The withdrawal is kept as a durable pending record
+across app restarts. A WorkManager job sends `PUT /me/location-authorization` with `granted=false` when the network
+returns, with bounded exponential backoff. Monitoring does not resume while the record is pending. The record belongs to
+the account that made it and is never sent under another account's session. The server deletes the account's presence
+rows when it processes the request, so the app must not say the server data is deleted while the request is pending.
+This is the required behaviour of the section 2 change. Until that change is merged and verified, scenario S11 of
+`PHYSICAL_DEVICE_CHECKLIST.md` is the check, and it is not performed (B-35).
 
 ## 2. Monitoring cycle
 

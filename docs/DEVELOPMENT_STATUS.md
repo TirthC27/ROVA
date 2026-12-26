@@ -156,7 +156,7 @@ Specification: `SPEC_V2.md` and the Stage B close-out directive. Contract **0.9.
   battery use. Not performed (B-35).
 * Google Play background-location requirements (B-36) and the 18+ and disclosure wording (B-29, B-37).
 * Secret rotation for `ROVA_CONTRIBUTOR_HASH_SECRET`: the purge and runbook entry are not implemented (`PRIVACY.md` §7).
-* Infrastructure cost policy: updated on this branch, not yet merged with PR #6, which changes the same file.
+* Infrastructure cost policy: merged with PR #6's documentation on this branch (`docs: reconcile PR #6 catalogue backup docs and cost policy`). Either PR can merge first; see `.kiro/tasks/sprint3-geofencing/closure/pr6-reconciliation.md`.
 
 **Documentation updated in this step (2026-12-26):** `backend/geofencing/` (architecture, Android behaviour, heartbeat,
 privacy, physical-device checklist, tests and measurements, report), `backend/INFRASTRUCTURE_COST_POLICY.md` (§9, §11,
@@ -172,7 +172,7 @@ or a physical device.
 | B-35 | Physical-device validation of every item in SPEC_V2 §25 (`backend/geofencing/PHYSICAL_DEVICE_CHECKLIST.md`). Not performed. Needs a device and Kiro Local time | Owner, Kiro Local | Any claim about background behaviour, GPS accuracy, battery use or Doze delays |
 | B-36 | Google Play background-location requirements: permission declaration for `ACCESS_BACKGROUND_LOCATION`, the prominent in-app disclosure review, and the Data safety update | Founder | Any release that requests background location |
 | B-29 / B-13 | Disclosure text approval and legal review, including the visit-based draft (`docs/LOCATION_DISCLOSURE_DRAFT.md`) and the `ROVA_LOCATION_DISCLOSURE_VERSION` id | Owner, counsel | Any live location authorization or presence contribution |
-| B-37 | 18+ self-declaration: the wording is a placeholder, and the app-wide age range is undecided (contract §11). Legal review under India's DPDP Act (§9) | Founder, counsel | Live presence contribution, and the age gate in the app |
+| B-37 | Age rule, decided in principle 2026-12-26 (ADR-B033): intended general range 13 or over; background contribution for confirmed adults only (`age_18_or_over`). The self-declaration is not age verification. Open: final wording, adult threshold per jurisdiction, users aged 13 to 17 under India's DPDP Act (§9) | Founder, counsel | Live presence contribution and background contribution |
 | B-38 | Founder approval to reverse the foreground-only decision (ADR-A307, replaced by ADR-A410) and to keep associated boundaries off until outline screening exists | Founder | Background release; enabling Type B |
 | B-07 | Plan A (AWS credits, not assumed) or Plan B hosting, which fixes the priced rows of the cost projection | Founder | Final infrastructure projections at 10,000 and 100,000 users |
 
