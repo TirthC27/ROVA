@@ -807,7 +807,12 @@ paths:
 
         `Cache-Control: public, max-age=86400`; revalidate with `If-None-Match`. Point-only, sensitive, disabled and
 
-        oversized venues are not returned. Limit: 600 requests per IP per hour.'
+        oversized venues are not returned. Limit: 600 requests per IP per hour.
+
+
+        The `Date` header of a cached copy (any response carrying `Age`, or one served from a local cache) may be stale:
+
+        do not derive a clock offset from it. Prefer `server_time` from presence responses.'
       operationId: getGeofenceCell
       parameters:
       - name: cell
@@ -10158,7 +10163,8 @@ components:
           format: date-time
           title: Observation Window
           description: UTC time of the confirmation, floored to `policy.observation_bucket_seconds` (300). Correct the device
-            clock with `server_time` (or the `Date` header) before flooring.
+            clock before flooring, preferably with `server_time` from a presence response. Never derive the offset from a
+            cached geofence cell response or from the `Date` header of a response carrying `Age`.
         accuracy_band:
           type: string
           enum:

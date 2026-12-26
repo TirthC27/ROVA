@@ -83,7 +83,8 @@ class PresenceEventIn(ApiModel):
     )
     observation_window: datetime = Field(
         description="UTC time of the confirmation, floored to `policy.observation_bucket_seconds` (300). Correct the "
-        "device clock with `server_time` (or the `Date` header) before flooring."
+        "device clock before flooring, preferably with `server_time` from a presence response. Never derive the offset "
+        "from a cached geofence cell response or from the `Date` header of a response carrying `Age`."
     )
     accuracy_band: Literal["high", "medium"] = Field(description="high: fix accuracy <= 20 m. medium: <= 50 m.")
 
