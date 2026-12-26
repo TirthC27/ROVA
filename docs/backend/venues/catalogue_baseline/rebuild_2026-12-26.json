@@ -1,0 +1,457 @@
+{
+ "title": "Catalogue baseline rebuild 2026-12-26 (second Kiro Cloud sandbox), path A then path B",
+ "reason": "The verified dump 85c30d63... (rova_catalogue_sprint2.dump) was lost with its sandbox before upload; the founder approved a rebuild (2026-12-26).",
+ "environment": {
+  "host": "Kiro Cloud sandbox, 8 vCPU, 30 GiB RAM, local disk",
+  "postgresql": "16.10 (conda-forge)",
+  "postgis": "3.4.3",
+  "alembic_head": "0011",
+  "autovacuum": "off during imports, on afterwards, then VACUUM ANALYZE (31.9 s)",
+  "besttime": "disabled; 0 requests, 0 credits",
+  "paid_infrastructure": "none"
+ },
+ "source": {
+  "provider": "Geofabrik",
+  "extracts": 13,
+  "countries": 14,
+  "bytes": 40223141578,
+  "md5_checked": true,
+  "download": "13 files in parallel (5 at a time), 08:56-09:11 UTC, about 15 min",
+  "local_extracts_reused": 0,
+  "local_extracts_note": "none existed in this sandbox",
+  "osm_timestamp": "2026-12-25T21:21:35Z",
+  "rules_version": 5,
+  "rules_digest": "1b98e37ef4f3",
+  "timezones": {
+   "release": "2026f",
+   "zip_sha256": "2d160501c844d382233f30b0cd0db2533fe17f93a118a3d38959fe73e3ac20c3",
+   "zones": 419,
+   "parts": 71538,
+   "load_s": 57
+  }
+ },
+ "successful_runs": {
+  "australia": {
+   "run_id": 6,
+   "elapsed_s": 333.5,
+   "source_bytes": 985062247,
+   "peak_rss_bytes": 2486489088,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 191.0,
+    "pass_b_geometry_and_load": 25.5,
+    "validate_geometry": 37.3,
+    "assign_admin": 22.3,
+    "deduplicate": 14.6,
+    "associate": 2.3,
+    "finalize": 8.5,
+    "resolve_ids": 2.8,
+    "write_places": 13.6,
+    "write_destinations": 13.4,
+    "write": 27.3,
+    "total": 333.3
+   }
+  },
+  "canada": {
+   "run_id": 15,
+   "elapsed_s": 1194.9,
+   "source_bytes": 6470390582,
+   "peak_rss_bytes": 2558066688,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 865.0,
+    "pass_b_geometry_and_load": 65.7,
+    "validate_geometry": 88.1,
+    "assign_admin": 21.0,
+    "deduplicate": 65.2,
+    "associate": 5.6,
+    "finalize": 12.4,
+    "resolve_ids": 9.0,
+    "write_places": 15.8,
+    "write_destinations": 41.1,
+    "write": 58.6,
+    "total": 1194.6
+   }
+  },
+  "france": {
+   "run_id": 13,
+   "elapsed_s": 1017.5,
+   "source_bytes": 5141642106,
+   "peak_rss_bytes": 2579156992,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 590.7,
+    "pass_b_geometry_and_load": 50.8,
+    "validate_geometry": 69.4,
+    "assign_admin": 146.6,
+    "deduplicate": 18.1,
+    "associate": 12.0,
+    "finalize": 22.0,
+    "resolve_ids": 12.1,
+    "write_places": 41.1,
+    "write_destinations": 45.6,
+    "write": 87.4,
+    "total": 1017.0
+   }
+  },
+  "gcc-states": {
+   "run_id": 2,
+   "elapsed_s": 51.5,
+   "source_bytes": 258991092,
+   "peak_rss_bytes": 2429005824,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 36.0,
+    "pass_b_geometry_and_load": 4.8,
+    "validate_geometry": 6.5,
+    "assign_admin": 1.1,
+    "deduplicate": 0.8,
+    "associate": 0.1,
+    "finalize": 0.2,
+    "resolve_ids": 0.1,
+    "write_places": 0.1,
+    "write_destinations": 1.2,
+    "write": 1.3,
+    "total": 51.4
+   }
+  },
+  "germany": {
+   "run_id": 12,
+   "elapsed_s": 309.3,
+   "source_bytes": 4909760721,
+   "peak_rss_bytes": 704188416,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 0.0,
+    "pass_b_geometry_and_load": 57.8,
+    "validate_geometry": 53.4,
+    "assign_admin": 54.9,
+    "deduplicate": 23.5,
+    "associate": 10.6,
+    "finalize": 26.2,
+    "resolve_ids": 13.5,
+    "write_places": 18.0,
+    "write_destinations": 45.7,
+    "write": 64.5,
+    "total": 308.9
+   }
+  },
+  "india": {
+   "run_id": 5,
+   "elapsed_s": 382.2,
+   "source_bytes": 1726060890,
+   "peak_rss_bytes": 2446565376,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 198.8,
+    "pass_b_geometry_and_load": 23.4,
+    "validate_geometry": 22.8,
+    "assign_admin": 99.6,
+    "deduplicate": 4.2,
+    "associate": 2.6,
+    "finalize": 3.1,
+    "resolve_ids": 1.3,
+    "write_places": 18.3,
+    "write_destinations": 6.5,
+    "write": 25.0,
+    "total": 382.0
+   }
+  },
+  "italy": {
+   "run_id": 9,
+   "elapsed_s": 169.0,
+   "source_bytes": 2265377071,
+   "peak_rss_bytes": 539750400,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 0.0,
+    "pass_b_geometry_and_load": 30.3,
+    "validate_geometry": 30.5,
+    "assign_admin": 28.2,
+    "deduplicate": 13.8,
+    "associate": 3.2,
+    "finalize": 13.2,
+    "resolve_ids": 4.7,
+    "write_places": 12.2,
+    "write_destinations": 28.4,
+    "write": 41.8,
+    "total": 168.7
+   }
+  },
+  "malaysia-singapore-brunei": {
+   "run_id": 1,
+   "elapsed_s": 84.4,
+   "source_bytes": 255573666,
+   "peak_rss_bytes": 2443767808,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 45.9,
+    "pass_b_geometry_and_load": 11.6,
+    "validate_geometry": 9.1,
+    "assign_admin": 5.6,
+    "deduplicate": 4.0,
+    "associate": 2.1,
+    "finalize": 1.0,
+    "resolve_ids": 0.3,
+    "write_places": 0.8,
+    "write_destinations": 3.1,
+    "write": 4.0,
+    "total": 84.3
+   }
+  },
+  "netherlands": {
+   "run_id": 4,
+   "elapsed_s": 221.4,
+   "source_bytes": 1418216829,
+   "peak_rss_bytes": 2292879360,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 185.9,
+    "pass_b_geometry_and_load": 10.2,
+    "validate_geometry": 9.1,
+    "assign_admin": 3.5,
+    "deduplicate": 3.3,
+    "associate": 1.6,
+    "finalize": 2.2,
+    "resolve_ids": 0.8,
+    "write_places": 0.8,
+    "write_destinations": 2.8,
+    "write": 3.7,
+    "total": 221.3
+   }
+  },
+  "philippines": {
+   "run_id": 3,
+   "elapsed_s": 105.5,
+   "source_bytes": 617818469,
+   "peak_rss_bytes": 2435338240,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 76.7,
+    "pass_b_geometry_and_load": 8.0,
+    "validate_geometry": 7.4,
+    "assign_admin": 3.7,
+    "deduplicate": 2.7,
+    "associate": 0.6,
+    "finalize": 1.5,
+    "resolve_ids": 0.4,
+    "write_places": 1.0,
+    "write_destinations": 2.5,
+    "write": 3.6,
+    "total": 105.4
+   }
+  },
+  "spain": {
+   "run_id": 7,
+   "elapsed_s": 341.3,
+   "source_bytes": 1515389379,
+   "peak_rss_bytes": 2640297984,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 185.4,
+    "pass_b_geometry_and_load": 27.0,
+    "validate_geometry": 27.5,
+    "assign_admin": 40.9,
+    "deduplicate": 10.7,
+    "associate": 3.1,
+    "finalize": 11.8,
+    "resolve_ids": 3.8,
+    "write_places": 8.8,
+    "write_destinations": 19.6,
+    "write": 28.8,
+    "total": 341.1
+   }
+  },
+  "united-kingdom": {
+   "run_id": 10,
+   "elapsed_s": 503.0,
+   "source_bytes": 2306447292,
+   "peak_rss_bytes": 2559107072,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 325.1,
+    "pass_b_geometry_and_load": 35.6,
+    "validate_geometry": 41.4,
+    "assign_admin": 23.4,
+    "deduplicate": 16.4,
+    "associate": 10.0,
+    "finalize": 9.7,
+    "resolve_ids": 6.0,
+    "write_places": 8.6,
+    "write_destinations": 22.5,
+    "write": 32.2,
+    "total": 502.7
+   }
+  },
+  "us": {
+   "run_id": 18,
+   "elapsed_s": 1110.0,
+   "source_bytes": 12352411234,
+   "peak_rss_bytes": 1704263680,
+   "timings_s": {
+    "download": 0.0,
+    "pass_a_filter": 0.0,
+    "pass_b_geometry_and_load": 220.1,
+    "validate_geometry": 183.9,
+    "assign_admin": 194.8,
+    "deduplicate": 86.4,
+    "associate": 69.5,
+    "finalize": 56.7,
+    "resolve_ids": 47.3,
+    "write_places": 27.0,
+    "write_destinations": 206.2,
+    "write": 235.7,
+    "total": 1109.1
+   }
+  }
+ },
+ "interrupted_runs": {
+  "italy": 8,
+  "germany": 11,
+  "canada": 14,
+  "us": [
+   16,
+   17
+  ],
+  "note": "stopped by the 30-minute tool-call window; retried, filter checkpoints reused where complete; recorded as failed in venue_ingestion_runs"
+ },
+ "result": {
+  "active_venues": 1199311,
+  "inactive_venues": 0,
+  "places": 176141,
+  "destination_osm_refs": 1211168,
+  "data_sources": 2,
+  "destination_photos": 0,
+  "timezone_areas": 71538,
+  "venue_ingestion_runs": 18,
+  "active_without_timezone": 72,
+  "active_without_admin_place": 149,
+  "boundary": {
+   "mapped": 785062,
+   "associated": 3001,
+   "point_only": 411248,
+   "coverage_pct": 65.7
+  }
+ },
+ "per_country_active": {
+  "AE": 2063,
+  "AU": 68660,
+  "CA": 73753,
+  "DE": 171182,
+  "ES": 99132,
+  "FR": 149654,
+  "GB": 83897,
+  "IN": 34462,
+  "IT": 115277,
+  "MY": 8630,
+  "NL": 18670,
+  "PH": 13079,
+  "SG": 1967,
+  "US": 358885
+ },
+ "previous_unpublished_baseline_per_country_active": {
+  "AE": 2064,
+  "AU": 68660,
+  "CA": 73752,
+  "DE": 171169,
+  "ES": 99115,
+  "FR": 149635,
+  "GB": 83896,
+  "IN": 34454,
+  "IT": 115267,
+  "MY": 8627,
+  "NL": 18669,
+  "PH": 13079,
+  "SG": 1967,
+  "US": 358862,
+  "total": 1199216,
+  "osm_timestamp": "2026-12-24T21:21:14Z"
+ },
+ "integrity": {
+  "boundary_type_vs_boundary_mismatch": 0,
+  "invalid_destination_boundaries": 0,
+  "invalid_place_boundaries": 0,
+  "null_locations": 0,
+  "mapped_location_outside_boundary": 0,
+  "orphan_osm_refs": 0,
+  "destinations_without_osm_ref": 0,
+  "duplicate_osm_refs": 0,
+  "duplicate_destination_ids": 0,
+  "unknown_data_source": 0,
+  "simulated_data_sources": 0,
+  "running_runs": 0,
+  "invalid_indexes": 0,
+  "destination_indexes_valid": "7/7"
+ },
+ "dump": {
+  "file": "rova_catalogue_2026-12-26.dump",
+  "command": "pg_dump -Fc -Z 6 --data-only, 7 catalogue tables",
+  "bytes": 1763946338,
+  "seconds": 170,
+  "sha256": "6b9c2fa9b5979ae6e71f3c841dd10c9c626c75f57c63718f9ad74b7a1af79db5",
+  "source_checksums_s": 24
+ },
+ "content_audit": {
+  "decoded_sql_bytes": 4332005112,
+  "tables": [
+   "data_sources",
+   "destination_osm_refs",
+   "destination_photos",
+   "destinations",
+   "places",
+   "timezone_areas",
+   "venue_ingestion_runs"
+  ],
+  "besttime_text": 0,
+  "besttime_venue_ids": 0,
+  "besttime_key_values": 0,
+  "github_token_value": 0,
+  "key_patterns": 0,
+  "aws_keys": 0,
+  "private_key_blocks": 0,
+  "jwt_like": 0,
+  "db_urls_with_password": 0,
+  "user_tables": 0,
+  "email_like_strings": {
+   "count": 9,
+   "location": "destinations only: public OSM venue contacts (also in the ODbL export)"
+  },
+  "note": "venue_ingestion_runs.stats.host holds the sandbox's internal hostname (no secret)"
+ },
+ "upload": {
+  "repository": "TirthC27/ROVA-DEV-DATA",
+  "visibility": "private",
+  "release_id": 498192967,
+  "tag": "catalogue-2026-12-26",
+  "dump_asset_id": 946235051,
+  "upload_and_download_s": 130,
+  "github_digest": "sha256:6b9c2fa9b5979ae6e71f3c841dd10c9c626c75f57c63718f9ad74b7a1af79db5",
+  "redownload_sha256_match": true,
+  "small_assets_byte_identical": true,
+  "published_at": "2026-12-26T12:10:01Z",
+  "anonymous_api_status": 404,
+  "first_attempt": "re-download returned the asset JSON (1,698 bytes) instead of the bytes: Accept header not overridden; script fixed, upload repeated"
+ },
+ "restore_test": {
+  "source": "re-downloaded copy",
+  "target": "scratch database rova_restore_test (dropped)",
+  "script": "scripts/restore_catalogue.sh",
+  "checksum": "ok",
+  "verify_catalogue": "identical to source_checksums.txt",
+  "seconds": 176,
+  "database_bytes": 3033543139,
+  "active_venues": 1199311,
+  "indexes_valid": "7/7",
+  "nearby_goa_10km": {
+   "plan": "Index Scan using idx_destinations_location",
+   "execution_ms": 52.0
+  },
+  "api": {
+   "nearby_ms": 104.8,
+   "bbox_ms": 15.2,
+   "detail_ms": 38.1,
+   "boundary_ms": 22.7,
+   "status": 200
+  }
+ }
+}

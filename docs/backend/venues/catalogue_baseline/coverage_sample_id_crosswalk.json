@@ -1,0 +1,285 @@
+{
+ "purpose": "Traceability of the Sprint 2 BestTime coverage sample (docs/backend/besttime/coverage_sample.json, ids of the unpublished catalogue 85c30d63...) to the rebuilt baseline. Evidence only: no code reads it. No BestTime request was made to build it.",
+ "matched_against": "rova_catalogue_2026-12-26b (OSM 2026-12-25T21:21:35Z, rules v5 1b98e37ef4f3), active venues",
+ "venues": [
+  {
+   "old_id": "28a13860-7e1d-4a18-bf72-88e8d5274bf9",
+   "country": "AE",
+   "name": "Louvre Abu Dhabi",
+   "new_id": "0dfdb2a2-dcd1-425c-808e-02a7b380ae92",
+   "osm": "node/14495196831",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "476da979-6668-4f93-b5f4-1a3eeb41f02b",
+   "country": "AE",
+   "name": "The Dubai Mall",
+   "new_id": "366ba098-33e4-4929-8d36-cdbd263c9b19",
+   "osm": "relation/18195959",
+   "method": "OSM display name is now 'دبي مول' (same shopping_mall, Dubai); only shopping mall of that name in AE",
+   "confidence": "medium"
+  },
+  {
+   "old_id": "d5a63f7f-1db0-4432-b70c-5bf5d3e4e93c",
+   "country": "AU",
+   "name": "Australian Museum",
+   "new_id": "0f1e4426-0ec7-4f42-b0fa-829c3c1af218",
+   "osm": "way/16748926",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "1e3a3a27-2c79-4144-be20-0a34a6976c7b",
+   "country": "AU",
+   "name": "Bondi Beach",
+   "new_id": "98ebadf3-b5cc-493f-b7a9-2f0cf51f5ca8",
+   "osm": "way/173244595",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "2f28540e-41ad-407a-bb9e-41b58195d652",
+   "country": "AU",
+   "name": "Hyams Beach",
+   "new_id": "ea0d3c4c-573c-4542-89a7-372b5260d4bb",
+   "osm": "way/5874312",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "01488d0b-fff3-4601-9474-7b5868451ccd",
+   "country": "CA",
+   "name": "Royal Ontario Museum",
+   "new_id": "188127de-7627-4f85-b11a-8b55827740d2",
+   "osm": "way/4942687",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "27a6016c-a310-4498-916e-01cc8bc70724",
+   "country": "CA",
+   "name": "Stanley Park",
+   "new_id": "a68cdf9d-714e-455a-a5ed-479c8a68aaf8",
+   "osm": "way/37063023",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "e2093052-ec44-4ec5-b695-62c198ba9aef",
+   "country": "DE",
+   "name": "Englischer Garten",
+   "new_id": "51875cc0-4e16-4b96-9480-ea573827bb3d",
+   "osm": "way/159075298",
+   "method": "4 parks of this name in Bayern; chosen the Munich park (48.165 N 11.606 E, 3.93 km2)",
+   "confidence": "medium"
+  },
+  {
+   "old_id": "b02b96d7-ceee-4b9d-b3c2-4d7c06cbf302",
+   "country": "DE",
+   "name": "Pergamonmuseum",
+   "new_id": "8287f93e-01e4-4924-8ee8-018dfb38146c",
+   "osm": "way/313659704",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "4263c57c-0682-46f7-a6ea-e03ca528bc9b",
+   "country": "ES",
+   "name": "Museo del Prado",
+   "new_id": "ba8d1871-8643-428b-afbb-872316fdf87c",
+   "osm": "relation/7726080",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "70ec4087-40d0-4c24-aae2-94928ad0e47a",
+   "country": "ES",
+   "name": "Parque del Retiro",
+   "new_id": "510c7a19-362b-4047-975d-8e07716acd56",
+   "osm": "relation/13616929",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "e4d845a7-c20f-4704-8a0b-bd871713aec5",
+   "country": "FR",
+   "name": "Jardin du Luxembourg",
+   "new_id": "2e25c2b8-1016-48b4-a2e7-c9e2ff905d41",
+   "osm": "way/128206209",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "0805188c-7479-4491-9974-9d802d5e1730",
+   "country": "FR",
+   "name": "Musée d'Orsay",
+   "new_id": "dc7927ca-8469-45f6-a0b7-aad8cbb8abb6",
+   "osm": "way/63178753",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "0d6a31a0-9e25-4794-a481-3cfdf610a74f",
+   "country": "GB",
+   "name": "British Museum",
+   "new_id": "3da7dccd-6992-40f1-9df0-0724eaa4f358",
+   "osm": "relation/177044",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "6bfcd84a-f088-47e6-b562-76a24578b0ab",
+   "country": "GB",
+   "name": "Tower of London",
+   "new_id": "6c462592-4df0-4dba-8fc5-440de30db817",
+   "osm": "relation/10113610",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "a3e70207-c8d9-4551-9a60-07aa773228de",
+   "country": "IN",
+   "name": "Butterfly Beach",
+   "new_id": "6272b47a-c73d-4b68-8207-789f1306918c",
+   "osm": "way/409238682",
+   "method": "country, name, admin_region; category now 'beach'",
+   "confidence": "high"
+  },
+  {
+   "old_id": "70e2829e-46d2-438c-a91d-84c62e046946",
+   "country": "IN",
+   "name": "Calangute Beach",
+   "new_id": "ab33fed5-fc5d-491d-9846-15890f92fff4",
+   "osm": "relation/6423948",
+   "method": "country, name, admin_region; category now 'beach'",
+   "confidence": "high"
+  },
+  {
+   "old_id": "dbc6ab8f-3be1-49b4-9871-e5efa1b46e56",
+   "country": "IN",
+   "name": "Chapora Fort",
+   "new_id": "19598832-39bc-4668-a672-6bf55ad0d524",
+   "osm": "relation/15959326",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "f047e6ad-a434-433b-99eb-1434c8cb0e73",
+   "country": "IN",
+   "name": "Dudhsagar Falls",
+   "new_id": "0f928d5b-3c57-4718-9682-6aa98b8536b6",
+   "osm": "node/1241285499",
+   "method": "country, name, admin_region; category now 'waterfall'",
+   "confidence": "high"
+  },
+  {
+   "old_id": "10f6546e-5ab8-4563-bf96-16a74c122fc6",
+   "country": "IN",
+   "name": "Goa State Museum",
+   "new_id": "215fd942-6b2e-4173-8a5a-c2c1d5edc5a5",
+   "osm": "way/405523397",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "337a80de-7f51-47b7-8a27-81bcfc8eff35",
+   "country": "IN",
+   "name": "Taj Mahal",
+   "new_id": "c3ef9e43-0c8c-499f-9b28-7ab75a99ada5",
+   "osm": "way/375257537",
+   "method": "country, name, admin_region; category now 'historic_site'",
+   "confidence": "high"
+  },
+  {
+   "old_id": "b3b33b8c-a3f3-401d-bd9f-0076ae913be3",
+   "country": "IT",
+   "name": "Colosseo",
+   "new_id": "b312e1c7-ae40-4e18-bf6d-dd7cae0ab7a1",
+   "osm": "relation/1834818",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "985394c8-eb05-469e-8446-0f5c192c88df",
+   "country": "IT",
+   "name": "Galleria degli Uffizi",
+   "new_id": "d060a730-8f56-4025-810a-d2561b6eacef",
+   "osm": "way/477279033",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "baa8dbd7-cf16-43e8-ac89-f16a88c8cb35",
+   "country": "MY",
+   "name": "Islamic Arts Museum Malaysia",
+   "new_id": "7e66d0a6-6d8f-4860-8f67-55fdb19f5d18",
+   "osm": "way/659878360",
+   "method": "OSM display name is now 'Muzium Kesenian Islam Malaysia' (alt name IAMM), museum, Kuala Lumpur",
+   "confidence": "medium"
+  },
+  {
+   "old_id": "4a16764f-2d63-4e57-b330-9f646cae847d",
+   "country": "NL",
+   "name": "Rijksmuseum",
+   "new_id": "27894e28-4256-4621-a2d2-f9b8669783e3",
+   "osm": "way/29989787",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "11e98646-8450-4229-893a-30e761317a76",
+   "country": "NL",
+   "name": "Vondelpark",
+   "new_id": "85328021-49c1-4313-ab42-7ca4773122c1",
+   "osm": "relation/17080648",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "5a7276c5-af8c-45ee-9040-06bde2227420",
+   "country": "PH",
+   "name": "Rizal Park",
+   "new_id": "aa7923f9-12fc-4e46-9e03-b91575d51a11",
+   "osm": "way/55211428",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "5478268b-c130-4045-adcd-98400069be32",
+   "country": "SG",
+   "name": "Gardens by the Bay",
+   "new_id": "d8b9d4d8-9e59-4880-beaf-04ff988efdd9",
+   "osm": "relation/10231144",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "0f078636-d58b-49ff-b497-f742f5d02747",
+   "country": "SG",
+   "name": "National Museum of Singapore",
+   "new_id": "c048d05a-1ef3-4bff-a54b-5c2040515635",
+   "osm": "way/32342169",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "b7cd6ff7-6b7f-4c11-b6b7-59b590f1818f",
+   "country": "US",
+   "name": "Griffith Observatory",
+   "new_id": "f0d3ed81-6d67-4d8e-ab96-63da02be3c8c",
+   "osm": "way/422130705",
+   "method": "exact: country, name, category, admin_region (and locality where recorded)",
+   "confidence": "high"
+  },
+  {
+   "old_id": "c001e6f9-f451-4717-965c-9c3b16ec58b8",
+   "country": "US",
+   "name": "Multnomah Falls",
+   "new_id": "923c061e-3094-4cae-ac42-c81a9c331739",
+   "osm": "node/1017565710",
+   "method": "country, name, admin_region; category now 'waterfall'",
+   "confidence": "high"
+  }
+ ]
+}
