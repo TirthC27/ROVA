@@ -11,6 +11,7 @@ import com.rova.core.model.Attribution
 import com.rova.core.model.Coordinates
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.QuietAlternative
 import com.rova.core.model.QuietNearbyAvailability
@@ -119,6 +120,32 @@ class QuietNearbyViewModelTest {
         // origin_crowd belongs to the hero, so it is the badge value.
         assertEquals(CrowdLevel.MODERATE, content.heroCrowd?.level)
         assertEquals(AlternativesStatus.NONE, content.alternativesStatus)
+    }
+
+    @Test
+    fun `only the hero demands, and only on first load, refresh and retry`() = runTest {
+        prefs.area.value = AreaSelection.Manual(manualArea)
+        explore.result = DataResult.Success(feed(palolem, agonda))
+        crowd.quiet = quiet(QuietNearbyAvailability.NO_CANDIDATES)
+        val vm = vm()
+        assertEquals(listOf(CrowdFetch.DEMAND, CrowdFetch.CACHE), crowd.quietFetches)
+        prefs.area.value = AreaSelection.Manual(manualArea.copy(name = "Elsewhere"))
+        assertEquals(listOf(CrowdFetch.CACHE, CrowdFetch.CACHE), crowd.quietFetches.drop(2))
+        vm.refresh()
+        assertEquals(listOf(CrowdFetch.DEMAND, CrowdFetch.CACHE), crowd.quietFetches.drop(4))
+        vm.retry()
+        assertEquals(listOf(CrowdFetch.DEMAND, CrowdFetch.CACHE), crowd.quietFetches.drop(6))
+    }
+
+    @Test
+    fun `expired verified alternatives read as unverified`() {
+        listOf(QuietVerification.VERIFIED_QUIETER, QuietVerification.VERIFIED_LOW).forEach { verification ->
+            val item = alt("a1", verification, crowd(CrowdLevel.LOW)).toItem(NOW)
+            assertEquals(item, item.at(NOW))
+            val expired = item.at(NOW.plusSeconds(3600))
+            assertEquals(AlternativeLabel.UNVERIFIED, expired.label)
+            assertFalse(expired.reasons.any { it.startsWith("Less crowded") })
+        }
     }
 
     @Test
@@ -296,6 +323,8 @@ class QuietNearbyViewModelTest {
         assertEquals(CrowdLevel.LOW, sim.level)
         assertTrue(sim.simulated)
         assertFalse(sim.stale)
-        assertTrue(crowdFacts(crowd(CrowdLevel.LOW).copy(validUntil = NOW.minusSeconds(10))).stale)
+        val old = crowdFacts(crowd(CrowdLevel.LOW).copy(validUntil = NOW.minusSeconds(10)))
+        assertTrue(old.stale)
+        assertNull(old.level)
     }
 }
