@@ -9,13 +9,11 @@ import com.rova.core.network.dto.AlertCreateDto
 import com.rova.core.network.dto.AlertSubscriptionDto
 import com.rova.core.network.dto.ApplicationCreateDto
 import com.rova.core.network.dto.ApplicationDto
+import com.rova.core.network.dto.BoundaryDetailDto
 import com.rova.core.network.dto.CommunityFootprintPageDto
-import com.rova.core.network.dto.CommunitySortDto
 import com.rova.core.network.dto.CommunityPresenceDto
+import com.rova.core.network.dto.CommunitySortDto
 import com.rova.core.network.dto.CommunitySummaryDto
-import com.rova.core.network.dto.GeofenceCellResponseDto
-import com.rova.core.network.dto.PresenceEventInDto
-import com.rova.core.network.dto.PresenceEventResultDto
 import com.rova.core.network.dto.ConditionsResponseDto
 import com.rova.core.network.dto.ConsentPurposeDto
 import com.rova.core.network.dto.ConsentUpdateDto
@@ -23,22 +21,21 @@ import com.rova.core.network.dto.ContactInfoDto
 import com.rova.core.network.dto.CreatorMeDto
 import com.rova.core.network.dto.DataExportDto
 import com.rova.core.network.dto.DeleteAccountRequestDto
-import com.rova.core.network.dto.DemoSignInRequestDto
-import com.rova.core.network.dto.EnvironmentInfoDto
-import com.rova.core.network.dto.FootprintFlagRequestDto
-import com.rova.core.network.dto.MediaOutDto
 import com.rova.core.network.dto.DeleteAccountResultDto
-import com.rova.core.network.dto.BoundaryDetailDto
+import com.rova.core.network.dto.DemoSignInRequestDto
 import com.rova.core.network.dto.DestinationBoundaryDto
 import com.rova.core.network.dto.DestinationDetailDto
 import com.rova.core.network.dto.DestinationPageDto
 import com.rova.core.network.dto.EntitlementsResponseDto
+import com.rova.core.network.dto.EnvironmentInfoDto
 import com.rova.core.network.dto.ExploreResponseDto
 import com.rova.core.network.dto.FlagRequestDto
 import com.rova.core.network.dto.FootprintCreateDto
 import com.rova.core.network.dto.FootprintDto
+import com.rova.core.network.dto.FootprintFlagRequestDto
 import com.rova.core.network.dto.FootprintPageDto
 import com.rova.core.network.dto.FootprintUpdateDto
+import com.rova.core.network.dto.GeofenceCellResponseDto
 import com.rova.core.network.dto.GoogleSignInRequestDto
 import com.rova.core.network.dto.HeatmapResponseDto
 import com.rova.core.network.dto.JwksDto
@@ -50,6 +47,7 @@ import com.rova.core.network.dto.MapRegionDetailDto
 import com.rova.core.network.dto.MarketDto
 import com.rova.core.network.dto.MeDto
 import com.rova.core.network.dto.MeUpdateDto
+import com.rova.core.network.dto.MediaOutDto
 import com.rova.core.network.dto.NotificationPageDto
 import com.rova.core.network.dto.NotificationPrefsDto
 import com.rova.core.network.dto.NotificationPrefsUpdateDto
@@ -60,6 +58,8 @@ import com.rova.core.network.dto.PlansResponseDto
 import com.rova.core.network.dto.PredictionResponseDto
 import com.rova.core.network.dto.PreferencesDto
 import com.rova.core.network.dto.PreferencesUpdateDto
+import com.rova.core.network.dto.PresenceEventInDto
+import com.rova.core.network.dto.PresenceEventResultDto
 import com.rova.core.network.dto.PushTokenInDto
 import com.rova.core.network.dto.QuietNearbyResponseDto
 import com.rova.core.network.dto.ReactionCountsDto
@@ -77,6 +77,7 @@ import com.rova.core.network.dto.SupportCreateDto
 import com.rova.core.network.dto.SupportCreatedDto
 import com.rova.core.network.dto.TerrainManifestResponseDto
 import com.rova.core.network.dto.TokenPairDto
+import com.rova.core.network.dto.TypicalWeekResponseDto
 import com.rova.core.network.dto.VerifyPurchaseRequestDto
 import com.rova.core.network.dto.VerifyPurchaseResponseDto
 import com.rova.core.network.dto.VoteRequestDto
@@ -299,7 +300,15 @@ interface CrowdService {
     suspend fun getCrowdConditions(
         @Query("destination_id") destinationIds: List<String>? = null,
         @Query("bbox") bbox: String? = null,
+        /** `cache` (server default) or `demand`. */
+        @Query("fetch") fetch: String? = null,
     ): Response<ConditionsResponseDto>
+
+    @GET("/api/v1/crowds/typical-week")
+    suspend fun getTypicalWeek(
+        @Query("destination_id") destinationId: String,
+        @Query("fetch") fetch: String? = null,
+    ): Response<TypicalWeekResponseDto>
 
     @GET("/api/v1/crowds/heatmap")
     suspend fun getCrowdHeatmap(@Query("bbox") bbox: String): Response<HeatmapResponseDto>

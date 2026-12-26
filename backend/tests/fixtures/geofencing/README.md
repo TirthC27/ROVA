@@ -68,5 +68,6 @@ Server status strings: `accepted`, `duplicate`, `too_soon`, `stale`, `superseded
 
 `events` are `location_fix` (with `cell`, which the checker verifies) and `region_exit` (`occurred_at_s`,
 `delivered_at_s`). `expect` holds request counts (`cell_requests_total`, `download_cycles`), debounced work runs,
-registration bounds and coverage. `cell_catalogue` values come from `contract.md` §2, except
+registration bounds and coverage. Request counts follow contract §2: only cells intersecting a 7.5 km circle
+around the position are requested (often fewer than the 9 of a full 3x3 block). `cell_catalogue` values come from `contract.md` §2, except
 `TODO-SPRINT3-FILL` entries. Do not assert exact venue counts for those cells.

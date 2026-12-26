@@ -31,10 +31,26 @@ enum class ConfidenceDto(override val wire: String) : WireEnum {
     object Serializer : WireEnumSerializer<ConfidenceDto>("Confidence", ConfidenceDto.entries, ConfidenceDto.UNKNOWN)
 }
 
+@Serializable(with = CrowdSourceDto.Serializer::class)
+enum class CrowdSourceDto(override val wire: String) : WireEnum {
+    ROVA("rova"), BESTTIME("besttime"), UNKNOWN(UNKNOWN_WIRE);
+
+    object Serializer : WireEnumSerializer<CrowdSourceDto>("CrowdSource", CrowdSourceDto.entries, CrowdSourceDto.UNKNOWN)
+}
+
+/** `TypicalWeekResponse.status` */
+@Serializable(with = TypicalWeekStatusDto.Serializer::class)
+enum class TypicalWeekStatusDto(override val wire: String) : WireEnum {
+    AVAILABLE("available"), UNAVAILABLE("unavailable"), UNKNOWN(UNKNOWN_WIRE);
+
+    object Serializer : WireEnumSerializer<TypicalWeekStatusDto>("TypicalWeekStatus", TypicalWeekStatusDto.entries, TypicalWeekStatusDto.UNKNOWN)
+}
+
 @Serializable(with = CrowdBasisDto.Serializer::class)
 enum class CrowdBasisDto(override val wire: String) : WireEnum {
     AUTHORIZED_SOURCE("authorized_source"), ROVA_CONTRIBUTOR_SAMPLE("rova_contributor_sample"),
-    HISTORICAL_MODEL("historical_model"), SIMULATED("simulated"), UNKNOWN(UNKNOWN_WIRE);
+    HISTORICAL_MODEL("historical_model"), SIMULATED("simulated"), PROVIDER_LIVE("provider_live"),
+    UNKNOWN(UNKNOWN_WIRE);
 
     object Serializer : WireEnumSerializer<CrowdBasisDto>("CrowdBasis", CrowdBasisDto.entries, CrowdBasisDto.UNKNOWN)
 }

@@ -80,10 +80,18 @@ The Sprint 2 report recorded a local run of 415 passed (`docs/backend/besttime/S
 ```
 cd backend
 scripts/with_local_pg.sh uv run pytest -q -W default \
-  tests/test_geofences.py tests/test_geofence_visits.py tests/test_location_authorization.py tests/test_crowds.py
+  tests/test_geofences.py tests/test_presence.py tests/test_presence_integration.py \
+  tests/test_location_authorization.py tests/test_crowds.py
 ```
 
-The presence and concurrency files will be named when Stage 3 adds them. `TODO-SPRINT3-FILL`: list them here.
+`test_presence.py` includes the two-connection concurrency tests (`-k first`). `test_presence_integration.py` replays
+the shared fixtures; the Android side replays them in `PresenceFixtureTest`. The restored-catalogue tests are opt-in
+and read-only:
+
+```
+scripts/with_local_pg.sh sh -c 'ROVA_CATALOGUE_DATABASE_URL="$ROVA_DATABASE_URL" uv run pytest -q \
+  tests/test_catalogue_geofences.py'
+```
 
 ### Contract, lint and migration checks
 

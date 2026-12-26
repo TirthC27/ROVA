@@ -153,6 +153,10 @@ data class CrowdConditionDto(
     @SerialName("reason") val reason: String?,
     @SerialName("as_of") val asOf: String?,
     @SerialName("valid_until") val validUntil: String?,
+    /** `rova | besttime` (0.8.0). */
+    @SerialName("source") val source: CrowdSourceDto? = null,
+    @SerialName("relative_busyness") val relativeBusyness: Int? = null,
+    @SerialName("retrieved_at") val retrievedAt: String? = null,
 )
 
 @Serializable

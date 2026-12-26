@@ -131,7 +131,7 @@ class ResponseDecodingTest {
         }
         println("Decoded $count generated responses; mappers refused ${refusedMinimal.size} minimal sample(s): $refusedMinimal")
         assertTrue("Response decoding problems:\n" + problems.joinToString("\n"), problems.isEmpty())
-        assertEquals("JSON response operations in 0.9.0", 65, jsonOperations)
+        assertEquals("JSON response operations in 0.9.0", 66, jsonOperations)
         assertEquals("decoded responses (2 per JSON response operation)", 2 * jsonOperations, count)
     }
 
@@ -270,6 +270,8 @@ class ResponseDecodingTest {
             is com.rova.core.network.dto.GeofenceCellResponseDto -> check(dto.cell.isNotBlank())
             is com.rova.core.network.dto.PresenceEventResultDto -> check(dto.serverTime.isNotBlank())
             is com.rova.core.network.dto.CommunityPresenceDto -> check(dto.destinationId.isNotBlank())
+            // BestTime typical week: no domain mapper until a screen uses it.
+            is com.rova.core.network.dto.TypicalWeekResponseDto -> check(dto.destinationId.isNotBlank())
             is List<*> -> dto.forEach(::mapToDomain)
             else -> error("No mapper exercised for ${dto::class.simpleName}")
         }

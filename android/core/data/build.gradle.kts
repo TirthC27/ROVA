@@ -6,6 +6,8 @@ plugins {
 
 android {
     namespace = "com.rova.core.data"
+    // The shared Sprint 3 geofencing fixtures (copies of backend/tests/fixtures/geofencing).
+    sourceSets.getByName("test").resources.srcDir("../location/src/test/resources")
 }
 
 dependencies {

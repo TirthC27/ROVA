@@ -39,7 +39,7 @@ private const val BEACH_LON = 73.7510
 private const val MUMBAI_LAT = 18.9270
 private const val MUMBAI_LON = 72.8327
 
-private class FakeGeofencing : PresenceGeofencing {
+internal class FakeGeofencing : PresenceGeofencing {
     val fences = linkedMapOf<String, Fence>()
     var peak = 0
 
@@ -62,7 +62,7 @@ private class FakeGeofencing : PresenceGeofencing {
     override suspend fun removeAll() = fences.clear()
 }
 
-private class FakeScheduler : PresenceScheduler {
+internal class FakeScheduler : PresenceScheduler {
     /** Pending unique work: job to delay in seconds. */
     val jobs = linkedMapOf<PresenceJob, Long>()
 
@@ -79,15 +79,20 @@ private class FakeScheduler : PresenceScheduler {
 }
 
 /** A square venue of [half] degrees around a point, with a covering monitoring circle. */
-private data class TestVenue(val id: String, val lat: Double, val lon: Double, val half: Double = 0.001, val eligible: Boolean = true) {
+internal data class TestVenue(val id: String, val lat: Double, val lon: Double, val half: Double = 0.001, val eligible: Boolean = true,
+    val radius: Int = (half * 160_000 + 50).toInt(),
+    /** GeoJSON geometry; default: a square of [half] degrees. */
+    val geometry: String? = null) {
+    private fun square() = """{"type":"Polygon","coordinates":[[[${lon - half},${lat - half}],[${lon + half},${lat - half}],
+        [${lon + half},${lat + half}],[${lon - half},${lat + half}],[${lon - half},${lat - half}]]]}"""
+
     fun json() = """{"venue_id":"$id","category":"beach","location":{"lat":$lat,"lon":$lon},
-        "geometry":{"type":"Polygon","coordinates":[[[${lon - half},${lat - half}],[${lon + half},${lat - half}],
-        [${lon + half},${lat + half}],[${lon - half},${lat + half}],[${lon - half},${lat - half}]]]},
+        "geometry":${geometry ?: square()},
         "boundary_type":"mapped","boundary_confidence":"high","boundary_version":"$VERSION",
-        "contribution_eligible":$eligible,"monitoring":{"center":{"lat":$lat,"lon":$lon},"radius_m":${(half * 160_000 + 50).toInt()}}}"""
+        "contribution_eligible":$eligible,"monitoring":{"center":{"lat":$lat,"lon":$lon},"radius_m":$radius}}"""
 }
 
-private class Backend : Dispatcher() {
+internal class Backend : Dispatcher() {
     val venues = mutableListOf<TestVenue>()
     val cellRequests = mutableListOf<String>()
     val events = mutableListOf<String>()
@@ -96,6 +101,7 @@ private class Backend : Dispatcher() {
     var presenceOverride: MockResponse? = null
     var presenceStatus = "accepted"
     var serverTime = "2026-12-17T10:00:00Z"
+    var statusFor: ((String) -> String)? = null
 
     override fun dispatch(request: RecordedRequest): MockResponse {
         val path = request.url.encodedPath
@@ -120,7 +126,7 @@ private class Backend : Dispatcher() {
         val eventId = Regex("\"event_id\":\"([^\"]+)\"").find(sent)!!.groupValues[1]
         return json(
             200,
-            """{"event_id":"$eventId","status":"$presenceStatus","expires_at":null,"next_heartbeat_seconds":1800,"server_time":"$serverTime"}""",
+            """{"event_id":"$eventId","status":"${statusFor?.invoke(sent) ?: presenceStatus}","expires_at":null,"next_heartbeat_seconds":1800,"server_time":"$serverTime"}""",
         )
     }
 }

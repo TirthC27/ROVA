@@ -379,6 +379,22 @@ def cell_of(lat: float, lon: float) -> str:
     return f"g1:{math.floor((lat + 90) * 10)}:{math.floor((lon + 180) * 10)}"
 
 
+def requested_cells(lat: float, lon: float, radius_m: float = 7500.0) -> set[str]:
+    """Contract §2: every cell that intersects a circle of regional radius + 2500 m around the position."""
+    out = set()
+    for a in range(math.floor((lat + 90) * 10) - 2, math.floor((lat + 90) * 10) + 3):
+        for b in range(math.floor((lon + 180) * 10) - 2, math.floor((lon + 180) * 10) + 3):
+            south, west = a / 10 - 90, b / 10 - 180
+            y, x = min(max(lat, south), south + 0.1), min(max(lon, west), west + 0.1)
+            h = (
+                math.sin(math.radians(y - lat) / 2) ** 2
+                + math.cos(math.radians(lat)) * math.cos(math.radians(y)) * math.sin(math.radians(x - lon) / 2) ** 2
+            )
+            if 2 * 6_371_008.8 * math.asin(math.sqrt(h)) <= radius_m:
+                out.add(f"g1:{a}:{b}")
+    return out
+
+
 def neighbourhood(c: str) -> set[str]:
     _, a, b = c.split(":")
     a, b = int(a), int(b)
@@ -404,11 +420,21 @@ def check_regional(doc: dict) -> None:
             for n in exp.get(key, []):
                 check(n in names, f"{sid}: unknown named venue {n}")
         fixes = [e for e in sc["events"] if e["type"] == "location_fix"]
-        if sid in ("R05_download_required_after_exit", "R06_no_network", "R07_repeated_exit_callbacks"):
-            check(exp.get("cell_requests_total") in (0, 9), f"{sid}: one neighbourhood refresh is 9 cells")
-            check(len(neighbourhood(fixes[-1]["cell"])) == 9, f"{sid}: neighbourhood size")
-        if sid == "R03_mumbai_to_goa_without_opening_rova":
-            check(exp["cell_requests_total"] == 2 * 9, "R03: two uncached neighbourhoods")
+        if sid in (
+            "R03_mumbai_to_goa_without_opening_rova",
+            "R05_download_required_after_exit",
+            "R06_no_network",
+            "R07_repeated_exit_callbacks",
+            "R08_late_callback",
+        ):
+            have, needed = set(sc["initial"]["cached_cells"]["cells"]), 0
+            for fix in fixes:
+                missing = requested_cells(fix["lat"], fix["lon"]) - have
+                needed, have = needed + len(missing), have | missing
+            if sid == "R06_no_network":
+                check(exp["coverage_unavailable_cells"] == needed, f"{sid}: uncached cells are {needed}")
+            else:
+                check(exp["cell_requests_total"] == needed, f"{sid}: uncached cells to request are {needed}")
         if sid == "R08_late_callback":
             check(
                 neighbourhood(fixes[-1]["cell"]).isdisjoint(neighbourhood("g1:1055:2537")),
