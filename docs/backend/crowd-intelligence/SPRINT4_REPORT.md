@@ -250,7 +250,7 @@ Run on `7d6176d`. The tree at `dbb0484` is the same (`dbb0484` is an empty recor
 | Android unit tests (`testDebugUnitTest`, `testDemoDebugUnitTest`, `testLiveDebugUnitTest`, `verifyContractPin`) | 833 tests, 0 failures, 3 skipped (`core/maps`: ManifestMappingTest, LocalPlacesTest, StreetGraphTest) | VERIFY.md, `.runtime/verify/android.log` |
 | Debug APKs | `app-demo-debug.apk` and `app-live-debug.apk` built | VERIFY.md |
 | Cost model reproduction | Sprint 2 rows reproduced exactly (100 MAU concentrated: naive 2,220; B 707 and 602; shared 742) | `cost_projection.json` (Sprint 2), `c558c76` |
-| Secret scan over the branch diff | Counts only, in the commit that adds this report (section 14) | step g-docs |
+| Secret scan over the branch diff | Counts only, recorded in commit a825e81 message | step g-docs |
 | Emulator, instrumented, visual, lint, release and private-flavor checks | **Not run** (no emulator or device; see section 16) | VERIFY.md |
 | BestTime calls during Sprint 4 | 0. Keys unset for test runs. `besttime_usage`, `besttime_venues` and `besttime_venue_mappings` had 0 rows after the benchmark | VERIFY.md, BENCHMARK_RESULTS.md |
 
