@@ -30,11 +30,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,9 +50,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rova.core.brand.RovaWordmark
+import com.rova.core.common.attribution.OpenDataAttribution
+import com.rova.core.designsystem.R as DsR
 import com.rova.core.designsystem.component.RovaBackground
 import com.rova.core.designsystem.component.RovaCard
 import com.rova.core.designsystem.component.RovaCompactDialog
+import com.rova.core.designsystem.component.crowdStateLabel
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.maps.MapCamera
 import com.rova.core.maps.MapPin
@@ -60,16 +63,18 @@ import com.rova.core.maps.MapSource
 import com.rova.core.maps.RovaMapContent
 import com.rova.core.maps.ui.RovaMap
 import com.rova.core.model.CrowdClassification
-import com.rova.core.model.CrowdLevel
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdDisplayState
+import com.rova.core.model.CrowdLevel
 import com.rova.core.model.Destination
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.Photo
-import com.rova.core.common.attribution.OpenDataAttribution
+import com.rova.core.model.creditsBestTime
+import com.rova.core.model.displayState
 import com.rova.core.ui.OpenDataNotice
 import com.rova.core.ui.SourceAttributionCredit
-import com.rova.core.ui.hasOpenDataNotice
 import com.rova.core.ui.UiStateContent
+import com.rova.core.ui.hasOpenDataNotice
 
 data class DestinationActions(
     val onBack: () -> Unit,
@@ -236,7 +241,7 @@ internal fun DestinationContent(preview: String?, destination: Destination, acti
                         Text(stringResource(R.string.destination_crowd_now), style = t.label)
                         val level = crowdDisplay(destination.crowd).level
                         Meter(level, Modifier.fillMaxWidth().height(if (compact) 15.dp else 20.dp))
-                        Text(if (level == null) LevelLabel(null) else stringResource(R.string.crowd_category, LevelLabel(level)),
+                        Text(if (level == null) crowdStateLabel(destination.crowd.displayState()) else stringResource(R.string.crowd_category, LevelLabel(level)),
                             style = t.titleSmall, color = if (level == CrowdLevel.HIGH) RovaTheme.semantic.error else c.textPrimary)
                         CrowdStatus(destination.crowd)
                     }
@@ -331,16 +336,23 @@ private fun Footsteps() {
     }
 }
 
+/** Provenance under the crowd value: how it was obtained and whom to credit. */
 @Composable
 internal fun CrowdStatus(crowd: CrowdCondition?) {
-    if (crowdDisplay(crowd).level == null) return
+    val state = crowd.displayState()
     val status = when {
-        crowdDisplay(crowd).stale -> R.string.crowd_stale
-        crowd?.classification == CrowdClassification.ESTIMATED -> R.string.crowd_estimate
-        crowd?.classification == CrowdClassification.PREDICTED -> R.string.crowd_prediction
-        else -> return
+        state is CrowdDisplayState.Live -> stringResource(DsR.string.rova_ds_crowd_live)
+        state is CrowdDisplayState.Typical && state.liveTemporarilyUnavailable ->
+            stringResource(DsR.string.rova_ds_crowd_temporarily_unavailable)
+        state !is CrowdDisplayState.Rova -> null
+        crowd?.classification == CrowdClassification.ESTIMATED -> stringResource(R.string.crowd_estimate)
+        crowd?.classification == CrowdClassification.PREDICTED -> stringResource(R.string.crowd_prediction)
+        else -> null
     }
-    Text(stringResource(status), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
+    val credit = if (crowd.creditsBestTime()) stringResource(DsR.string.rova_ds_crowd_besttime_credit) else null
+    val parts = listOfNotNull(status, credit)
+    if (parts.isEmpty()) return
+    Text(parts.joinToString(" · "), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
 }
 
 @Composable
@@ -351,8 +363,16 @@ internal fun RelatedDestinationCard(item: DestinationSummary, width: androidx.co
         Column(Modifier.fillMaxWidth().height(53.dp).padding(horizontal = 9.dp), verticalArrangement = Arrangement.SpaceEvenly) {
             Text(item.name, style = RovaTheme.typography.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Meter(level, Modifier.weight(1f).height(12.dp), 6)
-                LevelPill(level)
+                val state = item.crowd.displayState()
+                val credit = if (item.crowd.creditsBestTime()) stringResource(DsR.string.rova_ds_crowd_besttime_credit) else null
+                if (level == null && state != CrowdDisplayState.Unavailable) {
+                    Text(listOfNotNull(crowdStateLabel(state), credit).joinToString(" · "),
+                        style = RovaTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                } else {
+                    if (credit == null) Meter(level, Modifier.weight(1f).height(12.dp), 6)
+                    LevelPill(level)
+                    credit?.let { Text(it, style = RovaTheme.typography.labelSmall, maxLines = 1) }
+                }
             }
         }
     }

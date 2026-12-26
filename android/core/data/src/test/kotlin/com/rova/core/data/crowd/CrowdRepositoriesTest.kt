@@ -9,6 +9,7 @@ import com.rova.core.data.testing.error
 import com.rova.core.data.testing.json
 import com.rova.core.data.testing.noContent
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.GeoBounds
@@ -88,9 +89,9 @@ class CrowdRepositoriesTest {
                     """"availability":"no_candidates","freshness":${Fixtures.freshness()}}""",
             ),
         )
-        assertTrue(repository.quietNearby(AreaSelection.None, referenceDestinationId = "d1") is DataResult.Success)
+        assertTrue(repository.quietNearby(AreaSelection.None, referenceDestinationId = "d1", fetch = CrowdFetch.CACHE) is DataResult.Success)
         assertEquals("d1", h.takeRequest().url.queryParameter("destination_id"))
-        assertTrue(repository.quietNearby(AreaSelection.None) is DataResult.Failure)
+        assertTrue(repository.quietNearby(AreaSelection.None, null, CrowdFetch.CACHE) is DataResult.Failure)
         assertEquals(2, server.requestCount)
 
         server.enqueue(error(403, ApiErrorCodes.PLUS_REQUIRED))

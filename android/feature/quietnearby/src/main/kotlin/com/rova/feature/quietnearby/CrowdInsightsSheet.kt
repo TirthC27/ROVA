@@ -48,6 +48,7 @@ import com.rova.core.designsystem.component.RovaSegmentedControl
 import com.rova.core.designsystem.component.RovaSkeleton
 import com.rova.core.designsystem.component.crowdColor
 import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.PredictionDay
@@ -130,6 +131,7 @@ fun CrowdInsightsSheet(
                         Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(place.name, style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary)
                             CrowdSummary(place.crowd)
+                            place.community?.let { CommunityLine(it) }
                         }
                         ForecastSlot(state, place.timezone, onSelectDay, onRetry, onUpgrade, actions.onSignIn)
                     }
@@ -137,6 +139,20 @@ fun CrowdInsightsSheet(
             }
         }
     }
+}
+
+@Composable
+private fun CommunityLine(band: CommunityBand) {
+    val range = when (band) {
+        CommunityBand.FROM_10 -> R.string.ci_community_band_10
+        CommunityBand.FROM_25 -> R.string.ci_community_band_25
+        CommunityBand.FROM_100 -> R.string.ci_community_band_100
+    }
+    Text(
+        stringResource(R.string.ci_community_activity, stringResource(range)),
+        style = RovaTheme.typography.labelSmall,
+        color = RovaTheme.colors.textSecondary,
+    )
 }
 
 @Composable

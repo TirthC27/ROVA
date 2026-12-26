@@ -6,6 +6,7 @@ import com.rova.core.model.AccountPreferences
 import com.rova.core.model.AppNotification
 import com.rova.core.model.Area
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.CommunityExperienceSummary
 import com.rova.core.model.CommunityFootprint
 import com.rova.core.model.CommunityFootprintSort
@@ -18,6 +19,7 @@ import com.rova.core.model.CreatorOverview
 import com.rova.core.model.CreatorRewards
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
@@ -125,7 +127,16 @@ interface CrowdRepository {
     suspend fun heatmap(bounds: GeoBounds): DataResult<List<CrowdHeatCell>>
 
     /** GET /quiet-nearby. Uses [referenceDestinationId] when given, otherwise the area's coordinates. */
-    suspend fun quietNearby(area: AreaSelection, referenceDestinationId: EntityId? = null): DataResult<QuietNearbyResult>
+    suspend fun quietNearby(area: AreaSelection, referenceDestinationId: EntityId?, fetch: CrowdFetch): DataResult<QuietNearbyResult>
+
+    /**
+     * `fetch=demand` for the one destination the user opened: the server may spend provider credits.
+     * Every other read is cache-only.
+     */
+    suspend fun requestCondition(destinationId: EntityId): DataResult<CrowdCondition>
+
+    /** Null when there is nothing to show (disabled, below threshold or unknown). */
+    suspend fun communityPresence(destinationId: EntityId): DataResult<CommunityBand?>
 
     /** GET /crowds/predictions (Plus). 403 plus_required maps to RovaError.Forbidden. */
     suspend fun forecast(destinationId: EntityId, day: PredictionDay = PredictionDay.TODAY): DataResult<CrowdForecast>

@@ -18,8 +18,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,20 +30,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.SavedStateHandle
-import com.rova.core.data.repository.CrowdRepository
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.rova.core.brand.RovaBrandMark
 import com.rova.core.brand.RovaWordmark
 import com.rova.core.common.config.AppConfig
 import com.rova.core.common.result.DataResult
+import com.rova.core.data.repository.CrowdRepository
 import com.rova.core.data.repository.DestinationRepository
 import com.rova.core.data.repository.MapRegionRepository
 import com.rova.core.designsystem.component.RovaBackground
+import com.rova.core.designsystem.component.crowdStateLabel
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.maps.MapCamera
 import com.rova.core.maps.MapPin
@@ -52,8 +53,10 @@ import com.rova.core.maps.OfflineRegionManager
 import com.rova.core.maps.RovaMapContent
 import com.rova.core.maps.ui.RovaMap
 import com.rova.core.model.Coordinates
+import com.rova.core.model.CrowdDisplayState
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.DestinationSummary
+import com.rova.core.model.displayState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -256,7 +259,10 @@ internal fun MapDiscoveryScreen(onBack: () -> Unit, onDetails: (String) -> Unit,
                             PlacePhoto(place.coverPhoto, place.name, Modifier.fillMaxWidth(.37f).fillMaxHeight(.92f).clip(RoundedCornerShape(22.dp)))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(place.name, style = RovaTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                LevelPill(crowd.level, dot = true)
+                                val crowdState = place.crowd.displayState()
+                                if (crowd.level == null && crowdState != CrowdDisplayState.Unavailable) {
+                                    Text(crowdStateLabel(crowdState), style = RovaTheme.typography.labelSmall)
+                                } else LevelPill(crowd.level, dot = true)
                                 CrowdStatus(place.crowd)
                                 Text(stringResource(R.string.discovery_details), style = RovaTheme.typography.label)
                             }
