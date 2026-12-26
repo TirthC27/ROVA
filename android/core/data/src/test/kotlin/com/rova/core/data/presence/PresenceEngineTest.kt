@@ -189,7 +189,10 @@ class PresenceEngineTest {
         account = h.account,
         clock = h.dataClock,
         eventIds = { "00000000-0000-0000-0000-%012d".format(++ids) },
+        revokedOnDevice = { revoked },
     )
+
+    private var revoked = false
 
     private var fixAge = 0L
     private val engine by lazy { engine() }
@@ -229,6 +232,25 @@ class PresenceEngineTest {
     }
 
     private fun test(block: suspend () -> Unit) = runBlocking { block() }
+
+    // ---- Withdrawal ----
+
+    @Test
+    fun aWithdrawalTheServerNeverReceivedIsNotUndone() = test {
+        monitoring()
+        revoked = true
+        engine.withdraw()
+        geofencing.fences.clear()
+        scheduler.jobs.clear()
+
+        // The PUT failed, so the server still reports granted and adult.
+        engine.onAppStart()
+        engine.onResume()
+
+        assertFalse(state().authorized)
+        assertTrue(geofencing.fences.isEmpty())
+        assertTrue(scheduler.jobs.isEmpty())
+    }
 
     // ---- Visit, dwell and heartbeat ----
 

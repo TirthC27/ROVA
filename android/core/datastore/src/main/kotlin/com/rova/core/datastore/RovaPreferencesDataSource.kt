@@ -45,6 +45,8 @@ class RovaPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setCrowdContributionConsent(granted: Boolean) = edit { it[Keys.CrowdContributionConsent] = granted }
 
+    suspend fun setContributionRevoked(revoked: Boolean) = edit { it[Keys.ContributionRevoked] = revoked }
+
     suspend fun setIntroCompleted(completed: Boolean) = edit { it[Keys.IntroCompleted] = completed }
 
     suspend fun setNameConfirmed(confirmed: Boolean) = edit { it[Keys.NameConfirmed] = confirmed }
@@ -83,6 +85,7 @@ class RovaPreferencesDataSource(private val dataStore: DataStore<Preferences>) {
         val VisualTheme = stringPreferencesKey("visual_theme")
         val Appearance = stringPreferencesKey("appearance")
         val CrowdContributionConsent = booleanPreferencesKey("crowd_contribution_consent")
+        val ContributionRevoked = booleanPreferencesKey("contribution_revoked")
         val IntroCompleted = booleanPreferencesKey("intro_completed")
         val NameConfirmed = booleanPreferencesKey("name_confirmed")
         val ThemeChosen = booleanPreferencesKey("theme_chosen")
@@ -137,6 +140,7 @@ private fun Preferences.toLocalPreferences(): LocalPreferences {
             permissionsExplained = this[keys.PermissionsExplained] ?: false,
         ),
         lastManualArea = manualArea(),
+        contributionRevoked = this[keys.ContributionRevoked] ?: false,
     )
 }
 

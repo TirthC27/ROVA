@@ -124,6 +124,7 @@ class AccountRepositoriesTest {
         // Venue monitoring stops on the device even when the request cannot be sent.
         assertEquals(1, withdrawals)
         assertFalse(preferences.data.first().crowdContributionConsent)
+        assertTrue(preferences.data.first().contributionRevoked)
 
         assertEquals(DataResult.Failure(RovaError.Offline), repository.setConsent(ConsentPurpose.LOCATION_CONTRIBUTION, true, "2026-12"))
         assertFalse(preferences.data.first().crowdContributionConsent)
@@ -134,6 +135,7 @@ class AccountRepositoriesTest {
         val profile = (repository.setConsent(ConsentPurpose.LOCATION_CONTRIBUTION, true, "2026-12") as DataResult.Success).data
         assertTrue(profile.consent(ConsentPurpose.LOCATION_CONTRIBUTION)!!.granted)
         assertTrue(preferences.data.first().crowdContributionConsent)
+        assertFalse(preferences.data.first().contributionRevoked)
         val put = harness.takeRequest()
         assertEquals("/api/v1/me/location-authorization", put.url.encodedPath)
         assertEquals("{\"granted\":true,\"disclosure_version\":\"2026-12\"}", put.body!!.utf8())

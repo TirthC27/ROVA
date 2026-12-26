@@ -6,6 +6,7 @@ import com.rova.core.common.dispatchers.ApplicationScope
 import com.rova.core.common.result.DataResult
 import com.rova.core.data.cache.DataClock
 import com.rova.core.data.session.AccountState
+import com.rova.core.datastore.RovaPreferencesDataSource
 import com.rova.core.location.device.RawFix
 import com.rova.core.network.call.safeApiCall
 import com.rova.core.network.dto.AuthorizationStatusDto
@@ -19,6 +20,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
@@ -69,6 +71,7 @@ class VenuePresenceController @Inject internal constructor(
     boundaries: Lazy<GeofenceService>,
     account: AccountState,
     clock: DataClock,
+    private val preferences: RovaPreferencesDataSource,
     @ApplicationScope private val scope: CoroutineScope,
 ) : VenuePresence {
 
@@ -90,15 +93,29 @@ class VenuePresenceController @Inject internal constructor(
             boundaries = boundaries.get(),
             account = account,
             clock = clock,
+            revokedOnDevice = ::revokedOnDevice,
         )
     }
 
-    override suspend fun setup(): DataResult<VenuePresenceSetup> =
-        safeApiCall({ profile.get().getLocationAuthorization() }) { it.toSetup() }
+    private suspend fun revokedOnDevice(): Boolean = preferences.data.first().contributionRevoked
 
-    override suspend fun authorize(disclosureVersion: String): DataResult<VenuePresenceSetup> = safeApiCall({
-        profile.get().setLocationAuthorization(LocationAuthorizationUpdateDto(true, disclosureVersion, age18OrOver = true))
-    }) { it.toSetup() }
+    override suspend fun setup(): DataResult<VenuePresenceSetup> {
+        val result = safeApiCall({ profile.get().getLocationAuthorization() }) { it.toSetup() }
+        // A withdrawal the server has not received still shows as off, so it can be granted again.
+        return if (result is DataResult.Success && revokedOnDevice()) {
+            DataResult.Success(result.data.copy(authorized = false))
+        } else {
+            result
+        }
+    }
+
+    override suspend fun authorize(disclosureVersion: String): DataResult<VenuePresenceSetup> {
+        val result = safeApiCall({
+            profile.get().setLocationAuthorization(LocationAuthorizationUpdateDto(true, disclosureVersion, age18OrOver = true))
+        }) { it.toSetup() }
+        if (result is DataResult.Success && result.data.authorized) preferences.setContributionRevoked(false)
+        return result
+    }
 
     @Volatile
     private var lastForegroundCheck = 0L

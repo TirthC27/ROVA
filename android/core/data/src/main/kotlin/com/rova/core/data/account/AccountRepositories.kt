@@ -118,6 +118,8 @@ internal class NetworkProfileRepository @Inject constructor(
         if (contribution) {
             if (!granted) {
                 setLocalContributionConsent(false)
+                // Kept until a grant on this device, so a failed request cannot restart monitoring.
+                setContributionRevoked(true)
                 // Monitoring stops on the device before the request, so it also stops offline.
                 presence.get().withdraw()
             }
@@ -125,6 +127,7 @@ internal class NetworkProfileRepository @Inject constructor(
             val update = com.rova.core.network.dto.LocationAuthorizationUpdateDto(granted, policyVersion)
             val result = safeApiCall({ service.setLocationAuthorization(update) }) { it }
             if (result is DataResult.Failure) return result
+            if (granted) setContributionRevoked(false)
             val refreshed = refreshProfile()
             if (granted && refreshed is DataResult.Success) {
                 setLocalContributionConsent(refreshed.data.consent(purpose)?.granted == true)
@@ -155,9 +158,15 @@ internal class NetworkProfileRepository @Inject constructor(
         return result.mapSafely { it.toDomain() }
     }
 
-    private suspend fun setLocalContributionConsent(granted: Boolean) {
+    private suspend fun setLocalContributionConsent(granted: Boolean) =
+        storeQuietly { preferences.setCrowdContributionConsent(granted) }
+
+    private suspend fun setContributionRevoked(revoked: Boolean) =
+        storeQuietly { preferences.setContributionRevoked(revoked) }
+
+    private suspend fun storeQuietly(write: suspend () -> Unit) {
         try {
-            preferences.setCrowdContributionConsent(granted)
+            write()
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {

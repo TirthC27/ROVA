@@ -50,6 +50,8 @@ internal class PresenceEngine(
     private val account: AccountState,
     private val clock: DataClock,
     private val eventIds: () -> String = { UUID.randomUUID().toString() },
+    /** Withdrawn on this device, whatever the server still says. */
+    private val revokedOnDevice: suspend () -> Boolean = { false },
 ) {
     private val mutex = Mutex()
     private val downloads = Mutex()
@@ -89,6 +91,8 @@ internal class PresenceEngine(
     suspend fun enable() {
         if (!permissions.canMonitor()) return
         transaction {
+            // Read under the lock: a concurrent withdrawal either sets this first or clears after us.
+            if (revokedOnDevice()) return@transaction
             s.authorized = true
             schedule(PresenceJob.REGION, policy = JobPolicy.KEEP)
         }
