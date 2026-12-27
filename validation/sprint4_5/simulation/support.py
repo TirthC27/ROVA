@@ -30,10 +30,14 @@ EXPECTED_FINGERPRINT = "d952245c2342e4a173266f41e727d8aa"  # results/db_state.js
 EXPECTED_ACTIVE_VENUES = 1199311
 
 
-def _post(url: str, body: dict | None, token: str | None = None, method: str = "POST") -> tuple[int, dict]:
+def _post(
+    url: str, body: dict | None, token: str | None = None, method: str = "POST", source: str | None = None
+) -> tuple[int, dict]:
     headers = {"Accept": "application/json", "Content-Type": "application/json"}
     if token:
         headers["Authorization"] = "Bearer " + token
+    if source:
+        headers["X-Forwarded-For"] = source  # E-06: one address per synthetic user behind a trusted proxy
     req = urllib.request.Request(url, data=json.dumps(body or {}).encode(), method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 - loopback only, checked by caller
@@ -52,6 +56,12 @@ def _loopback(base: str) -> None:
         raise SystemExit("refused: not a loopback base URL")
 
 
+def _source(label: str) -> str:
+    from synthetic_traffic import _synthetic_address
+
+    return _synthetic_address(label)
+
+
 def cmd_accounts(a: argparse.Namespace) -> int:
     _loopback(a.base_url)
     base = a.base_url.rstrip("/")
@@ -59,11 +69,12 @@ def cmd_accounts(a: argparse.Namespace) -> int:
     labels = [u["label"] for u in plan["users"]]
     out, failed = [], Counter()
     for label in labels:
-        status, body = _post(f"{base}/__test__/id_token", {"sub": SUB_PREFIX + label})
+        source = _source(label) if getattr(a, "spread_sources", False) else None
+        status, body = _post(f"{base}/__test__/id_token", {"sub": SUB_PREFIX + label}, source=source)
         if status != 200:
             failed[f"id_token:{status}"] += 1
             continue
-        status, body = _post(f"{base}{API}/auth/google", {"id_token": body["id_token"]})
+        status, body = _post(f"{base}{API}/auth/google", {"id_token": body["id_token"]}, source=source)
         if status != 200:
             failed[f"sign_in:{status}"] += 1
             continue
@@ -73,6 +84,7 @@ def cmd_accounts(a: argparse.Namespace) -> int:
             {"granted": True, "disclosure_version": DISCLOSURE, "age_18_or_over": True},
             token,
             method="PUT",
+            source=source,
         )
         if status != 200:
             failed[f"authorize:{status}"] += 1
@@ -223,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--base-url", default="http://127.0.0.1:8765")
     p.add_argument("--plan", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--spread-sources", action="store_true", help="one X-Forwarded-For address per user (E-06)")
     p.set_defaults(fn=cmd_accounts)
     s = sub.add_parser("snapshot")
     s.add_argument("--db", default="rova_s45")

@@ -109,8 +109,21 @@ Measured planning values, recorded beside the planning assumptions in `simulatio
 
 ## Limits of the validation harness (Sprint 4.5)
 
-* The harness clock offset moves only `presence.utcnow`. BestTime budgets, live freshness and the per-hour marker use
-  the real clock. A compressed 30-day replay therefore shares one real day's credit budget.
+* Resolved (Sprint 4.5 final). The harness clock now moves every app module that reads `app.core.db.utcnow`, and the
+  replay runs in simulated-time order with `--simulated-clock` (see below). The production code path is unchanged.
 * The Ruff configuration of `backend/pyproject.toml` applies to this tree only when run with `--config`. Lint runs
   outside CI. The 32 remaining findings are E501 long string literals and security-rule hits on deliberate local
   commands and constant SQL in the harness. See `docs/validation/SPRINT4_5_INTEGRATED_VALIDATION_REPORT.md`, DEF-18.
+
+## Sprint 4.5 final: simulated clock, rate-limit replay, budget allocation
+
+```sh
+# 30-day Profile A or B on the simulated clock, demand-based Quiet Nearby (Android hero), mock provider only
+validation/sprint4_5/simulation/run_simulated_replay.sh <run> A 0      # A or B; protected share 0, 0.25, 0.5, 0.75
+# E-06 rate-limit replay: rate limits on, one X-Forwarded-For address per user, trusted proxy 127.0.0.1
+validation/sprint4_5/simulation/run_ratelimit_replay.sh <run>
+```
+
+Each run writes `besttime_usage.csv` (simulated timestamps, trigger, status, credits) before cleanup. Cleanup and integrity
+checks follow. Set `EVIDENCE` (or `SRC_PLAN`) to the validation evidence directory, which holds the plans.
+The harness default state directory is `$ROVA_HARNESS_WORKDIR` (default `rova-sprint4-5-fix/harness`), never `evidence/e2e`.

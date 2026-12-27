@@ -306,25 +306,31 @@ async def limits(x: Run) -> None:
     spoofed = await until_429(100, lambda i: login(i, {"X-Forwarded-For": f"203.0.113.{i}"}))
     x.note("with a different X-Forwarded-For per request (loopback is a trusted proxy): first 429", spoofed)
 
-    # Anonymous demand against the per-IP paid-trigger limit, as production starts uvicorn (all proxies trusted).
+    # DEF-03 authenticated check (Sprint 4.5). A signed-in user asks for paid demand. No proxy is trusted
+    # (FORWARDED_ALLOW_IPS=""), so X-Forwarded-For must not change the address the per-IP limit counts against.
     x.h.stop()
-    x.h.start(extra={"FORWARDED_ALLOW_IPS": "*"})
+    x.h.start(extra={"FORWARDED_ALLOW_IPS": ""})
     venues = await x.crowd_venues(6)
     previous = (await x.test("settings", besttime_ip_hourly_triggers=2))["previous"]
-    got = [await x.conditions(v["id"], "demand") for v in venues[:4]]
+    got = [await x.conditions(v["id"], "demand", user=u) for v in venues[:4]]
     plain = sum(c["source"] == "besttime" for c in got)
     await x.clean()
-    got = []
+    spoofed_items = []
     for i, v in enumerate(venues[:4]):
         r = await x.call(
             "GET",
             f"{API}/crowds/conditions?destination_id={v['id']}&fetch=demand",
+            u,
             headers={"X-Forwarded-For": f"198.51.100.{i}"},
         )
-        got.append(r.json()["items"][0])
-    spoof = sum(c["source"] == "besttime" for c in got)
-    x.note("paid retrievals of 4 venues with a per-IP limit of 2", {"same address": plain, "spoofed header": spoof})
-    x.check("per-IP paid-trigger limit cannot be bypassed with X-Forwarded-For", spoof <= plain, [plain, spoof])
+        spoofed_items.append(r.json()["items"][0])
+    spoof = sum(c["source"] == "besttime" for c in spoofed_items)
+    x.note("signed-in paid retrievals of 4 venues, per-IP limit 2", {"same address": plain, "spoofed header": spoof})
+    x.check(
+        "per-IP paid-trigger limit cannot be bypassed with X-Forwarded-For",
+        spoof <= plain and plain <= 2,
+        [plain, spoof],
+    )
     await x.clean()
     # The global budget must hold regardless of addresses.
     await x.test("settings", besttime_forecast_daily_limit=3)
@@ -332,6 +338,7 @@ async def limits(x: Run) -> None:
         await x.call(
             "GET",
             f"{API}/crowds/conditions?destination_id={v['id']}&fetch=demand",
+            u,
             headers={"X-Forwarded-For": f"192.0.2.{i}"},
         )
     x.check("global daily budget holds with spoofed addresses", await x.credits() <= 3, await x.credits())

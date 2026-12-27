@@ -459,7 +459,26 @@ def check_target(base: str, provider_mode: str, allow_non_local: bool) -> None:
         raise SystemExit("refused: base URL is not loopback; pass --allow-non-local only for a disposable test API")
 
 
+def _synthetic_address(label: str) -> str:
+    """A stable documentation-range style source per synthetic user (RFC 5737 is not used: the proxy trusts any value)."""
+    import hashlib
+
+    h = hashlib.sha256(label.encode()).digest()
+    return f"10.{h[0]}.{h[1]}.{max(1, h[2])}"
+
+
+def set_clock(base: str, when: datetime) -> None:
+    """Move the harness server clock (test process only) to `when`."""
+    offset = int(round((when - datetime.now(UTC)).total_seconds()))
+    status, _, _, _ = send(base, "POST", "/__test__/clock", None, {"offset_seconds": offset}, None)
+    if status != 200:
+        raise SystemExit(f"clock control failed: {status}")
+
+
 def run_replay(plan: dict, accounts: dict[str, str], base: str, args) -> dict:
+    spread_sources = bool(getattr(args, "spread_sources", False))
+    simulated = bool(getattr(args, "simulated_clock", False))
+    sim: dict = {"now": None}  # simulated instant of the event being sent (simulated-clock mode only)
     boundary: dict[str, str] = {}
     etags: dict[tuple[str, str], str] = {}
     lock = threading.Lock()
@@ -478,11 +497,13 @@ def run_replay(plan: dict, accounts: dict[str, str], base: str, args) -> dict:
                         records.append({"kind": e["kind"], "status": "skipped_no_boundary", "ms": 0.0, "bytes": 0})
                     continue
                 body["boundary_version"] = bv
-                body["observation_window"] = _floor_300(datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+                body["observation_window"] = _floor_300((sim["now"] or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ"))
             extra = {}
             cell = e["params"].get("cell") if e["params"] and e["kind"] == "geofence_cell" else None
             if cell and e["revalidate"] and (user["label"], cell) in etags:
                 extra["If-None-Match"] = etags[(user["label"], cell)]
+            if spread_sources:
+                extra = {**extra, "X-Forwarded-For": _synthetic_address(user["label"])}
             status, payload, hdrs, ms = send(base, e["method"], e["path"], e["params"], body, token, extra)
             if cell and status == 200:
                 with lock:
@@ -524,8 +545,26 @@ def run_replay(plan: dict, accounts: dict[str, str], base: str, args) -> dict:
             with lock:
                 records.append(rec)
 
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        list(pool.map(run_user, plan["users"]))
+    if not simulated:
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            list(pool.map(run_user, plan["users"]))
+    else:
+        # Sprint 4.5 simulated clock: every event runs at its own planned instant, in global time order, so the
+        # daily and monthly BestTime windows, live freshness, cooldowns and presence expiry see simulated time.
+        base_dt = datetime.fromisoformat(plan["clock_base_utc"].replace("Z", "+00:00"))
+        ordered = sorted(
+            ((float(e["t"]), u["label"], e) for u in plan["users"] for e in u["events"]), key=lambda x: x[0]
+        )
+        current = None
+        for t, label, e in ordered:
+            when = base_dt + timedelta(seconds=t)
+            if current != when:
+                set_clock(base, when)
+                current = when
+            sim["now"] = when
+            run_user({"label": label, "events": [e]})
+        sim["now"] = None
+        set_clock(base, datetime.now(UTC))  # back to real time before the caller's next step
     return {"records": records, "contributors": sorted(contributors)}
 
 
@@ -695,6 +734,16 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--provider-mode", default="", help="must be 'mock'")
     r.add_argument("--allow-non-local", action="store_true")
     r.add_argument("--workers", type=int, default=4)
+    r.add_argument(
+        "--simulated-clock",
+        action="store_true",
+        help="sequential replay on a controlled harness clock (Sprint 4.5 clock fix); harness server only",
+    )
+    r.add_argument(
+        "--spread-sources",
+        action="store_true",
+        help="send each synthetic user from its own X-Forwarded-For address (needs a trusted loopback proxy, E-06)",
+    )
     r.add_argument("--db-snapshot-before")
     r.add_argument("--db-snapshot-after")
     r.add_argument("--out", help="metrics JSON, outside the repository (required unless --dry-run)")
