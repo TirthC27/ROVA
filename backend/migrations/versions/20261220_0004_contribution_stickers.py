@@ -14,8 +14,11 @@ def upgrade() -> None:
     if any("location_contribution" in c["sqltext"] for c in checks):
         op.execute("DELETE FROM user_consents WHERE purpose = 'location_contribution'")
         op.drop_constraint(op.f("ck_user_consents_purpose"), "user_consents", type_="check")
-        op.create_check_constraint("purpose", "user_consents",
-                                   "purpose in ('location','community_sharing','crowd_alerts','push_notifications')")
+        op.create_check_constraint(
+            "purpose",
+            "user_consents",
+            "purpose in ('location','community_sharing','crowd_alerts','push_notifications')",
+        )
     for table in ("local_awareness_reports", "footprints"):
         if any(c["name"] == "sticker_id" for c in inspector.get_columns(table)):
             continue

@@ -1,7 +1,8 @@
 # Sprint 4 report: crowd intelligence, data fallback and Quiet Nearby
 
-**Status: implemented on branch `backend/sprint4-crowd-intelligence`, not pushed, not merged.** Base `0a09253` (PR #7).
-Pull request, CI results and release gates are recorded in section 17 and in `docs/BLOCKERS.md`.
+**Status: technically complete (Sprint 4 closure) on branch `backend/sprint4-crowd-intelligence`.** S4-D1 approved by the founder
+on 2026-12-27. Base `0a09253` (PR #7). Commits, CI results and the closure record are in section 18. Release gates in
+section 17 and `docs/BLOCKERS.md` remain open.
 
 Founder follow-up (S4-D1 approved on 2026-12-27; query reduction, multi-worker benchmark and recommendation-efficiency
 summary) is recorded in sections 2, 5, 11 to 13 and 16 to 17.
@@ -301,14 +302,14 @@ follow-up commits, as listed below.
 | `export_openapi.py --check` (contract) | Up to date, 0.10.0 | `2908294` |
 | `gen_api_docs.py --check` | `API_ROUTES.md` up to date | `2908294` |
 | `ruff check app tests scripts migrations` | Pass | `2908294` |
-| `ruff format --check .` | 190 files formatted, 2 would be reformatted: `20261217_0004_unified_location_authorization.py` and `20261220_0004_contribution_stickers.py`. Not changed here. CI does not run this check | `2908294` |
+| `ruff format --check` on the two migrations | Both failed at `2908294`. Formatted in the closure commit after an AST comparison (`ast.dump` identical before and after); `ruff check migrations` passes. CI does not run this check | Closure commit |
 | Map files `packaging.py`, `router.py` (formatting only) | Formatted in an isolated commit. Syntax tree identical | `d9c2d9a` |
 | Android unit tests after the fetch change | core:data 108, feature:quietnearby 25, core:network 59, core:entitlements 6; 0 failures. Not rerun at `2908294`, because `android/` has not changed since `f181baa` | Follow-up test record |
 | Android full suite (Stage F, before the follow-up) | 833 tests, 0 failures, 3 skipped | `VERIFY.md` |
 | Emulator, instrumented, visual Beach and Mountain, device, lint, release and private-flavor checks | **Not run** (no emulator or device) | Section 16 |
 | BestTime calls and credits during the follow-up | 0 | Mock provider only |
 
-CI on the pull request ran at `761423d` (section 17). The follow-up commits are not pushed by this step.
+CI results for the pull request and the final branch head are in section 18.
 
 ## 14. Kiro model allocation
 
@@ -366,14 +367,13 @@ Not available. The platform did not expose actual credit consumption for this sp
   longer labels.
 - **Typical data.** Typical values are usual patterns from the cached week, not live readings, and their accuracy is not
   validated against real visits.
-- **Lint.** `app/domains/maps/{packaging,router}.py` were formatted in `d9c2d9a`, with no code change. Two migrations
-  still fail `ruff format --check`. CI does not run that check.
+- **Lint.** `app/domains/maps/{packaging,router}.py` were formatted in `d9c2d9a`, with no code change. The two migrations that
+  failed `ruff format --check` were formatted in the closure commit with an identical AST.
 - **Environment and licences.** The Android SDK licence acceptance occurred during this sprint, when the SDK was installed
   in the sandbox. No further external licence terms, commercial agreements or subscriptions have been accepted. Any such
   acceptance needs explicit founder authorization.
-- **Stale wording outside this file.** `INFRASTRUCTURE_COST_POLICY.md` (two places, near lines 1289 and 1473) and
-  `besttime/README.md` (line 192) still describe S4-D1 as open or reversible. The approval is recorded in this report,
-  `ARCHITECTURE_DECISIONS.md` and `BLOCKERS.md`. Those lines were not changed by the follow-up.
+- **Stale wording.** The S4-D1 lines in `INFRASTRUCTURE_COST_POLICY.md` (two places) and `besttime/README.md` were
+  corrected in the closure commit. They now record the founder approval of 2026-12-27.
 
 ## 17. Remaining external release gates
 
@@ -402,6 +402,49 @@ Multi-worker operation, before any production change:
 - The database connection budget needs a decision (section 16).
 - Host sizing for more than one worker has not been priced or approved.
 
-Pull request and CI: PR #8 is open against `main`, not merged. CI was green on `761423d` (backend, pull request and
-push runs). The follow-up commits on the branch are not pushed by this step. The Android CI workflow does not exist in
-this repository, so the Android results above are local sandbox runs only.
+Pull request, CI and the closure record: section 18.
+
+## 18. Sprint 4 closure
+
+- **Decisions.** S4-D1 approved by the founder (2026-12-27). The frozen slot rule and the Quiet Nearby algorithm stay.
+  The 32 % empty-cache query reduction is accepted. The original 50 % target is not pursued where that would reduce
+  credit-accounting or concurrency protection. No Redis or other new infrastructure was added.
+- **Compatibility fix (contract 0.11.0, `88e1c1d`).** An omitted `fetch` on Quiet Nearby is `cache`, so it cannot spend
+  credits. Explicit `demand` is required for paid enrichment. Current Android always sends `fetch` (`demand` for the hero,
+  `cache` for carousel prefetch). Old builds that omit `fetch` (the `v0.1.0` demo APK, and any build before Sprint 4) now
+  get cached data only. Regression test: `test_old_carousel_prefetch_without_fetch_consumes_no_credits`.
+- **Commits.** `761423d` to `5d47f3e` are pushed to `origin/backend/sprint4-crowd-intelligence`. `88e1c1d` and the closure
+  commit are committed locally and pushed by the closure merge step. The PR-head and main CI results are recorded in
+  `.agents/sprint4/closure/CLOSURE_REPORT.md`.
+- **CI before the closure.** `761423d`: backend pull-request run 52027434248 and push run 52027404276 both succeeded, each
+  with 512 passed, 2 skipped, 2 deselected. `5d47f3e`: both backend CI runs passed. No Android CI workflow exists.
+- **Test record for `88e1c1d`** (as recorded in its commit message, not rerun at closure): backend 518 passed, 2 skipped,
+  2 deselected; catalogue tests 2 passed; `export_openapi.py --check` and `gen_api_docs.py --check` pass; Android 833 tests,
+  0 failures, 3 skipped.
+- **Final query counts** (`.agents/sprint4/followup/QUERY_ANALYSIS.md`, mock provider, same inputs before and after):
+
+  | Path | Before (`761423d`) | After | Change |
+  |---|---:|---:|---:|
+  | Quiet Nearby, empty cache, worst of 20 requests | 180 | 122 | -32 % |
+  | Quiet Nearby, empty cache, average | 144.9 | 99.8 | -31 % |
+  | Quiet Nearby, warm neighbourhood | 71 | 36 | -49 % |
+  | Quiet Nearby, cache-only | 16 | 11 | -31 % |
+
+  The 50 % target for the worst request (90 statements) is not met. 76 of the 122 statements belong to the paid calls
+  (advisory lock, usage sum, reservation, completion, single-flight and leader re-check). Recommendation success and
+  spend are unchanged: 11 verified alternatives, 136 provider calls, 204 credits, maximum 12 credits per request.
+- **Production worker configuration.** Keep one worker (`backend/Dockerfile` runs uvicorn without `--workers`). Do not
+  enable multiple production workers until the circuit breaker, the provider concurrency limit and the in-memory trigger
+  limits are shared and validated. Do not provision Redis now. The PostgreSQL credit ledger is unchanged. Evaluate
+  additional infrastructure only when measured production traffic shows a need. The 1, 2 and 4-worker benchmark (section 11)
+  is capacity-planning evidence, not production deployment authorization.
+- **Remaining production scaling limitations.** Section 16: per-process limits with more than one worker (not measured),
+  database connections (68 of 100 at peak with 4 workers), host sizing not priced, mock provider only (no real latency or
+  429 behaviour), cached-read CPU not profiled, and latency targets at 50 and 100 clients missed at every worker count.
+- **Release gates (still open).** Section 17: B-35 physical-device geofence, B-36 Google Play background-location
+  declaration, B-37 privacy and legal review and adults-only eligibility, B-38 founder approval for background release,
+  production background-monitoring authorization, hosting selection, credential rotation before production, S4-B4 BestTime
+  storage and commercial-use clarifications, OpenStreetMap approvals where outstanding, S4-B1 device check of crowd states,
+  S4-B3 public reporting disabled, and the Google Play, legal, provider-contract and deployment approvals. Sprint 4 closes
+  none of them.
+- **Spend during closure.** No real BestTime request and no credit. No paid service or infrastructure purchased.

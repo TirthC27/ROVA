@@ -1286,7 +1286,7 @@ Reading the table:
 - C costs more than B in 14 of 16 rows. The extra cost is Quiet Nearby enrichment: B's three attempts include
   cooldown no-ops that cost nothing, while C's three slots are real calls. C gives the better answer: at 1,000 MAU,
   typical, concentrated, C finds a low alternative for 57 % of Quiet Nearby requests, against 11 % for B (credits per
-  Quiet Nearby request 2.16 against 1.13). The coordinator kept the rule (BLOCKERS S4-D1); the founder may reverse it.
+  Quiet Nearby request 2.16 against 1.13). The founder approved the rule (S4-D1, 2026-12-27).
 - In dispersed traffic, C and B find a low alternative about equally often (about 17 %). Few alternatives are cached.
 
 Sensitivities (one parameter changed at a time; typical demand, steady month, 1,000 MAU; credits per month):
@@ -1470,7 +1470,7 @@ calls were official price pages (§ 14.3.9).
 1. **New paid resources: none.** No service, database, queue, job or migration. Head stays `0013`.
 2. **BestTime (simulated, § 14.4).** The frozen Sprint 4 rules spend more than Sprint 2 in 14 of 16 simulated rows (up to 16 %),
    mainly on Quiet Nearby enrichment, and find low alternatives more often in concentrated traffic. The Sprint 2 Android
-   carousel calls are the largest avoidable cost, and Sprint 4 removes them. The coordinator kept the slot rule (BLOCKERS S4-D1); the founder may reverse it.
+   carousel calls are the largest avoidable cost, and Sprint 4 removes them. The founder approved the slot rule (S4-D1, 2026-12-27).
 3. **Storage.** At 100,000 MAU, ledger growth rises by about 0.03 GB a month (C against B). Cost under EBS proxy price: about $0.003
    per month for each month of added ledger. RDS prices are not verified.
 4. **Projections and sandbox benchmarks.** Projections are in `crowd-intelligence/COST_RESULTS_SPRINT4.md`. Sandbox benchmark

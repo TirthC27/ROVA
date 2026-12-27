@@ -190,4 +190,4 @@ Rules and results: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md` (sections
 * `typically_closed` from the cached week when no provider reading is unexpired.
 * 30-minute backoff after a failed live call; unsupported venues retried only when their query changes.
 * Quiet Nearby: cache first, at most three enrichment slots and 12 credits per request, one provider run per origin per hour,
-  `fetch=cache` for carousel pages. The slot rule is an open founder decision (BLOCKERS S4-D1).
+  `fetch=cache` for carousel pages. The slot rule is approved by the founder (S4-D1, 2026-12-27).
