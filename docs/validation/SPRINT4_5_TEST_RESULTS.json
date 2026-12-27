@@ -1,0 +1,1863 @@
+{
+  "schema": "rova.sprint4_5.validation.v1",
+  "generated_utc": "2026-12-27T14:55:13Z",
+  "verdict": "CHANGES REQUIRED",
+  "verdict_scope": "development readiness only; not authorization for public launch",
+  "totals": {
+    "executed": 1744,
+    "passed": 1738,
+    "failed": 6,
+    "skipped": 3,
+    "blocked": 0,
+    "deselected_not_run": 2
+  },
+  "totals_by_source": [
+    {
+      "source": "backend pytest regression run (T-M01)",
+      "executed": 540,
+      "passed": 540,
+      "failed": 0,
+      "skipped": 5,
+      "blocked": 0,
+      "note": "5 in-run skips executed in the next row; 2 deselected not run"
+    },
+    {
+      "source": "backend catalogue tests run separately (T-M02)",
+      "executed": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "blocked": 0,
+      "note": "2 existing and 3 new"
+    },
+    {
+      "source": "Android JVM and Robolectric unit tests (T-G01)",
+      "executed": 833,
+      "passed": 833,
+      "failed": 0,
+      "skipped": 3,
+      "blocked": 0
+    },
+    {
+      "source": "A2 harness journeys and security checks",
+      "executed": 272,
+      "passed": 269,
+      "failed": 3,
+      "skipped": 0,
+      "blocked": 0
+    },
+    {
+      "source": "A3 failure-injection checks (JSON summary)",
+      "executed": 94,
+      "passed": 91,
+      "failed": 3,
+      "skipped": 0,
+      "blocked": 0,
+      "note": "per-scenario rows sum to 88 (85 passed); DEF-28"
+    }
+  ],
+  "validation_areas": {
+    "total": 96,
+    "by_status": {
+      "pass": 88,
+      "blocked": 1,
+      "fail": 5,
+      "not-applicable": 2
+    }
+  },
+  "areas": [
+    {
+      "id": "T-A01",
+      "stage": "Baseline",
+      "name": "Dump checksum and restore",
+      "status": "pass",
+      "acceptance": "SHA256 matches before restore; restored content equals baseline",
+      "evidence": "RUN/db_state.json; logs/a1_restore.log",
+      "findings": []
+    },
+    {
+      "id": "T-A02",
+      "stage": "Baseline",
+      "name": "Migration head, spatial indexes, integrity, canonical fingerprint",
+      "status": "pass",
+      "acceptance": "Head 0013; indexes present; integrity checks; fingerprint unchanged",
+      "evidence": "db_state.json; verify_catalogue.sql",
+      "findings": []
+    },
+    {
+      "id": "T-A04",
+      "stage": "Baseline",
+      "name": "Reported catalogue values verified",
+      "status": "pass",
+      "acceptance": "Live counts equal reported values; eligibility counted as served",
+      "evidence": "evidence/catalogue/catalogue_report.json",
+      "findings": [
+        "DEF-07"
+      ]
+    },
+    {
+      "id": "T-B01",
+      "stage": "Sprint 1",
+      "name": "Country coverage (14 countries, China excluded)",
+      "status": "pass",
+      "acceptance": "14 countries with venues; CN absent from registry",
+      "evidence": "backend/tests/test_sprint4_5_catalogue.py",
+      "findings": []
+    },
+    {
+      "id": "T-B02",
+      "stage": "Sprint 1",
+      "name": "Spatial correctness",
+      "status": "pass",
+      "acceptance": "Polygon and multipolygon retrieval; radius, bbox, cells, borders, point-only, large boundaries",
+      "evidence": "test_sprint4_5_catalogue.py; evidence/catalogue/spatial.json",
+      "findings": []
+    },
+    {
+      "id": "T-B03",
+      "stage": "Sprint 1",
+      "name": "Representative venues per country",
+      "status": "pass",
+      "acceptance": "At least 10 real venues per country where the category exists",
+      "evidence": "test_sprint4_5_catalogue.py (196 venues)",
+      "findings": []
+    },
+    {
+      "id": "T-B04",
+      "stage": "Sprint 1",
+      "name": "Catalogue data integrity and exclusions",
+      "status": "pass",
+      "acceptance": "No unintended writes; associated and point-only excluded from automatic contributions; unsupported venues discoverable",
+      "evidence": "A1-B4; A2-DB; verify_catalogue.sql",
+      "findings": []
+    },
+    {
+      "id": "T-M03",
+      "stage": "Sprint 1",
+      "name": "Migration upgrade, downgrade, drift (empty database)",
+      "status": "pass",
+      "acceptance": "Upgrade and downgrade exit 0; no drift",
+      "evidence": "RUN/logs/m/alembic.log",
+      "findings": []
+    },
+    {
+      "id": "T-C01",
+      "stage": "Sprint 2",
+      "name": "BestTime provider matrix",
+      "status": "pass",
+      "acceptance": "Each provider outcome gives the correct label and no misleading data",
+      "evidence": "backend/tests/besttime/; A2-J7 (19); A3-K3 (18 of 18)",
+      "findings": []
+    },
+    {
+      "id": "T-C02",
+      "stage": "Sprint 2",
+      "name": "Shared cache, attribution, staleness, negative cache, DST",
+      "status": "pass",
+      "acceptance": "Cache reuse; no duplicate live fetch; stale live not current; typical-week not labelled live; DST",
+      "evidence": "besttime/test_service.py, test_matching.py",
+      "findings": []
+    },
+    {
+      "id": "T-C03",
+      "stage": "Sprint 2",
+      "name": "Credit ledger, budgets and reservations",
+      "status": "pass",
+      "acceptance": "Charging rules, duplicates, concurrent reservations, daily and monthly exhaustion",
+      "evidence": "A1-C3; K1 (10 of 10); K4 (8 of 8)",
+      "findings": []
+    },
+    {
+      "id": "T-C04",
+      "stage": "Sprint 2",
+      "name": "Mock charges only, no real provider request",
+      "status": "pass",
+      "acceptance": "0 real requests; 0 real credits; synthetic and simulated tracked separately",
+      "evidence": "A1 provider accounting",
+      "findings": []
+    },
+    {
+      "id": "T-D01",
+      "stage": "Sprint 3",
+      "name": "Dynamic geofence registration and limits",
+      "status": "pass",
+      "acceptance": "Registration, switching, removal, 304, offline data, download failure, native count within Android limit (80+1 of 100)",
+      "evidence": "PresenceEngineTest; A2-J3 (14); K7 (6 of 6)",
+      "findings": []
+    },
+    {
+      "id": "T-D02",
+      "stage": "Sprint 3",
+      "name": "Polygon validation",
+      "status": "pass",
+      "acceptance": "Uncertain or outside positions never confirm presence",
+      "evidence": "VenueShapeTest (10); PresenceFixtureTest (3); PresenceEngineTest (38)",
+      "findings": []
+    },
+    {
+      "id": "T-D03",
+      "stage": "Sprint 3",
+      "name": "Dwell time (240 s)",
+      "status": "pass",
+      "acceptance": "Immediate exit, short visit, valid dwell, repeats, delays, overlaps, interruption",
+      "evidence": "Client dwell tests (D-C2)",
+      "findings": []
+    },
+    {
+      "id": "T-D04",
+      "stage": "Sprint 3",
+      "name": "Heartbeats, expiry and duplicate handling",
+      "status": "pass",
+      "acceptance": "One presence per account; no extra counts; expired excluded; stale events cannot restore presence",
+      "evidence": "D-C3; A2-D1 (31); K8 (6 of 6); K9 (9 of 9)",
+      "findings": [
+        "DEF-04"
+      ]
+    },
+    {
+      "id": "T-D05",
+      "stage": "Sprint 3",
+      "name": "Consent, withdrawal, deletion and concurrency",
+      "status": "pass",
+      "acceptance": "No attributable records after completion; no deletion claimed while offline withdrawal pending",
+      "evidence": "A2-D2 (25 rounds each); D-C4 (ConsentWithdrawalsTest 5; PrivacyViewModelTest 12)",
+      "findings": [
+        "DEF-11"
+      ]
+    },
+    {
+      "id": "T-D06",
+      "stage": "Sprint 3",
+      "name": "Presence privacy: no coordinates, no BestTime call",
+      "status": "pass",
+      "acceptance": "No coordinates in requests or logs; no BestTime call from presence",
+      "evidence": "A2-H4; A2-D1; D-C3",
+      "findings": [
+        "DEF-09"
+      ]
+    },
+    {
+      "id": "T-J05",
+      "stage": "Sprint 3 and 4",
+      "name": "Benchmark comparison with Sprint 3 and 4 measurements",
+      "status": "pass",
+      "acceptance": "No material regression; differences investigated",
+      "evidence": "A3 comparison tables (report section G)",
+      "findings": [
+        "DEF-29"
+      ]
+    },
+    {
+      "id": "T-E01",
+      "stage": "Sprint 4",
+      "name": "Source-selection matrix",
+      "status": "pass",
+      "acceptance": "Correct source, freshness, label and fallback; missing data never quiet",
+      "evidence": "A1-E1",
+      "findings": []
+    },
+    {
+      "id": "T-E02",
+      "stage": "Sprint 4",
+      "name": "Quiet Nearby enrichment cap (3 alternatives, 12 credits, no bypass)",
+      "status": "pass",
+      "acceptance": "Cache first; early stop; cap not bypassed by retry or concurrency",
+      "evidence": "A1-E2; test_sprint4_5_crowd.py (22 new)",
+      "findings": [
+        "DEF-02"
+      ]
+    },
+    {
+      "id": "T-E03",
+      "stage": "Sprint 4",
+      "name": "Cache-only default; explicit demand guarded",
+      "status": "pass",
+      "acceptance": "Omitted fetch is cache-only; explicit demand subject to authorization and limits",
+      "evidence": "A1-E3; API-02",
+      "findings": [
+        "DEF-02"
+      ]
+    },
+    {
+      "id": "T-E04",
+      "stage": "Sprint 4",
+      "name": "Quiet Nearby scenarios (10 from spec section 10)",
+      "status": "pass",
+      "acceptance": "Correct outcome and claims for each scenario",
+      "evidence": "test_sprint4_5_crowd.py; test_sprint4_regressions.py; A2-J1, J4, J8",
+      "findings": []
+    },
+    {
+      "id": "T-E05",
+      "stage": "Sprint 4",
+      "name": "Cache-only browsing actions: zero simulated credits",
+      "status": "pass",
+      "acceptance": "Listed cache-only actions incur no simulated provider credit",
+      "evidence": "A1-E3; A2-J2; C2 replay (0 query credits)",
+      "findings": []
+    },
+    {
+      "id": "T-E06",
+      "stage": "Sprint 4",
+      "name": "Restored Quiet Nearby origin guard coverage",
+      "status": "pass",
+      "acceptance": "Direct test exists and passes",
+      "evidence": "A1-E4; test_explicit_demand_without_a_selected_origin_spends_nothing",
+      "findings": []
+    },
+    {
+      "id": "T-I10",
+      "stage": "Sprint 4",
+      "name": "Verified Quiet Nearby recommendations under synthetic load",
+      "status": "blocked",
+      "acceptance": "Verified alternatives appear when the evidence supports them",
+      "evidence": "C2-I-09 metrics (blocked: budget spent in minutes; k=5 density)",
+      "findings": [
+        "DEF-06"
+      ]
+    },
+    {
+      "id": "T-API01",
+      "stage": "API contract",
+      "name": "Android contract pin matches canonical file",
+      "status": "pass",
+      "acceptance": "Version and SHA256 equal",
+      "evidence": "Gradle verifyContractPin; agent B API-01",
+      "findings": []
+    },
+    {
+      "id": "T-API02",
+      "stage": "API contract",
+      "name": "Client fetch behaviour for Quiet Nearby",
+      "status": "pass",
+      "acceptance": "Demand only for user-opened views; background and prefetch cache-only",
+      "evidence": "QuietNearbyViewModelTest; CrowdRepositoriesTest",
+      "findings": []
+    },
+    {
+      "id": "T-API03",
+      "stage": "API contract",
+      "name": "Android DTO and parameter compatibility",
+      "status": "pass",
+      "acceptance": "Names, types, nullability, enums match schemas",
+      "evidence": "ContractConformanceTest (4); dto_vs_openapi.py (133 DTOs, 0 differences)",
+      "findings": []
+    },
+    {
+      "id": "T-M04",
+      "stage": "API contract",
+      "name": "Contract export and route docs; integration matrix",
+      "status": "pass",
+      "acceptance": "Export and docs current; matrix covers app endpoints",
+      "evidence": "M-04; M-07 (77 rows among 113 operations)",
+      "findings": [
+        "DEF-17"
+      ]
+    },
+    {
+      "id": "T-I01",
+      "stage": "Stage I",
+      "name": "Read-only venue selection for synthetic plans",
+      "status": "pass",
+      "acceptance": "Ranked list from canonical catalogue across 14 countries",
+      "evidence": "evidence/i/ranked_venues.json (20,207 venues)",
+      "findings": []
+    },
+    {
+      "id": "T-I02",
+      "stage": "Stage I",
+      "name": "Profile A, 7 simulated days",
+      "status": "pass",
+      "acceptance": "Replay completes; integrity holds; synthetic data removed",
+      "evidence": "evidence/i/A_7d/",
+      "findings": [
+        "DEF-06",
+        "DEF-19"
+      ]
+    },
+    {
+      "id": "T-I03",
+      "stage": "Stage I",
+      "name": "Profile B, 7 simulated days",
+      "status": "pass",
+      "acceptance": "Same as T-I02",
+      "evidence": "evidence/i/B_7d/",
+      "findings": [
+        "DEF-06",
+        "DEF-19"
+      ]
+    },
+    {
+      "id": "T-I04",
+      "stage": "Stage I",
+      "name": "Profile A, 30-day accelerated",
+      "status": "pass",
+      "acceptance": "Same as T-I02",
+      "evidence": "evidence/i/A_30d/",
+      "findings": [
+        "DEF-06",
+        "DEF-19",
+        "DEF-20"
+      ]
+    },
+    {
+      "id": "T-I05",
+      "stage": "Stage I",
+      "name": "Profile B, 30-day accelerated",
+      "status": "pass",
+      "acceptance": "Same as T-I02",
+      "evidence": "evidence/i/B_30d/",
+      "findings": [
+        "DEF-06",
+        "DEF-19",
+        "DEF-20"
+      ]
+    },
+    {
+      "id": "T-I06",
+      "stage": "Stage I",
+      "name": "Post-workload integrity and cleanup",
+      "status": "pass",
+      "acceptance": "Fingerprint and catalogue unchanged; 0 synthetic identities after cleanup",
+      "evidence": "integrity_after_run.json; integrity_after_cleanup.json",
+      "findings": []
+    },
+    {
+      "id": "T-I07",
+      "stage": "Stage I",
+      "name": "Credit control under synthetic load",
+      "status": "pass",
+      "acceptance": "Daily cap never exceeded; no open reservation after run; 0 query credits",
+      "evidence": "snapshot_delta.json",
+      "findings": []
+    },
+    {
+      "id": "T-I08",
+      "stage": "Stage I",
+      "name": "Presence ingestion and budget-exhaustion outcomes",
+      "status": "pass",
+      "acceptance": "One active row per contributor; budget-limited answers labelled",
+      "evidence": "metrics.json histograms",
+      "findings": [
+        "DEF-20"
+      ]
+    },
+    {
+      "id": "T-I09",
+      "stage": "Stage I",
+      "name": "Cache-hit rates against planned values",
+      "status": "pass",
+      "acceptance": "Measured and compared with planning values",
+      "evidence": "metrics.json; snapshot_delta.json",
+      "findings": [
+        "DEF-19"
+      ]
+    },
+    {
+      "id": "T-J01",
+      "stage": "Stage J",
+      "name": "Integrated mix, 1 client, single worker",
+      "status": "pass",
+      "acceptance": "0 errors; latency recorded",
+      "evidence": "integrated_1w.json",
+      "findings": []
+    },
+    {
+      "id": "T-J02",
+      "stage": "Stage J",
+      "name": "Integrated mix, 10 clients, single worker",
+      "status": "pass",
+      "acceptance": "0 errors; latency recorded",
+      "evidence": "integrated_1w.json",
+      "findings": []
+    },
+    {
+      "id": "T-J03",
+      "stage": "Stage J",
+      "name": "Integrated mix, 50 clients, single worker",
+      "status": "pass",
+      "acceptance": "0 errors; latency recorded",
+      "evidence": "integrated_1w.json; multiworker_1w.json",
+      "findings": [
+        "DEF-05"
+      ]
+    },
+    {
+      "id": "T-J04",
+      "stage": "Stage J",
+      "name": "Integrated mix, 100 clients, single worker",
+      "status": "pass",
+      "acceptance": "0 errors; latency recorded",
+      "evidence": "integrated_1w.json; multiworker_1w.json",
+      "findings": [
+        "DEF-05"
+      ]
+    },
+    {
+      "id": "T-K01",
+      "stage": "Stage K",
+      "name": "Backend restart during paid call",
+      "status": "pass",
+      "acceptance": "Open reservation counted; no extra call; no duplicate presence",
+      "evidence": "failures.json K1 (10 of 10)",
+      "findings": []
+    },
+    {
+      "id": "T-K02",
+      "stage": "Stage K",
+      "name": "Temporary PostgreSQL unavailability",
+      "status": "fail",
+      "acceptance": "No corruption; understandable errors; recovery without repair",
+      "evidence": "failures.json K2 (11 of 13)",
+      "findings": [
+        "DEF-13",
+        "DEF-14"
+      ]
+    },
+    {
+      "id": "T-K03",
+      "stage": "Stage K",
+      "name": "Provider timeout, 429, 503, malformed, unavailable",
+      "status": "pass",
+      "acceptance": "No uncontrolled retry; cached data shown with reason",
+      "evidence": "failures.json K3 (18 of 18)",
+      "findings": []
+    },
+    {
+      "id": "T-K04",
+      "stage": "Stage K",
+      "name": "Interrupted request and network interruption",
+      "status": "pass",
+      "acceptance": "Recovery without manual repair",
+      "evidence": "failures.json K4 (8 of 8)",
+      "findings": []
+    },
+    {
+      "id": "T-K05",
+      "stage": "Stage K",
+      "name": "Failed credit reservation or ledger completion",
+      "status": "fail",
+      "acceptance": "Paid call with unrecorded outcome not repeated on each retry",
+      "evidence": "failures.json K5 (7 of 8)",
+      "findings": [
+        "DEF-01"
+      ]
+    },
+    {
+      "id": "T-K06",
+      "stage": "Stage K",
+      "name": "Expired cache",
+      "status": "pass",
+      "acceptance": "No stale data shown as current",
+      "evidence": "failures.json K6 (7 of 7)",
+      "findings": []
+    },
+    {
+      "id": "T-K07",
+      "stage": "Stage K",
+      "name": "Interrupted geofence-cell download",
+      "status": "pass",
+      "acceptance": "Recovery; no corrupted cell state",
+      "evidence": "failures.json K7 (6 of 6)",
+      "findings": []
+    },
+    {
+      "id": "T-K08",
+      "stage": "Stage K",
+      "name": "Duplicate event replay",
+      "status": "pass",
+      "acceptance": "No duplicate active presence (105 replays, then after restart)",
+      "evidence": "failures.json K8 (6 of 6)",
+      "findings": []
+    },
+    {
+      "id": "T-K09",
+      "stage": "Stage K",
+      "name": "Offline withdrawal followed by recovery",
+      "status": "pass",
+      "acceptance": "Local stop persists; retry; recovery",
+      "evidence": "failures.json K9 (9 of 9)",
+      "findings": []
+    },
+    {
+      "id": "T-K10",
+      "stage": "Stage K",
+      "name": "Paid answer with oversized provider field",
+      "status": "pass",
+      "acceptance": "Bounded handling",
+      "evidence": "failures.json K10 (3 of 3)",
+      "findings": []
+    },
+    {
+      "id": "T-K11",
+      "stage": "Stage K",
+      "name": "Catalogue and egress after failure injection",
+      "status": "pass",
+      "acceptance": "Catalogue and egress unchanged",
+      "evidence": "failures.json; logs/a3_verify_*.txt",
+      "findings": []
+    },
+    {
+      "id": "T-L01",
+      "stage": "Stage L",
+      "name": "Projected expenses at 100, 1k, 10k, 100k MAU",
+      "status": "pass",
+      "acceptance": "32 scenario rows; Pro Usage recomputation matches",
+      "evidence": "cost_projection.json, cost_projection.md",
+      "findings": []
+    },
+    {
+      "id": "T-L02",
+      "stage": "Stage L",
+      "name": "Comparison with measured replay inputs",
+      "status": "pass",
+      "acceptance": "Labelled upper bound, not projection",
+      "evidence": "cost_projection.json (measured_comparison)",
+      "findings": [
+        "DEF-19"
+      ]
+    },
+    {
+      "id": "T-L03",
+      "stage": "Stage L",
+      "name": "Actual and projected spend kept separate",
+      "status": "pass",
+      "acceptance": "Actual spend reported separately (0.00 USD)",
+      "evidence": "agent_c2.json cost.actual_expenditure_usd",
+      "findings": []
+    },
+    {
+      "id": "T-M01",
+      "stage": "Stage M",
+      "name": "Complete backend regression suite (run once)",
+      "status": "pass",
+      "acceptance": "0 failed; skips and deselections documented",
+      "evidence": "540 passed, 5 skipped (run in T-M02), 2 deselected; logs/m/suite.log",
+      "findings": []
+    },
+    {
+      "id": "T-M02",
+      "stage": "Stage M",
+      "name": "Catalogue tests run separately",
+      "status": "pass",
+      "acceptance": "Both existing and new catalogue tests pass",
+      "evidence": "2 existing and 3 new tests passed",
+      "findings": []
+    },
+    {
+      "id": "T-M05",
+      "stage": "Stage M",
+      "name": "OpenAPI checksum",
+      "status": "pass",
+      "acceptance": "Equals canonical file; version 0.11.0",
+      "evidence": "M-05",
+      "findings": []
+    },
+    {
+      "id": "T-M06",
+      "stage": "Stage M",
+      "name": "Android contract pin",
+      "status": "pass",
+      "acceptance": "Equals canonical file",
+      "evidence": "Gradle verifyContractPin (agent B)",
+      "findings": []
+    },
+    {
+      "id": "T-M07",
+      "stage": "Stage M",
+      "name": "Backend lint and formatting (CI scope)",
+      "status": "pass",
+      "acceptance": "ruff check and format clean in CI scope",
+      "evidence": "M-08",
+      "findings": [
+        "DEF-18"
+      ]
+    },
+    {
+      "id": "T-M08",
+      "stage": "Stage M",
+      "name": "Dependency audit",
+      "status": "pass",
+      "acceptance": "No unexpected vulnerability; documented exception only",
+      "evidence": "M-09; A2-H5",
+      "findings": []
+    },
+    {
+      "id": "T-M09",
+      "stage": "Stage M",
+      "name": "Other CI workflow (docker-timezones)",
+      "status": "not-applicable",
+      "acceptance": "Run when the Docker image build is available",
+      "evidence": "M-10: needs Docker build; no trigger path changed",
+      "findings": []
+    },
+    {
+      "id": "T-M14",
+      "stage": "Stage M",
+      "name": "Working-tree integrity",
+      "status": "pass",
+      "acceptance": "Only validation files added; no tracked change; no secrets",
+      "evidence": "M-INT; A2-H6",
+      "findings": []
+    },
+    {
+      "id": "T-F01",
+      "stage": "Journey",
+      "name": "J1 First-time traveller",
+      "status": "pass",
+      "acceptance": "Sign-in, home, Explore, search, destination, crowd info, Quiet Nearby within 12 credits",
+      "evidence": "A2-J1 (12 assertions)",
+      "findings": []
+    },
+    {
+      "id": "T-F02",
+      "stage": "Journey",
+      "name": "J2 Returning traveller",
+      "status": "pass",
+      "acceptance": "Valid cache reused; no unnecessary provider call",
+      "evidence": "A2-J2 (7)",
+      "findings": []
+    },
+    {
+      "id": "T-F03",
+      "stage": "Journey",
+      "name": "J3 Intercity traveller",
+      "status": "pass",
+      "acceptance": "Regional coverage; region change; presence; heartbeats; expiry",
+      "evidence": "A2-J3 (14); client host-side D-C1, D-C3",
+      "findings": []
+    },
+    {
+      "id": "T-F04",
+      "stage": "Journey",
+      "name": "J4 Unsupported destination",
+      "status": "pass",
+      "acceptance": "Unavailable state with reason; no misleading claim",
+      "evidence": "A2-J4 (5)",
+      "findings": []
+    },
+    {
+      "id": "T-F05",
+      "stage": "Journey",
+      "name": "J5 Poor connectivity",
+      "status": "pass",
+      "acceptance": "Queued events accepted or refused correctly; duplicates prevented",
+      "evidence": "A2-J5 (8); server side only",
+      "findings": []
+    },
+    {
+      "id": "T-F06",
+      "stage": "Journey",
+      "name": "J6 Privacy withdrawal",
+      "status": "pass",
+      "acceptance": "Server rows removed on withdrawal; queued events refused",
+      "evidence": "A2-J6 (13); client D-C4",
+      "findings": [
+        "DEF-04"
+      ]
+    },
+    {
+      "id": "T-F07",
+      "stage": "Journey",
+      "name": "J7 Provider unavailable",
+      "status": "pass",
+      "acceptance": "Fallback served; bounded calls; recovery",
+      "evidence": "A2-J7 (19)",
+      "findings": []
+    },
+    {
+      "id": "T-F08",
+      "stage": "Journey",
+      "name": "J8 Budget exhausted",
+      "status": "pass",
+      "acceptance": "Paid retrieval blocked; browsing continues",
+      "evidence": "A2-J8 (6)",
+      "findings": []
+    },
+    {
+      "id": "T-F09",
+      "stage": "Journey",
+      "name": "J9 Account switching and deletion",
+      "status": "pass",
+      "acceptance": "No cross-account effect; deletion leaves no attributable rows except audit events",
+      "evidence": "A2-J9 (13)",
+      "findings": [
+        "DEF-11"
+      ]
+    },
+    {
+      "id": "T-F10",
+      "stage": "Journey",
+      "name": "J10 Map download (synthetic fixture)",
+      "status": "pass",
+      "acceptance": "Size, checksum, resume and error handling with synthetic bytes",
+      "evidence": "A2-J10 (14); no real map package verified",
+      "findings": []
+    },
+    {
+      "id": "T-H01",
+      "stage": "Security",
+      "name": "Authentication, sessions, cross-account access, entitlements, sensitive fields",
+      "status": "pass",
+      "acceptance": "No bypass",
+      "evidence": "A2-H1 (evidence/e2e/security.json)",
+      "findings": []
+    },
+    {
+      "id": "T-H02",
+      "stage": "Security",
+      "name": "Input validation, injection, invalid and oversized payloads",
+      "status": "fail",
+      "acceptance": "Bad input refused with 4xx; no server error",
+      "evidence": "A2-H2",
+      "findings": [
+        "DEF-08",
+        "DEF-09",
+        "DEF-10"
+      ]
+    },
+    {
+      "id": "T-H03",
+      "stage": "Security",
+      "name": "Rate limits and provider budget manipulation",
+      "status": "fail",
+      "acceptance": "Limits enforced and not client-controllable; global budget holds",
+      "evidence": "A2-H3 (H-limits)",
+      "findings": [
+        "DEF-03",
+        "DEF-02"
+      ]
+    },
+    {
+      "id": "T-H04",
+      "stage": "Security",
+      "name": "Coordinate, token and secret leakage in logs",
+      "status": "pass",
+      "acceptance": "No coordinates, tokens or secrets in logs",
+      "evidence": "A2-H4 (0 matches)",
+      "findings": [
+        "DEF-09"
+      ]
+    },
+    {
+      "id": "T-H05",
+      "stage": "Security",
+      "name": "Dependency security scan",
+      "status": "pass",
+      "acceptance": "No known vulnerability beyond the documented exception",
+      "evidence": "A2-H5; M-09",
+      "findings": []
+    },
+    {
+      "id": "T-H06",
+      "stage": "Security",
+      "name": "Credential scan of source changes and evidence",
+      "status": "pass",
+      "acceptance": "No credential pattern",
+      "evidence": "A2-H6 (0 matches in 18 files)",
+      "findings": []
+    },
+    {
+      "id": "T-H07",
+      "stage": "Security",
+      "name": "Consent and deletion race conditions; secret rotation",
+      "status": "pass",
+      "acceptance": "No attributable record after completion",
+      "evidence": "A2-D2 (25 rounds each)",
+      "findings": []
+    },
+    {
+      "id": "T-H08",
+      "stage": "Security",
+      "name": "Duplicate event submission and replay",
+      "status": "pass",
+      "acceptance": "No duplicate active presence",
+      "evidence": "K8 (105 replays)",
+      "findings": [
+        "DEF-04"
+      ]
+    },
+    {
+      "id": "T-H09",
+      "stage": "Security",
+      "name": "Provider budget cap under spoofed addresses",
+      "status": "pass",
+      "acceptance": "Global cap holds",
+      "evidence": "A2-H3 (cap 3 held)",
+      "findings": [
+        "DEF-03"
+      ]
+    },
+    {
+      "id": "T-H10",
+      "stage": "Security",
+      "name": "Public community-reporting protection",
+      "status": "pass",
+      "acceptance": "Disabled by default",
+      "evidence": "A2-H1; presence_public_enabled = false",
+      "findings": []
+    },
+    {
+      "id": "T-H11",
+      "stage": "Security",
+      "name": "Session expiration",
+      "status": "pass",
+      "acceptance": "Expired sessions refused",
+      "evidence": "A2-H1",
+      "findings": []
+    },
+    {
+      "id": "T-G01",
+      "stage": "Android",
+      "name": "Complete unit suite (host JVM and Robolectric)",
+      "status": "pass",
+      "acceptance": "All tests pass; counts recorded",
+      "evidence": "836 cases: 833 passed, 3 skipped",
+      "findings": [
+        "DEF-21"
+      ]
+    },
+    {
+      "id": "T-G02",
+      "stage": "Android",
+      "name": "Serialization and API contract tests",
+      "status": "pass",
+      "acceptance": "All pass",
+      "evidence": "ContractConformanceTest 4; ResponseDecodingTest 5; ErrorMappingTest 8",
+      "findings": []
+    },
+    {
+      "id": "T-G03",
+      "stage": "Android",
+      "name": "Repository integration tests",
+      "status": "pass",
+      "acceptance": "All pass",
+      "evidence": "48 tests across 8 repository classes",
+      "findings": []
+    },
+    {
+      "id": "T-G04",
+      "stage": "Android",
+      "name": "View-model tests",
+      "status": "pass",
+      "acceptance": "All pass",
+      "evidence": "223 tests",
+      "findings": []
+    },
+    {
+      "id": "T-G05",
+      "stage": "Android",
+      "name": "Navigation and permission-state tests",
+      "status": "pass",
+      "acceptance": "All pass",
+      "evidence": "DeepLinksTest 3; LocationPermissionStateMachineTest 10; StartGateTest 18",
+      "findings": []
+    },
+    {
+      "id": "T-G06",
+      "stage": "Android",
+      "name": "Background scheduling, geofence state machine, offline sync",
+      "status": "pass",
+      "acceptance": "All pass",
+      "evidence": "PresenceEngineTest 38; ConsentWithdrawalsTest 5; OfflineDownloadWorkerTest 3",
+      "findings": []
+    },
+    {
+      "id": "T-G07",
+      "stage": "Android",
+      "name": "Free and Plus entitlements",
+      "status": "pass",
+      "acceptance": "All pass",
+      "evidence": "PlusAccessTest 6; PlusPurchaseTest 20",
+      "findings": []
+    },
+    {
+      "id": "T-G08",
+      "stage": "Android",
+      "name": "Android lint",
+      "status": "fail",
+      "acceptance": "Lint reports no errors",
+      "evidence": "lintDebug and variants: 1 error, 39 warnings",
+      "findings": [
+        "DEF-15"
+      ]
+    },
+    {
+      "id": "T-G09",
+      "stage": "Android",
+      "name": "Debug APK builds (demo and live)",
+      "status": "pass",
+      "acceptance": "Both build; path, size and SHA256 recorded",
+      "evidence": "Demo 115,944,660 bytes; live 114,923,596 bytes",
+      "findings": []
+    },
+    {
+      "id": "T-G10",
+      "stage": "Android",
+      "name": "Emulator and visual checks",
+      "status": "not-applicable",
+      "acceptance": "Run only if an emulator is available",
+      "evidence": "No emulator, no AVD, no adb",
+      "findings": []
+    }
+  ],
+  "defects": [
+    {
+      "id": "DEF-01",
+      "severity": "P1",
+      "component": "backend/app/domains/crowds/besttime/service.py (_billable, credits.complete)",
+      "summary": "Repeated paid provider calls for one venue when the credit completion write fails",
+      "reproduction": "sprint4_5_failures.py K5: trigger rejects UPDATE on besttime_usage (injected fault)",
+      "expected": "Paid call with unrecorded outcome is not repeated on each retry; venue held in cooldown while reservation is open",
+      "actual": "5 demands for one venue: 5 provider calls, 10 credits reserved, each answered 500",
+      "user_impact": "500 errors while the fault lasts",
+      "security_or_financial_impact": "Repeated paid calls bounded by budgets and per-user/IP limits; real billing for failed calls unknown (mock only)",
+      "recommended_correction": "Treat an open reserved usage row for a venue as a cooldown in _backed_off; add INSERT-only fault regression test; rerun K5 and suite",
+      "required_before": "Sprint 5",
+      "source": "A3-03",
+      "status": "open"
+    },
+    {
+      "id": "DEF-02",
+      "severity": "P2",
+      "component": "crowds router; service._abuse_ok; besttime_ip_hourly_triggers",
+      "summary": "One anonymous caller can use up the shared daily BestTime budget",
+      "reproduction": "Unauthenticated GET /api/v1/quiet-nearby?destination_id=..&fetch=demand from one IP (30 triggers/hour)",
+      "expected": "One caller cannot exhaust the budget shared by all users",
+      "actual": "30 hourly triggers per IP against a 50-credit daily budget; one caller can exhaust the day",
+      "user_impact": "Other users see budget_limited for the rest of the day",
+      "security_or_financial_impact": "No overspend (global cap held); loss of paid crowd data",
+      "recommended_correction": "Product decision: lower anonymous trigger limit or require sign-in for fetch=demand",
+      "required_before": "public launch",
+      "source": "A1-02",
+      "status": "open"
+    },
+    {
+      "id": "DEF-03",
+      "severity": "P2",
+      "component": "backend/Dockerfile CMD (--proxy-headers); app/core/ratelimit.py client_ip",
+      "summary": "Per-IP limits can be bypassed with a client-set forwarded header",
+      "reproduction": "Start uvicorn as Dockerfile does; besttime_ip_hourly_triggers=2; fetch=demand for 4 venues with different X-Forwarded-For (security script H-limits)",
+      "expected": "Client cannot choose the address its limits count against",
+      "actual": "Same address: 1 of 4 retrieved. Spoofed header: 4 of 4. Sign-in 429 at attempt 21 normally, never with spoofed header",
+      "user_impact": "None in normal use; no deployed host yet",
+      "security_or_financial_impact": "Every per-IP limit can be bypassed if the API is reachable directly or behind a pass-through proxy; global budget held",
+      "recommended_correction": "Set --forwarded-allow-ips to the proxy address only; proxy overwrites X-Forwarded-For; do not expose API port. Production configuration not changed in this sprint.",
+      "required_before": "public launch",
+      "source": "A2-01",
+      "status": "open"
+    },
+    {
+      "id": "DEF-04",
+      "severity": "P2",
+      "component": "backend/app/domains/users/location.py (purge_presence)",
+      "summary": "Presence event from before a withdrawal is accepted after a new grant",
+      "reproduction": "Submit event; withdraw; grant again; resubmit same event within queue window (journey 6 note)",
+      "expected": "Stale or duplicate event cannot restore obsolete presence (spec section 9)",
+      "actual": "Accepted: withdrawal deletes event hashes, so replay is judged on age only (at most 35 minutes)",
+      "user_impact": "A confirmation from before withdrawal can count again, same account only, after a new grant",
+      "security_or_financial_impact": "Privacy: stale observation used after withdrawal and regrant",
+      "recommended_correction": "Founder decision: accept, or refuse events whose observation window starts before the current grant",
+      "required_before": "public launch",
+      "source": "A2-05",
+      "status": "open"
+    },
+    {
+      "id": "DEF-05",
+      "severity": "P2",
+      "component": "Quiet Nearby paid path under concurrency",
+      "summary": "Cold-burst tail latency reaches the Android 30 s read timeout at 100 simultaneous cold requests",
+      "reproduction": "multiworker_bench.py --workers 1; phases empty_cache_qn_50 and empty_cache_qn_100; mock provider 300 ms",
+      "expected": "Responses finish within the Android 30 s read timeout",
+      "actual": "p95 26.4 s at 50 and 30.5 s at 100 cold origins (Sprint 4: 27.0 s and 32.8 s; not a regression)",
+      "user_impact": "A few percent of users in a 100-user cold burst would time out",
+      "security_or_financial_impact": "None; credits at most 12 per request",
+      "recommended_correction": "Return partial results under a deadline, or accept as known limit for 100-user target",
+      "required_before": "public launch",
+      "source": "A3-04",
+      "status": "open"
+    },
+    {
+      "id": "DEF-06",
+      "severity": "P2",
+      "component": "backend/app/domains/crowds/quiet.py (ranking), with daily budget and k=5 threshold",
+      "summary": "Quiet Nearby produced no verified alternative under synthetic load",
+      "reproduction": "validation/sprint4_5/simulation/run_stage_i.sh A_concentrated 30 <run>; read quiet_nearby_availability_histogram",
+      "expected": "Verified quieter alternative when origin and candidate both have current evidence",
+      "actual": "0 verified of 300, 100, 69 and 22 requests; all unverified_only with about 10 alternatives",
+      "user_impact": "Headline quieter recommendation not produced at this scale; labels correct",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Product decision: document dependency on budget and community density, or revisit budget or k; re-measure with realistic live plan",
+      "required_before": "public launch",
+      "source": "C2-01",
+      "status": "open"
+    },
+    {
+      "id": "DEF-07",
+      "severity": "P3",
+      "component": "discovery/geofences.py served predicate (catalogue reporting)",
+      "summary": "Reported eligible count (604,905) is the flag count; server serves 581,922",
+      "reproduction": "Compare totals.eligible_by_flags with served_eligibility.after_radius_filter in test_sprint4_5_catalogue.py",
+      "expected": "Reported eligible count equals venues the server delivers",
+      "actual": "22,983 flagged venues return venue_not_eligible",
+      "user_impact": "Some eligible venues never get automatic contributions",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Report 581,922 or both; founder to decide whether 2,500 m limit is intended for large venues",
+      "required_before": "public launch",
+      "source": "A1-01",
+      "status": "open"
+    },
+    {
+      "id": "DEF-08",
+      "severity": "P3",
+      "component": "Cursor decoding (destinations, search, footprints, map regions)",
+      "summary": "Malformed cursor returns 500",
+      "reproduction": "GET /api/v1/destinations with cursor base64url({\"d\":\"x\",\"id\":\"y\"})",
+      "expected": "400 invalid_cursor",
+      "actual": "500 internal_error (ValueError in log)",
+      "user_impact": "None in normal use",
+      "security_or_financial_impact": "None; no data exposed",
+      "recommended_correction": "Validate cursor field types; raise invalid_cursor",
+      "required_before": "public launch",
+      "source": "A2-02",
+      "status": "open"
+    },
+    {
+      "id": "DEF-09",
+      "severity": "P3",
+      "component": "GET /api/v1/search; SQLAlchemy engine without hide_parameters",
+      "summary": "NUL character returns 500 and database error logs bound parameters",
+      "reproduction": "GET /api/v1/search?q=ab%00cd while signed in",
+      "expected": "422; database errors never log bound parameters",
+      "actual": "500; logged DataError includes bound SQL parameters (no coordinates in this reproduction)",
+      "user_impact": "None in normal use",
+      "security_or_financial_impact": "Latent privacy risk if a query carrying a position or user text fails",
+      "recommended_correction": "Reject NUL characters; create engine with hide_parameters=True; confirm no query binds coordinates",
+      "required_before": "public launch",
+      "source": "A2-03",
+      "status": "open"
+    },
+    {
+      "id": "DEF-10",
+      "severity": "P3",
+      "component": "Request size, all JSON routes",
+      "summary": "No body size limit; 20 MB body returns 422 not 413",
+      "reproduction": "POST /api/v1/crowds/presence with 20 MB body, signed in",
+      "expected": "413 before parsing",
+      "actual": "Body parsed, then 422 in 0.07 s",
+      "user_impact": "None",
+      "security_or_financial_impact": "Memory grows with body size on the single worker",
+      "recommended_correction": "Body limit at front proxy or middleware",
+      "required_before": "public launch",
+      "source": "A2-04",
+      "status": "open"
+    },
+    {
+      "id": "DEF-11",
+      "severity": "P3",
+      "component": "docs/backend/DATABASE_SCHEMA.md line 163 (retention list)",
+      "summary": "Retention documentation omits an audit event that keeps the account ID",
+      "reproduction": "After deletion, search non-catalogue tables for the account ID (journey 9)",
+      "expected": "Documentation lists every retained record carrying the ID",
+      "actual": "2 audit_events rows keep the ID: account.deleted (documented) and location_authorization.updated (not listed)",
+      "user_impact": "None",
+      "security_or_financial_impact": "Privacy notice may understate retained pseudonymous records",
+      "recommended_correction": "Document consent-change audit retention, or decide otherwise",
+      "required_before": "public launch",
+      "source": "A2-06",
+      "status": "open"
+    },
+    {
+      "id": "DEF-12",
+      "severity": "P3",
+      "component": "contracts/openapi.yaml security declarations",
+      "summary": "Optional-auth operations declare BearerAuth without an empty requirement",
+      "reproduction": "Call the 10 OPTIONAL_AUTH operations without token",
+      "expected": "security: [{}] declared for optional-auth routes",
+      "actual": "BearerAuth listed without {}",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Add empty requirement at next contract revision",
+      "required_before": "public launch",
+      "source": "A2-07",
+      "status": "open"
+    },
+    {
+      "id": "DEF-13",
+      "severity": "P3",
+      "component": "backend/app/core/db.py get_engine (no command or statement timeout)",
+      "summary": "No database statement or command timeout",
+      "reproduction": "sprint4_5_failures.py K2 (proxy stops forwarding)",
+      "expected": "Request against stalled database fails in bounded time",
+      "actual": "Request waited the full 20 s stall and returned 200 when forwarding resumed",
+      "user_impact": "Requests hang until client gives up (Android read timeout 30 s)",
+      "security_or_financial_impact": "Stalled requests hold 20 pool connections of the single worker",
+      "recommended_correction": "Set asyncpg command_timeout and PostgreSQL statement_timeout",
+      "required_before": "public launch",
+      "source": "A3-01",
+      "status": "open"
+    },
+    {
+      "id": "DEF-14",
+      "severity": "P3",
+      "component": "app/core/errors.py under uvicorn",
+      "summary": "Database outage surfaces as 500 without Connection: close",
+      "reproduction": "sprint4_5_failures.py K2 (database down, then /healthz on same connection)",
+      "expected": "Connection usable, or 500 carries Connection: close; outage reported as 503",
+      "actual": "500; server drops connection; next request fails with ReadError",
+      "user_impact": "One extra failed request for clients that reuse connections",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Handle database connection errors explicitly as 503 with Retry-After",
+      "required_before": "public launch",
+      "source": "A3-02",
+      "status": "open"
+    },
+    {
+      "id": "DEF-15",
+      "severity": "P3",
+      "component": "feature/destination DestinationScreen.kt:443",
+      "summary": "Android lint fails: NonObservableLocale error",
+      "reproduction": "./gradlew lintDebug",
+      "expected": "Lint reports no errors",
+      "actual": "1 error: Locale.getDefault() read inside a composable; 39 warnings",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Read locale from LocalConfiguration.current.locales[0]",
+      "required_before": "public launch",
+      "source": "B-03 (agent B)",
+      "status": "open"
+    },
+    {
+      "id": "DEF-16",
+      "severity": "P3",
+      "component": "Android CI (.github/workflows has no Android job)",
+      "summary": "Android tests and lint are not run automatically",
+      "reproduction": "Review .github/workflows",
+      "expected": "Android tests and lint run automatically",
+      "actual": "Run only when someone runs them; lint currently fails",
+      "user_impact": "Regressions can land unnoticed",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Add an Android CI job after Sprint 4.5 (owner instruction)",
+      "required_before": "public launch",
+      "source": "B-02 (agent B)",
+      "status": "open"
+    },
+    {
+      "id": "DEF-17",
+      "severity": "P3",
+      "component": "docs/INTEGRATION_MATRIX.md",
+      "summary": "Integration matrix lacks rows for three app-facing endpoints",
+      "reproduction": "Compare endpoint column with 113 contract operations",
+      "expected": "Every app-facing operation has a row",
+      "actual": "No row for GET /crowds/typical-week, GET /creators/rewards/catalogue, POST /creators/rewards/orders",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Add the rows",
+      "required_before": "public launch",
+      "source": "M-01",
+      "status": "open"
+    },
+    {
+      "id": "DEF-18",
+      "severity": "P3",
+      "component": "validation/sprint4_5/ (added this sprint)",
+      "summary": "Validation scripts fail the backend ruff rules (52 findings)",
+      "reproduction": "ruff check on the validation tree",
+      "expected": "Clean, or outside lint scope",
+      "actual": "52 findings, mostly E501; CI does not lint validation/",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Tidy if harness is kept, or keep outside lint scope",
+      "required_before": "public launch",
+      "source": "M-02",
+      "status": "open"
+    },
+    {
+      "id": "DEF-19",
+      "severity": "P3",
+      "component": "Planning assumptions in validation/sprint4_5/simulation/profiles.json",
+      "summary": "Planned cache-hit and provider-support parameters not realized by replay",
+      "reproduction": "Compare planned values with Stage I metrics",
+      "expected": "Planned values realized, or assumptions recorded beside measured values",
+      "actual": "Geofence 304 share 1.1 to 7.5 percent (plan 0.9 and 0.5); mock supports every matched venue (plan 0.6)",
+      "user_impact": "None",
+      "security_or_financial_impact": "Cost claims that rely on these values need measured values alongside",
+      "recommended_correction": "Record measured values beside planning assumptions before a cost claim relies on them",
+      "required_before": "public launch",
+      "source": "C2-02",
+      "status": "open"
+    },
+    {
+      "id": "DEF-20",
+      "severity": "P3",
+      "component": "Rate-limit coverage in replay",
+      "summary": "Rate limits not exercised at population scale",
+      "reproduction": "Replay with rate_limit_enabled=false and raised trigger limit",
+      "expected": "429 behaviour measured at population scale",
+      "actual": "Not exercised; all 100 users shared one loopback address",
+      "user_impact": "None",
+      "security_or_financial_impact": "Limits untested at scale",
+      "recommended_correction": "Add replay variant spreading users across source addresses behind a test proxy",
+      "required_before": "public launch",
+      "source": "C2-03",
+      "status": "open"
+    },
+    {
+      "id": "DEF-21",
+      "severity": "P3",
+      "component": "Android core/maps tests; cost-model inputs",
+      "summary": "Three Android map tests skipped; cost-model source missing",
+      "reproduction": "Run ManifestMappingTest, LocalPlacesTest.findsSouthGoaPlacesAtRealCoordinates, StreetGraphTest.realMargaoStreets",
+      "expected": "Tests run",
+      "actual": "Skipped: generated dev map manifests, local demo archive and street graph file absent",
+      "user_impact": "Coverage gap",
+      "security_or_financial_impact": "Cost sizing inputs unverifiable (see DEF-22)",
+      "recommended_correction": "Generate or commit fixtures under documented devtools path",
+      "required_before": "public launch",
+      "source": "agent B; M skipped list",
+      "status": "open"
+    },
+    {
+      "id": "DEF-22",
+      "severity": "P3",
+      "component": "docs/backend/INFRASTRUCTURE_COST_POLICY.md sections 14.3 and 16.4",
+      "summary": "Cited source closure/benchmarks.md is absent",
+      "reproduction": "Look up closure/benchmarks.md in repository and history (211 commits)",
+      "expected": "Cited source exists",
+      "actual": "Absent",
+      "user_impact": "None",
+      "security_or_financial_impact": "Hosting sizing inputs cannot be verified",
+      "recommended_correction": "Restore or re-derive the source, or mark inputs unverified",
+      "required_before": "public launch",
+      "source": "INV-D1; C1-D1",
+      "status": "open"
+    },
+    {
+      "id": "DEF-23",
+      "severity": "P3",
+      "component": "docs/DEVELOPMENT_STATUS.md header",
+      "summary": "Header states contract 0.9.0",
+      "reproduction": "Read header",
+      "expected": "Contract 0.11.0",
+      "actual": "Header says 0.9.0 (Sprint 3, frozen)",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Update header",
+      "required_before": "public launch",
+      "source": "INV-D2",
+      "status": "open"
+    },
+    {
+      "id": "DEF-24",
+      "severity": "P3",
+      "component": "Sprint 4 regression count in SPRINT4_REPORT.md and DEVELOPMENT_STATUS.md",
+      "summary": "Documented 26 Sprint 4 regression tests; file has 31 test functions",
+      "reproduction": "Count tests in test_sprint4_regressions.py",
+      "expected": "Documented count matches",
+      "actual": "Not reconciled; parametrisation not checked; no result file verifies this",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Reconcile the count",
+      "required_before": "public launch",
+      "source": "INV-D3",
+      "status": "open"
+    },
+    {
+      "id": "DEF-25",
+      "severity": "P3",
+      "component": "docs/backend/DATABASE_RESTORE.md section 1",
+      "summary": "Ambiguous schema head (0011 in table, 0010 in text)",
+      "reproduction": "Read restore document",
+      "expected": "One unambiguous schema head",
+      "actual": "Ambiguous; not verified by a result file",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Make text unambiguous",
+      "required_before": "public launch",
+      "source": "INV-D9",
+      "status": "open"
+    },
+    {
+      "id": "DEF-26",
+      "severity": "P3",
+      "component": "docs/DEVELOPMENT_STATUS.md line 80; docs/DATA_PROVIDERS.md",
+      "summary": "Stale active-venue count 1,184,844",
+      "reproduction": "Compare with live catalogue",
+      "expected": "Current count",
+      "actual": "Docs: 1,184,844. Live: 1,199,311 (verified by A1).",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Update the figure",
+      "required_before": "public launch",
+      "source": "INV-D12",
+      "status": "open"
+    },
+    {
+      "id": "DEF-27",
+      "severity": "P3",
+      "component": "docs/backend/INFRASTRUCTURE_COST_POLICY.md section 4",
+      "summary": "Redis listed as in use in sandbox",
+      "reproduction": "Read sandbox table",
+      "expected": "Accurate sandbox description",
+      "actual": "Redis listed as In use; code uses in-memory limiter unless ROVA_REDIS_URL set; not verified by a result file",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Correct the statement",
+      "required_before": "public launch",
+      "source": "INV-D8",
+      "status": "open"
+    },
+    {
+      "id": "DEF-28",
+      "severity": "P3",
+      "component": "Stage K reporting in agent_a3 result files",
+      "summary": "Stage K check counts are inconsistent across the same agent's outputs",
+      "reproduction": "Sum per-scenario rows in agent_a3.json and agent_a3.md",
+      "expected": "One consistent total",
+      "actual": "Rows sum to 88 (85 passed); markdown header 90 (87); JSON summary 94 (91)",
+      "user_impact": "Traceability only",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Reconcile counts in the agent report",
+      "required_before": "public launch",
+      "source": "A3 reporting",
+      "status": "open"
+    },
+    {
+      "id": "DEF-29",
+      "severity": "P3",
+      "component": "Presence submission path, closed loop (observation; not confirmed)",
+      "summary": "Presence p95 above Sprint 3 values in one configuration; sample differs",
+      "reproduction": "Repeat Sprint 3 presence benchmark on a matched venue sample",
+      "expected": "p95 not above Sprint 3",
+      "actual": "p95 216 ms and 123 ms against 117 and 110 ms; venue sample 150 versus 933; cause not investigated",
+      "user_impact": "Unknown",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Re-measure on matched sample; escalate to P2 if it reproduces",
+      "required_before": "public launch",
+      "source": "A3 comparison (added in this report)",
+      "status": "open"
+    },
+    {
+      "id": "DEF-30",
+      "severity": "P3",
+      "component": "Sprint 1 to 4 reports",
+      "summary": "No requirement IDs in sprint reports, so traceability is by area only",
+      "reproduction": "Search Sprint 1 to 4 reports for requirement IDs",
+      "expected": "Requirements listed with IDs",
+      "actual": "No IDs found",
+      "user_impact": "Traceability only",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "Add a requirement table with IDs to future reports",
+      "required_before": "public launch",
+      "source": "Section L (added in this report)",
+      "status": "open"
+    },
+    {
+      "id": "DEF-31",
+      "severity": "P3",
+      "component": "Adult-declaration test coverage",
+      "summary": "Gap in adult-declaration test found by mutation check",
+      "reproduction": "Remove adultConfirmed condition",
+      "expected": "Test fails",
+      "actual": "Gap found; Sprint45AdultDeclarationTest added (test only)",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "None (resolved)",
+      "required_before": "Resolved",
+      "source": "B-01 (agent B)",
+      "status": "resolved"
+    },
+    {
+      "id": "DEF-32",
+      "severity": "P3",
+      "component": "Sprint 3 and 4 benchmark scripts",
+      "summary": "No nearby-discovery or presence benchmark script",
+      "reproduction": "Look for a runnable script",
+      "expected": "A runnable script exists",
+      "actual": "None existed; integrated_bench.py (validation/sprint4_5/benchmark) now covers the mix",
+      "user_impact": "None",
+      "security_or_financial_impact": "None",
+      "recommended_correction": "None (resolved)",
+      "required_before": "Resolved",
+      "source": "G-prep-1 (agent C1)",
+      "status": "resolved"
+    }
+  ],
+  "defects_summary": {
+    "open_by_severity": {
+      "P0": 0,
+      "P1": 1,
+      "P2": 5,
+      "P3": 24
+    },
+    "p0": [],
+    "p1": [
+      "DEF-01"
+    ],
+    "p2": [
+      "DEF-02",
+      "DEF-03",
+      "DEF-04",
+      "DEF-05",
+      "DEF-06"
+    ],
+    "blocking": [
+      "DEF-01"
+    ]
+  },
+  "sprint5_recommendation": "Do not start Sprint 5 until DEF-01 is corrected, T-K05 is rerun, and the backend regression suite passes.",
+  "environment": {
+    "commit": "f2203817c8b402d36fa7cf8d888a458036f64361",
+    "branch": "testing/sprint4-integrated-validation",
+    "base": "main at f2203817c8b402d36fa7cf8d888a458036f64361",
+    "uncommitted_validation_files": 24,
+    "tracked_files_modified": 0,
+    "api_contract_version": "0.11.0",
+    "openapi_sha256": "1c0c4f33d3bc3774329eb31291e5e0519556d92a4af84151f23236aa36a668aa",
+    "migration_head": "0013",
+    "database": "PostgreSQL 16.10; PostGIS 3.4.3 (loopback only)",
+    "catalogue_dump_sha256": "6b9c2fa9b5979ae6e71f3c841dd10c9c626c75f57c63718f9ad74b7a1af79db5",
+    "venue_id_fingerprint": "d952245c2342e4a173266f41e727d8aa",
+    "host": {
+      "os": "Amazon Linux 2023.12",
+      "kernel": "6.1.193",
+      "cpu_vcpu": 8,
+      "memory_gib": 30.8,
+      "python": "3.12 via uv 0.13.13"
+    },
+    "android": {
+      "jdk": "Corretto 21.0.13",
+      "gradle": "9.6.0",
+      "agp": "9.5.3",
+      "platform": "android-37.2",
+      "build_tools": "36.0.0",
+      "emulator": "none",
+      "device": "none"
+    },
+    "redis": "not installed; in-memory rate limiter",
+    "besttime_mode": "mock only (besttime_enabled=false by default; keys unset)",
+    "outbound_external_connections_refused": 0
+  },
+  "financial": {
+    "actual_spend_usd": 0.0,
+    "actual_infrastructure_spend_usd": 0.0,
+    "kiro_credits": "unavailable",
+    "besttime_real_requests": 0,
+    "besttime_real_credits": 0,
+    "besttime_mock_calls_stage_i_runs": {
+      "A_7d": 33,
+      "B_7d": 32,
+      "A_30d": 32,
+      "B_30d": 32,
+      "total": 129
+    },
+    "simulated_credits_stage_i": {
+      "A_7d": {
+        "forecast": 34,
+        "live": 16,
+        "query": 0
+      },
+      "B_7d": {
+        "forecast": 36,
+        "live": 14,
+        "query": 0
+      },
+      "A_30d": {
+        "forecast": 36,
+        "live": 14,
+        "query": 0
+      },
+      "B_30d": {
+        "forecast": 36,
+        "live": 14,
+        "query": 0
+      },
+      "total_forecast": 142,
+      "total_live": 58,
+      "total_query": 0,
+      "total": 200,
+      "daily_cap_per_run": 50
+    },
+    "price_verification_date": "2026-12-25",
+    "projection_steady_state_usd": [
+      {
+        "mau": 100,
+        "traffic": "concentrated",
+        "demand": "typical",
+        "forecast_credits": 398,
+        "query_credits": 0,
+        "provider_expense": 105.97,
+        "plan_a_hosting": "56.05 to 56.54",
+        "plan_b_hosting": 69.5,
+        "plan_a_combined": "162.02 to 162.51",
+        "plan_b_combined": 175.47
+      },
+      {
+        "mau": 100,
+        "traffic": "concentrated",
+        "demand": "higher",
+        "forecast_credits": 846,
+        "query_credits": 0,
+        "provider_expense": 115.44,
+        "plan_a_hosting": "56.05 to 56.54",
+        "plan_b_hosting": 69.5,
+        "plan_a_combined": "171.49 to 171.98",
+        "plan_b_combined": 184.94
+      },
+      {
+        "mau": 100,
+        "traffic": "dispersed",
+        "demand": "typical",
+        "forecast_credits": 1591,
+        "query_credits": 0,
+        "provider_expense": 117.73,
+        "plan_a_hosting": "56.05 to 56.54",
+        "plan_b_hosting": 69.5,
+        "plan_a_combined": "173.78 to 174.27",
+        "plan_b_combined": 187.23
+      },
+      {
+        "mau": 100,
+        "traffic": "dispersed",
+        "demand": "higher",
+        "forecast_credits": 4337,
+        "query_credits": 0,
+        "provider_expense": 149.72,
+        "plan_a_hosting": "56.05 to 56.54",
+        "plan_b_hosting": 69.5,
+        "plan_a_combined": "205.77 to 206.26",
+        "plan_b_combined": 219.22
+      },
+      {
+        "mau": 1000,
+        "traffic": "concentrated",
+        "demand": "typical",
+        "forecast_credits": 1459,
+        "query_credits": 0,
+        "provider_expense": 135.81,
+        "plan_a_hosting": "56.05 to 56.54",
+        "plan_b_hosting": 69.5,
+        "plan_a_combined": "191.86 to 192.35",
+        "plan_b_combined": 205.31
+      },
+      {
+        "mau": 1000,
+        "traffic": "concentrated",
+        "demand": "higher",
+        "forecast_credits": 2412,
+        "query_credits": 0,
+        "provider_expense": 172.19,
+        "plan_a_hosting": "56.05 to 56.54",
+        "plan_b_hosting": 69.5,
+        "plan_a_combined": "228.24 to 228.73",
+        "plan_b_combined": 241.69
+      },
+      {
+        "mau": 1000,
+        "traffic": "dispersed",
+        "demand": "typical",
+        "forecast_credits": 13485,
+        "query_credits": 0,
+        "provider_expense": 240.05,
+        "plan_a_hosting": "56.05 to 56.54",
+        "plan_b_hosting": 69.5,
+        "plan_a_combined": "296.10 to 296.59",
+        "plan_b_combined": 309.55
+      },
+      {
+        "mau": 1000,
+        "traffic": "dispersed",
+        "demand": "higher",
+        "forecast_credits": 30665,
+        "query_credits": 0,
+        "provider_expense": 392.54,
+        "plan_a_hosting": "56.05 to 56.54",
+        "plan_b_hosting": 69.5,
+        "plan_a_combined": "448.59 to 449.08",
+        "plan_b_combined": 462.04
+      },
+      {
+        "mau": 10000,
+        "traffic": "concentrated",
+        "demand": "typical",
+        "forecast_credits": 3467,
+        "query_credits": 0,
+        "provider_expense": 227.42,
+        "plan_a_hosting": "101.45 to 101.94",
+        "plan_b_hosting": 69.6,
+        "plan_a_combined": "328.87 to 329.36",
+        "plan_b_combined": 297.02
+      },
+      {
+        "mau": 10000,
+        "traffic": "concentrated",
+        "demand": "higher",
+        "forecast_credits": 4802,
+        "query_credits": 0,
+        "provider_expense": 268.04,
+        "plan_a_hosting": "101.45 to 101.94",
+        "plan_b_hosting": 69.6,
+        "plan_a_combined": "369.49 to 369.98",
+        "plan_b_combined": 337.64
+      },
+      {
+        "mau": 10000,
+        "traffic": "dispersed",
+        "demand": "typical",
+        "forecast_credits": 59491,
+        "query_credits": 0,
+        "provider_expense": 738.82,
+        "plan_a_hosting": "101.45 to 101.94",
+        "plan_b_hosting": 69.6,
+        "plan_a_combined": "840.27 to 840.76",
+        "plan_b_combined": 808.42
+      },
+      {
+        "mau": 10000,
+        "traffic": "dispersed",
+        "demand": "higher",
+        "forecast_credits": 96977,
+        "query_credits": 0,
+        "provider_expense": 855.48,
+        "plan_a_hosting": "101.45 to 101.94",
+        "plan_b_hosting": 69.6,
+        "plan_a_combined": "956.93 to 957.42",
+        "plan_b_combined": 925.08
+      },
+      {
+        "mau": 100000,
+        "traffic": "concentrated",
+        "demand": "typical",
+        "forecast_credits": 5534,
+        "query_credits": 0,
+        "provider_expense": 377.32,
+        "plan_a_hosting": "314.90 to 331.67",
+        "plan_b_hosting": 188.86,
+        "plan_a_combined": "692.22 to 708.99",
+        "plan_b_combined": 566.18
+      },
+      {
+        "mau": 100000,
+        "traffic": "concentrated",
+        "demand": "higher",
+        "forecast_credits": 5735,
+        "query_credits": 0,
+        "provider_expense": 426.88,
+        "plan_a_hosting": "314.90 to 331.67",
+        "plan_b_hosting": 188.86,
+        "plan_a_combined": "741.78 to 758.55",
+        "plan_b_combined": 615.74
+      },
+      {
+        "mau": 100000,
+        "traffic": "dispersed",
+        "demand": "typical",
+        "forecast_credits": 154910,
+        "query_credits": 0,
+        "provider_expense": 1193.93,
+        "plan_a_hosting": "314.90 to 331.67",
+        "plan_b_hosting": 188.86,
+        "plan_a_combined": "1,508.83 to 1,525.60",
+        "plan_b_combined": 1382.79
+      },
+      {
+        "mau": 100000,
+        "traffic": "dispersed",
+        "demand": "higher",
+        "forecast_credits": 235687,
+        "query_credits": 0,
+        "provider_expense": 1713.65,
+        "plan_a_hosting": "314.90 to 331.67",
+        "plan_b_hosting": 188.86,
+        "plan_a_combined": "2,028.55 to 2,045.32",
+        "plan_b_combined": 1902.51
+      }
+    ],
+    "projection_note": "Projections only, not spend. Hosting totals include the Sprint 3 allocation. The 16 first-month rows are in cost_projection.json (run directory). MAU is not simultaneous clients."
+  },
+  "execution": {
+    "models": [
+      {
+        "step": "setup",
+        "requested": "claude-haiku-5.5",
+        "actual": "unavailable"
+      },
+      {
+        "step": "inventory",
+        "requested": "claude-haiku-5.5",
+        "actual": "unavailable"
+      },
+      {
+        "step": "agent-a1",
+        "requested": "claude-sonnet-5.6",
+        "actual": "unavailable (allocation label only)"
+      },
+      {
+        "step": "agent-a2",
+        "requested": "claude-sonnet-5.6",
+        "actual": "unavailable"
+      },
+      {
+        "step": "agent-a3",
+        "requested": "claude-sonnet-5.6",
+        "actual": "unavailable (allocation label only)"
+      },
+      {
+        "step": "agent-b",
+        "requested": "claude-sonnet-5.6",
+        "actual": "unavailable"
+      },
+      {
+        "step": "agent-c1",
+        "requested": "claude-haiku-5.5",
+        "actual": "unavailable"
+      },
+      {
+        "step": "agent-c2",
+        "requested": "claude-haiku-5.5",
+        "actual": "unavailable (self-reported Haiku 5.5, unverified)"
+      },
+      {
+        "step": "critical-investigation",
+        "requested": "claude-opus-5.5",
+        "actual": "not run (no result file; no P0 finding)"
+      },
+      {
+        "step": "regression (agent-m)",
+        "requested": "claude-sonnet-5.6",
+        "actual": "unavailable (allocation label only)"
+      },
+      {
+        "step": "report",
+        "requested": "claude-haiku-5.5",
+        "actual": "unavailable"
+      },
+      {
+        "step": "commit-push, open-pr, pr-checks",
+        "requested": "claude-haiku-5.5",
+        "actual": "not run in this step (later steps)"
+      },
+      {
+        "step": "workflow-design",
+        "requested": "run default model",
+        "actual": "unavailable"
+      }
+    ],
+    "kiro_credits": "unavailable",
+    "duration": "approximately 3 hours by file timestamps (11:50 to 14:45 UTC, 2026-12-27); not a measured duration",
+    "resources_reused": [
+      "canonical catalogue dump (restored once, checksum verified, 182 s)",
+      "local PostgreSQL 16.10 and PostGIS 3.4.3",
+      "existing backend and Android test suites",
+      "mock provider bench_server.py",
+      "multiworker_bench.py and bench_cell_query.py",
+      "besttime_cost_projection.py and cost_projection_sprint4.json",
+      "Sprint 3 and 4 benchmark measurements"
+    ],
+    "parallel_lanes": 3,
+    "database_operators": "one at a time",
+    "checks_run_for_this_report": "none; figures are taken from the results files"
+  },
+  "report": "docs/validation/SPRINT4_5_INTEGRATED_VALIDATION_REPORT.md",
+  "evidence_policy": "Raw logs, APKs, dumps, tokens and run-directory evidence stay outside git (RUN = .agents/tasks/rova-sprint4-5/). Only sanitized files are committed."
+}

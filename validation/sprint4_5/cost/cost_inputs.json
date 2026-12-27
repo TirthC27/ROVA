@@ -1,0 +1,63 @@
+{
+  "schema": "rova-sprint4-5-cost-inputs/1",
+  "purpose": "Stage L inputs (spec section 17). Values are copied from docs/backend/INFRASTRUCTURE_COST_POLICY.md with the section and verification date for each. Nothing here is a purchase or an actual expense.",
+  "currency": "USD",
+  "price_verification": {
+    "date": "2026-12-25",
+    "sources": "INFRASTRUCTURE_COST_POLICY.md section 13.2",
+    "age_rule": "Steering: re-verify price sources older than 90 days before a new cost claim. Verification date is 2026-12-25.",
+    "besttime": "Not rechecked in Sprint 4 (COST_RESULTS_SPRINT4.md). Verified 2026-12-25 from besttime.app/subscription/pricing (section 13.2)."
+  },
+  "besttime": {
+    "source": "section 13.2; besttime_cost_projection.py docstring",
+    "pro_usage_base_usd_month": 99.0,
+    "pro_usage_credit_tiers": [
+      {"up_to_credits": 10000, "usd_per_credit": 0.009},
+      {"up_to_credits": 100000, "usd_per_credit": 0.006},
+      {"up_to_credits": null, "usd_per_credit": 0.001}
+    ],
+    "basic_usage_minimum_usd_month": 29.0,
+    "basic_usage_usd_per_credit": 0.04,
+    "basic_usage_live": false,
+    "credits": {"forecast_by_name_and_address": 2, "forecast_by_venue_id": 1, "live": 1, "query": 1},
+    "note": "Model credits come from the Sprint 4 projection (cost_projection_sprint4.json). No BestTime call is made by this calculation."
+  },
+  "hosting": {
+    "source": "INFRASTRUCTURE_COST_POLICY.md section 14.3.5 (Mumbai On-Demand prices, section 14.3.9). Totals are the policy's stated totals.",
+    "tiers": {
+      "100": {
+        "plan_a": {"compute_api_pg_redis_m7g_large": 42.56, "ebs_gp3_80gb": 7.30, "public_ipv4": 3.65, "backup_storage": 1.91, "egress_above_100gb_free": 0.0, "venue_refresh_low": 0.64, "venue_refresh_high": 1.13, "stated_total_low": 56.05, "stated_total_high": 56.54},
+        "plan_b": {"compute_r7g_large": 54.82, "ebs_gp3_100gb": 9.12, "public_ipv4": 3.65, "backup_storage": 1.91, "egress_above_100gb_free": 0.0, "venue_refresh": 0.0, "stated_total": 69.50, "floor_with_constraints": 46.0}
+      },
+      "1000": {
+        "plan_a": {"compute_api_pg_redis_m7g_large": 42.56, "ebs_gp3_80gb": 7.30, "public_ipv4": 3.65, "backup_storage": 1.91, "egress_above_100gb_free": 0.0, "venue_refresh_low": 0.64, "venue_refresh_high": 1.13, "stated_total_low": 56.05, "stated_total_high": 56.54},
+        "plan_b": {"compute_r7g_large": 54.82, "ebs_gp3_100gb": 9.12, "public_ipv4": 3.65, "backup_storage": 1.91, "egress_above_100gb_free": 0.0, "venue_refresh": 0.0, "stated_total": 69.50, "floor_with_constraints": 46.0}
+      },
+      "10000": {
+        "plan_a": {"compute_api_m7g_large_plus_db_m7g_large": 85.12, "ebs_gp3_api30_db80": 10.03, "public_ipv4": 3.65, "backup_storage": 2.01, "egress_above_100gb_free": 0.0, "venue_refresh_low": 0.64, "venue_refresh_high": 1.13, "stated_total_low": 101.45, "stated_total_high": 101.94},
+        "plan_b": {"compute_r7g_large": 54.82, "ebs_gp3_100gb": 9.12, "public_ipv4": 3.65, "backup_storage": 2.01, "egress_above_100gb_free": 0.0, "venue_refresh": 0.0, "stated_total": 69.60}
+      },
+      "100000": {
+        "plan_a": {"compute_2_api_m7g_large_plus_2_db_m7g_xlarge": 255.35, "ebs_gp3_2x30_2x100": 23.71, "alb_hour_and_lcu": 22.27, "public_ipv4_x2": 7.30, "backup_storage": 2.61, "egress_above_100gb_free_low": 3.02, "egress_above_100gb_free_high": 19.30, "venue_refresh_low": 0.64, "venue_refresh_high": 1.13, "stated_total_low": 314.90, "stated_total_high": 331.67},
+        "plan_b": {"compute_2_lightsail_16gb_4vcpu": 168.00, "lightsail_load_balancer": 18.00, "backup_storage": 2.86, "egress_within_allowance": 0.0, "venue_refresh": 0.0, "stated_total": 188.86}
+      }
+    },
+    "egress_geography_note": "The policy gives the 100,000 MAU egress as a range 'by scenario' (3.02 to 19.30) without naming which end is concentrated or dispersed. The calculation reports the range and does not assign ends to geographies."
+  },
+  "sprint3_geofencing_allocation": {
+    "source": "INFRASTRUCTURE_COST_POLICY.md section 14.3.7. Allocated share of hosting, already inside the hosting totals. Not an extra cost.",
+    "plan_a": {"100": [3.33, 5.79], "1000": [3.33, 5.79], "10000": [6.66, 11.58], "100000": [20.17, 37.29]},
+    "plan_b": {"100": [4.29, 7.46], "1000": [4.29, 7.46], "10000": [4.29, 7.46], "100000": [13.16, 22.86]}
+  },
+  "sprint1_venue_refresh": {
+    "source": "section 14.3.5 and 2.2. Plan A only: about 0.64 to 1.13 a month. Plan B: runs on the host at no extra cost.",
+    "note": "Counted inside the plan_a venue_refresh lines above. Not added again."
+  },
+  "storage_model_note": "PostgreSQL storage bytes come from the Sprint 4 scenario rows (storage field). They are reported in GB for reference. The EBS lines in hosting already pay for the volume, so the bytes are not priced again.",
+  "not_purchased": true,
+  "not_modelled": [
+    "Simultaneous clients: a separate concept from monthly active users. This model is driven by MAU only.",
+    "Egress per request size beyond the policy's sensitivity (section 14.3.8)",
+    "Support, staff, and app-store fees (section 13.2 Google Play note is revenue share, not infrastructure)"
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schema": "rova-sprint4-5-synthetic-profiles/1",
+  "purpose": "Stage I (spec section 14) synthetic profiles for 100 active users. Synthetic accounts, synthetic events, mocked providers. Zero BestTime requests.",
+  "reused_models": {
+    "besttime_demand": {
+      "source": "docs/backend/crowd-intelligence/cost_projection_sprint4.json (assumptions) and backend/scripts/besttime_cost_projection.py (defaults)",
+      "crowd_share": 0.6,
+      "lookups_per_user_per_month": 10,
+      "week_share": 0.35,
+      "supported_share": 0.6,
+      "live_share": 0.3,
+      "live_low_share": 0.33,
+      "live_streak": 3,
+      "negative_cache_days": 30,
+      "week_refresh_days": 14
+    },
+    "geofence_presence": {
+      "source": "backend/tests/fixtures/geofencing/workload.json, variant baseline (SPEC_V2 section 23 planning inputs)",
+      "visits_per_user_per_month": 6,
+      "avg_visit_hours": 2.0,
+      "heartbeat_seconds": 1800,
+      "submissions_per_visit_baseline": 4,
+      "intercity_trips_per_user_per_month": 1,
+      "regional_recentres_per_user_per_month": 4,
+      "cell_requests_per_refresh": 9,
+      "cache_hit_rate_baseline": 0.5
+    }
+  },
+  "common": {
+    "active_users": 100,
+    "period_days": [7, 30],
+    "days_per_month": 30,
+    "clock_base_utc": "2026-12-01T00:00:00Z",
+    "quiet_nearby": {
+      "demand_fetch_share": 0.0,
+      "note": "0 keeps every synthetic Quiet Nearby request on the default cache-only path (contract 0.11.0). Demand retrieval is a separate Stage J and Stage E check."
+    },
+    "presence": {
+      "accuracy_band": "high",
+      "heartbeat_definition": "submissions per visit = 1 confirmed_presence + max(0, floor(visit_seconds / heartbeat_seconds) - 1) presence_heartbeat"
+    },
+    "geofence_cell": {
+      "id_formula": "g1:{floor((lat+90)*10)}:{floor((lon+180)*10)}",
+      "requests_per_refresh_source": "workload.json cell_requests_per_refresh (9 = 3x3 neighbourhood)"
+    }
+  },
+  "profiles": {
+    "A_concentrated": {
+      "label": "Profile A: concentrated around popular tourist regions",
+      "users": 100,
+      "geography": {
+        "mode": "concentrated",
+        "regions_top_k": 3,
+        "region_order": "first appearance in the ranked venue file (the selection step ranks by popularity)",
+        "venue_pool": 2000,
+        "zipf_s": 1.1,
+        "neighbours": "popular",
+        "countries": null
+      },
+      "demand": {
+        "lookups_mult": 2.5,
+        "week_share": 0.5,
+        "quiet_nearby_per_user_per_month": 3.0,
+        "basis": "Assumption: higher demand profile of cost_projection_sprint4.json, applied to tourist concentration. Labelled assumption, not measured."
+      },
+      "geofence": {
+        "visits_per_user_per_month": 6,
+        "avg_visit_hours": 3.0,
+        "cache_hit_rate": 0.9,
+        "cache_hit_basis": "Assumption: policy section 14.3.8 cache-hit sensitivity (0.9 for concentrated users). Not measured."
+      },
+      "provider_support": {
+        "supported_share_fallback": 0.6,
+        "basis": "Use the besttime_supported flag from the venue file when present, otherwise sample at this share."
+      }
+    },
+    "B_dispersed": {
+      "label": "Profile B: internationally distributed across the 14 supported countries",
+      "users": 100,
+      "geography": {
+        "mode": "dispersed",
+        "countries": ["IN", "US", "GB", "CA", "AU", "AE", "SG", "MY", "PH", "FR", "DE", "NL", "ES", "IT"],
+        "assignment": "user i gets countries[i mod 14]; every country receives at least 7 users",
+        "venue_pool_total": 100000,
+        "zipf_s": 0.5,
+        "neighbours": "popular",
+        "pool_rule": "Zipf over the ranked venues of each user's country"
+      },
+      "demand": {
+        "lookups_mult": 1.0,
+        "week_share": 0.35,
+        "quiet_nearby_per_user_per_month": 1.0,
+        "basis": "Typical demand profile of cost_projection_sprint4.json"
+      },
+      "geofence": {
+        "visits_per_user_per_month": 6,
+        "avg_visit_hours": 2.0,
+        "cache_hit_rate": 0.5,
+        "cache_hit_basis": "workload.json baseline cache_hit_rate"
+      },
+      "provider_support": {
+        "supported_share_fallback": 0.6,
+        "basis": "Use the besttime_supported flag from the venue file when present, otherwise sample at this share."
+      }
+    }
+  },
+  "accelerated_30_day": {
+    "method": "The same planner runs for 30 simulated days on a controlled clock. The replay does not wait for wall-clock days. Time-dependent provider behaviour (live freshness, cooldowns, negative cache) is taken from the existing cost model and mocked-provider tests, not from the replay."
+  },
+  "limitations": [
+    "Presence observation_window must be within the 1800 s queue expiry, so presence events carry real UTC time at send time. A compressed replay therefore cannot reproduce hour-based per-user presence limits (30 per hour) or per-IP read limits (120 per hour presence read, 600 per hour geofence cell). Expect 429 responses in a compressed run and record them as rate-limit outcomes.",
+    "Concentrated and dispersed profiles use the same request mix. The difference is venue overlap, timezone and country coverage, which is what the cache and cost model depend on.",
+    "Venue popularity is a ranking supplied by the venue selection, not measured visit counts."
+  ]
+}
