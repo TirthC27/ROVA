@@ -40,8 +40,9 @@ def main() -> int:
         out[geo] = {
             "forecast_credits": d.get("usage.bucket.forecast.forecast_new.charged_credits", 0),
             "live_credits": d.get("usage.bucket.forecast.live.charged_credits", 0),
-            "query_credits": sum(v for k, v in d.items() if k.startswith("usage.bucket.query.")
-                                 and k.endswith(".charged_credits")),
+            "query_credits": sum(
+                v for k, v in d.items() if k.startswith("usage.bucket.query.") and k.endswith(".charged_credits")
+            ),
             "cache_hit_ratio": round(hits / (hits + misses), 4) if hits + misses else None,
             "blocked": blocked,
             "active_users": m["plan_summary"]["active_users"],

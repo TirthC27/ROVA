@@ -57,8 +57,10 @@ def hosting_lines(inputs: dict, mau: int) -> dict:
     a, b = tier["plan_a"], tier["plan_b"]
     egress_low = a.get("egress_above_100gb_free", a.get("egress_above_100gb_free_low", 0.0))
     egress_high = a.get("egress_above_100gb_free", a.get("egress_above_100gb_free_high", 0.0))
-    a_lines_sum = sum(v for k, v in a.items()
-                      if not k.startswith("stated_") and "refresh" not in k and "egress" not in k) + egress_low
+    a_lines_sum = (
+        sum(v for k, v in a.items() if not k.startswith("stated_") and "refresh" not in k and "egress" not in k)
+        + egress_low
+    )
     return {
         "plan_a_compute": next(v for k, v in a.items() if k.startswith("compute")),
         "plan_b_compute": next(v for k, v in b.items() if k.startswith("compute")),
@@ -144,8 +146,11 @@ def measured_comparison(measured: dict, geo: str, pro_usage) -> dict | None:
             "query_credits": query,
             "pro_usage_usd": round(pro_usage(forecast + live), 2),  # includes the base fee, as in the Sprint 4 rows
         }
-    return {"cache_hit_ratio_measured": m.get("cache_hit_ratio"), "active_users_measured": users,
-            "linear_upper_bound_by_mau": out}
+    return {
+        "cache_hit_ratio_measured": m.get("cache_hit_ratio"),
+        "active_users_measured": users,
+        "linear_upper_bound_by_mau": out,
+    }
 
 
 def build(args) -> dict:
@@ -166,12 +171,16 @@ def build(args) -> dict:
     else:
         measured_out = {"status": "not provided: run after the Stage I replay with --measured"}
     checks = {
-        "pro_usage_recomputed_matches_model_rows": all(s["besttime"]["pro_usage_check_matches_model"] for s in scen_list),
+        "pro_usage_recomputed_matches_model_rows": all(
+            s["besttime"]["pro_usage_check_matches_model"] for s in scen_list
+        ),
         "hosting_stated_total_low_vs_lines": {
             str(m): round(
                 hosting_lines(inputs, m)["plan_a_lines_sum_without_refresh"]
                 + hosting_lines(inputs, m)["plan_a_refresh_low"]
-                - hosting_lines(inputs, m)["plan_a_total_low"], 2)
+                - hosting_lines(inputs, m)["plan_a_total_low"],
+                2,
+            )
             for m in MAUS
         },
         "hosting_check_note": "Difference in USD between the policy's lines plus the low refresh cost and the stated low total. 0.00 or within 0.01 to 0.02 is rounding in the policy.",
@@ -210,8 +219,12 @@ def render_md(doc: dict) -> str:
             f"{h['plan_b_total']:,.2f} | {s['plan_a_combined_total_low_usd']:,.2f} to {s['plan_a_combined_total_high_usd']:,.2f} | "
             f"{s['plan_b_combined_total_usd']:,.2f} |"
         )
-    lines += ["", "Steady-state rows (cache warm) are shown. First-month rows are in the JSON file. Sprint 3 allocated "
-                  "geofencing cost is inside the hosting columns and is not added again.", ""]
+    lines += [
+        "",
+        "Steady-state rows (cache warm) are shown. First-month rows are in the JSON file. Sprint 3 allocated "
+        "geofencing cost is inside the hosting columns and is not added again.",
+        "",
+    ]
     return "\n".join(lines)
 
 
@@ -226,8 +239,14 @@ def main(argv: list[str] | None = None) -> int:
     doc = build(args)
     Path(args.out).write_text(json.dumps(doc, indent=1), encoding="utf-8")
     Path(args.md).write_text(render_md(doc), encoding="utf-8")
-    print(json.dumps({"scenarios": len(doc["scenarios"]), "checks": {k: v for k, v in doc["checks"].items()
-                                                                     if isinstance(v, bool)}}))
+    print(
+        json.dumps(
+            {
+                "scenarios": len(doc["scenarios"]),
+                "checks": {k: v for k, v in doc["checks"].items() if isinstance(v, bool)},
+            }
+        )
+    )
     return 0
 
 

@@ -70,3 +70,47 @@ Files: `simulation/select_venues.py` (read-only selection), `simulation/support.
 integrity), `simulation/run_stage_i.sh` (one profile and period on the disposable harness), `simulation/measured_inputs.py`
 (derives the cost comparison inputs). The replay uses the mock provider only and leaves the canonical database untouched.
 Limits: rate limits are off during the replay, the daily budget is wall-clock, and the mock supports every venue it finds.
+
+## Sprint 4.5 correction: DEF-06 and DEF-07 reproduction
+
+Each command below runs on the disposable harness database `rova_s45`. The canonical `rova` database is never written.
+Run `run_stage_i.sh` and `run_quiet_diagnostic.sh` one at a time: they share the harness database and the PostgreSQL
+instance. Harness state and logs go to `<run>/harness`, so the preserved `evidence/e2e` logs are not overwritten.
+
+```sh
+RUN=/projects/sandbox/.agents/tasks/rova-sprint4-5-fix/def06
+SRC_PLAN=/projects/sandbox/.agents/tasks/rova-sprint4-5/evidence/i/plan_A_30d.json
+
+# DEF-06 replay with the Quiet Nearby funnel measured before cleanup. Variants:
+#   as_planned        the validation plan as generated
+#   budget_unlimited  same plan; BestTime daily and monthly limits raised (sensitivity)
+#   hero_demand       same plan; every Quiet Nearby request sends fetch=demand (sensitivity)
+#   unlimited_hero    hero_demand plus the unlimited budget (sensitivity)
+validation/sprint4_5/simulation/run_quiet_diagnostic.sh "$RUN/as_planned" as_planned   # ~3 min, mock provider only
+
+# DEF-07 split of 604,905 flagged venues into the 581,922 served (read-only, after the run above)
+cd backend && scripts/with_local_pg.sh bash -c 'PYTHONPATH=$PWD ROVA_DATABASE_URL=postgresql+asyncpg://rova@127.0.0.1:55432/rova_s45 \
+  .venv/bin/python ../validation/sprint4_5/simulation/geofence_eligibility_split.py --out "$RUN/geofence_eligibility_split.json"'
+```
+
+`quiet_funnel.py` is read-only. It applies the application's ranking and fetch-eligibility functions to the cache at
+the end of the replay. The cache changes during the run. Live readings expire at the end of their local hour, so a
+replay that crosses an hour boundary (for example 18:59 to 19:01 UTC) shows fewer readings at the end than at request
+time. Compare replays that stay inside one hour.
+
+Measured planning values, recorded beside the planning assumptions in `simulation/profiles.json` (Sprint 4.5 DEF-19):
+
+| Quantity | Planned | Measured (replay, Profile A, 30 days) |
+|---|---|---|
+| Geofence cell 304 share (HTTP cache hits) | Cache hit 0.9 (A), 0.5 (B) | 0.075 (A), 0.056 (B); 7-day runs 0.011 |
+| BestTime cache hit ratio, all operations | 0.9 (A), 0.5 (B) | 0.971 (A), 0.321 (B) |
+| Provider support of Quiet Nearby candidates | 0.6 | 0 of 128 eligible candidates per request matched; the mock supports every matched venue |
+| Daily forecast credits | 50 per day (`ROVA_BESTTIME_FORECAST_DAILY_LIMIT`) | 50 used in the first 9 s of the replay (see `def06_analysis.md`) |
+
+## Limits of the validation harness (Sprint 4.5)
+
+* The harness clock offset moves only `presence.utcnow`. BestTime budgets, live freshness and the per-hour marker use
+  the real clock. A compressed 30-day replay therefore shares one real day's credit budget.
+* The Ruff configuration of `backend/pyproject.toml` applies to this tree only when run with `--config`. Lint runs
+  outside CI. The 32 remaining findings are E501 long string literals and security-rule hits on deliberate local
+  commands and constant SQL in the harness. See `docs/validation/SPRINT4_5_INTEGRATED_VALIDATION_REPORT.md`, DEF-18.

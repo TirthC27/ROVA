@@ -68,9 +68,12 @@ def cmd_accounts(a: argparse.Namespace) -> int:
             failed[f"sign_in:{status}"] += 1
             continue
         token = body["access_token"]
-        status, _ = _post(f"{base}{API}/me/location-authorization",
-                          {"granted": True, "disclosure_version": DISCLOSURE, "age_18_or_over": True}, token,
-                          method="PUT")
+        status, _ = _post(
+            f"{base}{API}/me/location-authorization",
+            {"granted": True, "disclosure_version": DISCLOSURE, "age_18_or_over": True},
+            token,
+            method="PUT",
+        )
         if status != 200:
             failed[f"authorize:{status}"] += 1
             continue
@@ -85,9 +88,29 @@ def _psql_rows(db: str, sql: str) -> list[list[str]]:
     env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG")}
     env["PGOPTIONS"] = "-c default_transaction_read_only=on"  # snapshots never write
     res = subprocess.run(
-        ["psql", "-h", "127.0.0.1", "-p", str(PG_PORT), "-U", "rova", "-d", db, "-X", "-A", "-t", "-F", "\t",
-         "-v", "ON_ERROR_STOP=1", "-c", sql],
-        capture_output=True, text=True, env=env,
+        [
+            "psql",
+            "-h",
+            "127.0.0.1",
+            "-p",
+            str(PG_PORT),
+            "-U",
+            "rova",
+            "-d",
+            db,
+            "-X",
+            "-A",
+            "-t",
+            "-F",
+            "\t",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            sql,
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
     )
     if res.returncode != 0:
         raise SystemExit(f"psql failed: {res.stderr.strip()[:300]}")
@@ -95,8 +118,9 @@ def _psql_rows(db: str, sql: str) -> list[list[str]]:
 
 
 def _table_counts(db: str) -> dict[str, int]:
-    names = _psql_rows(db, "select schemaname||'.'||tablename from pg_tables "
-                           "where schemaname in ('public','sensitive') order by 1")
+    names = _psql_rows(
+        db, "select schemaname||'.'||tablename from pg_tables where schemaname in ('public','sensitive') order by 1"
+    )
     union = " union all ".join(f"select '{n[0]}', count(*) from {n[0]}" for n in names)
     return {k: int(v) for k, v in _psql_rows(db, union)}
 
@@ -150,14 +174,18 @@ def cmd_snapshot(a: argparse.Namespace) -> int:
 
 
 def cmd_integrity(a: argparse.Namespace) -> int:
-    fp = _psql_rows(a.db, "select md5(string_agg(id::text, ',' ORDER BY id)), count(*) "
-                          "from destinations where status = 'active'")[0]
+    fp = _psql_rows(
+        a.db, "select md5(string_agg(id::text, ',' ORDER BY id)), count(*) from destinations where status = 'active'"
+    )[0]
     synthetic = _psql_rows(a.db, f"select count(*) from auth_identities where subject like '{SUB_PREFIX}%'")[0][0]
     presence = _psql_rows(a.db, "select count(*), count(distinct destination_id) from sensitive.venue_presence")[0]
     presence_events = _psql_rows(a.db, "select count(*) from sensitive.presence_events")[0][0]
     open_usage = _psql_rows(a.db, "select count(*) from besttime_usage where status = 'reserved'")[0][0]
-    k5 = _psql_rows(a.db, "select count(*) from (select destination_id from sensitive.venue_presence "
-                          "where expires_at > now() group by destination_id having count(*) >= 5) s")[0][0]
+    k5 = _psql_rows(
+        a.db,
+        "select count(*) from (select destination_id from sensitive.venue_presence "
+        "where expires_at > now() group by destination_id having count(*) >= 5) s",
+    )[0][0]
     active = _psql_rows(a.db, "select count(*) from sensitive.venue_presence where expires_at > now()")[0][0]
     result = {
         "fingerprint_matches_baseline": fp[0] == EXPECTED_FINGERPRINT,
