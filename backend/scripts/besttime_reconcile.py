@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List and resolve paid BestTime calls whose outcome was never recorded. Never calls the provider.
+"""List and resolve paid BestTime calls whose charge is unknown. Never calls the provider.
 
 Procedure: docs/backend/besttime/README.md, "Unresolved paid calls".
 
@@ -31,7 +31,8 @@ async def run(args: argparse.Namespace) -> int:
                 return 0
             for r in await credits.unresolved(session):
                 print(
-                    f"id={r.id} op={r.operation} status={r.status} reserved={r.reserved_credits} "
+                    f"id={r.id} op={r.operation} status={r.status} reason={r.failure_reason} "
+                    f"reserved={r.reserved_credits} "
                     f"created={r.created_at.isoformat()} destination={r.destination_id} venue={r.provider_venue_id}"
                 )
             return 0

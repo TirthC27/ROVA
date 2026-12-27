@@ -188,19 +188,25 @@ Defaults equal the founder-approved Sprint 2 validation allowance. Raising any l
 
 ### Unresolved paid calls
 
-A reservation is closed only after the paid result has been stored. If the process dies, or the database write of the
-result or of the completion record fails, the row in `besttime_usage` stays open: `status = 'reserved'`, or, after the
-`besttime_housekeeping` job has run, `status = 'unknown'` with `failure_reason = 'reservation_expired'`.
+A call is unresolved when ROVA does not know what it cost. Its `besttime_usage` row has one of these states:
 
-While a row is open it counts its reserved credits against the daily and monthly caps, and ROVA sends no further paid
-call for that venue (`reason: provider_outage`; cached data is still served). This holds across restarts and does not
-expire. A call may have been charged, so nothing retries it automatically. A call that did record a timeout or error is
-not "unresolved": it keeps the 30-minute cooldown described above.
+* `status = 'reserved'`: the process died, or the database write of the result or of the completion record failed. A
+  reservation is closed only after the paid result has been stored. The `besttime_housekeeping` job later turns it into
+  `status = 'unknown'`, `failure_reason = 'reservation_expired'`.
+* `status = 'unknown'` with `failure_reason` `timeout`, `network` or `internal`: a timeout or transport error after the
+  request was sent, a cancellation, or an unexpected exception during the call.
 
-Alert on the log events `besttime_completion_write_failed` and `besttime_budget_alert`. To recover:
+While a call is unresolved it counts its reserved credits against the daily and monthly caps, and ROVA sends no further
+paid call for that venue (`reason: provider_outage`; cached and typical data are still served). This holds across
+restarts and does not expire. A call may have been charged, so nothing retries it automatically. Calls known to be free
+(not sent, 401/403, 429, 5xx) and billed calls that returned an error (for example a malformed response) are not
+unresolved: they keep the 30-minute cooldown.
 
-1. Repair the database fault first.
-2. List the open rows: `python scripts/besttime_reconcile.py list`. Rows younger than 10 minutes may still be in flight.
+Alert on the log events `besttime_completion_write_failed`, `besttime_outcome_unknown` and `besttime_budget_alert`.
+To recover:
+
+1. Repair the database or provider connectivity fault first.
+2. List the unresolved calls: `python scripts/besttime_reconcile.py list`. Rows younger than 10 minutes may still be in flight.
 3. Find out what was charged. Compare the BestTime dashboard or the free balance read
    (`POST /internal/admin/besttime/reconcile`) with the ledger totals for the period. BestTime updates the balance with
    a delay, so compare after a quiet period.

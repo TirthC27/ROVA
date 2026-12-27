@@ -6,14 +6,15 @@ Every billable call goes through `reserve()` first:
    serialized (they are rare: only cache misses reach this point).
 2. It sums today's and this month's usage per bucket: completed rows count their charged credits; open and unknown
    rows count their reservation (conservative).
-3. If an earlier paid call for the same venue has no recorded outcome it raises `Unresolved` (see `held()`).
+3. If it is not known what an earlier paid call for the same venue cost it raises `Unresolved` (see `held()`).
 4. If the reservation would exceed any daily / monthly / combined limit it raises `BudgetExceeded` and nothing is
    sent upstream. Otherwise it inserts a `reserved` row and commits before the HTTP call starts.
 
 After the call, and once the paid result is stored, `complete()` records the estimated charge, outcome, status and
-duration. A reservation left open (crash, failed database write) is closed as `unknown` by `expire_stale()` and keeps
-counting its reserved credits. It stays unresolved, and blocks further paid calls for that venue, until a person
-reconciles it (`resolve()`, scripts/besttime_reconcile.py).
+duration. A call whose charge is undetermined (timeout or transport error after sending, cancellation, unexpected
+exception) is recorded as `unknown`, and a reservation left open (crash, failed database write) is closed as `unknown`
+by `expire_stale()`. Both keep counting their reserved credits, and both block further paid calls for that venue until
+a person reconciles them (`resolve()`, scripts/besttime_reconcile.py).
 
 Costs (documentation 2026-12-25 + measured): new forecast by name/address 2 credits on success, 1 when BestTime
 cannot forecast (charged; server errors are not), live 1, query 1. Forecast by venue id: the pricing page says 1, the
@@ -28,7 +29,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import and_, func, or_, select, text, update
+from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -86,14 +87,12 @@ class BudgetExceeded(Exception):
 
 
 class Unresolved(Exception):
-    """A paid call for this venue may have been charged and its outcome was never recorded. Nothing was sent."""
+    """An earlier paid call for this venue may have been charged and is not reconciled. Nothing was sent."""
 
 
 _EXPIRED = "reservation_expired"
-_OPEN = or_(
-    BestTimeUsage.status == "reserved",
-    and_(BestTimeUsage.status == "unknown", BestTimeUsage.failure_reason == _EXPIRED),
-)
+# `reserved`: no recorded outcome. `unknown`: finished or expired without knowing whether it was charged.
+_OPEN = BestTimeUsage.status.in_(("reserved", "unknown"))
 # Single-flight key prefix of each operation and the usage column it is followed by (service.py).
 _FLIGHT = {
     "forecast_new": ("match", "destination_id"),
@@ -107,8 +106,9 @@ async def held(
 ) -> bool:
     """True when `op` must not be paid for because an earlier call for this venue is unresolved.
 
-    An open row of the same operation always holds. An open row of another operation holds unless that operation is
-    running right now (its single-flight marker is live). Read from the ledger, so it survives restarts."""
+    An open row of the same operation and an `unknown` row of any operation always hold. A `reserved` row of another
+    operation holds unless that operation is running right now (its single-flight marker is live). Read from the
+    ledger, so it survives restarts."""
     same = []
     if destination_id is not None:
         same.append(BestTimeUsage.destination_id == destination_id)
@@ -117,7 +117,7 @@ async def held(
     if not same:
         return False
     rows = (await session.scalars(select(BestTimeUsage).where(_OPEN, or_(*same)))).all()
-    if any(r.operation == op for r in rows):
+    if any(r.operation == op or r.status == "unknown" for r in rows):
         return True
     if not rows:
         return False
@@ -129,7 +129,7 @@ async def held(
 
 
 async def unresolved(session: AsyncSession) -> list[BestTimeUsage]:
-    """Every reservation without a recorded outcome, oldest first (includes calls still in flight)."""
+    """Every call whose charge is not known, oldest first (includes calls still in flight)."""
     return list((await session.scalars(select(BestTimeUsage).where(_OPEN).order_by(BestTimeUsage.id))).all())
 
 

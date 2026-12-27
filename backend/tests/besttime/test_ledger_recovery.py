@@ -13,7 +13,8 @@ from sqlalchemy import select, text, update
 
 from app.core.db import get_sessionmaker
 from app.domains.crowds.besttime import credits, service
-from app.domains.crowds.besttime.models import BestTimeInflight, BestTimeUsage, BestTimeVenue
+from app.domains.crowds.besttime.models import BestTimeInflight, BestTimeMapping, BestTimeUsage, BestTimeVenue
+from app.domains.crowds.besttime.types import BestTimeError
 from tests.besttime.test_service import _demand, _dest, fake  # noqa: F401  (fixture)
 
 QN = "/api/v1/quiet-nearby"
@@ -125,3 +126,80 @@ async def test_a_call_in_flight_does_not_hold_other_operations(session, fake):  
         await credits.reserve(s, "forecast_refresh", trigger="typical_week", provider_venue_id="ven_1")
         with pytest.raises(credits.Unresolved):
             await credits.reserve(s, "live", trigger="destination_view", provider_venue_id="ven_1")
+
+
+async def _past_cooldowns(session) -> None:  # noqa: ANN001
+    await age(session, timedelta(days=2))
+    past = datetime.now(UTC) - timedelta(seconds=1)
+    await session.execute(update(BestTimeMapping).values(retry_after=past))
+    await session.execute(update(BestTimeVenue).values(live_valid_until=past))
+    await session.commit()
+    service.reset_state()  # circuit and single-flight state of a fresh process
+
+
+@pytest.mark.parametrize("op", ["forecast_new", "live"])
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (BestTimeError("timeout", "slow", charged=None), "timeout"),
+        (BestTimeError("network", "reset", charged=None), "network"),
+        (RuntimeError("unexpected"), "internal"),
+        (asyncio.CancelledError(), "internal"),
+    ],
+    ids=["timeout", "network", "exception", "cancelled"],
+)
+async def test_undetermined_charge_is_held_until_reconciled(client, session, fake, monkeypatch, op, error, reason):  # noqa: ANN001, F811
+    did = await _dest(session)  # the name the fake provider matches
+    if op == "live":
+        await _demand(client, did)
+        await _past_cooldowns(session)
+    sent = []
+
+    async def fail(*_args, **_kw):  # noqa: ANN002, ANN003, ANN202
+        sent.append(op)
+        raise error
+
+    monkeypatch.setattr(fake, op, fail)
+    if isinstance(error, BestTimeError):
+        await _demand(client, did)
+    else:
+        with pytest.raises(BaseException):  # noqa: B017, PT011 - the server may wrap it
+            await _demand(client, did)
+    await _past_cooldowns(session)
+    for _ in range(3):
+        item = (await _demand(client, did))["items"][0]
+    await client.get(QN, params={"destination_id": str(did), "fetch": "demand"})
+    assert sent == [op]
+    if op == "forecast_new":
+        assert item["reason"] == "provider_outage"
+    [row] = await credits.unresolved(session)
+    assert (row.operation, row.status, row.failure_reason) == (op, "unknown", reason)
+    assert row.charged_credits == row.reserved_credits
+
+    assert await credits.resolve(session, row.id, 0)  # the provider balance shows no charge
+    await _past_cooldowns(session)
+    monkeypatch.setattr(fake, op, getattr(type(fake), op).__get__(fake))
+    await _demand(client, did)
+    assert fake.count(op) == (2 if op == "live" else 1)  # the failed call was recorded in `sent`, not by the fake
+
+
+async def test_a_free_failure_is_retried_after_its_cooldown(client, session, fake):  # noqa: ANN001, F811
+    did = await _dest(session)
+    fake.forecast = BestTimeError("server", "boom", http_status=503, charged=False)
+    await _demand(client, did)
+    await _past_cooldowns(session)
+    await _demand(client, did)
+    assert fake.count("forecast_new") == 2 and await credits.unresolved(session) == []
+
+
+async def test_unknown_charge_holds_other_operations_even_beside_a_live_marker(session, fake):  # noqa: ANN001, F811
+    async with get_sessionmaker()() as s:
+        usage = await credits.reserve(s, "live", trigger="destination_view", provider_venue_id="ven_1")
+        await credits.complete(
+            s, usage, op="live", outcome="error_timeout", charged=None, http_status=None, duration_ms=1
+        )
+    session.add(BestTimeInflight(key="live:ven_1", owner="x", expires_at=datetime.now(UTC) + timedelta(minutes=1)))
+    await session.commit()
+    async with get_sessionmaker()() as s:
+        with pytest.raises(credits.Unresolved):
+            await credits.reserve(s, "forecast_refresh", trigger="typical_week", provider_venue_id="ven_1")

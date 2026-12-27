@@ -403,6 +403,8 @@ async def single_flight(
 async def _close(session: AsyncSession, usage_id: int, **record: Any) -> None:
     """Write the completion record. If that fails the reservation stays open, so it keeps counting and `held()`
     blocks another paid call for the venue. A separate session leaves this request's loaded objects usable."""
+    if record["charged"] is None:  # held until a person reconciles it
+        log.warning("besttime_outcome_unknown", extra={"usage_id": usage_id})
     await _end_tx(session)
     try:
         async with get_sessionmaker()() as ledger:

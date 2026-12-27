@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+import uuid
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app.core.config import Settings, get_settings
 from app.domains.crowds.besttime import service
 from app.domains.crowds.besttime.models import BestTimeInflight, BestTimeMapping, BestTimeUsage
+from app.domains.crowds.besttime.types import BestTimeError
 from tests.besttime.test_service import GOA, PerVenueClient, _demand, _dest, fake  # noqa: F401  (fixture)
 from tests.conftest import sign_in
 
@@ -78,3 +81,53 @@ async def test_one_account_cannot_exhaust_the_shared_daily_budget(client, sessio
     limited = next(d for d, r in zip(ids, results, strict=True) if r["items"][0]["reason"] == "request_limited")
     await _demand(client, limited, headers=other)
     assert len(provider.calls) > before
+
+
+async def test_quiet_nearby_and_retries_cannot_bypass_the_account_limit(client, session, monkeypatch, fake):  # noqa: ANN001, F811
+    s = get_settings()
+    default = Settings.model_fields["besttime_user_daily_triggers"].default
+    monkeypatch.setattr(s, "besttime_user_daily_triggers", default)
+    monkeypatch.setattr(s, "rate_limit_enabled", True)
+    monkeypatch.setattr(s, "besttime_circuit_failure_threshold", 100)  # the account limit must be what stops calls
+
+    async def cluster(n: int) -> uuid.UUID:
+        lat = GOA[0] + n  # far apart, so clusters are not each other's alternatives
+        origin = await _dest(session, f"Origin {n}", lat, GOA[1])
+        for i in range(4):
+            await _dest(session, f"Alt {n}-{i}", lat + 0.01 * (i + 1), GOA[1])
+        return origin
+
+    async def quiet(origin: uuid.UUID) -> None:
+        r = await client.get(QN, params={"destination_id": str(origin), "fetch": "demand"})
+        assert r.status_code == 200, r.text
+
+    async def retry(did: uuid.UUID) -> dict:
+        await session.execute(update(BestTimeMapping).values(retry_after=datetime.now(UTC) - timedelta(seconds=1)))
+        await session.commit()
+        return (await _demand(client, did))["items"][0]
+
+    cached = await _dest(session)  # the name the fake provider matches
+    await _demand(client, cached)
+    assert len(fake.calls) == 2
+
+    fake.forecast = "unavailable"
+    await quiet(await cluster(1))
+    enriched = len(fake.calls) - 2
+    assert enriched == 4  # the origin and three alternatives, each counted
+
+    fake.forecast = BestTimeError("server", "boom", http_status=503, charged=False)
+    failing = await _dest(session, "Failing Fort", GOA[0] - 1, GOA[1])
+    items = [await retry(failing) for _ in range(default)]
+    assert len(fake.calls) == default
+    assert items[-1]["reason"] == "request_limited"
+
+    reserved = await _count(session, BestTimeUsage)
+    fake.forecast = "ok"
+    await quiet(await cluster(2))
+    await retry(failing)
+    assert len(fake.calls) == default and await _count(session, BestTimeUsage) == reserved
+    assert (await _demand(client, cached))["items"][0]["status"] == "estimated"
+    await quiet(cached)
+    anonymous = {"Authorization": ""}
+    assert (await _demand(client, cached, headers=anonymous))["items"][0]["status"] == "estimated"
+    assert len(fake.calls) == default
