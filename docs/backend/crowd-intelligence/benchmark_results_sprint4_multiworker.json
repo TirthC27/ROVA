@@ -1,0 +1,5491 @@
+{
+ "before_761423d": {
+  "started_utc": "2026-12-27T08:53:47+00:00",
+  "app_commit": "761423d918a71e25576f6947a448266cb5e4ecb4",
+  "python": "3.12.16",
+  "platform": "Linux-6.1.193-244.421.amzn2023.x86_64-x86_64-with-glibc2.34",
+  "logical_cpus": 8,
+  "venues": {
+   "warm": 840,
+   "hot": 20,
+   "cold": 559,
+   "seeded": 1400,
+   "callable": 1395
+  },
+  "seed": 20261226,
+  "runs": {
+   "1": {
+    "warm": {
+     "venues": 840,
+     "errors": 0,
+     "calls": 1630,
+     "credits": 2445,
+     "cache_hits": 21,
+     "cache_misses": 815,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_1": {
+     "resources": {
+      "wall_s": 18.4,
+      "server_cpu_pct": 54,
+      "postgres_cpu_pct": 30,
+      "loadgen_cpu_pct": 8,
+      "server_rss_peak_mb": 150,
+      "postgres_rss_sum_mb": 1270,
+      "db_connections_peak": 8,
+      "db_connections_avg": 8.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 54.4,
+     "latency": {
+      "conditions_cache": {
+       "n": 722,
+       "p50_ms": 6.2,
+       "p95_ms": 8.33,
+       "p99_ms": 8.96
+      },
+      "quiet_nearby_cache": {
+       "n": 186,
+       "p50_ms": 53.42,
+       "p95_ms": 166.8,
+       "p99_ms": 174.58
+      },
+      "demand_warm": {
+       "n": 92,
+       "p50_ms": 23.11,
+       "p95_ms": 26.91,
+       "p99_ms": 27.92
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 92,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_10": {
+     "resources": {
+      "wall_s": 11.2,
+      "server_cpu_pct": 100,
+      "postgres_cpu_pct": 65,
+      "loadgen_cpu_pct": 12,
+      "server_rss_peak_mb": 162,
+      "postgres_rss_sum_mb": 1448,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 10
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 89.1,
+     "latency": {
+      "conditions_cache": {
+       "n": 679,
+       "p50_ms": 44.26,
+       "p95_ms": 195.25,
+       "p99_ms": 219.51
+      },
+      "quiet_nearby_cache": {
+       "n": 221,
+       "p50_ms": 209.35,
+       "p95_ms": 309.78,
+       "p99_ms": 357.08
+      },
+      "demand_warm": {
+       "n": 100,
+       "p50_ms": 162.46,
+       "p95_ms": 319.17,
+       "p99_ms": 334.15
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 100,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_50": {
+     "resources": {
+      "wall_s": 12.0,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 60,
+      "loadgen_cpu_pct": 12,
+      "server_rss_peak_mb": 169,
+      "postgres_rss_sum_mb": 1238,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.6,
+      "db_active_peak": 5,
+      "db_idle_in_tx_peak": 20
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 83.0,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 281.33,
+       "p95_ms": 1324.23,
+       "p99_ms": 1885.87
+      },
+      "quiet_nearby_cache": {
+       "n": 208,
+       "p50_ms": 519.23,
+       "p95_ms": 1558.64,
+       "p99_ms": 2116.26
+      },
+      "demand_warm": {
+       "n": 103,
+       "p50_ms": 612.99,
+       "p95_ms": 1720.6,
+       "p99_ms": 2555.28
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 103,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_100": {
+     "resources": {
+      "wall_s": 24.1,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 59,
+      "loadgen_cpu_pct": 12,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 1188,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.9,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 20
+     },
+     "requests": 2000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 83.1,
+     "latency": {
+      "conditions_cache": {
+       "n": 1389,
+       "p50_ms": 357.97,
+       "p95_ms": 3289.86,
+       "p99_ms": 5235.86
+      },
+      "quiet_nearby_cache": {
+       "n": 409,
+       "p50_ms": 739.95,
+       "p95_ms": 3624.84,
+       "p99_ms": 5028.6
+      },
+      "demand_warm": {
+       "n": 202,
+       "p50_ms": 1001.67,
+       "p95_ms": 3912.78,
+       "p99_ms": 5794.52
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      2000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 202,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_1": {
+     "resources": {
+      "wall_s": 17.2,
+      "server_cpu_pct": 63,
+      "postgres_cpu_pct": 22,
+      "loadgen_cpu_pct": 9,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 2586,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 58.2,
+     "latency": {
+      "conditions_cache": {
+       "n": 701,
+       "p50_ms": 5.81,
+       "p95_ms": 7.79,
+       "p99_ms": 8.55
+      },
+      "quiet_nearby_cache": {
+       "n": 198,
+       "p50_ms": 42.99,
+       "p95_ms": 159.59,
+       "p99_ms": 181.67
+      },
+      "demand_warm": {
+       "n": 101,
+       "p50_ms": 21.25,
+       "p95_ms": 25.02,
+       "p99_ms": 29.67
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 101,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_10": {
+     "resources": {
+      "wall_s": 11.4,
+      "server_cpu_pct": 100,
+      "postgres_cpu_pct": 39,
+      "loadgen_cpu_pct": 13,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 2888,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 10
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 87.7,
+     "latency": {
+      "conditions_cache": {
+       "n": 694,
+       "p50_ms": 51.03,
+       "p95_ms": 200.71,
+       "p99_ms": 233.07
+      },
+      "quiet_nearby_cache": {
+       "n": 210,
+       "p50_ms": 176.29,
+       "p95_ms": 325.74,
+       "p99_ms": 339.12
+      },
+      "demand_warm": {
+       "n": 96,
+       "p50_ms": 184.3,
+       "p95_ms": 349.17,
+       "p99_ms": 365.83
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 96,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_50": {
+     "resources": {
+      "wall_s": 12.9,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 37,
+      "loadgen_cpu_pct": 12,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 2353,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.7,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 19
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 77.8,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 302.51,
+       "p95_ms": 1456.99,
+       "p99_ms": 2300.26
+      },
+      "quiet_nearby_cache": {
+       "n": 203,
+       "p50_ms": 564.21,
+       "p95_ms": 1657.97,
+       "p99_ms": 3328.07
+      },
+      "demand_warm": {
+       "n": 108,
+       "p50_ms": 760.81,
+       "p95_ms": 1926.33,
+       "p99_ms": 2797.97
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 108,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_100": {
+     "resources": {
+      "wall_s": 24.6,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 36,
+      "loadgen_cpu_pct": 12,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 2861,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.9,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 20
+     },
+     "requests": 2000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 81.2,
+     "latency": {
+      "conditions_cache": {
+       "n": 1380,
+       "p50_ms": 377.5,
+       "p95_ms": 3550.82,
+       "p99_ms": 5753.14
+      },
+      "quiet_nearby_cache": {
+       "n": 402,
+       "p50_ms": 643.8,
+       "p95_ms": 3661.56,
+       "p99_ms": 5733.41
+      },
+      "demand_warm": {
+       "n": 218,
+       "p50_ms": 745.7,
+       "p95_ms": 3942.79,
+       "p99_ms": 5785.69
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.1
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 25
+     },
+     "requests_per_worker": [
+      2000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 217,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_1": {
+     "resources": {
+      "wall_s": 54.2,
+      "server_cpu_pct": 7,
+      "postgres_cpu_pct": 4,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 2987,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 20,
+     "errors": 0,
+     "throughput_rps": 0.39,
+     "latency": {
+      "n": 20,
+      "p50_ms": 2848.23,
+      "p95_ms": 2911.49,
+      "p99_ms": 3041.14
+     },
+     "db_queries_avg": 150.2,
+     "db_queries_max": 180,
+     "with_verified_alternative": 10,
+     "requests_that_paid": 20,
+     "credits_per_request_max": 12,
+     "calls": 142,
+     "credits": 213,
+     "cache_hits": 2,
+     "cache_misses": 71,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_10": {
+     "resources": {
+      "wall_s": 17.6,
+      "server_cpu_pct": 30,
+      "postgres_cpu_pct": 13,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 3088,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 4
+     },
+     "requests": 50,
+     "errors": 0,
+     "throughput_rps": 2.84,
+     "latency": {
+      "n": 50,
+      "p50_ms": 1650.14,
+      "p95_ms": 6226.91,
+      "p99_ms": 6321.1
+     },
+     "db_queries_avg": 101.6,
+     "db_queries_max": 202,
+     "with_verified_alternative": 41,
+     "requests_that_paid": 49,
+     "credits_per_request_max": 12,
+     "calls": 216,
+     "credits": 324,
+     "cache_hits": 3,
+     "cache_misses": 108,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_50": {
+     "resources": {
+      "wall_s": 29.2,
+      "server_cpu_pct": 35,
+      "postgres_cpu_pct": 16,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 172,
+      "postgres_rss_sum_mb": 2996,
+      "db_connections_peak": 20,
+      "db_connections_avg": 10.3,
+      "db_active_peak": 15,
+      "db_idle_in_tx_peak": 12
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 3.42,
+     "latency": {
+      "n": 100,
+      "p50_ms": 7519.94,
+      "p95_ms": 26787.45,
+      "p99_ms": 27814.44
+     },
+     "db_queries_avg": 93.6,
+     "db_queries_max": 248,
+     "with_verified_alternative": 99,
+     "requests_that_paid": 99,
+     "credits_per_request_max": 12,
+     "calls": 370,
+     "credits": 555,
+     "cache_hits": 3,
+     "cache_misses": 193,
+     "deduplicated": 13,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_100": {
+     "resources": {
+      "wall_s": 32.0,
+      "server_cpu_pct": 35,
+      "postgres_cpu_pct": 16,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 176,
+      "postgres_rss_sum_mb": 2976,
+      "db_connections_peak": 20,
+      "db_connections_avg": 10.4,
+      "db_active_peak": 19,
+      "db_idle_in_tx_peak": 14
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 3.13,
+     "latency": {
+      "n": 100,
+      "p50_ms": 19307.07,
+      "p95_ms": 31681.83,
+      "p99_ms": 31984.99
+     },
+     "db_queries_avg": 104.6,
+     "db_queries_max": 206,
+     "with_verified_alternative": 100,
+     "requests_that_paid": 100,
+     "credits_per_request_max": 12,
+     "calls": 418,
+     "credits": 627,
+     "cache_hits": 6,
+     "cache_misses": 219,
+     "deduplicated": 18,
+     "blocked_budget": 0
+    },
+    "dedup": {
+     "same_venue_100": {
+      "requests": 100,
+      "errors": 0,
+      "workers_used": 1,
+      "calls": 2,
+      "credits": 3,
+      "cache_hits": 5,
+      "cache_misses": 95,
+      "deduplicated": 176,
+      "blocked_budget": 0
+     },
+     "same_origin_qn_50": {
+      "requests": 50,
+      "errors": 0,
+      "workers_used": 1,
+      "calls": 4,
+      "credits": 6,
+      "cache_hits": 0,
+      "cache_misses": 2,
+      "deduplicated": 0,
+      "blocked_budget": 0
+     }
+    },
+    "server_log": {
+     "tracebacks": 0
+    }
+   }
+  },
+  "finished_utc": "2026-12-27T09:05:04+00:00"
+ },
+ "after": {
+  "started_utc": "2026-12-27T09:05:06+00:00",
+  "app_commit": "5c9d0cb76cc83e7d2f48c4cddc4a505082d6d44c",
+  "python": "3.12.16",
+  "platform": "Linux-6.1.193-244.421.amzn2023.x86_64-x86_64-with-glibc2.34",
+  "logical_cpus": 8,
+  "venues": {
+   "warm": 840,
+   "hot": 20,
+   "cold": 559,
+   "seeded": 1400,
+   "callable": 1395
+  },
+  "seed": 20261226,
+  "runs": {
+   "1": {
+    "warm": {
+     "venues": 840,
+     "errors": 0,
+     "calls": 1630,
+     "credits": 2445,
+     "cache_hits": 21,
+     "cache_misses": 815,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_1": {
+     "resources": {
+      "wall_s": 17.5,
+      "server_cpu_pct": 54,
+      "postgres_cpu_pct": 31,
+      "loadgen_cpu_pct": 9,
+      "server_rss_peak_mb": 151,
+      "postgres_rss_sum_mb": 1401,
+      "db_connections_peak": 8,
+      "db_connections_avg": 8.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 57.1,
+     "latency": {
+      "conditions_cache": {
+       "n": 722,
+       "p50_ms": 5.85,
+       "p95_ms": 7.88,
+       "p99_ms": 8.43
+      },
+      "quiet_nearby_cache": {
+       "n": 186,
+       "p50_ms": 50.21,
+       "p95_ms": 164.79,
+       "p99_ms": 168.45
+      },
+      "demand_warm": {
+       "n": 92,
+       "p50_ms": 20.7,
+       "p95_ms": 25.43,
+       "p99_ms": 27.72
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 92,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_10": {
+     "resources": {
+      "wall_s": 10.4,
+      "server_cpu_pct": 100,
+      "postgres_cpu_pct": 69,
+      "loadgen_cpu_pct": 15,
+      "server_rss_peak_mb": 160,
+      "postgres_rss_sum_mb": 1559,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 10
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 96.0,
+     "latency": {
+      "conditions_cache": {
+       "n": 679,
+       "p50_ms": 40.87,
+       "p95_ms": 184.23,
+       "p99_ms": 212.54
+      },
+      "quiet_nearby_cache": {
+       "n": 221,
+       "p50_ms": 168.06,
+       "p95_ms": 307.83,
+       "p99_ms": 347.17
+      },
+      "demand_warm": {
+       "n": 100,
+       "p50_ms": 208.99,
+       "p95_ms": 324.13,
+       "p99_ms": 330.51
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 100,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_50": {
+     "resources": {
+      "wall_s": 11.1,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 65,
+      "loadgen_cpu_pct": 13,
+      "server_rss_peak_mb": 166,
+      "postgres_rss_sum_mb": 1411,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.7,
+      "db_active_peak": 7,
+      "db_idle_in_tx_peak": 20
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 90.0,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 249.44,
+       "p95_ms": 1388.38,
+       "p99_ms": 2407.76
+      },
+      "quiet_nearby_cache": {
+       "n": 208,
+       "p50_ms": 490.66,
+       "p95_ms": 1677.33,
+       "p99_ms": 2101.66
+      },
+      "demand_warm": {
+       "n": 103,
+       "p50_ms": 544.93,
+       "p95_ms": 1648.88,
+       "p99_ms": 2335.18
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 103,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_100": {
+     "resources": {
+      "wall_s": 21.8,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 62,
+      "loadgen_cpu_pct": 13,
+      "server_rss_peak_mb": 172,
+      "postgres_rss_sum_mb": 1294,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.8,
+      "db_active_peak": 5,
+      "db_idle_in_tx_peak": 19
+     },
+     "requests": 2000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 91.9,
+     "latency": {
+      "conditions_cache": {
+       "n": 1389,
+       "p50_ms": 465.21,
+       "p95_ms": 2997.78,
+       "p99_ms": 4497.63
+      },
+      "quiet_nearby_cache": {
+       "n": 409,
+       "p50_ms": 659.98,
+       "p95_ms": 3060.41,
+       "p99_ms": 4603.96
+      },
+      "demand_warm": {
+       "n": 202,
+       "p50_ms": 952.66,
+       "p95_ms": 3977.11,
+       "p99_ms": 4736.16
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      2000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 202,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_1": {
+     "resources": {
+      "wall_s": 15.6,
+      "server_cpu_pct": 61,
+      "postgres_cpu_pct": 22,
+      "loadgen_cpu_pct": 10,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 2599,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 64.3,
+     "latency": {
+      "conditions_cache": {
+       "n": 701,
+       "p50_ms": 5.43,
+       "p95_ms": 7.44,
+       "p99_ms": 8.26
+      },
+      "quiet_nearby_cache": {
+       "n": 198,
+       "p50_ms": 37.39,
+       "p95_ms": 149.49,
+       "p99_ms": 157.36
+      },
+      "demand_warm": {
+       "n": 101,
+       "p50_ms": 20.32,
+       "p95_ms": 23.97,
+       "p99_ms": 25.26
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 101,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_10": {
+     "resources": {
+      "wall_s": 10.0,
+      "server_cpu_pct": 100,
+      "postgres_cpu_pct": 39,
+      "loadgen_cpu_pct": 14,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 2903,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 9
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 100.0,
+     "latency": {
+      "conditions_cache": {
+       "n": 694,
+       "p50_ms": 41.54,
+       "p95_ms": 189.03,
+       "p99_ms": 218.41
+      },
+      "quiet_nearby_cache": {
+       "n": 210,
+       "p50_ms": 151.12,
+       "p95_ms": 293.7,
+       "p99_ms": 309.21
+      },
+      "demand_warm": {
+       "n": 96,
+       "p50_ms": 168.29,
+       "p95_ms": 328.48,
+       "p99_ms": 375.09
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 96,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_50": {
+     "resources": {
+      "wall_s": 10.5,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 40,
+      "loadgen_cpu_pct": 13,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 2645,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.4,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 20
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 95.2,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 262.08,
+       "p95_ms": 1198.28,
+       "p99_ms": 2042.48
+      },
+      "quiet_nearby_cache": {
+       "n": 203,
+       "p50_ms": 436.69,
+       "p95_ms": 1188.46,
+       "p99_ms": 2054.57
+      },
+      "demand_warm": {
+       "n": 108,
+       "p50_ms": 551.91,
+       "p95_ms": 1380.48,
+       "p99_ms": 1880.01
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 108,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_100": {
+     "resources": {
+      "wall_s": 21.5,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 38,
+      "loadgen_cpu_pct": 14,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 2645,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.8,
+      "db_active_peak": 7,
+      "db_idle_in_tx_peak": 20
+     },
+     "requests": 2000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 92.9,
+     "latency": {
+      "conditions_cache": {
+       "n": 1380,
+       "p50_ms": 469.88,
+       "p95_ms": 3056.44,
+       "p99_ms": 5277.22
+      },
+      "quiet_nearby_cache": {
+       "n": 402,
+       "p50_ms": 668.0,
+       "p95_ms": 3327.82,
+       "p99_ms": 4914.96
+      },
+      "demand_warm": {
+       "n": 218,
+       "p50_ms": 543.86,
+       "p95_ms": 3680.31,
+       "p99_ms": 4868.6
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      2000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 217,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_1": {
+     "resources": {
+      "wall_s": 52.8,
+      "server_cpu_pct": 6,
+      "postgres_cpu_pct": 4,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 2836,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 20,
+     "errors": 0,
+     "throughput_rps": 0.4,
+     "latency": {
+      "n": 20,
+      "p50_ms": 2786.24,
+      "p95_ms": 2844.11,
+      "p99_ms": 2938.9
+     },
+     "db_queries_avg": 103.5,
+     "db_queries_max": 122,
+     "with_verified_alternative": 10,
+     "requests_that_paid": 20,
+     "credits_per_request_max": 12,
+     "calls": 142,
+     "credits": 213,
+     "cache_hits": 2,
+     "cache_misses": 71,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_10": {
+     "resources": {
+      "wall_s": 17.5,
+      "server_cpu_pct": 24,
+      "postgres_cpu_pct": 11,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 2932,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 3
+     },
+     "requests": 50,
+     "errors": 0,
+     "throughput_rps": 2.86,
+     "latency": {
+      "n": 50,
+      "p50_ms": 1812.66,
+      "p95_ms": 6138.36,
+      "p99_ms": 6160.53
+     },
+     "db_queries_avg": 66.9,
+     "db_queries_max": 122,
+     "with_verified_alternative": 42,
+     "requests_that_paid": 49,
+     "credits_per_request_max": 12,
+     "calls": 216,
+     "credits": 324,
+     "cache_hits": 3,
+     "cache_misses": 108,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_50": {
+     "resources": {
+      "wall_s": 29.4,
+      "server_cpu_pct": 28,
+      "postgres_cpu_pct": 14,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 199,
+      "postgres_rss_sum_mb": 2617,
+      "db_connections_peak": 20,
+      "db_connections_avg": 10.2,
+      "db_active_peak": 14,
+      "db_idle_in_tx_peak": 5
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 3.4,
+     "latency": {
+      "n": 100,
+      "p50_ms": 7533.16,
+      "p95_ms": 26952.68,
+      "p99_ms": 28052.97
+     },
+     "db_queries_avg": 60.2,
+     "db_queries_max": 146,
+     "with_verified_alternative": 99,
+     "requests_that_paid": 97,
+     "credits_per_request_max": 12,
+     "calls": 374,
+     "credits": 561,
+     "cache_hits": 7,
+     "cache_misses": 195,
+     "deduplicated": 12,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_100": {
+     "resources": {
+      "wall_s": 33.1,
+      "server_cpu_pct": 27,
+      "postgres_cpu_pct": 13,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 222,
+      "postgres_rss_sum_mb": 2624,
+      "db_connections_peak": 20,
+      "db_connections_avg": 10.3,
+      "db_active_peak": 14,
+      "db_idle_in_tx_peak": 10
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 3.02,
+     "latency": {
+      "n": 100,
+      "p50_ms": 20060.67,
+      "p95_ms": 32793.06,
+      "p99_ms": 33081.4
+     },
+     "db_queries_avg": 67.5,
+     "db_queries_max": 122,
+     "with_verified_alternative": 100,
+     "requests_that_paid": 100,
+     "credits_per_request_max": 12,
+     "calls": 430,
+     "credits": 645,
+     "cache_hits": 5,
+     "cache_misses": 223,
+     "deduplicated": 14,
+     "blocked_budget": 0
+    },
+    "dedup": {
+     "same_venue_100": {
+      "requests": 100,
+      "errors": 0,
+      "workers_used": 1,
+      "calls": 2,
+      "credits": 3,
+      "cache_hits": 8,
+      "cache_misses": 92,
+      "deduplicated": 182,
+      "blocked_budget": 0
+     },
+     "same_origin_qn_50": {
+      "requests": 50,
+      "errors": 0,
+      "workers_used": 1,
+      "calls": 4,
+      "credits": 6,
+      "cache_hits": 0,
+      "cache_misses": 2,
+      "deduplicated": 0,
+      "blocked_budget": 0
+     }
+    },
+    "server_log": {
+     "tracebacks": 0
+    }
+   },
+   "2": {
+    "warm": {
+     "venues": 840,
+     "errors": 0,
+     "calls": 1638,
+     "credits": 2457,
+     "cache_hits": 17,
+     "cache_misses": 819,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_1": {
+     "resources": {
+      "wall_s": 16.9,
+      "server_cpu_pct": 54,
+      "postgres_cpu_pct": 31,
+      "loadgen_cpu_pct": 9,
+      "server_rss_peak_mb": 331,
+      "postgres_rss_sum_mb": 2119,
+      "db_connections_peak": 8,
+      "db_connections_avg": 8.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 59.3,
+     "latency": {
+      "conditions_cache": {
+       "n": 722,
+       "p50_ms": 5.33,
+       "p95_ms": 7.46,
+       "p99_ms": 8.18
+      },
+      "quiet_nearby_cache": {
+       "n": 186,
+       "p50_ms": 49.47,
+       "p95_ms": 160.08,
+       "p99_ms": 168.95
+      },
+      "demand_warm": {
+       "n": 92,
+       "p50_ms": 19.86,
+       "p95_ms": 24.72,
+       "p99_ms": 26.75
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 92,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_10": {
+     "resources": {
+      "wall_s": 9.3,
+      "server_cpu_pct": 110,
+      "postgres_cpu_pct": 77,
+      "loadgen_cpu_pct": 15,
+      "server_rss_peak_mb": 345,
+      "postgres_rss_sum_mb": 2635,
+      "db_connections_peak": 14,
+      "db_connections_avg": 13.8,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 9
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 107.6,
+     "latency": {
+      "conditions_cache": {
+       "n": 679,
+       "p50_ms": 29.52,
+       "p95_ms": 175.14,
+       "p99_ms": 201.43
+      },
+      "quiet_nearby_cache": {
+       "n": 221,
+       "p50_ms": 150.1,
+       "p95_ms": 279.96,
+       "p99_ms": 306.85
+      },
+      "demand_warm": {
+       "n": 100,
+       "p50_ms": 131.28,
+       "p95_ms": 264.83,
+       "p99_ms": 279.84
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      900,
+      100
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 100,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_50": {
+     "resources": {
+      "wall_s": 8.6,
+      "server_cpu_pct": 128,
+      "postgres_cpu_pct": 86,
+      "loadgen_cpu_pct": 18,
+      "server_rss_peak_mb": 363,
+      "postgres_rss_sum_mb": 2847,
+      "db_connections_peak": 32,
+      "db_connections_avg": 29.9,
+      "db_active_peak": 7,
+      "db_idle_in_tx_peak": 25
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 115.8,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 198.97,
+       "p95_ms": 774.81,
+       "p99_ms": 1378.51
+      },
+      "quiet_nearby_cache": {
+       "n": 208,
+       "p50_ms": 405.55,
+       "p95_ms": 1195.5,
+       "p99_ms": 1552.55
+      },
+      "demand_warm": {
+       "n": 103,
+       "p50_ms": 487.27,
+       "p95_ms": 1061.32,
+       "p99_ms": 1339.05
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      760,
+      240
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 103,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_100": {
+     "resources": {
+      "wall_s": 14.9,
+      "server_cpu_pct": 156,
+      "postgres_cpu_pct": 104,
+      "loadgen_cpu_pct": 21,
+      "server_rss_peak_mb": 369,
+      "postgres_rss_sum_mb": 2450,
+      "db_connections_peak": 40,
+      "db_connections_avg": 35.2,
+      "db_active_peak": 13,
+      "db_idle_in_tx_peak": 36
+     },
+     "requests": 2000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 134.5,
+     "latency": {
+      "conditions_cache": {
+       "n": 1389,
+       "p50_ms": 284.98,
+       "p95_ms": 1674.8,
+       "p99_ms": 2793.93
+      },
+      "quiet_nearby_cache": {
+       "n": 409,
+       "p50_ms": 522.88,
+       "p95_ms": 1965.17,
+       "p99_ms": 2935.95
+      },
+      "demand_warm": {
+       "n": 202,
+       "p50_ms": 627.74,
+       "p95_ms": 2058.84,
+       "p99_ms": 3371.1
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1320,
+      680
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 202,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_1": {
+     "resources": {
+      "wall_s": 15.4,
+      "server_cpu_pct": 61,
+      "postgres_cpu_pct": 22,
+      "loadgen_cpu_pct": 10,
+      "server_rss_peak_mb": 369,
+      "postgres_rss_sum_mb": 3604,
+      "db_connections_peak": 20,
+      "db_connections_avg": 20.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 64.8,
+     "latency": {
+      "conditions_cache": {
+       "n": 701,
+       "p50_ms": 5.45,
+       "p95_ms": 7.53,
+       "p99_ms": 8.17
+      },
+      "quiet_nearby_cache": {
+       "n": 198,
+       "p50_ms": 36.7,
+       "p95_ms": 153.39,
+       "p99_ms": 169.49
+      },
+      "demand_warm": {
+       "n": 101,
+       "p50_ms": 19.92,
+       "p95_ms": 23.58,
+       "p99_ms": 25.72
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 101,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_10": {
+     "resources": {
+      "wall_s": 7.9,
+      "server_cpu_pct": 133,
+      "postgres_cpu_pct": 53,
+      "loadgen_cpu_pct": 18,
+      "server_rss_peak_mb": 369,
+      "postgres_rss_sum_mb": 4786,
+      "db_connections_peak": 20,
+      "db_connections_avg": 20.0,
+      "db_active_peak": 2,
+      "db_idle_in_tx_peak": 8
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 127.4,
+     "latency": {
+      "conditions_cache": {
+       "n": 694,
+       "p50_ms": 21.19,
+       "p95_ms": 153.19,
+       "p99_ms": 183.22
+      },
+      "quiet_nearby_cache": {
+       "n": 210,
+       "p50_ms": 105.33,
+       "p95_ms": 258.1,
+       "p99_ms": 281.13
+      },
+      "demand_warm": {
+       "n": 96,
+       "p50_ms": 94.89,
+       "p95_ms": 259.24,
+       "p99_ms": 297.33
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      700,
+      300
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 96,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_50": {
+     "resources": {
+      "wall_s": 7.1,
+      "server_cpu_pct": 156,
+      "postgres_cpu_pct": 70,
+      "loadgen_cpu_pct": 22,
+      "server_rss_peak_mb": 370,
+      "postgres_rss_sum_mb": 3961,
+      "db_connections_peak": 40,
+      "db_connections_avg": 34.6,
+      "db_active_peak": 9,
+      "db_idle_in_tx_peak": 30
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 141.2,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 132.14,
+       "p95_ms": 448.47,
+       "p99_ms": 725.49
+      },
+      "quiet_nearby_cache": {
+       "n": 203,
+       "p50_ms": 399.76,
+       "p95_ms": 835.08,
+       "p99_ms": 1014.25
+      },
+      "demand_warm": {
+       "n": 108,
+       "p50_ms": 498.29,
+       "p95_ms": 879.67,
+       "p99_ms": 939.54
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      600,
+      400
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 108,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_100": {
+     "resources": {
+      "wall_s": 12.5,
+      "server_cpu_pct": 179,
+      "postgres_cpu_pct": 74,
+      "loadgen_cpu_pct": 25,
+      "server_rss_peak_mb": 370,
+      "postgres_rss_sum_mb": 4410,
+      "db_connections_peak": 40,
+      "db_connections_avg": 37.1,
+      "db_active_peak": 12,
+      "db_idle_in_tx_peak": 35
+     },
+     "requests": 2000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 160.1,
+     "latency": {
+      "conditions_cache": {
+       "n": 1380,
+       "p50_ms": 285.52,
+       "p95_ms": 1341.12,
+       "p99_ms": 2039.39
+      },
+      "quiet_nearby_cache": {
+       "n": 402,
+       "p50_ms": 474.1,
+       "p95_ms": 1589.58,
+       "p99_ms": 2075.23
+      },
+      "demand_warm": {
+       "n": 218,
+       "p50_ms": 754.33,
+       "p95_ms": 1840.71,
+       "p99_ms": 2220.48
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1120,
+      880
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 217,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_1": {
+     "resources": {
+      "wall_s": 53.1,
+      "server_cpu_pct": 6,
+      "postgres_cpu_pct": 4,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 369,
+      "postgres_rss_sum_mb": 4594,
+      "db_connections_peak": 20,
+      "db_connections_avg": 20.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 20,
+     "errors": 0,
+     "throughput_rps": 0.4,
+     "latency": {
+      "n": 20,
+      "p50_ms": 2803.08,
+      "p95_ms": 2907.06,
+      "p99_ms": 2926.23
+     },
+     "db_queries_avg": 103.5,
+     "db_queries_max": 122,
+     "with_verified_alternative": 10,
+     "requests_that_paid": 20,
+     "credits_per_request_max": 12,
+     "calls": 142,
+     "credits": 213,
+     "cache_hits": 2,
+     "cache_misses": 71,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_10": {
+     "resources": {
+      "wall_s": 12.1,
+      "server_cpu_pct": 37,
+      "postgres_cpu_pct": 17,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 369,
+      "postgres_rss_sum_mb": 4956,
+      "db_connections_peak": 20,
+      "db_connections_avg": 20.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 4
+     },
+     "requests": 50,
+     "errors": 0,
+     "throughput_rps": 4.12,
+     "latency": {
+      "n": 50,
+      "p50_ms": 1256.68,
+      "p95_ms": 4944.75,
+      "p99_ms": 4971.97
+     },
+     "db_queries_avg": 66.9,
+     "db_queries_max": 122,
+     "with_verified_alternative": 42,
+     "requests_that_paid": 49,
+     "credits_per_request_max": 12,
+     "calls": 216,
+     "credits": 324,
+     "cache_hits": 3,
+     "cache_misses": 108,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_50": {
+     "resources": {
+      "wall_s": 17.1,
+      "server_cpu_pct": 45,
+      "postgres_cpu_pct": 22,
+      "loadgen_cpu_pct": 2,
+      "server_rss_peak_mb": 385,
+      "postgres_rss_sum_mb": 5113,
+      "db_connections_peak": 30,
+      "db_connections_avg": 20.1,
+      "db_active_peak": 14,
+      "db_idle_in_tx_peak": 5
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 5.84,
+     "latency": {
+      "n": 100,
+      "p50_ms": 5854.41,
+      "p95_ms": 16211.65,
+      "p99_ms": 16506.25
+     },
+     "db_queries_avg": 57.5,
+     "db_queries_max": 127,
+     "with_verified_alternative": 98,
+     "requests_that_paid": 100,
+     "credits_per_request_max": 12,
+     "calls": 356,
+     "credits": 534,
+     "cache_hits": 4,
+     "cache_misses": 183,
+     "deduplicated": 7,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_100": {
+     "resources": {
+      "wall_s": 18.1,
+      "server_cpu_pct": 48,
+      "postgres_cpu_pct": 25,
+      "loadgen_cpu_pct": 2,
+      "server_rss_peak_mb": 398,
+      "postgres_rss_sum_mb": 4435,
+      "db_connections_peak": 40,
+      "db_connections_avg": 20.8,
+      "db_active_peak": 30,
+      "db_idle_in_tx_peak": 22
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 5.53,
+     "latency": {
+      "n": 100,
+      "p50_ms": 10271.3,
+      "p95_ms": 17778.47,
+      "p99_ms": 18068.33
+     },
+     "db_queries_avg": 61.9,
+     "db_queries_max": 123,
+     "with_verified_alternative": 99,
+     "requests_that_paid": 100,
+     "credits_per_request_max": 12,
+     "calls": 390,
+     "credits": 585,
+     "cache_hits": 4,
+     "cache_misses": 198,
+     "deduplicated": 6,
+     "blocked_budget": 0
+    },
+    "dedup": {
+     "same_venue_100": {
+      "requests": 100,
+      "errors": 0,
+      "workers_used": 2,
+      "calls": 2,
+      "credits": 3,
+      "cache_hits": 5,
+      "cache_misses": 95,
+      "deduplicated": 183,
+      "blocked_budget": 0
+     },
+     "same_origin_qn_50": {
+      "requests": 50,
+      "errors": 0,
+      "workers_used": 2,
+      "calls": 4,
+      "credits": 6,
+      "cache_hits": 0,
+      "cache_misses": 2,
+      "deduplicated": 0,
+      "blocked_budget": 0
+     }
+    },
+    "server_log": {
+     "tracebacks": 0
+    }
+   },
+   "4": {
+    "warm": {
+     "venues": 840,
+     "errors": 0,
+     "calls": 1638,
+     "credits": 2457,
+     "cache_hits": 17,
+     "cache_misses": 819,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_1": {
+     "resources": {
+      "wall_s": 17.1,
+      "server_cpu_pct": 55,
+      "postgres_cpu_pct": 31,
+      "loadgen_cpu_pct": 9,
+      "server_rss_peak_mb": 613,
+      "postgres_rss_sum_mb": 2124,
+      "db_connections_peak": 9,
+      "db_connections_avg": 9.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 58.6,
+     "latency": {
+      "conditions_cache": {
+       "n": 722,
+       "p50_ms": 5.54,
+       "p95_ms": 7.61,
+       "p99_ms": 8.26
+      },
+      "quiet_nearby_cache": {
+       "n": 186,
+       "p50_ms": 49.95,
+       "p95_ms": 164.26,
+       "p99_ms": 168.38
+      },
+      "demand_warm": {
+       "n": 92,
+       "p50_ms": 19.72,
+       "p95_ms": 23.24,
+       "p99_ms": 26.09
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 92,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_10": {
+     "resources": {
+      "wall_s": 4.1,
+      "server_cpu_pct": 306,
+      "postgres_cpu_pct": 198,
+      "loadgen_cpu_pct": 37,
+      "server_rss_peak_mb": 637,
+      "postgres_rss_sum_mb": 2448,
+      "db_connections_peak": 12,
+      "db_connections_avg": 11.8,
+      "db_active_peak": 7,
+      "db_idle_in_tx_peak": 9
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 246.1,
+     "latency": {
+      "conditions_cache": {
+       "n": 679,
+       "p50_ms": 8.81,
+       "p95_ms": 29.94,
+       "p99_ms": 83.24
+      },
+      "quiet_nearby_cache": {
+       "n": 221,
+       "p50_ms": 86.04,
+       "p95_ms": 246.71,
+       "p99_ms": 259.42
+      },
+      "demand_warm": {
+       "n": 100,
+       "p50_ms": 25.8,
+       "p95_ms": 67.8,
+       "p99_ms": 174.81
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      300,
+      300,
+      200,
+      200
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 100,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_50": {
+     "resources": {
+      "wall_s": 5.3,
+      "server_cpu_pct": 237,
+      "postgres_cpu_pct": 163,
+      "loadgen_cpu_pct": 29,
+      "server_rss_peak_mb": 662,
+      "postgres_rss_sum_mb": 3825,
+      "db_connections_peak": 49,
+      "db_connections_avg": 45.4,
+      "db_active_peak": 14,
+      "db_idle_in_tx_peak": 34
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 190.4,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 95.24,
+       "p95_ms": 301.91,
+       "p99_ms": 361.11
+      },
+      "quiet_nearby_cache": {
+       "n": 208,
+       "p50_ms": 346.02,
+       "p95_ms": 584.81,
+       "p99_ms": 758.69
+      },
+      "demand_warm": {
+       "n": 103,
+       "p50_ms": 416.42,
+       "p95_ms": 827.16,
+       "p99_ms": 1168.2
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      420,
+      300,
+      220,
+      60
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 103,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_100": {
+     "resources": {
+      "wall_s": 9.7,
+      "server_cpu_pct": 277,
+      "postgres_cpu_pct": 180,
+      "loadgen_cpu_pct": 34,
+      "server_rss_peak_mb": 682,
+      "postgres_rss_sum_mb": 3723,
+      "db_connections_peak": 68,
+      "db_connections_avg": 63.7,
+      "db_active_peak": 20,
+      "db_idle_in_tx_peak": 48
+     },
+     "requests": 2000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 206.8,
+     "latency": {
+      "conditions_cache": {
+       "n": 1389,
+       "p50_ms": 220.59,
+       "p95_ms": 708.32,
+       "p99_ms": 1090.31
+      },
+      "quiet_nearby_cache": {
+       "n": 409,
+       "p50_ms": 533.65,
+       "p95_ms": 1072.28,
+       "p99_ms": 1779.31
+      },
+      "demand_warm": {
+       "n": 202,
+       "p50_ms": 728.81,
+       "p95_ms": 1318.25,
+       "p99_ms": 1637.41
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      680,
+      680,
+      480,
+      160
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 202,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_1": {
+     "resources": {
+      "wall_s": 15.5,
+      "server_cpu_pct": 64,
+      "postgres_cpu_pct": 22,
+      "loadgen_cpu_pct": 10,
+      "server_rss_peak_mb": 680,
+      "postgres_rss_sum_mb": 5044,
+      "db_connections_peak": 38,
+      "db_connections_avg": 38.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 64.6,
+     "latency": {
+      "conditions_cache": {
+       "n": 701,
+       "p50_ms": 5.16,
+       "p95_ms": 6.93,
+       "p99_ms": 7.7
+      },
+      "quiet_nearby_cache": {
+       "n": 198,
+       "p50_ms": 39.83,
+       "p95_ms": 157.27,
+       "p99_ms": 167.2
+      },
+      "demand_warm": {
+       "n": 101,
+       "p50_ms": 18.97,
+       "p95_ms": 23.1,
+       "p99_ms": 24.4
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 101,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_10": {
+     "resources": {
+      "wall_s": 5.4,
+      "server_cpu_pct": 218,
+      "postgres_cpu_pct": 85,
+      "loadgen_cpu_pct": 30,
+      "server_rss_peak_mb": 680,
+      "postgres_rss_sum_mb": 6610,
+      "db_connections_peak": 38,
+      "db_connections_avg": 38.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 8
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 186.5,
+     "latency": {
+      "conditions_cache": {
+       "n": 694,
+       "p50_ms": 10.45,
+       "p95_ms": 50.15,
+       "p99_ms": 168.83
+      },
+      "quiet_nearby_cache": {
+       "n": 210,
+       "p50_ms": 76.47,
+       "p95_ms": 241.89,
+       "p99_ms": 278.06
+      },
+      "demand_warm": {
+       "n": 96,
+       "p50_ms": 39.63,
+       "p95_ms": 179.54,
+       "p99_ms": 225.92
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      500,
+      200,
+      200,
+      100
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 96,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_50": {
+     "resources": {
+      "wall_s": 6.2,
+      "server_cpu_pct": 201,
+      "postgres_cpu_pct": 83,
+      "loadgen_cpu_pct": 26,
+      "server_rss_peak_mb": 680,
+      "postgres_rss_sum_mb": 6579,
+      "db_connections_peak": 55,
+      "db_connections_avg": 50.7,
+      "db_active_peak": 12,
+      "db_idle_in_tx_peak": 34
+     },
+     "requests": 1000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 161.5,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 101.42,
+       "p95_ms": 359.25,
+       "p99_ms": 454.2
+      },
+      "quiet_nearby_cache": {
+       "n": 203,
+       "p50_ms": 306.93,
+       "p95_ms": 591.5,
+       "p99_ms": 662.11
+      },
+      "demand_warm": {
+       "n": 108,
+       "p50_ms": 449.49,
+       "p95_ms": 866.26,
+       "p99_ms": 916.58
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      460,
+      340,
+      120,
+      80
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 108,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_100": {
+     "resources": {
+      "wall_s": 17.9,
+      "server_cpu_pct": 136,
+      "postgres_cpu_pct": 51,
+      "loadgen_cpu_pct": 19,
+      "server_rss_peak_mb": 683,
+      "postgres_rss_sum_mb": 7840,
+      "db_connections_peak": 48,
+      "db_connections_avg": 47.8,
+      "db_active_peak": 6,
+      "db_idle_in_tx_peak": 32
+     },
+     "requests": 2000,
+     "errors": 0,
+     "failures": {},
+     "throughput_rps": 112.0,
+     "latency": {
+      "conditions_cache": {
+       "n": 1380,
+       "p50_ms": 225.2,
+       "p95_ms": 2213.89,
+       "p99_ms": 3667.54
+      },
+      "quiet_nearby_cache": {
+       "n": 402,
+       "p50_ms": 422.66,
+       "p95_ms": 2205.24,
+       "p99_ms": 3174.18
+      },
+      "demand_warm": {
+       "n": 218,
+       "p50_ms": 537.82,
+       "p95_ms": 2673.37,
+       "p99_ms": 4259.92
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1540,
+      200,
+      160,
+      100
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 217,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_1": {
+     "resources": {
+      "wall_s": 53.1,
+      "server_cpu_pct": 6,
+      "postgres_cpu_pct": 4,
+      "loadgen_cpu_pct": 2,
+      "server_rss_peak_mb": 682,
+      "postgres_rss_sum_mb": 8091,
+      "db_connections_peak": 38,
+      "db_connections_avg": 38.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 20,
+     "errors": 0,
+     "throughput_rps": 0.4,
+     "latency": {
+      "n": 20,
+      "p50_ms": 2794.46,
+      "p95_ms": 2933.62,
+      "p99_ms": 2937.98
+     },
+     "db_queries_avg": 103.5,
+     "db_queries_max": 122,
+     "with_verified_alternative": 10,
+     "requests_that_paid": 20,
+     "credits_per_request_max": 12,
+     "calls": 142,
+     "credits": 213,
+     "cache_hits": 2,
+     "cache_misses": 71,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_10": {
+     "resources": {
+      "wall_s": 10.3,
+      "server_cpu_pct": 48,
+      "postgres_cpu_pct": 19,
+      "loadgen_cpu_pct": 2,
+      "server_rss_peak_mb": 684,
+      "postgres_rss_sum_mb": 8463,
+      "db_connections_peak": 38,
+      "db_connections_avg": 38.0,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 2
+     },
+     "requests": 50,
+     "errors": 0,
+     "throughput_rps": 4.86,
+     "latency": {
+      "n": 50,
+      "p50_ms": 931.91,
+      "p95_ms": 3707.46,
+      "p99_ms": 3787.21
+     },
+     "db_queries_avg": 66.9,
+     "db_queries_max": 122,
+     "with_verified_alternative": 40,
+     "requests_that_paid": 49,
+     "credits_per_request_max": 12,
+     "calls": 216,
+     "credits": 324,
+     "cache_hits": 3,
+     "cache_misses": 108,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_50": {
+     "resources": {
+      "wall_s": 12.1,
+      "server_cpu_pct": 68,
+      "postgres_cpu_pct": 32,
+      "loadgen_cpu_pct": 3,
+      "server_rss_peak_mb": 690,
+      "postgres_rss_sum_mb": 8419,
+      "db_connections_peak": 48,
+      "db_connections_avg": 38.2,
+      "db_active_peak": 7,
+      "db_idle_in_tx_peak": 9
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 8.28,
+     "latency": {
+      "n": 100,
+      "p50_ms": 3009.14,
+      "p95_ms": 10565.11,
+      "p99_ms": 11460.85
+     },
+     "db_queries_avg": 55.4,
+     "db_queries_max": 122,
+     "with_verified_alternative": 97,
+     "requests_that_paid": 99,
+     "credits_per_request_max": 12,
+     "calls": 342,
+     "credits": 513,
+     "cache_hits": 4,
+     "cache_misses": 173,
+     "deduplicated": 3,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_100": {
+     "resources": {
+      "wall_s": 25.3,
+      "server_cpu_pct": 34,
+      "postgres_cpu_pct": 17,
+      "loadgen_cpu_pct": 2,
+      "server_rss_peak_mb": 721,
+      "postgres_rss_sum_mb": 8785,
+      "db_connections_peak": 48,
+      "db_connections_avg": 38.4,
+      "db_active_peak": 27,
+      "db_idle_in_tx_peak": 15
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 3.96,
+     "latency": {
+      "n": 100,
+      "p50_ms": 12622.57,
+      "p95_ms": 24710.02,
+      "p99_ms": 24998.95
+     },
+     "db_queries_avg": 64.4,
+     "db_queries_max": 147,
+     "with_verified_alternative": 94,
+     "requests_that_paid": 100,
+     "credits_per_request_max": 12,
+     "calls": 405,
+     "credits": 608,
+     "cache_hits": 3,
+     "cache_misses": 209,
+     "deduplicated": 13,
+     "blocked_budget": 0
+    },
+    "dedup": {
+     "same_venue_100": {
+      "requests": 100,
+      "errors": 0,
+      "workers_used": 4,
+      "calls": 2,
+      "credits": 3,
+      "cache_hits": 18,
+      "cache_misses": 82,
+      "deduplicated": 159,
+      "blocked_budget": 0
+     },
+     "same_origin_qn_50": {
+      "requests": 50,
+      "errors": 0,
+      "workers_used": 4,
+      "calls": 4,
+      "credits": 6,
+      "cache_hits": 0,
+      "cache_misses": 2,
+      "deduplicated": 0,
+      "blocked_budget": 0
+     }
+    },
+    "server_log": {
+     "tracebacks": 0
+    }
+   }
+  },
+  "finished_utc": "2026-12-27T09:16:42+00:00"
+ },
+ "before_761423d_shared_client_pool": {
+  "started_utc": "2026-12-27T08:36:15+00:00",
+  "app_commit": "761423d918a71e25576f6947a448266cb5e4ecb4",
+  "python": "3.12.16",
+  "platform": "Linux-6.1.193-244.421.amzn2023.x86_64-x86_64-with-glibc2.34",
+  "logical_cpus": 8,
+  "venues": {
+   "warm": 840,
+   "hot": 20,
+   "cold": 559,
+   "seeded": 1400,
+   "callable": 1395
+  },
+  "seed": 20261226,
+  "runs": {
+   "1": {
+    "warm": {
+     "venues": 840,
+     "errors": 0,
+     "calls": 1638,
+     "credits": 2457,
+     "cache_hits": 17,
+     "cache_misses": 819,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_1": {
+     "resources": {
+      "wall_s": 17.9,
+      "server_cpu_pct": 55,
+      "postgres_cpu_pct": 30,
+      "loadgen_cpu_pct": 8,
+      "server_rss_peak_mb": 150,
+      "postgres_rss_sum_mb": 2151,
+      "db_connections_peak": 8,
+      "db_connections_avg": 8.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 56.0,
+     "latency": {
+      "conditions_cache": {
+       "n": 722,
+       "p50_ms": 5.98,
+       "p95_ms": 8.18,
+       "p99_ms": 9.03
+      },
+      "quiet_nearby_cache": {
+       "n": 186,
+       "p50_ms": 52.98,
+       "p95_ms": 161.85,
+       "p99_ms": 168.42
+      },
+      "demand_warm": {
+       "n": 92,
+       "p50_ms": 20.19,
+       "p95_ms": 23.99,
+       "p99_ms": 27.44
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 92,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_10": {
+     "resources": {
+      "wall_s": 11.4,
+      "server_cpu_pct": 100,
+      "postgres_cpu_pct": 65,
+      "loadgen_cpu_pct": 13,
+      "server_rss_peak_mb": 159,
+      "postgres_rss_sum_mb": 2312,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 2,
+      "db_idle_in_tx_peak": 10
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 87.4,
+     "latency": {
+      "conditions_cache": {
+       "n": 679,
+       "p50_ms": 42.84,
+       "p95_ms": 193.54,
+       "p99_ms": 216.56
+      },
+      "quiet_nearby_cache": {
+       "n": 221,
+       "p50_ms": 194.57,
+       "p95_ms": 337.93,
+       "p99_ms": 365.89
+      },
+      "demand_warm": {
+       "n": 100,
+       "p50_ms": 187.54,
+       "p95_ms": 332.18,
+       "p99_ms": 356.72
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 100,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_50": {
+     "resources": {
+      "wall_s": 11.9,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 64,
+      "loadgen_cpu_pct": 14,
+      "server_rss_peak_mb": 167,
+      "postgres_rss_sum_mb": 2153,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.8,
+      "db_active_peak": 5,
+      "db_idle_in_tx_peak": 19
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 84.2,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 303.74,
+       "p95_ms": 1395.18,
+       "p99_ms": 1924.66
+      },
+      "quiet_nearby_cache": {
+       "n": 208,
+       "p50_ms": 570.16,
+       "p95_ms": 1417.68,
+       "p99_ms": 2229.76
+      },
+      "demand_warm": {
+       "n": 103,
+       "p50_ms": 666.58,
+       "p95_ms": 1519.08,
+       "p99_ms": 2026.03
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 103,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_100": {
+     "resources": {
+      "wall_s": 24.5,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 59,
+      "loadgen_cpu_pct": 17,
+      "server_rss_peak_mb": 172,
+      "postgres_rss_sum_mb": 2090,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.8,
+      "db_active_peak": 6,
+      "db_idle_in_tx_peak": 20
+     },
+     "requests": 2000,
+     "errors": 0,
+     "throughput_rps": 81.6,
+     "latency": {
+      "conditions_cache": {
+       "n": 1389,
+       "p50_ms": 350.09,
+       "p95_ms": 3484.46,
+       "p99_ms": 5453.56
+      },
+      "quiet_nearby_cache": {
+       "n": 409,
+       "p50_ms": 662.26,
+       "p95_ms": 3969.34,
+       "p99_ms": 6467.73
+      },
+      "demand_warm": {
+       "n": 202,
+       "p50_ms": 1039.8,
+       "p95_ms": 3682.3,
+       "p99_ms": 5597.62
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      2000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 202,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_1": {
+     "resources": {
+      "wall_s": 16.5,
+      "server_cpu_pct": 63,
+      "postgres_cpu_pct": 22,
+      "loadgen_cpu_pct": 9,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 3450,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 60.7,
+     "latency": {
+      "conditions_cache": {
+       "n": 701,
+       "p50_ms": 5.6,
+       "p95_ms": 7.72,
+       "p99_ms": 8.38
+      },
+      "quiet_nearby_cache": {
+       "n": 198,
+       "p50_ms": 42.13,
+       "p95_ms": 157.74,
+       "p99_ms": 166.37
+      },
+      "demand_warm": {
+       "n": 101,
+       "p50_ms": 18.55,
+       "p95_ms": 23.19,
+       "p99_ms": 25.71
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 101,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_10": {
+     "resources": {
+      "wall_s": 10.8,
+      "server_cpu_pct": 100,
+      "postgres_cpu_pct": 39,
+      "loadgen_cpu_pct": 13,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 3738,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 10
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 92.3,
+     "latency": {
+      "conditions_cache": {
+       "n": 694,
+       "p50_ms": 46.53,
+       "p95_ms": 198.46,
+       "p99_ms": 226.53
+      },
+      "quiet_nearby_cache": {
+       "n": 210,
+       "p50_ms": 173.06,
+       "p95_ms": 313.82,
+       "p99_ms": 327.37
+      },
+      "demand_warm": {
+       "n": 96,
+       "p50_ms": 159.02,
+       "p95_ms": 326.58,
+       "p99_ms": 352.09
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 96,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_50": {
+     "resources": {
+      "wall_s": 11.4,
+      "server_cpu_pct": 100,
+      "postgres_cpu_pct": 39,
+      "loadgen_cpu_pct": 14,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 3313,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.8,
+      "db_active_peak": 5,
+      "db_idle_in_tx_peak": 19
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 88.0,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 287.9,
+       "p95_ms": 1379.79,
+       "p99_ms": 2127.72
+      },
+      "quiet_nearby_cache": {
+       "n": 203,
+       "p50_ms": 538.89,
+       "p95_ms": 1558.89,
+       "p99_ms": 2333.78
+      },
+      "demand_warm": {
+       "n": 108,
+       "p50_ms": 545.72,
+       "p95_ms": 1407.53,
+       "p99_ms": 2117.22
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 108,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_100": {
+     "resources": {
+      "wall_s": 23.3,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 38,
+      "loadgen_cpu_pct": 17,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 3458,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.8,
+      "db_active_peak": 8,
+      "db_idle_in_tx_peak": 19
+     },
+     "requests": 2000,
+     "errors": 0,
+     "throughput_rps": 85.9,
+     "latency": {
+      "conditions_cache": {
+       "n": 1380,
+       "p50_ms": 308.97,
+       "p95_ms": 3479.71,
+       "p99_ms": 5834.9
+      },
+      "quiet_nearby_cache": {
+       "n": 402,
+       "p50_ms": 768.45,
+       "p95_ms": 3421.35,
+       "p99_ms": 6283.84
+      },
+      "demand_warm": {
+       "n": 218,
+       "p50_ms": 759.74,
+       "p95_ms": 4088.37,
+       "p99_ms": 4965.69
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 4.0,
+      "quiet_nearby_cache": 16.0,
+      "demand_warm": 10.1
+     },
+     "db_queries_max": {
+      "conditions_cache": 4,
+      "quiet_nearby_cache": 16,
+      "demand_warm": 25
+     },
+     "requests_per_worker": [
+      2000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 217,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_1": {
+     "resources": {
+      "wall_s": 53.7,
+      "server_cpu_pct": 7,
+      "postgres_cpu_pct": 4,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 3707,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 20,
+     "errors": 0,
+     "throughput_rps": 0.39,
+     "latency": {
+      "n": 20,
+      "p50_ms": 2849.76,
+      "p95_ms": 2891.01,
+      "p99_ms": 2909.45
+     },
+     "db_queries_avg": 150.2,
+     "db_queries_max": 180,
+     "with_verified_alternative": 10,
+     "requests_that_paid": 20,
+     "credits_per_request_max": 12,
+     "calls": 142,
+     "credits": 213,
+     "cache_hits": 2,
+     "cache_misses": 71,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_10": {
+     "resources": {
+      "wall_s": 17.7,
+      "server_cpu_pct": 28,
+      "postgres_cpu_pct": 12,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 3784,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 4
+     },
+     "requests": 50,
+     "errors": 0,
+     "throughput_rps": 2.83,
+     "latency": {
+      "n": 50,
+      "p50_ms": 1829.02,
+      "p95_ms": 6366.91,
+      "p99_ms": 6685.13
+     },
+     "db_queries_avg": 101.7,
+     "db_queries_max": 203,
+     "with_verified_alternative": 41,
+     "requests_that_paid": 49,
+     "credits_per_request_max": 12,
+     "calls": 216,
+     "credits": 324,
+     "cache_hits": 3,
+     "cache_misses": 108,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_50": {
+     "resources": {
+      "wall_s": 29.1,
+      "server_cpu_pct": 34,
+      "postgres_cpu_pct": 15,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 171,
+      "postgres_rss_sum_mb": 3603,
+      "db_connections_peak": 20,
+      "db_connections_avg": 10.2,
+      "db_active_peak": 16,
+      "db_idle_in_tx_peak": 11
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 3.44,
+     "latency": {
+      "n": 100,
+      "p50_ms": 7552.15,
+      "p95_ms": 26720.33,
+      "p99_ms": 27611.49
+     },
+     "db_queries_avg": 92.9,
+     "db_queries_max": 248,
+     "with_verified_alternative": 99,
+     "requests_that_paid": 98,
+     "credits_per_request_max": 12,
+     "calls": 368,
+     "credits": 552,
+     "cache_hits": 3,
+     "cache_misses": 191,
+     "deduplicated": 11,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_100": {
+     "resources": {
+      "wall_s": 32.4,
+      "server_cpu_pct": 33,
+      "postgres_cpu_pct": 16,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 177,
+      "postgres_rss_sum_mb": 3778,
+      "db_connections_peak": 20,
+      "db_connections_avg": 10.3,
+      "db_active_peak": 17,
+      "db_idle_in_tx_peak": 11
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 3.09,
+     "latency": {
+      "n": 100,
+      "p50_ms": 19665.69,
+      "p95_ms": 32046.02,
+      "p99_ms": 32325.48
+     },
+     "db_queries_avg": 106.3,
+     "db_queries_max": 266,
+     "with_verified_alternative": 100,
+     "requests_that_paid": 100,
+     "credits_per_request_max": 12,
+     "calls": 422,
+     "credits": 633,
+     "cache_hits": 11,
+     "cache_misses": 219,
+     "deduplicated": 13,
+     "blocked_budget": 0
+    },
+    "dedup": {
+     "same_venue_100": {
+      "requests": 100,
+      "errors": 0,
+      "workers_used": 1,
+      "calls": 2,
+      "credits": 3,
+      "cache_hits": 14,
+      "cache_misses": 86,
+      "deduplicated": 145,
+      "blocked_budget": 0
+     },
+     "same_origin_qn_50": {
+      "requests": 50,
+      "errors": 0,
+      "workers_used": 1,
+      "calls": 4,
+      "credits": 6,
+      "cache_hits": 0,
+      "cache_misses": 2,
+      "deduplicated": 0,
+      "blocked_budget": 0
+     }
+    },
+    "server_log": {
+     "tracebacks": 0
+    }
+   }
+  },
+  "finished_utc": "2026-12-27T08:41:13+00:00"
+ },
+ "after_shared_client_pool": {
+  "started_utc": "2026-12-27T08:41:16+00:00",
+  "app_commit": "5c9d0cb76cc83e7d2f48c4cddc4a505082d6d44c",
+  "python": "3.12.16",
+  "platform": "Linux-6.1.193-244.421.amzn2023.x86_64-x86_64-with-glibc2.34",
+  "logical_cpus": 8,
+  "venues": {
+   "warm": 840,
+   "hot": 20,
+   "cold": 559,
+   "seeded": 1400,
+   "callable": 1395
+  },
+  "seed": 20261226,
+  "runs": {
+   "1": {
+    "warm": {
+     "venues": 840,
+     "errors": 0,
+     "calls": 1638,
+     "credits": 2457,
+     "cache_hits": 17,
+     "cache_misses": 819,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_1": {
+     "resources": {
+      "wall_s": 17.4,
+      "server_cpu_pct": 52,
+      "postgres_cpu_pct": 32,
+      "loadgen_cpu_pct": 8,
+      "server_rss_peak_mb": 151,
+      "postgres_rss_sum_mb": 2962,
+      "db_connections_peak": 8,
+      "db_connections_avg": 8.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 57.5,
+     "latency": {
+      "conditions_cache": {
+       "n": 722,
+       "p50_ms": 5.72,
+       "p95_ms": 7.72,
+       "p99_ms": 8.4
+      },
+      "quiet_nearby_cache": {
+       "n": 186,
+       "p50_ms": 49.8,
+       "p95_ms": 162.49,
+       "p99_ms": 167.03
+      },
+      "demand_warm": {
+       "n": 92,
+       "p50_ms": 22.67,
+       "p95_ms": 27.48,
+       "p99_ms": 29.21
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 92,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_10": {
+     "resources": {
+      "wall_s": 10.2,
+      "server_cpu_pct": 100,
+      "postgres_cpu_pct": 72,
+      "loadgen_cpu_pct": 14,
+      "server_rss_peak_mb": 159,
+      "postgres_rss_sum_mb": 3121,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 10
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 98.4,
+     "latency": {
+      "conditions_cache": {
+       "n": 679,
+       "p50_ms": 37.51,
+       "p95_ms": 193.22,
+       "p99_ms": 216.73
+      },
+      "quiet_nearby_cache": {
+       "n": 221,
+       "p50_ms": 170.05,
+       "p95_ms": 299.69,
+       "p99_ms": 323.33
+      },
+      "demand_warm": {
+       "n": 100,
+       "p50_ms": 144.6,
+       "p95_ms": 301.0,
+       "p99_ms": 316.61
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 100,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_50": {
+     "resources": {
+      "wall_s": 10.8,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 67,
+      "loadgen_cpu_pct": 15,
+      "server_rss_peak_mb": 166,
+      "postgres_rss_sum_mb": 2721,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.8,
+      "db_active_peak": 6,
+      "db_idle_in_tx_peak": 19
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 92.2,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 278.49,
+       "p95_ms": 1297.39,
+       "p99_ms": 1566.94
+      },
+      "quiet_nearby_cache": {
+       "n": 208,
+       "p50_ms": 477.99,
+       "p95_ms": 1395.66,
+       "p99_ms": 1818.71
+      },
+      "demand_warm": {
+       "n": 103,
+       "p50_ms": 624.44,
+       "p95_ms": 1828.33,
+       "p99_ms": 2620.16
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 103,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_100": {
+     "resources": {
+      "wall_s": 21.5,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 63,
+      "loadgen_cpu_pct": 19,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 2592,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.8,
+      "db_active_peak": 10,
+      "db_idle_in_tx_peak": 20
+     },
+     "requests": 2000,
+     "errors": 0,
+     "throughput_rps": 93.0,
+     "latency": {
+      "conditions_cache": {
+       "n": 1389,
+       "p50_ms": 308.47,
+       "p95_ms": 2926.52,
+       "p99_ms": 5332.03
+      },
+      "quiet_nearby_cache": {
+       "n": 409,
+       "p50_ms": 704.51,
+       "p95_ms": 3012.35,
+       "p99_ms": 4961.03
+      },
+      "demand_warm": {
+       "n": 202,
+       "p50_ms": 731.0,
+       "p95_ms": 2922.09,
+       "p99_ms": 4445.99
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      2000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 202,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_1": {
+     "resources": {
+      "wall_s": 15.7,
+      "server_cpu_pct": 61,
+      "postgres_cpu_pct": 22,
+      "loadgen_cpu_pct": 10,
+      "server_rss_peak_mb": 169,
+      "postgres_rss_sum_mb": 3599,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 63.7,
+     "latency": {
+      "conditions_cache": {
+       "n": 701,
+       "p50_ms": 5.37,
+       "p95_ms": 7.31,
+       "p99_ms": 8.32
+      },
+      "quiet_nearby_cache": {
+       "n": 198,
+       "p50_ms": 37.57,
+       "p95_ms": 146.68,
+       "p99_ms": 161.44
+      },
+      "demand_warm": {
+       "n": 101,
+       "p50_ms": 22.14,
+       "p95_ms": 25.86,
+       "p99_ms": 28.04
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 101,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_10": {
+     "resources": {
+      "wall_s": 10.1,
+      "server_cpu_pct": 100,
+      "postgres_cpu_pct": 40,
+      "loadgen_cpu_pct": 14,
+      "server_rss_peak_mb": 169,
+      "postgres_rss_sum_mb": 3812,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 2,
+      "db_idle_in_tx_peak": 10
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 98.9,
+     "latency": {
+      "conditions_cache": {
+       "n": 694,
+       "p50_ms": 44.75,
+       "p95_ms": 190.86,
+       "p99_ms": 223.73
+      },
+      "quiet_nearby_cache": {
+       "n": 210,
+       "p50_ms": 132.84,
+       "p95_ms": 287.59,
+       "p99_ms": 313.21
+      },
+      "demand_warm": {
+       "n": 96,
+       "p50_ms": 172.8,
+       "p95_ms": 317.8,
+       "p99_ms": 365.86
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 96,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_50": {
+     "resources": {
+      "wall_s": 11.2,
+      "server_cpu_pct": 100,
+      "postgres_cpu_pct": 40,
+      "loadgen_cpu_pct": 15,
+      "server_rss_peak_mb": 169,
+      "postgres_rss_sum_mb": 3197,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.6,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 19
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 89.1,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 280.78,
+       "p95_ms": 1501.81,
+       "p99_ms": 2165.48
+      },
+      "quiet_nearby_cache": {
+       "n": 203,
+       "p50_ms": 481.97,
+       "p95_ms": 1437.49,
+       "p99_ms": 2316.48
+      },
+      "demand_warm": {
+       "n": 108,
+       "p50_ms": 572.43,
+       "p95_ms": 1707.57,
+       "p99_ms": 2228.09
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 108,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_100": {
+     "resources": {
+      "wall_s": 22.3,
+      "server_cpu_pct": 99,
+      "postgres_cpu_pct": 38,
+      "loadgen_cpu_pct": 18,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 3516,
+      "db_connections_peak": 20,
+      "db_connections_avg": 19.8,
+      "db_active_peak": 7,
+      "db_idle_in_tx_peak": 19
+     },
+     "requests": 2000,
+     "errors": 0,
+     "throughput_rps": 89.5,
+     "latency": {
+      "conditions_cache": {
+       "n": 1380,
+       "p50_ms": 388.89,
+       "p95_ms": 2987.26,
+       "p99_ms": 4699.93
+      },
+      "quiet_nearby_cache": {
+       "n": 402,
+       "p50_ms": 498.37,
+       "p95_ms": 3376.09,
+       "p99_ms": 5541.46
+      },
+      "demand_warm": {
+       "n": 218,
+       "p50_ms": 998.14,
+       "p95_ms": 3494.75,
+       "p99_ms": 7132.13
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      2000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 217,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_1": {
+     "resources": {
+      "wall_s": 52.8,
+      "server_cpu_pct": 6,
+      "postgres_cpu_pct": 4,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 3701,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 20,
+     "errors": 0,
+     "throughput_rps": 0.4,
+     "latency": {
+      "n": 20,
+      "p50_ms": 2813.06,
+      "p95_ms": 2859.07,
+      "p99_ms": 2866.5
+     },
+     "db_queries_avg": 103.5,
+     "db_queries_max": 122,
+     "with_verified_alternative": 10,
+     "requests_that_paid": 20,
+     "credits_per_request_max": 12,
+     "calls": 142,
+     "credits": 213,
+     "cache_hits": 2,
+     "cache_misses": 71,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_10": {
+     "resources": {
+      "wall_s": 17.5,
+      "server_cpu_pct": 24,
+      "postgres_cpu_pct": 11,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 170,
+      "postgres_rss_sum_mb": 3793,
+      "db_connections_peak": 10,
+      "db_connections_avg": 10.0,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 3
+     },
+     "requests": 50,
+     "errors": 0,
+     "throughput_rps": 2.86,
+     "latency": {
+      "n": 50,
+      "p50_ms": 1655.92,
+      "p95_ms": 6151.56,
+      "p99_ms": 6213.9
+     },
+     "db_queries_avg": 66.9,
+     "db_queries_max": 122,
+     "with_verified_alternative": 42,
+     "requests_that_paid": 49,
+     "credits_per_request_max": 12,
+     "calls": 216,
+     "credits": 324,
+     "cache_hits": 3,
+     "cache_misses": 108,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_50": {
+     "resources": {
+      "wall_s": 29.8,
+      "server_cpu_pct": 26,
+      "postgres_cpu_pct": 13,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 199,
+      "postgres_rss_sum_mb": 3649,
+      "db_connections_peak": 20,
+      "db_connections_avg": 10.1,
+      "db_active_peak": 14,
+      "db_idle_in_tx_peak": 4
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 3.36,
+     "latency": {
+      "n": 100,
+      "p50_ms": 7550.65,
+      "p95_ms": 27256.54,
+      "p99_ms": 28173.13
+     },
+     "db_queries_avg": 61.0,
+     "db_queries_max": 146,
+     "with_verified_alternative": 99,
+     "requests_that_paid": 98,
+     "credits_per_request_max": 12,
+     "calls": 380,
+     "credits": 570,
+     "cache_hits": 9,
+     "cache_misses": 196,
+     "deduplicated": 10,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_100": {
+     "resources": {
+      "wall_s": 30.5,
+      "server_cpu_pct": 27,
+      "postgres_cpu_pct": 12,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 210,
+      "postgres_rss_sum_mb": 3502,
+      "db_connections_peak": 20,
+      "db_connections_avg": 10.3,
+      "db_active_peak": 20,
+      "db_idle_in_tx_peak": 6
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 3.28,
+     "latency": {
+      "n": 100,
+      "p50_ms": 15378.01,
+      "p95_ms": 29883.45,
+      "p99_ms": 30161.5
+     },
+     "db_queries_avg": 63.0,
+     "db_queries_max": 123,
+     "with_verified_alternative": 99,
+     "requests_that_paid": 100,
+     "credits_per_request_max": 12,
+     "calls": 396,
+     "credits": 594,
+     "cache_hits": 5,
+     "cache_misses": 205,
+     "deduplicated": 13,
+     "blocked_budget": 0
+    },
+    "dedup": {
+     "same_venue_100": {
+      "requests": 100,
+      "errors": 0,
+      "workers_used": 1,
+      "calls": 2,
+      "credits": 3,
+      "cache_hits": 5,
+      "cache_misses": 95,
+      "deduplicated": 178,
+      "blocked_budget": 0
+     },
+     "same_origin_qn_50": {
+      "requests": 50,
+      "errors": 0,
+      "workers_used": 1,
+      "calls": 4,
+      "credits": 6,
+      "cache_hits": 0,
+      "cache_misses": 2,
+      "deduplicated": 0,
+      "blocked_budget": 0
+     }
+    },
+    "server_log": {
+     "tracebacks": 0
+    }
+   },
+   "2": {
+    "warm": {
+     "venues": 840,
+     "errors": 0,
+     "calls": 1630,
+     "credits": 2445,
+     "cache_hits": 21,
+     "cache_misses": 815,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_1": {
+     "resources": {
+      "wall_s": 16.5,
+      "server_cpu_pct": 53,
+      "postgres_cpu_pct": 32,
+      "loadgen_cpu_pct": 9,
+      "server_rss_peak_mb": 331,
+      "postgres_rss_sum_mb": 2924,
+      "db_connections_peak": 8,
+      "db_connections_avg": 8.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 60.4,
+     "latency": {
+      "conditions_cache": {
+       "n": 722,
+       "p50_ms": 5.33,
+       "p95_ms": 7.37,
+       "p99_ms": 7.98
+      },
+      "quiet_nearby_cache": {
+       "n": 186,
+       "p50_ms": 48.66,
+       "p95_ms": 155.38,
+       "p99_ms": 166.19
+      },
+      "demand_warm": {
+       "n": 92,
+       "p50_ms": 19.82,
+       "p95_ms": 23.83,
+       "p99_ms": 26.7
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 92,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_10": {
+     "resources": {
+      "wall_s": 5.6,
+      "server_cpu_pct": 186,
+      "postgres_cpu_pct": 131,
+      "loadgen_cpu_pct": 25,
+      "server_rss_peak_mb": 347,
+      "postgres_rss_sum_mb": 3118,
+      "db_connections_peak": 10,
+      "db_connections_avg": 9.9,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 10
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 178.2,
+     "latency": {
+      "conditions_cache": {
+       "n": 679,
+       "p50_ms": 12.99,
+       "p95_ms": 58.46,
+       "p99_ms": 161.07
+      },
+      "quiet_nearby_cache": {
+       "n": 221,
+       "p50_ms": 103.26,
+       "p95_ms": 235.32,
+       "p99_ms": 253.26
+      },
+      "demand_warm": {
+       "n": 100,
+       "p50_ms": 51.48,
+       "p95_ms": 179.27,
+       "p99_ms": 221.17
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      513,
+      487
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 100,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_50": {
+     "resources": {
+      "wall_s": 5.7,
+      "server_cpu_pct": 192,
+      "postgres_cpu_pct": 137,
+      "loadgen_cpu_pct": 36,
+      "server_rss_peak_mb": 362,
+      "postgres_rss_sum_mb": 3250,
+      "db_connections_peak": 35,
+      "db_connections_avg": 32.2,
+      "db_active_peak": 12,
+      "db_idle_in_tx_peak": 28
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 176.7,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 87.06,
+       "p95_ms": 480.96,
+       "p99_ms": 892.05
+      },
+      "quiet_nearby_cache": {
+       "n": 208,
+       "p50_ms": 299.12,
+       "p95_ms": 762.72,
+       "p99_ms": 885.15
+      },
+      "demand_warm": {
+       "n": 103,
+       "p50_ms": 434.3,
+       "p95_ms": 874.19,
+       "p99_ms": 1069.76
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      533,
+      467
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 103,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_100": {
+     "resources": {
+      "wall_s": 16.2,
+      "server_cpu_pct": 134,
+      "postgres_cpu_pct": 95,
+      "loadgen_cpu_pct": 78,
+      "server_rss_peak_mb": 368,
+      "postgres_rss_sum_mb": 2662,
+      "db_connections_peak": 40,
+      "db_connections_avg": 27.8,
+      "db_active_peak": 8,
+      "db_idle_in_tx_peak": 34
+     },
+     "requests": 2000,
+     "errors": 0,
+     "throughput_rps": 123.7,
+     "latency": {
+      "conditions_cache": {
+       "n": 1389,
+       "p50_ms": 393.29,
+       "p95_ms": 2059.58,
+       "p99_ms": 3277.64
+      },
+      "quiet_nearby_cache": {
+       "n": 409,
+       "p50_ms": 598.46,
+       "p95_ms": 2263.29,
+       "p99_ms": 3680.72
+      },
+      "demand_warm": {
+       "n": 202,
+       "p50_ms": 654.46,
+       "p95_ms": 2392.76,
+       "p99_ms": 3523.07
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1168,
+      832
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 202,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_1": {
+     "resources": {
+      "wall_s": 14.8,
+      "server_cpu_pct": 60,
+      "postgres_cpu_pct": 22,
+      "loadgen_cpu_pct": 10,
+      "server_rss_peak_mb": 367,
+      "postgres_rss_sum_mb": 3987,
+      "db_connections_peak": 20,
+      "db_connections_avg": 20.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 67.5,
+     "latency": {
+      "conditions_cache": {
+       "n": 701,
+       "p50_ms": 5.21,
+       "p95_ms": 7.25,
+       "p99_ms": 7.91
+      },
+      "quiet_nearby_cache": {
+       "n": 198,
+       "p50_ms": 35.63,
+       "p95_ms": 136.41,
+       "p99_ms": 163.38
+      },
+      "demand_warm": {
+       "n": 101,
+       "p50_ms": 20.47,
+       "p95_ms": 23.81,
+       "p99_ms": 25.03
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 101,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_10": {
+     "resources": {
+      "wall_s": 6.0,
+      "server_cpu_pct": 175,
+      "postgres_cpu_pct": 69,
+      "loadgen_cpu_pct": 24,
+      "server_rss_peak_mb": 367,
+      "postgres_rss_sum_mb": 5329,
+      "db_connections_peak": 20,
+      "db_connections_avg": 20.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 9
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 165.9,
+     "latency": {
+      "conditions_cache": {
+       "n": 694,
+       "p50_ms": 11.53,
+       "p95_ms": 128.13,
+       "p99_ms": 198.17
+      },
+      "quiet_nearby_cache": {
+       "n": 210,
+       "p50_ms": 77.48,
+       "p95_ms": 265.96,
+       "p99_ms": 301.13
+      },
+      "demand_warm": {
+       "n": 96,
+       "p50_ms": 39.38,
+       "p95_ms": 256.91,
+       "p99_ms": 309.31
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      548,
+      452
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 96,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_50": {
+     "resources": {
+      "wall_s": 5.3,
+      "server_cpu_pct": 195,
+      "postgres_cpu_pct": 87,
+      "loadgen_cpu_pct": 33,
+      "server_rss_peak_mb": 367,
+      "postgres_rss_sum_mb": 4467,
+      "db_connections_peak": 40,
+      "db_connections_avg": 38.1,
+      "db_active_peak": 7,
+      "db_idle_in_tx_peak": 34
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 187.0,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 126.83,
+       "p95_ms": 372.08,
+       "p99_ms": 529.57
+      },
+      "quiet_nearby_cache": {
+       "n": 203,
+       "p50_ms": 352.48,
+       "p95_ms": 666.47,
+       "p99_ms": 792.92
+      },
+      "demand_warm": {
+       "n": 108,
+       "p50_ms": 443.4,
+       "p95_ms": 791.78,
+       "p99_ms": 913.94
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      520,
+      480
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 108,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_100": {
+     "resources": {
+      "wall_s": 13.2,
+      "server_cpu_pct": 164,
+      "postgres_cpu_pct": 67,
+      "loadgen_cpu_pct": 60,
+      "server_rss_peak_mb": 368,
+      "postgres_rss_sum_mb": 4929,
+      "db_connections_peak": 40,
+      "db_connections_avg": 32.6,
+      "db_active_peak": 15,
+      "db_idle_in_tx_peak": 34
+     },
+     "requests": 2000,
+     "errors": 0,
+     "throughput_rps": 151.3,
+     "latency": {
+      "conditions_cache": {
+       "n": 1380,
+       "p50_ms": 278.92,
+       "p95_ms": 1627.27,
+       "p99_ms": 2705.35
+      },
+      "quiet_nearby_cache": {
+       "n": 402,
+       "p50_ms": 421.11,
+       "p95_ms": 1351.28,
+       "p99_ms": 2656.48
+      },
+      "demand_warm": {
+       "n": 218,
+       "p50_ms": 578.04,
+       "p95_ms": 1869.92,
+       "p99_ms": 2753.41
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      1045,
+      955
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 217,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_1": {
+     "resources": {
+      "wall_s": 53.5,
+      "server_cpu_pct": 6,
+      "postgres_cpu_pct": 4,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 368,
+      "postgres_rss_sum_mb": 5141,
+      "db_connections_peak": 20,
+      "db_connections_avg": 20.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 20,
+     "errors": 0,
+     "throughput_rps": 0.39,
+     "latency": {
+      "n": 20,
+      "p50_ms": 2805.52,
+      "p95_ms": 2919.17,
+      "p99_ms": 2983.98
+     },
+     "db_queries_avg": 103.5,
+     "db_queries_max": 122,
+     "with_verified_alternative": 10,
+     "requests_that_paid": 20,
+     "credits_per_request_max": 12,
+     "calls": 142,
+     "credits": 213,
+     "cache_hits": 2,
+     "cache_misses": 71,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_10": {
+     "resources": {
+      "wall_s": 12.3,
+      "server_cpu_pct": 35,
+      "postgres_cpu_pct": 16,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 368,
+      "postgres_rss_sum_mb": 5598,
+      "db_connections_peak": 20,
+      "db_connections_avg": 20.0,
+      "db_active_peak": 4,
+      "db_idle_in_tx_peak": 3
+     },
+     "requests": 50,
+     "errors": 0,
+     "throughput_rps": 4.08,
+     "latency": {
+      "n": 50,
+      "p50_ms": 1357.1,
+      "p95_ms": 4952.79,
+      "p99_ms": 4958.97
+     },
+     "db_queries_avg": 66.9,
+     "db_queries_max": 122,
+     "with_verified_alternative": 42,
+     "requests_that_paid": 49,
+     "credits_per_request_max": 12,
+     "calls": 216,
+     "credits": 324,
+     "cache_hits": 3,
+     "cache_misses": 108,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_50": {
+     "resources": {
+      "wall_s": 18.9,
+      "server_cpu_pct": 43,
+      "postgres_cpu_pct": 20,
+      "loadgen_cpu_pct": 2,
+      "server_rss_peak_mb": 382,
+      "postgres_rss_sum_mb": 5743,
+      "db_connections_peak": 30,
+      "db_connections_avg": 20.3,
+      "db_active_peak": 24,
+      "db_idle_in_tx_peak": 6
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 5.31,
+     "latency": {
+      "n": 100,
+      "p50_ms": 6405.7,
+      "p95_ms": 17727.48,
+      "p99_ms": 18030.8
+     },
+     "db_queries_avg": 57.9,
+     "db_queries_max": 122,
+     "with_verified_alternative": 96,
+     "requests_that_paid": 99,
+     "credits_per_request_max": 12,
+     "calls": 362,
+     "credits": 543,
+     "cache_hits": 6,
+     "cache_misses": 183,
+     "deduplicated": 2,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_100": {
+     "resources": {
+      "wall_s": 16.8,
+      "server_cpu_pct": 51,
+      "postgres_cpu_pct": 26,
+      "loadgen_cpu_pct": 2,
+      "server_rss_peak_mb": 399,
+      "postgres_rss_sum_mb": 4914,
+      "db_connections_peak": 30,
+      "db_connections_avg": 20.4,
+      "db_active_peak": 18,
+      "db_idle_in_tx_peak": 7
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 5.95,
+     "latency": {
+      "n": 100,
+      "p50_ms": 9882.93,
+      "p95_ms": 16459.66,
+      "p99_ms": 16753.6
+     },
+     "db_queries_avg": 61.7,
+     "db_queries_max": 146,
+     "with_verified_alternative": 100,
+     "requests_that_paid": 100,
+     "credits_per_request_max": 12,
+     "calls": 384,
+     "credits": 576,
+     "cache_hits": 8,
+     "cache_misses": 195,
+     "deduplicated": 4,
+     "blocked_budget": 0
+    },
+    "dedup": {
+     "same_venue_100": {
+      "requests": 100,
+      "errors": 0,
+      "workers_used": 2,
+      "calls": 2,
+      "credits": 3,
+      "cache_hits": 12,
+      "cache_misses": 88,
+      "deduplicated": 150,
+      "blocked_budget": 0
+     },
+     "same_origin_qn_50": {
+      "requests": 50,
+      "errors": 0,
+      "workers_used": 2,
+      "calls": 4,
+      "credits": 6,
+      "cache_hits": 0,
+      "cache_misses": 2,
+      "deduplicated": 0,
+      "blocked_budget": 0
+     }
+    },
+    "server_log": {
+     "tracebacks": 0
+    }
+   },
+   "4": {
+    "warm": {
+     "venues": 840,
+     "errors": 0,
+     "calls": 1638,
+     "credits": 2457,
+     "cache_hits": 17,
+     "cache_misses": 819,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_1": {
+     "resources": {
+      "wall_s": 16.4,
+      "server_cpu_pct": 54,
+      "postgres_cpu_pct": 32,
+      "loadgen_cpu_pct": 9,
+      "server_rss_peak_mb": 614,
+      "postgres_rss_sum_mb": 2036,
+      "db_connections_peak": 9,
+      "db_connections_avg": 9.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 60.8,
+     "latency": {
+      "conditions_cache": {
+       "n": 722,
+       "p50_ms": 4.97,
+       "p95_ms": 7.11,
+       "p99_ms": 7.94
+      },
+      "quiet_nearby_cache": {
+       "n": 186,
+       "p50_ms": 48.39,
+       "p95_ms": 155.74,
+       "p99_ms": 176.14
+      },
+      "demand_warm": {
+       "n": 92,
+       "p50_ms": 19.98,
+       "p95_ms": 24.69,
+       "p99_ms": 27.53
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 92,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_10": {
+     "resources": {
+      "wall_s": 5.1,
+      "server_cpu_pct": 224,
+      "postgres_cpu_pct": 147,
+      "loadgen_cpu_pct": 28,
+      "server_rss_peak_mb": 629,
+      "postgres_rss_sum_mb": 2345,
+      "db_connections_peak": 11,
+      "db_connections_avg": 10.9,
+      "db_active_peak": 5,
+      "db_idle_in_tx_peak": 9
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 197.5,
+     "latency": {
+      "conditions_cache": {
+       "n": 679,
+       "p50_ms": 8.78,
+       "p95_ms": 46.64,
+       "p99_ms": 165.87
+      },
+      "quiet_nearby_cache": {
+       "n": 221,
+       "p50_ms": 81.86,
+       "p95_ms": 246.66,
+       "p99_ms": 283.5
+      },
+      "demand_warm": {
+       "n": 100,
+       "p50_ms": 33.69,
+       "p95_ms": 206.88,
+       "p99_ms": 233.92
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      416,
+      406,
+      178
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 100,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_50": {
+     "resources": {
+      "wall_s": 4.8,
+      "server_cpu_pct": 258,
+      "postgres_cpu_pct": 175,
+      "loadgen_cpu_pct": 48,
+      "server_rss_peak_mb": 661,
+      "postgres_rss_sum_mb": 3618,
+      "db_connections_peak": 37,
+      "db_connections_avg": 33.8,
+      "db_active_peak": 8,
+      "db_idle_in_tx_peak": 22
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 208.8,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 28.58,
+       "p95_ms": 465.03,
+       "p99_ms": 888.6
+      },
+      "quiet_nearby_cache": {
+       "n": 208,
+       "p50_ms": 188.59,
+       "p95_ms": 832.02,
+       "p99_ms": 1427.9
+      },
+      "demand_warm": {
+       "n": 103,
+       "p50_ms": 187.04,
+       "p95_ms": 852.3,
+       "p99_ms": 1154.04
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      347,
+      343,
+      310
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 103,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_concentrated_100": {
+     "resources": {
+      "wall_s": 15.5,
+      "server_cpu_pct": 159,
+      "postgres_cpu_pct": 109,
+      "loadgen_cpu_pct": 93,
+      "server_rss_peak_mb": 679,
+      "postgres_rss_sum_mb": 4507,
+      "db_connections_peak": 80,
+      "db_connections_avg": 43.1,
+      "db_active_peak": 18,
+      "db_idle_in_tx_peak": 50
+     },
+     "requests": 2000,
+     "errors": 0,
+     "throughput_rps": 128.7,
+     "latency": {
+      "conditions_cache": {
+       "n": 1389,
+       "p50_ms": 408.67,
+       "p95_ms": 2240.15,
+       "p99_ms": 3848.79
+      },
+      "quiet_nearby_cache": {
+       "n": 409,
+       "p50_ms": 582.81,
+       "p95_ms": 2285.11,
+       "p99_ms": 4357.92
+      },
+      "demand_warm": {
+       "n": 202,
+       "p50_ms": 666.94,
+       "p95_ms": 1997.64,
+       "p99_ms": 4103.78
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      830,
+      629,
+      365,
+      176
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 202,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_1": {
+     "resources": {
+      "wall_s": 14.9,
+      "server_cpu_pct": 63,
+      "postgres_cpu_pct": 23,
+      "loadgen_cpu_pct": 10,
+      "server_rss_peak_mb": 679,
+      "postgres_rss_sum_mb": 5838,
+      "db_connections_peak": 40,
+      "db_connections_avg": 40.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 67.3,
+     "latency": {
+      "conditions_cache": {
+       "n": 701,
+       "p50_ms": 4.86,
+       "p95_ms": 6.82,
+       "p99_ms": 7.43
+      },
+      "quiet_nearby_cache": {
+       "n": 198,
+       "p50_ms": 36.42,
+       "p95_ms": 143.05,
+       "p99_ms": 174.47
+      },
+      "demand_warm": {
+       "n": 101,
+       "p50_ms": 19.12,
+       "p95_ms": 22.71,
+       "p99_ms": 24.89
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      1000
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 101,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_10": {
+     "resources": {
+      "wall_s": 4.2,
+      "server_cpu_pct": 267,
+      "postgres_cpu_pct": 106,
+      "loadgen_cpu_pct": 35,
+      "server_rss_peak_mb": 679,
+      "postgres_rss_sum_mb": 7285,
+      "db_connections_peak": 40,
+      "db_connections_avg": 40.0,
+      "db_active_peak": 5,
+      "db_idle_in_tx_peak": 8
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 236.1,
+     "latency": {
+      "conditions_cache": {
+       "n": 694,
+       "p50_ms": 10.09,
+       "p95_ms": 43.36,
+       "p99_ms": 169.52
+      },
+      "quiet_nearby_cache": {
+       "n": 210,
+       "p50_ms": 76.23,
+       "p95_ms": 224.28,
+       "p99_ms": 253.24
+      },
+      "demand_warm": {
+       "n": 96,
+       "p50_ms": 41.65,
+       "p95_ms": 181.68,
+       "p99_ms": 204.8
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      375,
+      343,
+      282
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 96,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_50": {
+     "resources": {
+      "wall_s": 5.2,
+      "server_cpu_pct": 239,
+      "postgres_cpu_pct": 95,
+      "loadgen_cpu_pct": 88,
+      "server_rss_peak_mb": 679,
+      "postgres_rss_sum_mb": 7649,
+      "db_connections_peak": 52,
+      "db_connections_avg": 42.8,
+      "db_active_peak": 10,
+      "db_idle_in_tx_peak": 32
+     },
+     "requests": 1000,
+     "errors": 0,
+     "throughput_rps": 192.6,
+     "latency": {
+      "conditions_cache": {
+       "n": 689,
+       "p50_ms": 105.27,
+       "p95_ms": 582.44,
+       "p99_ms": 1045.38
+      },
+      "quiet_nearby_cache": {
+       "n": 203,
+       "p50_ms": 238.15,
+       "p95_ms": 702.02,
+       "p99_ms": 965.82
+      },
+      "demand_warm": {
+       "n": 108,
+       "p50_ms": 219.88,
+       "p95_ms": 903.26,
+       "p99_ms": 1189.21
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 8
+     },
+     "requests_per_worker": [
+      322,
+      322,
+      191,
+      165
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 108,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "mixed_dispersed_100": {
+     "resources": {
+      "wall_s": 15.0,
+      "server_cpu_pct": 158,
+      "postgres_cpu_pct": 70,
+      "loadgen_cpu_pct": 96,
+      "server_rss_peak_mb": 680,
+      "postgres_rss_sum_mb": 5999,
+      "db_connections_peak": 71,
+      "db_connections_avg": 42.8,
+      "db_active_peak": 16,
+      "db_idle_in_tx_peak": 43
+     },
+     "requests": 2000,
+     "errors": 3,
+     "throughput_rps": 133.2,
+     "latency": {
+      "conditions_cache": {
+       "n": 1380,
+       "p50_ms": 413.51,
+       "p95_ms": 1958.7,
+       "p99_ms": 3293.65
+      },
+      "quiet_nearby_cache": {
+       "n": 402,
+       "p50_ms": 556.5,
+       "p95_ms": 2084.59,
+       "p99_ms": 3336.28
+      },
+      "demand_warm": {
+       "n": 218,
+       "p50_ms": 456.81,
+       "p95_ms": 1832.88,
+       "p99_ms": 2734.95
+      }
+     },
+     "db_queries_avg": {
+      "conditions_cache": 3.0,
+      "quiet_nearby_cache": 11.0,
+      "demand_warm": 8.0
+     },
+     "db_queries_max": {
+      "conditions_cache": 3,
+      "quiet_nearby_cache": 11,
+      "demand_warm": 10
+     },
+     "requests_per_worker": [
+      823,
+      569,
+      471,
+      134,
+      3
+     ],
+     "calls": 0,
+     "credits": 0,
+     "cache_hits": 217,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_1": {
+     "resources": {
+      "wall_s": 53.4,
+      "server_cpu_pct": 6,
+      "postgres_cpu_pct": 4,
+      "loadgen_cpu_pct": 1,
+      "server_rss_peak_mb": 679,
+      "postgres_rss_sum_mb": 6549,
+      "db_connections_peak": 40,
+      "db_connections_avg": 40.0,
+      "db_active_peak": 1,
+      "db_idle_in_tx_peak": 1
+     },
+     "requests": 20,
+     "errors": 0,
+     "throughput_rps": 0.39,
+     "latency": {
+      "n": 20,
+      "p50_ms": 2815.96,
+      "p95_ms": 2951.8,
+      "p99_ms": 3039.12
+     },
+     "db_queries_avg": 103.5,
+     "db_queries_max": 122,
+     "with_verified_alternative": 10,
+     "requests_that_paid": 20,
+     "credits_per_request_max": 12,
+     "calls": 142,
+     "credits": 213,
+     "cache_hits": 2,
+     "cache_misses": 71,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_10": {
+     "resources": {
+      "wall_s": 10.2,
+      "server_cpu_pct": 46,
+      "postgres_cpu_pct": 21,
+      "loadgen_cpu_pct": 2,
+      "server_rss_peak_mb": 679,
+      "postgres_rss_sum_mb": 7636,
+      "db_connections_peak": 40,
+      "db_connections_avg": 40.0,
+      "db_active_peak": 3,
+      "db_idle_in_tx_peak": 4
+     },
+     "requests": 50,
+     "errors": 0,
+     "throughput_rps": 4.89,
+     "latency": {
+      "n": 50,
+      "p50_ms": 987.28,
+      "p95_ms": 3819.4,
+      "p99_ms": 3950.11
+     },
+     "db_queries_avg": 66.9,
+     "db_queries_max": 122,
+     "with_verified_alternative": 41,
+     "requests_that_paid": 49,
+     "credits_per_request_max": 12,
+     "calls": 216,
+     "credits": 324,
+     "cache_hits": 3,
+     "cache_misses": 108,
+     "deduplicated": 0,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_50": {
+     "resources": {
+      "wall_s": 17.1,
+      "server_cpu_pct": 45,
+      "postgres_cpu_pct": 22,
+      "loadgen_cpu_pct": 2,
+      "server_rss_peak_mb": 694,
+      "postgres_rss_sum_mb": 8272,
+      "db_connections_peak": 50,
+      "db_connections_avg": 40.2,
+      "db_active_peak": 17,
+      "db_idle_in_tx_peak": 6
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 5.85,
+     "latency": {
+      "n": 100,
+      "p50_ms": 6331.53,
+      "p95_ms": 16622.31,
+      "p99_ms": 16921.72
+     },
+     "db_queries_avg": 55.1,
+     "db_queries_max": 128,
+     "with_verified_alternative": 96,
+     "requests_that_paid": 98,
+     "credits_per_request_max": 12,
+     "calls": 340,
+     "credits": 510,
+     "cache_hits": 4,
+     "cache_misses": 171,
+     "deduplicated": 2,
+     "blocked_budget": 0
+    },
+    "empty_cache_qn_100": {
+     "resources": {
+      "wall_s": 10.6,
+      "server_cpu_pct": 89,
+      "postgres_cpu_pct": 43,
+      "loadgen_cpu_pct": 4,
+      "server_rss_peak_mb": 717,
+      "postgres_rss_sum_mb": 7634,
+      "db_connections_peak": 60,
+      "db_connections_avg": 41.2,
+      "db_active_peak": 45,
+      "db_idle_in_tx_peak": 10
+     },
+     "requests": 100,
+     "errors": 0,
+     "throughput_rps": 9.46,
+     "latency": {
+      "n": 100,
+      "p50_ms": 6137.8,
+      "p95_ms": 10271.36,
+      "p99_ms": 10559.4
+     },
+     "db_queries_avg": 65.4,
+     "db_queries_max": 122,
+     "with_verified_alternative": 97,
+     "requests_that_paid": 100,
+     "credits_per_request_max": 12,
+     "calls": 414,
+     "credits": 621,
+     "cache_hits": 4,
+     "cache_misses": 211,
+     "deduplicated": 6,
+     "blocked_budget": 0
+    },
+    "dedup": {
+     "same_venue_100": {
+      "requests": 100,
+      "errors": 0,
+      "workers_used": 3,
+      "calls": 2,
+      "credits": 3,
+      "cache_hits": 4,
+      "cache_misses": 96,
+      "deduplicated": 155,
+      "blocked_budget": 0
+     },
+     "same_origin_qn_50": {
+      "requests": 50,
+      "errors": 0,
+      "workers_used": 4,
+      "calls": 4,
+      "credits": 6,
+      "cache_hits": 0,
+      "cache_misses": 2,
+      "deduplicated": 0,
+      "blocked_budget": 0
+     }
+    },
+    "server_log": {
+     "tracebacks": 0
+    }
+   }
+  },
+  "finished_utc": "2026-12-27T08:52:32+00:00"
+ },
+ "budget_check": {
+  "cap": 12,
+  "scenarios": {
+   "per_request_cap@1": {
+    "workers": 1,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 1,
+    "provider_calls": 380,
+    "ledger_rows": 380,
+    "credits_today": 570,
+    "credits_month": 570,
+    "binding_limit": null,
+    "max_credits_per_request": 12,
+    "requests_that_paid": 100,
+    "blocked_budget": 0,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "cap_was_reached": true
+    },
+    "passed": true
+   },
+   "same_origin@1": {
+    "workers": 1,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 1,
+    "provider_calls": 8,
+    "ledger_rows": 8,
+    "credits_today": 12,
+    "credits_month": 12,
+    "binding_limit": null,
+    "max_credits_per_request": 12,
+    "requests_that_paid": 1,
+    "blocked_budget": 0,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "one_shared_run": true
+    },
+    "passed": true
+   },
+   "daily_limit@1": {
+    "workers": 1,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 1,
+    "provider_calls": 19,
+    "ledger_rows": 19,
+    "credits_today": 37,
+    "credits_month": 37,
+    "binding_limit": 37,
+    "max_credits_per_request": 3,
+    "requests_that_paid": 18,
+    "blocked_budget": 199,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "budget_not_exceeded": true,
+     "limit_was_reached": true
+    },
+    "passed": true
+   },
+   "monthly_limit@1": {
+    "workers": 1,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 1,
+    "provider_calls": 16,
+    "ledger_rows": 16,
+    "credits_today": 31,
+    "credits_month": 31,
+    "binding_limit": 31,
+    "max_credits_per_request": 3,
+    "requests_that_paid": 15,
+    "blocked_budget": 198,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "budget_not_exceeded": true,
+     "limit_was_reached": true
+    },
+    "passed": true
+   },
+   "total_monthly_limit@1": {
+    "workers": 1,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 1,
+    "provider_calls": 15,
+    "ledger_rows": 15,
+    "credits_today": 29,
+    "credits_month": 29,
+    "binding_limit": 29,
+    "max_credits_per_request": 3,
+    "requests_that_paid": 14,
+    "blocked_budget": 198,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "budget_not_exceeded": true,
+     "limit_was_reached": true
+    },
+    "passed": true
+   },
+   "per_request_cap@2": {
+    "workers": 2,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 2,
+    "provider_calls": 376,
+    "ledger_rows": 376,
+    "credits_today": 564,
+    "credits_month": 564,
+    "binding_limit": null,
+    "max_credits_per_request": 12,
+    "requests_that_paid": 100,
+    "blocked_budget": 0,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "cap_was_reached": true,
+     "several_workers_served": true
+    },
+    "passed": true
+   },
+   "same_origin@2": {
+    "workers": 2,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 2,
+    "provider_calls": 8,
+    "ledger_rows": 8,
+    "credits_today": 12,
+    "credits_month": 12,
+    "binding_limit": null,
+    "max_credits_per_request": 12,
+    "requests_that_paid": 1,
+    "blocked_budget": 0,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "one_shared_run": true,
+     "several_workers_served": true
+    },
+    "passed": true
+   },
+   "daily_limit@2": {
+    "workers": 2,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 2,
+    "provider_calls": 19,
+    "ledger_rows": 19,
+    "credits_today": 37,
+    "credits_month": 37,
+    "binding_limit": 37,
+    "max_credits_per_request": 3,
+    "requests_that_paid": 18,
+    "blocked_budget": 195,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "budget_not_exceeded": true,
+     "limit_was_reached": true,
+     "several_workers_served": true
+    },
+    "passed": true
+   },
+   "monthly_limit@2": {
+    "workers": 2,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 2,
+    "provider_calls": 16,
+    "ledger_rows": 16,
+    "credits_today": 31,
+    "credits_month": 31,
+    "binding_limit": 31,
+    "max_credits_per_request": 3,
+    "requests_that_paid": 15,
+    "blocked_budget": 196,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "budget_not_exceeded": true,
+     "limit_was_reached": true,
+     "several_workers_served": true
+    },
+    "passed": true
+   },
+   "total_monthly_limit@2": {
+    "workers": 2,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 2,
+    "provider_calls": 15,
+    "ledger_rows": 15,
+    "credits_today": 29,
+    "credits_month": 29,
+    "binding_limit": 29,
+    "max_credits_per_request": 3,
+    "requests_that_paid": 14,
+    "blocked_budget": 198,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "budget_not_exceeded": true,
+     "limit_was_reached": true,
+     "several_workers_served": true
+    },
+    "passed": true
+   },
+   "per_request_cap@4": {
+    "workers": 4,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 4,
+    "provider_calls": 368,
+    "ledger_rows": 368,
+    "credits_today": 552,
+    "credits_month": 552,
+    "binding_limit": null,
+    "max_credits_per_request": 12,
+    "requests_that_paid": 100,
+    "blocked_budget": 0,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "cap_was_reached": true,
+     "several_workers_served": true
+    },
+    "passed": true
+   },
+   "same_origin@4": {
+    "workers": 4,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 4,
+    "provider_calls": 8,
+    "ledger_rows": 8,
+    "credits_today": 12,
+    "credits_month": 12,
+    "binding_limit": null,
+    "max_credits_per_request": 12,
+    "requests_that_paid": 1,
+    "blocked_budget": 0,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "one_shared_run": true,
+     "several_workers_served": true
+    },
+    "passed": true
+   },
+   "daily_limit@4": {
+    "workers": 4,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 4,
+    "provider_calls": 20,
+    "ledger_rows": 20,
+    "credits_today": 37,
+    "credits_month": 37,
+    "binding_limit": 37,
+    "max_credits_per_request": 3,
+    "requests_that_paid": 17,
+    "blocked_budget": 191,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "budget_not_exceeded": true,
+     "limit_was_reached": true,
+     "several_workers_served": true
+    },
+    "passed": true
+   },
+   "monthly_limit@4": {
+    "workers": 4,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 4,
+    "provider_calls": 16,
+    "ledger_rows": 16,
+    "credits_today": 31,
+    "credits_month": 31,
+    "binding_limit": 31,
+    "max_credits_per_request": 3,
+    "requests_that_paid": 15,
+    "blocked_budget": 198,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "budget_not_exceeded": true,
+     "limit_was_reached": true,
+     "several_workers_served": true
+    },
+    "passed": true
+   },
+   "total_monthly_limit@4": {
+    "workers": 4,
+    "requests": 100,
+    "errors": 0,
+    "workers_used": 4,
+    "provider_calls": 15,
+    "ledger_rows": 15,
+    "credits_today": 29,
+    "credits_month": 29,
+    "binding_limit": 29,
+    "max_credits_per_request": 3,
+    "requests_that_paid": 14,
+    "blocked_budget": 193,
+    "checks": {
+     "no_errors": true,
+     "operation_cap": true,
+     "every_call_in_ledger": true,
+     "every_ledger_row_attributed": true,
+     "budget_not_exceeded": true,
+     "limit_was_reached": true,
+     "several_workers_served": true
+    },
+    "passed": true
+   }
+  },
+  "passed": true
+ }
+}
