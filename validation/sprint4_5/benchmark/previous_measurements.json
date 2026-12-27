@@ -1,0 +1,1307 @@
+{
+ "schema": "rova-sprint4-5-previous-measurements/1",
+ "note": "Recorded values only. Each block names its source file. Sandbox measurements with a mock provider, not SLAs.",
+ "sprint4_multiworker_current": {
+  "source": "docs/backend/crowd-intelligence/benchmark_results_sprint4_multiworker.json, block 'after' (app commit 5c9d0cb)",
+  "rows": {
+   "concentrated|1|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 57.1,
+    "p50_ms": {
+     "conditions_cache": 5.85,
+     "quiet_nearby_cache": 50.21,
+     "demand_warm": 20.7
+    },
+    "p95_ms": {
+     "conditions_cache": 7.88,
+     "quiet_nearby_cache": 164.79,
+     "demand_warm": 25.43
+    },
+    "p99_ms": {
+     "conditions_cache": 8.43,
+     "quiet_nearby_cache": 168.45,
+     "demand_warm": 27.72
+    },
+    "server_cpu_pct": 54,
+    "postgres_cpu_pct": 31,
+    "db_connections_peak": 8,
+    "server_rss_peak_mb": 151,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|10|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 96.0,
+    "p50_ms": {
+     "conditions_cache": 40.87,
+     "quiet_nearby_cache": 168.06,
+     "demand_warm": 208.99
+    },
+    "p95_ms": {
+     "conditions_cache": 184.23,
+     "quiet_nearby_cache": 307.83,
+     "demand_warm": 324.13
+    },
+    "p99_ms": {
+     "conditions_cache": 212.54,
+     "quiet_nearby_cache": 347.17,
+     "demand_warm": 330.51
+    },
+    "server_cpu_pct": 100,
+    "postgres_cpu_pct": 69,
+    "db_connections_peak": 10,
+    "server_rss_peak_mb": 160,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|50|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 90.0,
+    "p50_ms": {
+     "conditions_cache": 249.44,
+     "quiet_nearby_cache": 490.66,
+     "demand_warm": 544.93
+    },
+    "p95_ms": {
+     "conditions_cache": 1388.38,
+     "quiet_nearby_cache": 1677.33,
+     "demand_warm": 1648.88
+    },
+    "p99_ms": {
+     "conditions_cache": 2407.76,
+     "quiet_nearby_cache": 2101.66,
+     "demand_warm": 2335.18
+    },
+    "server_cpu_pct": 99,
+    "postgres_cpu_pct": 65,
+    "db_connections_peak": 20,
+    "server_rss_peak_mb": 166,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|100|1": {
+    "requests": 2000,
+    "errors": 0,
+    "throughput_rps": 91.9,
+    "p50_ms": {
+     "conditions_cache": 465.21,
+     "quiet_nearby_cache": 659.98,
+     "demand_warm": 952.66
+    },
+    "p95_ms": {
+     "conditions_cache": 2997.78,
+     "quiet_nearby_cache": 3060.41,
+     "demand_warm": 3977.11
+    },
+    "p99_ms": {
+     "conditions_cache": 4497.63,
+     "quiet_nearby_cache": 4603.96,
+     "demand_warm": 4736.16
+    },
+    "server_cpu_pct": 99,
+    "postgres_cpu_pct": 62,
+    "db_connections_peak": 20,
+    "server_rss_peak_mb": 172,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|1|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 64.3,
+    "p50_ms": {
+     "conditions_cache": 5.43,
+     "quiet_nearby_cache": 37.39,
+     "demand_warm": 20.32
+    },
+    "p95_ms": {
+     "conditions_cache": 7.44,
+     "quiet_nearby_cache": 149.49,
+     "demand_warm": 23.97
+    },
+    "p99_ms": {
+     "conditions_cache": 8.26,
+     "quiet_nearby_cache": 157.36,
+     "demand_warm": 25.26
+    },
+    "server_cpu_pct": 61,
+    "postgres_cpu_pct": 22,
+    "db_connections_peak": 10,
+    "server_rss_peak_mb": 171,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|10|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 100.0,
+    "p50_ms": {
+     "conditions_cache": 41.54,
+     "quiet_nearby_cache": 151.12,
+     "demand_warm": 168.29
+    },
+    "p95_ms": {
+     "conditions_cache": 189.03,
+     "quiet_nearby_cache": 293.7,
+     "demand_warm": 328.48
+    },
+    "p99_ms": {
+     "conditions_cache": 218.41,
+     "quiet_nearby_cache": 309.21,
+     "demand_warm": 375.09
+    },
+    "server_cpu_pct": 100,
+    "postgres_cpu_pct": 39,
+    "db_connections_peak": 10,
+    "server_rss_peak_mb": 171,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|50|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 95.2,
+    "p50_ms": {
+     "conditions_cache": 262.08,
+     "quiet_nearby_cache": 436.69,
+     "demand_warm": 551.91
+    },
+    "p95_ms": {
+     "conditions_cache": 1198.28,
+     "quiet_nearby_cache": 1188.46,
+     "demand_warm": 1380.48
+    },
+    "p99_ms": {
+     "conditions_cache": 2042.48,
+     "quiet_nearby_cache": 2054.57,
+     "demand_warm": 1880.01
+    },
+    "server_cpu_pct": 99,
+    "postgres_cpu_pct": 40,
+    "db_connections_peak": 20,
+    "server_rss_peak_mb": 170,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|100|1": {
+    "requests": 2000,
+    "errors": 0,
+    "throughput_rps": 92.9,
+    "p50_ms": {
+     "conditions_cache": 469.88,
+     "quiet_nearby_cache": 668.0,
+     "demand_warm": 543.86
+    },
+    "p95_ms": {
+     "conditions_cache": 3056.44,
+     "quiet_nearby_cache": 3327.82,
+     "demand_warm": 3680.31
+    },
+    "p99_ms": {
+     "conditions_cache": 5277.22,
+     "quiet_nearby_cache": 4914.96,
+     "demand_warm": 4868.6
+    },
+    "server_cpu_pct": 99,
+    "postgres_cpu_pct": 38,
+    "db_connections_peak": 20,
+    "server_rss_peak_mb": 171,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|1|2": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 59.3,
+    "p50_ms": {
+     "conditions_cache": 5.33,
+     "quiet_nearby_cache": 49.47,
+     "demand_warm": 19.86
+    },
+    "p95_ms": {
+     "conditions_cache": 7.46,
+     "quiet_nearby_cache": 160.08,
+     "demand_warm": 24.72
+    },
+    "p99_ms": {
+     "conditions_cache": 8.18,
+     "quiet_nearby_cache": 168.95,
+     "demand_warm": 26.75
+    },
+    "server_cpu_pct": 54,
+    "postgres_cpu_pct": 31,
+    "db_connections_peak": 8,
+    "server_rss_peak_mb": 331,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|10|2": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 107.6,
+    "p50_ms": {
+     "conditions_cache": 29.52,
+     "quiet_nearby_cache": 150.1,
+     "demand_warm": 131.28
+    },
+    "p95_ms": {
+     "conditions_cache": 175.14,
+     "quiet_nearby_cache": 279.96,
+     "demand_warm": 264.83
+    },
+    "p99_ms": {
+     "conditions_cache": 201.43,
+     "quiet_nearby_cache": 306.85,
+     "demand_warm": 279.84
+    },
+    "server_cpu_pct": 110,
+    "postgres_cpu_pct": 77,
+    "db_connections_peak": 14,
+    "server_rss_peak_mb": 345,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|50|2": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 115.8,
+    "p50_ms": {
+     "conditions_cache": 198.97,
+     "quiet_nearby_cache": 405.55,
+     "demand_warm": 487.27
+    },
+    "p95_ms": {
+     "conditions_cache": 774.81,
+     "quiet_nearby_cache": 1195.5,
+     "demand_warm": 1061.32
+    },
+    "p99_ms": {
+     "conditions_cache": 1378.51,
+     "quiet_nearby_cache": 1552.55,
+     "demand_warm": 1339.05
+    },
+    "server_cpu_pct": 128,
+    "postgres_cpu_pct": 86,
+    "db_connections_peak": 32,
+    "server_rss_peak_mb": 363,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|100|2": {
+    "requests": 2000,
+    "errors": 0,
+    "throughput_rps": 134.5,
+    "p50_ms": {
+     "conditions_cache": 284.98,
+     "quiet_nearby_cache": 522.88,
+     "demand_warm": 627.74
+    },
+    "p95_ms": {
+     "conditions_cache": 1674.8,
+     "quiet_nearby_cache": 1965.17,
+     "demand_warm": 2058.84
+    },
+    "p99_ms": {
+     "conditions_cache": 2793.93,
+     "quiet_nearby_cache": 2935.95,
+     "demand_warm": 3371.1
+    },
+    "server_cpu_pct": 156,
+    "postgres_cpu_pct": 104,
+    "db_connections_peak": 40,
+    "server_rss_peak_mb": 369,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|1|2": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 64.8,
+    "p50_ms": {
+     "conditions_cache": 5.45,
+     "quiet_nearby_cache": 36.7,
+     "demand_warm": 19.92
+    },
+    "p95_ms": {
+     "conditions_cache": 7.53,
+     "quiet_nearby_cache": 153.39,
+     "demand_warm": 23.58
+    },
+    "p99_ms": {
+     "conditions_cache": 8.17,
+     "quiet_nearby_cache": 169.49,
+     "demand_warm": 25.72
+    },
+    "server_cpu_pct": 61,
+    "postgres_cpu_pct": 22,
+    "db_connections_peak": 20,
+    "server_rss_peak_mb": 369,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|10|2": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 127.4,
+    "p50_ms": {
+     "conditions_cache": 21.19,
+     "quiet_nearby_cache": 105.33,
+     "demand_warm": 94.89
+    },
+    "p95_ms": {
+     "conditions_cache": 153.19,
+     "quiet_nearby_cache": 258.1,
+     "demand_warm": 259.24
+    },
+    "p99_ms": {
+     "conditions_cache": 183.22,
+     "quiet_nearby_cache": 281.13,
+     "demand_warm": 297.33
+    },
+    "server_cpu_pct": 133,
+    "postgres_cpu_pct": 53,
+    "db_connections_peak": 20,
+    "server_rss_peak_mb": 369,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|50|2": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 141.2,
+    "p50_ms": {
+     "conditions_cache": 132.14,
+     "quiet_nearby_cache": 399.76,
+     "demand_warm": 498.29
+    },
+    "p95_ms": {
+     "conditions_cache": 448.47,
+     "quiet_nearby_cache": 835.08,
+     "demand_warm": 879.67
+    },
+    "p99_ms": {
+     "conditions_cache": 725.49,
+     "quiet_nearby_cache": 1014.25,
+     "demand_warm": 939.54
+    },
+    "server_cpu_pct": 156,
+    "postgres_cpu_pct": 70,
+    "db_connections_peak": 40,
+    "server_rss_peak_mb": 370,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|100|2": {
+    "requests": 2000,
+    "errors": 0,
+    "throughput_rps": 160.1,
+    "p50_ms": {
+     "conditions_cache": 285.52,
+     "quiet_nearby_cache": 474.1,
+     "demand_warm": 754.33
+    },
+    "p95_ms": {
+     "conditions_cache": 1341.12,
+     "quiet_nearby_cache": 1589.58,
+     "demand_warm": 1840.71
+    },
+    "p99_ms": {
+     "conditions_cache": 2039.39,
+     "quiet_nearby_cache": 2075.23,
+     "demand_warm": 2220.48
+    },
+    "server_cpu_pct": 179,
+    "postgres_cpu_pct": 74,
+    "db_connections_peak": 40,
+    "server_rss_peak_mb": 370,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|1|4": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 58.6,
+    "p50_ms": {
+     "conditions_cache": 5.54,
+     "quiet_nearby_cache": 49.95,
+     "demand_warm": 19.72
+    },
+    "p95_ms": {
+     "conditions_cache": 7.61,
+     "quiet_nearby_cache": 164.26,
+     "demand_warm": 23.24
+    },
+    "p99_ms": {
+     "conditions_cache": 8.26,
+     "quiet_nearby_cache": 168.38,
+     "demand_warm": 26.09
+    },
+    "server_cpu_pct": 55,
+    "postgres_cpu_pct": 31,
+    "db_connections_peak": 9,
+    "server_rss_peak_mb": 613,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|10|4": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 246.1,
+    "p50_ms": {
+     "conditions_cache": 8.81,
+     "quiet_nearby_cache": 86.04,
+     "demand_warm": 25.8
+    },
+    "p95_ms": {
+     "conditions_cache": 29.94,
+     "quiet_nearby_cache": 246.71,
+     "demand_warm": 67.8
+    },
+    "p99_ms": {
+     "conditions_cache": 83.24,
+     "quiet_nearby_cache": 259.42,
+     "demand_warm": 174.81
+    },
+    "server_cpu_pct": 306,
+    "postgres_cpu_pct": 198,
+    "db_connections_peak": 12,
+    "server_rss_peak_mb": 637,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|50|4": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 190.4,
+    "p50_ms": {
+     "conditions_cache": 95.24,
+     "quiet_nearby_cache": 346.02,
+     "demand_warm": 416.42
+    },
+    "p95_ms": {
+     "conditions_cache": 301.91,
+     "quiet_nearby_cache": 584.81,
+     "demand_warm": 827.16
+    },
+    "p99_ms": {
+     "conditions_cache": 361.11,
+     "quiet_nearby_cache": 758.69,
+     "demand_warm": 1168.2
+    },
+    "server_cpu_pct": 237,
+    "postgres_cpu_pct": 163,
+    "db_connections_peak": 49,
+    "server_rss_peak_mb": 662,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "concentrated|100|4": {
+    "requests": 2000,
+    "errors": 0,
+    "throughput_rps": 206.8,
+    "p50_ms": {
+     "conditions_cache": 220.59,
+     "quiet_nearby_cache": 533.65,
+     "demand_warm": 728.81
+    },
+    "p95_ms": {
+     "conditions_cache": 708.32,
+     "quiet_nearby_cache": 1072.28,
+     "demand_warm": 1318.25
+    },
+    "p99_ms": {
+     "conditions_cache": 1090.31,
+     "quiet_nearby_cache": 1779.31,
+     "demand_warm": 1637.41
+    },
+    "server_cpu_pct": 277,
+    "postgres_cpu_pct": 180,
+    "db_connections_peak": 68,
+    "server_rss_peak_mb": 682,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|1|4": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 64.6,
+    "p50_ms": {
+     "conditions_cache": 5.16,
+     "quiet_nearby_cache": 39.83,
+     "demand_warm": 18.97
+    },
+    "p95_ms": {
+     "conditions_cache": 6.93,
+     "quiet_nearby_cache": 157.27,
+     "demand_warm": 23.1
+    },
+    "p99_ms": {
+     "conditions_cache": 7.7,
+     "quiet_nearby_cache": 167.2,
+     "demand_warm": 24.4
+    },
+    "server_cpu_pct": 64,
+    "postgres_cpu_pct": 22,
+    "db_connections_peak": 38,
+    "server_rss_peak_mb": 680,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|10|4": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 186.5,
+    "p50_ms": {
+     "conditions_cache": 10.45,
+     "quiet_nearby_cache": 76.47,
+     "demand_warm": 39.63
+    },
+    "p95_ms": {
+     "conditions_cache": 50.15,
+     "quiet_nearby_cache": 241.89,
+     "demand_warm": 179.54
+    },
+    "p99_ms": {
+     "conditions_cache": 168.83,
+     "quiet_nearby_cache": 278.06,
+     "demand_warm": 225.92
+    },
+    "server_cpu_pct": 218,
+    "postgres_cpu_pct": 85,
+    "db_connections_peak": 38,
+    "server_rss_peak_mb": 680,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|50|4": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 161.5,
+    "p50_ms": {
+     "conditions_cache": 101.42,
+     "quiet_nearby_cache": 306.93,
+     "demand_warm": 449.49
+    },
+    "p95_ms": {
+     "conditions_cache": 359.25,
+     "quiet_nearby_cache": 591.5,
+     "demand_warm": 866.26
+    },
+    "p99_ms": {
+     "conditions_cache": 454.2,
+     "quiet_nearby_cache": 662.11,
+     "demand_warm": 916.58
+    },
+    "server_cpu_pct": 201,
+    "postgres_cpu_pct": 83,
+    "db_connections_peak": 55,
+    "server_rss_peak_mb": 680,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   },
+   "dispersed|100|4": {
+    "requests": 2000,
+    "errors": 0,
+    "throughput_rps": 112.0,
+    "p50_ms": {
+     "conditions_cache": 225.2,
+     "quiet_nearby_cache": 422.66,
+     "demand_warm": 537.82
+    },
+    "p95_ms": {
+     "conditions_cache": 2213.89,
+     "quiet_nearby_cache": 2205.24,
+     "demand_warm": 2673.37
+    },
+    "p99_ms": {
+     "conditions_cache": 3667.54,
+     "quiet_nearby_cache": 3174.18,
+     "demand_warm": 4259.92
+    },
+    "server_cpu_pct": 136,
+    "postgres_cpu_pct": 51,
+    "db_connections_peak": 48,
+    "server_rss_peak_mb": 683,
+    "db_queries_avg": {
+     "conditions_cache": 3.0,
+     "quiet_nearby_cache": 11.0,
+     "demand_warm": 8.0
+    }
+   }
+  }
+ },
+ "sprint4_multiworker_pre_optimisation": {
+  "source": "same file, block 'before_761423d' (commit 761423d)",
+  "rows": {
+   "concentrated|1|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 54.4,
+    "p50_ms": {
+     "conditions_cache": 6.2,
+     "quiet_nearby_cache": 53.42,
+     "demand_warm": 23.11
+    },
+    "p95_ms": {
+     "conditions_cache": 8.33,
+     "quiet_nearby_cache": 166.8,
+     "demand_warm": 26.91
+    },
+    "p99_ms": {
+     "conditions_cache": 8.96,
+     "quiet_nearby_cache": 174.58,
+     "demand_warm": 27.92
+    },
+    "server_cpu_pct": 54,
+    "postgres_cpu_pct": 30,
+    "db_connections_peak": 8,
+    "server_rss_peak_mb": 150,
+    "db_queries_avg": {
+     "conditions_cache": 4.0,
+     "quiet_nearby_cache": 16.0,
+     "demand_warm": 10.0
+    }
+   },
+   "concentrated|10|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 89.1,
+    "p50_ms": {
+     "conditions_cache": 44.26,
+     "quiet_nearby_cache": 209.35,
+     "demand_warm": 162.46
+    },
+    "p95_ms": {
+     "conditions_cache": 195.25,
+     "quiet_nearby_cache": 309.78,
+     "demand_warm": 319.17
+    },
+    "p99_ms": {
+     "conditions_cache": 219.51,
+     "quiet_nearby_cache": 357.08,
+     "demand_warm": 334.15
+    },
+    "server_cpu_pct": 100,
+    "postgres_cpu_pct": 65,
+    "db_connections_peak": 10,
+    "server_rss_peak_mb": 162,
+    "db_queries_avg": {
+     "conditions_cache": 4.0,
+     "quiet_nearby_cache": 16.0,
+     "demand_warm": 10.0
+    }
+   },
+   "concentrated|50|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 83.0,
+    "p50_ms": {
+     "conditions_cache": 281.33,
+     "quiet_nearby_cache": 519.23,
+     "demand_warm": 612.99
+    },
+    "p95_ms": {
+     "conditions_cache": 1324.23,
+     "quiet_nearby_cache": 1558.64,
+     "demand_warm": 1720.6
+    },
+    "p99_ms": {
+     "conditions_cache": 1885.87,
+     "quiet_nearby_cache": 2116.26,
+     "demand_warm": 2555.28
+    },
+    "server_cpu_pct": 99,
+    "postgres_cpu_pct": 60,
+    "db_connections_peak": 20,
+    "server_rss_peak_mb": 169,
+    "db_queries_avg": {
+     "conditions_cache": 4.0,
+     "quiet_nearby_cache": 16.0,
+     "demand_warm": 10.0
+    }
+   },
+   "concentrated|100|1": {
+    "requests": 2000,
+    "errors": 0,
+    "throughput_rps": 83.1,
+    "p50_ms": {
+     "conditions_cache": 357.97,
+     "quiet_nearby_cache": 739.95,
+     "demand_warm": 1001.67
+    },
+    "p95_ms": {
+     "conditions_cache": 3289.86,
+     "quiet_nearby_cache": 3624.84,
+     "demand_warm": 3912.78
+    },
+    "p99_ms": {
+     "conditions_cache": 5235.86,
+     "quiet_nearby_cache": 5028.6,
+     "demand_warm": 5794.52
+    },
+    "server_cpu_pct": 99,
+    "postgres_cpu_pct": 59,
+    "db_connections_peak": 20,
+    "server_rss_peak_mb": 171,
+    "db_queries_avg": {
+     "conditions_cache": 4.0,
+     "quiet_nearby_cache": 16.0,
+     "demand_warm": 10.0
+    }
+   },
+   "dispersed|1|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 58.2,
+    "p50_ms": {
+     "conditions_cache": 5.81,
+     "quiet_nearby_cache": 42.99,
+     "demand_warm": 21.25
+    },
+    "p95_ms": {
+     "conditions_cache": 7.79,
+     "quiet_nearby_cache": 159.59,
+     "demand_warm": 25.02
+    },
+    "p99_ms": {
+     "conditions_cache": 8.55,
+     "quiet_nearby_cache": 181.67,
+     "demand_warm": 29.67
+    },
+    "server_cpu_pct": 63,
+    "postgres_cpu_pct": 22,
+    "db_connections_peak": 10,
+    "server_rss_peak_mb": 170,
+    "db_queries_avg": {
+     "conditions_cache": 4.0,
+     "quiet_nearby_cache": 16.0,
+     "demand_warm": 10.0
+    }
+   },
+   "dispersed|10|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 87.7,
+    "p50_ms": {
+     "conditions_cache": 51.03,
+     "quiet_nearby_cache": 176.29,
+     "demand_warm": 184.3
+    },
+    "p95_ms": {
+     "conditions_cache": 200.71,
+     "quiet_nearby_cache": 325.74,
+     "demand_warm": 349.17
+    },
+    "p99_ms": {
+     "conditions_cache": 233.07,
+     "quiet_nearby_cache": 339.12,
+     "demand_warm": 365.83
+    },
+    "server_cpu_pct": 100,
+    "postgres_cpu_pct": 39,
+    "db_connections_peak": 10,
+    "server_rss_peak_mb": 170,
+    "db_queries_avg": {
+     "conditions_cache": 4.0,
+     "quiet_nearby_cache": 16.0,
+     "demand_warm": 10.0
+    }
+   },
+   "dispersed|50|1": {
+    "requests": 1000,
+    "errors": 0,
+    "throughput_rps": 77.8,
+    "p50_ms": {
+     "conditions_cache": 302.51,
+     "quiet_nearby_cache": 564.21,
+     "demand_warm": 760.81
+    },
+    "p95_ms": {
+     "conditions_cache": 1456.99,
+     "quiet_nearby_cache": 1657.97,
+     "demand_warm": 1926.33
+    },
+    "p99_ms": {
+     "conditions_cache": 2300.26,
+     "quiet_nearby_cache": 3328.07,
+     "demand_warm": 2797.97
+    },
+    "server_cpu_pct": 99,
+    "postgres_cpu_pct": 37,
+    "db_connections_peak": 20,
+    "server_rss_peak_mb": 170,
+    "db_queries_avg": {
+     "conditions_cache": 4.0,
+     "quiet_nearby_cache": 16.0,
+     "demand_warm": 10.0
+    }
+   },
+   "dispersed|100|1": {
+    "requests": 2000,
+    "errors": 0,
+    "throughput_rps": 81.2,
+    "p50_ms": {
+     "conditions_cache": 377.5,
+     "quiet_nearby_cache": 643.8,
+     "demand_warm": 745.7
+    },
+    "p95_ms": {
+     "conditions_cache": 3550.82,
+     "quiet_nearby_cache": 3661.56,
+     "demand_warm": 3942.79
+    },
+    "p99_ms": {
+     "conditions_cache": 5753.14,
+     "quiet_nearby_cache": 5733.41,
+     "demand_warm": 5785.69
+    },
+    "server_cpu_pct": 99,
+    "postgres_cpu_pct": 36,
+    "db_connections_peak": 20,
+    "server_rss_peak_mb": 171,
+    "db_queries_avg": {
+     "conditions_cache": 4.0,
+     "quiet_nearby_cache": 16.0,
+     "demand_warm": 10.1
+    }
+   }
+  }
+ },
+ "sprint4_single_process_superseded": {
+  "source": "docs/backend/crowd-intelligence/benchmark_results_sprint4.json phases 2_*",
+  "rows": {
+   "concentrated|1": {
+    "throughput_rps": 56.6,
+    "errors": 0,
+    "latency": {
+     "conditions_cache": {
+      "n": 139,
+      "p50_ms": 4.36,
+      "p95_ms": 5.99,
+      "p99_ms": 6.52
+     },
+     "quiet_nearby_cache": {
+      "n": 40,
+      "p50_ms": 52.89,
+      "p95_ms": 146.33,
+      "p99_ms": 159.97
+     },
+     "demand_warm": {
+      "n": 21,
+      "p50_ms": 17.32,
+      "p95_ms": 18.72,
+      "p99_ms": 20.56
+     }
+    }
+   },
+   "concentrated|10": {
+    "throughput_rps": 85.8,
+    "errors": 0,
+    "latency": {
+     "conditions_cache": {
+      "n": 141,
+      "p50_ms": 46.19,
+      "p95_ms": 172.8,
+      "p99_ms": 182.06
+     },
+     "quiet_nearby_cache": {
+      "n": 39,
+      "p50_ms": 235.87,
+      "p95_ms": 373.2,
+      "p99_ms": 413.92
+     },
+     "demand_warm": {
+      "n": 20,
+      "p50_ms": 198.16,
+      "p95_ms": 311.58,
+      "p99_ms": 327.66
+     }
+    }
+   },
+   "concentrated|50": {
+    "throughput_rps": 81.8,
+    "errors": 0,
+    "latency": {
+     "conditions_cache": {
+      "n": 689,
+      "p50_ms": 393.87,
+      "p95_ms": 1260.57,
+      "p99_ms": 1975.39
+     },
+     "quiet_nearby_cache": {
+      "n": 208,
+      "p50_ms": 641.56,
+      "p95_ms": 1352.98,
+      "p99_ms": 1824.81
+     },
+     "demand_warm": {
+      "n": 103,
+      "p50_ms": 809.11,
+      "p95_ms": 1338.54,
+      "p99_ms": 1440.97
+     }
+    }
+   },
+   "concentrated|100": {
+    "throughput_rps": 80.6,
+    "errors": 0,
+    "latency": {
+     "conditions_cache": {
+      "n": 1389,
+      "p50_ms": 714.54,
+      "p95_ms": 3294.49,
+      "p99_ms": 5315.73
+     },
+     "quiet_nearby_cache": {
+      "n": 409,
+      "p50_ms": 1023.28,
+      "p95_ms": 3788.13,
+      "p99_ms": 4521.71
+     },
+     "demand_warm": {
+      "n": 202,
+      "p50_ms": 1047.04,
+      "p95_ms": 3074.03,
+      "p99_ms": 5265.79
+     }
+    }
+   },
+   "dispersed|1": {
+    "throughput_rps": 58.4,
+    "errors": 0,
+    "latency": {
+     "conditions_cache": {
+      "n": 136,
+      "p50_ms": 4.55,
+      "p95_ms": 6.22,
+      "p99_ms": 6.97
+     },
+     "quiet_nearby_cache": {
+      "n": 47,
+      "p50_ms": 41.45,
+      "p95_ms": 150.48,
+      "p99_ms": 161.11
+     },
+     "demand_warm": {
+      "n": 17,
+      "p50_ms": 16.36,
+      "p95_ms": 20.27,
+      "p99_ms": 20.27
+     }
+    }
+   },
+   "dispersed|10": {
+    "throughput_rps": 95.7,
+    "errors": 0,
+    "latency": {
+     "conditions_cache": {
+      "n": 143,
+      "p50_ms": 47.33,
+      "p95_ms": 191.06,
+      "p99_ms": 206.78
+     },
+     "quiet_nearby_cache": {
+      "n": 39,
+      "p50_ms": 169.37,
+      "p95_ms": 301.43,
+      "p99_ms": 306.8
+     },
+     "demand_warm": {
+      "n": 18,
+      "p50_ms": 169.99,
+      "p95_ms": 297.49,
+      "p99_ms": 297.49
+     }
+    }
+   },
+   "dispersed|50": {
+    "throughput_rps": 81.3,
+    "errors": 0,
+    "latency": {
+     "conditions_cache": {
+      "n": 689,
+      "p50_ms": 352.24,
+      "p95_ms": 1288.28,
+      "p99_ms": 1818.8
+     },
+     "quiet_nearby_cache": {
+      "n": 203,
+      "p50_ms": 597.88,
+      "p95_ms": 1462.73,
+      "p99_ms": 1672.72
+     },
+     "demand_warm": {
+      "n": 108,
+      "p50_ms": 766.91,
+      "p95_ms": 1662.05,
+      "p99_ms": 2169.86
+     }
+    }
+   },
+   "dispersed|100": {
+    "throughput_rps": 81.4,
+    "errors": 0,
+    "latency": {
+     "conditions_cache": {
+      "n": 1380,
+      "p50_ms": 754.94,
+      "p95_ms": 3047.51,
+      "p99_ms": 5059.69
+     },
+     "quiet_nearby_cache": {
+      "n": 402,
+      "p50_ms": 1032.89,
+      "p95_ms": 3365.01,
+      "p99_ms": 5037.08
+     },
+     "demand_warm": {
+      "n": 218,
+      "p50_ms": 1173.08,
+      "p95_ms": 3577.85,
+      "p99_ms": 4188.13
+     }
+    }
+   }
+  }
+ },
+ "sprint3_cell_download_http": {
+  "source": "docs/backend/geofencing/TEST_AND_MEASUREMENT.md section 4.5, table of 200 requests with Accept-Encoding gzip, cells 'After' columns (P50 / P95 / P99 ms)",
+  "header": [
+   "Cell",
+   "1 client, before",
+   "1 client, after",
+   "10 clients, before",
+   "10 clients, after",
+   "50 clients, before",
+   "50 clients, after"
+  ],
+  "rows": [
+   [
+    "Goa",
+    "12.8 / 14.2 / 14.9",
+    "4.2 / 5.4 / 5.8",
+    "31.9 / 77.3 / 135",
+    "11.2 / 53.7 / 127",
+    "154 / 457 / 770",
+    "61.7 / 245 / 326"
+   ],
+   [
+    "Mumbai",
+    "16.4 / 18.0 / 20.5",
+    "4.4 / 5.7 / 6.2",
+    "51.0 / 152 / 168",
+    "10.0 / 31.9 / 60.4",
+    "247 / 739 / 939",
+    "70.2 / 266 / 372"
+   ],
+   [
+    "Mumbai 2",
+    "231 / 236 / 329",
+    "4.8 / 6.3 / 6.7",
+    "476 / 698 / 763",
+    "10.6 / 27.9 / 38.2",
+    "2,198 / 4,613 / 5,541",
+    "70.4 / 237 / 350"
+   ]
+  ],
+  "note": "First three rows only (Goa, Mumbai, Mumbai 2). Each cell is 'P50 / P95 / P99' in ms, in the column order of the header."
+ },
+ "sprint3_presence_closed_loop": {
+  "source": "docs/backend/geofencing/TEST_AND_MEASUREMENT.md section 4 presence table (rows start with the user count)",
+  "header": [
+   "Users",
+   "Distribution",
+   "Accepted",
+   "req/s",
+   "P50 / P95 / P99 ms",
+   "API cores peak / MiB",
+   "PostgreSQL cores peak / MiB",
+   "`venue_presence` bytes",
+   "`presence_events` bytes",
+   "Community GET P95 ms",
+   "All-venue aggregation P50 ms"
+  ],
+  "rows": [
+   [
+    "100",
+    "concentrated",
+    "100",
+    "146.0",
+    "104.4 / 289.6 / 301.0",
+    "0.97 / 159",
+    "0.7 / 318",
+    "229,376",
+    "253,952",
+    "4.94",
+    "0.52"
+   ],
+   [
+    "100",
+    "dispersed",
+    "100",
+    "177.2",
+    "99.7 / 220.2 / 226.7",
+    "0.99 / 159",
+    "0.0 / 281",
+    "253,952",
+    "253,952",
+    "4.92",
+    "0.53"
+   ],
+   [
+    "1,000",
+    "concentrated",
+    "1,000",
+    "193.1",
+    "98.1 / 117.0 / 215.3",
+    "1.01 / 155",
+    "0.54 / 289",
+    "376,832",
+    "434,176",
+    "5.14",
+    "1.42"
+   ],
+   [
+    "1,000",
+    "dispersed",
+    "1,000",
+    "197.3",
+    "97.7 / 110.3 / 210.9",
+    "1.01 / 155",
+    "0.55 / 284",
+    "376,832",
+    "434,176",
+    "4.56",
+    "2.00"
+   ],
+   [
+    "10,000",
+    "concentrated",
+    "10,000",
+    "195.5",
+    "97.7 / 112.7 / 207.3",
+    "1.04 / 155",
+    "0.65 / 285",
+    "2,293,760",
+    "2,940,928",
+    "4.99",
+    "5.91"
+   ],
+   [
+    "10,000",
+    "dispersed",
+    "10,000",
+    "197.0",
+    "97.2 / 111.0 / 207.5",
+    "1.03 / 155",
+    "0.73 / 290",
+    "2,441,216",
+    "2,998,272",
+    "4.80",
+    "6.50"
+   ],
+   [
+    "100,000",
+    "concentrated",
+    "100,000",
+    "199.6",
+    "95.8 / 110.8 / 204.8",
+    "1.07 / 142",
+    "0.83 / 273",
+    "21,274,624",
+    "29,540,352",
+    "5.28",
+    "83.63"
+   ],
+   [
+    "100,000",
+    "dispersed",
+    "100,000",
+    "198.5",
+    "96.5 / 110.7 / 206.5",
+    "1.12 / 146",
+    "0.91 / 274",
+    "21,348,352",
+    "29,270,016",
+    "5.06",
+    "77.66"
+   ]
+  ],
+  "paced_10_rps": "Paced at 10 requests per second for 600 requests: P50 16.31 ms, P95 18.68 ms, P99 19.45 ms (same document)"
+ },
+ "sprint3_policy_section_13_2": {
+  "source": "docs/backend/INFRASTRUCTURE_COST_POLICY.md section 13.2 table: presence closed loop about 200 per second; P95 18.7 ms at 10 per second paced"
+ }
+}
