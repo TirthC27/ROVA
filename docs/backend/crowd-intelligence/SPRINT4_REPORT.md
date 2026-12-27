@@ -1,6 +1,6 @@
 # Sprint 4 report: crowd intelligence, data fallback and Quiet Nearby
 
-**Status: technically complete (Sprint 4 closure) on branch `backend/sprint4-crowd-intelligence`.** S4-D1 approved by the founder
+**Status: technically complete (Sprint 4 closure), merged into `main` as `4162975` (PR #8).** S4-D1 approved by the founder
 on 2026-12-27. Base `0a09253` (PR #7). Commits, CI results and the closure record are in section 18. Release gates in
 section 17 and `docs/BLOCKERS.md` remain open.
 
@@ -409,15 +409,20 @@ Pull request, CI and the closure record: section 18.
 - **Decisions.** S4-D1 approved by the founder (2026-12-27). The frozen slot rule and the Quiet Nearby algorithm stay.
   The 32 % empty-cache query reduction is accepted. The original 50 % target is not pursued where that would reduce
   credit-accounting or concurrency protection. No Redis or other new infrastructure was added.
-- **Compatibility fix (contract 0.11.0, `88e1c1d`).** An omitted `fetch` on Quiet Nearby is `cache`, so it cannot spend
-  credits. Explicit `demand` is required for paid enrichment. Current Android always sends `fetch` (`demand` for the hero,
+- **Compatibility fix (contract 0.11.0, `88e1c1d`).** An omitted `fetch` on Quiet Nearby is `cache` (cache-only), so it
+  cannot spend credits. Explicit `demand` is required for paid enrichment. Current Android always sends `fetch` (`demand` for the hero,
   `cache` for carousel prefetch). Old builds that omit `fetch` (the `v0.1.0` demo APK, and any build before Sprint 4) now
   get cached data only. Regression test: `test_old_carousel_prefetch_without_fetch_consumes_no_credits`.
-- **Commits.** `761423d` to `5d47f3e` are pushed to `origin/backend/sprint4-crowd-intelligence`. `88e1c1d` and the closure
-  commit are committed locally and pushed by the closure merge step. The PR-head and main CI results are recorded in
-  `.agents/sprint4/closure/CLOSURE_REPORT.md`.
+- **Commits.** All Sprint 4 commits, `761423d` through `7947ffa`, are pushed to `origin/backend/sprint4-crowd-intelligence`.
+  PR #8 was merged into `main` as merge commit `4162975c7438836d38c9a3f837f79ca444918c2c` (parents `0a09253` and
+  `7947ffa`). The merge tree is identical to the PR head.
+- **Final CI** (workflow `backend`; each run success, 518 passed, 2 skipped, 2 deselected):
+  - PR head `7947ffa`, pull_request event: run 52096078549.
+  - PR head `7947ffa`, push event: run 52096072293.
+  - `main` `4162975`, push event: run 52096649738.
+  - `docker-timezones` was not triggered. No Android CI workflow exists.
 - **CI before the closure.** `761423d`: backend pull-request run 52027434248 and push run 52027404276 both succeeded, each
-  with 512 passed, 2 skipped, 2 deselected. `5d47f3e`: both backend CI runs passed. No Android CI workflow exists.
+  with 512 passed, 2 skipped, 2 deselected. `5d47f3e`: both backend CI runs passed.
 - **Test record for `88e1c1d`** (as recorded in its commit message, not rerun at closure): backend 518 passed, 2 skipped,
   2 deselected; catalogue tests 2 passed; `export_openapi.py --check` and `gen_api_docs.py --check` pass; Android 833 tests,
   0 failures, 3 skipped.
