@@ -2,6 +2,8 @@
 
 Status: development-readiness verdict only. This report does not authorize public launch.
 
+The findings below record the state before correction. Before-and-after results and the updated verdict are in [SPRINT4_5_DEFECT_RESOLUTION_REPORT.md](SPRINT4_5_DEFECT_RESOLUTION_REPORT.md) ([results JSON](SPRINT4_5_DEFECT_RESOLUTION_RESULTS.json)).
+
 Commit under test: `f2203817c8b402d36fa7cf8d888a458036f64361` (main, merge of PR #9). Validation branch: `testing/sprint4-integrated-validation`. The branch adds uncommitted validation files only (see B). No tracked application file was modified.
 
 Run-directory evidence is kept outside git at `/projects/sandbox/.agents/tasks/rova-sprint4-5/` (abbreviated RUN below). Repository paths are relative to the repository root.
@@ -922,6 +924,8 @@ it is a production limit change and a cost decision. It was not changed here and
 - **Rewards matrix**: rows reconciled with `tests/test_reward_catalogue.py` and the Android service declarations.
 
 ### Q.5 Final verification
+
+Superseded by [SPRINT4_5_DEFECT_RESOLUTION_REPORT.md](SPRINT4_5_DEFECT_RESOLUTION_REPORT.md), which records the full suite on `6b6d6f4` and the CI state.
 
 The results below were recorded before the last corrections (E-01/E-05 gaps, the DEF-01/DEF-02 review fixes and the DEF-12
 contract change). The full backend suite and CI have **not** yet run on the final head. They are pending in final verification.

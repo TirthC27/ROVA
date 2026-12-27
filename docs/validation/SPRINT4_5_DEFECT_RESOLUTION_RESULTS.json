@@ -1,0 +1,1347 @@
+{
+ "schema": "rova.sprint4_5.defect_resolution.v1",
+ "verdict": "PASS WITH LIMITATIONS",
+ "verdict_scope": "development readiness only; not authorization for public launch or production release",
+ "verdict_condition": "CI has not run on commits after 0d77991; revisit if it fails",
+ "branch": "fix/sprint4-5-validation-defects",
+ "commits": {
+  "base": "21b66d1",
+  "reproduced": "f088f49",
+  "full_regression": "6b6d6f4",
+  "last_code_side": "c780e66"
+ },
+ "real_besttime_calls": 0,
+ "real_besttime_credits": 0,
+ "defects": {
+  "DEF-01": {
+   "status": "fixed",
+   "k4_k5_k10_prefix": {
+    "passed": 20,
+    "failed": 1,
+    "failed_checks": [
+     "K5 5 retries do not repeat the paid call"
+    ]
+   },
+   "k4_k5_k10_fix": {
+    "passed": 21,
+    "failed": 0,
+    "failed_checks": []
+   },
+   "k5_unwritable_ledger": {
+    "prefix": {
+     "provider_calls": 5,
+     "credits_reserved": 10,
+     "http": "500 x5"
+    },
+    "fix": {
+     "provider_calls": 1,
+     "credits_reserved": 2
+    }
+   },
+   "process_kill_mid_call": {
+    "prefix": {
+     "provider_calls_when_killed": 1,
+     "ledger_after_restart": [
+      "forecast_new reserved - x1"
+     ],
+     "serial_retries": [
+      "200 besttime",
+      "200 besttime",
+      "200 besttime"
+     ],
+     "concurrent_retries_20": [
+      "200 besttime"
+     ],
+     "provider_calls_total": 3,
+     "ledger_final": [
+      "forecast_new completed ok x1",
+      "forecast_new reserved - x1",
+      "live completed ok x1"
+     ],
+     "credits": 5
+    },
+    "fix": {
+     "provider_calls_when_killed": 1,
+     "ledger_after_restart": [
+      "forecast_new reserved - x1"
+     ],
+     "serial_retries": [
+      "200 None provider_outage",
+      "200 None provider_outage",
+      "200 None provider_outage"
+     ],
+     "concurrent_retries_20": [
+      "200 None provider_outage"
+     ],
+     "provider_calls_total": 1,
+     "ledger_final": [
+      "forecast_new reserved - x1"
+     ],
+     "credits": 2,
+     "reconcile_exit_codes": [
+      0
+     ],
+     "demand_after_reconcile": "200 besttime",
+     "provider_calls_after_reconcile": 2,
+     "ledger_after_reconcile": [
+      "forecast_new completed ok x1",
+      "forecast_new completed reconciled x1",
+      "live completed ok x1"
+     ]
+    }
+   },
+   "remaining": [
+    "Reconciliation is manual (scripts/besttime_reconcile.py).",
+    "Narrow race reported by agent A: a stale reserved row can be missed by a different operation while another request holds its single-flight marker. Not reproduced or tested here."
+   ]
+  },
+  "DEF-02": {
+   "status": "fixed",
+   "prefix": {
+    "anonymous_demand": [
+     "200 besttime",
+     "200 besttime",
+     "200 besttime"
+    ],
+    "anonymous_quiet_nearby_status": 200,
+    "anonymous_concurrent_30": [
+     "200 besttime"
+    ],
+    "provider_calls_anonymous": 12,
+    "credits_anonymous": 18,
+    "signed_in_demand": "200 besttime",
+    "provider_calls_signed_in": 2
+   },
+   "fix": {
+    "anonymous_demand": [
+     "200 None no_recent_data",
+     "200 None no_recent_data",
+     "200 None no_recent_data"
+    ],
+    "anonymous_quiet_nearby_status": 200,
+    "anonymous_concurrent_30": [
+     "200 None no_recent_data"
+    ],
+    "provider_calls_anonymous": 0,
+    "credits_anonymous": 0,
+    "signed_in_demand": "200 besttime",
+    "provider_calls_signed_in": 2
+   },
+   "remaining": [
+    "Per-account trigger counters are in memory and reset on restart; ledger caps persist."
+   ]
+  },
+  "DEF-03": {
+   "status": "fixed",
+   "prefix": {
+    "trust_as_shipped": "*",
+    "as_shipped": {
+     "trust": "*",
+     "paid_of_4_with_limit_2": 4,
+     "sign_in_first_429_of_60_spoofed": null
+    },
+    "trusted_proxy_is_peer": {
+     "trust": "127.0.0.1",
+     "paid_of_4_with_limit_2": 4,
+     "sign_in_first_429_of_60_spoofed": null
+    },
+    "trusted_proxy_is_elsewhere": {
+     "trust": "10.0.0.1",
+     "paid_of_4_with_limit_2": 1,
+     "sign_in_first_429_of_60_spoofed": 21
+    }
+   },
+   "fix": {
+    "trust_as_shipped": "",
+    "as_shipped": {
+     "trust": "",
+     "paid_of_4_with_limit_2": 1,
+     "sign_in_first_429_of_60_spoofed": 21
+    },
+    "trusted_proxy_is_peer": {
+     "trust": "127.0.0.1",
+     "paid_of_4_with_limit_2": 4,
+     "sign_in_first_429_of_60_spoofed": null
+    },
+    "trusted_proxy_is_elsewhere": {
+     "trust": "10.0.0.1",
+     "paid_of_4_with_limit_2": 1,
+     "sign_in_first_429_of_60_spoofed": 21
+    }
+   },
+   "note": "Container trust setting emulated on the harness uvicorn through FORWARDED_ALLOW_IPS; no image was built or run.",
+   "remaining": [
+    "A host behind a reverse proxy must set FORWARDED_ALLOW_IPS."
+   ]
+  },
+  "DEF-04": {
+   "status": "fixed",
+   "prefix": {
+    "generation_before": null,
+    "first_submit": "accepted",
+    "submit_while_withdrawn": "403:location_authorization_required",
+    "generation_after_regrant": null,
+    "same_event_after_regrant": "accepted",
+    "rows_after_replay": [
+     1,
+     1
+    ],
+    "old_event_new_id_and_timestamp": "accepted",
+    "rows_before_current_event": [
+     0,
+     0
+    ],
+    "current_event_delayed_10_min": "accepted"
+   },
+   "fix": {
+    "generation_before": 1,
+    "first_submit": "accepted",
+    "submit_while_withdrawn": "403:location_authorization_required",
+    "generation_after_regrant": 2,
+    "same_event_after_regrant": "stale",
+    "rows_after_replay": [
+     0,
+     0
+    ],
+    "old_event_new_id_and_timestamp": "stale",
+    "rows_before_current_event": [
+     0,
+     0
+    ],
+    "current_event_delayed_10_min": "accepted"
+   },
+   "android_e2e": [
+    "1 online confirmation: accepted, generation 1",
+    "2 obsolete queued event after reauthorization: removed from the queue, 0 requests; device generation 3",
+    "3 obsolete event uploaded anyway: server stale; queue emptied; device generation now 4",
+    "4 exact replay: 200 stale",
+    "4 new id and timestamp: 200 stale",
+    "4 field removed: 200 stale",
+    "5 offline event of the current generation, delivered later: accepted",
+    "6 offline withdrawal then grant: grant refused while offline; withdrawal delivered first; generation 5; old event stale",
+    "7 account switch, event from the first account under the second: stale"
+   ],
+   "remaining": [
+    "Server must be deployed before the app. No physical-device run."
+   ],
+   "decision": {
+    "migration": "0014 adds user_consents.generation (additive; withdrawn accounts start at 2)",
+    "contract": "0.11.0 to 0.12.0, optional consent_generation; omitted counts as 1",
+    "reason": "client timestamps can be modified, so a server-held version is required"
+   }
+  },
+  "DEF-05": {
+   "status": "fixed for Quiet Nearby",
+   "prefix": {
+    "300ms_1c": {
+     "requests": 20,
+     "errors": 0,
+     "p50_s": 2.8,
+     "p95_s": 2.9,
+     "p99_s": 3.0,
+     "provider_calls": 142,
+     "max_credits_per_request": 12,
+     "with_verified": 10
+    },
+    "300ms_10c": {
+     "requests": 50,
+     "errors": 0,
+     "p50_s": 2.6,
+     "p95_s": 6.2,
+     "p99_s": 6.3,
+     "provider_calls": 222,
+     "max_credits_per_request": 12,
+     "with_verified": 39
+    },
+    "300ms_50c": {
+     "requests": 100,
+     "errors": 0,
+     "p50_s": 7.3,
+     "p95_s": 26.5,
+     "p99_s": 27.8,
+     "provider_calls": 374,
+     "max_credits_per_request": 12,
+     "with_verified": 98
+    },
+    "300ms_100c": {
+     "requests": 100,
+     "errors": 0,
+     "p50_s": 21.7,
+     "p95_s": 32.9,
+     "p99_s": 33.2,
+     "provider_calls": 428,
+     "max_credits_per_request": 12,
+     "with_verified": 100
+    },
+    "2000ms_1c": {
+     "requests": 20,
+     "errors": 0,
+     "p50_s": 16.4,
+     "p95_s": 16.5,
+     "p99_s": 16.5,
+     "provider_calls": 142,
+     "max_credits_per_request": 12,
+     "with_verified": 10
+    },
+    "2000ms_10c": {
+     "requests": 50,
+     "errors": 0,
+     "p50_s": 20.0,
+     "p95_s": 40.2,
+     "p99_s": 40.2,
+     "provider_calls": 222,
+     "max_credits_per_request": 12,
+     "with_verified": 39
+    },
+    "2000ms_50c": {
+     "requests": 100,
+     "errors": 0,
+     "p50_s": 50.0,
+     "p95_s": 176.7,
+     "p99_s": 186.5,
+     "provider_calls": 386,
+     "max_credits_per_request": 12,
+     "with_verified": 98
+    },
+    "2000ms_100c": {
+     "requests": 100,
+     "errors": 0,
+     "p50_s": 100.5,
+     "p95_s": 202.6,
+     "p99_s": 202.6,
+     "provider_calls": 404,
+     "max_credits_per_request": 12,
+     "with_verified": 100
+    }
+   },
+   "fix": {
+    "300ms_1c": {
+     "requests": 20,
+     "errors": 0,
+     "p50_s": 2.8,
+     "p95_s": 2.9,
+     "p99_s": 2.9,
+     "provider_calls": 142,
+     "max_credits_per_request": 12,
+     "with_verified": 10
+    },
+    "300ms_10c": {
+     "requests": 50,
+     "errors": 0,
+     "p50_s": 3.1,
+     "p95_s": 6.4,
+     "p99_s": 6.5,
+     "provider_calls": 222,
+     "max_credits_per_request": 12,
+     "with_verified": 39
+    },
+    "300ms_50c": {
+     "requests": 100,
+     "errors": 0,
+     "p50_s": 8.0,
+     "p95_s": 19.5,
+     "p99_s": 19.7,
+     "provider_calls": 320,
+     "max_credits_per_request": 12,
+     "with_verified": 86
+    },
+    "300ms_100c": {
+     "requests": 100,
+     "errors": 0,
+     "p50_s": 16.8,
+     "p95_s": 20.3,
+     "p99_s": 20.4,
+     "provider_calls": 227,
+     "max_credits_per_request": 5,
+     "with_verified": 78
+    },
+    "2000ms_1c": {
+     "requests": 20,
+     "errors": 0,
+     "p50_s": 16.4,
+     "p95_s": 16.5,
+     "p99_s": 16.5,
+     "provider_calls": 142,
+     "max_credits_per_request": 12,
+     "with_verified": 10
+    },
+    "2000ms_10c": {
+     "requests": 50,
+     "errors": 0,
+     "p50_s": 18.1,
+     "p95_s": 18.5,
+     "p99_s": 18.6,
+     "provider_calls": 144,
+     "max_credits_per_request": 6,
+     "with_verified": 22
+    },
+    "2000ms_50c": {
+     "requests": 100,
+     "errors": 0,
+     "p50_s": 19.1,
+     "p95_s": 21.0,
+     "p99_s": 21.7,
+     "provider_calls": 76,
+     "max_credits_per_request": 2,
+     "with_verified": 0
+    },
+    "2000ms_100c": {
+     "requests": 100,
+     "errors": 0,
+     "p50_s": 21.7,
+     "p95_s": 24.6,
+     "p99_s": 24.7,
+     "provider_calls": 40,
+     "max_credits_per_request": 2,
+     "with_verified": 0
+    }
+   },
+   "android_client_fix": [
+    "slow provider=35s client: HTTP 200, availability unverified_only after 18.0 s",
+    "slow provider calls: 1",
+    "hang provider=50s client: HTTP 200, availability unverified_only after 18.1 s",
+    "hang provider calls: 1",
+    "again provider=0.02s client: HTTP 200, availability unverified_only after 0.0 s",
+    "again provider calls: 0"
+   ],
+   "android_client_prefix": "not rerun here; recorded in e2e/before.txt at d91f453: SocketTimeoutException after 30.0 s",
+   "remaining": [
+    "At 2000 ms provider delay, 50 and 100 cold clients get 0 verified alternatives (98 and 100 before the fix, which answered far past the 30 s timeout).",
+    "/crowds/conditions and /crowds/typical-week demand are not bounded by the deadline."
+   ],
+   "deadline": {
+    "setting": "ROVA_QUIET_NEARBY_DEADLINE_SECONDS",
+    "seconds": 18,
+    "android_read_timeout_seconds": 30,
+    "configured_margin_seconds": 12,
+    "worst_measured_p99_seconds": 24.7,
+    "measured_margin_seconds": 5.3
+   }
+  },
+  "DEF-06": {
+   "status": "not a code defect; unchanged",
+   "replay_prefix": {
+    "unverified_only": 300
+   },
+   "replay_fix": {
+    "unverified_only": 300
+   },
+   "diagnostic_fix": {
+    "as_planned": {
+     "requests": 300,
+     "availability": {
+      "unverified_only": 300
+     },
+     "per_request_mean": {
+      "eligible": 127.28,
+      "supported_matched": 0.0,
+      "valid_cached_live_readings": 0.0,
+      "never_matched": 119.9,
+      "negative_cache_active": 0.0,
+      "returned_verified_low": 0.0,
+      "returned_unverified": 127.28
+     },
+     "origin_usable_requests": 123,
+     "credits_charged": 50,
+     "credits_by_trigger": {
+      "destination_view": 32,
+      "typical_week": 18
+     },
+     "ledger_rows": {
+      "completed": 32
+     },
+     "rejections": {
+      "eligible": 38184,
+      "excluded_closed": 987,
+      "returned_unknown_crowd": 38184,
+      "returned_unverified": 38184
+     },
+     "fingerprint_ok": true,
+     "synthetic_identities_left": 0
+    },
+    "budget_unlimited": {
+     "requests": 300,
+     "availability": {
+      "available": 1,
+      "unverified_only": 299
+     },
+     "per_request_mean": {
+      "eligible": 127.28,
+      "supported_matched": 0.09,
+      "valid_cached_live_readings": 0.08,
+      "never_matched": 119.9,
+      "negative_cache_active": 0.01,
+      "returned_verified_low": 0.0,
+      "returned_unverified": 127.2
+     },
+     "origin_usable_requests": 210,
+     "credits_charged": 384,
+     "credits_by_trigger": {
+      "destination_view": 250,
+      "typical_week": 134
+     },
+     "ledger_rows": {
+      "completed": 250
+     },
+     "rejections": {
+      "eligible": 38184,
+      "eligible_live_level_high": 2,
+      "eligible_live_level_low": 1,
+      "eligible_live_level_moderate": 21,
+      "eligible_not_returned_by_rank": 23,
+      "eligible_valid_cached_live_reading": 24,
+      "excluded_closed": 987,
+      "returned_unknown_crowd": 38160,
+      "returned_unverified": 38160,
+      "returned_verified_low": 1
+     },
+     "fingerprint_ok": true,
+     "synthetic_identities_left": 0
+    },
+    "hero_demand": {
+     "requests": 300,
+     "availability": {
+      "available": 87,
+      "unverified_only": 213
+     },
+     "per_request_mean": {
+      "eligible": 127.26,
+      "supported_matched": 0.59,
+      "valid_cached_live_readings": 0.59,
+      "never_matched": 118.48,
+      "negative_cache_active": 0.0,
+      "returned_verified_low": 0.29,
+      "returned_unverified": 126.67
+     },
+     "origin_usable_requests": 100,
+     "credits_charged": 50,
+     "credits_by_trigger": {
+      "destination_view": 8,
+      "quiet_nearby": 34,
+      "typical_week": 8
+     },
+     "ledger_rows": {
+      "completed": 33
+     },
+     "rejections": {
+      "eligible": 38179,
+      "eligible_live_level_high": 12,
+      "eligible_live_level_low": 87,
+      "eligible_live_level_moderate": 79,
+      "eligible_not_returned_by_rank": 91,
+      "eligible_valid_cached_live_reading": 178,
+      "excluded_closed": 992,
+      "returned_unknown_crowd": 38001,
+      "returned_unverified": 38001,
+      "returned_verified_low": 87
+     },
+     "fingerprint_ok": true,
+     "synthetic_identities_left": 0
+    },
+    "unlimited_hero": {
+     "requests": 300,
+     "availability": {
+      "available": 214,
+      "unverified_only": 86
+     },
+     "per_request_mean": {
+      "eligible": 127.26,
+      "supported_matched": 2.31,
+      "valid_cached_live_readings": 2.31,
+      "never_matched": 117.56,
+      "negative_cache_active": 0.12,
+      "returned_verified_low": 0.82,
+      "returned_unverified": 124.95
+     },
+     "origin_usable_requests": 244,
+     "credits_charged": 1172,
+     "credits_by_trigger": {
+      "destination_view": 200,
+      "quiet_nearby": 870,
+      "typical_week": 102
+     },
+     "ledger_rows": {
+      "completed": 770
+     },
+     "rejections": {
+      "eligible": 38179,
+      "eligible_live_level_high": 105,
+      "eligible_live_level_low": 247,
+      "eligible_live_level_moderate": 341,
+      "eligible_not_returned_by_rank": 446,
+      "eligible_valid_cached_live_reading": 693,
+      "excluded_closed": 992,
+      "returned_unknown_crowd": 37486,
+      "returned_unverified": 37486,
+      "returned_verified_low": 247
+     },
+     "fingerprint_ok": true,
+     "synthetic_identities_left": 0
+    }
+   },
+   "remaining": [
+    "Monthly forecast cap and demand model are founder decisions."
+   ],
+   "root_cause": {
+    "implementation": "not a defect",
+    "workload_assumption": "primary cause in the plan as specified",
+    "budget_limit": "legitimate; monthly cap binds on the simulated clock",
+    "provider_data": "limitation of replay data",
+    "community_threshold": "workload density",
+    "harness_clock": "artefact"
+   }
+  }
+ },
+ "targeted_tests": {
+  "pytest_on_f088f49": {
+   "passed": 253,
+   "failed": 1,
+   "failed_test": "test_sprint4_5_crowd::test_timeout_is_charged_and_the_venue_recovers_after_the_cooldown (stale expectation)"
+  },
+  "test_sprint4_5_crowd_after_update": {
+   "passed": 22,
+   "failed": 0
+  },
+  "k_all_on_f088f49": {
+   "passed": 88,
+   "failed": 2,
+   "failed_checks": [
+    "K1 venue recovers once the marker expires",
+    "K2 a stalled database request is bounded by a server timeout under 20 s"
+   ]
+  },
+  "k1_after_update": {
+   "passed": 14,
+   "failed": 0,
+   "failed_checks": []
+  },
+  "k2_rerun": {
+   "passed": 14,
+   "failed": 1,
+   "failed_checks": [
+    "K2 a stalled database request is bounded by a server timeout under 20 s"
+   ]
+  },
+  "security_harness": {
+   "passed": 44,
+   "failed": 0
+  },
+  "android_consent_unit": {
+   "tests": 59,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  }
+ },
+ "regression": {
+  "branch": "fix/sprint4-5-validation-defects",
+  "head_tested": "6b6d6f4",
+  "head_after": "c780e66 (validation journey script only; not pushed)",
+  "real_besttime_calls": 0,
+  "besttime_credits": 0,
+  "backend": {
+   "command": "scripts/with_local_pg.sh uv run pytest -q -W default (once)",
+   "total_selected": 614,
+   "passed": 609,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 5,
+   "deselected": 2,
+   "seconds": 567,
+   "ruff_check": "pass",
+   "ruff_format": "pass",
+   "export_openapi_check": "pass",
+   "gen_api_docs_check": "pass",
+   "alembic_up_down_up_check": "pass (rova_test)",
+   "pip_audit": "no known vulnerabilities, 1 ignored (CVE-2026-137940)",
+   "skipped_tests_run_separately": "5 catalogue tests against rova_s45: 5 passed"
+  },
+  "android": {
+   "unit_tests": {
+    "run": 839,
+    "passed": 836,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 3
+   },
+   "lint": "lintDebug, lintDemoDebug, lintLiveDebug: 0 errors; app report has 11 warnings per flavour",
+   "verifyContractPin": "pass",
+   "verifyExcludedFeatures": "pass",
+   "apks": {
+    "demo": {
+     "bytes": 116550085,
+     "sha256": "4e1c8125c7f5b90d4e1407f799329e3f090550092e4ee105af6b52b685aef153",
+     "apksigner": "verified"
+    },
+    "live": {
+     "bytes": 115529021,
+     "sha256": "863ca291f30303e57f19423fb6c2a51210f6227e94c6897e4b86b79c5424ced3",
+     "apksigner": "verified"
+    }
+   },
+   "flags": "--offline -Pandroid.builder.sdkDownload=false; founder-approved existing SDK; no new terms"
+  },
+  "journeys": {
+   "full_run": {
+    "passed": 140,
+    "failed": 2
+   },
+   "journey_D_after_script_fix": {
+    "passed": 31,
+    "failed": 0
+   },
+   "effective": "142 of 142 across the two runs"
+  },
+  "fix": {
+   "commit": "c780e66",
+   "file": "backend/scripts/sprint4_5_journeys.py",
+   "cause": "journey D sent an event without consent_generation for an account that had withdrawn; the server answers stale by design (contract 0.12.0: omitted counts as 1)"
+  },
+  "simulations": {
+   "A_7d": {
+    "baseline": "original Sprint 4.5 run",
+    "before": {
+     "requests": 2545,
+     "http": {
+      "200": 2534,
+      "304": 11
+     },
+     "quiet_nearby": {
+      "unverified_only": 69
+     },
+     "crowd": {
+      "estimated": 102,
+      "unavailable": 84
+     },
+     "mock_calls_forecast": 17,
+     "mock_calls_live": 16,
+     "mock_credits": 50,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       356.61,
+       455.28
+      ],
+      "destination_detail": [
+       63.52,
+       162.89
+      ],
+      "quiet_nearby_cache": [
+       160.61,
+       182.86
+      ]
+     }
+    },
+    "now": {
+     "requests": 2545,
+     "http": {
+      "200": 2534,
+      "304": 11
+     },
+     "quiet_nearby": {
+      "unverified_only": 69
+     },
+     "crowd": {
+      "estimated": 102,
+      "unavailable": 84
+     },
+     "mock_calls_forecast": 17,
+     "mock_calls_live": 16,
+     "mock_credits": 50,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       387.95,
+       1168.48
+      ],
+      "destination_detail": [
+       71.74,
+       161.02
+      ],
+      "quiet_nearby_cache": [
+       81.72,
+       190.48
+      ]
+     }
+    },
+    "integrity_after_cleanup": {
+     "fingerprint_matches_baseline": true,
+     "fingerprint": "d952245c2342e4a173266f41e727d8aa",
+     "active_venues": 1199311,
+     "active_venues_matches_baseline": true,
+     "synthetic_identities_remaining": 0,
+     "venue_presence_rows": 0,
+     "venue_presence_distinct_venues": 0,
+     "presence_event_hash_rows": 0,
+     "besttime_reserved_open_rows": 0,
+     "venue_presence_active_rows": 0,
+     "venues_with_5_or_more_active_contributors": 0
+    }
+   },
+   "B_7d": {
+    "baseline": "original Sprint 4.5 run",
+    "before": {
+     "requests": 1877,
+     "http": {
+      "200": 1866,
+      "304": 11
+     },
+     "quiet_nearby": {
+      "unverified_only": 22
+     },
+     "crowd": {
+      "estimated": 20,
+      "unavailable": 72
+     },
+     "mock_calls_forecast": 18,
+     "mock_calls_live": 14,
+     "mock_credits": 50,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       411.9,
+       607.14
+      ],
+      "destination_detail": [
+       66.24,
+       79.48
+      ],
+      "quiet_nearby_cache": [
+       170.95,
+       184.33
+      ]
+     }
+    },
+    "now": {
+     "requests": 1877,
+     "http": {
+      "200": 1866,
+      "304": 11
+     },
+     "quiet_nearby": {
+      "unverified_only": 22
+     },
+     "crowd": {
+      "estimated": 20,
+      "unavailable": 72
+     },
+     "mock_calls_forecast": 18,
+     "mock_calls_live": 14,
+     "mock_credits": 50,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       510.32,
+       1424.16
+      ],
+      "destination_detail": [
+       66.82,
+       168.03
+      ],
+      "quiet_nearby_cache": [
+       163.8,
+       177.4
+      ]
+     }
+    },
+    "integrity_after_cleanup": {
+     "fingerprint_matches_baseline": true,
+     "fingerprint": "d952245c2342e4a173266f41e727d8aa",
+     "active_venues": 1199311,
+     "active_venues_matches_baseline": true,
+     "synthetic_identities_remaining": 0,
+     "venue_presence_rows": 0,
+     "venue_presence_distinct_venues": 0,
+     "presence_event_hash_rows": 0,
+     "besttime_reserved_open_rows": 0,
+     "venue_presence_active_rows": 0,
+     "venues_with_5_or_more_active_contributors": 0
+    }
+   },
+   "A_30d": {
+    "baseline": "original Sprint 4.5 run",
+    "before": {
+     "requests": 11013,
+     "http": {
+      "200": 10665,
+      "304": 348
+     },
+     "quiet_nearby": {
+      "unverified_only": 300
+     },
+     "crowd": {
+      "estimated": 280,
+      "unavailable": 482
+     },
+     "mock_calls_forecast": 18,
+     "mock_calls_live": 14,
+     "mock_credits": 50,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       92.26,
+       336.74
+      ],
+      "destination_detail": [
+       56.42,
+       170.01
+      ],
+      "quiet_nearby_cache": [
+       87.11,
+       188.84
+      ]
+     }
+    },
+    "now": {
+     "requests": 11013,
+     "http": {
+      "200": 10665,
+      "304": 348
+     },
+     "quiet_nearby": {
+      "unverified_only": 300
+     },
+     "crowd": {
+      "estimated": 278,
+      "unavailable": 484
+     },
+     "mock_calls_forecast": 18,
+     "mock_calls_live": 14,
+     "mock_credits": 50,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       93.39,
+       357.74
+      ],
+      "destination_detail": [
+       61.9,
+       158.16
+      ],
+      "quiet_nearby_cache": [
+       64.66,
+       168.32
+      ]
+     }
+    },
+    "integrity_after_cleanup": {
+     "fingerprint_matches_baseline": true,
+     "fingerprint": "d952245c2342e4a173266f41e727d8aa",
+     "active_venues": 1199311,
+     "active_venues_matches_baseline": true,
+     "synthetic_identities_remaining": 0,
+     "venue_presence_rows": 0,
+     "venue_presence_distinct_venues": 0,
+     "presence_event_hash_rows": 0,
+     "besttime_reserved_open_rows": 0,
+     "venue_presence_active_rows": 0,
+     "venues_with_5_or_more_active_contributors": 0
+    }
+   },
+   "B_30d": {
+    "baseline": "original Sprint 4.5 run",
+    "before": {
+     "requests": 8827,
+     "http": {
+      "200": 8562,
+      "304": 265
+     },
+     "quiet_nearby": {
+      "unverified_only": 100
+     },
+     "crowd": {
+      "estimated": 23,
+      "unavailable": 428
+     },
+     "mock_calls_forecast": 18,
+     "mock_calls_live": 14,
+     "mock_credits": 50,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       201.89,
+       473.36
+      ],
+      "destination_detail": [
+       62.06,
+       157.2
+      ],
+      "quiet_nearby_cache": [
+       171.0,
+       184.16
+      ]
+     }
+    },
+    "now": {
+     "requests": 8827,
+     "http": {
+      "200": 8562,
+      "304": 265
+     },
+     "quiet_nearby": {
+      "unverified_only": 100
+     },
+     "crowd": {
+      "estimated": 27,
+      "unavailable": 424
+     },
+     "mock_calls_forecast": 17,
+     "mock_calls_live": 16,
+     "mock_credits": 50,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       201.13,
+       434.73
+      ],
+      "destination_detail": [
+       60.98,
+       171.64
+      ],
+      "quiet_nearby_cache": [
+       64.92,
+       183.15
+      ]
+     }
+    },
+    "integrity_after_cleanup": {
+     "fingerprint_matches_baseline": true,
+     "fingerprint": "d952245c2342e4a173266f41e727d8aa",
+     "active_venues": 1199311,
+     "active_venues_matches_baseline": true,
+     "synthetic_identities_remaining": 0,
+     "venue_presence_rows": 0,
+     "venue_presence_distinct_venues": 0,
+     "presence_event_hash_rows": 0,
+     "besttime_reserved_open_rows": 0,
+     "venue_presence_active_rows": 0,
+     "venues_with_5_or_more_active_contributors": 0
+    }
+   },
+   "A_30d_sim_share0": {
+    "baseline": "run on the simulated clock before the review fixes (report Q.2)",
+    "before": {
+     "requests": 11013,
+     "http": {
+      "200": 10665,
+      "304": 348
+     },
+     "quiet_nearby": {
+      "available": 8,
+      "unverified_only": 292
+     },
+     "crowd": {
+      "estimated": 26,
+      "unavailable": 736
+     },
+     "mock_calls_forecast": 33,
+     "mock_calls_live": 34,
+     "mock_credits": 100,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       43.02,
+       74.87
+      ],
+      "destination_detail": [
+       33.34,
+       47.29
+      ],
+      "quiet_nearby_cache": [
+       228.24,
+       961.03
+      ]
+     }
+    },
+    "now": {
+     "requests": 11013,
+     "http": {
+      "200": 10665,
+      "304": 348
+     },
+     "quiet_nearby": {
+      "available": 8,
+      "unverified_only": 292
+     },
+     "crowd": {
+      "estimated": 26,
+      "unavailable": 736
+     },
+     "mock_calls_forecast": 33,
+     "mock_calls_live": 34,
+     "mock_credits": 100,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       41.07,
+       66.42
+      ],
+      "destination_detail": [
+       31.55,
+       42.87
+      ],
+      "quiet_nearby_cache": [
+       228.46,
+       934.28
+      ]
+     }
+    },
+    "integrity_after_cleanup": {
+     "fingerprint_matches_baseline": true,
+     "fingerprint": "d952245c2342e4a173266f41e727d8aa",
+     "active_venues": 1199311,
+     "active_venues_matches_baseline": true,
+     "synthetic_identities_remaining": 0,
+     "venue_presence_rows": 0,
+     "venue_presence_distinct_venues": 0,
+     "presence_event_hash_rows": 0,
+     "besttime_reserved_open_rows": 0,
+     "venue_presence_active_rows": 0,
+     "venues_with_5_or_more_active_contributors": 0
+    }
+   },
+   "B_30d_sim_share0": {
+    "baseline": "run on the simulated clock before the review fixes (report Q.2)",
+    "before": {
+     "requests": 8827,
+     "http": {
+      "200": 8562,
+      "304": 265
+     },
+     "quiet_nearby": {
+      "available": 4,
+      "unverified_only": 96
+     },
+     "crowd": {
+      "estimated": 33,
+      "unavailable": 418
+     },
+     "mock_calls_forecast": 34,
+     "mock_calls_live": 32,
+     "mock_credits": 100,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       43.43,
+       289.7
+      ],
+      "destination_detail": [
+       38.79,
+       54.63
+      ],
+      "quiet_nearby_cache": [
+       331.28,
+       1156.7
+      ]
+     }
+    },
+    "now": {
+     "requests": 8827,
+     "http": {
+      "200": 8562,
+      "304": 265
+     },
+     "quiet_nearby": {
+      "available": 4,
+      "unverified_only": 96
+     },
+     "crowd": {
+      "estimated": 33,
+      "unavailable": 418
+     },
+     "mock_calls_forecast": 34,
+     "mock_calls_live": 32,
+     "mock_credits": 100,
+     "p95_p99_ms": {
+      "crowd_conditions": [
+       45.64,
+       279.81
+      ],
+      "destination_detail": [
+       36.26,
+       50.63
+      ],
+      "quiet_nearby_cache": [
+       302.65,
+       1118.19
+      ]
+     }
+    },
+    "integrity_after_cleanup": {
+     "fingerprint_matches_baseline": true,
+     "fingerprint": "d952245c2342e4a173266f41e727d8aa",
+     "active_venues": 1199311,
+     "active_venues_matches_baseline": true,
+     "synthetic_identities_remaining": 0,
+     "venue_presence_rows": 0,
+     "venue_presence_distinct_venues": 0,
+     "presence_event_hash_rows": 0,
+     "besttime_reserved_open_rows": 0,
+     "venue_presence_active_rows": 0,
+     "venues_with_5_or_more_active_contributors": 0
+    }
+   }
+  },
+  "catalogue": {
+   "fingerprint": "d952245c2342e4a173266f41e727d8aa",
+   "matches": true,
+   "databases": [
+    "rova",
+    "rova_s45"
+   ],
+   "active_total": [
+    1199311,
+    1199311
+   ],
+   "content_checksums": "identical (7 tables)",
+   "alembic": {
+    "rova": "0013",
+    "rova_s45": "0014"
+   },
+   "users_usage_mappings_presence": 0
+  },
+  "contract": {
+   "version": "0.12.0",
+   "sha256": "4a1a37e3de9a22bc45e989d48bd36d26bf2ebc75b3bf2d39e87302e362b1a5fc",
+   "openapi_yaml_checksum_file_android_pin_agree": true
+  }
+ },
+ "remaining_defects": [
+  {
+   "id": "DEF-13/DEF-14 residual",
+   "severity": "P3",
+   "text": "K2: a request against a stalled database is not bounded under the check's 20 s. The 40 s probe answered at 27.0 s with 500 internal_error (timeout in the pool pre-ping), not 503 database_unavailable; K2's own request returned 200 when the stall was released at 20 s. A one-line change to db.py made the probe drop the connection with no response, so it was reverted."
+  }
+ ],
+ "limitations": {
+  "DEF-01": [
+   "Reconciliation is manual (scripts/besttime_reconcile.py).",
+   "Narrow race reported by agent A: a stale reserved row can be missed by a different operation while another request holds its single-flight marker. Not reproduced or tested here."
+  ],
+  "DEF-02": [
+   "Per-account trigger counters are in memory and reset on restart; ledger caps persist."
+  ],
+  "DEF-03": [
+   "A host behind a reverse proxy must set FORWARDED_ALLOW_IPS."
+  ],
+  "DEF-04": [
+   "Server must be deployed before the app. No physical-device run."
+  ],
+  "DEF-05": [
+   "At 2000 ms provider delay, 50 and 100 cold clients get 0 verified alternatives (98 and 100 before the fix, which answered far past the 30 s timeout).",
+   "/crowds/conditions and /crowds/typical-week demand are not bounded by the deadline."
+  ],
+  "DEF-06": [
+   "Monthly forecast cap and demand model are founder decisions."
+  ]
+ },
+ "p3": {
+  "fixed": [
+   "DEF-07",
+   "DEF-08",
+   "DEF-09",
+   "DEF-10",
+   "DEF-11",
+   "DEF-12",
+   "DEF-15",
+   "DEF-17",
+   "DEF-19",
+   "DEF-20",
+   "DEF-22",
+   "DEF-23",
+   "DEF-24",
+   "DEF-25",
+   "DEF-26",
+   "DEF-27"
+  ],
+  "partly_fixed": [
+   "DEF-13",
+   "DEF-14",
+   "DEF-18"
+  ],
+  "resolved_in_pr10": [
+   "DEF-28",
+   "DEF-31",
+   "DEF-32"
+  ],
+  "documented": [
+   "DEF-16",
+   "DEF-21",
+   "DEF-29",
+   "DEF-30"
+  ]
+ },
+ "eligibility": {
+  "flagged": 604905,
+  "high": 581904,
+  "medium": 23001,
+  "served": 581922,
+  "gap": 22983,
+  "cause": "2500 m presence radius cap"
+ },
+ "pr10": {
+  "merged": true,
+  "merged_at": "2026-12-27T15:54:22Z",
+  "merge_sha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+  "head": "e6c08de3c02b61b77f9c4605abf8e8ed627a6d83",
+  "check": "success",
+  "totals_before": {
+   "executed": 1744,
+   "passed": 1738,
+   "failed": 6
+  },
+  "totals_after": {
+   "executed": 1654,
+   "passed": 1648,
+   "failed": 6,
+   "skipped": 3,
+   "deselected": 2
+  }
+ },
+ "ci": {
+  "pr": 11,
+  "pr_head": "0d779917f055918e2db3d69ccc72e3884ba9a1b8",
+  "checks_on_pr_head": "3 of 3 success",
+  "commits_after_pr_head": "not pushed, not run",
+  "merged": false
+ },
+ "licence": {
+  "android_sdk_license": "accepted by an agent during validation without founder authorization; founder had been asked and had not answered",
+  "correction_run": "founder approved use of the existing installation, Android SDK licence only; no further terms accepted"
+ },
+ "release_gates_open": [
+  "physical-device testing",
+  "legal and provider-contract review",
+  "production release gates (report section M)",
+  "consent audit retention approval",
+  "monthly BestTime cap decision"
+ ],
+ "not_run": [
+  "CI on commits after 0d77991",
+  "full backend suite on c780e66 and later",
+  "failure injection, security harness, DEF-05 benchmark, DEF-06 diagnostics, Android end-to-end on commits after f088f49 (production code unchanged)",
+  "rate-limited replay after review fixes",
+  "simulated-clock shares 0.25/0.5/0.75 after review fixes",
+  "emulator, physical device, real BestTime",
+  "2 deselected perf/live tests; 3 Android map tests",
+  "Android client pre-fix latency case (from d91f453)",
+  "container image build for DEF-03",
+  "DEF-01 single-flight race; crowd/typical-week latency bound; DEF-29 matched benchmark"
+ ],
+ "models": {
+  "sonnet": [
+   "phase1",
+   "agent-a",
+   "agent-b",
+   "escalation",
+   "review",
+   "verify-defects",
+   "verify-regression",
+   "report"
+  ],
+  "haiku": [
+   "agent-c"
+  ],
+  "opus": [
+   "create-workflow",
+   "opus-review gate"
+  ],
+  "opus_focused_review_ran": false
+ },
+ "kiro_credits": {
+  "source": "workflow state; excludes the report step and later steps",
+  "sonnet": 68.49,
+  "haiku": 34.48,
+  "opus": 4.68,
+  "total": 107.65
+ }
+}
