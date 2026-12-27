@@ -6,7 +6,7 @@
 
 DEF-01 to DEF-05 no longer reproduce in their original scenarios. DEF-06 was investigated and is not a code defect, so Quiet Nearby still returns no verified alternative in the workload as originally planned. The full backend suite, Android unit tests, lint and debug APK builds pass.
 
-This verdict has one condition. **CI has not run on the final commits.** PR #11 is open at `0d77991`, where its checks passed. The later commits are local and not pushed. If CI fails on them, revisit the verdict. Sprint 5 has not started, and PR #11 is not merged.
+CI passed on `38f8a01` in PR #11: both `test` runs (push and pull request) succeeded, each with 609 passed, 5 skipped and 2 deselected. PR #11 is not merged, and Sprint 5 has not started.
 
 Machine-readable results: [SPRINT4_5_DEFECT_RESOLUTION_RESULTS.json](SPRINT4_5_DEFECT_RESOLUTION_RESULTS.json). Original report: [SPRINT4_5_INTEGRATED_VALIDATION_REPORT.md](SPRINT4_5_INTEGRATED_VALIDATION_REPORT.md).
 
@@ -235,8 +235,10 @@ A is concentrated and B is dispersed. The simulated-clock "before" is the run ma
 | Commit | Result |
 |---|---|
 | `e6c08de` (PR #10 head) | `test` success |
-| `0d77991` (PR #11 head at time of writing) | 3 check runs, all success |
-| Commits after `0d77991` | Not pushed, CI not run |
+| `0d77991` (earlier PR #11 head) | 3 check runs, all success |
+| `38f8a01` (all code changes) | 2 `test` check runs, both success (runs 52190856825 push, 52190858050 pull request). Lint, contract and route docs, migrations and drift, tests (609 passed, 5 skipped, 2 deselected) and dependency audit passed. No artifacts |
+
+`docker-timezones` did not run on `38f8a01` because no file in its path filter changed since `0d77991`.
 
 ## 5. PR #10 reconciliation and merge
 
@@ -262,8 +264,7 @@ During the correction run the founder approved use of the existing installation,
 
 ## 8. Checks not run
 
-- CI on the commits after `0d77991`.
-- The full backend suite on `c780e66` and later. These change a validation script and documents only.
+- A local full backend suite on `c780e66` and later. CI ran it on `38f8a01`.
 - Failure injection, security harness, DEF-05 benchmark, DEF-06 diagnostics and Android client end-to-end runs on the last commits. They ran at `f088f49`; production code has not changed since.
 - Rate-limited 100-user replay after the review fixes. It ran at `914b2c5` (367 presence 429s, no server errors).
 - Simulated-clock runs at protected share 0.25, 0.5 and 0.75 after the review fixes.

@@ -2,7 +2,6 @@
  "schema": "rova.sprint4_5.defect_resolution.v1",
  "verdict": "PASS WITH LIMITATIONS",
  "verdict_scope": "development readiness only; not authorization for public launch or production release",
- "verdict_condition": "CI has not run on commits after 0d77991; revisit if it fails",
  "branch": "fix/sprint4-5-validation-defects",
  "commits": {
   "base": "21b66d1",
@@ -636,7 +635,7 @@
  "regression": {
   "branch": "fix/sprint4-5-validation-defects",
   "head_tested": "6b6d6f4",
-  "head_after": "c780e66 (validation journey script only; not pushed)",
+  "head_after": "c780e66 (validation journey script only)",
   "real_besttime_calls": 0,
   "besttime_credits": 0,
   "backend": {
@@ -1289,9 +1288,8 @@
  },
  "ci": {
   "pr": 11,
-  "pr_head": "0d779917f055918e2db3d69ccc72e3884ba9a1b8",
-  "checks_on_pr_head": "3 of 3 success",
-  "commits_after_pr_head": "not pushed, not run",
+  "verified_head": "38f8a01fccff4b78c55305d6c3c8864b8d95775f",
+  "checks_on_verified_head": "2 of 2 success (backend test: push run 52190856825, pull_request run 52190858050); 609 passed, 5 skipped, 2 deselected each",
   "merged": false
  },
  "licence": {
@@ -1306,8 +1304,7 @@
   "monthly BestTime cap decision"
  ],
  "not_run": [
-  "CI on commits after 0d77991",
-  "full backend suite on c780e66 and later",
+  "local full backend suite on c780e66 and later (CI ran it on 38f8a01)",
   "failure injection, security harness, DEF-05 benchmark, DEF-06 diagnostics, Android end-to-end on commits after f088f49 (production code unchanged)",
   "rate-limited replay after review fixes",
   "simulated-clock shares 0.25/0.5/0.75 after review fixes",
