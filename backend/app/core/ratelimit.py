@@ -78,7 +78,8 @@ def reset_memory_store() -> None:
 
 
 def client_ip(request: Request) -> str:
-    # Behind a trusted proxy, uvicorn --proxy-headers populates request.client from X-Forwarded-For.
+    # The connection address. uvicorn replaces it with the X-Forwarded-For client only for peers listed in
+    # FORWARDED_ALLOW_IPS (Dockerfile: none by default), so never read forwarded headers here.
     return request.client.host if request.client else "unknown"
 
 
