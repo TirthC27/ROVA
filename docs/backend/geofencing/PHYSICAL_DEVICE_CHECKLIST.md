@@ -339,3 +339,12 @@ Sprint 3 makes no claim that:
 | Duplicate and delayed events | S13 |
 | Expired presence records | S07 (EXIT, expiry check), S09 (outage longer than 45 minutes) |
 | Automatic registration after intercity travel | S08 |
+
+## Visual verification (Kiro Local, Sprint 4, not performed)
+
+No emulator or physical device has shown the Sprint 4 crowd states. Fixed-height cards may clip longer labels (BLOCKERS
+S4-B1). Every item below is open. Mark an item only after a recorded run on a device or emulator.
+
+- [ ] Beach theme: Quiet Nearby, Crowd Insights and destination cards show crowd states without clipping or overlap, in light and dark appearance.
+- [ ] Mountain theme: the same screens match the approved Beach layout, with no layout drift, in light and dark appearance.
+- [ ] Unknown, typical and live crowd labels stay legible in both themes at the largest font scale.

@@ -97,11 +97,13 @@ Source terms in responses: `basis` (`provider_live`, `authorized_source`, `simul
   moderate or high level, and both score below live data. Typical is never compared with live data or with the origin.
 - `fetch=cache` makes no provider call. Only the Quiet Nearby hero sends `fetch=demand`.
 
-**Trade-off (open decision S4-D1).** Because a candidate with no possible live call uses no slot, the three paid slots
-buy real provider calls. Sprint 2 spent slots on cooldown no-ops that cost nothing. The simulation shows that this
-rule costs more credits than Sprint 2 in 14 of 16 rows, and finds a low alternative more often in concentrated traffic.
-The coordinator kept the rule (BLOCKERS.md, S4-D1). The founder may reverse it. Either option keeps the 3-slot and
-12-credit limits.
+**Trade-off (decision S4-D1, approved by the founder on 2026-12-27).** Because a candidate with no possible live call
+uses no slot, the three paid slots buy real provider calls. Sprint 2 spent slots on cooldown no-ops that cost nothing.
+The simulation shows that this rule costs more credits than Sprint 2 in 14 of 16 rows, and finds a low alternative
+more often in concentrated traffic (57 % against 11 % at 1,000 MAU, typical). The founder's decision: keep the current
+rule, do not revert to Sprint 2, accept the extra credit use within the existing hard budget controls, and improve
+efficiency without reducing recommendation quality. Production credit limits are unchanged. The 3-slot, 12-credit,
+cache-first, early-stop, transactional-reservation and cache-only fallback rules all stay.
 
 ## 6. Feature-level credit rules
 
@@ -221,7 +223,7 @@ typical demand, credits per month:
 A negative value in "C vs B" means C spends more than B.
 
 - Shared caching (A to B and A to C) gives most of the saving. C spends more than B in 14 of 16 rows, by up to 16 %
-  (decision S4-D1). At 1,000 MAU, typical, concentrated traffic, C finds a low alternative for 57 % of Quiet Nearby
+  (S4-D1, approved by the founder on 2026-12-27). At 1,000 MAU, typical, concentrated traffic, C finds a low alternative for 57 % of Quiet Nearby
   requests, against 11 % for B.
 - The largest avoidable cost sits in the Sprint 2 app, not in the server model. Sprint 2 sent one demand
   `/quiet-nearby` per carousel favourite. With three such calls per hero call, B rises by 58 % in dispersed traffic
@@ -283,18 +285,19 @@ Not available. The platform did not expose actual credit consumption for this sp
   is an assumption (`--live-low-share`, default 0.33). Typical-week levels are not simulated, and typical-low
   alternatives do not count as early stops. The simulation keeps enriching after a failed provider call, which the
   backend does not do. This affects only the failure-share sensitivity.
-- **Quiet Nearby cost.** The frozen slot rule costs more than Sprint 2 in most simulated rows (S4-D1). The founder
-  decision is open.
+- **Quiet Nearby cost.** The frozen slot rule costs more than Sprint 2 in most simulated rows. The founder approved
+  this trade-off (S4-D1, 2026-12-27).
 - **Quiet Nearby ranking.** `quiet.rank` builds a full summary (places, photos, sources) for up to 200 candidates to read
   their photo URL. This is a probable CPU cost. It was not profiled.
 - **Android.** Unit tests and APK builds pass. No emulator, instrumented test, or visual check of the new crowd states on
   the Beach and Mountain themes was run. Fixed-height cards may clip longer labels (BLOCKERS S4-B1).
 - **Typical data.** Typical values are usual patterns from the cached week, not live readings, and their accuracy is not
   validated against real visits.
-- **Lint.** `app/domains/maps/{packaging,router}.py` fail `ruff format --check`. They were not changed by Sprint 4, and
-  CI does not run that check.
-- **Environment.** The Android SDK was installed in the sandbox, and its licences were accepted during installation. The
-  founder should be told.
+- **Lint.** `app/domains/maps/{packaging,router}.py` failed `ruff format --check`. They were fixed by formatting only, in
+  commit `d9c2d9a`, with no code change (the syntax tree is identical). CI does not run that check.
+- **Environment and licences.** The Android SDK licence acceptance occurred during this sprint, when the SDK was installed
+  in the sandbox. No further external licence terms, commercial agreements or subscriptions have been accepted. Any
+  such acceptance needs explicit founder authorization.
 
 ## 17. Remaining external release gates
 
@@ -313,7 +316,7 @@ Sprint 4 closes no Sprint 3 gate (task section 22). These stay open, with their 
 
 Sprint 4 items still open:
 
-- S4-D1: founder may reverse the Quiet Nearby slot rule.
+- S4-D1 is approved (founder, 2026-12-27). The rule stays; efficiency work continues without reducing quality.
 - S4-B1: device verification of the Android crowd states.
 - S4-B3: public community reporting stays disabled (`presence_public_enabled=false`) until B-37 and B-38 are closed.
 
