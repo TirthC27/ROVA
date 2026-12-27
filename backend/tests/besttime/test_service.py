@@ -127,7 +127,9 @@ class FakeClient:
 
 
 @pytest.fixture
-def fake(monkeypatch) -> FakeClient:  # noqa: ANN001
+async def fake(monkeypatch, client) -> FakeClient:  # noqa: ANN001
+    # Paid demand needs a signed-in caller (DEF-02); requests that pass their own headers override this one.
+    client.headers.update((await sign_in(client, "demand-user"))["headers"])
     s = get_settings()
     for k, v in {
         "besttime_enabled": True,
@@ -138,6 +140,8 @@ def fake(monkeypatch) -> FakeClient:  # noqa: ANN001
         "besttime_forecast_monthly_limit": 100,
         "besttime_query_monthly_limit": 100,
         "besttime_total_monthly_limit": 200,
+        # One account makes every request in most tests; test_demand_auth.py covers the default allowance.
+        "besttime_user_daily_triggers": 30,
     }.items():
         monkeypatch.setattr(s, k, v)
     c = FakeClient()

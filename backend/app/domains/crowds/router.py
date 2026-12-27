@@ -188,16 +188,15 @@ async def get_conditions(
             [FieldError(field="destination_id", code="missing", message="destination_id or bbox")],
         )
     outcome = None
-    if fetch == "demand":
+    # Paid retrieval needs a signed-in caller; anonymous demand is served from the cache.
+    if fetch == "demand" and p is not None:
         dest = await session.get(Destination, ids[0])
         if dest is None or dest.status != "active":
             raise not_found("destination")
         outcome = await besttime.ensure_fresh(
             session,
             dest,
-            besttime.Demand(
-                trigger="destination_view", user_id=p.user_id if p else None, ip=client_ip(request), want_live=True
-            ),
+            besttime.Demand(trigger="destination_view", user_id=p.user_id, ip=client_ip(request), want_live=True),
         )
     conds = await engine.conditions_for(session, ids)
     if outcome is not None:
@@ -231,13 +230,13 @@ async def typical_week(
     if dest is None or dest.status != "active":
         raise not_found("destination")
     reason = None
-    if fetch == "demand":
+    if fetch == "demand" and p is not None:
         outcome = await besttime.ensure_fresh(
             session,
             dest,
             besttime.Demand(
                 trigger="typical_week",
-                user_id=p.user_id if p else None,
+                user_id=p.user_id,
                 ip=client_ip(request),
                 want_live=False,
                 want_week=True,
@@ -467,13 +466,13 @@ async def quiet_nearby(
         raise ApiError(422, "location_required", "Provide destination_id or lat/lon.")
     theme = (await ensure_preferences(session, p.user_id)).travel_theme if p else None
     alts = found = None
-    if origin is not None and fetch == "demand" and besttime.configured():
+    if origin is not None and fetch == "demand" and p is not None and besttime.configured():
         # The user asked for quieter alternatives to a selected place: a meaningful, single-venue demand. One run per
         # origin per local hour, so retries and other users cannot add to the request's credit cap.
         budget = besttime.CreditBudget(besttime.QUIET_NEARBY_CREDIT_CAP)
         demand = besttime.Demand(
             trigger="quiet_nearby",
-            user_id=p.user_id if p else None,
+            user_id=p.user_id,
             ip=client_ip(request),
             budget=budget,
             points={origin.id: (olat, olon)},

@@ -132,7 +132,7 @@ class Settings(BaseSettings):
     besttime_query_monthly_limit: int = Field(default=100, ge=0)
     besttime_total_monthly_limit: int = Field(default=200, ge=0)
     # Abuse protection for requests that may trigger a billable call (cache hits are not limited by these).
-    besttime_user_daily_triggers: int = Field(default=30, ge=1)
+    besttime_user_daily_triggers: int = Field(default=12, ge=1)
     besttime_ip_hourly_triggers: int = Field(default=30, ge=1)
     # Founder cap 2026-12-26: <= 12 credits per uncached Quiet Nearby request = origin (3) + 3 alternatives x 3.
     besttime_quiet_nearby_max_enrichments: int = Field(default=3, ge=0, le=3)
