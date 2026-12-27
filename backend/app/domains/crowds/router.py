@@ -442,11 +442,11 @@ async def quiet_nearby(
     fetch: Annotated[
         Literal["cache", "demand"],
         Query(
-            description="demand (default): the user asked for quieter alternatives to `destination_id`; ROVA may "
-            "fetch current provider data for it and a few alternatives (shared by all users, budget-limited). "
-            "cache: only data ROVA already holds; never triggers a provider request."
+            description="cache (default): only data ROVA already holds; never triggers a provider request. demand: "
+            "the user asked for quieter alternatives to `destination_id`; ROVA may fetch current provider data for it "
+            "and a few alternatives (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly."
         ),
-    ] = "demand",
+    ] = "cache",
 ) -> QuietNearbyResponse:
     origin = None
     origin_crowd = None

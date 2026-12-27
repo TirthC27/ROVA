@@ -42,7 +42,7 @@ Implemented on the branch. Commit shas are listed in section 9.
 
 | Area | What changed |
 |---|---|
-| Contract | Version 0.10.0, additive: `CrowdCondition.typical`, `typically_closed` reason, `fetch` on `GET /quiet-nearby` (section 10). |
+| Contract | Version 0.11.0. 0.10.0 added `CrowdCondition.typical`, the `typically_closed` reason and `fetch` on `GET /quiet-nearby`; 0.11.0 makes that `fetch` default to `cache` (section 10). |
 | Source selection | `conditions_for` applies the precedence in section 3. A usable cached typical week is attached as `typical` inside an `unavailable` condition. |
 | Closed state | A provider reading that says closed gives `closed`. A closed state derived from the cached week gives `typically_closed`, and yields to any unexpired provider reading. |
 | Failure handling | Live failure backoff of 30 minutes per venue. Unsupported and ambiguous venues retry only when their query changes or an operator resets them. |
@@ -171,13 +171,27 @@ Operation count stays 78; no operation, enum value or field was removed.
 
 - `CrowdCondition.typical` (`TypicalNow`: `level`, `relative_busyness`, `hour_start`, `valid_until`, `retrieved_at`).
   Set only when `status=unavailable`. Older clients ignore it, and never show it as live.
-- `GET /quiet-nearby`: new query parameter `fetch` (`cache` or `demand`, default `demand`). Any other value returns
-  422 `validation_failed`.
+- `GET /quiet-nearby`: new query parameter `fetch` (`cache` or `demand`, default `demand` in 0.10.0, `cache` since
+  0.11.0). Any other value returns 422 `validation_failed`.
 - Reason `typically_closed`. `closed` now means that the provider's live reading says closed.
 - The `retrieved_at` description was corrected in Stage D, and 0.10.0 was republished before any release. The schema did
   not change.
 - Synchronised: `contracts/openapi.sha256`, `android/contract/CONTRACT_PIN`, `docs/backend/API_ROUTES.md` (generated),
   `docs/INTEGRATION_MATRIX.md`. `export_openapi.py --check` and `gen_api_docs.py --check` pass.
+
+Contract **0.10.0 to 0.11.0** (closure, 2026-12-27), a behavioural change. Hash
+`1c0c4f33d3bc3774329eb31291e5e0519556d92a4af84151f23236aa36a668aa`. The default of `fetch` on `GET /quiet-nearby`
+changed from `demand` to `cache`, so a request without `fetch` can no longer spend BestTime credits. No schema, path or
+enum changed.
+
+- Current Android sends `fetch` on every Quiet Nearby call (`demand` for the hero, `cache` otherwise), so its behaviour
+  is unchanged.
+- Development builds older than Sprint 4, including the demo APK attached to the GitHub release `v0.1.0`, never send
+  `fetch`. They keep working, but Quiet Nearby now gives them cached data only, for the hero as well as the carousel.
+- Checked on 2026-12-27: the GitHub repository lists no deployments or environments, no production host exists
+  (BLOCKERS B-07), the release build has no API base URL, and there is no release signing (A-RELEASE-01).
+- Paid enrichment keeps the existing authorization model: these are free endpoints open to signed-out users, limited
+  by the per-user and per-IP trigger limits, the 12-credit cap, the hourly marker and the daily and monthly budgets.
 
 ## 11. Measured benchmarks
 
@@ -345,9 +359,8 @@ Not available. The platform did not expose actual credit consumption for this sp
   founder approved this trade-off (S4-D1, 2026-12-27).
 - **Quiet Nearby ranking.** Fixed in `5c9d0cb`: `quiet.rank` now reads only the primary photo URL for each candidate
   (`discovery.primary_photos`), instead of building a full summary for up to 200 candidates.
-- **Older clients.** A build older than Sprint 4 omits `fetch` on carousel prefetch, so each favourite page counts as
-  demand, as it did in 0.9.0. The shipped Sprint 4 app always sends `fetch`, and no public release exists
-  (A-RELEASE-01 open). Changing the default to `cache` would be a contract change, and it was not made.
+- **Older clients.** A build older than Sprint 4 omits `fetch`. Since contract 0.11.0 that means `cache`, so it cannot
+  spend credits and gets no on-demand Quiet Nearby data (section 10).
 - **Android.** Unit tests and APK builds pass. No emulator, instrumented test, or visual check of the Beach and Mountain
   crowd states ran. The checks are open items in `PHYSICAL_DEVICE_CHECKLIST.md` (S4-B1). Fixed-height cards may clip
   longer labels.

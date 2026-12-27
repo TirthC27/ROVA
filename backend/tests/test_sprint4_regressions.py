@@ -350,7 +350,7 @@ async def test_empty_cache_quiet_nearby_query_count_is_bounded(client, session, 
 
     sa_event.listen(get_engine().sync_engine, "before_cursor_execute", record)
     try:
-        r = await client.get(QN, params={"destination_id": str(origin)})
+        r = await client.get(QN, params={"destination_id": str(origin), "fetch": "demand"})
     finally:
         sa_event.remove(get_engine().sync_engine, "before_cursor_execute", record)
     assert r.status_code == 200
@@ -434,13 +434,24 @@ async def test_quiet_nearby_may_enrich_again_once_the_hourly_marker_expires(clie
 
 
 async def test_omitted_fetch_is_cache_only_on_conditions_and_typical_week(client, session, fake):
-    """A client that does not know `fetch` cannot spend on these reads. Quiet Nearby's `demand` default is covered
-    by test_service.test_quiet_nearby_enrichment_is_bounded."""
+    """A client that does not know `fetch` cannot spend on these reads. Quiet Nearby is covered below."""
     did = await _dest(session, "Default Fort")
     for url in (CONDITIONS, "/api/v1/crowds/typical-week"):
         assert (await client.get(url, params={"destination_id": str(did)})).status_code == 200
     assert (await client.get(CONDITIONS, params={"bbox": BBOX})).status_code == 200
     assert fake.calls == [] and await spent(session) == 0
+
+
+async def test_old_carousel_prefetch_without_fetch_consumes_no_credits(client, session, fake):
+    """Android builds older than Sprint 4 call Quiet Nearby once per carousel favourite and never send `fetch`."""
+    favourites = [await _dest(session, name, GOA[0] + 0.0003 * i, GOA[1]) for i, name in enumerate(ALTS[:4])]
+    for did in favourites:
+        assert (await client.get(QN, params={"destination_id": str(did)})).status_code == 200
+    assert fake.calls == [] and await spent(session) == 0
+    # No hourly claim either, so the prefetch cannot block a later explicit request.
+    assert await session.scalar(select(BestTimeInflight).limit(1)) is None
+    r = await client.get(QN, params={"destination_id": str(favourites[0]), "fetch": "demand"})
+    assert r.status_code == 200 and fake.calls and await spent(session) > 0
 
 
 async def test_unknown_fetch_value_is_rejected(client, session, fake):

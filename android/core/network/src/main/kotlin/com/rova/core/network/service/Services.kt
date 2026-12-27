@@ -327,7 +327,7 @@ interface CrowdService {
         @Query("lon") lon: Double? = null,
         @Query("radius_m") radiusM: Int? = null,
         @Query("limit") limit: Int? = null,
-        /** `demand` (server default) or `cache`. */
+        /** `cache` (server default) or `demand`. */
         @Query("fetch") fetch: String? = null,
     ): Response<QuietNearbyResponseDto>
 

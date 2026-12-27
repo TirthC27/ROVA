@@ -77,8 +77,9 @@ BestTime disabled, or lower the monthly limits to the unspent Sprint 2 allowance
 1. Lists, map viewports (`/crowds/conditions?bbox`), `/crowds/heatmap`, search, discovery, imports and migrations
    read the cache only. They cannot reach the provider (the service is not called on those paths).
 2. Paid calls only via `fetch=demand` on `GET /crowds/conditions` (exactly one `destination_id`),
-   `GET /crowds/typical-week?fetch=demand`, and `GET /quiet-nearby?destination_id=` (origin + at most
-   `ROVA_BESTTIME_QUIET_NEARBY_MAX_ENRICHMENTS` = 3 candidates without current evidence).
+   `GET /crowds/typical-week?fetch=demand`, and `GET /quiet-nearby?destination_id=…&fetch=demand` (origin + at most
+   `ROVA_BESTTIME_QUIET_NEARBY_MAX_ENRICHMENTS` = 3 candidates without current evidence). An omitted `fetch` means
+   `cache` on all three (on Quiet Nearby since contract 0.11.0), so Android builds older than Sprint 4 get cached data only.
 3. Mapping: existing validated mapping, or a free alias reuse (another destination that is the same real place),
    or one `forecast_new` with name + `locality, admin_region, country` from OSM data (no paid geocoding, no invented
    address). The answer is validated (`matching.evaluate`: distance by size class and boundary, name similarity

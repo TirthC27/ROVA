@@ -214,7 +214,7 @@ async def run_scenario(name: str, args: argparse.Namespace) -> dict:
             statuses[key] = statuses.get(key, 0) + 1
             if rng.random() < args.qn_per_user / args.lookups_per_user:
                 before_qn = sum(fake.calls.values())
-                await http.get("/api/v1/quiet-nearby", params={"destination_id": str(did)})
+                await http.get("/api/v1/quiet-nearby", params={"destination_id": str(did), "fetch": "demand"})
                 qn_requests += 1
                 qn_calls += sum(fake.calls.values()) - before_qn
             if rng.random() < args.week_share:

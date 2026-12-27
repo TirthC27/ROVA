@@ -92,10 +92,20 @@ class CrowdRepositoriesTest {
         assertTrue(repository.quietNearby(AreaSelection.None, referenceDestinationId = "d1", fetch = CrowdFetch.CACHE) is DataResult.Success)
         val cached = h.takeRequest().url
         assertEquals("d1", cached.queryParameter("destination_id"))
-        // The server's default on this route is `demand`, so the app must always send its choice.
         assertEquals("cache", cached.queryParameter("fetch"))
         assertTrue(repository.quietNearby(AreaSelection.None, null, CrowdFetch.CACHE) is DataResult.Failure)
         assertEquals(2, server.requestCount)
+
+        // The server's default is `cache`, so the hero's demand must be on the wire.
+        server.enqueue(
+            json(
+                200,
+                """{"origin":{"lat":15.0,"lon":74.0},"origin_destination_id":"d1","origin_crowd":null,"alternatives":[],""" +
+                    """"availability":"no_candidates","freshness":${Fixtures.freshness()}}""",
+            ),
+        )
+        repository.quietNearby(AreaSelection.None, referenceDestinationId = "d1", fetch = CrowdFetch.DEMAND)
+        assertEquals("demand", h.takeRequest().url.queryParameter("fetch"))
 
         server.enqueue(json(200, Fixtures.conditions("d1")))
         repository.conditions(listOf("d1"))

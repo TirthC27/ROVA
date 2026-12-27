@@ -68,12 +68,12 @@ def test_no_excluded_features_in_routes_or_schemas():
 
 
 def test_fetch_defaults_are_documented():
-    """Only Quiet Nearby defaults to `demand` (what clients older than 0.10.0 did); every other read is cache-only."""
+    """Every read with `fetch` is cache-only unless the client asks for `demand` (Quiet Nearby since 0.11.0)."""
     doc = yaml.safe_load(CONTRACT.read_text())
     expected = {
         "/api/v1/crowds/conditions": ("cache", "cache (default)"),
         "/api/v1/crowds/typical-week": ("cache", "demand = the user opened"),
-        "/api/v1/quiet-nearby": ("demand", "demand (default)"),
+        "/api/v1/quiet-nearby": ("cache", "cache (default)"),
     }
     for path, (default, wording) in expected.items():
         fetch = next(p for p in doc["paths"][path]["get"]["parameters"] if p["name"] == "fetch")

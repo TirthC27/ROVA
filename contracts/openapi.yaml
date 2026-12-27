@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.10.0
+  version: 0.11.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -2037,14 +2037,14 @@ paths:
           - cache
           - demand
           type: string
-          description: 'demand (default): the user asked for quieter alternatives to `destination_id`; ROVA may fetch current
-            provider data for it and a few alternatives (shared by all users, budget-limited). cache: only data ROVA already
-            holds; never triggers a provider request.'
-          default: demand
+          description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user
+            asked for quieter alternatives to `destination_id`; ROVA may fetch current provider data for it and a few alternatives
+            (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly.'
+          default: cache
           title: Fetch
-        description: 'demand (default): the user asked for quieter alternatives to `destination_id`; ROVA may fetch current
-          provider data for it and a few alternatives (shared by all users, budget-limited). cache: only data ROVA already
-          holds; never triggers a provider request.'
+        description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user asked
+          for quieter alternatives to `destination_id`; ROVA may fetch current provider data for it and a few alternatives
+          (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly.'
       responses:
         '200':
           description: Successful Response

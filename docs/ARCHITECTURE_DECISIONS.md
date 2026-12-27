@@ -791,7 +791,8 @@ was removed.
   `typically_closed` and yields to any unexpired provider reading. Live failures are backed off for 30 minutes. Unsupported
   venues are retried only when their query changes or an operator resets them. Quiet Nearby is cache-first, makes at most
   three paid enrichment slots and 12 credits per request, makes one provider run per origin per local hour, and offers
-  `fetch=cache` for carousel and swipe pages. Contract 0.10.0 is additive. No migration.
+  `fetch=cache` for carousel and swipe pages. Contract 0.10.0 is additive. Contract 0.11.0 (closure, 2026-12-27) makes `cache` the
+  Quiet Nearby default, so only an explicit `fetch=demand` can spend. No migration.
 * **Why**: Task sections 7 to 11 and 13. A typical value shown as live, a failed request shown as zero, and a closed venue
   offered as quiet are the three correctness failures the brief rules out. The Sprint 2 Android carousel spent credits on
   every favourite. The cache must be shared across users, and the existing PostgreSQL mechanisms already provide it.

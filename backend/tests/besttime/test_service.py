@@ -473,7 +473,7 @@ async def test_quiet_nearby_enrichment_is_bounded(client, session, fake, monkeyp
     origin = await _dest(session, "Origin Fort")
     for i in range(8):
         await _dest(session, f"Alt Fort {i}", GOA[0] + 0.01 * (i + 1), GOA[1])
-    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin)})
+    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin), "fetch": "demand"})
     assert r.status_code == 200
     assert fake.count("forecast_new") == 1 + get_settings().besttime_quiet_nearby_max_enrichments
     # Without a selected origin (plain location), nothing is fetched.
@@ -488,7 +488,7 @@ async def test_provider_live_never_claims_quieter_than_origin(client, session, f
     await _demand(client, origin)
     alt = await _dest(session, "Fort Test", GOA[0] + 0.0004, GOA[1])  # alias -> same low reading
     await _demand(client, alt)
-    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin)})
+    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin), "fetch": "demand"})
     alts = {a["destination_id"]: a for a in r.json()["alternatives"]}
     assert alts[str(alt)]["verification"] == "verified_low"
     assert any(a["source_name"] == "BestTime.app" for a in r.json()["attributions"])
@@ -776,7 +776,7 @@ def _per_venue() -> PerVenueClient:
 
 
 async def _quiet(client, origin, **params):  # noqa: ANN001, ANN003, ANN201
-    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin), **params})
+    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin), "fetch": "demand", **params})
     assert r.status_code == 200, r.text
     return r.json()
 

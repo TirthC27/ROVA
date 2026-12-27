@@ -251,7 +251,7 @@ Full report: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md`. Branch not pus
 
 | Area | State |
 |---|---|
-| Stage A audit and Stage B contract freeze | Done. Contract **0.10.0** (additive): `CrowdCondition.typical`, `typically_closed`, `fetch` on `/quiet-nearby`. No migration, head `0013` |
+| Stage A audit and Stage B contract freeze | Done. Contract **0.10.0** (additive): `CrowdCondition.typical`, `typically_closed`, `fetch` on `/quiet-nearby`. Closure: **0.11.0** (that `fetch` defaults to `cache`, so older development builds cannot spend credits). No migration, head `0013` |
 | Source selection, typical fallback, live backoff, 12-credit guard, cache-first Quiet Nearby | Implemented and integrated. Rules: SPRINT4_REPORT §3 to §5 |
 | Android states and fetch boundaries | Implemented and integrated. 833 Android unit tests pass; debug APKs build. No emulator, device or visual check |
 | Cost model, Scenarios A, B, C | Simulated. Output `cost_projection_sprint4.json`; results `COST_RESULTS_SPRINT4.md`; policy §14.4 and §16.5 |
