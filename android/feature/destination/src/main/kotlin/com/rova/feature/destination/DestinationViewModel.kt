@@ -12,6 +12,7 @@ import com.rova.core.data.repository.WishlistRepository
 import com.rova.core.model.CrowdBasis
 import com.rova.core.model.CrowdCondition
 import com.rova.core.model.CrowdLevel
+import com.rova.core.model.displayState
 import com.rova.core.model.Destination
 import com.rova.core.model.Freshness
 import com.rova.core.session.SessionRepository
@@ -39,9 +40,10 @@ data class CrowdDisplay(
 )
 
 fun crowdDisplay(condition: CrowdCondition?, now: Instant = Instant.now()): CrowdDisplay {
-    val usable = condition?.isUsable == true
+    val level = condition.displayState(now).currentLevel
+    val usable = level != null
     return CrowdDisplay(
-        level = if (usable) condition!!.level else null,
+        level = level,
         simulated = condition?.basis == CrowdBasis.SIMULATED,
         stale = condition?.isStaleAt(now) == true,
         asOf = condition?.asOf,

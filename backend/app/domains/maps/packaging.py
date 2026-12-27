@@ -230,8 +230,10 @@ async def build_and_register(
         ]
         if kind == "basemap_2d":
             assets += shared
-            for role, filename, mime in (("routing", "routes.tsv", "text/tab-separated-values"),
-                                         ("relief", "relief.geojson", "application/geo+json")):
+            for role, filename, mime in (
+                ("routing", "routes.tsv", "text/tab-separated-values"),
+                ("relief", "relief.geojson", "application/geo+json"),
+            ):
                 key = f"{base_key}/{filename}"
                 if (root / key).is_file():
                     details = {"path": filename}

@@ -17,9 +17,11 @@ from sqlalchemy import func, select, text, update
 
 from app.core.config import get_settings
 from app.domains.crowds.besttime import client as bt_client
-from app.domains.crowds.besttime import credits, service
+from app.domains.crowds.besttime import credits, read, service
 from app.domains.crowds.besttime.models import BestTimeInflight, BestTimeMapping, BestTimeUsage, BestTimeVenue
 from app.domains.crowds.besttime.types import BestTimeError, ForecastResult, LiveReading, ProviderVenue
+from app.domains.crowds.models import CrowdCondition
+from app.domains.discovery.models import Destination
 from tests import factories as f
 from tests.conftest import sign_in
 
@@ -378,7 +380,7 @@ async def test_closed_hour_skips_live_request(client, session, fake):  # noqa: A
     await session.execute(update(BestTimeVenue).values(week=week, live_valid_until=None))
     await session.commit()
     item = (await _demand(client, did))["items"][0]
-    assert item["status"] == "unavailable" and item["reason"] == "closed"
+    assert item["status"] == "unavailable" and item["reason"] == "typically_closed" and item["typical"] is None
     assert fake.count("live") == 1
 
 
@@ -471,7 +473,7 @@ async def test_quiet_nearby_enrichment_is_bounded(client, session, fake, monkeyp
     origin = await _dest(session, "Origin Fort")
     for i in range(8):
         await _dest(session, f"Alt Fort {i}", GOA[0] + 0.01 * (i + 1), GOA[1])
-    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin)})
+    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin), "fetch": "demand"})
     assert r.status_code == 200
     assert fake.count("forecast_new") == 1 + get_settings().besttime_quiet_nearby_max_enrichments
     # Without a selected origin (plain location), nothing is fetched.
@@ -486,7 +488,7 @@ async def test_provider_live_never_claims_quieter_than_origin(client, session, f
     await _demand(client, origin)
     alt = await _dest(session, "Fort Test", GOA[0] + 0.0004, GOA[1])  # alias -> same low reading
     await _demand(client, alt)
-    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin)})
+    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin), "fetch": "demand"})
     alts = {a["destination_id"]: a for a in r.json()["alternatives"]}
     assert alts[str(alt)]["verification"] == "verified_low"
     assert any(a["source_name"] == "BestTime.app" for a in r.json()["attributions"])
@@ -554,8 +556,6 @@ async def test_repeated_missing_live_data_triggers_live_cooldown(client, session
 
 async def test_late_leader_rechecks_cache_before_calling(client, session, fake):  # noqa: ANN001
     """A request that read the cache before another request finished must not pay again when it becomes leader."""
-    from app.domains.discovery.models import Destination
-
     did = await _dest(session)
     stale_mapping = await service._get_mapping(session, did)  # snapshot: unmapped, attempts 0
     snapshot = BestTimeMapping(destination_id=did, state="unmapped", attempts=stale_mapping.attempts)
@@ -604,3 +604,256 @@ def test_quiet_nearby_enrichment_cannot_exceed_founder_cap() -> None:
     n = Settings().besttime_quiet_nearby_max_enrichments
     worst = credits.COSTS["forecast_new"].reserve + credits.COSTS["live"].reserve
     assert worst * (1 + n) <= 12
+
+
+# --- Sprint 4: source selection, typical fallback, backoff, retry rule, Quiet Nearby limits ------------------------
+
+VENUE = "ven_TEST_FORT_0001"
+BBOX = {"bbox": "73.7,15.4,73.8,15.6"}
+
+
+async def _read(client, did) -> dict:  # noqa: ANN001
+    r = await client.get("/api/v1/crowds/conditions", params={"destination_id": str(did)})
+    assert r.status_code == 200, r.text
+    return r.json()["items"][0]
+
+
+async def _set_week(session, value: int | None, venue_id: str = VENUE) -> None:  # noqa: ANN001
+    """Expire the live reading and set every hour to `value` (None = closed now), whatever the wall clock."""
+    venue = await session.get(BestTimeVenue, venue_id, populate_existing=True)
+    hours: list[int | None] = [value] * 24
+    if value is None:  # a day with no hourly values at all means "unknown", so keep the other hours open
+        hours = [50] * 24
+        hours[datetime.now(UTC).astimezone(read.zone(venue.timezone)).hour] = None
+    week = {**venue.week, "days": [{**d, "hours": hours, "open_24h": False} for d in venue.week["days"]]}
+    await session.execute(
+        update(BestTimeVenue).where(BestTimeVenue.venue_id == venue_id).values(week=week, live_valid_until=None)
+    )
+    await session.commit()
+
+
+async def _rova_row(session, did, basis: str) -> None:  # noqa: ANN001
+    await session.execute(
+        CrowdCondition.__table__.insert().values(
+            destination_id=did,
+            status="estimated",
+            level="high",
+            basis=basis,
+            confidence="medium",
+            as_of=datetime.now(UTC),
+            valid_until=datetime.now(UTC) + timedelta(minutes=30),
+        )
+    )
+    await session.commit()
+
+
+def test_hour_window_is_the_local_clock_hour() -> None:
+    london, india = read.zone("Europe/London"), read.zone("Asia/Kolkata")
+    for now, start in (
+        (datetime(2026, 10, 25, 0, 30, tzinfo=UTC), datetime(2026, 10, 25, 0, 0, tzinfo=UTC)),  # 01:30 BST
+        (datetime(2026, 10, 25, 1, 30, tzinfo=UTC), datetime(2026, 10, 25, 1, 0, tzinfo=UTC)),  # 01:30 GMT
+        (datetime(2026, 3, 29, 1, 15, tzinfo=UTC), datetime(2026, 3, 29, 1, 0, tzinfo=UTC)),  # spring forward
+    ):
+        assert read.hour_window(now, london) == (start, start + timedelta(hours=1))
+    start, _ = read.hour_window(datetime(2026, 6, 1, 6, 45, tzinfo=UTC), india)
+    assert start == datetime(2026, 6, 1, 6, 30, tzinfo=UTC)
+
+
+def test_week_hour_unknown_closed_and_stale() -> None:
+    now = datetime.now(UTC)
+
+    def venue(hours, *, open_24h=False, age=1):  # noqa: ANN001, ANN202
+        return BestTimeVenue(
+            week={"days": [{"hours": hours, "open_24h": open_24h}] * 7},
+            forecast_status="ok",
+            timezone="UTC",
+            week_fetched_at=now - timedelta(days=age),
+        )
+
+    closed_now: list[int | None] = [50] * 24
+    closed_now[now.hour] = None
+    assert read.week_hour(venue(closed_now), now).value is None
+    assert read.week_hour(venue([0] * 24), now).value == 0
+    assert read.week_hour(venue([None] * 24), now) is None
+    assert read.week_hour(venue(closed_now, open_24h=True), now) is None
+    assert read.week_hour(venue([50] * 24, age=36), now) is None
+
+
+async def test_source_precedence(client, session, fake):  # noqa: ANN001
+    did = await _dest(session)
+    await _demand(client, did)
+    await _rova_row(session, did, "rova_contributor_sample")
+    assert (await _read(client, did))["basis"] == "provider_live"
+    heat = (await client.get("/api/v1/crowds/heatmap", params=BBOX)).json()
+    assert heat["cells"] == [] and [c["destination_id"] for c in heat["provider_cells"]] == [str(did)]
+    await _set_week(session, 30)  # live expired: the contributor sample outranks the typical week
+    item = await _read(client, did)
+    assert item["basis"] == "rova_contributor_sample" and item["typical"] is None
+    await session.execute(update(CrowdCondition).values(basis="authorized_source"))
+    await session.commit()
+    await _demand(client, did)
+    assert (await _read(client, did))["basis"] == "authorized_source"
+    heat = (await client.get("/api/v1/crowds/heatmap", params=BBOX)).json()
+    assert len(heat["cells"]) == 1 and heat["provider_cells"] == []
+
+
+async def test_cache_reads_serve_typical_and_typically_closed(client, session, fake):  # noqa: ANN001
+    did = await _dest(session)
+    await _demand(client, did)
+    n = len(fake.calls)
+    await _set_week(session, 30)
+    item = await _read(client, did)
+    assert (item["status"], item["level"], item["source"]) == ("unavailable", None, "besttime")
+    assert item["typical"]["level"] == "low" and item["typical"]["relative_busyness"] == 30
+    detail = (await client.get(f"/api/v1/destinations/{did}")).json()
+    assert any(a["source_name"] == "BestTime.app" for a in detail["attributions"])
+    await _set_week(session, None)
+    item = await _read(client, did)
+    assert item["reason"] == "typically_closed" and item["typical"] is None and item["valid_until"]
+    assert len(fake.calls) == n
+    # An unexpired provider reading wins over what the week says.
+    await session.execute(update(BestTimeVenue).values(live_valid_until=datetime.now(UTC) + timedelta(minutes=10)))
+    await session.commit()
+    assert (await _read(client, did))["status"] == "estimated"
+
+
+async def test_live_failure_backs_off_without_touching_the_cache(client, session, fake):  # noqa: ANN001
+    did = await _dest(session)
+    await _demand(client, did)
+    await _set_week(session, 80)
+    fake.live_mode = BestTimeError("timeout", "slow", charged=None)
+    for _ in range(3):
+        item = (await _demand(client, did))["items"][0]
+        assert item["reason"] == "provider_outage" and item["typical"]["level"] == "high"
+    assert fake.count("live") == 2  # the successful first one, then a single failed attempt
+
+
+async def test_budget_exhaustion_serves_typical(client, session, fake, monkeypatch):  # noqa: ANN001
+    did = await _dest(session)
+    await _demand(client, did)
+    await _set_week(session, 60)
+    monkeypatch.setattr(get_settings(), "besttime_forecast_monthly_limit", 3)
+    item = (await _demand(client, did))["items"][0]
+    assert item["reason"] == "budget_limited" and item["typical"]["level"] == "moderate"
+    assert fake.count("live") == 1
+
+
+@pytest.mark.parametrize("state", ["ambiguous", "invalidated"])
+async def test_rejected_match_retries_only_when_the_query_changes(client, session, fake, state):  # noqa: ANN001
+    fake.forecast = "unavailable"
+    did = await _dest(session)
+    await _demand(client, did)
+    await session.execute(update(BestTimeMapping).values(state=state, retry_after=datetime.now(UTC)))
+    await session.commit()
+    expected = "ambiguous_match" if state == "ambiguous" else "no_reliable_match"
+    assert (await _demand(client, did))["items"][0]["reason"] == expected
+    assert fake.count("forecast_new") == 1
+    await f.raw(session, "update destinations set locality = 'Newtown' where id = :i", i=did)
+    await session.commit()
+    await _demand(client, did)
+    assert fake.count("forecast_new") == 2
+
+
+class PerVenueClient(FakeClient):
+    """Every query matches its own provider venue."""
+
+    async def forecast_new(self, q):  # noqa: ANN001, ANN201
+        self.venue_override = {"name": q.name, "venue_id": f"ven_{q.name}"}
+        return await super().forecast_new(q)
+
+
+NAMES = ("Reis Magos", "Aguada", "Chapora", "Corjuem", "Cabo Rama")
+
+
+async def _cluster(session) -> list[uuid.UUID]:  # noqa: ANN001
+    return [await _dest(session, n, GOA[0] + 0.0003 * i, GOA[1]) for i, n in enumerate(NAMES)]
+
+
+def _per_venue() -> PerVenueClient:
+    client = PerVenueClient(delay=0)
+    service.set_client(client)
+    return client
+
+
+async def _quiet(client, origin, **params):  # noqa: ANN001, ANN003, ANN201
+    r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin), "fetch": "demand", **params})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+async def _reserved(session) -> int:  # noqa: ANN001
+    return int(await session.scalar(select(func.coalesce(func.sum(BestTimeUsage.reserved_credits), 0))))
+
+
+async def _next_hour(session) -> None:  # noqa: ANN001
+    await session.execute(text("delete from besttime_inflight where key like 'qn:%'"))
+    await session.commit()
+
+
+async def test_quiet_nearby_stops_at_the_first_quiet_alternative(client, session, fake):  # noqa: ANN001
+    fake = _per_venue()
+    origin, *_ = await _cluster(session)
+    body = await _quiet(client, origin, limit=2)
+    assert (fake.count("forecast_new"), fake.count("live")) == (2, 2)
+    assert body["availability"] == "available" and len(body["alternatives"]) == 2
+    # The cache now has a verified alternative: a later hour spends nothing more on alternatives.
+    await _next_hour(session)
+    await _quiet(client, origin)
+    assert len(fake.calls) == 4
+
+
+async def test_quiet_nearby_fetch_cache_spends_and_writes_nothing(client, session, fake):  # noqa: ANN001
+    origin, *_ = await _cluster(session)
+    await _quiet(client, origin, fetch="cache")
+    assert fake.calls == []
+    for table in ("besttime_venue_mappings", "besttime_demand_daily", "besttime_inflight"):
+        assert (await f.raw(session, f"select count(*) from {table}"))[0][0] == 0  # noqa: S608
+
+
+async def test_quiet_nearby_hourly_cap_per_origin(client, session, fake):  # noqa: ANN001
+    fake.forecast = "unavailable"
+    fake.delay = 0.2
+    origin = await _dest(session, "Origin Fort")
+    for i in range(8):
+        await _dest(session, f"Alt Fort {i}", GOA[0] + 0.01 * (i + 1), GOA[1])
+    await asyncio.gather(_quiet(client, origin), _quiet(client, origin))
+    await _quiet(client, origin)
+    assert fake.count("forecast_new") == 4 and await _reserved(session) <= 12
+    await _next_hour(session)
+    await _quiet(client, origin)
+    assert fake.count("forecast_new") == 7  # the origin is in cooldown; three more alternatives
+
+
+async def test_quiet_nearby_runtime_credit_cap(client, session, fake, monkeypatch):  # noqa: ANN001
+    monkeypatch.setattr(service, "QUIET_NEARBY_CREDIT_CAP", 4)
+    _per_venue().live_mode = "unavailable"
+    origin, *_ = await _cluster(session)
+    await _quiet(client, origin)
+    assert await _reserved(session) == 3  # origin only; an alternative's forecast would exceed the cap
+
+
+async def test_quiet_nearby_closed_typical_order_and_backoff(client, session, fake):  # noqa: ANN001
+    fake = _per_venue()
+    origin, closed, usually_quiet, backed_off, unknown = await _cluster(session)
+    for d in (closed, usually_quiet, backed_off):
+        await _demand(client, d)
+    await _set_week(session, None, f"ven_{NAMES[1]}")
+    await _set_week(session, 20, f"ven_{NAMES[2]}")
+    await _set_week(session, 90, f"ven_{NAMES[3]}")
+    body = await _quiet(client, origin, fetch="cache")
+    ids = [a["destination_id"] for a in body["alternatives"]]
+    assert ids == [str(usually_quiet), str(unknown), str(backed_off)]
+    assert body["alternatives"][0]["verification"] == "unverified"
+    assert "Typically quiet" in body["alternatives"][0]["reasons"][0]["text"]
+    # A recent failed live call for one candidate neither calls again nor stops the others.
+    await session.execute(
+        update(BestTimeUsage)
+        .where(BestTimeUsage.provider_venue_id == f"ven_{NAMES[3]}", BestTimeUsage.operation == "live")
+        .values(status="unknown", outcome="error_timeout")
+    )
+    await session.commit()
+    n = len(fake.calls)
+    dests = [await session.get(Destination, d) for d in (backed_off, unknown)]
+    assert [d.id for d in await service.fetchable_live(session, dests)] == [unknown]
+    await service.enrich(session, dests, service.Demand(trigger="quiet_nearby"), 3)
+    assert fake.calls[n:] == [("forecast_new", NAMES[4]), ("live", f"ven_{NAMES[4]}")]

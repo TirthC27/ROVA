@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import defer
 
 from app.core.config import get_settings
 from app.core.db import utcnow
@@ -39,6 +40,7 @@ from app.domains.crowds.schemas import (
     SourceReadingBatch,
     TypicalWeekResponse,
 )
+from app.domains.crowds.schemas import CrowdCondition as CrowdConditionOut
 from app.domains.discovery import service as discovery
 from app.domains.discovery.models import Destination
 from app.domains.users import location
@@ -126,6 +128,13 @@ async def get_community_presence(destination_id: uuid.UUID, request: Request, se
     return await presence.community(session, destination_id)
 
 
+def _with_reason(c: CrowdConditionOut, outcome: besttime.Outcome) -> CrowdConditionOut:
+    """Say why this demand got no current reading, without hiding that the venue is closed."""
+    if c.status != "unavailable" or not outcome.live_reason or c.reason in ("closed", "typically_closed"):
+        return c
+    return c.model_copy(update={"reason": outcome.live_reason})
+
+
 @router.get(
     "/crowds/conditions",
     response_model=ConditionsResponse,
@@ -191,8 +200,8 @@ async def get_conditions(
             ),
         )
     conds = await engine.conditions_for(session, ids)
-    if outcome is not None and conds[ids[0]].status == "unavailable" and outcome.live_reason:
-        conds[ids[0]] = conds[ids[0]].model_copy(update={"reason": outcome.live_reason})
+    if outcome is not None:
+        conds[ids[0]] = _with_reason(conds[ids[0]], outcome)
     attributions = [await besttime.attribution(session)] if any(c.source == "besttime" for c in conds.values()) else []
     await session.commit()
     as_of = max((c.as_of for c in conds.values() if c.as_of), default=None)
@@ -276,7 +285,12 @@ async def heatmap(session: DB, bbox: str) -> HeatmapResponse:
         )
         for c, la, lo in rows
     ]
-    provider_cells = await _provider_cells(session, b, now, {c.destination_id for c in cells})
+    operator = {c.destination_id for c, *_ in rows if c.basis in engine.OPERATOR_BASES}
+    provider_cells = await _provider_cells(session, b, now, operator)
+    # A live provider reading replaces the legacy ROVA contributor sample for the same place.
+    replaced = {p.destination_id for p in provider_cells}
+    cells = [c for c in cells if c.destination_id not in replaced]
+    rows = [r for r in rows if r[0].destination_id not in replaced]
     attrs = [await besttime.attribution(session)] if provider_cells else []
     await session.commit()
     return HeatmapResponse(
@@ -425,51 +439,83 @@ async def quiet_nearby(
     lon: Annotated[float | None, Query(ge=-180, le=180)] = None,
     radius_m: Annotated[int, Query(ge=500, le=50_000)] = 15_000,
     limit: Annotated[int, Query(ge=1, le=30)] = 10,
+    fetch: Annotated[
+        Literal["cache", "demand"],
+        Query(
+            description="cache (default): only data ROVA already holds; never triggers a provider request. demand: "
+            "the user asked for quieter alternatives to `destination_id`; ROVA may fetch current provider data for it "
+            "and a few alternatives (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly."
+        ),
+    ] = "cache",
 ) -> QuietNearbyResponse:
     origin = None
     origin_crowd = None
     if destination_id:
-        origin = await session.get(Destination, destination_id)
-        if origin is None or origin.status != "active":
-            raise not_found("destination")
-        olat, olon = (
+        row = (
             await session.execute(
-                select(lat_expr(Destination.location), lon_expr(Destination.location)).where(
-                    Destination.id == destination_id
-                )
+                select(Destination, lat_expr(Destination.location), lon_expr(Destination.location))
+                .where(Destination.id == destination_id)
+                .options(defer(Destination.boundary))
             )
-        ).one()
-        origin_crowd = (await engine.conditions_for(session, [destination_id]))[destination_id]
+        ).first()
+        if row is None or row[0].status != "active":
+            raise not_found("destination")
+        origin, olat, olon = row
     elif lat is not None and lon is not None:
         olat, olon = lat, lon
     else:
         raise ApiError(422, "location_required", "Provide destination_id or lat/lon.")
     theme = (await ensure_preferences(session, p.user_id)).travel_theme if p else None
-    demand = besttime.Demand(trigger="quiet_nearby", user_id=p.user_id if p else None, ip=client_ip(request))
-    if origin is not None and besttime.configured():
-        # The user asked for quieter alternatives to a selected place: a meaningful, single-venue demand.
-        await besttime.ensure_fresh(session, origin, demand)
-        origin_crowd = (await engine.conditions_for(session, [origin.id]))[origin.id]
-    alts = await quiet.rank(session, olat, olon, radius_m, origin, origin_crowd, theme, limit)
-    if origin is not None and besttime.configured():
-        # Bounded enrichment: at most N candidates without current evidence, cached data first, budget permitting.
-        n = get_settings().besttime_quiet_nearby_max_enrichments
-        todo = [a.destination_id for a in alts if a.verification == "unverified"][:n]
-        enriched = 0
-        for did in todo:
-            d = await session.get(Destination, did)
-            if d is not None:
-                out = await besttime.ensure_fresh(session, d, demand)
-                enriched += 1
-                if out.live_reason in ("budget_limited", "provider_outage", "request_limited", "provider_disabled"):
-                    break
-        if enriched:
-            alts = await quiet.rank(session, olat, olon, radius_m, origin, origin_crowd, theme, limit)
+    alts = found = None
+    if origin is not None and fetch == "demand" and besttime.configured():
+        # The user asked for quieter alternatives to a selected place: a meaningful, single-venue demand. One run per
+        # origin per local hour, so retries and other users cannot add to the request's credit cap.
+        budget = besttime.CreditBudget(besttime.QUIET_NEARBY_CREDIT_CAP)
+        demand = besttime.Demand(
+            trigger="quiet_nearby",
+            user_id=p.user_id if p else None,
+            ip=client_ip(request),
+            budget=budget,
+            points={origin.id: (olat, olon)},
+        )
+        hour = bt_read.hour_window(utcnow(), bt_read.zone(origin.timezone) or ZoneInfo("UTC"))
+        marker = await besttime.claim_hour(session, origin, *hour)
+        if marker is not None:
+            joined = False
+            try:
+                out = await besttime.ensure_fresh(session, origin, demand)
+                joined = bool(out.deduplicated)
+                origin_crowd = _with_reason((await engine.conditions_for(session, [origin.id]))[origin.id], out)
+                found = await quiet.candidates(session, olat, olon, radius_m, origin)
+                demand.points.update(found.points)
+                ranked = await quiet.rank(session, found, radius_m, origin, origin_crowd, theme, 30)
+                s = get_settings()
+                # Paid enrichment only when the cache offers no verified alternative.
+                if s.besttime_live_enabled and all(a.verification == "unverified" for a in ranked):
+                    by_id = found.destinations
+                    tried, shared = await besttime.enrich(
+                        session,
+                        [by_id[a.destination_id] for a in ranked],
+                        demand,
+                        s.besttime_quiet_nearby_max_enrichments,
+                    )
+                    joined = joined or shared
+                    if tried:
+                        ranked = await quiet.rank(session, found, radius_m, origin, origin_crowd, theme, 30)
+                alts = ranked[:limit]
+            finally:
+                if budget.spent == 0 and not joined:
+                    await besttime.release(session, marker)
+    if alts is None:
+        if origin is not None:
+            origin_crowd = (await engine.conditions_for(session, [origin.id]))[origin.id]
+        found = await quiet.candidates(session, olat, olon, radius_m, origin)
+        alts = await quiet.rank(session, found, radius_m, origin, origin_crowd, theme, limit)
     # The origin's location and every alternative come from the venue catalogue (OpenStreetMap for most), so the
-    # response carries the same `attributions` as the discovery lists (B-31). rank() loaded these rows into this
-    # session, so get() reads them from the identity map.
+    # response carries the same `attributions` as the discovery lists (B-31).
     shown = [origin] if origin else []
-    shown += [d for a in alts if (d := await session.get(Destination, a.destination_id)) is not None]
+    by_id = found.destinations
+    shown += [by_id[a.destination_id] for a in alts]
     attributions = await discovery.attributions_for(session, shown)
     if any(a.crowd.source == "besttime" for a in alts) or (origin_crowd and origin_crowd.source == "besttime"):
         attributions.append(await besttime.attribution(session))

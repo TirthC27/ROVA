@@ -10,6 +10,7 @@ import com.rova.core.data.repository.CrowdRepository
 import com.rova.core.data.repository.DestinationRepository
 import com.rova.core.entitlements.FeatureAccess
 import com.rova.core.entitlements.PlusGate
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.CrowdCondition
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.EntityId
@@ -33,6 +34,8 @@ data class InsightsPlace(
     val crowd: CrowdCondition?,
     /** `opening_hours.timezone` when known; prediction windows are formatted in it (CC-11). */
     val timezone: String?,
+    /** Participating ROVA users; null renders nothing. */
+    val community: CommunityBand? = null,
 )
 
 /** The Plus-only forecast slot. Locked users see a compact prompt, never a full-screen paywall. */
@@ -80,8 +83,13 @@ class CrowdInsightsViewModel @Inject constructor(
     private var forecastJob: Job? = null
     private var placeJob: Job? = null
 
+    /** Newest `/crowds/conditions` value and community band; kept until the place row exists. */
+    private var latestCrowd: CrowdCondition? = null
+    private var community: CommunityBand? = null
+
     init {
         loadPlace()
+        loadCrowd()
         viewModelScope.launch {
             plusGate.access(PlusFeature.CROWD_PREDICTIONS).distinctUntilChanged().collect { next ->
                 access = next
@@ -114,11 +122,9 @@ class CrowdInsightsViewModel @Inject constructor(
                     is DataResult.Success -> {
                         val d = result.data
                         _state.update { current ->
-                            // Keep a fresher /crowds/conditions value once it has arrived.
-                            val known = (current.place as? UiState.Content)?.data?.crowd
                             current.copy(
                                 place = UiState.Content(
-                                    InsightsPlace(d.name, known ?: d.crowd, d.openingHours.timezone),
+                                    InsightsPlace(d.name, latestCrowd ?: d.crowd, d.openingHours.timezone, community),
                                     result.freshness,
                                 ),
                             )
@@ -130,13 +136,32 @@ class CrowdInsightsViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * Shows the cached value at once, then asks once for this destination (`fetch=demand`). This runs
+     * once per sheet instance; a failed request keeps what is on screen.
+     */
+    private fun loadCrowd() {
         viewModelScope.launch {
-            val conditions = crowd.conditions(listOf(destinationId))
-            val current = (conditions as? DataResult.Success)?.data?.get(destinationId) ?: return@launch
-            _state.update { s ->
-                val place = (s.place as? UiState.Content) ?: return@update s
-                s.copy(place = place.copy(data = place.data.copy(crowd = current)))
-            }
+            (crowd.conditions(listOf(destinationId)) as? DataResult.Success)?.data?.get(destinationId)?.let(::showCrowd)
+            (crowd.requestCondition(destinationId) as? DataResult.Success)?.data?.let(::showCrowd)
+        }
+        viewModelScope.launch {
+            community = (crowd.communityPresence(destinationId) as? DataResult.Success)?.data ?: return@launch
+            updatePlace { it.copy(community = community) }
+        }
+    }
+
+    private fun showCrowd(condition: CrowdCondition) {
+        latestCrowd = condition
+        updatePlace { it.copy(crowd = condition) }
+    }
+
+    private fun updatePlace(change: (InsightsPlace) -> InsightsPlace) {
+        _state.update { s ->
+            val place = (s.place as? UiState.Content) ?: return@update s
+            s.copy(place = place.copy(data = change(place.data)))
         }
     }
 

@@ -1,8 +1,8 @@
 # Pinned canonical API contract (owner: Kiro Cloud). Android never edits ../contracts/.
 # verifyContractPin fails the build if the file at `source` (CRLF normalised to LF) does not match `sha256`.
-# 0.9.0 is frozen (2026-12-26): a contract change needs a new version.
+# 0.11.0 is frozen (2026-12-27, Sprint 4 closure): a contract change needs a new version.
 source=../contracts/openapi.yaml
-version=0.9.0
-sha256=55ac846daee17aa99cc46bf7c15447cd394efbbffff9d16a891002a1e964ac28
-published_by=ROVA backend scripts/export_openapi.py (0.9.0 venue presence and geofence cells; 0.8.0 BestTime crowd data; 0.7.0 Quiet Nearby attributions)
-pinned_at=2026-12-26
+version=0.11.0
+sha256=1c0c4f33d3bc3774329eb31291e5e0519556d92a4af84151f23236aa36a668aa
+published_by=ROVA backend scripts/export_openapi.py (0.11.0 quiet-nearby fetch defaults to cache; 0.10.0 typical-this-hour and quiet-nearby fetch; 0.9.0 venue presence and geofence cells; 0.8.0 BestTime crowd data; 0.7.0 Quiet Nearby attributions)
+pinned_at=2026-12-27

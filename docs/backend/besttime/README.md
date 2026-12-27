@@ -77,8 +77,9 @@ BestTime disabled, or lower the monthly limits to the unspent Sprint 2 allowance
 1. Lists, map viewports (`/crowds/conditions?bbox`), `/crowds/heatmap`, search, discovery, imports and migrations
    read the cache only. They cannot reach the provider (the service is not called on those paths).
 2. Paid calls only via `fetch=demand` on `GET /crowds/conditions` (exactly one `destination_id`),
-   `GET /crowds/typical-week?fetch=demand`, and `GET /quiet-nearby?destination_id=` (origin + at most
-   `ROVA_BESTTIME_QUIET_NEARBY_MAX_ENRICHMENTS` = 3 candidates without current evidence).
+   `GET /crowds/typical-week?fetch=demand`, and `GET /quiet-nearby?destination_id=…&fetch=demand` (origin + at most
+   `ROVA_BESTTIME_QUIET_NEARBY_MAX_ENRICHMENTS` = 3 candidates without current evidence). An omitted `fetch` means
+   `cache` on all three (on Quiet Nearby since contract 0.11.0), so Android builds older than Sprint 4 get cached data only.
 3. Mapping: existing validated mapping, or a free alias reuse (another destination that is the same real place),
    or one `forecast_new` with name + `locality, admin_region, country` from OSM data (no paid geocoding, no invented
    address). The answer is validated (`matching.evaluate`: distance by size class and boundary, name similarity
@@ -179,3 +180,14 @@ Defaults equal the founder-approved Sprint 2 validation allowance. Raising any l
 Final draft for founder review: `BESTTIME_CLARIFICATION_EMAIL.md` (not sent). Billing reconciliation and the
 behaviour that differs from the documentation: `SPRINT2_REPORT.md` § 2. Android: `KIRO_LOCAL_PROMPT_0.8.0.md`.
 Catalogue backup and restore: `../DATABASE_RESTORE.md`. BestTime unavailability never removes or hides a ROVA venue.
+
+## 9. Sprint 4 changes (implemented on branch, not merged)
+
+Rules and results: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md` (sections 3 to 6). Decision: ADR-B034
+(`docs/ARCHITECTURE_DECISIONS.md`). Cost projection: `docs/backend/INFRASTRUCTURE_COST_POLICY.md` § 14.4.
+
+* Typical-week fallback inside an `unavailable` condition (`typical`), labelled as a usual pattern, never as live.
+* `typically_closed` from the cached week when no provider reading is unexpired.
+* 30-minute backoff after a failed live call; unsupported venues retried only when their query changes.
+* Quiet Nearby: cache first, at most three enrichment slots and 12 credits per request, one provider run per origin per hour,
+  `fetch=cache` for carousel pages. The slot rule is approved by the founder (S4-D1, 2026-12-27).

@@ -110,7 +110,8 @@ class DestinationViewModelTest {
             occupancyPercent = null, asOf = now.minusSeconds(3600), validUntil = now.minusSeconds(60), basis = CrowdBasis.SIMULATED,
         )
         val d = crowdDisplay(c, now)
-        assertEquals(CrowdLevel.LOW, d.level)
+        // Contract 0.10.0 freeze: an expired value is no longer shown as a current level.
+        assertNull(d.level)
         assertTrue(d.simulated)
         assertTrue(d.stale)
         assertFalse(crowdDisplay(c.copy(basis = CrowdBasis.AUTHORIZED_SOURCE), now).simulated)

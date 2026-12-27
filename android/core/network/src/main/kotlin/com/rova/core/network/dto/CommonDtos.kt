@@ -157,6 +157,18 @@ data class CrowdConditionDto(
     @SerialName("source") val source: CrowdSourceDto? = null,
     @SerialName("relative_busyness") val relativeBusyness: Int? = null,
     @SerialName("retrieved_at") val retrievedAt: String? = null,
+    /** Usual pattern for this hour, never current; only when unavailable (0.10.0). */
+    @SerialName("typical") val typical: TypicalNowDto? = null,
+)
+
+@Serializable
+@SerialName("TypicalNow")
+data class TypicalNowDto(
+    @SerialName("level") val level: CrowdLevelDto,
+    @SerialName("relative_busyness") val relativeBusyness: Int,
+    @SerialName("hour_start") val hourStart: String,
+    @SerialName("valid_until") val validUntil: String,
+    @SerialName("retrieved_at") val retrievedAt: String,
 )
 
 @Serializable

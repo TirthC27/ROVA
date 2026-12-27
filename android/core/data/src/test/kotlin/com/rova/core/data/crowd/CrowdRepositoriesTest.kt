@@ -9,6 +9,7 @@ import com.rova.core.data.testing.error
 import com.rova.core.data.testing.json
 import com.rova.core.data.testing.noContent
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.GeoBounds
@@ -88,10 +89,30 @@ class CrowdRepositoriesTest {
                     """"availability":"no_candidates","freshness":${Fixtures.freshness()}}""",
             ),
         )
-        assertTrue(repository.quietNearby(AreaSelection.None, referenceDestinationId = "d1") is DataResult.Success)
-        assertEquals("d1", h.takeRequest().url.queryParameter("destination_id"))
-        assertTrue(repository.quietNearby(AreaSelection.None) is DataResult.Failure)
+        assertTrue(repository.quietNearby(AreaSelection.None, referenceDestinationId = "d1", fetch = CrowdFetch.CACHE) is DataResult.Success)
+        val cached = h.takeRequest().url
+        assertEquals("d1", cached.queryParameter("destination_id"))
+        assertEquals("cache", cached.queryParameter("fetch"))
+        assertTrue(repository.quietNearby(AreaSelection.None, null, CrowdFetch.CACHE) is DataResult.Failure)
         assertEquals(2, server.requestCount)
+
+        // The server's default is `cache`, so the hero's demand must be on the wire.
+        server.enqueue(
+            json(
+                200,
+                """{"origin":{"lat":15.0,"lon":74.0},"origin_destination_id":"d1","origin_crowd":null,"alternatives":[],""" +
+                    """"availability":"no_candidates","freshness":${Fixtures.freshness()}}""",
+            ),
+        )
+        repository.quietNearby(AreaSelection.None, referenceDestinationId = "d1", fetch = CrowdFetch.DEMAND)
+        assertEquals("demand", h.takeRequest().url.queryParameter("fetch"))
+
+        server.enqueue(json(200, Fixtures.conditions("d1")))
+        repository.conditions(listOf("d1"))
+        assertEquals(null, h.takeRequest().url.queryParameter("fetch"))
+        server.enqueue(json(200, Fixtures.conditions("d1")))
+        repository.requestCondition("d1")
+        assertEquals("demand", h.takeRequest().url.queryParameter("fetch"))
 
         server.enqueue(error(403, ApiErrorCodes.PLUS_REQUIRED))
         val forecast = repository.forecast("d1", PredictionDay.TOMORROW) as DataResult.Failure

@@ -20,6 +20,15 @@
     <string name="rova_ds_crowd_unknown">Crowd data unavailable</string>
     <string name="rova_ds_crowd_estimated">estimated</string>
     <string name="rova_ds_crowd_predicted">predicted</string>
+    <string name="rova_ds_crowd_live">Live crowd activity</string>
+    <string name="rova_ds_crowd_live_level">Live: %1$s</string>
+    <string name="rova_ds_crowd_typically_quiet">Typically quiet</string>
+    <string name="rova_ds_crowd_typically_moderate">Typically moderate</string>
+    <string name="rova_ds_crowd_typically_busy">Typically busy</string>
+    <string name="rova_ds_crowd_closed">Closed now</string>
+    <string name="rova_ds_crowd_typically_closed">Usually closed at this hour</string>
+    <string name="rova_ds_crowd_temporarily_unavailable">Live data temporarily unavailable</string>
+    <string name="rova_ds_crowd_besttime_credit" translatable="false">BestTime.app</string>
     <string name="rova_ds_photo_unavailable">Photo unavailable</string>
     <string name="rova_ds_progress">Page %1$d of %2$d</string>
     <!-- Header controls -->

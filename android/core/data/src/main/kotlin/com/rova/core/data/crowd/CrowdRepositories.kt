@@ -8,8 +8,10 @@ import com.rova.core.data.cache.isServableFromCache
 import com.rova.core.data.cache.mapSafely
 import com.rova.core.data.repository.CrowdRepository
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
@@ -76,12 +78,28 @@ internal class NetworkCrowdRepository @Inject constructor(
     override suspend fun heatmap(bounds: GeoBounds): DataResult<List<CrowdHeatCell>> =
         safeApiCall({ service.getCrowdHeatmap(bounds.toBboxQuery()) }) { it.toDomain() }
 
-    override suspend fun quietNearby(area: AreaSelection, referenceDestinationId: EntityId?): DataResult<QuietNearbyResult> {
+    override suspend fun requestCondition(destinationId: EntityId): DataResult<CrowdCondition> {
+        val ids = listOf(destinationId)
+        return safeApiCall({ service.getCrowdConditions(destinationIds = ids, fetch = CrowdFetch.DEMAND.toQuery()) }) {
+            it.toDomain(ids).getValue(destinationId)
+        }
+    }
+
+    override suspend fun communityPresence(destinationId: EntityId): DataResult<CommunityBand?> =
+        safeApiCall({ service.getCommunityPresence(destinationId) }) { it.toDomainOrNull() }
+
+    override suspend fun quietNearby(
+        area: AreaSelection,
+        referenceDestinationId: EntityId?,
+        fetch: CrowdFetch,
+    ): DataResult<QuietNearbyResult> {
         if (referenceDestinationId != null) {
-            return safeApiCall({ service.getQuietNearby(destinationId = referenceDestinationId) }) { it.toDomain() }
+            return safeApiCall({ service.getQuietNearby(destinationId = referenceDestinationId, fetch = fetch.toQuery()) }) {
+                it.toDomain()
+            }
         }
         val query = AreaQuery.pointOnly(area) ?: return AreaQuery.locationRequired
-        return safeApiCall({ service.getQuietNearby(lat = query.lat, lon = query.lon) }) { it.toDomain() }
+        return safeApiCall({ service.getQuietNearby(lat = query.lat, lon = query.lon, fetch = fetch.toQuery()) }) { it.toDomain() }
     }
 
     override suspend fun forecast(destinationId: EntityId, day: PredictionDay): DataResult<CrowdForecast> =

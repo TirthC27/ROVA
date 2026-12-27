@@ -222,10 +222,14 @@ async def _manifest(session: AsyncSession, region_id: uuid.UUID, kind: str) -> P
         data_as_of=pkg.data_as_of,
         entitlement=pkg.entitlement,
         attribution=Attribution(
-            text=src.attribution_text + "".join(
-                " ? " + a.details["attribution"] for a in assets
+            text=src.attribution_text
+            + "".join(
+                " ? " + a.details["attribution"]
+                for a in assets
                 if a.role in {"relief", "routing"} and a.details and isinstance(a.details.get("attribution"), str)
-            ), license_name=src.license_name, license_url=src.license_url,
+            ),
+            license_name=src.license_name,
+            license_url=src.license_url,
         ),
         assets=out_assets,
         offline_policy=OfflinePolicy(

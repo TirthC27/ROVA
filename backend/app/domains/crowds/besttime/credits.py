@@ -92,20 +92,6 @@ def _month_start(now: datetime) -> datetime:
 _COUNTED = func.coalesce(BestTimeUsage.charged_credits, BestTimeUsage.reserved_credits)
 
 
-async def usage_since(session: AsyncSession, since: datetime) -> dict[str, int]:
-    rows = (
-        await session.execute(
-            select(BestTimeUsage.bucket, func.sum(_COUNTED))
-            .where(BestTimeUsage.created_at >= since)
-            .group_by(BestTimeUsage.bucket)
-        )
-    ).all()
-    out = {"forecast": 0, "query": 0}
-    for bucket, n in rows:
-        out[bucket] = int(n or 0)
-    return out
-
-
 def limits() -> dict[str, dict[str, int]]:
     s = get_settings()
     return {
@@ -120,8 +106,22 @@ def limits() -> dict[str, dict[str, int]]:
 
 async def budget_state(session: AsyncSession, now: datetime | None = None) -> dict[str, dict[str, dict[str, int]]]:
     now = now or utcnow()
-    day = await usage_since(session, _day_start(now))
-    month = await usage_since(session, _month_start(now))
+    day = {"forecast": 0, "query": 0}
+    month = dict(day)
+    # One statement for both periods (today is always inside the month), so both sums read the same snapshot.
+    rows = (
+        await session.execute(
+            select(
+                BestTimeUsage.bucket,
+                func.sum(_COUNTED).filter(BestTimeUsage.created_at >= _day_start(now)),
+                func.sum(_COUNTED),
+            )
+            .where(BestTimeUsage.created_at >= _month_start(now))
+            .group_by(BestTimeUsage.bucket)
+        )
+    ).all()
+    for bucket, today, this_month in rows:
+        day[bucket], month[bucket] = int(today or 0), int(this_month or 0)
     lim = limits()
     month_total = month["forecast"] + month["query"]
     return {

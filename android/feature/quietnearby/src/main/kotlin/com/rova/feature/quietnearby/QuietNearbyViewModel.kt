@@ -17,6 +17,7 @@ import com.rova.core.model.AreaSelection
 import com.rova.core.model.Attribution
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.EntityId
@@ -29,6 +30,7 @@ import com.rova.core.model.QuietNearbyAvailability
 import com.rova.core.model.QuietNearbyResult
 import com.rova.core.model.QuietReasonCode
 import com.rova.core.model.QuietVerification
+import com.rova.core.model.displayState
 import com.rova.core.session.SessionRepository
 import com.rova.core.session.SessionState
 import com.rova.core.ui.toUiState
@@ -44,6 +46,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.util.Optional
 import javax.inject.Inject
 
@@ -66,7 +69,14 @@ data class AlternativeItem(
     val distanceFromReferenceMeters: Double?,
     /** Shown only with its credit (CC-20); null renders `PhotoUnavailable`. */
     val photo: Photo?,
-)
+    /** The "less crowded" entries of [reasons]; dropped once the evidence expires. */
+    val lessCrowdedReasons: Set<String> = emptySet(),
+) {
+    /** An alternative whose current evidence has expired is shown as unverified, whatever it was. */
+    fun at(now: Instant): AlternativeItem =
+        if (label == AlternativeLabel.UNVERIFIED || crowd.displayState(now).currentLevel != null) this
+        else copy(label = AlternativeLabel.UNVERIFIED, reasons = reasons - lessCrowdedReasons)
+}
 
 /** Contract `QuietNearbyResponse.availability`, plus [UNAVAILABLE] when the request failed. */
 enum class AlternativesStatus { AVAILABLE, UNVERIFIED_ONLY, NONE, UNAVAILABLE }
@@ -136,9 +146,14 @@ class QuietNearbyViewModel @Inject constructor(
     private var loadJob: Job? = null
     private var alertsJob: Job? = null
 
+    /** Set after the first load that reached Quiet Nearby: later automatic reloads are cache-only. */
+    private var hasLoaded = false
+
     init {
         viewModelScope.launch {
-            preferences.areaSelection.distinctUntilChanged().collect { load(it, refreshing = false) }
+            preferences.areaSelection.distinctUntilChanged().collect {
+                load(it, refreshing = false, fetch = if (hasLoaded) CrowdFetch.CACHE else CrowdFetch.DEMAND)
+            }
         }
         viewModelScope.launch {
             wishlist.observeWishlist().map { items -> items.map { it.destination.id }.toSet() }.collect { ids ->
@@ -162,14 +177,15 @@ class QuietNearbyViewModel @Inject constructor(
     }
 
     fun retry() {
-        viewModelScope.launch { load(preferences.areaSelection.first(), refreshing = false) }
+        viewModelScope.launch { load(preferences.areaSelection.first(), refreshing = false, fetch = CrowdFetch.DEMAND) }
     }
 
     fun refresh() {
-        viewModelScope.launch { load(preferences.areaSelection.first(), refreshing = true) }
+        viewModelScope.launch { load(preferences.areaSelection.first(), refreshing = true, fetch = CrowdFetch.DEMAND) }
     }
 
-    private fun load(selection: AreaSelection, refreshing: Boolean) {
+    /** [fetch] applies to the hero only. Prefetched carousel pages are always cache-only. */
+    private fun load(selection: AreaSelection, refreshing: Boolean, fetch: CrowdFetch) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _state.update {
@@ -197,7 +213,8 @@ class QuietNearbyViewModel @Inject constructor(
             // The reference hero is a photo card: prefer the top-ranked favourite with a credited
             // photo, otherwise the top favourite (shown with the honest "photo unavailable" state).
             val hero = nearby.firstOrNull { it.coverPhoto?.hasCredit() == true } ?: nearby.firstOrNull()
-            val quiet = crowd.quietNearby(area, hero?.id)
+            val quiet = crowd.quietNearby(area, hero?.id, fetch)
+            if (quiet is DataResult.Success) hasLoaded = true
             val content = buildContent(
                 areaName = feed.place?.name ?: (area as? AreaSelection.Manual)?.area?.name ?: feed.area?.name,
                 simulated = simulated,
@@ -223,7 +240,7 @@ class QuietNearbyViewModel @Inject constructor(
                         simulated = simulated,
                         hero = place,
                         favourites = nearby.filter { it.id != place.id },
-                        quiet = crowd.quietNearby(area, place.id),
+                        quiet = crowd.quietNearby(area, place.id, CrowdFetch.CACHE),
                         feedAttributions = feed.attributions,
                     )
                     publishPage(withPhotos(page, nearby))
@@ -258,13 +275,12 @@ class QuietNearbyViewModel @Inject constructor(
         }
         val enriched = content.alternatives.map { item ->
             item.copy(photo = item.photo ?: photos[item.id] ?: found[item.id])
-        }.sortedByDescending { it.photo != null }
+        }.sortedWith(compareBy({ it.label == AlternativeLabel.UNVERIFIED }, { it.photo == null }))
         // An already quiet origin may have no strictly quieter match. A nearby, currently
         // low favourite is a useful non-comparative option without changing verification.
         val other = if (content.alternativesStatus == AlternativesStatus.UNVERIFIED_ONLY &&
             enriched.none { it.photo != null }) content.favourites.firstOrNull { place ->
-            val facts = crowdFacts(place.crowd)
-            facts.level == CrowdLevel.LOW && !facts.stale && photos[place.id] != null && place.distanceMeters != null
+            crowdFacts(place.crowd).level == CrowdLevel.LOW && photos[place.id] != null && place.distanceMeters != null
         } else null
         if (other == null) return content.copy(alternatives = enriched)
         val low = AlternativeItem(
@@ -432,9 +448,9 @@ internal fun buildContent(
  * Maps an alternative without inventing anything. A verified label also needs usable current
  * evidence on the alternative itself; otherwise it is downgraded to [AlternativeLabel.UNVERIFIED].
  */
-internal fun QuietAlternative.toItem(): AlternativeItem {
+internal fun QuietAlternative.toItem(now: Instant = Instant.now()): AlternativeItem {
     val condition = destination.crowd
-    val usable = condition?.isUsable == true
+    val usable = condition.displayState(now).currentLevel != null
     val label = when (verification) {
         QuietVerification.VERIFIED_QUIETER -> if (usable) AlternativeLabel.QUIETER else AlternativeLabel.UNVERIFIED
         QuietVerification.VERIFIED_LOW ->
@@ -458,6 +474,7 @@ internal fun QuietAlternative.toItem(): AlternativeItem {
         distanceMeters = destination.distanceMeters,
         distanceFromReferenceMeters = distanceFromOriginMeters,
         photo = destination.coverPhoto?.takeIf { it.hasCredit() },
+        lessCrowdedReasons = reasons.filter { it.code == QuietReasonCode.LESS_CROWDED }.map { it.text.trim() }.toSet(),
     )
 }
 

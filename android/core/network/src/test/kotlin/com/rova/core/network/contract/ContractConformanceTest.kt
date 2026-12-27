@@ -30,7 +30,7 @@ class ContractConformanceTest {
 
     @Test
     fun pinnedContractIsCanonical060() {
-        assertEquals("0.9.0", contract.version)
+        assertEquals("0.11.0", contract.version)
         assertEquals(contract.version, contract.pinnedVersion)
         assertTrue(contract.sourceFile.path.replace('\\', '/').endsWith("contracts/openapi.yaml"))
     }

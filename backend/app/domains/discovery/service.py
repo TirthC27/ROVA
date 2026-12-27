@@ -155,6 +155,10 @@ async def _photos(
     return out
 
 
+async def primary_photos(session: AsyncSession, dest_ids: list[uuid.UUID]) -> dict[uuid.UUID, DestinationPhoto]:
+    return {d: p[0] for d, p in (await _photos(session, dest_ids, primary_only=True)).items()}
+
+
 def photo_out(p: DestinationPhoto, src: DataSource) -> Photo:
     return Photo(
         id=p.id,
@@ -291,6 +295,15 @@ async def destination_detail(
         )
     lat, lon = summary.location.lat, summary.location.lon
     related = await summaries(session, list(rel_rows))
+    attributions = await attributions_for(
+        session,
+        [d, *(r[0] for r in rel_rows)],
+        source_ids={x for x in (d.description_source_id, d.hours_source_id) if x},
+    )
+    if summary.crowd is not None and summary.crowd.source == "besttime":
+        from app.domains.crowds.besttime import service as besttime
+
+        attributions.append(await besttime.attribution(session))
     return DestinationDetail(
         **summary.model_dump(),
         description=d.description,
@@ -303,11 +316,7 @@ async def destination_detail(
         in_wishlist=in_wishlist,
         updated_at=d.updated_at,
         venue=await venue_info(session, d),
-        attributions=await attributions_for(
-            session,
-            [d, *(r[0] for r in rel_rows)],
-            source_ids={x for x in (d.description_source_id, d.hours_source_id) if x},
-        ),
+        attributions=attributions,
     )
 
 

@@ -12,6 +12,20 @@ CrowdLevel = Literal["low", "moderate", "high"]
 Confidence = Literal["low", "medium", "high"]
 
 
+class TypicalNow(ApiModel):
+    """The provider's usual pattern for the current venue-local hour. Never a current reading."""
+
+    level: CrowdLevel
+    relative_busyness: int = Field(
+        ge=1,
+        le=100,
+        description="Typical busyness as a percentage of this venue's own busiest typical hour. Not a visitor count.",
+    )
+    hour_start: datetime = Field(description="Start of the venue-local hour, in UTC.")
+    valid_until: datetime = Field(description="End of that hour.")
+    retrieved_at: datetime = Field(description="When ROVA retrieved the typical week.")
+
+
 class CrowdCondition(ApiModel):
     """Crowd contract. `unavailable` means *no reliable evidence*; it never means quiet or zero visitors."""
 
@@ -34,12 +48,16 @@ class CrowdCondition(ApiModel):
     )
     confidence: Confidence | None
     reason: str | None = Field(
-        description="Why data is unavailable, e.g. insufficient_sample, no_recent_data, insufficient_history, stale."
+        description="Why data is unavailable, e.g. insufficient_sample, no_recent_data, insufficient_history, stale. "
+        "closed = the provider's live reading says closed; typically_closed = the typical week shows the venue "
+        "closed at this hour (usual pattern, not a current state)."
     )
     as_of: datetime | None
     valid_until: datetime | None
     source: Literal["rova", "besttime"] | None = Field(
-        default=None, description="Who produced this condition. Null for older responses and for unavailable."
+        default=None,
+        description="Who produced this condition. Set for typical and provider-derived unavailable states. Null for "
+        "older responses and for unavailable states with no provider data.",
     )
     relative_busyness: int | None = Field(
         default=None,
@@ -48,8 +66,12 @@ class CrowdCondition(ApiModel):
     )
     retrieved_at: datetime | None = Field(
         default=None,
-        description="When ROVA retrieved the provider data (provider_live only). `as_of` = start of "
-        "the provider's hourly observation window.",
+        description="When ROVA retrieved the provider data: live readings, and closed or unavailable states "
+        "derived from provider data. `as_of` = start of the provider's hourly observation window (provider_live).",
+    )
+    typical: TypicalNow | None = Field(
+        default=None,
+        description="The usual pattern for this hour, only when status is unavailable. Never present it as current.",
     )
 
 
