@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -439,8 +440,12 @@ private fun HoursCard(destination: Destination) {
 }
 
 @Composable
-private fun stringArrayDays(): List<String> =
-    java.time.DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) }
+private fun stringArrayDays(): List<String> {
+    // Read the locale from the configuration, not Locale.getDefault(), so that lint (NonObservableLocale) passes
+    // and the labels follow a locale change (Sprint 4.5 DEF-15).
+    val locale = LocalConfiguration.current.locales[0]
+    return java.time.DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.SHORT, locale) }
+}
 
 @Composable
 private fun InfoCard(title: String, content: @Composable () -> Unit) {
