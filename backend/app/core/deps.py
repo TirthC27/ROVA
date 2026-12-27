@@ -92,6 +92,8 @@ async def optional_user(
 
 CurrentUser = Annotated[Principal, Depends(current_user)]
 OptionalUser = Annotated[Principal | None, Depends(optional_user)]
+# `openapi_extra` for OptionalUser routes: FastAPI appends the empty requirement, so the token reads as optional.
+OPTIONAL_AUTH_OPENAPI: dict = {"security": [{}]}
 
 
 async def plus_user(p: CurrentUser, session: DB) -> Principal:

@@ -16,7 +16,7 @@ from sqlalchemy.orm import defer
 
 from app.core.config import get_settings
 from app.core.db import get_sessionmaker, utcnow
-from app.core.deps import DB, CurrentUser, OptionalUser, PlusUser, ServiceCaller, service_scope
+from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, CurrentUser, OptionalUser, PlusUser, ServiceCaller, service_scope
 from app.core.errors import ApiError, ErrorResponse, FieldError, conflict, forbidden, not_configured, not_found
 from app.core.geo import bbox_envelope, lat_expr, lon_expr, parse_bbox
 from app.core.ratelimit import Limit, client_ip, enforce
@@ -148,6 +148,7 @@ def _with_reason(c: CrowdConditionOut, outcome: besttime.Outcome) -> CrowdCondit
     response_model=ConditionsResponse,
     responses=E,
     operation_id="getCrowdConditions",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Current crowd conditions (free)",
 )
 async def get_conditions(
@@ -221,6 +222,7 @@ async def get_conditions(
     response_model=TypicalWeekResponse,
     responses=E,
     operation_id="getTypicalWeek",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Typical weekly busyness by hour (provider pattern, not live)",
 )
 async def typical_week(
@@ -514,6 +516,7 @@ async def _fetch_quiet_nearby(
     response_model=QuietNearbyResponse,
     responses=E,
     operation_id="getQuietNearby",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Quieter alternatives near a destination or location (free)",
 )
 async def quiet_nearby(

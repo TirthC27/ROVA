@@ -92,8 +92,8 @@
 | POST | `/api/v1/crowds/observations` | user | `submitCrowdObservations` | ObservationBatch | ObservationResult |  | 60 fixes/h per user | Location fixes for anonymised crowd intelligence (automatic while location is authorized) |
 | POST | `/api/v1/crowds/presence` | user | `submitPresenceEvent` | PresenceEventIn | PresenceEventResult |  | 30/h per user | Confirm or reconfirm presence inside an eligible venue (no coordinates) |
 | GET | `/api/v1/crowds/presence` | public | `getCommunityPresence` | - (query: destination_id) | CommunityPresence |  | 120/h per IP | Aggregated recent ROVA participant presence at one venue (public display disabled by default) |
-| GET | `/api/v1/crowds/conditions` | user | `getCrowdConditions` | - (query: destination_id, bbox, fetch) | ConditionsResponse |  |  | Current crowd conditions (free) |
-| GET | `/api/v1/crowds/typical-week` | user | `getTypicalWeek` | - (query: destination_id, fetch) | TypicalWeekResponse |  |  | Typical weekly busyness by hour (provider pattern, not live) |
+| GET | `/api/v1/crowds/conditions` | public+ | `getCrowdConditions` | - (query: destination_id, bbox, fetch) | ConditionsResponse |  |  | Current crowd conditions (free) |
+| GET | `/api/v1/crowds/typical-week` | public+ | `getTypicalWeek` | - (query: destination_id, fetch) | TypicalWeekResponse |  |  | Typical weekly busyness by hour (provider pattern, not live) |
 | GET | `/api/v1/crowds/heatmap` | public | `getCrowdHeatmap` | - (query: bbox) | HeatmapResponse |  |  | Anonymised venue-level crowd map for a bounding box |
 | GET | `/api/v1/crowds/predictions` | plus | `getCrowdPredictions` | - (query: destination_id, day) | PredictionResponse |  |  | ROVA Plus: expected crowd by hour and best time to visit |
 | GET | `/api/v1/quiet-nearby` | public+ | `getQuietNearby` | - (query: destination_id, lat, lon, radius_m, limit, fetch) | QuietNearbyResponse |  |  | Quieter alternatives near a destination or location (free) |

@@ -3,6 +3,6 @@
 # A contract change needs a new version.
 source=../contracts/openapi.yaml
 version=0.12.0
-sha256=f07b6a713aa551703830d3eb41f7c709533e2af2d9d472b6d1a6a1e6cfc7d026
+sha256=4a1a37e3de9a22bc45e989d48bd36d26bf2ebc75b3bf2d39e87302e362b1a5fc
 published_by=ROVA backend scripts/export_openapi.py (0.12.0 presence consent_generation; 0.11.0 quiet-nearby fetch defaults to cache; 0.10.0 typical-this-hour and quiet-nearby fetch; 0.9.0 venue presence and geofence cells; 0.8.0 BestTime crowd data; 0.7.0 Quiet Nearby attributions)
 pinned_at=2026-12-29

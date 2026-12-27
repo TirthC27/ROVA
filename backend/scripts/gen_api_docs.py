@@ -17,16 +17,6 @@ OUT = Path(__file__).resolve().parents[2] / "docs" / "backend" / "API_ROUTES.md"
 
 # Access levels that cannot be inferred from the OpenAPI security block alone.
 PLUS = {"getHiddenGems", "getCrowdPredictions", "getTerrainManifest"}
-OPTIONAL_AUTH = {
-    "getPhoto",
-    "getExplore",
-    "getDestination",
-    "getLocalAwareness",
-    "getQuietNearby",
-    "getCommunityFootprints",
-    "listPlans",
-    "createSupportRequest",
-}
 REVIEWER = {
     "adminListCreatorApplications",
     "adminApproveCreator",
@@ -174,7 +164,7 @@ def access(op_id: str, op: dict, path: str) -> str:
         return "service"
     if op_id in PLUS:
         return "plus"
-    if op_id in OPTIONAL_AUTH:
+    if {} in op.get("security", []):
         return "public+"
     if op_id == "billingWebhook":
         return "Pub/Sub OIDC"

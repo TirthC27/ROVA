@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import utcnow
-from app.core.deps import DB, CurrentUser, OptionalUser
+from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, CurrentUser, OptionalUser
 from app.core.errors import ApiError, ErrorResponse, forbidden, not_found
 from app.core.geo import distance_m, within_radius
 from app.core.idempotency import run_idempotent
@@ -363,6 +363,7 @@ async def delete_footprint(footprint_id: uuid.UUID, p: CurrentUser, session: DB)
     response_model=CommunityFootprintPage,
     responses=E,
     operation_id="getCommunityFootprints",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Anonymous community footprints near a place",
 )
 async def community(

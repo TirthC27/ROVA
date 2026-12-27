@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from pydantic import Field
 
 from app.core.config import get_settings
-from app.core.deps import DB, CurrentUser, OptionalUser
+from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, CurrentUser, OptionalUser
 from app.core.errors import ApiError, ErrorResponse, not_found
 from app.core.models import MediaUpload
 from app.core.schemas import ApiModel
@@ -76,6 +76,7 @@ async def upload(
     responses={200: {"content": {"image/jpeg": {}}}, **E},
     response_class=FileResponse,
     operation_id="getPhoto",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Photo bytes (approved: public; pending: uploader only)",
 )
 async def get_photo(media_id: uuid.UUID, session: DB, p: OptionalUser) -> FileResponse:

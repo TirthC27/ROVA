@@ -29,19 +29,6 @@ from sprint4_5_journeys import ANCHORS, API, Run, drive  # noqa: E402
 # Distinctive values that must never appear in the server log.
 MARK_LAT, MARK_LON = "18.93987654", "72.83554321"
 NIL = "00000000-0000-4000-8000-000000000000"
-# Public by design with optional sign-in; the OpenAPI document still lists BearerAuth on them without `{}`.
-OPTIONAL_AUTH = {
-    ("GET", "/api/v1/explore"),
-    ("GET", f"/api/v1/destinations/{NIL}"),
-    ("GET", "/api/v1/local-awareness"),
-    ("GET", "/api/v1/crowds/conditions"),
-    ("GET", "/api/v1/crowds/typical-week"),
-    ("GET", "/api/v1/quiet-nearby"),
-    ("GET", "/api/v1/footprints/community"),
-    ("GET", f"/api/v1/media/{NIL}"),
-    ("POST", "/api/v1/support"),
-    ("GET", "/api/v1/plans"),
-}
 
 
 def operations() -> list[tuple[str, str, bool]]:
@@ -65,7 +52,7 @@ def cursor(data: dict) -> str:
 
 async def auth(x: Run) -> None:
     ops = operations()
-    protected = [(m, p) for m, p, required in ops if required and (m, p) not in OPTIONAL_AUTH]
+    protected = [(m, p) for m, p, required in ops if required]
     for label, headers in (("no token", {}), ("garbage token", {"Authorization": "Bearer abc.def.ghi"})):
         wrong = []
         for i, (method, path) in enumerate(protected):

@@ -7,7 +7,7 @@ from fastapi import APIRouter, Header, Query, Request, Response
 from sqlalchemy import select
 
 from app.core.config import get_settings
-from app.core.deps import DB, OptionalUser, PlusUser
+from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, OptionalUser, PlusUser
 from app.core.errors import ApiError, ErrorResponse, FieldError, not_found
 from app.core.geo import parse_bbox, validate_radius
 from app.core.ratelimit import Limit as RateLimit
@@ -80,6 +80,7 @@ async def _resolve_origin(session: DB, lat: float | None, lon: float | None, pla
     response_model=ExploreResponse,
     responses=E,
     operation_id="getExplore",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Explore home: Nearby Favourites and discovery around a location or place",
 )
 async def explore(
@@ -347,6 +348,7 @@ async def get_destination_boundary(
     response_model=DestinationDetail,
     responses=E,
     operation_id="getDestination",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Destination details with photos, hours, crowd and related",
 )
 async def get_destination(destination_id: uuid.UUID, session: DB, p: OptionalUser) -> DestinationDetail:

@@ -505,6 +505,7 @@ paths:
       operationId: getExplore
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: lat
         in: query
@@ -936,6 +937,7 @@ paths:
       operationId: getDestination
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: destination_id
         in: path
@@ -1085,6 +1087,7 @@ paths:
       operationId: getLocalAwareness
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: place_id
         in: query
@@ -1697,6 +1700,7 @@ paths:
       operationId: getCrowdConditions
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: destination_id
         in: query
@@ -1790,6 +1794,7 @@ paths:
       operationId: getTypicalWeek
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: destination_id
         in: query
@@ -1989,6 +1994,7 @@ paths:
       operationId: getQuietNearby
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: destination_id
         in: query
@@ -3034,6 +3040,7 @@ paths:
       operationId: getCommunityFootprints
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: lat
         in: query
@@ -3445,6 +3452,7 @@ paths:
       operationId: getPhoto
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: media_id
         in: path
@@ -3782,6 +3790,7 @@ paths:
       operationId: createSupportRequest
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: Idempotency-Key
         in: header
@@ -3827,6 +3836,7 @@ paths:
       operationId: listPlans
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: market
         in: query
