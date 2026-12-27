@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.core.bodylimit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.db import dispose_engine, get_sessionmaker
 from app.core.errors import install_error_handlers
@@ -71,6 +72,7 @@ def create_app() -> FastAPI:
         servers=[{"url": "/", "description": "Same origin"}],
     )
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(BodyLimitMiddleware, api_max_bytes=s.api_max_body_bytes, media_max_bytes=s.media_max_bytes)
     if s.cors_allow_origins:
         app.add_middleware(
             CORSMiddleware,

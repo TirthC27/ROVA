@@ -49,7 +49,16 @@ def get_engine() -> AsyncEngine:
             pool_size=s.db_pool_size,
             max_overflow=s.db_max_overflow,
             pool_pre_ping=True,
-            connect_args={"server_settings": {"application_name": "rova-api", "timezone": "UTC"}},
+            # Bound parameters (which may hold positions or user text) never appear in error logs (E-02).
+            hide_parameters=True,
+            connect_args={
+                "command_timeout": s.db_command_timeout_seconds,
+                "server_settings": {
+                    "application_name": "rova-api",
+                    "timezone": "UTC",
+                    "statement_timeout": str(s.db_statement_timeout_ms),
+                },
+            },
         )
         _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
     return _engine

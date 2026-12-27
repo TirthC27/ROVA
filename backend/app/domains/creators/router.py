@@ -14,7 +14,14 @@ from app.core.deps import DB, CurrentUser
 from app.core.errors import ApiError, ErrorResponse, conflict, forbidden, not_found
 from app.core.idempotency import run_idempotent
 from app.core.ratelimit import Limit, enforce
-from app.core.schemas import ApiModel, decode_cursor, encode_cursor
+from app.core.schemas import (
+    ApiModel,
+    cursor_int,
+    cursor_time,
+    cursor_uuid,
+    decode_cursor,
+    encode_cursor,
+)
 from app.domains.billing.service import has_active_plus
 from app.domains.creators import catalogue, points, service
 from app.domains.creators.models import (
@@ -306,8 +313,8 @@ async def referrals(
     if cur:
         q = q.where(
             or_(
-                ReferralAttribution.attributed_at < cur["t"],
-                and_(ReferralAttribution.attributed_at == cur["t"], ReferralAttribution.id < uuid.UUID(cur["id"])),
+                ReferralAttribution.attributed_at < cursor_time(cur),
+                and_(ReferralAttribution.attributed_at == cursor_time(cur), ReferralAttribution.id < cursor_uuid(cur)),
             )
         )
     rows = list(
@@ -344,7 +351,7 @@ async def rewards(
     q = select(PointsLedgerEntry).where(PointsLedgerEntry.user_id == p.user_id)
     cur = decode_cursor(cursor)
     if cur:
-        q = q.where(PointsLedgerEntry.id < int(cur["id"]))
+        q = q.where(PointsLedgerEntry.id < cursor_int(cur, "id"))
     rows = list((await session.scalars(q.order_by(PointsLedgerEntry.id.desc()).limit(limit + 1))).all())
     nxt = None
     if len(rows) > limit:

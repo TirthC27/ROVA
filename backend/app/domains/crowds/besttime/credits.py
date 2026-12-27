@@ -254,9 +254,16 @@ async def reserve(
         await count(session, op, "blocked_cooldown")
         raise Unresolved(op)
     state = await budget_state(session, now)
+    day = state["day"][cost.bucket]
+    month = state["month"][cost.bucket]
+    protected = get_settings().besttime_quiet_nearby_protected_share
+    if protected and cost.bucket == "forecast" and trigger != "quiet_nearby":
+        # Other triggers stop at the unprotected part of the day and month; Quiet Nearby keeps the full caps.
+        day = {**day, "limit": int(day["limit"] * (1 - protected))}
+        month = {**month, "limit": int(month["limit"] * (1 - protected))}
     checks = [
-        (f"day.{cost.bucket}", state["day"][cost.bucket]),
-        (f"month.{cost.bucket}", state["month"][cost.bucket]),
+        (f"day.{cost.bucket}", day),
+        (f"month.{cost.bucket}", month),
         ("month.total", state["month"]["total"]),
     ]
     for scope, v in checks:
@@ -276,6 +283,7 @@ async def reserve(
                 country_code=country_code,
                 status="reserved",
                 reserved_credits=cost.reserve,
+                created_at=now,  # application clock (UTC), so budget windows follow the same time source as the check
             )
             .returning(BestTimeUsage.id)
         )

@@ -16,7 +16,7 @@ from app.core.deps import DB, CurrentUser, OptionalUser
 from app.core.errors import ApiError, ErrorResponse, forbidden, not_found
 from app.core.geo import distance_m, within_radius
 from app.core.idempotency import run_idempotent
-from app.core.schemas import decode_cursor, encode_cursor
+from app.core.schemas import cursor_int, cursor_time, cursor_uuid, decode_cursor, encode_cursor
 from app.domains.creators import points
 from app.domains.creators.models import Creator, PointsLedgerEntry
 from app.domains.discovery import service as discovery
@@ -86,8 +86,8 @@ async def get_wishlist(
     if c:
         q = q.where(
             or_(
-                WishlistItem.updated_at > c["t"],
-                and_(WishlistItem.updated_at == c["t"], WishlistItem.destination_id > uuid.UUID(c["id"])),
+                WishlistItem.updated_at > cursor_time(c),
+                and_(WishlistItem.updated_at == cursor_time(c), WishlistItem.destination_id > cursor_uuid(c)),
             )
         )
     rows = list(
@@ -292,8 +292,8 @@ async def my_footprints(p: CurrentUser, session: DB, limit: Limit = 20, cursor: 
     if c:
         q = q.where(
             or_(
-                FootprintRow.created_at < c["t"],
-                and_(FootprintRow.created_at == c["t"], FootprintRow.id < uuid.UUID(c["id"])),
+                FootprintRow.created_at < cursor_time(c),
+                and_(FootprintRow.created_at == cursor_time(c), FootprintRow.id < cursor_uuid(c)),
             )
         )
     rows = list(
@@ -410,7 +410,7 @@ async def community(
             or_(FootprintRow.destination_id.in_(few), literal("hidden_gem") == any_(FootprintRow.experience_tags))
         )
     c = decode_cursor(cursor)
-    offset = int(c["o"]) if c else 0
+    offset = cursor_int(c, "o") if c else 0
     if sort == "nearby" and lat is not None and lon is not None:
         q = q.order_by(distance_m(Destination.location, lat, lon), FootprintRow.id)
     else:

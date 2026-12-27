@@ -9,6 +9,9 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import DisconnectionError as SQLAlchemyDisconnectionError
+from sqlalchemy.exc import InterfaceError as SQLAlchemyInterfaceError
+from sqlalchemy.exc import OperationalError as SQLAlchemyOperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 log = logging.getLogger("rova.errors")
@@ -105,6 +108,18 @@ def install_error_handlers(app: FastAPI) -> None:
     async def _http(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         code = {404: "not_found", 405: "method_not_allowed", 401: "unauthorized"}.get(exc.status_code, "http_error")
         return JSONResponse(_body(request, code, str(exc.detail)), status_code=exc.status_code)
+
+    @app.exception_handler(SQLAlchemyOperationalError)
+    @app.exception_handler(SQLAlchemyInterfaceError)
+    @app.exception_handler(SQLAlchemyDisconnectionError)
+    async def _database(request: Request, exc: Exception) -> JSONResponse:
+        # Database unavailable or stalled: a retryable 503 that closes the connection (Sprint 4.5 E-05).
+        log.error("database_unavailable", extra={"request_id": _rid(request), "error_class": type(exc).__name__})
+        return JSONResponse(
+            _body(request, "database_unavailable", "The service is temporarily unavailable. Try again shortly."),
+            status_code=503,
+            headers={"Retry-After": "5", "Connection": "close"},
+        )
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:

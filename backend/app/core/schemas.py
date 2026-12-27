@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import base64
 import json
+import math
+import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
@@ -92,6 +94,49 @@ def attributions_field() -> Any:
 def encode_cursor(payload: dict[str, Any]) -> str:
     raw = json.dumps(payload, separators=(",", ":"), default=str).encode()
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def _cursor_error() -> ApiError:
+    return ApiError(400, "invalid_cursor", "The pagination cursor is invalid.")
+
+
+def cursor_time(c: dict[str, Any], key: str = "t") -> datetime:
+    """A timezone-aware ISO timestamp from a decoded cursor. Anything else is `invalid_cursor` (400)."""
+    try:
+        value = datetime.fromisoformat(c[key])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise _cursor_error() from exc
+    if value.tzinfo is None:
+        raise _cursor_error()
+    return value
+
+
+def cursor_uuid(c: dict[str, Any], key: str = "id") -> uuid.UUID:
+    try:
+        return uuid.UUID(str(c[key]))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise _cursor_error() from exc
+
+
+def cursor_int(c: dict[str, Any], key: str) -> int:
+    value = c.get(key)
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise _cursor_error()
+    return value
+
+
+def cursor_float(c: dict[str, Any], key: str) -> float:
+    value = c.get(key)
+    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+        raise _cursor_error()
+    return float(value)
+
+
+def cursor_text(c: dict[str, Any], key: str) -> str:
+    value = c.get(key)
+    if not isinstance(value, str):
+        raise _cursor_error()
+    return value
 
 
 def decode_cursor(cursor: str | None) -> dict[str, Any] | None:
