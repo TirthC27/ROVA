@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import asyncio
+import logging
 import uuid
+from collections.abc import Coroutine
 from datetime import UTC, datetime, time, timedelta
-from typing import Annotated, Literal
+from time import monotonic
+from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query, Request, Response
@@ -11,7 +15,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import defer
 
 from app.core.config import get_settings
-from app.core.db import utcnow
+from app.core.db import get_sessionmaker, utcnow
 from app.core.deps import DB, CurrentUser, OptionalUser, PlusUser, ServiceCaller, service_scope
 from app.core.errors import ApiError, ErrorResponse, FieldError, conflict, forbidden, not_configured, not_found
 from app.core.geo import bbox_envelope, lat_expr, lon_expr, parse_bbox
@@ -36,6 +40,7 @@ from app.domains.crowds.schemas import (
     PresenceEventIn,
     PresenceEventResult,
     ProviderHeatCell,
+    QuietAlternative,
     QuietNearbyResponse,
     SourceReadingBatch,
     TypicalWeekResponse,
@@ -46,6 +51,7 @@ from app.domains.discovery.models import Destination
 from app.domains.users import location
 from app.domains.users.service import ensure_preferences, has_consent
 
+log = logging.getLogger("rova.crowds")
 router = APIRouter(tags=["crowds"])
 E = {
     401: {"model": ErrorResponse},
@@ -102,7 +108,9 @@ async def submit_presence(body: PresenceEventIn, p: CurrentUser, session: DB) ->
     """The device validates the polygon locally; the server receives its claim, not proof of physical presence.
 
     Requires location authorization `granted` (403 `location_authorization_required`) and `adult_confirmed`
-    (403 `age_confirmation_required`). Errors: 404 `not_found` (venue); 422 `venue_not_eligible`; 409
+    (403 `age_confirmation_required`). An event whose
+    `consent_generation` is not the account's current one is answered 200 `stale` and does not count.
+    Errors: 404 `not_found` (venue); 422 `venue_not_eligible`; 409
     `boundary_version_mismatch` (refetch the cell); 422 `observation_time_invalid` (not bucket-aligned or in the
     future); 429 `rate_limited` (30 per user per hour); 503 `crowd_contributions_not_configured`.
 
@@ -153,7 +161,8 @@ async def get_conditions(
         Query(
             description="cache (default): only data ROVA already holds; never triggers a provider request. demand: "
             "the user opened crowd information for exactly one destination; ROVA may fetch current provider data "
-            "for it (shared by all users, budget-limited). Only allowed with a single destination_id."
+            "for it (shared by all users, budget-limited). Only allowed with a single destination_id. Fetching needs a "
+            "signed-in caller; anonymous requests get cached data."
         ),
     ] = "cache",
 ) -> ConditionsResponse:
@@ -221,7 +230,10 @@ async def typical_week(
     destination_id: uuid.UUID,
     fetch: Annotated[
         Literal["cache", "demand"],
-        Query(description="demand = the user opened this destination's typical week; ROVA may fetch it once."),
+        Query(
+            description="demand = the user opened this destination's typical week; ROVA may fetch it once. Fetching "
+            "needs a signed-in caller; anonymous requests get cached data."
+        ),
     ] = "cache",
 ) -> TypicalWeekResponse:
     """BestTime's typical week for the destination, by venue-local weekday and hour, with busy and quiet hours.
@@ -422,6 +434,81 @@ def _best_time(windows: list[PredictionWindow]) -> BestTime | None:
     return BestTime(start=windows[best[0]].window_start, end=windows[best[1]].window_end, level=windows[best[0]].level)
 
 
+# Provider work still running after its request answered (kept referenced until it has recorded its outcome).
+_late: set[asyncio.Task] = set()
+
+
+def _late_done(task: asyncio.Task) -> None:
+    _late.discard(task)
+    if not task.cancelled() and task.exception() is not None:
+        log.error("quiet_nearby_late_fetch_failed", exc_info=task.exception())
+
+
+async def _within[T](work: Coroutine[Any, Any, T], deadline: float) -> T | None:
+    """The result of `work`, or None if it is not ready by `deadline`. It is never cancelled: a provider call that may
+    have been charged must finish and be recorded (its own timeout bounds it)."""
+    task = asyncio.create_task(work)
+    _late.add(task)
+    task.add_done_callback(_late.discard)
+    done, _ = await asyncio.wait({task}, timeout=max(deadline - monotonic(), 0))
+    if done:
+        return task.result()
+    task.add_done_callback(_late_done)
+    return None
+
+
+async def drain_late_fetches() -> None:
+    """Shutdown and tests: wait until no provider work is left running."""
+    while _late:
+        await asyncio.wait(set(_late))
+
+
+async def _fetch_quiet_nearby(
+    origin: Destination,
+    olat: float,
+    olon: float,
+    radius_m: int,
+    theme: str | None,
+    limit: int,
+    demand: besttime.Demand,
+) -> tuple[CrowdConditionOut, quiet.Candidates, list[QuietAlternative]] | None:
+    """The paid path, on its own session because it may outlive the request. None if this origin's hour is taken."""
+    async with get_sessionmaker()() as session:
+        origin = await session.merge(origin, load=False)  # the request's row, without reading it again
+        hour = bt_read.hour_window(utcnow(), bt_read.zone(origin.timezone) or ZoneInfo("UTC"))
+        marker = await besttime.claim_hour(session, origin, *hour)
+        if marker is None:
+            return None
+        budget = demand.budget
+        assert budget is not None
+        joined = False
+        try:
+            out = await besttime.ensure_fresh(session, origin, demand)
+            joined = bool(out.deduplicated)
+            origin_crowd = _with_reason((await engine.conditions_for(session, [origin.id]))[origin.id], out)
+            found = await quiet.candidates(session, olat, olon, radius_m, origin)
+            demand.points.update(found.points)
+            ranked = await quiet.rank(session, found, radius_m, origin, origin_crowd, theme, 30)
+            s = get_settings()
+            # Paid enrichment only when the cache offers no verified alternative.
+            if s.besttime_live_enabled and all(a.verification == "unverified" for a in ranked):
+                by_id = found.destinations
+                tried, shared = await besttime.enrich(
+                    session,
+                    [by_id[a.destination_id] for a in ranked],
+                    demand,
+                    s.besttime_quiet_nearby_max_enrichments,
+                )
+                joined = joined or shared
+                if tried:
+                    ranked = await quiet.rank(session, found, radius_m, origin, origin_crowd, theme, 30)
+            await session.commit()
+            return origin_crowd, found, ranked[:limit]
+        finally:
+            if budget.spent == 0 and not joined:
+                await besttime.release(session, marker)
+
+
 @router.get(
     "/quiet-nearby",
     response_model=QuietNearbyResponse,
@@ -443,10 +530,13 @@ async def quiet_nearby(
         Query(
             description="cache (default): only data ROVA already holds; never triggers a provider request. demand: "
             "the user asked for quieter alternatives to `destination_id`; ROVA may fetch current provider data for it "
-            "and a few alternatives (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly."
+            "and a few alternatives (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly. "
+            "Fetching needs a signed-in caller; anonymous requests get cached data. The response arrives within "
+            "about 18 seconds: provider data that is not ready by then is left out and cached for later requests."
         ),
     ] = "cache",
 ) -> QuietNearbyResponse:
+    deadline = monotonic() + get_settings().quiet_nearby_deadline_seconds
     origin = None
     origin_crowd = None
     if destination_id:
@@ -469,42 +559,20 @@ async def quiet_nearby(
     if origin is not None and fetch == "demand" and p is not None and besttime.configured():
         # The user asked for quieter alternatives to a selected place: a meaningful, single-venue demand. One run per
         # origin per local hour, so retries and other users cannot add to the request's credit cap.
-        budget = besttime.CreditBudget(besttime.QUIET_NEARBY_CREDIT_CAP)
         demand = besttime.Demand(
             trigger="quiet_nearby",
             user_id=p.user_id,
             ip=client_ip(request),
-            budget=budget,
+            budget=besttime.CreditBudget(besttime.QUIET_NEARBY_CREDIT_CAP),
             points={origin.id: (olat, olon)},
+            deadline=deadline,
         )
-        hour = bt_read.hour_window(utcnow(), bt_read.zone(origin.timezone) or ZoneInfo("UTC"))
-        marker = await besttime.claim_hour(session, origin, *hour)
-        if marker is not None:
-            joined = False
-            try:
-                out = await besttime.ensure_fresh(session, origin, demand)
-                joined = bool(out.deduplicated)
-                origin_crowd = _with_reason((await engine.conditions_for(session, [origin.id]))[origin.id], out)
-                found = await quiet.candidates(session, olat, olon, radius_m, origin)
-                demand.points.update(found.points)
-                ranked = await quiet.rank(session, found, radius_m, origin, origin_crowd, theme, 30)
-                s = get_settings()
-                # Paid enrichment only when the cache offers no verified alternative.
-                if s.besttime_live_enabled and all(a.verification == "unverified" for a in ranked):
-                    by_id = found.destinations
-                    tried, shared = await besttime.enrich(
-                        session,
-                        [by_id[a.destination_id] for a in ranked],
-                        demand,
-                        s.besttime_quiet_nearby_max_enrichments,
-                    )
-                    joined = joined or shared
-                    if tried:
-                        ranked = await quiet.rank(session, found, radius_m, origin, origin_crowd, theme, 30)
-                alts = ranked[:limit]
-            finally:
-                if budget.spent == 0 and not joined:
-                    await besttime.release(session, marker)
+        await session.commit()  # hold no connection while waiting
+        fetched = await _within(
+            _fetch_quiet_nearby(origin, olat, olon, radius_m, theme, limit, demand), demand.deadline
+        )
+        if fetched is not None:
+            origin_crowd, found, alts = fetched
     if alts is None:
         if origin is not None:
             origin_crowd = (await engine.conditions_for(session, [origin.id]))[origin.id]

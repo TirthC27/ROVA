@@ -139,6 +139,9 @@ class Settings(BaseSettings):
     besttime_circuit_failure_threshold: int = Field(default=5, ge=1)
     besttime_circuit_open_seconds: int = Field(default=300, ge=10, le=3600)
     besttime_singleflight_wait_seconds: float = Field(default=25.0, ge=1.0, le=60.0)
+    # End-to-end budget for a Quiet Nearby request that may fetch provider data. After it the request answers from
+    # the cache and no further provider call starts. Android gives up reading after 30 s.
+    quiet_nearby_deadline_seconds: float = Field(default=18.0, ge=0.5, le=25.0)
     # Proactive refresh is OFF (Sprint 2 decision). The optional plan polls only the N most relevant open hours.
     besttime_proactive_live_enabled: bool = False
     besttime_proactive_hours_per_day: int = Field(default=8, ge=1, le=24)

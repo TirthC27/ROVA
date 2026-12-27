@@ -109,18 +109,31 @@ class PresenceEventIn(ApiModel):
         "from a cached geofence cell response or from the `Date` header of a response carrying `Age`."
     )
     accuracy_band: Literal["high", "medium"] = Field(description="high: fix accuracy <= 20 m. medium: <= 50 m.")
+    consent_generation: int | None = Field(
+        default=None,
+        ge=1,
+        description="`consent_generation` of the authorization under which the observation was made; keep it with the "
+        "queued event and never update it. An event with any other value than the current one is `stale`. Omitted "
+        "counts as 1, so an account that has ever withdrawn must send it. Since 0.12.0.",
+    )
 
 
 class PresenceEventResult(ApiModel):
     event_id: uuid.UUID
     status: Literal["accepted", "duplicate", "too_soon", "stale", "superseded"] = Field(
         description="accepted: presence recorded or refreshed. duplicate: event_id already processed. too_soon: "
-        "refreshed too recently, record unchanged. stale: older than the queue expiry, discard. superseded: a "
+        "refreshed too recently, record unchanged. stale: older than the queue expiry or made "
+        "under an earlier consent_generation, discard. superseded: a "
         "newer confirmation at another venue exists, discard. All are final: never retry."
     )
     expires_at: datetime | None = Field(description="When the current record for this venue stops counting.")
     next_heartbeat_seconds: int
     server_time: datetime
+    consent_generation: int = Field(
+        default=1,
+        description="The account's current generation. When it differs from the queued events', drop them and stamp "
+        "new observations with it.",
+    )
 
 
 class CommunityPresence(ApiModel):

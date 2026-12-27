@@ -80,22 +80,25 @@ async def status(session: AsyncSession, user_id: uuid.UUID) -> LocationAuthoriza
         crowd_contribution_active=st == "granted",
         updated_at=row.updated_at if row else None,
         adult_confirmed=bool(row and row.granted and row.age_confirmed),
+        consent_generation=row.generation if row else 1,
     )
 
 
-async def require_authorized(session: AsyncSession, user_id: uuid.UUID) -> None:
+async def require_authorized(session: AsyncSession, user_id: uuid.UUID) -> LocationAuthorization:
     st = await status(session, user_id)
     if st.status != "granted":
         raise forbidden(
             "location_authorization_required", f"Location is not authorized for crowd intelligence ({st.status})."
         )
+    return st
 
 
-async def require_presence_authorized(session: AsyncSession, user_id: uuid.UUID) -> None:
+async def require_presence_authorized(session: AsyncSession, user_id: uuid.UUID) -> LocationAuthorization:
     """Authorization plus the 18+ declaration, for POST /crowds/presence."""
-    await require_authorized(session, user_id)
-    if not (await status(session, user_id)).adult_confirmed:
+    st = await require_authorized(session, user_id)
+    if not st.adult_confirmed:
         raise forbidden("age_confirmation_required", "Venue presence requires an 18 or older declaration.")
+    return st
 
 
 def _fingerprint(secret: str) -> bytes:
@@ -241,6 +244,13 @@ async def set_authorization(
         age_confirmed=age,
     )
     keep_age = granted and age_18_or_over is None  # an omitted declaration survives only the same disclosure
+    # A withdrawal retires every event made before it, whatever timestamp the event carries.
+    if not granted:  # the `where` below limits this to a row that was granted
+        retired = {"generation": UserConsent.generation + 1}
+    elif age_18_or_over is False:
+        retired = {"generation": UserConsent.generation + case((UserConsent.age_confirmed.is_(True), 1), else_=0)}
+    else:
+        retired = {}
     res = await session.execute(
         stmt.on_conflict_do_update(
             index_elements=["user_id", "purpose"],
@@ -254,6 +264,7 @@ async def set_authorization(
                 if keep_age
                 else age,
                 "updated_at": utcnow(),
+                **retired,
             },
         ).returning(UserConsent.user_id)
     )

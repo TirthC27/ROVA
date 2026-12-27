@@ -19,6 +19,7 @@ from app.domains.auth.router import router as auth_router
 from app.domains.billing.router import router as billing_router
 from app.domains.creators.catalogue import admin_router as reward_admin_router
 from app.domains.creators.router import router as creators_router
+from app.domains.crowds.router import drain_late_fetches
 from app.domains.crowds.router import router as crowds_router
 from app.domains.discovery.local_awareness import router as local_awareness_router
 from app.domains.discovery.router import router as discovery_router
@@ -30,7 +31,7 @@ from app.domains.support.router import router as support_router
 from app.domains.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
-CONTRACT_VERSION = "0.11.0"
+CONTRACT_VERSION = "0.12.0"
 
 DESCRIPTION = """
 ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
@@ -52,6 +53,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     async with get_sessionmaker()() as session:
         await ensure_mode(session)  # refuses to start on a demo/live mismatch or demo artefacts in live
     yield
+    await drain_late_fetches()  # let started provider calls record their outcome
     await dispose_engine()
 
 

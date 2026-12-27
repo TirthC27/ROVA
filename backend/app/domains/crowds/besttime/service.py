@@ -19,7 +19,8 @@ import math
 import os
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -193,6 +194,33 @@ class Demand:
     budget: CreditBudget | None = None  # only safe while the request's calls are sequential
     # (lat, lon) by destination id, already read by this request: saves one query per destination it names.
     points: Points = field(default_factory=dict, compare=False)
+    deadline: float | None = None  # `time.monotonic()` value after which no further provider call starts
+
+    def expired(self) -> bool:
+        return self.deadline is not None and time.monotonic() >= self.deadline
+
+
+class DeadlineReached(Exception):
+    """The request's time budget ran out before the call: nothing was reserved or sent."""
+
+
+@asynccontextmanager
+async def _provider_slot(session: AsyncSession, deadline: float | None) -> AsyncIterator[None]:
+    """One of the per-process upstream slots. Waits without holding a database connection, never past `deadline`."""
+    await _end_tx(session)
+    sem = _semaphore()
+    wait = None if deadline is None else max(deadline - time.monotonic(), 0)
+    try:
+        async with asyncio.timeout(wait):
+            await sem.acquire()
+    except TimeoutError:
+        raise DeadlineReached from None
+    try:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise DeadlineReached
+        yield
+    finally:
+        sem.release()
 
 
 # --- Helpers ---------------------------------------------------------------------------------------------------------
@@ -393,56 +421,58 @@ async def _billable(
     dest: Destination | None,
     provider_venue_id: str | None,
     budget: CreditBudget | None,
+    deadline: float | None = None,
 ) -> str:
-    """Reserve -> call -> save -> complete. Returns what `save` returns. Raises BudgetExceeded or Unresolved (nothing
-    sent) or BestTimeError (after accounting). If `save` fails the reservation is left open on purpose."""
-    if not circuit.allow():
-        await credits.count(session, op, "blocked_circuit")
-        raise BestTimeError("server", "circuit open", charged=False)
-    cost = credits.COSTS[op].reserve
-    if budget is not None and budget.spent + cost > budget.limit:
-        await credits.count(session, op, "blocked_budget")
-        raise credits.BudgetExceeded("request", budget.spent, budget.limit)
-    usage_id = await credits.reserve(
-        session,
-        op,
-        trigger=trigger,
-        destination_id=dest.id if dest else None,
-        provider_venue_id=provider_venue_id,
-        country_code=dest.country_code if dest else None,
-    )
-    if budget is not None:
-        budget.spent += cost
-    t0 = time.monotonic()
-    try:
-        async with _semaphore():
+    """Reserve -> call -> save -> complete. Returns what `save` returns. Raises BudgetExceeded, Unresolved or
+    DeadlineReached (nothing sent) or BestTimeError (after accounting). A call that has started is never cancelled for
+    the deadline. If `save` fails the reservation is left open on purpose."""
+    async with _provider_slot(session, deadline):
+        if not circuit.allow():
+            await credits.count(session, op, "blocked_circuit")
+            raise BestTimeError("server", "circuit open", charged=False)
+        cost = credits.COSTS[op].reserve
+        if budget is not None and budget.spent + cost > budget.limit:
+            await credits.count(session, op, "blocked_budget")
+            raise credits.BudgetExceeded("request", budget.spent, budget.limit)
+        usage_id = await credits.reserve(
+            session,
+            op,
+            trigger=trigger,
+            destination_id=dest.id if dest else None,
+            provider_venue_id=provider_venue_id,
+            country_code=dest.country_code if dest else None,
+        )
+        if budget is not None:
+            budget.spent += cost
+        t0 = time.monotonic()
+        try:
             result = await call()
-    except BestTimeError as err:
-        await _close(
-            session,
-            usage_id,
-            op=op,
-            outcome=f"error_{err.kind}",
-            charged=err.charged,
-            http_status=err.http_status,
-            duration_ms=round((time.monotonic() - t0) * 1000),
-            failure_reason=err.kind,
-        )
-        if err.kind != "bad_request":
-            circuit.failure(err)
-        raise
-    except BaseException:
-        await _close(
-            session,
-            usage_id,
-            op=op,
-            outcome="error_internal",
-            charged=None,
-            http_status=None,
-            duration_ms=round((time.monotonic() - t0) * 1000),
-            failure_reason="internal",
-        )
-        raise
+        except BestTimeError as err:
+            await _close(
+                session,
+                usage_id,
+                op=op,
+                outcome=f"error_{err.kind}",
+                charged=err.charged,
+                http_status=err.http_status,
+                duration_ms=round((time.monotonic() - t0) * 1000),
+                failure_reason=err.kind,
+            )
+            if err.kind != "bad_request":
+                circuit.failure(err)
+            raise
+        except BaseException:
+            await _close(
+                session,
+                usage_id,
+                op=op,
+                outcome="error_internal",
+                charged=None,
+                http_status=None,
+                duration_ms=round((time.monotonic() - t0) * 1000),
+                failure_reason="internal",
+            )
+            raise
     circuit.success()
     outcome = getattr(result, "outcome", None) or ("ok" if getattr(result, "available", True) else "live_unavailable")
     venue = getattr(result, "venue", None)
@@ -728,7 +758,10 @@ async def _match(
                 dest=dest,
                 provider_venue_id=None,
                 budget=demand.budget,
+                deadline=demand.deadline,
             )
+        except DeadlineReached:
+            return "pending"
         except credits.Unresolved:
             out.backoff = True
             return "provider_outage"
@@ -905,7 +938,10 @@ async def _refresh_week(
                 dest=dest,
                 provider_venue_id=vid,
                 budget=demand.budget,
+                deadline=demand.deadline,
             )
+        except DeadlineReached:
+            return "pending"
         except credits.Unresolved:
             out.backoff = True
             return "provider_outage"
@@ -956,7 +992,10 @@ async def _refresh_live(
                 dest=dest,
                 provider_venue_id=vid,
                 budget=demand.budget,
+                deadline=demand.deadline,
             )
+        except DeadlineReached:
+            return "pending"
         except credits.Unresolved:
             out.backoff = True
             return "provider_outage"
@@ -1105,7 +1144,7 @@ async def enrich(session: AsyncSession, dests: list[Destination], demand: Demand
     tried = joined = False
     budget = demand.budget
     for d in await fetchable_live(session, dests, demand.points):
-        if slots <= 0 or (budget is not None and budget.spent >= budget.limit):
+        if slots <= 0 or demand.expired() or (budget is not None and budget.spent >= budget.limit):
             break
         before = budget.spent if budget else 0
         out = await ensure_fresh(session, d, demand)
