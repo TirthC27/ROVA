@@ -155,6 +155,8 @@ data class LocationAuthorizationDto(
     @SerialName("updated_at") val updatedAt: String?,
     /** 18+ declaration under the accepted disclosure; required for venue presence (0.9.0). */
     @SerialName("adult_confirmed") val adultConfirmed: Boolean = false,
+    /** Moves on each withdrawal; presence events carry the value they were made under (0.12.0). */
+    @SerialName("consent_generation") val consentGeneration: Int = 1,
 )
 
 @Serializable

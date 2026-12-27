@@ -27,6 +27,8 @@ internal data class QueuedEvent(
     val eventType: String,
     val observationWindowSeconds: Long,
     val accuracyBand: String,
+    /** Consent generation at observation time. Entries stored before 0.12.0 count as the first one. */
+    val consentGeneration: Int = 1,
 )
 
 @Serializable
@@ -40,6 +42,8 @@ internal data class CellMeta(val etag: String? = null, val fetchedAt: Long = 0, 
 internal data class PresenceState(
     /** Last known server authorization: `granted` with `adult_confirmed`. Nothing runs while false. */
     var authorized: Boolean = false,
+    /** Server consent generation that new observations are made under. */
+    var consentGeneration: Int = 1,
     var phase: VisitPhase = VisitPhase.OUTSIDE,
     var venueId: String? = null,
     var boundaryVersion: String? = null,

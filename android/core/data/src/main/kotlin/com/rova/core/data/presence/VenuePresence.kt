@@ -98,7 +98,8 @@ class VenuePresenceController @Inject internal constructor(
             fixes = fixes,
             permissions = permissions,
             authorization = {
-                (safeApiCall { profile.get().getLocationAuthorization() } as? DataResult.Success)?.data?.allowsPresence()
+                (safeApiCall { profile.get().getLocationAuthorization() } as? DataResult.Success)?.data
+                    ?.let { PresenceAuthorization(it.allowsPresence(), it.consentGeneration) }
             },
             scheduler = scheduler,
             crowds = crowds.get(),

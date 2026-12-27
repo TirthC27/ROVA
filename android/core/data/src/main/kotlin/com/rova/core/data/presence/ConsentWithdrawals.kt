@@ -108,25 +108,21 @@ class ConsentWithdrawals @Inject internal constructor(
     }
 
     /**
-     * An explicit grant by the current account. When the server accepts it, it supersedes the
-     * withdrawal that was pending before the request; one recorded meanwhile stays.
+     * An explicit grant by the current account. A withdrawal still pending is delivered first, so that the server
+     * retires everything observed before it; if that fails, so does the grant. One recorded meanwhile stays.
      */
     internal suspend fun <T> grant(send: suspend () -> DataResult<T>): DataResult<T> = mutex.withLock {
-        val account = accountId()
-        val superseded = preferences.pendingWithdrawals.first()
-            .filterTo(mutableSetOf()) { PendingWithdrawal.decode(it)?.accountId == account }
-        val result = send()
-        if (result is DataResult.Success && superseded.isNotEmpty()) {
-            quietly { preferences.updatePendingWithdrawals { it - superseded } }
-        }
-        result
+        val withdrawn = deliverPending()
+        if (withdrawn is DataResult.Failure) withdrawn else send()
     }
 
     /**
      * Sends the signed-in account's pending withdrawal. Any 2xx confirms it. Returns null when
      * there is nothing this session may send (signed out, or only other accounts are pending).
      */
-    internal suspend fun sync(): DataResult<Unit>? = mutex.withLock {
+    internal suspend fun sync(): DataResult<Unit>? = mutex.withLock { deliverPending() }
+
+    private suspend fun deliverPending(): DataResult<Unit>? {
         val session = quietly { tokens.accountToken() } ?: return null
         val entry = preferences.pendingWithdrawals.first()
             .firstOrNull { PendingWithdrawal.decode(it)?.accountId == session.accountId }
@@ -140,7 +136,7 @@ class ConsentWithdrawals @Inject internal constructor(
                 result = send(pending, renewed.accessToken)
             }
         }
-        when (result) {
+        return when (result) {
             is DataResult.Failure -> result
             is DataResult.Success -> {
                 quietly { updateCachedProfile(pending.accountId, result.data) }
