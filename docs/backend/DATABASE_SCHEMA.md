@@ -155,6 +155,14 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `service_api_keys` | SHA-256 hashed keys, scopes, optional bound data source |
 | `jobs` | Durable queue; `UNIQUE(dedupe_key)` |
 
+### Consent audit records (`audit_events`, `location_authorization.updated`)
+
+* **Necessity.** Each change of location authorization writes one audit row: the account, `granted`, the disclosure version and the number of presence observations purged. It records that consent changed and when. It is kept for accountability of consent changes. It is not used for any product feature.
+* **Content.** The row holds the account UUID (`actor_id`, `target_id`), a request id and the three details above. It holds no name, e-mail, token, coordinates or venue. The table is append-only by trigger, so rows cannot be edited or deleted in place.
+* **Access.** No application route reads `audit_events`. Only database operators with the maintenance role can query it. Writes come only from the audit helper (`app/core/audit.py`).
+* **Retention now.** Indefinite, because nothing removes these rows. **Not approved for release.** The founder decision is that they must not be kept indefinitely. A bounded retention period and its purge procedure need an explicit approval. This is a release gate (Sprint 4.5 final, DEF-11).
+* **Account deletion.** Deletion removes the user row and the consent records. The audit rows stay, and they keep the account UUID, which no longer resolves to a user. The deletion audit row (`account.deleted`) behaves the same way.
+
 ## Deletion and retention
 
 | Data | Rule |

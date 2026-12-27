@@ -63,8 +63,8 @@ and Android status columns. Edit only your own columns to avoid merge conflicts.
 | Report footprint / photo | community footprints/* | `POST /footprints/{id}/flags`, `POST /local-awareness/{id}/flags` | FootprintFlagRequest, FlagRequest | user | NOT_STARTED* | READY_FOR_INTEGRATION | NOT_STARTED | — |
 | Points redemption catalogue | community footprints/ROVA_05_Rewards.png | — | — | — | — | NOT_STARTED (not in spec) | — | B-20 |
 | Typical week (destination crowd sheet) | Destination crowd sheet (`CrowdRepositories`). `getTypicalWeek` is declared in `Services.kt`; no screen call was found | `GET /crowds/typical-week` | `destination_id`, `fetch` / TypicalWeekResponse | public; `fetch=demand` needs sign-in (since 0.12.0; anonymous callers get cached data) | DECLARED, no screen call found | READY_FOR_INTEGRATION | Sprint 4.5 T-C01, T-API02 | — |
-| Creator reward catalogue | Creator rewards. `getRewardCatalogue` is declared in `Services.kt`; no screen call was found | `GET /creators/rewards/catalogue` | RewardCatalogueDto | user | DECLARED, no screen call found | Implemented; not covered by Sprint 4.5 validation | Not run in Sprint 4.5 | — |
-| Creator reward orders | Creator rewards. `redeemReward` is declared in `Services.kt`; no screen call was found | `POST /creators/rewards/orders` | Reward order request / RewardCatalogueDto | user | DECLARED, no screen call found | Implemented; not covered by Sprint 4.5 validation | Not run in Sprint 4.5 | — |
+| Creator reward catalogue | Creator rewards. `getRewardCatalogue` is declared in `Services.kt`; no screen call was found | `GET /creators/rewards/catalogue` | RewardCatalogueDto | user | DECLARED, no screen call found | Implemented; `tests/test_reward_catalogue.py` | Not in Sprint 4.5 validation | — |
+| Creator reward orders | Creator rewards. `redeemReward` is declared in `Services.kt`; no screen call was found | `POST /creators/rewards/orders` | Reward order request / RewardCatalogueDto | user | DECLARED, no screen call found | Implemented; `tests/test_reward_catalogue.py` | Not in Sprint 4.5 validation | — |
 
 ## Breaking-change log
 

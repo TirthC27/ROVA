@@ -35,5 +35,7 @@ cp .env.example .env && docker compose up -d db && docker compose run --rm migra
 
 Without Docker: `uv sync && uv run alembic upgrade head && uv run uvicorn app.main:app`.
 
+Request bodies: JSON routes accept at most `ROVA_API_MAX_BODY_BYTES` (1 MiB); the photo upload accepts `ROVA_MEDIA_MAX_BYTES` (10 MB) plus a multipart allowance; larger bodies get 413 `payload_too_large`. Database timeouts: `ROVA_DB_STATEMENT_TIMEOUT_MS` (20 s) and `ROVA_DB_COMMAND_TIMEOUT_SECONDS` (25 s). A database outage returns 503 `database_unavailable` with `Retry-After: 5` and `Connection: close`. Quiet Nearby protected allocation: `ROVA_BESTTIME_QUIET_NEARBY_PROTECTED_SHARE` (0 by default, not activated; see the Sprint 4.5 final report).
+
 Behind a reverse proxy, start uvicorn with `--forwarded-allow-ips <proxy address>` (or set `FORWARDED_ALLOW_IPS`). Without it uvicorn trusts forwarded headers only from 127.0.0.1, and the container image trusts no proxy, so every client shares the per-IP limit of the proxy (Sprint 4.5 DEF-03).
 Tests: `uv run pytest` (needs PostGIS at `ROVA_TEST_DATABASE_URL`).
