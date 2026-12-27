@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import base64
 import json
-import math
 import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
@@ -120,21 +119,22 @@ def cursor_uuid(c: dict[str, Any], key: str = "id") -> uuid.UUID:
 
 def cursor_int(c: dict[str, Any], key: str) -> int:
     value = c.get(key)
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value < 2**63:  # bigint
         raise _cursor_error()
     return value
 
 
 def cursor_float(c: dict[str, Any], key: str) -> float:
     value = c.get(key)
-    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+    # The range test also refuses NaN, infinity and integers too large to convert to float.
+    if isinstance(value, bool) or not isinstance(value, int | float) or not -1e18 <= value <= 1e18:
         raise _cursor_error()
     return float(value)
 
 
 def cursor_text(c: dict[str, Any], key: str) -> str:
     value = c.get(key)
-    if not isinstance(value, str):
+    if not isinstance(value, str) or "\x00" in value:  # PostgreSQL text cannot hold NUL
         raise _cursor_error()
     return value
 

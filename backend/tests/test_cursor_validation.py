@@ -8,6 +8,7 @@ import json
 import pytest
 
 from tests import factories as f
+from tests.conftest import sign_in
 
 COLA = (15.0469, 73.9750)
 
@@ -55,3 +56,19 @@ async def test_search_rejects_nul_character_with_422(client, session):
     r = await client.get("/api/v1/search", params={"q": "ab\x00cd"})
     assert r.status_code in (422, 401), r.text
     assert r.status_code != 500
+
+
+@pytest.mark.parametrize(
+    ("path", "payload"),
+    [
+        ("/api/v1/destinations?lat=15&lon=73", {"d": 10**400, "id": "00000000-0000-0000-0000-000000000000"}),
+        ("/api/v1/creators/rewards", {"id": 2**63}),
+        ("/api/v1/maps/regions", {"n": "a\x00", "id": "00000000-0000-0000-0000-000000000000"}),
+    ],
+)
+async def test_out_of_range_cursor_values_return_400(client, path, payload):
+    user = await sign_in(client)
+    sep = "&" if "?" in path else "?"
+    r = await client.get(f"{path}{sep}cursor={_cursor(payload)}", headers=user["headers"])
+    assert r.status_code == 400, r.text
+    assert r.json()["code"] == "invalid_cursor"

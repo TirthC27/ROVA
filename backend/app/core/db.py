@@ -4,8 +4,10 @@ import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, MetaData, func
+from sqlalchemy import DateTime, MetaData, event, func
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.engine import Dialect, ExceptionContext
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -40,6 +42,22 @@ _engine: AsyncEngine | None = None
 _sessionmaker: async_sessionmaker[AsyncSession] | None = None
 
 
+def _connect(dialect: Dialect, record: object, cargs: list, cparams: dict) -> object:
+    """A failed connect (refused, unreachable, missing database) is not always a DBAPI error. Raise it as
+    OperationalError so the API answers with its retryable 503 (Sprint 4.5 E-05)."""
+    try:
+        return dialect.connect(*cargs, **cparams)
+    except Exception as exc:
+        raise OperationalError(None, None, exc) from exc
+
+
+def _statement_timeout(context: ExceptionContext) -> None:
+    """The asyncpg command timeout is a plain TimeoutError; report it the same way."""
+    exc = context.original_exception
+    if isinstance(exc, TimeoutError) and not context.is_pre_ping:
+        raise OperationalError(context.statement, None, exc, hide_parameters=True) from exc
+
+
 def get_engine() -> AsyncEngine:
     global _engine, _sessionmaker
     if _engine is None:
@@ -60,6 +78,8 @@ def get_engine() -> AsyncEngine:
                 },
             },
         )
+        event.listen(_engine.sync_engine, "do_connect", _connect)
+        event.listen(_engine.sync_engine, "handle_error", _statement_timeout)
         _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
     return _engine
 
