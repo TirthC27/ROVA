@@ -28,6 +28,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import defer
 
 from app.core.config import get_settings
 from app.core.db import utcnow
@@ -178,6 +179,9 @@ class CreditBudget:
     spent: int = 0
 
 
+Points = dict[uuid.UUID, tuple[float, float]]
+
+
 @dataclass(frozen=True)
 class Demand:
     trigger: str  # destination_view | typical_week | quiet_nearby | coverage_test
@@ -187,6 +191,8 @@ class Demand:
     want_week: bool = False
     enforce_abuse_limits: bool = True
     budget: CreditBudget | None = None  # only safe while the request's calls are sequential
+    # (lat, lon) by destination id, already read by this request: saves one query per destination it names.
+    points: Points = field(default_factory=dict, compare=False)
 
 
 # --- Helpers ---------------------------------------------------------------------------------------------------------
@@ -201,12 +207,18 @@ def _country_name(code: str) -> str:
         return code
 
 
-async def rova_venue(session: AsyncSession, dest: Destination) -> RovaVenue:
-    lat, lon = (
-        await session.execute(
-            select(lat_expr(Destination.location), lon_expr(Destination.location)).where(Destination.id == dest.id)
-        )
-    ).one()
+async def rova_venue(session: AsyncSession, dest: Destination, points: Points | None = None) -> RovaVenue:
+    point = (points or {}).get(dest.id)
+    if point is None:
+        point = (
+            await session.execute(
+                select(lat_expr(Destination.location), lon_expr(Destination.location)).where(Destination.id == dest.id)
+            )
+        ).one()
+    return _rova_venue(dest, *point)
+
+
+def _rova_venue(dest: Destination, lat: float, lon: float) -> RovaVenue:
     return RovaVenue(
         destination_id=str(dest.id),
         name=dest.name,
@@ -236,8 +248,12 @@ def _end_of_hour(now: datetime) -> datetime:
 async def _attribution_source(session: AsyncSession) -> Any:
     from app.core.models import DataSource
 
-    await session.execute(insert(DataSource).values(**SOURCE).on_conflict_do_nothing(index_elements=["key"]))
-    return await session.scalar(select(DataSource).where(DataSource.key == SOURCE["key"]))
+    query = select(DataSource).where(DataSource.key == SOURCE["key"])
+    src = await session.scalar(query)
+    if src is None:  # first use on this database
+        await session.execute(insert(DataSource).values(**SOURCE).on_conflict_do_nothing(index_elements=["key"]))
+        src = await session.scalar(query)
+    return src
 
 
 async def attribution(session: AsyncSession) -> Any:
@@ -479,7 +495,8 @@ async def _upsert_venue(session: AsyncSession, v: ProviderVenue, week: WeekProfi
     )
 
 
-async def _save_live(session: AsyncSession, venue_id: str, r: LiveReading) -> None:
+async def _save_live(session: AsyncSession, venue_id: str, r: LiveReading, prev: dict[str, Any] | None) -> None:
+    """`prev` is the live payload the single-flight leader read just before the call."""
     s = get_settings()
     now = utcnow()
     # Until the end of the venue's current local hour (BestTime refreshes live data per clock hour), never longer
@@ -487,7 +504,6 @@ async def _save_live(session: AsyncSession, venue_id: str, r: LiveReading) -> No
     cap = now + (timedelta(hours=12) if r.reason == "closed" else timedelta(minutes=s.besttime_live_max_age_minutes))
     valid_until = max(min(r.valid_until, cap), now + timedelta(minutes=1))
     level = level_for(r.live_busyness) if r.available else None
-    prev = await session.scalar(select(BestTimeVenue.live).where(BestTimeVenue.venue_id == venue_id))
     streak = 0
     if not r.available and r.reason == "live_unavailable":
         streak = int((prev or {}).get("unavailable_streak") or 0) + 1
@@ -522,18 +538,23 @@ async def _save_live(session: AsyncSession, venue_id: str, r: LiveReading) -> No
     await session.commit()
 
 
-async def _get_mapping(session: AsyncSession, dest_id: uuid.UUID) -> BestTimeMapping:
-    await session.execute(
-        insert(BestTimeMapping).values(destination_id=dest_id, state="unmapped").on_conflict_do_nothing()
-    )
-    await session.commit()
-    m = await session.scalar(
-        select(BestTimeMapping)
-        .where(BestTimeMapping.destination_id == dest_id)
+async def _load_mapping(session: AsyncSession, dest_id: uuid.UUID) -> tuple[BestTimeMapping, BestTimeVenue | None]:
+    """The destination's mapping (created `unmapped` if missing) and its cached venue, freshly read."""
+    created = await session.scalar(
+        insert(BestTimeMapping)
+        .values(destination_id=dest_id, state="unmapped")
+        .on_conflict_do_nothing()
+        .returning(BestTimeMapping)
         .execution_options(populate_existing=True)
     )
-    assert m is not None
-    return m
+    await session.commit()
+    if created is not None:
+        return created, None
+    return (await mappings_for(session, [dest_id]))[dest_id]
+
+
+async def _get_mapping(session: AsyncSession, dest_id: uuid.UUID) -> BestTimeMapping:
+    return (await _load_mapping(session, dest_id))[0]
 
 
 async def _set_mapping(session: AsyncSession, dest_id: uuid.UUID, **values: Any) -> None:
@@ -589,16 +610,19 @@ def _error_reason(err: BestTimeError) -> str:
     )
 
 
-async def _match(session: AsyncSession, dest: Destination, m: BestTimeMapping, demand: Demand, out: Outcome) -> None:
+async def _match(
+    session: AsyncSession, dest: Destination, m: BestTimeMapping, demand: Demand, out: Outcome
+) -> BestTimeVenue | None:
+    """Match the destination to a provider venue. Returns the cached venue when it ends up matched."""
     s = get_settings()
     now = utcnow()
     seen_attempts = m.attempts
-    rv = await rova_venue(session, dest)
+    rv = await rova_venue(session, dest, demand.points)
     ok, why = matching.is_eligible(rv)
     if not ok:
         await _set_mapping(session, dest.id, state="unsupported", last_error=why, retry_after=None)
         out.mapping_state, out.live_reason, out.week_reason = "unsupported", "unsupported_venue", "unsupported_venue"
-        return
+        return None
     q = matching.build_query(rv)
     if q is None:
         await _set_mapping(
@@ -610,7 +634,7 @@ async def _match(session: AsyncSession, dest: Destination, m: BestTimeMapping, d
         )
         out.mapping_state = "unmapped"
         out.live_reason = out.week_reason = "insufficient_information"
-        return
+        return None
 
     async def run() -> str:
         # Re-check as leader: another request may have finished the match after our cache read (no second charge).
@@ -704,7 +728,7 @@ async def _match(session: AsyncSession, dest: Destination, m: BestTimeMapping, d
 
     result, dedup = await single_flight(session, f"match:{dest.id}", run, "forecast_new")
     (out.deduplicated if dedup else out.calls).append("forecast_new")
-    m = await _get_mapping(session, dest.id)
+    m, venue = (await mappings_for(session, [dest.id]))[dest.id]
     out.mapping_state = m.state
     out.venue_id = m.besttime_venue_id
     if m.state != "matched":
@@ -716,6 +740,7 @@ async def _match(session: AsyncSession, dest: Destination, m: BestTimeMapping, d
         if result in ("budget_limited", "pending", "provider_error", "request_limited"):
             reason = result
         out.live_reason = out.week_reason = reason
+    return venue
 
 
 def _jsonable(d: dict) -> dict:
@@ -735,18 +760,19 @@ async def _check_shared(
 ) -> MatchDecision:
     """A BestTime venue already mapped to another destination may be reused only by a true alias."""
     others = (
-        await session.scalars(
-            select(Destination)
+        await session.execute(
+            select(Destination, lat_expr(Destination.location), lon_expr(Destination.location))
             .join(BestTimeMapping, BestTimeMapping.destination_id == Destination.id)
             .where(
                 BestTimeMapping.besttime_venue_id == venue_id,
                 BestTimeMapping.state == "matched",
                 Destination.id != dest.id,
             )
+            .options(defer(Destination.boundary))
         )
     ).all()
-    for o in others:
-        if not matching.are_aliases(rv, await rova_venue(session, o)):
+    for o, lat, lon in others:
+        if not matching.are_aliases(rv, _rova_venue(o, lat, lon)):
             return MatchDecision(
                 state="ambiguous",
                 score=decision.score,
@@ -756,13 +782,18 @@ async def _check_shared(
     return decision
 
 
-async def reuse_alias_mapping(session: AsyncSession, dest: Destination) -> bool:
+async def reuse_alias_mapping(session: AsyncSession, dest: Destination, points: Points | None = None) -> bool:
     """Free alias reuse: if a nearby destination that is the same real place is already matched, share its
     BestTime venue without any provider call. Returns True when a mapping was created."""
-    rv = await rova_venue(session, dest)
+    rv = await rova_venue(session, dest, points)
     rows = (
         await session.execute(
-            select(Destination, BestTimeMapping.besttime_venue_id)
+            select(
+                Destination,
+                BestTimeMapping.besttime_venue_id,
+                lat_expr(Destination.location),
+                lon_expr(Destination.location),
+            )
             .join(BestTimeMapping, BestTimeMapping.destination_id == Destination.id)
             .where(
                 BestTimeMapping.state == "matched",
@@ -770,10 +801,11 @@ async def reuse_alias_mapping(session: AsyncSession, dest: Destination) -> bool:
                 func.ST_DWithin(Destination.location, dest.location, 3000),
             )
             .limit(20)
+            .options(defer(Destination.boundary))
         )
     ).all()
-    for o, venue_id in rows:
-        if matching.are_aliases(rv, await rova_venue(session, o)):
+    for o, venue_id, lat, lon in rows:
+        if matching.are_aliases(rv, _rova_venue(o, lat, lon)):
             await _set_mapping(
                 session,
                 dest.id,
@@ -866,6 +898,7 @@ async def _refresh_live(
         if v_now is not None and v_now.live_valid_until is not None and v_now.live_valid_until > utcnow():
             await credits.count(session, "live", "deduplicated")
             return "ok"
+        prev = v_now.live if v_now is not None else None
         if await _backed_off(session, "live", [vid]):
             out.backoff = True
             return "provider_outage"
@@ -886,7 +919,7 @@ async def _refresh_live(
         except BestTimeError as err:
             out.failed = True
             return _error_reason(err)
-        await _save_live(session, vid, r)
+        await _save_live(session, vid, r, prev)
         return "ok"
 
     result, dedup = await single_flight(session, f"live:{vid}", run, "live")
@@ -895,11 +928,13 @@ async def _refresh_live(
         out.live_reason = result
 
 
-async def _query_changed(session: AsyncSession, dest: Destination, m: BestTimeMapping) -> bool:
+async def _query_changed(
+    session: AsyncSession, dest: Destination, m: BestTimeMapping, points: Points | None = None
+) -> bool:
     """True when matching would now send something else than last time (name or address corrected)."""
     if m.query_name is None:
         return False
-    q = matching.build_query(await rova_venue(session, dest))
+    q = matching.build_query(await rova_venue(session, dest, points))
     return q is not None and (q.name[:256], q.address[:1024]) != (m.query_name, m.query_address)
 
 
@@ -910,7 +945,7 @@ async def ensure_fresh(session: AsyncSession, dest: Destination, demand: Demand)
     if not configured():
         return Outcome("unmapped", live_reason="provider_disabled", week_reason="provider_disabled")
     await record_demand(session, dest.id)
-    m = await _get_mapping(session, dest.id)
+    m, venue = await _load_mapping(session, dest.id)
     out = Outcome(m.state, venue_id=m.besttime_venue_id)
     if m.state != "matched":
         if m.retry_after is not None and m.retry_after > now:
@@ -925,19 +960,18 @@ async def ensure_fresh(session: AsyncSession, dest: Destination, demand: Demand)
             out.live_reason = out.week_reason = reason
             return out
         # An incorrect match is never reattached automatically; an ambiguous one may still reuse a validated alias.
-        if m.state != "invalidated" and await reuse_alias_mapping(session, dest):
-            m = await _get_mapping(session, dest.id)
+        if m.state != "invalidated" and await reuse_alias_mapping(session, dest, demand.points):
+            m, venue = await _load_mapping(session, dest.id)
             out.mapping_state, out.venue_id = m.state, m.besttime_venue_id
-        elif m.state in ("ambiguous", "invalidated") and not await _query_changed(session, dest, m):
+        elif m.state in ("ambiguous", "invalidated") and not await _query_changed(session, dest, m, demand.points):
             # Ambiguous or incorrect: paying again for the same query would give the same answer.
             await credits.count(session, "forecast_new", "blocked_cooldown")
             out.live_reason = out.week_reason = "ambiguous_match" if m.state == "ambiguous" else "no_reliable_match"
             return out
         else:
-            await _match(session, dest, m, demand, out)
+            venue = await _match(session, dest, m, demand, out)
             if out.mapping_state != "matched":
                 return out
-    venue = await session.get(BestTimeVenue, out.venue_id, populate_existing=True) if out.venue_id else None
     if venue is None:
         out.live_reason = out.week_reason = "insufficient_information"
         return out
@@ -990,7 +1024,9 @@ async def release(session: AsyncSession, key: str) -> None:
     await _release(session, key)
 
 
-async def fetchable_live(session: AsyncSession, dests: list[Destination]) -> list[Destination]:
+async def fetchable_live(
+    session: AsyncSession, dests: list[Destination], points: Points | None = None
+) -> list[Destination]:
     """The destinations for which `ensure_fresh` could make a live call now, in the given order. Cache reads only."""
     now = utcnow()
     maps = await mappings_for(session, [d.id for d in dests])
@@ -1013,7 +1049,7 @@ async def fetchable_live(session: AsyncSession, dests: list[Destination]) -> lis
         elif m is not None:
             if m.retry_after is not None and m.retry_after > now:
                 continue
-            if m.state in ("ambiguous", "invalidated") and not await _query_changed(session, d, m):
+            if m.state in ("ambiguous", "invalidated") and not await _query_changed(session, d, m, points):
                 continue
         out.append(d)
     return out
@@ -1024,7 +1060,7 @@ async def enrich(session: AsyncSession, dests: list[Destination], demand: Demand
     sequential. Returns (anything tried, joined another request's call)."""
     tried = joined = False
     budget = demand.budget
-    for d in await fetchable_live(session, dests):
+    for d in await fetchable_live(session, dests, demand.points):
         if slots <= 0 or (budget is not None and budget.spent >= budget.limit):
             break
         before = budget.spent if budget else 0

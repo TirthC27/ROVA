@@ -155,6 +155,10 @@ async def _photos(
     return out
 
 
+async def primary_photos(session: AsyncSession, dest_ids: list[uuid.UUID]) -> dict[uuid.UUID, DestinationPhoto]:
+    return {d: p[0] for d, p in (await _photos(session, dest_ids, primary_only=True)).items()}
+
+
 def photo_out(p: DestinationPhoto, src: DataSource) -> Photo:
     return Photo(
         id=p.id,

@@ -22,9 +22,10 @@ from sqlalchemy import func, select, update
 
 from app.core.config import Settings, get_settings
 from app.core.db import get_engine
-from app.domains.crowds.besttime import read, service
+from app.domains.crowds.besttime import credits, read, service
 from app.domains.crowds.besttime.models import BestTimeInflight, BestTimeMapping, BestTimeUsage, BestTimeVenue
 from app.domains.crowds.besttime.types import BestTimeError
+from app.domains.discovery.models import Destination
 from tests.besttime.test_service import GOA, PerVenueClient, _demand, _dest
 from tests.besttime.test_service import fake as provider_settings  # noqa: F401  (fixture)
 from tests.test_geofences import cell
@@ -333,6 +334,71 @@ async def test_quiet_nearby_query_count_does_not_grow_with_the_number_of_alterna
         assert await queries(8) == one
     finally:
         sa_event.remove(get_engine().sync_engine, "before_cursor_execute", record)
+
+
+async def test_empty_cache_quiet_nearby_query_count_is_bounded(client, session, fake):
+    """Worst case: nothing cached, origin plus three alternatives each matched and read live, all 12 credits. Most of
+    the statements are the per-call ledger, budget and single-flight writes (QUERY_ANALYSIS in the Sprint 4 records)."""
+    fake.live_mode = "unavailable"  # no early stop
+    origin = await _dest(session, "Bound Origin")
+    for i in range(8):
+        await _dest(session, ALTS[i], GOA[0] + 0.0003 * (i + 1), GOA[1])
+    statements: list[str] = []
+
+    def record(conn, cursor, statement, *args):  # noqa: ANN001, ANN002
+        statements.append(statement)
+
+    sa_event.listen(get_engine().sync_engine, "before_cursor_execute", record)
+    try:
+        r = await client.get(QN, params={"destination_id": str(origin)})
+    finally:
+        sa_event.remove(get_engine().sync_engine, "before_cursor_execute", record)
+    assert r.status_code == 200
+    assert len(fake.calls) == 8 and await spent(session) == 12
+    assert len(statements) <= 115  # 162 before the follow-up optimisation
+    # The budget is still checked under the ledger lock, once per paid call.
+    assert sum("pg_advisory_xact_lock" in q for q in statements) == 8
+
+
+async def test_alias_lookup_is_one_query_however_many_mapped_neighbours_there_are(client, session, fake):
+    for i in range(5):
+        await _demand(client, await _dest(session, ALTS[i], GOA[0] + 0.0003 * (i + 1), GOA[1]))
+    new = await session.get(Destination, await _dest(session, "Alias Probe"))
+    statements: list[str] = []
+
+    def record(conn, cursor, statement, *args):  # noqa: ANN001, ANN002
+        statements.append(statement)
+
+    sa_event.listen(get_engine().sync_engine, "before_cursor_execute", record)
+    try:
+        assert not await service.reuse_alias_mapping(session, new, {new.id: GOA})
+    finally:
+        sa_event.remove(get_engine().sync_engine, "before_cursor_execute", record)
+    assert len(statements) == 1
+
+
+async def test_budget_state_separates_today_from_the_rest_of_the_month(session):
+    now = datetime(2026, 3, 15, 12, tzinfo=UTC)
+    for age, reserved, charged in (
+        (timedelta(hours=1), 2, None),
+        (timedelta(days=3), 2, 1),
+        (timedelta(days=20), 2, 2),
+    ):
+        session.add(
+            BestTimeUsage(
+                operation="live",
+                bucket="forecast",
+                trigger="test",
+                status="completed",
+                reserved_credits=reserved,
+                charged_credits=charged,
+                created_at=now - age,
+            )
+        )
+    await session.commit()
+    state = await credits.budget_state(session, now)
+    assert state["day"]["forecast"]["used"] == 2 and state["day"]["query"]["used"] == 0
+    assert state["month"]["forecast"]["used"] == 3 and state["month"]["total"]["used"] == 3
 
 
 async def test_typical_alternative_is_never_compared_with_a_live_origin(client, session, fake):
