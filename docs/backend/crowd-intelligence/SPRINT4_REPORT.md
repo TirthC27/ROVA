@@ -3,6 +3,9 @@
 **Status: implemented on branch `backend/sprint4-crowd-intelligence`, not pushed, not merged.** Base `0a09253` (PR #7).
 Pull request, CI results and release gates are recorded in section 17 and in `docs/BLOCKERS.md`.
 
+Founder follow-up (S4-D1 approved on 2026-12-27; query reduction, multi-worker benchmark and recommendation-efficiency
+summary) is recorded in sections 2, 5, 11 to 13 and 16 to 17.
+
 Labels used below:
 
 - **Implemented**: code and tests are committed on the branch.
@@ -47,7 +50,7 @@ Implemented on the branch. Commit shas are listed in section 9.
 | Budget guard | Runtime 12-credit guard counts the origin and all alternatives. Reservations are never refunded. |
 | Concurrency | Identical concurrent demands make one retrieval. Concurrent Quiet Nearby requests for one origin reserve at most 12 credits in total. |
 | Android | Destination crowd state shows live, typical, closed, typically closed, temporarily unavailable and unavailable as separate labels. Provider data is requested only when one destination sheet opens, or for the Quiet Nearby hero. Carousel prefetch and swipes use `fetch=cache`. |
-| Quiet Nearby query | `GET /quiet-nearby` loads its alternatives in one query. Before the fix it ran one query per alternative (section 11). |
+| Quiet Nearby query | `GET /quiet-nearby` loads its alternatives in one query (section 11). Follow-up `5c9d0cb` cut the empty-cache worst case from 180 to 122 statements, with batched reads and one budget statement under the same lock. |
 | Tooling | `backend/scripts/besttime_cost_projection.py` (Scenarios A, B, C), `backend/scripts/crowd_benchmark.py`, `backend/tests/test_sprint4_regressions.py` (26 tests). |
 
 Not implemented: community crowd display on a public endpoint (stays off), any ROVA-generated prediction, any LLM or
@@ -156,6 +159,7 @@ Commits on `backend/sprint4-crowd-intelligence` since `0a09253` (55 files, +13,7
 | Results (Stage E) | `e465f50`, `e7bd72a`, `658d6be`, `7d6176d` | Quiet Nearby single-query fix, `crowd-intelligence/` benchmark and cost results, JSON artifacts |
 | Documentation | `fd9bb8b`, `1d415a5`, and this step's commit | this report, cost policy §14.4 and §16.5, ADR-B034, status, blockers, READMEs |
 | Stage F record | `dbb0484` | empty commit recording verification of `7d6176d` |
+| Follow-up (founder brief) | `5c9d0cb` query reduction; `f181baa` fetch tests; `42c2408` multi-worker benchmark; `9191e45` cost efficiency tables; `d9c2d9a` map formatting; `2908294` integration record; this step's commit | `crowds/besttime/{credits,service}.py`, `crowds/{quiet,router}.py`, `discovery/service.py`; `tests/test_sprint4_regressions.py`, `tests/test_contract.py`; `CrowdRepositoriesTest.kt`; `scripts/{bench_server,multiworker_bench,multiworker_budget_check,besttime_cost_projection}.py`; `maps/{packaging,router}.py`; `crowd-intelligence/` docs and JSON. No migration, no contract change |
 
 Committed JSON artifacts are small: `cost_projection_sprint4.json` (about 280 KB, full model output) and
 `benchmark_results_sprint4.json` (about 9 KB). No database dump, extract or credential is committed.
@@ -177,32 +181,58 @@ Operation count stays 78; no operation, enum value or field was removed.
 
 ## 11. Measured benchmarks
 
-**Measured in the development sandbox with a mock provider (300 ms per call, zero BestTime requests).** Full
-conditions, tables and reproduce command: [`BENCHMARK_RESULTS.md`](BENCHMARK_RESULTS.md). Raw numbers:
-`benchmark_results_sprint4.json`. Database: a clone of the development catalogue, dropped after the run. The
-`rova` database still has empty BestTime tables.
+**Measured in the development sandbox with a mock provider (300 ms per call, zero BestTime requests).** Conditions,
+tables and reproduce command: [`BENCHMARK_RESULTS.md`](BENCHMARK_RESULTS.md). Raw numbers:
+`benchmark_results_sprint4_multiworker.json` (current). The earlier single-process run is kept as a superseded baseline in
+`BENCHMARK_RESULTS.md` and `benchmark_results_sprint4.json`.
 
-| Measure | Result | Target | Outcome |
-|---|---|---|---|
-| Cached destination crowd state, 1 client | P95 6 ms | under 100 ms | Met |
-| Quiet Nearby cache-only, 1 client | P95 146 to 150 ms | under 250 ms | Met |
-| 10 to 100 clients, one process shared with the load generator | 81 to 96 req/s; crowd state P95 3.0 to 3.3 s at 100 clients | same targets | Missed from 10 clients |
-| Uncached destination, local processing | P95 111 ms | n/a | measured |
-| Quiet Nearby enrichment, empty cache, local processing | P95 474 ms; at most 12 credits | n/a | measured |
-| 100 identical concurrent destination demands | 2 provider calls | one retrieval | Met |
-| 50 identical concurrent Quiet Nearby demands | 8 calls, 12 credits | one run | Met |
-| Forecast budget at 0 | 0 provider calls; cached data still served | no calls | Met |
-| Errors in traffic phases | None | none | Met |
+The current run (follow-up, code `5c9d0cb`, harness `42c2408`) has the load generator in its own process. The API ran
+with 1, 2 or 4 uvicorn workers on an 8-vCPU host shared with PostgreSQL 16 and the load generator. Database: a clone of
+the development catalogue, dropped after the run. One run per cell.
 
-Single-process queueing explains the miss at 10 clients and above: the app process and the load generator share one
-Python event loop. Multi-process and network runs were not measured, so the multi-client targets are open, not failed.
+| Measure (P95, concentrated / dispersed) | 1 worker | 2 workers | 4 workers | Target | Outcome |
+|---|---|---|---|---|---|
+| Cached crowd state, 1 client | 8 / 7 ms | 7 / 8 ms | 8 / 7 ms | under 100 ms | Met |
+| Cache-only Quiet Nearby, 1 client | 165 / 149 ms | 160 / 153 ms | 164 / 157 ms | under 250 ms | Met |
+| Cached crowd state, 10 clients | 184 / 189 ms | 175 / 153 ms | 30 / 50 ms | under 100 ms | Met with 4 workers only |
+| Cache-only Quiet Nearby, 10 clients | 308 / 294 ms | 280 / 258 ms | 247 / 242 ms | under 250 ms | Met with 4 workers only, little margin |
+| Cached crowd state, 50 clients | 1,388 / 1,198 ms | 775 / 448 ms | 302 / 359 ms | under 100 ms | Missed |
+| Cache-only Quiet Nearby, 50 clients | 1,677 / 1,188 ms | 1,196 / 835 ms | 585 / 592 ms | under 250 ms | Missed |
+| Cached crowd state, 100 clients | 2,998 / 3,056 ms | 1,675 / 1,341 ms | 708 / 2,214 ms | under 100 ms | Missed |
+| Cache-only Quiet Nearby, 100 clients | 3,060 / 3,328 ms | 1,965 / 1,590 ms | 1,072 / 2,205 ms | under 250 ms | Missed |
+| Requests per second, 1 / 10 / 50 / 100 clients (concentrated) | 57 / 96 / 90 / 92 | 59 / 108 / 116 / 134 | 59 / 246 / 190 / 207 | n/a | n/a |
 
-**Fixed during measurement:** `GET /quiet-nearby` issued one query per alternative. Queries per request fell from 25 to
-16 (cache-only, 10 alternatives) and from 80 to 71 (on demand, warm neighbourhood). Regression test:
-`test_quiet_nearby_query_count_does_not_grow_with_the_number_of_alternatives`. No index or migration was needed.
+Measured bottleneck and capacity (details in `BENCHMARK_RESULTS.md`):
 
-**Not measured:** more than one server process, network latency, real provider latency, physical devices, and
-100,000 concurrent users.
+- **Cached reads.** One worker is pinned at one CPU from 10 clients up and serves 89 to 100 req/s. Cache-only Quiet Nearby
+  costs most of that CPU. It was not profiled.
+- **Uneven workers.** Kept-alive connections stay on the worker that accepted them. One 4-worker run split 1,540, 200,
+  160 and 100 requests, so multi-worker cells vary by up to 2x between runs.
+- **Empty cache (paid path).** The limit is `besttime_max_concurrency=4` per process, not CPU. One worker made 12.4 to 13.0
+  provider calls per second at 10 to 100 clients.
+- **Resources.** Final run, 100 clients, concentrated: API CPU 99 % (1 worker), 156 % (2 workers), 277 % (4 workers);
+  API resident memory about 170 MB, 370 MB and 680 MB; database connections peaked at 20, 40 and 68 (limit 100).
+  Load generator at most 37 % of one CPU. Errors: none in any run.
+- **Empty-cache latency.** P95 at 1 / 10 / 50 / 100 clients, 1 worker: 2.8 / 6.1 / 27.0 / 32.8 s. With 4 workers:
+  2.9 / 3.7 / 10.6 / 24.7 s.
+
+**Query reduction, before and after (1 worker, same harness).** The empty-cache worst request fell from 180 to 122
+database statements. Cache-only Quiet Nearby fell from 16 to 11 statements on average, and a cached crowd state read from
+4 to 3. Throughput was 5 to 22 % higher after. Median cache-only latency was lower in seven of the eight traffic-by-client
+cells. P95 differences are mostly within run-to-run variation. Empty-cache latency is unchanged within noise, because
+provider time dominates.
+
+**Fixed earlier:** `GET /quiet-nearby` issued one query per alternative. The fix loads them in one query (queries per
+request 25 to 16 cache-only, 80 to 71 on demand). Regression test:
+`test_quiet_nearby_query_count_does_not_grow_with_the_number_of_alternatives`.
+
+**Concurrency and budget (multi-worker).** 15 of 15 scenarios passed at 1, 2 and 4 workers. No Quiet Nearby request
+exceeded 12 credits. Daily (37), monthly (31) and total monthly (29) limits in the scratch database were filled exactly
+and never exceeded. 100 identical demands for one venue made 2 provider calls. The scratch ledger started empty, so the
+check does not cover spend carried over from earlier days of a month.
+
+**Not measured:** network latency, real provider latency, a load balancer that spreads requests per request, physical
+devices, and 100,000 concurrent users.
 
 ## 12. Financial projections
 
@@ -229,6 +259,9 @@ A negative value in "C vs B" means C spends more than B.
   alternative more often than B in 14 of 16 rows, and its credits per success are lower in 12 of 16. Concentrated traffic
   gains most. Dispersed traffic gains little at 100 and 1,000 MAU. These are relative-activity assumptions, not verified
   visitor headcounts.
+- Cost per successful supported recommendation (follow-up summary, `COST_RESULTS_SPRINT4.md` section 3c.2). At 1,000 MAU,
+  typical, concentrated traffic, Sprint 4 gives 3.77 credits and $0.034 per success, against 10.71 credits and $0.096 for
+  Sprint 2. The query work does not change credits, so these figures stand.
 - The largest avoidable cost sits in the Sprint 2 app, not in the server model. Sprint 2 sent one demand
   `/quiet-nearby` per carousel favourite. With three such calls per hero call, B rises by 58 % in dispersed traffic
   (18,402 to 28,997 credits). Sprint 4 removes those calls (section 6).
@@ -241,26 +274,27 @@ A negative value in "C vs B" means C spends more than B.
 
 ## 13. Test results
 
-Run on `7d6176d`. The tree at `dbb0484` is the same (`dbb0484` is an empty record commit).
+Sprint 4 checks were run on `7d6176d` (Stage F). The follow-up checks ran at `2908294` (integration) and earlier
+follow-up commits, as listed below.
 
 | Check | Result | Evidence |
 |---|---|---|
-| Full backend suite (`pytest -q`, Sprint 1 to 4 regressions, mock provider) | 512 passed, 0 failed, 2 skipped, 2 deselected (perf and live markers) | `.runtime/verify/pytest.log` |
-| Catalogue tests (read-only, `ROVA_CATALOGUE_DATABASE_URL`) | 2 passed (the 2 skipped above) | VERIFY.md |
-| Sprint 4 regressions (`tests/test_sprint4_regressions.py`, 26 tests) | Included in the full run; passed | VERIFY.md |
-| Quiet Nearby query-count fix | Included in the full run | `e465f50` |
-| Concurrent and hourly Quiet Nearby tests | Repeated 3 times in Stage D, all passed | CHECKPOINTS.md |
-| `ruff check app tests scripts migrations` | Pass | VERIFY.md |
-| OpenAPI check and API docs check | Pass, 0.10.0 | VERIFY.md |
-| Migrations (`alembic upgrade head`, `alembic check` on a test database) | Pass, no drift, head `0013` | VERIFY.md |
-| Android unit tests (`testDebugUnitTest`, `testDemoDebugUnitTest`, `testLiveDebugUnitTest`, `verifyContractPin`) | 833 tests, 0 failures, 3 skipped (`core/maps`: ManifestMappingTest, LocalPlacesTest, StreetGraphTest) | VERIFY.md, `.runtime/verify/android.log` |
-| Debug APKs | `app-demo-debug.apk` and `app-live-debug.apk` built | VERIFY.md |
-| Cost model reproduction | Sprint 2 rows reproduced exactly (100 MAU concentrated: naive 2,220; B 707 and 602; shared 742) | `cost_projection.json` (Sprint 2), `c558c76` |
-| Secret scan over the branch diff | Counts only, recorded in commit a825e81 message | step g-docs |
-| Emulator, instrumented, visual, lint, release and private-flavor checks | **Not run** (no emulator or device; see section 16) | VERIFY.md |
-| BestTime calls during Sprint 4 | 0. Keys unset for test runs. `besttime_usage`, `besttime_venues` and `besttime_venue_mappings` had 0 rows after the benchmark | VERIFY.md, BENCHMARK_RESULTS.md |
+| Full backend suite, `pytest -q -W default -rs --group ingest`, at `2908294` | 517 passed, 0 failed, 2 skipped, 2 deselected (perf and live markers) | Integration record, `2908294` |
+| Catalogue tests against the restored `rova` database (the 2 skipped above) | 2 passed | Integration record |
+| Sprint 4 regressions, including `test_omitted_fetch_is_cache_only_on_conditions_and_typical_week` (new) | Passed in the full run | `f181baa`, `2908294` |
+| Credit ledger and operation cap: concurrent budget, 12-credit cap, hourly and daily/monthly limits | Passed in the full run. Multi-worker check 15 of 15 on `5c9d0cb`. Not rerun at `2908294`, because no application code changed since | `42c2408` |
+| Multi-worker budget check at 1, 2 and 4 workers | 15 of 15 scenarios pass | `BENCHMARK_RESULTS.md` |
+| `export_openapi.py --check` (contract) | Up to date, 0.10.0 | `2908294` |
+| `gen_api_docs.py --check` | `API_ROUTES.md` up to date | `2908294` |
+| `ruff check app tests scripts migrations` | Pass | `2908294` |
+| `ruff format --check .` | 190 files formatted, 2 would be reformatted: `20261217_0004_unified_location_authorization.py` and `20261220_0004_contribution_stickers.py`. Not changed here. CI does not run this check | `2908294` |
+| Map files `packaging.py`, `router.py` (formatting only) | Formatted in an isolated commit. Syntax tree identical | `d9c2d9a` |
+| Android unit tests after the fetch change | core:data 108, feature:quietnearby 25, core:network 59, core:entitlements 6; 0 failures. Not rerun at `2908294`, because `android/` has not changed since `f181baa` | Follow-up test record |
+| Android full suite (Stage F, before the follow-up) | 833 tests, 0 failures, 3 skipped | `VERIFY.md` |
+| Emulator, instrumented, visual Beach and Mountain, device, lint, release and private-flavor checks | **Not run** (no emulator or device) | Section 16 |
+| BestTime calls and credits during the follow-up | 0 | Mock provider only |
 
-CI on the pull request: not yet run at the time this report was written. Section 17 lists the status.
+CI on the pull request ran at `761423d` (section 17). The follow-up commits are not pushed by this step.
 
 ## 14. Kiro model allocation
 
@@ -280,28 +314,53 @@ Not available. The platform did not expose actual credit consumption for this sp
 
 ## 16. Remaining technical limitations
 
-- **Concurrency and scale.** Multi-client latency was measured in one process with an in-process ASGI transport and a
-  shared load generator. Targets from 10 clients up are open. Network, multi-process and 100,000-user behaviour is not
-  measured.
+- **Worker count and scale.** The Dockerfile starts one worker. Multi-worker results come from an 8-vCPU host shared with
+  PostgreSQL and the load generator. Network latency, real provider latency, production host sizing and 100,000
+  concurrent users are not measured. Targets at 10 clients and above are met only with 4 workers (section 11).
+- **Per-process limits with more than one worker.** The circuit breaker, the provider concurrency limit and, without
+  Redis, the in-memory trigger limits (`besttime_user_daily_triggers`, `besttime_ip_hourly_triggers`) are per process
+  (`app/core/ratelimit.py`). With N workers they can be up to N times looser. This comes from the code and was not
+  measured. The credit budget, the 12-credit cap and the reservation lock are in PostgreSQL and hold across workers.
+  Set `ROVA_REDIS_URL` before running more than one worker. Redis is a cost decision. The cost policy does not price
+  multi-worker hosting.
+- **Database connections.** Each worker may open 10 + 10 connections. The final run peaked at 68 of PostgreSQL's
+  `max_connections=100` (4 workers, 100 clients). An earlier run peaked at 80. Five or more workers at the current pool
+  settings could exhaust the database connections.
+- **Quiet Nearby query count.** The worst empty-cache request fell from 180 to 122 statements (-32 %), short of the
+  50 % target (90). In that request, 76 of the 122 statements belong to the 4 forecast and 4 live paid calls. They are
+  the advisory lock, usage sum, reservation, completion, single-flight and leader re-check statements that keep credit
+  accounting and concurrency protection intact. Options that would remove about 8, 4 or 3 more (a check-and-insert in
+  one statement, `RETURNING` instead of a read-back, batched counters) change accounting or concurrency code for
+  little latency gain. They were not taken.
+- **Cached-read CPU.** Cache-only Quiet Nearby uses most of one worker's CPU at 10 clients and above. It was not
+  profiled.
 - **Provider.** The benchmark used a mock provider (300 ms per call). Real latency, 429 behaviour and provider
-  availability are not measured. The cost model does not model 429 responses, or closed-hour skips for unknown weeks.
+  availability are not measured. The cost model does not simulate 429 responses or closed-hour skips for unknown weeks.
 - **Cost model.** It uses a fixed random candidate list per origin, not the real PostGIS ordering. The live-low share
   is an assumption (`--live-low-share`, default 0.33). Typical-week levels are not simulated, and typical-low
   alternatives do not count as early stops. The simulation keeps enriching after a failed provider call, which the
   backend does not do. This affects only the failure-share sensitivity.
-- **Quiet Nearby cost.** The frozen slot rule costs more than Sprint 2 in most simulated rows. The founder approved
-  this trade-off (S4-D1, 2026-12-27).
-- **Quiet Nearby ranking.** `quiet.rank` builds a full summary (places, photos, sources) for up to 200 candidates to read
-  their photo URL. This is a probable CPU cost. It was not profiled.
-- **Android.** Unit tests and APK builds pass. No emulator, instrumented test, or visual check of the new crowd states on
-  the Beach and Mountain themes was run. Fixed-height cards may clip longer labels (BLOCKERS S4-B1).
+- **Quiet Nearby cost.** The frozen slot rule costs more credits than Sprint 2 in 14 of 16 simulated rows. Credits per
+  successful supported recommendation are lower in 12 of 16 rows (`COST_RESULTS_SPRINT4.md` sections 3b and 3c). The
+  founder approved this trade-off (S4-D1, 2026-12-27).
+- **Quiet Nearby ranking.** Fixed in `5c9d0cb`: `quiet.rank` now reads only the primary photo URL for each candidate
+  (`discovery.primary_photos`), instead of building a full summary for up to 200 candidates.
+- **Older clients.** A build older than Sprint 4 omits `fetch` on carousel prefetch, so each favourite page counts as
+  demand, as it did in 0.9.0. The shipped Sprint 4 app always sends `fetch`, and no public release exists
+  (A-RELEASE-01 open). Changing the default to `cache` would be a contract change, and it was not made.
+- **Android.** Unit tests and APK builds pass. No emulator, instrumented test, or visual check of the Beach and Mountain
+  crowd states ran. The checks are open items in `PHYSICAL_DEVICE_CHECKLIST.md` (S4-B1). Fixed-height cards may clip
+  longer labels.
 - **Typical data.** Typical values are usual patterns from the cached week, not live readings, and their accuracy is not
   validated against real visits.
-- **Lint.** `app/domains/maps/{packaging,router}.py` failed `ruff format --check`. They were fixed by formatting only, in
-  commit `d9c2d9a`, with no code change (the syntax tree is identical). CI does not run that check.
+- **Lint.** `app/domains/maps/{packaging,router}.py` were formatted in `d9c2d9a`, with no code change. Two migrations
+  still fail `ruff format --check`. CI does not run that check.
 - **Environment and licences.** The Android SDK licence acceptance occurred during this sprint, when the SDK was installed
-  in the sandbox. No further external licence terms, commercial agreements or subscriptions have been accepted. Any
-  such acceptance needs explicit founder authorization.
+  in the sandbox. No further external licence terms, commercial agreements or subscriptions have been accepted. Any such
+  acceptance needs explicit founder authorization.
+- **Stale wording outside this file.** `INFRASTRUCTURE_COST_POLICY.md` (two places, near lines 1289 and 1473) and
+  `besttime/README.md` (line 192) still describe S4-D1 as open or reversible. The approval is recorded in this report,
+  `ARCHITECTURE_DECISIONS.md` and `BLOCKERS.md`. Those lines were not changed by the follow-up.
 
 ## 17. Remaining external release gates
 
@@ -324,5 +383,12 @@ Sprint 4 items still open:
 - S4-B1: device verification of the Android crowd states.
 - S4-B3: public community reporting stays disabled (`presence_public_enabled=false`) until B-37 and B-38 are closed.
 
-Pull request and CI: to be recorded by the Stage G steps (g-pr, g-ci). The Android CI workflow status will be stated
-only if the repository has one and it has run.
+Multi-worker operation, before any production change:
+
+- Per-process limits (circuit breaker, provider concurrency, trigger limits) need a decision, such as Redis, with its cost.
+- The database connection budget needs a decision (section 16).
+- Host sizing for more than one worker has not been priced or approved.
+
+Pull request and CI: PR #8 is open against `main`, not merged. CI was green on `761423d` (backend, pull request and
+push runs). The follow-up commits on the branch are not pushed by this step. The Android CI workflow does not exist in
+this repository, so the Android results above are local sandbox runs only.

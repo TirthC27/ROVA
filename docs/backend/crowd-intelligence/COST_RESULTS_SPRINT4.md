@@ -184,6 +184,61 @@ Limits specific to this section:
   The dispersed 1,000-MAU result (no gain) is recorded here, and no rule change is proposed.
 
 
+## 3c. Query counts and cost per successful supported recommendation (summary)
+
+### 3c.1 Database query counts (sandbox, mock provider)
+
+The query work in the follow-up (`5c9d0cb`) changed how the database is read. It did not change which providers are
+called. Both runs used the same inputs. "Before" is `761423d`, "after" is `5c9d0cb`. Counts are SQL statements per
+request, measured in `BENCHMARK_RESULTS.md`.
+
+| Path | Before | After | Change |
+|---|---:|---:|---:|
+| Quiet Nearby, empty cache, worst request (1 client, 20 requests) | 180 | 122 | -32 % |
+| Quiet Nearby, empty cache, average (same run) | 150.2 | 103.5 | -31 % |
+| Quiet Nearby, cache-only, average (mixed phase) | 16.0 | 11.0 | -31 % |
+| Demand on a warmed venue, average (mixed phase) | 10.0 | 8.0 | -20 % |
+| Cached destination crowd state, average (mixed phase) | 4.0 | 3.0 | -25 % |
+
+Provider calls, verified alternatives and credits did not change. In the multi-worker harness, the empty-cache run of
+20 requests at 1 client made 142 provider calls, spent 213 credits and found 10 verified alternatives, both before and
+after. The 50 % target (90 statements) was not reached. In the worst request, 76 of the remaining 122 statements
+belong to the 4 forecast and 4 live provider calls (single-process query analysis, `crowd_benchmark.py`). They are the
+single-flight, budget, credit reservation, ledger and storage statements that keep credit accounting and concurrency
+protection in place. The follow-up did not remove them.
+
+The empty-cache run gives 21.3 credits per verified alternative (213 credits, 10 alternatives). This is a mock-provider
+sample, not a projection, and it does not use the simulated "successful supported" definition below.
+
+### 3c.2 Cost per successful supported recommendation (steady month, typical demand)
+
+Values come from section 3b (`cost_projection_sprint4.json`, 3 seeds). Higher-demand rows are in section 3b.2. The
+query work (`5c9d0cb`) changed no candidate rule, credit rule or provider call, so these figures are unchanged by it.
+The outcome counters in section 3b were added in `9191e45`; the earlier values did not change.
+
+| MAU | Geography | QN requests | Success %, B / C | Successful supported, B / C | Credits per success, B / C | Provider USD per success, B / C | Projected monthly BestTime USD, B / C |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 100 | Concentrated | 60 | 13.3 % / 43.3 % | 8 / 26 | 20.88 / 7.23 | 0.1888 / 0.0650 | 105.94 / 105.97 |
+| 100 | Dispersed | 60 | 21.7 % / 16.7 % | 13 / 10 | 40.69 / 49.40 | 0.3662 / 0.4440 | 118.38 / 117.73 |
+| 1,000 | Concentrated | 597 | 10.6 % / 57.3 % | 63 / 342 | 10.71 / 3.77 | 0.0963 / 0.0339 | 131.30 / 135.81 |
+| 1,000 | Dispersed | 597 | 16.9 % / 16.6 % | 101 / 99 | 42.94 / 44.54 | 0.2576 / 0.2673 | 239.41 / 240.05 |
+| 10,000 | Concentrated | 6,011 | 34.1 % / 63.1 % | 2,050 / 3,794 | 1.29 / 1.53 | 0.0077 / 0.0092 | 215.05 / 227.42 |
+| 10,000 | Dispersed | 6,011 | 18.9 % / 24.6 % | 1,134 / 1,480 | 20.74 / 18.05 | 0.0910 / 0.0752 | 736.59 / 738.82 |
+| 100,000 | Concentrated | 59,990 | 35.6 % / 74.5 % | 21,350 / 44,713 | 0.33 / 0.30 | 0.0020 / 0.0018 | 362.04 / 377.32 |
+| 100,000 | Dispersed | 59,990 | 20.8 % / 44.5 % | 12,466 / 26,717 | 9.33 / 5.78 | 0.0093 / 0.0058 | 1,162.53 / 1,193.93 |
+
+Reading the summary:
+
+* Sprint 4 (C) finds more successful supported recommendations than Sprint 2 (B) in every typical row shown, except
+  100 dispersed (13 against 10) and 1,000 dispersed (101 against 99, where the rates are about equal).
+* Credits per success are lower under C in five of the eight typical rows. They are higher in 100 dispersed, 1,000
+  dispersed and 10,000 concentrated. The 100-MAU rows have 60 requests, so their percentages are noisy.
+* At 10,000 MAU, concentrated, typical, the projected monthly total rises by $12.37 (5.8 %) for 1.85 times as many
+  successes (2,050 to 3,794). A higher BestTime cost does not show a worse design on its own.
+* At 1,000 MAU, concentrated, higher demand, credits per success fall from 3.92 to 2.97 (section 3b.2).
+* The USD figures are list-price estimates from simulated traffic. They are not provider invoices.
+* Relative-activity assumptions drive the popularity of venues. They are not verified visitor headcounts.
+
 ## 4. Requests, savings and cache effectiveness
 
 External API requests are provider calls (forecast and live). Savings are credits; a negative saving means the scenario spends more. Cache effectiveness is the share of requests that cost no provider credit in the month. Unique venues and distinct venue-hours are for C.
