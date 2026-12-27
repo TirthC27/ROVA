@@ -18,7 +18,7 @@ considered only when a restore has failed or is impossible, and only with founde
 | Tables | `data_sources` (2), `places` (176,141), `destinations` (1,199,311, all active), `destination_osm_refs` (1,211,168), `destination_photos` (0), `timezone_areas` (71,538), `venue_ingestion_runs` (18) |
 | Content checksums | `venues/catalogue_baseline/source_checksums.txt`, produced by `venues/catalogue_baseline/verify_catalogue.sql` |
 | Source | OSM extracts of 2026-12-25 21:21:35 UTC (13 Geofabrik extracts, 14 countries), rules v5 (`1b98e37ef4f3`), timezones `2026f` |
-| Schema head | `0011` (the dump also restores at `0010`: `0011` adds only `besttime_*` tables, which are not in the dump) |
+| Schema head | `0013`: the Sprint 4.5 restore of the dump verified `alembic_version` 0013 (T-A02). The code head is `0014` (consent generation, Sprint 4.5 DEF-04). After the restore, `alembic upgrade head` applies 0014. |
 | Location | Release `catalogue-2026-12-26` (id 498192967), **published** 2026-12-26 12:10 UTC, in the **private** repository [`TirthC27/ROVA-DEV-DATA`](https://github.com/TirthC27/ROVA-DEV-DATA). Never committed to git history. $0 |
 | Release assets | `rova_catalogue_2026-12-26.dump` (asset 946235051), `rova_catalogue_2026-12-26.dump.sha256`, `source_checksums.txt`, `verify_catalogue.sql` |
 | Measurements | `venues/catalogue_baseline/rebuild_2026-12-26.json` |

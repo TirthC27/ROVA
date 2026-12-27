@@ -34,4 +34,6 @@ cp .env.example .env && docker compose up -d db && docker compose run --rm migra
 ```
 
 Without Docker: `uv sync && uv run alembic upgrade head && uv run uvicorn app.main:app`.
+
+Behind a reverse proxy, start uvicorn with `--forwarded-allow-ips <proxy address>` (or set `FORWARDED_ALLOW_IPS`). Without it uvicorn trusts forwarded headers only from 127.0.0.1, and the container image trusts no proxy, so every client shares the per-IP limit of the proxy (Sprint 4.5 DEF-03).
 Tests: `uv run pytest` (needs PostGIS at `ROVA_TEST_DATABASE_URL`).

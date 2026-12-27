@@ -160,7 +160,7 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | Data | Rule |
 |---|---|
 | Account deletion (`POST /me/delete`) | Hard delete of `users` row; cascades identities, sessions, tokens, preferences, consents, roles, wishlist, footprints (+reactions), Local Awareness posts/votes/flags, alerts, notifications, push tokens, entitlements, creator records, referrals, points ledger (append-only trigger bypassed only inside this transaction via `SET LOCAL rova.ledger_maintenance`) |
-| Kept after deletion | `purchases`/`billing_events` with `user_id = NULL` (financial records); `audit_events` row recording the deletion (UUID only); `support_requests` with `user_id = NULL` |
+| Kept after deletion | `purchases`/`billing_events` with `user_id = NULL` (financial records); `audit_events` row recording the deletion (UUID only); `audit_events` rows of action `location_authorization.updated` (every consent change, keyed by the account UUID) are kept, not deleted; `support_requests` with `user_id = NULL` |
 | Crowd observations | 48 h (`ROVA_CROWD_OBSERVATION_RETENTION_HOURS`), hourly purge job |
 | Crowd aggregates | 400 days (seasonal models) |
 | Idempotency keys | 48 h |

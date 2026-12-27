@@ -148,7 +148,7 @@ Each area has its acceptance criteria. Status values: pass, fail, blocked, not-a
 | T-E04 | The ten Quiet Nearby scenarios in spec section 10 give correct outcomes and claims. | pass | A1 test files (`test_sprint4_5_crowd.py`, `test_sprint4_regressions.py`); A2-J1, J4, J8 | Synthetic data does not reach the verified case (T-I10) |
 | T-E05 | Cache-only actions (launch, Explore, cards, favourites, map, city search, carousel prefetch, cache-only Quiet Nearby, geofence registration, heartbeats) incur zero simulated credits. | pass | A1-E3; A2-J2 (no provider call or credit on reuse); C2 replay shows 0 query credits. Forecast and live credits in the replay came from user-opened destination views, which the API-02 design allows. | None |
 | T-E06 | Restored origin guard has a direct test. | pass | A1-E4; `test_explicit_demand_without_a_selected_origin_spends_nothing` (run in M-01) | None |
-| T-I10 | Verified Quiet Nearby recommendations appear under synthetic load when the evidence supports them. | blocked | C2 `quiet_nearby_availability_histogram` is `unverified_only` in all 300, 100, 69 and 22 requests. Daily budget spent within minutes, and community presence rarely reached k=5. | DEF-06. Blocked by budget in compressed time, not by a code failure. |
+| T-I10 | Verified Quiet Nearby recommendations appear under synthetic load when the evidence supports them. | blocked | C2 `quiet_nearby_availability_histogram` is `unverified_only` in all 300, 100, 69 and 22 requests. Daily budget spent within minutes, and community presence reached 5 contributors at no more than 3 venues and never the default threshold of 10. | DEF-06. Blocked by budget in compressed time, not by a code failure. |
 
 ### C.5 Cross-sprint: API contract and Android compatibility
 
@@ -518,7 +518,7 @@ Reclassifications against the agent reports (each noted in the entry):
 - Required before: public launch.
 
 **DEF-06. Quiet Nearby produced no verified alternatives under synthetic load.** Source: C2-01 (T-I10, T-E04).
-- Affected component: `backend/app/domains/crowds/quiet.py` (ranking), with the daily BestTime budget and the k=5 community threshold.
+- Affected component: `backend/app/domains/crowds/quiet.py` (ranking), with the daily BestTime budget and the community threshold (`ROVA_CROWD_MIN_COHORT`, default 10; the earlier "k=5" was wrong, Sprint 4.5 DEF-06 analysis).
 - Reproduce: `validation/sprint4_5/simulation/run_stage_i.sh A_concentrated 30 <run>`. Read `quiet_nearby_availability_histogram` in `metrics.json`. Repeat for the other three runs.
 - Expected: a verified quieter alternative when origin and candidate both have current evidence.
 - Actual: 0 verified out of 300, 100, 69 and 22 requests. Labels are correct (`unverified_only`), with about 10 alternatives per answer.
