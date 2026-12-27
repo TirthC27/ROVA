@@ -90,9 +90,19 @@ class CrowdRepositoriesTest {
             ),
         )
         assertTrue(repository.quietNearby(AreaSelection.None, referenceDestinationId = "d1", fetch = CrowdFetch.CACHE) is DataResult.Success)
-        assertEquals("d1", h.takeRequest().url.queryParameter("destination_id"))
+        val cached = h.takeRequest().url
+        assertEquals("d1", cached.queryParameter("destination_id"))
+        // The server's default on this route is `demand`, so the app must always send its choice.
+        assertEquals("cache", cached.queryParameter("fetch"))
         assertTrue(repository.quietNearby(AreaSelection.None, null, CrowdFetch.CACHE) is DataResult.Failure)
         assertEquals(2, server.requestCount)
+
+        server.enqueue(json(200, Fixtures.conditions("d1")))
+        repository.conditions(listOf("d1"))
+        assertEquals(null, h.takeRequest().url.queryParameter("fetch"))
+        server.enqueue(json(200, Fixtures.conditions("d1")))
+        repository.requestCondition("d1")
+        assertEquals("demand", h.takeRequest().url.queryParameter("fetch"))
 
         server.enqueue(error(403, ApiErrorCodes.PLUS_REQUIRED))
         val forecast = repository.forecast("d1", PredictionDay.TOMORROW) as DataResult.Failure

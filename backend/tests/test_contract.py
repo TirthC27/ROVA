@@ -67,6 +67,21 @@ def test_no_excluded_features_in_routes_or_schemas():
         assert word not in schemas, word
 
 
+def test_fetch_defaults_are_documented():
+    """Only Quiet Nearby defaults to `demand` (what clients older than 0.10.0 did); every other read is cache-only."""
+    doc = yaml.safe_load(CONTRACT.read_text())
+    expected = {
+        "/api/v1/crowds/conditions": ("cache", "cache (default)"),
+        "/api/v1/crowds/typical-week": ("cache", "demand = the user opened"),
+        "/api/v1/quiet-nearby": ("demand", "demand (default)"),
+    }
+    for path, (default, wording) in expected.items():
+        fetch = next(p for p in doc["paths"][path]["get"]["parameters"] if p["name"] == "fetch")
+        assert fetch["schema"]["default"] == default, path
+        assert fetch["schema"]["enum"] == ["cache", "demand"], path
+        assert wording in fetch["description"], path
+
+
 def test_location_authorization_contract():
     """0.4.0: crowd contribution follows the unified location authorization; no separate consent purpose."""
     doc = yaml.safe_load(CONTRACT.read_text())

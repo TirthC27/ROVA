@@ -367,6 +367,16 @@ async def test_quiet_nearby_may_enrich_again_once_the_hourly_marker_expires(clie
     assert fake.count("forecast_new") == calls + get_settings().besttime_quiet_nearby_max_enrichments
 
 
+async def test_omitted_fetch_is_cache_only_on_conditions_and_typical_week(client, session, fake):
+    """A client that does not know `fetch` cannot spend on these reads. Quiet Nearby's `demand` default is covered
+    by test_service.test_quiet_nearby_enrichment_is_bounded."""
+    did = await _dest(session, "Default Fort")
+    for url in (CONDITIONS, "/api/v1/crowds/typical-week"):
+        assert (await client.get(url, params={"destination_id": str(did)})).status_code == 200
+    assert (await client.get(CONDITIONS, params={"bbox": BBOX})).status_code == 200
+    assert fake.calls == [] and await spent(session) == 0
+
+
 async def test_unknown_fetch_value_is_rejected(client, session, fake):
     origin = await _dest(session, "Fetch Origin")
     r = await client.get(QN, params={"destination_id": str(origin), "fetch": "poll"})
