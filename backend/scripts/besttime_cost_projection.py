@@ -144,8 +144,9 @@ def simulate(
     cr = {"forecast_new": 0, "forecast_refresh": 0, "live": 0}
     calls = {"forecast_new": 0, "forecast_refresh": 0, "live": 0}
     qn = {"requests": 0, "credits": 0, "zero_credit": 0, "low_alternative": 0}
+    qn_out = {"success": 0, "unknown": 0, "none": 0, "forecast_credits": 0, "live_credits": 0}
     st = {"all": 0, "blocked": 0, "guard_blocked": 0}
-    req: dict = {"limit": None, "spent": 0}
+    req: dict = {"limit": None, "spent": 0, "active": False}
     unique: set[int] = set()
     hours: set[tuple[int, int]] = set()
     served = hits = 0
@@ -176,6 +177,8 @@ def simulate(
         if count:
             calls[op] += 1
             cr[op] += credits
+            if req["active"]:
+                qn_out["live_credits" if op == "live" else "forecast_credits"] += credits
         return True
 
     def match_due(v: int, t: float, supported: bool) -> bool:
@@ -243,6 +246,21 @@ def simulate(
     def low_verified(n: int, t: float) -> bool:
         return live_verified(n, t) and is_low(n)
 
+    def supported_estimate(n: int) -> bool:
+        # Reporting only: a venue not yet profiled uses a separate seeded draw, so the main replay is unchanged.
+        if n in profile:
+            return profile[n][0]
+        return random.Random(seed * 3_000_017 + n).random() < a.supported_share
+
+    def classify(cands: list[int], t: float) -> str:
+        """One Quiet Nearby answer. success: a verified low alternative. unknown: no verified low alternative, but a
+        supported candidate whose crowd level is unknown. none: neither."""
+        if any(low_verified(n, t) for n in cands):
+            return "success"
+        if any(supported_estimate(n) and not live_verified(n, t) for n in cands):
+            return "unknown"
+        return "none"
+
     def can_call_live(n: int, t: float) -> bool:
         supported, _ = ensure_profile(n)
         if n in mapped and not supported and not match_due(n, t, supported):
@@ -258,8 +276,9 @@ def simulate(
                 qn["requests"] += 1
                 qn["zero_credit"] += 1
                 qn["low_alternative"] += any(low_verified(n, t) for n in candidates(v))
+                qn_out[classify(candidates(v), t)] += 1
             return  # the origin's hour is already spent: cache-only answer, no provider run
-        req["limit"], req["spent"] = pol.qn_credit_cap, 0
+        req["limit"], req["spent"], req["active"] = pol.qn_credit_cap, 0, True
         before = st["all"]
         lookup(v, t, count)  # origin, through ensure_fresh under the request budget
         cands = candidates(v)
@@ -286,12 +305,13 @@ def simulate(
         spent = st["all"] - before
         if pol.qn_hour_marker and spent > 0:
             qn_marker.add((v, hour))
-        req["limit"] = None
+        req["limit"], req["active"] = None, False
         if count:
             qn["requests"] += 1
             qn["credits"] += spent
             qn["zero_credit"] += spent == 0
             qn["low_alternative"] += any(low_verified(n, t) for n in cands)
+            qn_out[classify(cands, t)] += 1
         if hero and pol.carousel_demand:
             for _ in range(a.carousel_calls):
                 qn_request(pick(), t, count, hero=False)
@@ -330,6 +350,11 @@ def simulate(
         "quiet_nearby_low_alternative_share": round(qn["low_alternative"] / qn["requests"], 3)
         if qn["requests"]
         else None,
+        "quiet_nearby_successes": qn_out["success"],
+        "quiet_nearby_unknown": qn_out["unknown"],
+        "quiet_nearby_none": qn_out["none"],
+        "quiet_nearby_forecast_credits": qn_out["forecast_credits"],
+        "quiet_nearby_live_credits": qn_out["live_credits"],
         "unique_venues": len(unique),
         "distinct_venue_hours": len(hours),
         "external_calls": calls,
@@ -380,6 +405,11 @@ def aggregate(runs: list[dict]) -> dict:
             "typical_week_opens",
             "quiet_nearby_requests",
             "quiet_nearby_credits",
+            "quiet_nearby_successes",
+            "quiet_nearby_unknown",
+            "quiet_nearby_none",
+            "quiet_nearby_forecast_credits",
+            "quiet_nearby_live_credits",
             "budget_blocked_requests",
             "qn_guard_blocked",
         )
@@ -399,6 +429,22 @@ def aggregate(runs: list[dict]) -> dict:
         op: round(sum(r["external_calls"][op] for r in runs) / n) for op in runs[0]["external_calls"]
     }
     mean["query_credits"] = 0
+    mean["qn_success_share"] = (
+        round(mean["quiet_nearby_successes"] / mean["quiet_nearby_requests"], 3)
+        if mean["quiet_nearby_requests"]
+        else None
+    )
+    mean["qn_credits_per_success"] = (
+        round(mean["quiet_nearby_credits"] / mean["quiet_nearby_successes"], 2)
+        if mean["quiet_nearby_successes"]
+        else None
+    )
+    # Marginal provider cost of the Quiet Nearby credits inside the month's tier schedule (base fee excluded).
+    qn_usd = [pro_usage(r["credits_total"]) - pro_usage(r["credits_total"] - r["quiet_nearby_credits"]) for r in runs]
+    mean["qn_provider_usd"] = round(sum(qn_usd) / n, 2)
+    mean["qn_provider_usd_per_success"] = (
+        round(mean["qn_provider_usd"] / mean["quiet_nearby_successes"], 4) if mean["quiet_nearby_successes"] else None
+    )
     c = mean["credits_total"]
     mean["credit_cost_usd"] = round(pro_usage(c) - 99, 2)
     mean["pro_usage_usd"] = round(pro_usage(c), 2)

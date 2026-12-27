@@ -36,7 +36,8 @@ the lookups, 50 % week views and 3 Quiet Nearby requests. Venue pools: concentra
 readings low (assumed). Query credits are 0 in every scenario because no flow calls `query_week` or Venue Search.
 
 Reproduce from `ROVA/backend`: `python3 scripts/besttime_cost_projection.py --out <file> --runs 3` (about 13 minutes on
-the sandbox). The rerun on 2026-12-26 reproduced `scenario_matrix` and `sensitivity` exactly.
+the sandbox). The rerun on 2026-12-26 reproduced `scenario_matrix` and `sensitivity` exactly. The rerun on 2026-12-27, after adding the
+outcome counters in section 3b, reproduced every earlier value in the committed JSON exactly (zero differences).
 
 Price sources: BestTime Pro Usage (https://besttime.app/subscription/pricing, fetched 2026-12-25, not rechecked in
 Sprint 4). EBS gp3 ap-south-1 $0.0912 per GB-month (`INFRASTRUCTURE_COST_POLICY.md` § 13.2, verified 2026-12-25). No new
@@ -83,6 +84,105 @@ A is a single month without shared state, which is its steady state in expectati
 | 100,000 | Concentrated | Higher | 5,940,000 | 2,220,000 | 8,160,000 | 5,732 | 42,529 | 48,261 | 5,735 | 43,912 | 49,647 | 0 / 0 / 0 |
 | 100,000 | Dispersed | Typical | 2,100,000 | 840,000 | 2,940,000 | 154,717 | 378,817 | 533,533 | 154,910 | 410,020 | 564,931 | 0 / 0 / 0 |
 | 100,000 | Dispersed | Higher | 5,940,000 | 2,220,000 | 8,160,000 | 235,039 | 766,849 | 1,001,888 | 235,687 | 848,961 | 1,084,648 | 0 / 0 / 0 |
+
+## 3b. Recommendation efficiency: Sprint 2 (B) against Sprint 4 (C)
+
+Source: `cost_projection_sprint4.json`, fields `quiet_nearby_*` and `qn_*` in the steady month of B and C (added
+2026-12-27; the earlier fields did not change). Means over 3 seeds, rounded, so the three outcome counts can differ from the
+request count by 1. Both policies get the same traffic per row: the request count is identical for B and C in all 16 rows.
+Concentrated and dispersed traffic are reported separately in each row.
+
+Definitions, per Quiet Nearby request with a selected origin:
+
+* **Successful supported**: at the time of the answer, a candidate has a verified low live reading. The low share is
+  assumed (33 % of readings, `--live-low-share`).
+* **Unknown crowd**: no successful alternative, but at least one supported candidate has no verified reading. The app
+  could show it as an alternative with unknown crowd information.
+* **No suitable**: no successful alternative and no supported candidate.
+* **Success %**: successful supported requests divided by Quiet Nearby requests.
+* **Forecast and live credits**: credits spent inside the request, on the origin and the candidate lookups.
+  **Query credits**: 0 in every row, because no flow calls `query_week` or Venue Search.
+* **Credits per success**: Quiet Nearby credits divided by successful supported requests.
+* **Provider USD per success**: the marginal Pro Usage cost of the Quiet Nearby credits within the month's tiers, divided
+  by successful supported requests. The $99 base fee is excluded, because it does not change per request.
+* **Projected monthly BestTime USD**: the whole-month Pro Usage total, as in section 5 (base fee included).
+
+### 3b.1 Requests and outcomes (steady month, 3 seeds, means)
+
+| MAU | Geography | Demand | QN requests | Successful supported, B / C | Unknown crowd, B / C | No suitable, B / C | Success %, B / C |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 100 | Concentrated | Typical | 60 / 60 | 8 / 26 | 51 / 34 | 0 / 0 | 13.3 % / 43.3 % |
+| 100 | Concentrated | Higher | 177 / 177 | 35 / 47 | 142 / 130 | 0 / 0 | 19.8 % / 26.6 % |
+| 100 | Dispersed | Typical | 60 / 60 | 13 / 10 | 47 / 50 | 0 / 0 | 21.7 % / 16.7 % |
+| 100 | Dispersed | Higher | 177 / 177 | 25 / 29 | 152 / 148 | 0 / 0 | 14.1 % / 16.4 % |
+| 1,000 | Concentrated | Typical | 597 / 597 | 63 / 342 | 533 / 254 | 0 / 0 | 10.6 % / 57.3 % |
+| 1,000 | Concentrated | Higher | 1,778 / 1,778 | 380 / 1,008 | 1,395 / 770 | 3 / 0 | 21.4 % / 56.7 % |
+| 1,000 | Dispersed | Typical | 597 / 597 | 101 / 99 | 496 / 497 | 0 / 0 | 16.9 % / 16.6 % |
+| 1,000 | Dispersed | Higher | 1,778 / 1,778 | 286 / 348 | 1,492 / 1,430 | 0 / 0 | 16.1 % / 19.6 % |
+| 10,000 | Concentrated | Typical | 6,011 / 6,011 | 2,050 / 3,794 | 3,959 / 2,217 | 2 / 0 | 34.1 % / 63.1 % |
+| 10,000 | Concentrated | Higher | 18,052 / 18,052 | 7,705 / 14,679 | 10,270 / 3,374 | 77 / 0 | 42.7 % / 81.3 % |
+| 10,000 | Dispersed | Typical | 6,011 / 6,011 | 1,134 / 1,480 | 4,876 / 4,531 | 2 / 0 | 18.9 % / 24.6 % |
+| 10,000 | Dispersed | Higher | 18,052 / 18,052 | 3,192 / 5,487 | 14,857 / 12,565 | 3 / 0 | 17.7 % / 30.4 % |
+| 100,000 | Concentrated | Typical | 59,990 / 59,990 | 21,350 / 44,713 | 38,607 / 15,277 | 34 / 0 | 35.6 % / 74.5 % |
+| 100,000 | Concentrated | Higher | 180,110 / 180,110 | 48,679 / 108,359 | 131,377 / 71,751 | 54 / 0 | 27.0 % / 60.2 % |
+| 100,000 | Dispersed | Typical | 59,990 / 59,990 | 12,466 / 26,717 | 47,503 / 33,274 | 21 / 0 | 20.8 % / 44.5 % |
+| 100,000 | Dispersed | Higher | 180,110 / 180,110 | 43,845 / 102,282 | 136,168 / 77,828 | 97 / 0 | 24.3 % / 56.8 % |
+
+### 3b.2 Quiet Nearby credits and cost per success
+
+| MAU | Geography | Demand | Forecast credits, B / C | Live credits, B / C | Query credits | QN credits, B / C | Credits per success, B / C | Provider USD per success, B / C | Projected monthly BestTime USD, B / C |
+|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 100 | Concentrated | Typical | 56 / 61 | 111 / 127 | 0 / 0 | 167 / 188 | 20.88 / 7.23 | 0.1888 / 0.0650 | 105.94 / 105.97 |
+| 100 | Concentrated | Higher | 83 / 161 | 234 / 476 | 0 / 0 | 317 / 637 | 9.06 / 13.55 | 0.0814 / 0.1219 | 113.14 / 115.44 |
+| 100 | Dispersed | Typical | 379 / 358 | 151 / 136 | 0 / 0 | 529 / 494 | 40.69 / 49.40 | 0.3662 / 0.4440 | 118.38 / 117.73 |
+| 100 | Dispersed | Higher | 1,013 / 1,023 | 397 / 417 | 0 / 0 | 1,410 / 1,440 | 56.40 / 49.66 | 0.5076 / 0.4469 | 149.26 / 149.72 |
+| 1,000 | Concentrated | Typical | 113 / 189 | 561 / 1,099 | 0 / 0 | 675 / 1,288 | 10.71 / 3.77 | 0.0963 / 0.0339 | 131.30 / 135.81 |
+| 1,000 | Concentrated | Higher | 119 / 192 | 1,369 / 2,801 | 0 / 0 | 1,488 / 2,993 | 3.92 / 2.97 | 0.0352 / 0.0267 | 162.05 / 172.19 |
+| 1,000 | Dispersed | Typical | 2,924 / 2,976 | 1,413 / 1,434 | 0 / 0 | 4,337 / 4,409 | 42.94 / 44.54 | 0.2576 / 0.2673 | 239.41 / 240.05 |
+| 1,000 | Dispersed | Higher | 6,443 / 6,771 | 4,237 / 4,431 | 0 / 0 | 10,680 / 11,202 | 37.34 / 32.19 | 0.2241 / 0.1931 | 390.02 / 392.54 |
+| 10,000 | Concentrated | Typical | 106 / 204 | 2,533 / 5,586 | 0 / 0 | 2,639 / 5,790 | 1.29 / 1.53 | 0.0077 / 0.0092 | 215.05 / 227.42 |
+| 10,000 | Concentrated | Higher | 138 / 131 | 4,909 / 5,164 | 0 / 0 | 5,046 / 5,295 | 0.65 / 0.36 | 0.0039 / 0.0022 | 268.47 / 268.04 |
+| 10,000 | Dispersed | Typical | 9,688 / 10,843 | 13,836 / 15,875 | 0 / 0 | 23,524 / 26,719 | 20.74 / 18.05 | 0.0910 / 0.0752 | 736.59 / 738.82 |
+| 10,000 | Dispersed | Higher | 9,466 / 11,042 | 39,100 / 48,659 | 0 / 0 | 48,566 / 59,701 | 15.21 / 10.88 | 0.0152 / 0.0109 | 846.23 / 855.48 |
+| 100,000 | Concentrated | Typical | 117 / 215 | 6,922 / 13,083 | 0 / 0 | 7,039 / 13,298 | 0.33 / 0.30 | 0.0020 / 0.0018 | 362.04 / 377.32 |
+| 100,000 | Concentrated | Higher | 107 / 203 | 8,846 / 15,295 | 0 / 0 | 8,953 / 15,498 | 0.18 / 0.14 | 0.0011 / 0.0009 | 418.57 / 426.88 |
+| 100,000 | Dispersed | Typical | 8,555 / 10,412 | 107,770 / 144,113 | 0 / 0 | 116,325 / 154,524 | 9.33 / 5.78 | 0.0093 / 0.0058 | 1,162.53 / 1,193.93 |
+| 100,000 | Dispersed | Higher | 9,182 / 11,514 | 246,504 / 355,638 | 0 / 0 | 255,687 / 367,152 | 5.83 / 3.59 | 0.0058 / 0.0036 | 1,630.89 / 1,713.65 |
+
+Reading the rows:
+
+* **Concentrated traffic.** C finds a successful alternative more often in all eight concentrated rows. At 1,000 MAU,
+  typical demand, success rises from 10.6 % to 57.3 %. Credits per success fall from 10.71 to 3.77, and provider USD per
+  success from $0.096 to $0.034. The projected monthly total rises from $131.30 to $135.81.
+* **Dispersed traffic.** The gain is small at 100 and 1,000 MAU. At 100 MAU, typical, success falls from 21.7 % to 16.7 %.
+  At 1,000 MAU, typical, it moves from 16.9 % to 16.6 %, and C costs more per success (44.54 against 42.94 credits).
+  The gain appears at larger scale: at 100,000 MAU, typical, success rises from 20.8 % to 44.5 %, and credits per success
+  fall from 9.33 to 5.78.
+* **Cost per success.** C has the lower value in 12 of 16 rows. It is higher in four rows: 100 concentrated higher
+  (9.06 to 13.55), 100 dispersed typical (40.69 to 49.40), 1,000 dispersed typical (42.94 to 44.54), and 10,000
+  concentrated typical (1.29 to 1.53). The 100-MAU counts are small (60 or 177 requests), so those percentages are noisy.
+* **Higher spend with better results.** At 10,000 MAU, concentrated, higher demand, C spends about 5 % more Quiet Nearby
+  credits than B (5,295 against 5,046). Success rises from 42.7 % to 81.3 %, so credits per success fall from 0.65 to
+  0.36. A higher BestTime cost in a row does not, on its own, show a worse design.
+* **Why the rule gains.** The gain comes from the Sprint 4 candidate walk (up to 30 candidates, uncallable candidates use no
+  slot, early stop on the first verified low reading). It does not come from a larger credit budget per request, because
+  the per-request cap stays at 12 credits and three slots. The simulation does not separate the candidate count from the
+  skip and early-stop rules.
+* **Relative activity.** Venue popularity follows a Zipf weight in the simulation. These are relative-activity assumptions,
+  not verified visitor headcounts. Absolute visitor numbers were not used.
+
+Limits specific to this section:
+
+* "Unknown crowd" is the usual non-success outcome. "No suitable" is almost zero because the model has no opening hours
+  and no typical-level data, so any supported venue counts as suitable. Real "no suitable" rates will be higher.
+* Success counts scale with the assumed 33 % low-reading share. They are not validated against real visits or live
+  provider data.
+* Sprint 2 walks 10 candidates and Sprint 4 walks up to 30. This difference is part of the comparison, not a control.
+* The traffic has the same event times, request counts and origin lists in B and C. Venue draws can diverge after the first
+  policy-dependent random draw, as in the Sprint 2 model. The seeds are unchanged, so earlier values reproduce exactly.
+* No adaptive credit allocation was added. The existing per-request cap and slot rule are not shown to be insufficient.
+  The dispersed 1,000-MAU result (no gain) is recorded here, and no rule change is proposed.
+
 
 ## 4. Requests, savings and cache effectiveness
 

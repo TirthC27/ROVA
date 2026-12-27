@@ -225,6 +225,10 @@ A negative value in "C vs B" means C spends more than B.
 - Shared caching (A to B and A to C) gives most of the saving. C spends more than B in 14 of 16 rows, by up to 16 %
   (S4-D1, approved by the founder on 2026-12-27). At 1,000 MAU, typical, concentrated traffic, C finds a low alternative for 57 % of Quiet Nearby
   requests, against 11 % for B.
+- Recommendation efficiency (simulated; `COST_RESULTS_SPRINT4.md` section 3b). C finds a successful supported
+  alternative more often than B in 14 of 16 rows, and its credits per success are lower in 12 of 16. Concentrated traffic
+  gains most. Dispersed traffic gains little at 100 and 1,000 MAU. These are relative-activity assumptions, not verified
+  visitor headcounts.
 - The largest avoidable cost sits in the Sprint 2 app, not in the server model. Sprint 2 sent one demand
   `/quiet-nearby` per carousel favourite. With three such calls per hero call, B rises by 58 % in dispersed traffic
   (18,402 to 28,997 credits). Sprint 4 removes those calls (section 6).
