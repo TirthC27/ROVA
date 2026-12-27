@@ -245,9 +245,9 @@ The 0.7.0 hash was `5746842f02369be199a5dab9004163f526600ff83e1c387a1a1abddcbed0
 (`contracts/openapi.sha256`), generated from code; `export_openapi.py --check` and `gen_api_docs.py --check` up to
 date (2026-12-26). Android pins 0.9.0 in `android/contract/CONTRACT_PIN`.
 
-### Sprint 4: crowd intelligence (implemented, not merged, branch `backend/sprint4-crowd-intelligence`, 2026-12-26)
+### Sprint 4: crowd intelligence (technically complete, merged into `main` as `4162975`, 2026-12-27)
 
-Full report: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md`. Branch not pushed; pull request and CI status are in that report, section 17.
+Full report: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md`. PR #8 merged `backend/sprint4-crowd-intelligence` into `main` (merge commit `4162975`, parents `0a09253` and `7947ffa`). All commits are pushed. Pull request and final CI are in that report, section 18.
 
 | Area | State |
 |---|---|
@@ -256,9 +256,9 @@ Full report: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md`. Branch not pus
 | Android states and fetch boundaries | Implemented and integrated. 833 Android unit tests pass; debug APKs build. No emulator, device or visual check |
 | Cost model, Scenarios A, B, C | Simulated. Output `cost_projection_sprint4.json`; results `COST_RESULTS_SPRINT4.md`; policy §14.4 and §16.5 |
 | Benchmarks | Measured with a mock provider in the sandbox: `BENCHMARK_RESULTS.md`. Multi-client targets missed from 10 clients in one process |
-| Backend tests | Full suite: 512 passed, 0 failed, 2 skipped (Stage F, `7d6176d`). Sprint 4 regressions: 26 tests |
+| Backend tests | Full suite: 518 passed, 0 failed, 2 skipped, 2 deselected (CI at `7947ffa` and `4162975`; 512 at Stage F, `7d6176d`). Sprint 4 regressions: 26 tests |
 | BestTime calls during Sprint 4 | Zero. Mocks and synthetic responses only |
-| Decision S4-D1 | Quiet Nearby slot rule kept by the coordinator; the founder may reverse it (BLOCKERS.md). Costs more than Sprint 2 in 14 of 16 simulated rows |
+| Decision S4-D1 | Approved by the founder on 2026-12-27 (ADR-B034, `docs/ARCHITECTURE_DECISIONS.md`; SPRINT4_REPORT §18). The frozen Quiet Nearby slot rule stays. Costs more than Sprint 2 in 14 of 16 simulated rows |
 | Release gates | Unchanged and open (B-35 to B-38; BLOCKERS.md, Sprint 4 section). Sprint 4 closes none |
 
 ## Android
