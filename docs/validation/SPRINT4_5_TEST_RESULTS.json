@@ -4,8 +4,8 @@
   "verdict": "CHANGES REQUIRED",
   "verdict_scope": "development readiness only; not authorization for public launch",
   "totals": {
-    "executed": 1744,
-    "passed": 1738,
+    "executed": 1654,
+    "passed": 1648,
     "failed": 6,
     "skipped": 3,
     "blocked": 0,
@@ -40,20 +40,21 @@
     },
     {
       "source": "A2 harness journeys and security checks",
-      "executed": 272,
-      "passed": 269,
-      "failed": 3,
-      "skipped": 0,
-      "blocked": 0
-    },
-    {
-      "source": "A3 failure-injection checks (JSON summary)",
-      "executed": 94,
-      "passed": 91,
+      "executed": 186,
+      "passed": 183,
       "failed": 3,
       "skipped": 0,
       "blocked": 0,
-      "note": "per-scenario rows sum to 88 (85 passed); DEF-28"
+      "note": "142 journey and 44 security checks; 86 pytest reruns removed, see corrections"
+    },
+    {
+      "source": "A3 failure-injection checks (raw evidence/k/failures.json)",
+      "executed": 90,
+      "passed": 87,
+      "failed": 3,
+      "skipped": 0,
+      "blocked": 0,
+      "note": "88 in K1-K10 plus 2 catalogue-integrity checks; see corrections"
     }
   ],
   "validation_areas": {
@@ -1420,7 +1421,8 @@
       "recommended_correction": "Reconcile counts in the agent report",
       "required_before": "public launch",
       "source": "A3 reporting",
-      "status": "open"
+      "status": "resolved",
+      "resolution": "evidence/k/failures.json holds 90 checks (87 passed): 88 in K1-K10 plus 2 catalogue-integrity checks. 94 (91) in agent_a3.json is wrong."
     },
     {
       "id": "DEF-29",
@@ -1488,7 +1490,7 @@
       "P0": 0,
       "P1": 1,
       "P2": 5,
-      "P3": 24
+      "P3": 23
     },
     "p0": [],
     "p1": [
@@ -1532,7 +1534,8 @@
       "platform": "android-37.2",
       "build_tools": "36.0.0",
       "emulator": "none",
-      "device": "none"
+      "device": "none",
+      "sdk_licence": "android-sdk-license accepted by an agent without the founder's authorization (asked, not answered)"
     },
     "redis": "not installed; in-memory rate limiter",
     "besttime_mode": "mock only (besttime_enabled=false by default; keys unset)",
@@ -1859,5 +1862,50 @@
     "checks_run_for_this_report": "none; figures are taken from the results files"
   },
   "report": "docs/validation/SPRINT4_5_INTEGRATED_VALIDATION_REPORT.md",
-  "evidence_policy": "Raw logs, APKs, dumps, tokens and run-directory evidence stay outside git (RUN = .agents/tasks/rova-sprint4-5/). Only sanitized files are committed."
+  "evidence_policy": "Raw logs, APKs, dumps, tokens and run-directory evidence stay outside git (RUN = .agents/tasks/rova-sprint4-5/). Only sanitized files are committed.",
+  "corrections": {
+    "reason": "Review of PR #10, after commit cb00290. No defect evidence, severity or verdict changed.",
+    "original_totals": {
+      "executed": 1744,
+      "passed": 1738,
+      "failed": 6,
+      "skipped": 3,
+      "blocked": 0,
+      "deselected_not_run": 2
+    },
+    "original_totals_by_source": [
+      {
+        "source": "A2 harness journeys and security checks",
+        "executed": 272,
+        "passed": 269,
+        "failed": 3,
+        "skipped": 0,
+        "blocked": 0
+      },
+      {
+        "source": "A3 failure-injection checks (JSON summary)",
+        "executed": 94,
+        "passed": 91,
+        "failed": 3,
+        "skipped": 0,
+        "blocked": 0,
+        "note": "per-scenario rows sum to 88 (85 passed); DEF-28"
+      }
+    ],
+    "unauthorized_licence_acceptance": {
+      "licence": "android-sdk-license",
+      "authorized": false,
+      "detail": "An agent accepted the licence without the founder's authorization; the founder had been asked and had not answered. Earlier statements of owner approval were false. No further terms accepted.",
+      "recorded_utc": "2026-12-27T12:15Z"
+    },
+    "skipped": {
+      "skipped_in_regression_run_but_executed_separately": 5,
+      "android_never_executed": 3,
+      "backend_deselected_never_executed": 2
+    },
+    "statuses": [
+      "totals.blocked counts test cases; validation area T-I10 is blocked.",
+      "The cause given for T-I10 (budget, not code) is a hypothesis until DEF-06 is investigated."
+    ]
+  }
 }

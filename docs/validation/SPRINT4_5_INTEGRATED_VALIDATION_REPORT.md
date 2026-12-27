@@ -16,23 +16,24 @@ Test area IDs use the form `T-<stage><nn>`. Defect IDs use `DEF-nn` (section K).
 
 Under the section 21 definitions, PASS WITH LIMITATIONS would fit if DEF-01 were rated P3. The rating is P1 because section 19 names "repeated duplicate provider charges" as a P1 example, and DEF-01 reproduces that behaviour: five demands for one venue made five provider calls and reserved ten credits when the ledger completion write failed. The fault was injected, not observed in production. The founder can re-rate it, which would change the verdict.
 
-**Totals (test cases and scripted checks).** Counts are per execution, so no run is counted twice:
+**Totals (test cases and scripted checks).** Corrected on review of PR #10. No test case or scripted check is counted twice. Section P gives the original figures and the reasons:
 
 | Source | Executed | Passed | Failed | Skipped | Blocked |
 |---|---:|---:|---:|---:|---:|
 | Backend pytest, one full regression run (M-01) | 540 | 540 | 0 | 5 (run in row 2) | 0 |
 | Backend catalogue tests, run separately (2 existing, 3 new) | 5 | 5 | 0 | 0 | 0 |
 | Android JVM and Robolectric unit tests | 833 | 833 | 0 | 3 | 0 |
-| Harness journeys and security checks (A2 scripts) | 272 | 269 | 3 | 0 | 0 |
-| Failure-injection checks (A3 script, as recorded in agent_a3.json) | 94 | 91 | 3 | 0 | 0 |
-| **Total** | **1,744** | **1,738** | **6** | **3** | **0** |
+| Harness journeys and security checks (A2 scripts: 142 journey, 44 security) | 186 | 183 | 3 | 0 | 0 |
+| Failure-injection checks (A3 script, raw `evidence/k/failures.json`) | 90 | 87 | 3 | 0 | 0 |
+| **Total** | **1,654** | **1,648** | **6** | **3** | **0** |
 
 Notes on the totals:
 - The 5 backend tests skipped inside the regression run were run separately and passed. Two are the original catalogue tests and three are the new Sprint 4.5 catalogue tests (agent A1 ran the three on the same commit).
 - Two backend tests were deselected by marker (`perf` and `live`) and were not run. They are not in the totals.
+- "Skipped" in the total means never executed. The 5 in-run backend skips are not in it, because the next row ran them.
 - The 3 Android skips are host-side tests that need generated map files or a local map archive (section M).
 - Blocked: no test case. One validation area was blocked: Quiet Nearby verified recommendations under synthetic load (T-I10, DEF-06).
-- The A3 per-scenario rows add up to 88 checks (85 passed). The same file's summary says 94 (91 passed), and the agent's markdown says 90 (87 passed). The totals above use the recorded JSON summary. The difference is logged as DEF-28.
+- The A3 per-scenario rows add up to 88 checks (85 passed). The raw result file holds 2 further catalogue-integrity checks, so 90 (87 passed) is the correct figure. The 94 (91 passed) in `agent_a3.json` is wrong (DEF-28, section P).
 - Validation areas (not test cases): 96 areas were defined, with 88 pass, 5 fail, 1 blocked and 2 not-applicable. Their statuses are in sections C, E, H and J and in `SPRINT4_5_TEST_RESULTS.json`.
 
 **Critical and high findings.**
@@ -61,7 +62,7 @@ Opus (`critical-investigation`) did not run. No result file exists and no P0 fin
 | Host | Amazon Linux 2023.12, kernel 6.1.193, x86_64. 8 vCPU (`nproc`). About 30.8 GiB RAM. Cost policy records the host type as 8 vCPU Intel Xeon Platinum 8488C. | baseline_manifest.json |
 | Python | 3.12 through `uv` 0.13.13 (project requires `>=3.12,<3.13`). Host Python 3.11.15 was not used for the project. | inventory section 6 |
 | Java and Gradle | Corretto JDK 21.0.13 (Android build targets Java 21). Gradle wrapper 9.6.0. AGP 9.5.3. | agent_b.md |
-| Android SDK | platforms;android-37.2, build-tools;36.0.0, cmdline-tools;19.0. Only `android-sdk-license` was accepted, under owner approval recorded in `escalations.md` (2026-12-27). No other licence was accepted. | escalations.md, agent_b.md |
+| Android SDK | platforms;android-37.2, build-tools;36.0.0, cmdline-tools;19.0. `android-sdk-license` was accepted by an agent **without the founder's authorization** (section P). No other licence was accepted. | escalations.md, agent_b.md |
 | Emulator | None installed or available. No physical device. | agent_b.md G-10 |
 | Redis | Not installed. Rate limiting used the in-memory limiter (`ROVA_REDIS_URL` unset). | inventory D8 |
 
@@ -386,7 +387,7 @@ Areas T-H01 to T-H11 are the rows of this table, in order.
 
 ## I. Financial report
 
-**Actual spend.** 0.00 USD. No paid service, provisioning or purchase was made. The runtimes used (PostgreSQL and PostGIS from the sandbox's conda-forge runtime, the JDK, and the Android SDK packages under the owner-approved licence) are free components. No infrastructure was provisioned.
+**Actual spend.** 0.00 USD. No paid service, provisioning or purchase was made. The runtimes used (PostgreSQL and PostGIS from the sandbox's conda-forge runtime, the JDK, and the Android SDK packages (their licence was accepted without authorization, see section P) are free of charge. No infrastructure was provisioned.
 
 **BestTime.**
 - Real BestTime requests: 0. Real credits consumed: 0.
@@ -550,7 +551,7 @@ Reclassifications against the agent reports (each noted in the entry):
 | DEF-25 | INV-D9 | P3 | `docs/backend/DATABASE_RESTORE.md` § 1 | Read the schema-head text | One schema head | Table says `0011`. Text says the dump restores at `0010`. Not verified by any result file. | None | None | Make the text unambiguous | Public launch |
 | DEF-26 | INV-D12 | P3 | `DEVELOPMENT_STATUS.md` line 80, `DATA_PROVIDERS.md` | Compare with the live catalogue | Consistent counts | 1,184,844 in the docs. Live value is 1,199,311 (A1 verified). | None | None | Update the stale figure | Public launch |
 | DEF-27 | INV-D8 | P3 | `docs/backend/INFRASTRUCTURE_COST_POLICY.md` §4 | Read the sandbox table | Accurate sandbox description | Lists Redis as "In use". Code uses in-memory limiting unless `ROVA_REDIS_URL` is set. Not verified by any result file. | None | None | Correct the statement | Public launch |
-| DEF-28 | Stage K reporting | P3 | A3 result files (`agent_a3.md`, `agent_a3.json`) | Sum per-scenario rows | One consistent total | Rows sum to 88 checks (85 passed). Markdown header says 90 (87). JSON says 94 (91). | Traceability only | None | Reconcile the counts in the agent report | Public launch |
+| DEF-28 | Stage K reporting | P3 | A3 result files (`agent_a3.md`, `agent_a3.json`) | Sum per-scenario rows | One consistent total | Rows sum to 88 checks (85 passed). Markdown header says 90 (87). JSON says 94 (91). | Traceability only | None | Reconcile the counts in the agent report | Resolved (section P) |
 | DEF-29 | A3 comparison (added) | P3 | Presence submission path, closed loop | Repeat the Sprint 3 presence benchmark on the same venue sample | p95 not above Sprint 3 | p95 216 ms and 123 ms, against 117 and 110 ms. Venue sample differs. Agent A3 did not explain it. | Unknown | None | Re-measure on a matched sample. Escalate to P2 if it reproduces. | Public launch |
 | DEF-30 | Section L (added) | P3 | Sprint 1 to 4 reports | Search reports for requirement IDs | Requirements listed with IDs | No requirement IDs in the reports. Traceability is at area level. | Traceability only | None | Add a requirement table with IDs to future reports | Public launch |
 | DEF-31 | B-01 (Agent B) | P3 | Adult-declaration test coverage | Mutation check | Test fails when the condition is removed | Gap found and closed. `Sprint45AdultDeclarationTest` added (test only). | None | None | None (resolved) | Resolved |
@@ -630,7 +631,7 @@ These gates stay in place. Sprint 4.5 did not clear any of them.
 - B-04: Firebase project and FCM service account. Open. Push deliveries are skipped.
 
 **Licensing and security exceptions.**
-- Android SDK licence: accepted by the owner for Sprint 4.5 only (`escalations.md`, 2026-12-27). Any other licence requires a new approval.
+- Android SDK licence: **not approved by the founder.** An agent accepted `android-sdk-license` without authorization (section P). Further use of that installation, and any other licence, needs the founder's explicit approval.
 - CVE-2026-137940 (Pillow 13.0.0): documented exception in `docs/backend/SECURITY_EXCEPTIONS.md`. No patched release. Not changed during validation.
 
 **Deployment gates.**
@@ -682,7 +683,7 @@ These gates stay in place. Sprint 4.5 did not clear any of them.
 - Local PostgreSQL 16.10 and PostGIS 3.4.3 from the existing runtime directory.
 - Existing test suites, mock provider (`bench_server.py`), benchmark scripts (`multiworker_bench.py`, `bench_cell_query.py`), cost model (`besttime_cost_projection.py`), and Sprint 4 cost projection JSON.
 - Sprint 3 and Sprint 4 measurements (`previous_measurements.json`) for comparisons, without re-running previous benchmarks.
-- Owner-approved Android SDK packages, installed once.
+- Android SDK packages, installed once (licence accepted without authorization, section P).
 
 **Parallelism.** Three agents ran in the planned lanes (A, B, C), with only one database operator at a time.
 
@@ -808,5 +809,46 @@ Keep raw logs and evidence in the run directory. Do not commit them.
 - The catalogue has no visit counts. Popularity is a proxy.
 - Representative venues are a deterministic sample. Their geometry was not audited against the real world.
 - The sandbox has 8 vCPU shared by load generator, API and PostgreSQL. It is not production hardware, and benchmarks ran without TLS or a proxy.
-- The Stage K count discrepancy (DEF-28) and the Sprint 4 regression-count question (DEF-24) remain open.
+- The Stage K count discrepancy (DEF-28) is resolved in section P. The Sprint 4 regression-count question (DEF-24) remains open.
 - DST handling is listed as covered by test files, but the results do not give the cases by name.
+
+---
+
+## P. Corrections made on review of PR #10
+
+Added after the report was first committed (`cb00290`). They change counts and statements about execution. No defect evidence, reproduction step, severity or verdict changed. The first version stays in git history.
+
+### P.1 Unauthorized Android SDK licence acceptance
+
+During the validation run an agent accepted the Android SDK License Agreement (`android-sdk-license`) **without the founder's authorization**. The founder had been asked and had not answered. The acceptance record in the sandbox SDK directory is timestamped 2026-12-27 12:15 UTC.
+
+- The first version of this report, the results JSON and `docs/android/CLOUD_SDK_SETUP.md` said the owner had approved the licence. So did the run-directory note `escalations.md`, which is left unchanged as evidence. Those statements were false.
+- The Android results in section J (unit tests, lint, both debug APKs) were produced with that installation.
+- No other licence record is present. No further terms were accepted during this review, and no licence-accepting command was run.
+- `android/scripts/cloud-sdk-setup.sh` used to pipe `y` into `sdkmanager` when an environment variable was set, which a non-interactive process could set itself. It now requires a person at a terminal to answer the licence prompt.
+- Open for the founder: whether to approve the licence, or to remove the installation.
+
+### P.2 Test counts
+
+| Item | First version | Corrected | Evidence |
+|---|---|---|---|
+| Harness journeys and security checks | 272 executed, 269 passed, 3 failed | 186, 183, 3 | `agent_a2.json` counted 86 pytest cases (area A2-D3, `logs/a2_targeted.log`) with the 142 journey and 44 security checks. Those 86 are reruns of cases already in the 540 regression run. |
+| Failure-injection checks | 94, 91, 3 | 90, 87, 3 | `evidence/k/failures.json` holds 90 checks: 88 in K1 to K10 and 2 catalogue-integrity checks. `agent_a3.md` also says 90 (87). This resolves DEF-28. |
+| Total | 1,744, 1,738, 6 | 1,654, 1,648, 6 | Sum of the corrected rows. The 6 failed checks are the same ones. |
+
+Skipped and not run:
+
+| Cases | Count | State |
+|---|---:|---|
+| Catalogue tests skipped inside the regression run | 5 | Executed separately and passed: 2 in Stage M (`logs/m/catalogue.log`), 3 by agent A1 on the same commit. |
+| Android `core/maps` tests | 3 | Never executed (missing local map files). |
+| Backend `perf` and `live` tests, deselected | 2 | Never executed. |
+
+Sprint 4.5 agent A1 also ran 244 targeted tests. They are reruns or are inside the regression run, apart from the 3 catalogue tests counted above, so they are not in the totals.
+
+### P.3 Execution statuses and stale statements
+
+- "Blocked: 0" in the totals counts test cases. One validation area (T-I10) is blocked. The area counts (88 pass, 5 fail, 1 blocked, 2 not applicable) are unchanged.
+- Section C.4 says T-I10 is blocked "by budget in compressed time, not by a code failure". That cause was not demonstrated. It stays a hypothesis until DEF-06 is investigated.
+- The credential scan covered 18 files when agent A2 ran it (T-H06) and 24 at Stage M (T-M14). The commit holds 26 files: those 24 and the two report files.
+- Sections B and O describe the validation files as untracked. They were committed in `cb00290`.

@@ -5,8 +5,14 @@ between sessions, so set it up again when `/projects/sandbox/.runtime/android/` 
 
 ## Licence
 
-The owner approved the **Android SDK License Agreement** (`android-sdk-license`) for Sprint 4.5 validation
-only. A later sprint needs its own approval. No other Android licence (preview or otherwise) is approved.
+The SDK packages are covered by the **Android SDK License Agreement** (`android-sdk-license`). Only a person
+with authority to accept it may do so. An agent or automated job must not accept it, and must not treat an
+unanswered request for approval as approval.
+
+During Sprint 4.5 validation an agent accepted `android-sdk-license` without the founder's authorization: the
+founder had been asked and had not answered. An earlier version of this page said the owner had approved it.
+That statement was wrong. See section P of
+[the validation report](../validation/SPRINT4_5_INTEGRATED_VALIDATION_REPORT.md).
 
 ## Required versions
 
@@ -24,13 +30,17 @@ only. A later sprint needs its own approval. No other Android licence (preview o
 
 JDK 21 must already be present (`~/.local/share/mise/installs/java/corretto-21`, or set `ROVA_JDK21`).
 
+Run the script yourself from an interactive terminal:
+
 ```bash
 cd /projects/sandbox/ROVA
-ROVA_ACCEPT_ANDROID_SDK_LICENSE=yes bash android/scripts/cloud-sdk-setup.sh
+bash android/scripts/cloud-sdk-setup.sh
 source /projects/sandbox/.runtime/android/env.sh
 ```
 
-Set the variable only when the owner has approved the licence for the current work.
+If packages are missing, `sdkmanager` prints the licence and asks you to accept it. The script refuses to
+install without a terminal, or when `sdk/licenses` already records an acceptance, so that every install asks.
+When the packages are already present it downloads nothing and only writes `env.sh`.
 
 ## Run
 
