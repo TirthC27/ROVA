@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -64,13 +65,17 @@ internal fun ProgrammeStory(
         detectTapGestures { selected = -1 }
     }
     // The landscape header lies over the top of the sky. Larger type keeps its list clear of the ridges.
+    val headerPad = if (largeText) FrameHeaderHeight else FrameHeaderSolid
+    // The status column already keeps clear of the navigation bar, so the footer then needs no bar fill.
+    var hasStatus by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().padding(top = if (largeText) FrameHeaderHeight else FrameHeaderSolid).then(dismiss)) {
+    Column(Modifier.fillMaxSize().padding(top = headerPad).then(dismiss)) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             // Fill tall handsets by trimming only the outer foliage. Never stretch the landscape.
             val viewport = maxHeight
             val ratio = PROGRAMME_HEIGHT / STAGE
-            val artWidth = (maxHeight / ratio).coerceIn(maxWidth, maxWidth * 1.075f)
+            // Scale from the full height, so the header shifts the scenery down without shrinking it.
+            val artWidth = ((maxHeight + headerPad) / ratio).coerceIn(maxWidth, maxWidth * 1.075f)
             val scene = Scene(minOf(artWidth, 540.dp), alpine, colors.isDark)
             val wide = maxWidth > scene.width
             Column(Modifier.width(scene.width).verticalScroll(scroll), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -122,7 +127,7 @@ internal fun ProgrammeStory(
                                 0f to colors.background, .45f to colors.background, 1f to colors.background.copy(alpha = 0f),
                             )))
                         }
-                        LandscapeFooter(barHeight, Modifier.align(Alignment.BottomCenter))
+                        LandscapeFooter(if (hasStatus) 0.dp else barHeight, Modifier.align(Alignment.BottomCenter))
                         if (showApply) {
                             Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                                 .padding(bottom = minOf(u(41), (end - barHeight - u(1500) - 52.dp).coerceAtLeast(8.dp)))) {
@@ -137,7 +142,7 @@ internal fun ProgrammeStory(
             }
         }
         // Status and withdrawal must remain visible even when the artwork scrolls.
-        Column(Modifier.clearOfBar(barHeight).fillMaxWidth().heightIn(max = 192.dp).verticalScroll(rememberScrollState())
+        Column(Modifier.clearOfBar(barHeight).onSizeChanged { hasStatus = it.height > 0 }.fillMaxWidth().heightIn(max = 192.dp).verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)) { status() }
     }
     LandscapeHeader(back)
