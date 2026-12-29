@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.12.0
+  version: 0.13.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -10549,6 +10549,15 @@ components:
           - type: string
           - type: 'null'
           title: Primary Photo Url
+          description: Thumbnail (or full) URL of the primary photo, without attribution. Kept for clients before 0.13.0;
+            prefer `primary_photo`.
+        primary_photo:
+          anyOf:
+          - $ref: '#/components/schemas/Photo'
+          - type: 'null'
+          description: 'Since 0.13.0: the destination''s primary photo with its licence attribution, the same object `GET
+            /destinations/{id}` returns as `primary_photo`. Null when the place has no photo. Show the attribution with the
+            image. No provider call is made for it.'
       type: object
       required:
       - destination_id

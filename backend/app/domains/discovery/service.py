@@ -224,29 +224,34 @@ async def summaries(session: AsyncSession, rows: list[Any], with_crowd: bool = T
     return out
 
 
+def open_now(d: Any, now: datetime | None = None) -> bool | None:
+    """Whether verified weekly hours say the place is open now; None when unknown. Reads the stored dicts directly
+    (no response objects), so ranking 200 candidates stays cheap. `d` needs opening_hours, hours_verified_at and
+    timezone."""
+    if not d.opening_hours or d.hours_verified_at is None or not d.timezone:
+        return None
+    lt = (now or utcnow()).astimezone(ZoneInfo(d.timezone))
+    hm, wd = lt.strftime("%H:%M"), lt.weekday()
+    for h in d.opening_hours:
+        day, o, c = h["day"], h["open"], h["close"]
+        if c > o:
+            if day == wd and o <= hm < c:
+                return True
+        elif (day == wd and hm >= o) or (day == (wd - 1) % 7 and hm < c):  # crosses midnight
+            return True
+    return False
+
+
 def opening_hours(d: Destination, src_name: str | None, now: datetime | None = None) -> OpeningHours:
     if not d.opening_hours or d.hours_verified_at is None:
         return OpeningHours(
             status="unknown", timezone=d.timezone, weekly=[], open_now=None, verified_at=None, source_name=None
         )
-    weekly = [WeeklyHours(**h) for h in d.opening_hours]
-    open_now: bool | None = None
-    if d.timezone:
-        lt = (now or utcnow()).astimezone(ZoneInfo(d.timezone))
-        hm = lt.strftime("%H:%M")
-        open_now = False
-        for h in weekly:
-            if h.close > h.open:
-                if h.day == lt.weekday() and h.open <= hm < h.close:
-                    open_now = True
-            else:  # crosses midnight
-                if (h.day == lt.weekday() and hm >= h.open) or (h.day == (lt.weekday() - 1) % 7 and hm < h.close):
-                    open_now = True
     return OpeningHours(
         status="verified",
         timezone=d.timezone,
-        weekly=weekly,
-        open_now=open_now,
+        weekly=[WeeklyHours(**h) for h in d.opening_hours],
+        open_now=open_now(d, now),
         verified_at=d.hours_verified_at,
         source_name=src_name,
     )
@@ -445,6 +450,16 @@ async def nearby(
     if after:
         q = q.where(or_(dist > after[0], and_(dist == after[0], Destination.id > uuid.UUID(after[1]))))
     return list((await session.execute(q.order_by(dist, Destination.id).limit(limit))).all())
+
+
+async def destinations_by_ids(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, Destination]:
+    """Full entities (polygons deferred), for the few places a paid provider match needs."""
+    if not ids:
+        return {}
+    rows = await session.scalars(
+        select(Destination).where(Destination.id.in_(ids)).options(defer(Destination.boundary))
+    )
+    return {d.id: d for d in rows.all()}
 
 
 async def favourite_counts(session: AsyncSession, dest_ids: list[uuid.UUID], min_cohort: int) -> dict[uuid.UUID, int]:

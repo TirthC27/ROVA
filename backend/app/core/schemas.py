@@ -150,3 +150,13 @@ def decode_cursor(cursor: str | None) -> dict[str, Any] | None:
         return data
     except (ValueError, json.JSONDecodeError) as exc:
         raise ApiError(400, "invalid_cursor", "The pagination cursor is invalid.") from exc
+
+
+class Photo(ApiModel):
+    id: uuid.UUID
+    url: str
+    thumbnail_url: str | None
+    width: int | None
+    height: int | None
+    author: str
+    attribution: Attribution

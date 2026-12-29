@@ -494,10 +494,11 @@ async def _fetch_quiet_nearby(
             s = get_settings()
             # Paid enrichment only when the cache offers no verified alternative.
             if s.besttime_live_enabled and all(a.verification == "unverified" for a in ranked):
-                by_id = found.destinations
+                # Provider matching needs full entities; ranking used a column projection.
+                ents = await discovery.destinations_by_ids(session, [a.destination_id for a in ranked])
                 tried, shared = await besttime.enrich(
                     session,
-                    [by_id[a.destination_id] for a in ranked],
+                    [ents[a.destination_id] for a in ranked if a.destination_id in ents],
                     demand,
                     s.besttime_quiet_nearby_max_enrichments,
                 )
@@ -581,6 +582,7 @@ async def quiet_nearby(
             origin_crowd = (await engine.conditions_for(session, [origin.id]))[origin.id]
         found = await quiet.candidates(session, olat, olon, radius_m, origin)
         alts = await quiet.rank(session, found, radius_m, origin, origin_crowd, theme, limit)
+    alts = await quiet.with_photos(session, alts)
     # The origin's location and every alternative come from the venue catalogue (OpenStreetMap for most), so the
     # response carries the same `attributions` as the discovery lists (B-31).
     shown = [origin] if origin else []
