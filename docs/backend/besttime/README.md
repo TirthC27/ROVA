@@ -202,7 +202,7 @@ restarts and does not expire. A call may have been charged, so nothing retries i
 (not sent, 401/403, 429, 5xx) and billed calls that returned an error (for example a malformed response) are not
 unresolved: they keep the 30-minute cooldown.
 
-Alert on the log events `besttime_completion_write_failed`, `besttime_outcome_unknown` and `besttime_budget_alert`.
+Alert on the log events `besttime_completion_write_failed`, `besttime_outcome_unknown` and `besttime_budget_alert`. Also, the hourly `besttime_housekeeping` job logs `besttime_unreconciled_holds` (warning, `held=N`) while any call with an undetermined charge is no longer in flight. Alert on that line: each such row keeps its venue on cached data until it is resolved below.
 To recover:
 
 1. Repair the database or provider connectivity fault first.
