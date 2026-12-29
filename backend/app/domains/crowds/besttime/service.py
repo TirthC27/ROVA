@@ -106,7 +106,7 @@ def get_client() -> Any:
     return _client
 
 
-# --- Circuit breaker (per process) -------------------------------------------------------------------------------
+# --- Circuit breaker (per process, plus a shared check from the ledger) ---------------------------------------------
 
 
 class Circuit:
@@ -135,6 +135,31 @@ class Circuit:
 
 
 circuit = Circuit()
+
+# Outcomes that open the circuit (Circuit.failure is not called for bad_request).
+_TRIPPING = ("error_server", "error_timeout", "error_network", "error_malformed", "error_rate_limited", "error_auth")
+
+
+async def _shared_circuit_open(session: AsyncSession) -> bool:
+    """Circuit state shared by every API process, read from the ledger: open when the last `threshold` completed calls
+    of any process, all within the open window, failed in a way that trips the circuit. One indexed read per paid call
+    (rare path); a positive answer also opens this process's circuit, so it is not re-read for the window."""
+    s = get_settings()
+    since = utcnow() - timedelta(seconds=s.besttime_circuit_open_seconds)
+    outcomes = (
+        await session.scalars(
+            select(BestTimeUsage.outcome)
+            .where(BestTimeUsage.created_at >= since, BestTimeUsage.status != "reserved")
+            .order_by(BestTimeUsage.id.desc())
+            .limit(s.besttime_circuit_failure_threshold)
+        )
+    ).all()
+    if len(outcomes) < s.besttime_circuit_failure_threshold or not all(o in _TRIPPING for o in outcomes):
+        return False
+    circuit.open_until = time.monotonic() + s.besttime_circuit_open_seconds
+    return True
+
+
 _sem: asyncio.Semaphore | None = None
 _local: dict[str, asyncio.Future] = {}
 _OWNER = f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
@@ -441,7 +466,7 @@ async def _billable(
     DeadlineReached (nothing sent) or BestTimeError (after accounting). A call that has started is never cancelled for
     the deadline. If `save` fails the reservation is left open on purpose."""
     async with _provider_slot(session, deadline):
-        if not circuit.allow():
+        if not circuit.allow() or await _shared_circuit_open(session):
             await credits.count(session, op, "blocked_circuit")
             raise BestTimeError("server", "circuit open", charged=False)
         cost = credits.COSTS[op].reserve
