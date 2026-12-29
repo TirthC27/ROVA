@@ -123,10 +123,23 @@ async def besttime_housekeeping(session: AsyncSession, _: dict[str, Any]) -> Non
     n = await bt.purge(session)
     log.info("besttime_housekeeping", extra={"job": "besttime_housekeeping", "error_code": str(n)})
     if n["held_unreconciled"]:
-        # Operator action: each held venue serves cached data only until scripts/besttime_reconcile.py resolves it.
-        log.warning(
+        # Operator action: each held venue serves cached data only until it is reconciled (admin route or
+        # scripts/besttime_reconcile.py). Escalates to ERROR when holds accumulate or age.
+        h = n["held_summary"]
+        s = get_settings()
+        oldest = h["oldest_age_seconds"] or 0
+        level = (
+            logging.ERROR
+            if h["held"] >= s.besttime_hold_alert_count or oldest >= s.besttime_hold_alert_age_hours * 3600
+            else logging.WARNING
+        )
+        log.log(
+            level,
             "besttime_unreconciled_holds",
-            extra={"job": "besttime_housekeeping", "error_code": f"held={n['held_unreconciled']}"},
+            extra={
+                "job": "besttime_housekeeping",
+                "error_code": f"held={h['held']} oldest_s={oldest} credits_at_stake={h['credits_at_stake']}",
+            },
         )
 
 

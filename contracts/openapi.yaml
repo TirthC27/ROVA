@@ -6214,6 +6214,119 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       security:
       - BearerAuth: []
+  /api/v1/internal/admin/besttime/holds:
+    get:
+      tags:
+      - internal-admin
+      summary: Besttime Holds
+      description: 'Paid calls with an undetermined charge that each hold their venue on cached data: count, oldest age, credits
+        at
+
+        stake and the rows. Nothing is released automatically (founder decision 2026-12-29).'
+      operationId: adminBestTimeHolds
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Adminbesttimeholds
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+  /api/v1/internal/admin/besttime/holds/{usage_id}/resolve:
+    post:
+      tags:
+      - internal-admin
+      summary: Resolve Besttime Hold
+      description: 'Record what one held call really cost (0 to its reserved credits), which releases its venue. Same rule
+        as
+
+        `scripts/besttime_reconcile.py resolve`; audited.'
+      operationId: adminResolveBestTimeHold
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: usage_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Usage Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldResolution'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
   /api/v1/internal/admin/besttime/reconcile:
     post:
       tags:
@@ -8402,6 +8515,18 @@ components:
       - price
       - created_at
       title: History
+    HoldResolution:
+      properties:
+        credits:
+          type: integer
+          maximum: 10.0
+          minimum: 0.0
+          title: Credits
+          description: Confirmed charge for this call, from the BestTime dashboard
+      type: object
+      required:
+      - credits
+      title: HoldResolution
     IngestIn:
       properties:
         bbox:

@@ -870,6 +870,45 @@ async def besttime_usage(_: AdminUser, session: DB) -> dict[str, Any]:
     return await usage_report(session)
 
 
+@router.get("/besttime/holds", responses=E, operation_id="adminBestTimeHolds")
+async def besttime_holds(_: AdminUser, session: DB) -> dict[str, Any]:
+    """Paid calls with an undetermined charge that each hold their venue on cached data: count, oldest age, credits at
+    stake and the rows. Nothing is released automatically (founder decision 2026-12-29)."""
+    from app.domains.crowds.besttime import credits as bt_credits
+
+    return await bt_credits.held_summary(session)
+
+
+class HoldResolution(ApiModel):
+    credits: int = Field(ge=0, le=10, description="Confirmed charge for this call, from the BestTime dashboard")
+
+
+@router.post(
+    "/besttime/holds/{usage_id}/resolve", response_model=Ok, responses=E, operation_id="adminResolveBestTimeHold"
+)
+async def resolve_besttime_hold(usage_id: int, body: HoldResolution, p: AdminUser, session: DB, request: Request) -> Ok:
+    """Record what one held call really cost (0 to its reserved credits), which releases its venue. Same rule as
+    `scripts/besttime_reconcile.py resolve`; audited."""
+    from app.domains.crowds.besttime import credits as bt_credits
+
+    if not await bt_credits.resolve(session, usage_id, body.credits):
+        raise ApiError(
+            409,
+            "hold_not_resolvable",
+            "Not an unresolved call older than 10 minutes, or the credits are outside 0..reserved.",
+        )
+    audit.record(
+        session,
+        actor_type="user",
+        actor_id=p.user_id,
+        action="besttime.hold_resolved",
+        request_id=_rid(request),
+        details={"usage_id": usage_id, "credits": body.credits},
+    )
+    await session.commit()
+    return Ok(id=str(usage_id))
+
+
 @router.post(
     "/besttime/reconcile", responses={**E, 503: {"model": ErrorResponse}}, operation_id="adminBestTimeReconcile"
 )

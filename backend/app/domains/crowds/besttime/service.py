@@ -1270,6 +1270,7 @@ async def purge(session: AsyncSession, now: datetime | None = None) -> dict[str,
         "inflight_deleted": d.rowcount or 0,
         "reservations_expired": expired,
         "held_unreconciled": await credits.held_count(session, now),
+        "held_summary": {k: v for k, v in (await credits.held_summary(session, now)).items() if k != "rows"},
     }
 
 

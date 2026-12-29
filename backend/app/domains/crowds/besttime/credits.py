@@ -173,6 +173,40 @@ async def held_count(session: AsyncSession, now: datetime | None = None) -> int:
     return int(await session.scalar(select(func.count()).where(stuck)) or 0)
 
 
+async def held_summary(session: AsyncSession, now: datetime | None = None) -> dict:
+    """Operator view of calls whose charge is undetermined and no longer in flight (each holds its venue): count,
+    oldest age, credits at stake (reserved, still counted against every budget), per operation, and the rows."""
+    now = now or utcnow()
+    cutoff = now - timedelta(seconds=flight_ttl_seconds())
+    stuck = (BestTimeUsage.status == "unknown") | (
+        (BestTimeUsage.status == "reserved") & (BestTimeUsage.created_at < cutoff)
+    )
+    rows = (await session.scalars(select(BestTimeUsage).where(stuck).order_by(BestTimeUsage.id))).all()
+    by_op: dict[str, int] = {}
+    for r in rows:
+        by_op[r.operation] = by_op.get(r.operation, 0) + 1
+    return {
+        "held": len(rows),
+        "oldest_age_seconds": round((now - rows[0].created_at).total_seconds()) if rows else None,
+        "credits_at_stake": sum(r.reserved_credits for r in rows),
+        "by_operation": by_op,
+        "rows": [
+            {
+                "id": r.id,
+                "operation": r.operation,
+                "status": r.status,
+                "reason": r.failure_reason,
+                "reserved_credits": r.reserved_credits,
+                "created_at": r.created_at.isoformat(),
+                "age_seconds": round((now - r.created_at).total_seconds()),
+                "destination_id": str(r.destination_id) if r.destination_id else None,
+                "provider_venue_id": r.provider_venue_id,
+            }
+            for r in rows
+        ],
+    }
+
+
 async def unresolved(session: AsyncSession) -> list[BestTimeUsage]:
     """Every call whose charge is not known, oldest first (includes calls still in flight)."""
     return list((await session.scalars(select(BestTimeUsage).where(_OPEN).order_by(BestTimeUsage.id))).all())

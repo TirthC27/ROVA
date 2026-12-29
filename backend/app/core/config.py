@@ -125,6 +125,9 @@ class Settings(BaseSettings):
     # Upstream calls in flight across all API and worker processes, enforced under the ledger lock (batch 2). The
     # per-process limit above still applies; with N processes the effective cap is min(this, N x per-process).
     besttime_global_max_in_flight: int = Field(default=8, ge=1, le=64)
+    # Hourly hold report: ERROR (alert) instead of WARNING at this many unreconciled holds or this oldest age.
+    besttime_hold_alert_count: int = Field(default=3, ge=1)
+    besttime_hold_alert_age_hours: int = Field(default=24, ge=1)
     besttime_live_enabled: bool = True  # live entitlement verified on the current account 2026-12-25
     # Typical week: refresh only when requested and older than this (hot venues: the shorter interval).
     besttime_typical_refresh_days: int = Field(default=14, ge=1, le=60)

@@ -234,3 +234,40 @@ async def test_housekeeping_reports_unreconciled_holds(session, fake):  # noqa: 
     await credits.reserve(session, "live", trigger="destination_view", provider_venue_id="ven_NOW")  # in flight
     out = await service.purge(session)
     assert out["held_unreconciled"] == 1  # the old row, whether still `reserved` or expired to `unknown`
+
+
+async def test_admin_hold_view_and_manual_resolution(client, session, fake):  # noqa: ANN001, F811
+    from tests import factories as f
+    from tests.conftest import sign_in
+
+    admin = await sign_in(client, "hold-admin")
+    await f.make_role(session, admin["user"]["id"])
+    h = admin["headers"]
+    usage_id = await credits.reserve(session, "live", trigger="destination_view", provider_venue_id="ven_HOLD")
+    await age(session, timedelta(minutes=20))
+    view = (await client.get("/api/v1/internal/admin/besttime/holds", headers=h)).json()
+    assert view["held"] == 1 and view["credits_at_stake"] == 1 and view["oldest_age_seconds"] >= 1200
+    assert view["rows"][0]["provider_venue_id"] == "ven_HOLD" and view["by_operation"] == {"live": 1}
+    assert await credits.held(session, "live", destination_id=None, provider_venue_id="ven_HOLD")
+    bad = await client.post(f"/api/v1/internal/admin/besttime/holds/{usage_id}/resolve", json={"credits": 5}, headers=h)
+    assert bad.status_code == 409  # more than reserved
+    ok = await client.post(f"/api/v1/internal/admin/besttime/holds/{usage_id}/resolve", json={"credits": 1}, headers=h)
+    assert ok.status_code == 200, ok.text
+    assert not await credits.held(session, "live", destination_id=None, provider_venue_id="ven_HOLD")
+    assert (await client.get("/api/v1/internal/admin/besttime/holds", headers=h)).json()["held"] == 0
+    other = (await sign_in(client, "not-admin"))["headers"]
+    assert (await client.get("/api/v1/internal/admin/besttime/holds", headers=other)).status_code == 403
+
+
+async def test_hold_alert_escalates_with_count(session, fake, caplog):  # noqa: ANN001, F811
+    import logging
+
+    from app.workers import tasks
+
+    for v in ("ven_H1", "ven_H2", "ven_H3"):
+        await credits.reserve(session, "live", trigger="destination_view", provider_venue_id=v)
+    await age(session, timedelta(minutes=20))
+    with caplog.at_level(logging.WARNING, logger="rova.tasks"):
+        await tasks.besttime_housekeeping(session, {})
+    [rec] = [r for r in caplog.records if r.getMessage() == "besttime_unreconciled_holds"]
+    assert rec.levelno == logging.ERROR and "held=3" in rec.error_code and "credits_at_stake=3" in rec.error_code
