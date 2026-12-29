@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+import time
 import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
@@ -10,8 +12,12 @@ from sqlalchemy.engine import Dialect, ExceptionContext
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.pool import AsyncAdaptedQueuePool
 
+from app.core import metrics
 from app.core.config import get_settings
+
+log = logging.getLogger("rova.db")
 
 NAMING = {
     "ix": "ix_%(column_0_label)s",
@@ -58,6 +64,42 @@ def _statement_timeout(context: ExceptionContext) -> None:
         raise OperationalError(context.statement, None, exc, hide_parameters=True) from exc
 
 
+class TimedPool(AsyncAdaptedQueuePool):
+    """The default async pool, timing each checkout (wait for a free connection, or connect) for the metrics line."""
+
+    def _do_get(self):  # noqa: ANN202
+        t0 = time.perf_counter()
+        try:
+            return super()._do_get()
+        finally:
+            metrics.registry.pool_wait.observe((time.perf_counter() - t0) * 1000)
+
+
+_slow_logged = [0.0, 0]  # window start, lines logged in it
+
+
+def _before_cursor(conn, cursor, statement, parameters, context, executemany) -> None:  # noqa: ANN001
+    conn.info.setdefault("rova_t0", []).append(time.perf_counter())
+
+
+def _after_cursor(conn, cursor, statement, parameters, context, executemany) -> None:  # noqa: ANN001
+    starts = conn.info.get("rova_t0")
+    if not starts:
+        return
+    ms = (time.perf_counter() - starts.pop()) * 1000
+    metrics.registry.db_statements.observe(ms)
+    threshold = get_settings().slow_query_ms
+    if threshold and ms >= threshold:
+        metrics.registry.slow_statements += 1
+        now = time.monotonic()
+        if now - _slow_logged[0] > 60:
+            _slow_logged[0], _slow_logged[1] = now, 0
+        if _slow_logged[1] < 10:  # at most 10 lines a minute per process; the count above is exact
+            _slow_logged[1] += 1
+            # Statement text only (parameters are never logged), truncated.
+            log.warning("slow_statement", extra={"duration_ms": round(ms, 1), "error_code": statement[:300]})
+
+
 def get_engine() -> AsyncEngine:
     global _engine, _sessionmaker
     if _engine is None:
@@ -67,6 +109,7 @@ def get_engine() -> AsyncEngine:
             pool_size=s.db_pool_size,
             max_overflow=s.db_max_overflow,
             pool_timeout=s.db_pool_timeout_seconds,
+            poolclass=TimedPool,
             pool_pre_ping=True,
             # Bound parameters (which may hold positions or user text) never appear in error logs (E-02).
             hide_parameters=True,
@@ -82,6 +125,8 @@ def get_engine() -> AsyncEngine:
         )
         event.listen(_engine.sync_engine, "do_connect", _connect)
         event.listen(_engine.sync_engine, "handle_error", _statement_timeout)
+        event.listen(_engine.sync_engine, "before_cursor_execute", _before_cursor)
+        event.listen(_engine.sync_engine, "after_cursor_execute", _after_cursor)
         _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
     return _engine
 

@@ -6214,6 +6214,61 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       security:
       - BearerAuth: []
+  /api/v1/internal/admin/metrics:
+    get:
+      tags:
+      - internal-admin
+      summary: Admin Metrics
+      description: 'Database-wide operating state (the same from every API process) plus this process''s interval metrics.
+
+
+        Connections by application and state; the ten slowest statements by mean time from `pg_stat_statements` when the
+
+        extension is loaded (`null` otherwise); job queue depth, oldest queued age and dead jobs; BestTime credits used
+
+        today and this month against the limits, provider calls in flight and the reconciliation backlog.'
+      operationId: adminMetrics
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Adminmetrics
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
   /api/v1/internal/admin/besttime/holds:
     get:
       tags:

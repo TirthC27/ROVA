@@ -31,6 +31,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
+from app.core import metrics
 from app.core.config import get_settings
 from app.core.db import get_sessionmaker, utcnow
 from app.core.errors import ApiError
@@ -528,6 +529,7 @@ async def _billable(
                 duration_ms=round((time.monotonic() - t0) * 1000),
                 failure_reason=err.kind,
             )
+            metrics.registry.inc(f"provider_{op}_error_{err.kind}"[:48])
             if err.kind != "bad_request":
                 circuit.failure(err)
             raise
@@ -545,6 +547,8 @@ async def _billable(
             raise
     circuit.success()
     outcome = getattr(result, "outcome", None) or ("ok" if getattr(result, "available", True) else "live_unavailable")
+    metrics.registry.provider_calls.observe((time.monotonic() - t0) * 1000)
+    metrics.registry.inc(f"provider_{op}_{outcome}"[:48])
     venue = getattr(result, "venue", None)
     duration_ms = getattr(result, "latency_ms", None) or round((time.monotonic() - t0) * 1000)
     saved = await save(result)

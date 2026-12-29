@@ -11,6 +11,8 @@ import uuid
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core import metrics
+
 _RID_OK = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 access_log = logging.getLogger("rova.access")
 
@@ -37,7 +39,7 @@ class JsonFormatter(logging.Formatter):
             "msg": record.getMessage(),
         }
         for k, v in record.__dict__.items():
-            if k in ("request_id", "method", "path", "status", "duration_ms", "job", "job_id", "error_code"):
+            if k in ("request_id", "method", "path", "status", "duration_ms", "job", "job_id", "error_code", "metrics"):
                 data[k] = v
         if record.exc_info:
             data["exc"] = self.formatException(record.exc_info)
@@ -88,6 +90,12 @@ class RequestContextMiddleware:
         try:
             await self.app(scope, receive, send_wrapper)
         finally:
+            ms = (time.perf_counter() - start) * 1000
+            route = scope.get("route")
+            # Route template, never the raw path: bounded cardinality and no ids in metric keys.
+            metrics.registry.request(
+                scope.get("method", ""), getattr(route, "path", "unmatched"), status_holder["status"], ms
+            )
             # Path only (no query string): queries may carry coordinates.
             access_log.info(
                 "request",
@@ -96,6 +104,6 @@ class RequestContextMiddleware:
                     "method": scope.get("method"),
                     "path": scope.get("path"),
                     "status": status_holder["status"],
-                    "duration_ms": round((time.perf_counter() - start) * 1000, 1),
+                    "duration_ms": round(ms, 1),
                 },
             )

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -9,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.core import metrics
 from app.core.bodylimit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.db import dispose_engine, get_sessionmaker
@@ -53,7 +55,11 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
     async with get_sessionmaker()() as session:
         await ensure_mode(session)  # refuses to start on a demo/live mismatch or demo artefacts in live
+    interval = get_settings().metrics_interval_seconds
+    emitter = asyncio.create_task(metrics.emit_forever(interval)) if interval > 0 else None
     yield
+    if emitter is not None:
+        emitter.cancel()
     await drain_late_fetches()  # let started provider calls record their outcome
     await dispose_engine()
 
