@@ -39,9 +39,9 @@ Unchanged rule: `unavailable` never means quiet. A missing level must never be s
 
 ### 3.1 Quiet Nearby detail fan-out (largest client-side request amplification)
 
-Observed in code (`QuietNearbyViewModel.kt:236-280`): one cold open of the Quiet Nearby tab can issue up to about 33
-requests: `/explore`, `/quiet-nearby`, one `/destinations/{id}` per alternative without a credited photo, and two more
-carousel pages with their own detail calls. Each detail request runs about 15 database queries, more than Quiet Nearby
+Observed in code (`QuietNearbyViewModel.kt:236-280`): one cold open of the Quiet Nearby tab can issue up to 13
+requests: `/explore`, three `/quiet-nearby` pages (`carousel().take(3)`), and up to three `/destinations/{id}` reads per
+page (`MAX_ALTERNATIVES` = 3) for alternatives without a credited photo. (Corrected on review; an earlier figure said 33.) Each detail request runs about 15 database queries, more than Quiet Nearby
 itself. OkHttp allows 5 concurrent requests per host by default, so the rest queue.
 
 Cause: `QuietAlternative.primary_photo_url` has no attribution (CC-20), so the app fetches details to find a credited
@@ -49,7 +49,7 @@ photo.
 
 **Proposed backend change (not implemented, needs approval):** contract 0.13.0, additive: `QuietAlternative.primary_photo`
 of the existing `Photo` type (with `attribution`), `null` when no credited photo exists. `primary_photo_url` stays for
-older clients. Expected effect: about 3 requests per cold tab open instead of up to 33. Client migration once the
+older clients. Expected effect: 4 requests per cold tab open (explore + 3 pages) instead of up to 13, to be measured after client integration. Client migration once the
 backend ships it: read `primary_photo` and remove the `withPhotos` detail calls; keep reading `primary_photo_url` as a
 fallback until the pinned contract is 0.13.0.
 
