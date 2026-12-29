@@ -504,6 +504,9 @@ async def register_source(body: SourceIn, p: AdminUser, session: DB, request: Re
         details={"key": body.key},
     )
     await session.commit()
+    from app.core import refcache
+
+    refcache.cache.invalidate()  # this process at once; others within ROVA_REFERENCE_CACHE_SECONDS
     return Ok(id=str(sid))
 
 

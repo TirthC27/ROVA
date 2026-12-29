@@ -20,6 +20,7 @@ import pytest
 from sqlalchemy import event as sa_event
 from sqlalchemy import func, select, update
 
+from app.core import refcache
 from app.core.config import Settings, get_settings
 from app.core.db import get_engine
 from app.domains.crowds.besttime import credits, read, service
@@ -326,6 +327,7 @@ async def test_quiet_nearby_query_count_does_not_grow_with_the_number_of_alterna
         assert len(r.json()["alternatives"]) == expected
         return len(statements)
 
+    await refcache.cache.snapshot(session)  # steady state: reference data is cached per process (refcache.py)
     sa_event.listen(get_engine().sync_engine, "before_cursor_execute", record)
     try:
         one = await queries(1)
@@ -348,6 +350,7 @@ async def test_empty_cache_quiet_nearby_query_count_is_bounded(client, session, 
     def record(conn, cursor, statement, *args):  # noqa: ANN001, ANN002
         statements.append(statement)
 
+    await refcache.cache.snapshot(session)  # steady state: reference data is cached per process (refcache.py)
     sa_event.listen(get_engine().sync_engine, "before_cursor_execute", record)
     try:
         r = await client.get(QN, params={"destination_id": str(origin), "fetch": "demand"})

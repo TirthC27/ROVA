@@ -12,10 +12,12 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
+from app.core import refcache
 from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.geo import bbox_envelope, distance_m, lat_expr, lon_expr, within_radius
 from app.core.models import DataSource
+from app.core.refcache import CategoryRef, DataSourceRef
 from app.core.schemas import Freshness, GeoPoint
 from app.domains.crowds.engine import conditions_for
 from app.domains.discovery.models import (
@@ -51,14 +53,15 @@ def freshness(as_of: datetime | None = None, max_age: int = DISCOVERY_MAX_AGE) -
     )
 
 
-async def category_map(session: AsyncSession) -> dict[str, DestinationCategory]:
-    return {c.code: c for c in (await session.scalars(select(DestinationCategory))).all()}
+async def category_map(session: AsyncSession) -> dict[str, CategoryRef]:
+    """Process-local snapshot (app/core/refcache.py): read from the database at most once per TTL."""
+    return await refcache.cache.categories(session)
 
 
-async def sources_map(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, DataSource]:
+async def sources_map(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, DataSourceRef]:
     if not ids:
         return {}
-    return {s.id: s for s in (await session.scalars(select(DataSource).where(DataSource.id.in_(ids)))).all()}
+    return await refcache.cache.sources(session, set(ids))
 
 
 # ODbL 4.3 notice for Produced Works (API responses, app screens) that contain content from an ODbL database.
@@ -90,8 +93,8 @@ def attribution(src: DataSource, source_url: str | None = None) -> Attribution:
     )
 
 
-async def _osm_source(session: AsyncSession) -> DataSource | None:
-    return await session.scalar(select(DataSource).where(DataSource.key == OSM_SOURCE["key"]))
+async def _osm_source(session: AsyncSession) -> DataSourceRef | None:
+    return await refcache.cache.source_by_key(session, OSM_SOURCE["key"])
 
 
 async def attributions_for(

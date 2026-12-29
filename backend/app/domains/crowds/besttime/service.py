@@ -274,13 +274,14 @@ def _end_of_hour(now: datetime) -> datetime:
 
 
 async def _attribution_source(session: AsyncSession) -> Any:
+    from app.core import refcache
     from app.core.models import DataSource
 
-    query = select(DataSource).where(DataSource.key == SOURCE["key"])
-    src = await session.scalar(query)
+    src = await refcache.cache.source_by_key(session, SOURCE["key"])
     if src is None:  # first use on this database
         await session.execute(insert(DataSource).values(**SOURCE).on_conflict_do_nothing(index_elements=["key"]))
-        src = await session.scalar(query)
+        refcache.cache.invalidate()
+        src = await refcache.cache.source_by_key(session, SOURCE["key"])
     return src
 
 

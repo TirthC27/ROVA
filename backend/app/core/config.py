@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     # transaction cannot pin a connection, its locks and old row versions forever. 0 disables. Longer than any
     # legitimate pause inside a transaction (the slowest external call made inside one is bounded by its 60 s timeout).
     db_idle_in_transaction_timeout_ms: int = Field(default=90_000, ge=0, le=3_600_000)
+    # Process-local snapshot of destination categories and data sources (app/core/refcache.py). 0 disables it.
+    reference_cache_seconds: float = Field(default=60.0, ge=0.0, le=3600.0)
     redis_url: str | None = None  # Optional: shared rate limiting across instances.
 
     # --- CORS (Android does not need CORS; keep closed by default) ------------------------------
