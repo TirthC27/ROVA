@@ -90,6 +90,14 @@ class Unresolved(Exception):
     """An earlier paid call for this venue may have been charged and is not reconciled. Nothing was sent."""
 
 
+class ProviderBusy(Exception):
+    """The global number of provider calls in flight (all API processes) is at its limit. Nothing was reserved."""
+
+    def __init__(self, in_flight: int) -> None:
+        super().__init__(f"{in_flight} provider calls in flight")
+        self.in_flight = in_flight
+
+
 _EXPIRED = "reservation_expired"
 # `reserved`: no recorded outcome. `unknown`: finished or expired without knowing whether it was charged.
 _OPEN = BestTimeUsage.status.in_(("reserved", "unknown"))
@@ -308,6 +316,15 @@ async def reserve(
             await session.commit()  # read-only so far; ends the transaction and releases the lock
             await count(session, op, "blocked_budget")
             raise BudgetExceeded(scope, v["used"], v["limit"])
+    in_flight = await session.scalar(
+        select(func.count()).where(
+            BestTimeUsage.status == "reserved",
+            BestTimeUsage.created_at > now - timedelta(seconds=flight_ttl_seconds()),
+        )
+    )
+    if (in_flight or 0) >= get_settings().besttime_global_max_in_flight:
+        await session.commit()  # releases the lock; nothing reserved, nothing sent
+        raise ProviderBusy(int(in_flight or 0))
     row_id = (
         await session.execute(
             insert(BestTimeUsage)

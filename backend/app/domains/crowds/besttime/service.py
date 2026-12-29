@@ -303,10 +303,16 @@ async def _attribution_source(session: AsyncSession) -> Any:
     from app.core.models import DataSource
 
     src = await refcache.cache.source_by_key(session, SOURCE["key"])
-    if src is None:  # first use on this database
+    if src is not None:
+        return src
+    # First use on this database: create the row and read it back on this session. The cache may still hold a
+    # snapshot taken by a concurrent request before the row existed, so it is not consulted here.
+    query = select(DataSource).where(DataSource.key == SOURCE["key"])
+    src = await session.scalar(query)
+    if src is None:
         await session.execute(insert(DataSource).values(**SOURCE).on_conflict_do_nothing(index_elements=["key"]))
-        refcache.cache.invalidate()
-        src = await refcache.cache.source_by_key(session, SOURCE["key"])
+        src = await session.scalar(query)
+    refcache.cache.invalidate()
     return src
 
 
@@ -450,6 +456,38 @@ async def _close(session: AsyncSession, usage_id: int, **record: Any) -> None:
         log.exception("besttime_completion_write_failed", extra={"usage_id": usage_id})
 
 
+async def _reserve_when_free(
+    session: AsyncSession,
+    op: credits.Operation,
+    trigger: str,
+    dest: Destination | None,
+    provider_venue_id: str | None,
+    deadline: float | None,
+) -> int:
+    """Reserve credits, waiting (without a transaction) while the global in-flight limit is reached. Gives up with
+    DeadlineReached, nothing sent, at the request deadline or after the single-flight wait when there is none."""
+    s = get_settings()
+    give_up = deadline if deadline is not None else time.monotonic() + s.besttime_singleflight_wait_seconds
+    pause = _POLL_FIRST_S
+    while True:
+        try:
+            return await credits.reserve(
+                session,
+                op,
+                trigger=trigger,
+                destination_id=dest.id if dest else None,
+                provider_venue_id=provider_venue_id,
+                country_code=dest.country_code if dest else None,
+            )
+        except credits.ProviderBusy:
+            left = give_up - time.monotonic()
+            if left <= 0:
+                log.info("besttime_provider_busy", extra={"error_code": op})
+                raise DeadlineReached from None
+            await asyncio.sleep(min(pause, left))
+            pause = min(pause * 1.5, _POLL_MAX_S)
+
+
 async def _billable(
     session: AsyncSession,
     op: credits.Operation,
@@ -473,14 +511,7 @@ async def _billable(
         if budget is not None and budget.spent + cost > budget.limit:
             await credits.count(session, op, "blocked_budget")
             raise credits.BudgetExceeded("request", budget.spent, budget.limit)
-        usage_id = await credits.reserve(
-            session,
-            op,
-            trigger=trigger,
-            destination_id=dest.id if dest else None,
-            provider_venue_id=provider_venue_id,
-            country_code=dest.country_code if dest else None,
-        )
+        usage_id = await _reserve_when_free(session, op, trigger, dest, provider_venue_id, deadline)
         if budget is not None:
             budget.spent += cost
         t0 = time.monotonic()

@@ -369,7 +369,10 @@ async def test_empty_cache_quiet_nearby_query_count_is_bounded(client, session, 
     # The shared circuit check (batch 2) adds one indexed ledger read per paid call.
     circuit_reads = [q for q in statements if q.lstrip().startswith("SELECT besttime_usage.outcome")]
     assert len(circuit_reads) == 8
-    assert len(statements) - 3 * len(counted) - len(circuit_reads) <= 135
+    # The global in-flight check (batch 2) adds one count under the ledger lock per reservation.
+    in_flight = [q for q in statements if q.lstrip().startswith("SELECT count(*) AS count_1 \nFROM besttime_usage")]
+    assert len(in_flight) == 8, len(in_flight)
+    assert len(statements) - 3 * len(counted) - len(circuit_reads) - len(in_flight) <= 135
     # The budget is still checked under the ledger lock, once per paid call.
     assert sum("pg_advisory_xact_lock" in q for q in statements) == 8
 

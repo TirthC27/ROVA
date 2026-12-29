@@ -122,6 +122,9 @@ class Settings(BaseSettings):
     besttime_base_url: str = "https://besttime.app/api/v1"
     besttime_timeout_seconds: float = Field(default=40.0, ge=2.0, le=60.0)  # new forecasts measured up to 19 s
     besttime_max_concurrency: int = Field(default=4, ge=1, le=16)  # upstream calls in flight per process
+    # Upstream calls in flight across all API and worker processes, enforced under the ledger lock (batch 2). The
+    # per-process limit above still applies; with N processes the effective cap is min(this, N x per-process).
+    besttime_global_max_in_flight: int = Field(default=8, ge=1, le=64)
     besttime_live_enabled: bool = True  # live entitlement verified on the current account 2026-12-25
     # Typical week: refresh only when requested and older than this (hot venues: the shorter interval).
     besttime_typical_refresh_days: int = Field(default=14, ge=1, le=60)
