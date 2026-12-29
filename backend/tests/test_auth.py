@@ -148,3 +148,28 @@ async def test_data_export(client):
     r = await client.get("/api/v1/me/export", headers=u["headers"])
     assert r.status_code == 200
     assert set(r.json()["data"]) >= {"profile", "wishlist", "footprints", "purchases", "points_ledger"}
+
+
+async def test_authentication_is_one_query_with_roles(client, session):
+    """Session state, account status and roles come from one statement per authenticated request."""
+    from sqlalchemy import event as sa_event
+
+    from app.core.db import get_engine
+    from tests import factories as f
+
+    user = await sign_in(client, "one-query-user")
+    await f.make_role(session, user["user"]["id"], "reviewer")
+    seen: list[str] = []
+
+    def rec(conn, cursor, statement, *args):  # noqa: ANN001, ANN002
+        seen.append(statement)
+
+    sa_event.listen(get_engine().sync_engine, "before_cursor_execute", rec)
+    try:
+        r = await client.get("/api/v1/internal/admin/creators/applications", headers=user["headers"])
+    finally:
+        sa_event.remove(get_engine().sync_engine, "before_cursor_execute", rec)
+    auth = [q for q in seen if "auth_sessions" in q]
+    assert len(auth) == 1 and "user_roles" in auth[0]
+    assert not [q for q in seen if q.lstrip().startswith("SELECT user_roles")]
+    assert r.status_code == 200, r.text  # the reviewer role came from the same statement
