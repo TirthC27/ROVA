@@ -226,3 +226,11 @@ async def test_reservation_of_the_call_in_flight_does_not_hold_other_operations(
     await credits.reserve(session, "live", trigger="destination_view", provider_venue_id="ven_LIVE")
     assert not await credits.held(session, "forecast_refresh", destination_id=None, provider_venue_id="ven_LIVE")
     assert await credits.held(session, "live", destination_id=None, provider_venue_id="ven_LIVE")
+
+
+async def test_housekeeping_reports_unreconciled_holds(session, fake):  # noqa: ANN001, F811
+    await credits.reserve(session, "live", trigger="destination_view", provider_venue_id="ven_OLD")
+    await age(session, timedelta(minutes=10))
+    await credits.reserve(session, "live", trigger="destination_view", provider_venue_id="ven_NOW")  # in flight
+    out = await service.purge(session)
+    assert out["held_unreconciled"] == 1  # the old row, whether still `reserved` or expired to `unknown`

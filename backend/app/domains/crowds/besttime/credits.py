@@ -154,6 +154,16 @@ def flight_ttl_seconds() -> float:
     return get_settings().besttime_timeout_seconds * 2 + 5
 
 
+async def held_count(session: AsyncSession, now: datetime | None = None) -> int:
+    """Calls whose charge is undetermined and no longer in flight: each one holds its venue until reconciled."""
+    now = now or utcnow()
+    cutoff = now - timedelta(seconds=flight_ttl_seconds())
+    stuck = (BestTimeUsage.status == "unknown") | (
+        (BestTimeUsage.status == "reserved") & (BestTimeUsage.created_at < cutoff)
+    )
+    return int(await session.scalar(select(func.count()).where(stuck)) or 0)
+
+
 async def unresolved(session: AsyncSession) -> list[BestTimeUsage]:
     """Every call whose charge is not known, oldest first (includes calls still in flight)."""
     return list((await session.scalars(select(BestTimeUsage).where(_OPEN).order_by(BestTimeUsage.id))).all())

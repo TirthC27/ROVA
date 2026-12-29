@@ -121,6 +121,12 @@ async def besttime_housekeeping(session: AsyncSession, _: dict[str, Any]) -> Non
 
     n = await bt.purge(session)
     log.info("besttime_housekeeping", extra={"job": "besttime_housekeeping", "error_code": str(n)})
+    if n["held_unreconciled"]:
+        # Operator action: each held venue serves cached data only until scripts/besttime_reconcile.py resolves it.
+        log.warning(
+            "besttime_unreconciled_holds",
+            extra={"job": "besttime_housekeeping", "error_code": f"held={n['held_unreconciled']}"},
+        )
 
 
 @handler("besttime_proactive_live")
