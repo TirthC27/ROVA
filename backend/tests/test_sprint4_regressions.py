@@ -357,7 +357,13 @@ async def test_empty_cache_quiet_nearby_query_count_is_bounded(client, session, 
     assert len(fake.calls) == 8 and await spent(session) == 12
     # 162 before the follow-up optimisation, then 115. The 20 added since: 4 to authenticate the caller (paid demand
     # needs one) and 16 unresolved-call checks (before the abuse limit and again under the lock, for each paid call).
-    assert len(statements) <= 135
+    # Persistent paid-trigger counting (DEF-02, PostgreSQL instead of per-process memory) adds exactly three statements
+    # per paid call: SAVEPOINT, one upsert for the account and address counters together, RELEASE. Everything else is
+    # still held to the previous bound of 135.
+    counted = [q for q in statements if "trigger_counters" in q]
+    assert len(counted) == 8
+    assert sum(q.startswith(("SAVEPOINT", "RELEASE SAVEPOINT")) for q in statements) == 16
+    assert len(statements) - 3 * len(counted) <= 135
     # The budget is still checked under the ledger lock, once per paid call.
     assert sum("pg_advisory_xact_lock" in q for q in statements) == 8
 

@@ -35,7 +35,7 @@ from app.core.config import get_settings
 from app.core.db import get_sessionmaker, utcnow
 from app.core.errors import ApiError
 from app.core.geo import lat_expr, lon_expr
-from app.core.ratelimit import Limit, enforce
+from app.core.ratelimit import Limit, enforce_persistent
 from app.domains.crowds.besttime import credits, matching
 from app.domains.crowds.besttime.models import (
     BestTimeDemand,
@@ -642,16 +642,26 @@ async def demand_7d(session: AsyncSession, dest_id: uuid.UUID) -> int:
 # --- Abuse limits (only checked right before a possible paid call) -------------------------------------------------
 
 
-async def _abuse_ok(demand: Demand) -> bool:
+async def _abuse_ok(session: AsyncSession, demand: Demand) -> bool:
     if not demand.enforce_abuse_limits:
         return True
     s = get_settings()
     try:
+        # Counted in PostgreSQL, so the allowance holds across API processes and restarts (DEF-02). Only reached when
+        # a paid call may follow, never for cache hits, so the extra round trip is rare.
+        # Same connection as the caller, after ending its read transaction (no second pooled connection).
+        await _end_tx(session)
+        hits = []
         if demand.user_id is not None:
-            await enforce(Limit("besttime_user", s.besttime_user_daily_triggers, 86_400), str(demand.user_id))
+            hits.append((Limit("besttime_user", s.besttime_user_daily_triggers, 86_400), str(demand.user_id)))
         if demand.ip:
-            await enforce(Limit("besttime_ip", s.besttime_ip_hourly_triggers, 3_600), demand.ip)
+            hits.append((Limit("besttime_ip", s.besttime_ip_hourly_triggers, 3_600), demand.ip))
+        await enforce_persistent(session, hits)
     except ApiError:
+        return False
+    except Exception:  # noqa: BLE001 - an uncountable trigger is not paid for (fail closed)
+        log.warning("besttime_trigger_count_failed", exc_info=True)
+        await _end_tx(session)
         return False
     return True
 
@@ -703,7 +713,7 @@ async def _match(
         if await credits.held(session, "forecast_new", destination_id=dest.id, provider_venue_id=None):
             out.backoff = True
             return "provider_outage"
-        if not await _abuse_ok(demand):
+        if not await _abuse_ok(session, demand):
             return "request_limited"
         common = {
             "attempts": BestTimeMapping.attempts + 1,
@@ -920,7 +930,7 @@ async def _refresh_week(
         if await credits.held(session, "forecast_refresh", destination_id=dest.id, provider_venue_id=vid):
             out.backoff = True
             return "provider_outage"
-        if not await _abuse_ok(demand):
+        if not await _abuse_ok(session, demand):
             return "request_limited"
 
         async def save(res: ForecastResult) -> str:
@@ -988,7 +998,7 @@ async def _refresh_live(
         if await credits.held(session, "live", destination_id=dest.id, provider_venue_id=vid):
             out.backoff = True
             return "provider_outage"
-        if not await _abuse_ok(demand):
+        if not await _abuse_ok(session, demand):
             return "request_limited"
 
         async def save(r: LiveReading) -> str:

@@ -13,7 +13,7 @@ from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.errors import ApiError
 from app.core.jobs import handler
-from app.core.models import IdempotencyKey, Job
+from app.core.models import IdempotencyKey, Job, TriggerCounter
 from app.domains.billing.models import Entitlement, Purchase
 from app.domains.creators.service import evaluate_rewards
 from app.domains.crowds import engine, presence
@@ -113,6 +113,7 @@ async def housekeeping(session: AsyncSession, _: dict[str, Any]) -> None:
     await session.execute(delete(UsedIdToken).where(UsedIdToken.expires_at < now))
     await session.execute(delete(RefreshToken).where(RefreshToken.expires_at < now - timedelta(days=7)))
     await session.execute(delete(Job).where(Job.status == "succeeded", Job.finished_at < now - timedelta(days=7)))
+    await session.execute(delete(TriggerCounter).where(TriggerCounter.expires_at < now))
 
 
 @handler("besttime_housekeeping")

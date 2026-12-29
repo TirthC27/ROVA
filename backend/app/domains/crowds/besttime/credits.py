@@ -121,6 +121,7 @@ async def held(
         return True
     if not rows:
         return False
+
     def key(r: BestTimeUsage) -> str | None:
         flight = _FLIGHT.get(r.operation)
         return f"{flight[0]}:{getattr(r, flight[1])}" if flight else None

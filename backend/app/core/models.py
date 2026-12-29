@@ -71,6 +71,19 @@ class IdempotencyKey(Base):
     )
 
 
+class TriggerCounter(Base):
+    """Fixed-window counters for limits that must hold across API processes and restarts (paid provider triggers,
+    DEF-02). The subject is stored only as a keyed hash, never as a raw IP address or account id; rows are deleted by
+    housekeeping once their window has ended."""
+
+    __tablename__ = "trigger_counters"
+    subject_hash: Mapped[bytes] = mapped_column(LargeBinary(32), primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (Index("ix_trigger_counters_expires", "expires_at"),)
+
+
 class AuditEvent(Base):
     """Append-only (enforced by trigger). Metadata must already be redacted."""
 
