@@ -3,6 +3,11 @@
 Scope: backend (`backend/`), contract (`contracts/`), deployment templates (`deploy/`), CI (`.github/`), and the
 Android integration (`android/`) where it affects perceived performance. Commit audited: `21b66d1` (main).
 
+**Addendum (2026-12-29, after review).** The audit read `main`. Open PR #11 (`fix/sprint4-5-validation-defects`, not
+merged) already fixes DEF-01, DEF-02, DEF-03, DEF-10 and adds statement and command timeouts (part of F-10). The P0
+implementation batch builds on PR #11; its results are in `docs/backend/performance/P0_BATCH_2026-12-29.md`. Android
+findings (C.1) are handed to Kiro Local and are out of the backend lane's scope.
+
 This is an audit only. No production code, configuration, infrastructure or dependency was changed. No load test,
 provider call or billable operation was run. The only file added is this report.
 
