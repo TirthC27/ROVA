@@ -52,8 +52,9 @@ after the P1 optimizations below (estimate, section G).
    sequential waterfall: location fix, `/explore`, `/quiet-nearby`, then one `/destinations/{id}` call per
    alternative to find a credited photo, then two more Quiet Nearby pages with their own detail calls.
 3. **API CPU, not the database, limits throughput.** One uvicorn worker saturates one CPU at 89–100 req/s on the
-   cached crowd mix while PostgreSQL uses 37–72 % (verified, `BENCHMARK_RESULTS.md`). P95 passes the targets only
-   up to about 10 concurrent clients per worker. The Dockerfile starts one worker.
+   cached crowd mix while PostgreSQL uses 37–72 % (verified, `BENCHMARK_RESULTS.md`). With one worker the P95 targets
+   are met only at 1 client (at 10 clients: cached state 184–201 ms, Quiet Nearby 294–308 ms). At 10 clients they were
+   met only with four workers, and at 50 and 100 clients with no worker count. The Dockerfile starts one worker.
 4. **The paid (empty-cache) Quiet Nearby path holds database connections while waiting.** Cross-process
    single-flight followers poll PostgreSQL every 0.2 s inside an open transaction for up to 25 s
    (`besttime/service.py:322-358`). The benchmark recorded up to 20 connections idle in transaction at 100 clients,
@@ -181,8 +182,9 @@ sequenceDiagram
   end
 ```
 
-Request count for one cold tab open: 1 explore + 1 Quiet Nearby + up to 10 detail reads + 2 Quiet Nearby pages + up
-to 20 more detail reads (Inferred upper bound from `MAX_ALTERNATIVES` and `take(3)`). OkHttp's default dispatcher
+Request count for one cold tab open: 1 explore + 3 Quiet Nearby pages (`carousel().take(3)`) + up to 3 detail reads per
+page (`MAX_ALTERNATIVES` = 3), so at most **13** API requests, of which up to 9 are photo detail reads (corrected on
+review; the first version said 33). OkHttp's default dispatcher
 allows 5 concurrent requests per host, so the parallel part queues.
 
 ### B.5 Crowd data flow (verified)
@@ -280,7 +282,7 @@ are referenced as DEF-nn so nothing is counted twice.
   missing photo) and `:236-247` (two more pages, each with `quietNearby` and `withPhotos`). Cause: the
   `QuietAlternative` schema carries `primary_photo_url` without attribution (contract note CC-20,
   `crowds/quiet.py:163`). Each detail request runs about 15+ queries (`discovery/service.py:252-330`).
-* Impact: up to about 33 requests for one cold tab open; OkHttp allows 5 concurrent per host, so the tail queues.
+* Impact: up to 13 requests for one cold tab open, 9 of them detail reads (corrected on review from 33); OkHttp allows 5 concurrent per host, so the tail queues.
   Server cost: each detail call is heavier than the Quiet Nearby call itself.
 * Recommendation: add the credited `primary_photo` (the existing `Photo` object with `attribution`) to
   `QuietAlternative` as an additive contract change (0.12.0); delete the client detail fan-out. Optionally load the
@@ -341,7 +343,9 @@ are referenced as DEF-nn so nothing is counted twice.
   request queues.
 * Recommendation: server settings `statement_timeout` ≈ 5 s for the API role (longer for the ingest role),
   `idle_in_transaction_session_timeout` ≈ 30 s, asyncpg `command_timeout` slightly above the statement timeout,
-  `pool_timeout` ≈ 5 s so callers fail fast with 503 instead of hanging. Values are initial assumptions: the slowest
+  `pool_timeout` ≈ 5 s so callers fail fast instead of hanging. `pool_timeout` only raises SQLAlchemy's `TimeoutError`;
+  without an explicit exception handler it becomes a 500, so map it to a retryable 503 and test it (implemented in
+  PR #13 as `503 service_busy`). Values are initial assumptions: the slowest
   measured API query path is far below 1 s; confirm with `pg_stat_statements` max times.
 * Effort: hours. Risk: low–medium (long admin queries need their own role or `SET LOCAL`).
 
@@ -850,7 +854,7 @@ Each task is independent unless a dependency is listed. Effort is engineering ti
 | P1-1 | Tab transitions none/short (F-02) | `RovaAppShell.kt` NavHost | — | hours | Tab switch visually complete < 100 ms (target) | FrameTimingMetric P90 frame < 16.7 ms on tab switch (profile build) | Revert |
 | P1-2 | Artwork at display size, WebP, Coil async (F-03) | `drawable-nodpi` assets, `Artwork.kt` | — | 1–2 d | No main-thread decode on tab entry | Perfetto: no `BitmapFactory` slice on main thread during tab switch | Revert assets |
 | P1-3 | Stale-while-revalidate (F-04) | `core/data/cache/CachedReads.kt`, repositories, UI states | — | 2–3 d | Cached content in < 100 ms; network refresh in background | Unit tests; crowd values keep `as_of` label | Flag per repository |
-| P1-4 | Credited photo in `QuietAlternative`; remove detail fan-out (F-05) | `crowds/quiet.py`, `crowds/schemas.py`, contract, `QuietNearbyViewModel.kt` | — | 1.5 d | Requests per cold tab open from up to ≈ 33 to 3 | Request counter test | Additive field; old clients unaffected |
+| P1-4 | Credited photo in `QuietAlternative`; remove detail fan-out (F-05) | `crowds/quiet.py`, `crowds/schemas.py`, contract, `QuietNearbyViewModel.kt` | — | 1.5 d | Requests per cold tab open from up to 13 to 4 (corrected from 33) | Request counter test | Additive field; old clients unaffected |
 | P1-5 | Reverse proxy: TLS, gzip > 1 KB, body limit, per-IP limits, per-request balancing (F-15, F-30, F-31) | Deployment config | P0-2 | 1 d | Smaller payloads, abuse limits | Payload size before/after; 413 on oversize | Remove directive |
 | P1-6 | Profile and cut Quiet Nearby / explore CPU (F-08, F-18, F-23) | `quiet.py`, `discovery/service.py`, `core/deps.py` | — | 2–4 d | **Measure** (target ≥ 2× req/s per worker on cached mix) | Same responses (contract tests), bench before/after | Revert |
 | P1-7 | Two workers + Redis rate limits (F-27) | Deployment, `ROVA_REDIS_URL` | P1-5 | hours | ≈ 2× capacity on 2 vCPU | Limits hold across workers (budget check script) | 1 worker |
@@ -901,10 +905,10 @@ share the contract and must be released together.
 | Dimension | Current | Expected after P0–P1 | Basis |
 |---|---|---|---|
 | Common read latency (server, 1 client) | Cached state p95 6–8 ms; cache-only Quiet Nearby p95 149–167 ms (measured) | Similar or lower; Quiet Nearby lower after profiling | Measure |
-| Latency at 10 clients / worker | State p95 184–189 ms; QN p95 283–308 ms (measured) | Within targets on 2 workers (4 workers measured: 30–50 / 242–247 ms) | Measured at 4 workers; 2 workers estimate |
+| Latency at 10 clients / worker | State p95 184–189 ms; QN p95 283–308 ms (measured) | Unverified for 2 workers: they missed the targets at 10 clients (state 153–175 ms, Quiet Nearby 258–280 ms against 100 / 250 ms). Only 4 workers met them (30–50 / 242–247 ms) | Measured; CPU fixes not yet measured |
 | Throughput per VM (2 vCPU) | ≈ 90–100 req/s crowd mix with 1 worker (measured) | ≈ 180–250 req/s with 2 workers + CPU fixes | Estimate |
 | Connections during cold bursts | Up to 20 idle in transaction (measured) | Near 0 | Expected from F-09 |
-| Requests per cold Quiet Nearby tab open | Up to ≈ 33 (inferred) | 3 | Contract change |
+| Requests per cold Quiet Nearby tab open | Up to 13 (inferred from code; corrected from 33) | 4 (explore + 3 pages), to be measured after client integration | Contract change |
 | Payload size | Uncompressed except cells | gzip for > 1 KB | Measure |
 | Mobile tab switch | Debug build, default fade, main-thread decode | Profile build, instant switch, async images | Measure on device |
 | Cloud cost | $0 (nothing deployed) | ≈ $70/month hosting at launch (Plan B), BestTime per decision | Verified prices |
