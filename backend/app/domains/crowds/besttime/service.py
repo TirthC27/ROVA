@@ -378,7 +378,7 @@ async def single_flight(
     fut = asyncio.get_running_loop().create_future()
     _local[key] = fut
     try:
-        if await _acquire(session, key, s.besttime_timeout_seconds * 2 + 5):
+        if await _acquire(session, key, credits.flight_ttl_seconds()):
             try:
                 result = await run()
             finally:

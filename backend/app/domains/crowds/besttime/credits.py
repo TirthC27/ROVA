@@ -121,11 +121,37 @@ async def held(
         return True
     if not rows:
         return False
-    keys = [f"{_FLIGHT[r.operation][0]}:{getattr(r, _FLIGHT[r.operation][1])}" for r in rows if r.operation in _FLIGHT]
-    running = await session.scalar(
-        select(func.count()).where(BestTimeInflight.key.in_(keys), BestTimeInflight.expires_at > utcnow())
+    def key(r: BestTimeUsage) -> str | None:
+        flight = _FLIGHT.get(r.operation)
+        return f"{flight[0]}:{getattr(r, flight[1])}" if flight else None
+
+    now = utcnow()
+    keys = {k for r in rows if (k := key(r)) is not None}
+    live = dict(
+        (
+            await session.execute(
+                select(BestTimeInflight.key, BestTimeInflight.expires_at).where(
+                    BestTimeInflight.key.in_(keys), BestTimeInflight.expires_at > now
+                )
+            )
+        ).all()
     )
-    return (running or 0) < len(rows)
+    ttl = timedelta(seconds=flight_ttl_seconds())
+    for r in rows:
+        expires = live.get(key(r) or "")
+        # The row belongs to the call in flight only if it was reserved after that marker was taken. A stale row
+        # (crashed process, failed completion write) under a marker that a later request took still holds.
+        if expires is None or r.created_at < expires - ttl - _CLOCK_SKEW:
+            return True
+    return False
+
+
+_CLOCK_SKEW = timedelta(seconds=2)  # marker times come from the API host, created_at from the database
+
+
+def flight_ttl_seconds() -> float:
+    """Lifetime of a provider single-flight marker: longer than any call, which its own timeout bounds."""
+    return get_settings().besttime_timeout_seconds * 2 + 5
 
 
 async def unresolved(session: AsyncSession) -> list[BestTimeUsage]:
