@@ -831,3 +831,40 @@ was removed.
 * **Trade-off**: Three statements per paid call (savepoint, one upsert for both subjects, release). The 30-per-hour address
   limit stores a keyed hash of the address for at most one window plus one housekeeping hour.
 
+### ADR-B037: Derived current-hour array for cached typical weeks; the source JSON stays
+* **Status**: Accepted and implemented (2026-12-29, migration `0016`, branch `backend/perf-batch2`, not merged).
+* **Decision**: `besttime_venues.week_hours smallint[168]` is written only by a trigger from `week` through the IMMUTABLE
+  function `besttime_week_hours(jsonb)`; hot reads project it and never decode `week`. `week` is unchanged and remains
+  the source for prediction and itinerary work. A Python twin is kept identical by tests.
+* **Rejected**: a STORED generated column (table rewrite under ACCESS EXCLUSIVE, about 40 s at 50,000 rows); decoding
+  in an in-process cache (memory per venue and still one decode per process); reading the current hour with JSON
+  path expressions in every query (timezone logic in SQL, harder to test).
+* **Measured**: JSONB decoding 10.8 % → 0.9 % of API CPU; online migration with reads unblocked (worst 1.6 ms).
+
+### ADR-B038: Process-local reference-data snapshot instead of Redis
+* **Status**: Accepted and implemented (2026-12-29).
+* **Decision**: categories and data sources are cached per process as frozen dataclasses (TTL 60 s, reload on unknown
+  id, throttled reload on unknown key, admin invalidation). Cross-process staleness of up to the TTL is accepted.
+* **Why not Redis**: tens of rows, read-only on the request path; a network cache would add latency and a service.
+
+### ADR-B039: Prefix-only search below 3 characters
+* **Status**: Accepted and implemented (2026-12-29). Search semantics change, approved by the founder with safeguards.
+* **Decision and evidence**: `docs/backend/performance/BATCH2_2026-12-29.md` § 6. Fuzzy matching stays from 3
+  characters. Rejected: word-prefix matching, higher similarity thresholds, a 3-character minimum, Elasticsearch.
+* **Revisit**: search mean time above 100 ms in `pg_stat_statements`, which is expected for 3+ characters at scale.
+
+### ADR-B040: Provider limits shared through the PostgreSQL ledger
+* **Status**: Accepted and implemented (2026-12-29).
+* **Decision**: the circuit breaker also reads the last completed ledger rows of every process; a global cap on calls
+  in flight is counted under the existing ledger lock. Idempotent mutations end the authentication read before taking
+  the key's connection. No Redis, broker or lease service.
+* **Trade-off**: one or two indexed reads per paid call; callers at the cap wait until their deadline and then answer
+  from the cache.
+
+### ADR-B041: Observability through interval log lines and a database view
+* **Status**: Accepted and implemented (2026-12-29). `docs/backend/OBSERVABILITY.md`.
+* **Decision**: per-process `metrics` log line every 60 s (route templates, bounded cardinality) and
+  `GET /internal/admin/metrics` reading PostgreSQL. No Prometheus server, agent or paid APM.
+* **Why**: per-process memory makes a scraped endpoint misleading behind several workers; log tools aggregate lines.
+* **Revisit**: more than one API host, or alerting needs that a log tool cannot meet.
+
