@@ -95,6 +95,7 @@ async def scenario(name: str, workers: int, v: dict) -> dict:
 
 async def run(args: argparse.Namespace) -> dict:
     v = await mb.venues(20261226)
+    await mb.sign_in()  # paid demand needs a signed-in caller since contract 0.12.0 (DEF-02)
     result: dict = {"cap": CAP, "scenarios": {}}
     for w in args.workers:
         for name in SCENARIOS:
