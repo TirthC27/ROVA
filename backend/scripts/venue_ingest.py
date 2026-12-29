@@ -164,10 +164,11 @@ async def cmd_status(_: argparse.Namespace) -> int:
 
 async def cmd_timezones(a: argparse.Namespace) -> int:
     """Load an IANA timezone polygon release and set destinations.timezone from it."""
-    from app.core.db import get_engine
+    from app.core.db import get_engine, lift_timeouts
     from app.domains.discovery.venues import timezones
 
     async with get_engine().connect() as conn:
+        await lift_timeouts(conn)  # the backfill updates every destination in one statement
         if a.zip:
             await timezones.load(conn, Path(a.zip), a.release)
         print(json.dumps(await timezones.backfill(conn)))

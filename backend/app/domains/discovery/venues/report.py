@@ -19,7 +19,7 @@ from typing import Any
 
 from sqlalchemy import text
 
-from app.core.db import get_sessionmaker, utcnow
+from app.core.db import get_sessionmaker, lift_timeouts, utcnow
 from app.domains.discovery.venues.config import registry, rules
 
 SCENARIOS = [100_000, 500_000, 1_000_000, 5_000_000]
@@ -369,6 +369,7 @@ async def host_info(s: Any) -> dict[str, Any]:
 
 async def build(out_dir: Path, benchmark: bool = True) -> list[str]:
     async with get_sessionmaker()() as s:
+        await lift_timeouts(s)  # whole-catalogue statements (operator CLI)
         await s.execute(text("ANALYZE destinations"))
         data: dict[str, Any] = {"generated_at": utcnow().isoformat(), "host": await host_info(s)}
         data |= await coverage(s)

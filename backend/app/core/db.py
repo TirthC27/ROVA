@@ -4,11 +4,11 @@ import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, MetaData, event, func
+from sqlalchemy import DateTime, MetaData, event, func, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.engine import Dialect, ExceptionContext
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.core.config import get_settings
@@ -66,6 +66,7 @@ def get_engine() -> AsyncEngine:
             s.database_url,
             pool_size=s.db_pool_size,
             max_overflow=s.db_max_overflow,
+            pool_timeout=s.db_pool_timeout_seconds,
             pool_pre_ping=True,
             # Bound parameters (which may hold positions or user text) never appear in error logs (E-02).
             hide_parameters=True,
@@ -75,6 +76,7 @@ def get_engine() -> AsyncEngine:
                     "application_name": "rova-api",
                     "timezone": "UTC",
                     "statement_timeout": str(s.db_statement_timeout_ms),
+                    "idle_in_transaction_session_timeout": str(s.db_idle_in_transaction_timeout_ms),
                 },
             },
         )
@@ -82,6 +84,14 @@ def get_engine() -> AsyncEngine:
         event.listen(_engine.sync_engine, "handle_error", _statement_timeout)
         _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
     return _engine
+
+
+async def lift_timeouts(executor: AsyncSession | AsyncConnection) -> None:
+    """For operator CLI work on the shared engine (timezone backfill, coverage report): statements over the whole
+    catalogue legitimately run longer than the API's statement timeout. Session-level, so it lasts for the rest of
+    this connection; never call it from a request handler."""
+    await executor.execute(text("SET statement_timeout = 0"))
+    await executor.execute(text("SET idle_in_transaction_session_timeout = 0"))
 
 
 def get_sessionmaker() -> async_sessionmaker[AsyncSession]:

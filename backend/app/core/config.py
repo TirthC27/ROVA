@@ -34,6 +34,13 @@ class Settings(BaseSettings):
     db_statement_timeout_ms: int = Field(default=20_000, ge=1_000, le=60_000)
     db_command_timeout_seconds: float = Field(default=25.0, ge=2.0, le=60.0)
     db_max_overflow: int = 10
+    # P0-4. A request that cannot get a pooled connection within this time answers 503 `service_busy` instead of
+    # queueing until the client gives up (SQLAlchemy's default is 30 s, the Android read timeout).
+    db_pool_timeout_seconds: float = Field(default=10.0, ge=1.0, le=30.0)
+    # Server-side safety net: PostgreSQL ends a session that stays idle inside a transaction this long, so a leaked
+    # transaction cannot pin a connection, its locks and old row versions forever. 0 disables. Longer than any
+    # legitimate pause inside a transaction (the slowest external call made inside one is bounded by its 60 s timeout).
+    db_idle_in_transaction_timeout_ms: int = Field(default=90_000, ge=0, le=3_600_000)
     redis_url: str | None = None  # Optional: shared rate limiting across instances.
 
     # --- CORS (Android does not need CORS; keep closed by default) ------------------------------

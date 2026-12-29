@@ -347,11 +347,18 @@ async def _end_tx(session: AsyncSession) -> None:
         await session.rollback()
 
 
+_POLL_FIRST_S = 0.1  # cross-process follower: first poll of the leader's marker
+_POLL_MAX_S = 1.0  # longest pause between polls
+
+
 async def _marker_gone(session: AsyncSession, key: str) -> bool:
+    """One short read-only transaction per poll. The transaction is ended before the caller sleeps, so a waiting
+    follower returns its connection to the pool between polls instead of sitting idle in a transaction (P0-4)."""
     await _end_tx(session)
     n = await session.scalar(
         select(func.count()).where(BestTimeInflight.key == key, BestTimeInflight.expires_at > utcnow())
     )
+    await _end_tx(session)
     return not n
 
 
@@ -380,8 +387,12 @@ async def single_flight(
             return result, False
         deadline = time.monotonic() + s.besttime_singleflight_wait_seconds
         result = "pending"
-        while time.monotonic() < deadline:
-            await asyncio.sleep(0.2)
+        pause = _POLL_FIRST_S
+        while (left := deadline - time.monotonic()) > 0:
+            # Capped backoff: a short provider call is noticed within about 0.1-0.3 s, while a long one (forecasts take
+            # up to 19 s) costs about one short query per second instead of five.
+            await asyncio.sleep(min(pause, left))
+            pause = min(pause * 1.5, _POLL_MAX_S)
             if await _marker_gone(session, key):
                 result = "deduplicated"
                 break
