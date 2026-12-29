@@ -496,10 +496,17 @@ async def place_center(session: AsyncSession, place_id: uuid.UUID) -> tuple[Plac
     return (row[0], row[1], row[2]) if row else None
 
 
+FUZZY_MIN_LENGTH = 3
+
+
 async def search(
     session: AsyncSession, q: str, lat: float | None, lon: float | None, kind: str, limit: int, offset: int
 ) -> list[tuple[str, Any, float]]:
     ql = q.lower().strip()
+    # Queries under FUZZY_MIN_LENGTH characters match by name prefix only. Trigram similarity of a 1-2 character
+    # query matched 20k-180k names per request (0.4-1.1 s of database time, BATCH2 report) and its extra results were
+    # mostly abbreviations ("1st St." for "st"). Exact and prefix matches, ranked as before, are kept.
+    fuzzy = len(ql) >= FUZZY_MIN_LENGTH
     like = func.lower(Destination.name).like(f"{_esc(ql)}%", escape="\\")
     results: list[tuple[str, Any, float]] = []
     if kind in ("all", "place"):
@@ -508,7 +515,7 @@ async def search(
         rows = (
             await session.execute(
                 select(Place, lat_expr(Place.location), lon_expr(Place.location), sim.label("score"))
-                .where(or_(func.lower(Place.name).op("%")(ql), plike))
+                .where(or_(func.lower(Place.name).op("%")(ql), plike) if fuzzy else plike)
                 .order_by(sim.desc(), Place.population.desc().nulls_last(), Place.id)
                 .limit(limit + offset)
             )
@@ -519,7 +526,7 @@ async def search(
         dq = (
             base_query(lat, lon)
             .add_columns(sim.label("score"))
-            .where(or_(func.lower(Destination.name).op("%")(ql), like))
+            .where(or_(func.lower(Destination.name).op("%")(ql), like) if fuzzy else like)
         )
         rows = (await session.execute(dq.order_by(sim.desc(), Destination.id).limit(limit + offset))).all()
         for r in rows:

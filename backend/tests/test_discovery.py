@@ -256,3 +256,22 @@ async def test_awareness_free_region_window_precedes_filters_and_paging(client, 
     monkeypatch.setattr("app.domains.discovery.local_awareness.has_active_plus", plus)
     full = await client.get(url, params=params, headers=author["headers"])
     assert len(full.json()["items"]) == 6
+
+
+async def test_short_search_matches_by_prefix_and_longer_queries_stay_fuzzy(client, session):
+    """Batch 2 search semantics: under 3 characters, name prefix only (exact names included); from 3, fuzzy."""
+    await f.destination(session, "Go", 15.5, 73.8)  # stored as "TEST Go"
+    await f.destination(session, "Old Goa Church", 15.5, 73.9)
+    for name in ("Te Beach", "Tea Garden"):
+        await f.destination(session, name, 15.6, 73.8)
+
+    async def names(q: str) -> list[str]:
+        r = await client.get("/api/v1/search", params={"q": q, "type": "destination"})
+        assert r.status_code == 200, r.text
+        return [i["destination"]["name"] for i in r.json()["items"]]
+
+    short = await names("te")
+    assert short and all(n.lower().startswith("te") for n in short)
+    assert await names("TEST Go") and (await names("TEST Go"))[0] == "TEST Go"  # exact match first
+    assert "TEST Old Goa Church" in await names("goa church")  # fuzzy, not prefix: still found
+    assert "TEST Tea Garden" in await names("tea gardn")  # misspelling: still found
