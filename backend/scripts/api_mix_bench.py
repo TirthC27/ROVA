@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import gzip
 import json
 import os
 import platform
@@ -88,34 +89,93 @@ async def prepare(seed: int) -> dict:
     return {"ids": ids, "photos": inserted}
 
 
-def plan(ids: dict[str, list[str]], n: int, rng: random.Random) -> list[tuple[str, str, dict]]:
-    """Equal shares of search, explore, detail, cache-only Quiet Nearby and viewport conditions."""
-    reqs: list[tuple[str, str, dict]] = []
+MIXES = {  # category weights (assumptions, BATCH3 § 8); every request is cache-only, never a provider call
+    "read": {"search": 1, "explore": 1, "detail": 1, "quiet": 1, "viewport": 1},
+    "launch": {
+        "geofence": 15,
+        "conditions": 15,
+        "detail": 15,
+        "explore": 10,
+        "quiet": 10,
+        "search": 10,
+        "viewport": 10,
+        "me": 5,
+        "wishlist_list": 5,
+        "wishlist_put": 5,
+    },
+    "search_heavy": {
+        "geofence": 10,
+        "conditions": 10,
+        "detail": 15,
+        "explore": 10,
+        "quiet": 10,
+        "search": 25,
+        "viewport": 10,
+        "me": 4,
+        "wishlist_list": 3,
+        "wishlist_put": 3,
+    },
+}
+
+
+def _cell(lat: float, lon: float) -> str:
+    return f"g1:{int((lat + 90) * 10)}:{int((lon + 180) * 10)}"
+
+
+def one(kind: str, ids: dict[str, list[str]], rng: random.Random) -> tuple[str, str, str, dict]:
+    """(category, method, url, params) for one request of `kind`."""
     names = list(POINTS)
-    for i in range(n):
-        kind = ("search", "explore", "detail", "quiet", "viewport")[i % 5]
-        city = names[rng.randrange(len(names))]
-        lat, lon = POINTS[city]
-        if kind == "search":
-            group = list(SEARCH)[rng.randrange(len(SEARCH))]
-            q = rng.choice(SEARCH[group])
-            params = {"q": q, "type": "all"}
-            if rng.random() < 0.5:
-                params |= {"lat": lat, "lon": lon}
-            reqs.append((f"search_{group}", "/api/v1/search", params))
-        elif kind == "explore":
-            reqs.append(("explore", "/api/v1/explore", {"lat": lat, "lon": lon, "radius_m": 25000}))
-        elif kind == "detail":
-            reqs.append(("detail", f"/api/v1/destinations/{rng.choice(ids[city])}", {}))
-        elif kind == "quiet":
-            reqs.append(("quiet_cache", "/api/v1/quiet-nearby", {"destination_id": rng.choice(ids[city])}))
-        else:
-            d = 0.25
-            reqs.append(("viewport", "/api/v1/crowds/conditions", {"bbox": f"{lon - d},{lat - d},{lon + d},{lat + d}"}))
-    return reqs
+    city = names[rng.randrange(len(names))]
+    lat, lon = POINTS[city]
+    if kind == "search":
+        group = list(SEARCH)[rng.randrange(len(SEARCH))]
+        params = {"q": rng.choice(SEARCH[group]), "type": "all"}
+        if rng.random() < 0.5:
+            params |= {"lat": lat, "lon": lon}
+        return f"search_{group}", "GET", "/api/v1/search", params
+    if kind == "explore":
+        return "explore", "GET", "/api/v1/explore", {"lat": lat, "lon": lon, "radius_m": 25000}
+    if kind == "detail":
+        return "detail", "GET", f"/api/v1/destinations/{rng.choice(ids[city])}", {}
+    if kind == "quiet":
+        return "quiet_cache", "GET", "/api/v1/quiet-nearby", {"destination_id": rng.choice(ids[city])}
+    if kind == "viewport":
+        d = 0.25
+        return "viewport", "GET", "/api/v1/crowds/conditions", {"bbox": f"{lon - d},{lat - d},{lon + d},{lat + d}"}
+    if kind == "conditions":
+        return (
+            "conditions",
+            "GET",
+            "/api/v1/crowds/conditions",
+            [("destination_id", i) for i in rng.sample(ids[city], 10)],
+        )
+    if kind == "geofence":
+        return (
+            "geofence",
+            "GET",
+            "/api/v1/geofences",
+            {"cell": _cell(lat + rng.uniform(-0.2, 0.2), lon + rng.uniform(-0.2, 0.2))},
+        )
+    if kind == "me":
+        return "me", "GET", "/api/v1/me", {}
+    if kind == "wishlist_list":
+        return "wishlist_list", "GET", "/api/v1/wishlist", {}
+    if kind == "wishlist_put":
+        return "wishlist_put", "PUT", f"/api/v1/wishlist/{rng.choice(ids[city])}", {}
+    raise ValueError(kind)
 
 
-async def phase(srv: mb.Server, reqs: list[tuple[str, str, dict]], clients: int) -> dict:
+def plan(ids: dict[str, list[str]], n: int, rng: random.Random, mix: str = "read") -> list[tuple[str, str, str, dict]]:
+    weights = MIXES[mix]
+    kinds = [k for k, w in weights.items() for _ in range(w)]
+    if mix == "read":  # the batch 2 order: equal shares in a fixed rotation
+        return [one(kinds[i % len(kinds)], ids, rng) for i in range(n)]
+    return [one(rng.choice(kinds), ids, rng) for _ in range(n)]
+
+
+async def phase(
+    srv: mb.Server, reqs: list[tuple[str, str, str, dict]], clients: int, gzip_ok: bool = False, duration: float = 0
+) -> dict:
     lat: dict[str, list[float]] = defaultdict(list)
     queries: dict[str, list[int]] = defaultdict(list)
     size: dict[str, list[int]] = defaultdict(list)
@@ -123,21 +183,31 @@ async def phase(srv: mb.Server, reqs: list[tuple[str, str, dict]], clients: int)
     queue = list(reversed(reqs))
     out: dict = {}
 
+    wire: dict[str, list[int]] = defaultdict(list)
+    stop_at = time.monotonic() + duration if duration else None
+    pool = list(reqs)
+
     async def worker() -> None:
+        enc = "gzip" if gzip_ok else "identity"
         async with httpx.AsyncClient(base_url=srv.base, timeout=60, headers=mb.AUTH) as c:
-            while queue:
-                cat, url, params = queue.pop()
+            while queue or (stop_at and time.monotonic() < stop_at):
+                if stop_at and time.monotonic() >= stop_at:
+                    break
+                cat, method, url, params = queue.pop() if queue else pool[random.randrange(len(pool))]
                 t0 = time.perf_counter()
                 try:
-                    r = await c.get(url, params=params, headers={"accept-encoding": "identity"})
+                    async with c.stream(method, url, params=params, headers={"accept-encoding": enc}) as r:
+                        raw = b"".join([chunk async for chunk in r.aiter_raw()])
                 except httpx.HTTPError as exc:
                     errors[f"{cat}:{type(exc).__name__}"] += 1
                     continue
                 lat[cat].append(time.perf_counter() - t0)  # seconds; cb.summary reports ms
-                if r.status_code != 200:
+                if r.status_code not in (200, 201):
                     errors[f"{cat}:{r.status_code}"] += 1
                 queries[cat].append(int(r.headers.get("x-bench-queries", 0)))
-                size[cat].append(len(r.content))
+                wire[cat].append(len(raw))
+                gz = r.headers.get("content-encoding") == "gzip"
+                size[cat].append(len(gzip.decompress(raw)) if gz else len(raw))
 
     t0 = time.perf_counter()
     cpu0 = srv.usage()[0]
@@ -146,6 +216,7 @@ async def phase(srv: mb.Server, reqs: list[tuple[str, str, dict]], clients: int)
     wall = time.perf_counter() - t0
     cpu = srv.usage()[0] - cpu0
     n = sum(len(v) for v in lat.values())
+    out["wire_bytes_total"] = sum(sum(v) for v in wire.values())
     out |= {
         "requests": n,
         "errors": dict(errors),
@@ -156,6 +227,7 @@ async def phase(srv: mb.Server, reqs: list[tuple[str, str, dict]], clients: int)
                 **cb.summary(v),
                 "queries_avg": round(sum(queries[k]) / len(queries[k]), 2),
                 "bytes_avg": round(sum(size[k]) / len(size[k])),
+                "wire_bytes_avg": round(sum(wire[k]) / len(wire[k])),
             }
             for k, v in sorted(lat.items())
         },
@@ -179,16 +251,26 @@ async def main(args: argparse.Namespace) -> dict:
         "python": platform.python_version(),
         "logical_cpus": os.cpu_count(),
         "photos_inserted": prep["photos"],
+        "mix": args.mix,
+        "gzip": args.gzip,
+        "search_cache_seconds": os.environ.get("ROVA_SEARCH_CACHE_SECONDS", "default"),
         "runs": {},
     }
     for workers in args.workers:
         async with mb.server(workers, args.app_dir) as srv:
-            warm = plan(prep["ids"], 200, random.Random(args.seed + 1))
-            await phase(srv, warm, 4)  # warm caches, not recorded
+            warm = plan(prep["ids"], 200, random.Random(args.seed + 1), args.mix)
+            await phase(srv, warm, 4, args.gzip)  # warm caches, not recorded
             for clients in args.clients:
-                reqs = plan(prep["ids"], args.requests, rng)
-                result["runs"][f"w{workers}_c{clients}"] = await phase(srv, reqs, clients)
+                reqs = plan(prep["ids"], args.requests, rng, args.mix)
+                key = f"w{workers}_c{clients}"
+                result["runs"][key] = await phase(srv, reqs, clients, args.gzip, args.duration)
                 print(f"workers={workers} clients={clients} done", flush=True)
+            if args.burst:
+                # Burst: 10 clients for 20 s, then 100 clients for 30 s, then 10 again for 20 s (sudden popularity).
+                reqs = plan(prep["ids"], 2000, rng, args.mix)
+                for label, clients, secs in (("before", 10, 20), ("burst", 100, 30), ("after", 10, 20)):
+                    result["runs"][f"w{workers}_burst_{label}"] = await phase(srv, reqs, clients, args.gzip, secs)
+                print(f"workers={workers} burst done", flush=True)
     result["finished_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
     return result
 
@@ -201,6 +283,10 @@ if __name__ == "__main__":
     ap.add_argument("--requests", type=int, default=750)
     ap.add_argument("--app-dir", type=Path, default=cb.BACKEND)
     ap.add_argument("--seed", type=int, default=20261229)
+    ap.add_argument("--mix", choices=sorted(MIXES), default="read")
+    ap.add_argument("--gzip", action="store_true", help="send Accept-Encoding: gzip, as OkHttp does")
+    ap.add_argument("--duration", type=float, default=0, help="seconds per phase (sustained load) instead of a count")
+    ap.add_argument("--burst", action="store_true", help="add a 10 -> 100 -> 10 client burst phase")
     a = ap.parse_args()
     res = asyncio.run(main(a))
     Path(a.out).write_text(json.dumps(res, indent=1))

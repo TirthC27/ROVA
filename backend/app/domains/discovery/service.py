@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Select, and_, func, literal, or_, select
+from sqlalchemy import Select, and_, func, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
@@ -506,11 +506,28 @@ FUZZY_MIN_LENGTH = 3
 _search_cache: OrderedDict[tuple[str, bool, int], tuple[float, list[tuple[uuid.UUID, float]]]] = OrderedDict()
 SEARCH_CACHE_MAX_ENTRIES = 2048
 KNN_WINDOW_FACTOR = 4
-KNN_MAX_LENGTH = 5  # 3-5 characters: GiST KNN; longer: GIN bitmap (measured crossover, BATCH3 § 3)
+KNN_MAX_LENGTH = 5  # 3-5 characters: always GiST KNN; longer: GIN unless the estimate is large (BATCH3 § 3)
 
 
 def reset_search_cache() -> None:
     _search_cache.clear()
+
+
+KNN_ESTIMATE_ROWS = 2000
+
+
+async def _many_candidates(session: AsyncSession, ql: str) -> bool:
+    """Planner estimate (no execution, about 1 ms) of how many names the GIN query would score. Used only to choose
+    between two plans that return the same ranking; it never changes results."""
+    plan = await session.scalar(
+        text(
+            "EXPLAIN (FORMAT JSON) SELECT 1 FROM destinations WHERE status = 'active' "
+            "AND (lower(name) % :q OR lower(name) LIKE :p ESCAPE '\\')"
+        ),
+        {"q": ql, "p": f"{_esc(ql)}%"},
+    )
+    data = json.loads(plan) if isinstance(plan, str) else plan
+    return float(data[0]["Plan"]["Plan Rows"]) >= KNN_ESTIMATE_ROWS
 
 
 async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n: int) -> list[tuple[uuid.UUID, float]]:
@@ -535,8 +552,9 @@ async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n
     sim = func.similarity(lname, ql)
     like = lname.like(f"{_esc(ql)}%", escape="\\")
     active = Destination.status == "active"
-    if fuzzy and len(ql) > KNN_MAX_LENGTH:
-        # Longer queries share few trigrams with most names: the GIN bitmap is faster than a KNN scan (BATCH3 § 3).
+    if fuzzy and len(ql) > KNN_MAX_LENGTH and not await _many_candidates(session, ql):
+        # Longer queries usually share few trigrams with most names: the GIN bitmap is faster than a KNN scan.
+        # Queries with common words ("park", "street") match thousands of names and take the KNN path (BATCH3 § 3).
         q = select(Destination.id, sim).where(active, or_(lname.op("%")(ql), like))
         rows = list((await session.execute(q.order_by(sim.desc(), Destination.id).limit(n))).all())
     elif fuzzy:
