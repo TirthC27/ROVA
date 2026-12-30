@@ -15,6 +15,7 @@ from app.core.bodylimit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.db import dispose_engine, get_sessionmaker
 from app.core.errors import install_error_handlers
+from app.core.httpcache import ResponseOptimizer
 from app.core.middleware import RequestContextMiddleware, configure_logging
 from app.domains.admin.router import router as admin_router
 from app.domains.auth.demo import router as demo_router
@@ -34,7 +35,7 @@ from app.domains.support.router import router as support_router
 from app.domains.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
-CONTRACT_VERSION = "0.13.0"
+CONTRACT_VERSION = "0.14.0"
 
 DESCRIPTION = """
 ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
@@ -78,6 +79,7 @@ def create_app() -> FastAPI:
         servers=[{"url": "/", "description": "Same origin"}],
     )
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(ResponseOptimizer)  # JSON gzip + ETag/304 (app/core/httpcache.py)
     app.add_middleware(BodyLimitMiddleware, api_max_bytes=s.api_max_body_bytes, media_max_bytes=s.media_max_bytes)
     if s.cors_allow_origins:
         app.add_middleware(
