@@ -501,6 +501,17 @@ def main() -> int:
     setup()
     result = asyncio.run(run(args))
     Path(args.out).write_text(json.dumps(result, indent=1))
+    # Guard: the empty-cache phases exist to exercise the paid path against the mock. Zero provider calls means the
+    # requests never reached it (for example a missing sign-in), so the run is not a valid measurement.
+    silent = [
+        f"{w}/{phase}"
+        for w, r in result["runs"].items()
+        for phase, v in r.items()
+        if phase.startswith("empty_cache") and isinstance(v, dict) and not v.get("calls")
+    ]
+    if silent:
+        print(f"INVALID RUN: no provider call in {silent}", file=sys.stderr)
+        return 1
     return 0
 
 
