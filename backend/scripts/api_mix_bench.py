@@ -217,6 +217,7 @@ async def phase(
     cpu = srv.usage()[0] - cpu0
     n = sum(len(v) for v in lat.values())
     out["wire_bytes_total"] = sum(sum(v) for v in wire.values())
+    out["overall"] = cb.summary([x for v in lat.values() for x in v])
     out |= {
         "requests": n,
         "errors": dict(errors),
