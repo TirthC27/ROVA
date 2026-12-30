@@ -136,7 +136,11 @@ async def rank(
     crowd = await conditions_for(session, [r[0].id for r in found.rows])
     now = utcnow()
     origin_cat = cats[origin.category] if origin else None
-    out: list[QuietAlternative] = []
+    o_ok = _available(origin_crowd)
+    # Plain tuples while ranking; Pydantic objects only for the `limit` alternatives returned. Building them for every
+    # candidate was about 28 % of rank() CPU (BATCH3 § 5). Same fields, same order, same rounding.
+    scored: list[tuple[tuple[int, float, str], tuple]] = []
+    order = {"verified_quieter": 0, "verified_low": 0, "unverified": 1}
     for d, dlat, dlon, dist in found.rows:
         c = crowd[d.id]
         is_open = discovery.open_now(d, now)
@@ -144,8 +148,7 @@ async def rank(
             continue
         if c.reason == "typically_closed" and is_open is not True:
             continue
-        reasons: list[QuietReason] = []
-        o_ok = _available(origin_crowd)
+        reasons: list[tuple[str, str]] = []
         # Provider (BestTime) levels are relative to each venue's own peak, so they are never compared across
         # venues: such a candidate can only be "low right now", never "quieter than your place".
         comparable = o_ok and "provider_live" not in (c.basis, origin_crowd.basis if origin_crowd else None)
@@ -159,10 +162,7 @@ async def rank(
                 verification = "verified_quieter"
                 crowd_score = (1.0 if c.level == "low" else 0.5) * conf
                 reasons.append(
-                    QuietReason(
-                        code="less_crowded",
-                        text=f"{c.level.capitalize()} crowd now vs {origin_crowd.level} at your selected place",
-                    )
+                    ("less_crowded", f"{c.level.capitalize()} crowd now vs {origin_crowd.level} at your selected place")
                 )
             elif c.level == "low":
                 verification = "verified_low"
@@ -172,7 +172,7 @@ async def rank(
                     if c.basis == "provider_live"
                     else "Low crowd right now"
                 )
-                reasons.append(QuietReason(code="less_crowded", text=text))
+                reasons.append(("less_crowded", text))
             else:
                 continue
         else:
@@ -185,43 +185,41 @@ async def rank(
                 crowd_score = 0.35 if c.typical.level == "low" else 0.1
                 usual = {"low": "quiet", "moderate": "moderate", "high": "busy"}[c.typical.level]
                 text = f"Typically {usual} at this hour (usual pattern, not live)"
-            reasons.append(QuietReason(code="unverified_crowd", text=text))
+            reasons.append(("unverified_crowd", text))
         proximity = max(0.0, 1 - dist / radius_m)
         if dist <= min(5_000, radius_m):
-            reasons.append(QuietReason(code="nearby", text=f"{dist / 1000:.1f} km away"))
+            reasons.append(("nearby", f"{dist / 1000:.1f} km away"))
         cat = cats[d.category]
         sim = 0.3
         if origin_cat:
             if d.category == origin_cat.code:
                 sim = 1.0
-                reasons.append(QuietReason(code="similar_category", text=f"Also a {cat.label.lower()}"))
+                reasons.append(("similar_category", f"Also a {cat.label.lower()}"))
             elif cat.similarity_group == origin_cat.similarity_group:
                 sim = 0.7
-                reasons.append(QuietReason(code="similar_category", text=f"Similar type: {cat.label}"))
+                reasons.append(("similar_category", f"Similar type: {cat.label}"))
         theme_score = 1.0 if theme and cat.theme == theme else 0.0
         if theme_score:
-            reasons.append(QuietReason(code="matches_theme", text=f"Matches your {theme} preference"))
+            reasons.append(("matches_theme", f"Matches your {theme} preference"))
         if is_open:
-            reasons.append(QuietReason(code="open_now", text="Open now (verified hours)"))
-        score = 0.45 * crowd_score + 0.25 * proximity + 0.20 * sim + 0.10 * theme_score
-        origin_dist = None
-        if origin is not None:
-            origin_dist = round(dist, 1)
-        out.append(
-            QuietAlternative(
-                destination_id=d.id,
-                name=d.name,
-                category=d.category,
-                location=GeoPoint(lat=dlat, lon=dlon),
-                distance_m=round(dist, 1),
-                distance_from_origin_m=origin_dist,
-                crowd=c,
-                verification=verification,
-                reasons=reasons,
-                score=round(score, 4),
-                primary_photo_url=None,  # with_photos() fills it for the alternatives actually shown
-            )
+            reasons.append(("open_now", "Open now (verified hours)"))
+        score = round(0.45 * crowd_score + 0.25 * proximity + 0.20 * sim + 0.10 * theme_score, 4)
+        key = (order[verification], -score, str(d.id))
+        scored.append((key, (d, dlat, dlon, dist, c, verification, reasons, score)))
+    scored.sort(key=lambda t: t[0])
+    return [
+        QuietAlternative(
+            destination_id=d.id,
+            name=d.name,
+            category=d.category,
+            location=GeoPoint(lat=dlat, lon=dlon),
+            distance_m=round(dist, 1),
+            distance_from_origin_m=round(dist, 1) if origin is not None else None,
+            crowd=c,
+            verification=verification,
+            reasons=[QuietReason(code=code, text=text) for code, text in reasons],
+            score=score,
+            primary_photo_url=None,  # with_photos() fills it for the alternatives actually shown
         )
-    order = {"verified_quieter": 0, "verified_low": 0, "unverified": 1}
-    out.sort(key=lambda a: (order[a.verification], -a.score, str(a.destination_id)))
-    return out[:limit]
+        for _, (d, dlat, dlon, dist, c, verification, reasons, score) in scored[:limit]
+    ]
