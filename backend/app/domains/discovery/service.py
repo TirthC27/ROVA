@@ -501,16 +501,19 @@ async def place_center(session: AsyncSession, place_id: uuid.UUID) -> tuple[Plac
 FUZZY_MIN_LENGTH = 3
 
 # Ranked destination ids per (query, fuzzy, n): location-independent, so every user typing the same text shares it.
-# Process-local, bounded, ROVA_SEARCH_CACHE_SECONDS (0 disables). The catalogue changes at most nightly; a cached
-# ranking is used for at most the TTL, and rows are always re-read (status, name, distance) from the database.
+# Process-local, bounded by the total number of ranked ids, ROVA_SEARCH_CACHE_SECONDS (0 disables). The catalogue
+# changes at most nightly; a cached ranking is used for at most the TTL, and rows are always re-read (status, name,
+# distance) from the database.
 _search_cache: OrderedDict[tuple[str, bool, int], tuple[float, list[tuple[uuid.UUID, float]]]] = OrderedDict()
-SEARCH_CACHE_MAX_ENTRIES = 2048
+SEARCH_CACHE_MAX_IDS = 50_000  # ranked ids across all entries: about 7 MB per process (an entry holds up to 220)
+_search_cache_ids = [0]
 KNN_WINDOW_FACTOR = 4
 KNN_MAX_LENGTH = 5  # 3-5 characters: always GiST KNN; longer: GIN unless the estimate is large (BATCH3 § 3)
 
 
 def reset_search_cache() -> None:
     _search_cache.clear()
+    _search_cache_ids[0] = 0
 
 
 KNN_ESTIMATE_ROWS = 2000
@@ -579,10 +582,13 @@ async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n
         rows = list((await session.execute(q)).all())
     ranked = [(r[0], float(r[1])) for r in rows]
     if ttl > 0:
+        old = _search_cache.pop(key, None)
+        if old is not None:
+            _search_cache_ids[0] -= len(old[1])
         _search_cache[key] = (now, ranked)
-        _search_cache.move_to_end(key)
-        while len(_search_cache) > SEARCH_CACHE_MAX_ENTRIES:
-            _search_cache.popitem(last=False)
+        _search_cache_ids[0] += len(ranked)
+        while _search_cache_ids[0] > SEARCH_CACHE_MAX_IDS and _search_cache:
+            _search_cache_ids[0] -= len(_search_cache.popitem(last=False)[1][1])
     return ranked
 
 

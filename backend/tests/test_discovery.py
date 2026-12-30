@@ -314,3 +314,15 @@ async def test_knn_search_adds_prefix_matches_below_the_similarity_threshold(ses
     assert sim < 0.3  # below pg_trgm's default threshold: only the prefix rule can find it
     ranked = await service._ranked_destination_ids(session, "zqxw", True, 21)
     assert [i for i, _ in ranked] == [exact, long_]
+
+
+async def test_search_cache_is_bounded_by_stored_ids(session, monkeypatch):
+    from app.domains.discovery import service
+
+    monkeypatch.setattr(service, "SEARCH_CACHE_MAX_IDS", 5)
+    for i in range(4):
+        await f.destination(session, f"Boundtest {i}", 15.5, 73.8)
+    for q in ("boundtest", "test bound", "test boundt"):
+        await service._ranked_destination_ids(session, q, True, 21)
+    assert service._search_cache_ids[0] <= 5
+    assert sum(len(v[1]) for v in service._search_cache.values()) == service._search_cache_ids[0]
