@@ -154,6 +154,7 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `idempotency_keys` | `UNIQUE(scope, key)`; purged after 48 h |
 | `service_api_keys` | SHA-256 hashed keys, scopes, optional bound data source |
 | `jobs` | Durable queue; `UNIQUE(dedupe_key)` |
+| `destinations` index `ix_destinations_name_trgm_gist` | Migration 0017 (ADR-B042). GiST `gist_trgm_ops(siglen=32)` on `lower(name) || ' '`, built concurrently; used only by the KNN search query |
 | `besttime_venues.week_hours` | Migration 0016 (ADR-B037). `smallint[168]`, written only by trigger `besttime_venues_week_hours` from `week` via `besttime_week_hours(jsonb)`: index weekday x 24 + local hour, NULL unknown, -1 closed. `week` is the source of truth |
 | `trigger_counters` | Migration 0015 (ADR-B036). Fixed-window counts of paid-provider triggers per account and per address. PK `(subject_hash, window_start)`; `subject_hash` is an HMAC, never a raw id or address; deleted by hourly housekeeping after `expires_at` |
 

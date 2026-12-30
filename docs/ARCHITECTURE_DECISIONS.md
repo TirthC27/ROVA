@@ -868,3 +868,28 @@ was removed.
 * **Why**: per-process memory makes a scraped endpoint misleading behind several workers; log tools aggregate lines.
 * **Revisit**: more than one API host, or alerting needs that a log tool cannot meet.
 
+### ADR-B042: Search ranking with GiST KNN in PostgreSQL; no search service
+* **Status**: Accepted and implemented (2026-12-30, migration `0017`, branch `backend/perf-batch3`, not merged).
+* **Decision**: 3-5 character fuzzy queries read the nearest names from a GiST trigram index (`siglen=32`, expression
+  `lower(name) || ' '`) and rank a 4n window by (similarity, id); longer queries use the GIN bitmap unless a planner
+  estimate predicts ≥ 2,000 candidates; 2-character queries stay prefix-only (ADR-B039). A process-local ranking cache
+  (10 min) serves repeated queries.
+* **Evidence**: `docs/backend/performance/BATCH3_2026-12-30.md` § 3 (300 full-catalogue searches: 264 identical, 36 tie-only
+  differences; database time −47 %).
+* **Rejected**: narrow name table (−36 %, more write amplification), exact `ORDER BY distance, id` (full sort),
+  Elasticsearch/OpenSearch (not needed at this cost).
+* **Revisit**: search mean time above 100 ms in `pg_stat_statements` at peak, or search above 10 % of requests.
+
+### ADR-B043: JSON gzip level 1 and bounded HTTP validators in the application
+* **Status**: Accepted and implemented (2026-12-30, contract 0.14.0).
+* **Decision**: one ASGI middleware compresses JSON ≥ 1 KB at level 1 and adds weak ETags (304) to routes that set
+  `Cache-Control`. Destination detail is `private`, max-age bounded by crowd validity; boundary is `public, max-age=3600`.
+* **Why**: level 1 keeps 90 % of level 9's saving at a quarter of the CPU; application-level compression works with or
+  without a reverse proxy. If a proxy later compresses, keep only one of the two.
+* **Rejected**: Brotli (extra dependencies on both sides), caching location-keyed lists, a CDN (no shared-cache need).
+
+### ADR-B044: Crashed-worker provider slots expire with the flight TTL
+* **Status**: Accepted (2026-12-30), no code change.
+* **Decision**: keep the 85 s TTL. Shorter would let a crashed call and a new call for the same venue overlap.
+* **Revisit**: `besttime_provider_busy` log lines at normal load.
+

@@ -1502,3 +1502,14 @@ calls were official price pages (§ 14.3.9).
   triggers listed there.
 * **Expenses:** none.
 
+### 16.8 Backend batch 3 (2026-12-30, branch `backend/perf-batch3`, not merged)
+
+* **Services:** none added. BestTime: 0 requests, 0 credits.
+* **Measured (sandbox):** launch request mix ≈ 12-16 ms API and 26-38 ms PostgreSQL CPU per request; PostgreSQL
+  saturates first. gzip cuts transfer 82 % with no measurable API CPU change. Details:
+  `docs/backend/performance/BATCH3_2026-12-30.md`.
+* **Sizing:** 2 vCPU / 8 GiB remains the launch recommendation (memory headroom ≈ 1.5-2 GB, estimate), good to about
+  5,000 DAU at the modelled holiday peak; the first upgrade is CPU (4 vCPU, ≈ $98/month), not memory.
+* **Storage:** migration 0017 adds a 131 MB index to the catalogue.
+* **Expenses:** none.
+
