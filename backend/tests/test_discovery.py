@@ -275,3 +275,42 @@ async def test_short_search_matches_by_prefix_and_longer_queries_stay_fuzzy(clie
     assert await names("TEST Go") and (await names("TEST Go"))[0] == "TEST Go"  # exact match first
     assert "TEST Old Goa Church" in await names("goa church")  # fuzzy, not prefix: still found
     assert "TEST Tea Garden" in await names("tea gardn")  # misspelling: still found
+
+
+async def test_search_ranking_cache_rereads_rows_and_respects_deactivation(client, session):
+    from app.core import metrics
+
+    keep = await f.destination(session, "Cachetest Fort", 15.5, 73.8)
+    gone = await f.destination(session, "Cachetest Fortress", 15.5, 73.81)
+
+    async def ids() -> list[str]:
+        r = await client.get("/api/v1/search", params={"q": "cachetest", "type": "destination"})
+        assert r.status_code == 200, r.text
+        return [i["destination"]["id"] for i in r.json()["items"]]
+
+    metrics.registry.reset()
+    first = await ids()
+    assert {str(keep), str(gone)} <= set(first)
+    await f.raw(session, "update destinations set status = 'inactive' where id = :i", i=gone)
+    await session.commit()
+    second = await ids()
+    assert str(gone) not in second and str(keep) in second  # cached ranking, rows re-read from the database
+    assert metrics.registry.counters["search_cache_hit"] == 1
+
+
+async def test_knn_search_adds_prefix_matches_below_the_similarity_threshold(session):
+    """3-5 characters (KNN path) with fewer similar names than requested: prefix matches whose similarity is below the
+    threshold are appended after the similar ones, as in the single query this replaces."""
+    from sqlalchemy import func, select
+
+    from app.domains.discovery import service
+
+    exact = await f.destination(session, "x", 15.5, 73.8)
+    long_ = await f.destination(session, "y", 15.5, 73.8)
+    await f.raw(session, "update destinations set name = 'zqxw' where id = :i", i=exact)
+    await f.raw(session, "update destinations set name = 'zqxw' || repeat('abcdefgh', 6) where id = :i", i=long_)
+    await session.commit()
+    sim = await session.scalar(select(func.similarity("zqxw" + "abcdefgh" * 6, "zqxw")))
+    assert sim < 0.3  # below pg_trgm's default threshold: only the prefix rule can find it
+    ranked = await service._ranked_destination_ids(session, "zqxw", True, 21)
+    assert [i for i, _ in ranked] == [exact, long_]

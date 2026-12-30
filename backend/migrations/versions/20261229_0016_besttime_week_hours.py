@@ -22,7 +22,7 @@ revision = "0016"
 down_revision = "0015"
 
 FUNCTION = """
-CREATE FUNCTION besttime_week_hours(w jsonb) RETURNS smallint[]
+CREATE OR REPLACE FUNCTION besttime_week_hours(w jsonb) RETURNS smallint[]
 LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $fn$
   SELECT CASE WHEN jsonb_typeof(w -> 'days') = 'array' AND jsonb_array_length(w -> 'days') = 7 THEN (
     SELECT array_agg(cell ORDER BY d.ord, h.ord)
@@ -44,7 +44,7 @@ $fn$
 """
 
 TRIGGER_FUNCTION = """
-CREATE FUNCTION besttime_venues_week_hours() RETURNS trigger LANGUAGE plpgsql AS $fn$
+CREATE OR REPLACE FUNCTION besttime_venues_week_hours() RETURNS trigger LANGUAGE plpgsql AS $fn$
 BEGIN
   NEW.week_hours := besttime_week_hours(NEW.week);
   RETURN NEW;
@@ -76,7 +76,10 @@ $do$
 def upgrade() -> None:
     op.execute(FUNCTION)
     op.execute(TRIGGER_FUNCTION)
-    op.execute("ALTER TABLE besttime_venues ADD COLUMN week_hours smallint[]")
+    # Re-runnable: if a previous run committed the DDL and was interrupted during the backfill (before Alembic stamped
+    # the revision), the next upgrade repeats these statements without error and resumes the backfill.
+    op.execute("ALTER TABLE besttime_venues ADD COLUMN IF NOT EXISTS week_hours smallint[]")
+    op.execute("DROP TRIGGER IF EXISTS besttime_venues_week_hours ON besttime_venues")
     op.execute(
         "CREATE TRIGGER besttime_venues_week_hours BEFORE INSERT OR UPDATE OF week, week_hours ON besttime_venues "
         "FOR EACH ROW EXECUTE FUNCTION besttime_venues_week_hours()"
@@ -89,7 +92,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute("DROP TRIGGER besttime_venues_week_hours ON besttime_venues")
-    op.execute("ALTER TABLE besttime_venues DROP COLUMN week_hours")
-    op.execute("DROP FUNCTION besttime_venues_week_hours()")
-    op.execute("DROP FUNCTION besttime_week_hours(jsonb)")
+    op.execute("DROP TRIGGER IF EXISTS besttime_venues_week_hours ON besttime_venues")
+    op.execute("ALTER TABLE besttime_venues DROP COLUMN IF EXISTS week_hours")
+    op.execute("DROP FUNCTION IF EXISTS besttime_venues_week_hours()")
+    op.execute("DROP FUNCTION IF EXISTS besttime_week_hours(jsonb)")

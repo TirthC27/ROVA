@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     db_idle_in_transaction_timeout_ms: int = Field(default=90_000, ge=0, le=3_600_000)
     # Process-local snapshot of destination categories and data sources (app/core/refcache.py). 0 disables it.
     reference_cache_seconds: float = Field(default=60.0, ge=0.0, le=3600.0)
+    # Process-local cache of search rankings (ids and similarity, location-independent). 0 disables it.
+    search_cache_seconds: float = Field(default=600.0, ge=0.0, le=3600.0)
     # Observability (docs/backend/OBSERVABILITY.md): one `metrics` log line per process per interval (0 disables), and
     # statements at or above slow_query_ms are counted and logged (text only, at most 10 lines a minute; 0 disables).
     metrics_interval_seconds: float = Field(default=60.0, ge=0.0, le=3600.0)

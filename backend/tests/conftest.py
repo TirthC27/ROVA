@@ -53,6 +53,7 @@ from sqlalchemy import text  # noqa: E402
 from app.core import ratelimit, refcache  # noqa: E402
 from app.core.db import dispose_engine, get_sessionmaker  # noqa: E402
 from app.domains.auth import google  # noqa: E402
+from app.domains.discovery import service as discovery_service  # noqa: E402
 
 GOOGLE_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 GOOGLE_KID = "test-google-kid"
@@ -153,8 +154,10 @@ async def clean_db() -> AsyncIterator[None]:
     google.set_jwks(StaticJwks(GOOGLE_KEY, GOOGLE_KID))
     ratelimit.reset_memory_store()
     refcache.cache.reset()  # tables are truncated between tests
+    discovery_service.reset_search_cache()
     yield
     refcache.cache.reset()
+    discovery_service.reset_search_cache()
     async with get_sessionmaker()() as s:
         rows = (
             await s.execute(
