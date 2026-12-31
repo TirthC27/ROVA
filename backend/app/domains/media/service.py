@@ -122,33 +122,6 @@ async def uploads_by_id(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid
     return {m.id: m for m in (await session.scalars(select(MediaUpload).where(MediaUpload.id.in_(ids)))).all()}
 
 
-async def discard(session: AsyncSession, upload_id: uuid.UUID | None, *, post_id: uuid.UUID) -> str | None:
-    """A post (`post_id`) is being deleted or its photo detached: mark the photo `removed` so it is no longer served,
-    unless another post still uses it. Returns the storage key; call `remove_file` with it after the commit."""
-    if upload_id is None:
-        return None
-    from app.domains.discovery.models import LocalAwarenessReport
-    from app.domains.engagement.models import Footprint
-
-    for model in (Footprint, LocalAwarenessReport):
-        other = await session.scalar(
-            select(model.id).where(model.photo_upload_id == upload_id, model.id != post_id).limit(1)
-        )
-        if other is not None:
-            return None
-    m = await session.get(MediaUpload, upload_id)
-    if m is None:
-        return None
-    m.status = "removed"
-    return m.storage_key
-
-
-def remove_file(storage_key: str | None) -> None:
-    """Photo files are personal data: delete the file once the row marking it removed has been committed."""
-    if storage_key:
-        local_path(storage_key).unlink(missing_ok=True)
-
-
 async def hide_for_review(session: AsyncSession, upload_id: uuid.UUID | None) -> None:
     if upload_id is None:
         return

@@ -371,8 +371,6 @@ async def remove(report_id: uuid.UUID, p: CurrentUser, session: DB) -> Response:
     rep = await session.get(LocalAwarenessReport, report_id)
     if rep is None or rep.author_user_id != p.user_id:
         raise not_found("report")  # same response for others' reports: no existence oracle
-    photo = await media.discard(session, rep.photo_upload_id, post_id=rep.id)
     await session.delete(rep)
     await session.commit()
-    media.remove_file(photo)
     return Response(status_code=204)

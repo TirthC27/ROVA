@@ -318,12 +318,8 @@ async def _own(session: AsyncSession, fid: uuid.UUID, user_id: uuid.UUID) -> Foo
 @router.patch("/footprints/{footprint_id}", response_model=Footprint, responses=E, operation_id="updateFootprint")
 async def update_footprint(footprint_id: uuid.UUID, body: FootprintUpdate, p: CurrentUser, session: DB) -> Footprint:
     fp = await _own(session, footprint_id, p.user_id)
-    old_photo = None
     if "photo_upload_id" in body.model_fields_set:
-        new_photo = await media.claim_for(session, body.photo_upload_id, p.user_id, "footprint")
-        if fp.photo_upload_id is not None and fp.photo_upload_id != new_photo:
-            old_photo = await media.discard(session, fp.photo_upload_id, post_id=fp.id)
-        fp.photo_upload_id = new_photo
+        fp.photo_upload_id = await media.claim_for(session, body.photo_upload_id, p.user_id, "footprint")
     if body.experience_tags is not None:
         fp.experience_tags = list(dict.fromkeys(body.experience_tags))
     if "review" in body.model_fields_set:
@@ -338,7 +334,6 @@ async def update_footprint(footprint_id: uuid.UUID, body: FootprintUpdate, p: Cu
     await session.flush()
     out = (await _footprint_out(session, [fp]))[0]
     await session.commit()
-    media.remove_file(old_photo)
     return out
 
 
@@ -355,10 +350,8 @@ async def delete_footprint(footprint_id: uuid.UUID, p: CurrentUser, session: DB)
     entry = await session.scalar(select(PointsLedgerEntry).where(PointsLedgerEntry.idempotency_key == key))
     if entry is not None and entry.source_id == str(fp.id):
         await points.reverse(session, key, "footprint deleted by user")
-    photo = await media.discard(session, fp.photo_upload_id, post_id=fp.id)
     await session.delete(fp)
     await session.commit()
-    media.remove_file(photo)
     return Response(status_code=204)
 
 
