@@ -192,6 +192,123 @@
     }
    ],
    "reviewRouting": "K: carry into UNRESOLVED_DECISIONS.md and MASTER_FINDINGS.json; keep Hidden Gems excluded from readiness counts."
+  },
+  {
+   "id": "FINDING-5502",
+   "title": "Footprint points are promised to every user, but only active approved creators can earn them",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-010",
+    "FEAT-2017",
+    "FEAT-021"
+   ],
+   "affectedJourney": [
+    "S17-03",
+    "S17-14",
+    "JOURNEY-2032"
+   ],
+   "layer": [
+    "android-ui",
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/feature/explore/src/main/res/values/strings.xml",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt",
+    "backend/app/domains/engagement/router.py",
+    "backend/tests/test_billing_creators.py",
+    "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+     "start": 287,
+     "end": 295
+    },
+    {
+     "path": "android/feature/explore/src/main/res/values/strings.xml",
+     "start": 12,
+     "end": 12
+    },
+    {
+     "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt",
+     "start": 222,
+     "end": 222
+    },
+    {
+     "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt",
+     "start": 289,
+     "end": 289
+    },
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 199,
+     "end": 205
+    },
+    {
+     "path": "backend/tests/test_billing_creators.py",
+     "start": 418,
+     "end": 437
+    },
+    {
+     "path": "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md",
+     "start": 24,
+     "end": 25
+    }
+   ],
+   "symbol": [
+    "CardGrid",
+    "PointsCard",
+    "explore_footprints_body",
+    "FootprintRewardsCard",
+    "_maybe_award"
+   ],
+   "expectedBehaviour": "Approved rule: footprint points are exclusive to active approved creators (owner decision 2026-12-17 in engagement/router.py:201; docs/CREATOR_PROGRAMME_TERMS_DRAFT.md:24-25). Surfaces that advertise footprint points are shown to, or worded for, users who can earn them.",
+   "observedBehaviour": "Explore's Community Footprints card reads 'Earn 1 ROVA Point per approved Footprint.' and is rendered for every user (ExploreScreen.kt:287-295 in CardGrid, which has no audience condition; strings.xml:12). The Community Footprints screen shows FootprintRewardsCard to every user (FootprintScreens.kt:222) with the hard-coded caption '1 FP per footprint' (:289). The backend awards a footprint point only when the author is an active approved creator (_maybe_award, engagement/router.py:199-205). The repository test test_footprint_points_for_creators_only_with_reversal (test_billing_creators.py:418-437) asserts that a non-creator's verified footprint earns 0 points; it passed in B's full-suite run (TEST-1000). Creator applications are refused until programme terms are published (FINDING-1024), so in live no user can earn footprint points at launch. The Android display is static evidence (no SDK or device).",
+   "rootCause": "The points copy on Explore and Community Footprints predates, or ignores, the 2026-12-17 decision that footprint points are creator-only; neither surface checks the creator status.",
+   "userImpact": "Every non-creator who leaves a verified footprint expecting the advertised point sees a balance that stays at 0 FP, with no explanation. This is the footprint counterpart of the referral-card promise in FINDING-504 / FINDING-2003.",
+   "technicalImpact": "Android copy and the backend award rule disagree; no API field tells the client whether the user can earn points.",
+   "dataIntegrityImpact": "NONE (the ledger is correct; only the promise is wrong).",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-504",
+    "FINDING-2003",
+    "FINDING-1024",
+    "TEST-1000"
+   ],
+   "recommendedResolution": "Android copy only, within the approved rule: show the points line on the Explore Community Footprints card and on FootprintRewardsCard only to active creators (the client already loads the creator overview for the Creator Programme), or reword both so they promise no points to non-creators. Decide the wording together with the FINDING-2003 referral card.",
+   "alternativeResolution": "Product owner reverses the 2026-12-17 decision and lets every user earn footprint points. This changes the reward economics and needs explicit approval.",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Android UI test: a signed-in non-creator sees no footprint-points promise on Explore or Community Footprints",
+    "Existing: tests/test_billing_creators.py::test_footprint_points_for_creators_only_with_reversal"
+   ],
+   "acceptanceCriteria": [
+    "No surface promises footprint points to a user who cannot earn them",
+    "An active creator still sees the footprint points line and balance"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 1,
+     "by": "J",
+     "change": "created",
+     "reason": "Found while re-verifying the FINDING-504 card-audience correction: the neighbouring Explore card makes the same creator-only promise for footprint points, and no agent filed it (MOCK_AND_PLACEHOLDER_AUDIT.md:40, :42 lists the strings only as copy). Evidence is complete (source plus a passing repository test), so it is routed to K for consolidation and needs no reinvestigation."
+    }
+   ],
+   "reviewRouting": "K: carry into MASTER_FINDINGS.json next to FINDING-2003 / FINDING-504 (card-audience cluster); blocksLaunch follows the FINDING-2003 wording decision."
   }
  ]
 }

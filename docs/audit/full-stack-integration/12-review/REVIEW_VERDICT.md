@@ -41,3 +41,30 @@ For items 1 to 7: the owner revises the record and appends to `revisionHistory`,
 | Missed findings | 2 |
 | J tests | TEST-5500 to TEST-5503, all reproduced the defect (FAIL) |
 | Correction round | 0 of 2 used (`correction_rounds.json`) |
+
+## Correction round 1 (Agent J, Phase 5 re-review)
+
+**Verdict: APPROVED.** No finding still needs reinvestigation. The gate file `.agents/tasks/rova-full-stack-audit/review/review-gate.json` lists none. Round 2 is not needed (1 of 2 rounds used).
+
+This approval covers the quality of the audit records. It says nothing about whether ROVA is ready for production (§25).
+
+| # | Finding | Owner | Round 0 | Round 1 | Outcome |
+|---|---|---|---|---|---|
+| 1 | FINDING-504 | A | PARTIALLY ACCEPTED | ACCEPTED | Reframed to the card-audience and code-entry gap. The user-to-user flow is now an unapproved option for the product owner. P1, `blocksLaunch: true` |
+| 2 | FINDING-508 | A | PARTIALLY ACCEPTED | ACCEPTED | Option (a) requires API provenance and an Android editorial label before any editorial item is shown |
+| 3 | FINDING-1002 | B | PARTIALLY ACCEPTED | ACCEPTED | Quiet Nearby hero lookups (at most 12 credits per origin per local hour) are stated and included in the budget advice. P1, `blocksLaunch: true` |
+| 4 | FINDING-1503 | C | PARTIALLY ACCEPTED | ACCEPTED | Additive provenance in both DTOs and Android labelling are part of the resolution and acceptance criteria |
+| 5 | FINDING-3500 | G | RECLASSIFIED P2 → P1 | ACCEPTED | P1, `blocksLaunch: true`. Ship before or with any FINDING-3001 fallback hero |
+| 6 | FINDING-4516 | I | RECLASSIFIED P3 → P2 | ACCEPTED | P2. The visible loss is recorded in `userImpact` |
+| 7 | FINDING-5500 | B | MISSED | ACCEPTED | Recorded in `BACKEND_FINDINGS.json` and kept separate from 1024. CONFIRMED / RUNTIME VERIFIED for the backend half (TEST-6003). P2 |
+| 8 | FINDING-1024 | B | ACCEPTED | ACCEPTED | Collateral: FINDING-5500 added to its dependencies |
+
+**Counts:** ACCEPTED 8. REJECTED, PARTIALLY ACCEPTED, NEEDS MORE EVIDENCE, RECLASSIFIED and DUPLICATE: 0. Disputed findings remaining: 0.
+
+**Items for K in Phase 6.** None of these needs reinvestigation. Details are in `INDEPENDENT_REVIEW.md`, "Correction round 1".
+- Wording edits to FINDING-1002, 5500, 504, 508 and 3500. The main one is in 1002: J's round 0 phrase "alternatives stay unverified" holds only for a cold cache.
+- New missed finding **FINDING-5502** (P2): footprint points are promised to every user, but only active creators earn them. Consolidate it with 2003 / 504.
+- Recompute counts from the JSON: 147 findings in the owners' files plus FINDING-5501 and FINDING-5502; 23 distinct P1 (22 if 504 merges into 2002); 145 test records once J's four are consolidated.
+- Everything still listed for K in round 0 stands: duplicate mapping, FINDING-5501, the minSdk question, Local Experiences, and the fix-risk notes in §6.
+
+No disagreement is unresolved, so there is no "Unresolved after two rounds" section.

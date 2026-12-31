@@ -163,3 +163,61 @@ Compliant. No finding treats missing Hidden Gems functionality as a defect or bl
 - `DATA_FRESHNESS_AUDIT.md`, `PREFETCH_AUDIT.md` and the contract fixtures were not re-reviewed in depth.
 - J re-ran only the backend P1 runtime claims and one middleware claim. Other runtime results (for example C's TEST-1510, H's TEST-4002/4003, G's TEST-3510/3512) were accepted on the owners' records after source checks.
 - During analysis, J wrote two short-lived scratch files directly under `/tmp` (a route-name list and a dry-run copy of the wrapper) instead of `/tmp/rova-audit/J/`. `/tmp` is private to each tool call, so both disappeared when the call ended; nothing persisted outside J's scope.
+
+## Correction round 1 (Agent J, Phase 5 re-review)
+
+Worktree HEAD `42c2df7` (snapshot `21b66d1` plus audit documents). Input: `.agents/tasks/rova-full-stack-audit/review/round-1/REINVESTIGATION.md` and the revised records in the owners' findings files. Machine-readable verdicts: `DISPUTED_FINDINGS.json` → `correctionRounds[0]`. Round 0 content above is unchanged.
+
+### Independence and method
+
+- **Fresh session.** This review inherited no reasoning from R or from J's round 0 session. R's report was used as a list of claims to check, not as evidence.
+- **What was checked.** For each routed finding: the round 1 `revisionHistory` entry and its `previous` values, every changed field against the round 0 requirement, and every changed claim against source at the snapshot. FINDING-1024 was also checked, because R changed it as a consequence of FINDING-5500.
+- **Machine checks on the 8 revised records.** No duplicate IDs across the 10 findings files. All 31 keys are present and the enum values are valid. Every cited path exists at the snapshot, and every line range is within its file. Every `FINDING-` and `TEST-` dependency resolves. One path in `lineNumbers` is missing from `paths` (FINDING-3500, from round 0).
+- **Tests.** J ran no new tests in this round. Evidence came from source, from R's records TEST-6000 to TEST-6005 (`TMP/tests/R.json`, `TMP/R/r_probe_results.json`) and from B's junit output (`TMP/B/pytest_junit.xml`). R's harness kept BestTime disabled in the environment and used the suite's `FakeClient` (`harness/R/run_r.sh:15-16` fail closed on the provider block). No provider was called and nothing was seeded.
+
+### Verdicts
+
+| Finding | Owner | Round 0 | Round 1 verdict | Basis (line references in `DISPUTED_FINDINGS.json`) |
+|---|---|---|---|---|
+| 504 | A | PARTIALLY ACCEPTED | **ACCEPTED** | Retitled to the card-audience and code-entry gap. The user-to-user flow is now `alternativeResolution`, marked as unapproved scope. Dependencies 2002, 1024, 507 and 5500 were added, plus 2003 with a reason. Source re-checked: the card has no audience condition (`ExploreScreen.kt:296-304`, `CardGrid` at `:266`), and `applyReferralCode` has no caller in any feature main source set |
+| 508 | A | PARTIALLY ACCEPTED | **ACCEPTED** | Option (a) now requires API provenance (B0-4) and an Android label before any editorial item is shown. FINDING-1503 and `SEEDING_BLOCKERS.md:21-22`, `:36` are linked. The labels (`FootprintScreens.kt:376-377`, `LocalAwarenessTipDialog.kt:222-227`) and the constraint (`engagement/models.py:69`) were confirmed |
+| 1002 | B | PARTIALLY ACCEPTED | **ACCEPTED** | The wrong sentence was replaced with correct Quiet Nearby references (`crowds/router.py:470-508`; cap `besttime/service.py:70`; Android `CrowdRepositories.kt:96-102`, `QuietNearbyViewModel.kt:155, :180, :184`). The budget advice now includes hero lookups, and 4000, 4001 and 3001 are linked. One sentence that J itself required overstates a point; K gets the corrected wording below |
+| 1503 | C | PARTIALLY ACCEPTED | **ACCEPTED** | The resolution and acceptance criteria now require additive provenance in `CommunityFootprint` / `LocalAwarenessItem` and an Android editorial label first. The compatibility claim holds: `RovaJson.kt:21` sets `ignoreUnknownKeys = true` |
+| 3500 | G | RECLASSIFIED P2 → P1 | **ACCEPTED** | P1 and `blocksLaunch: true` adopted, with reasons tied to likelihood and impact under §23. FINDING-3001 was added. The client and server halves were re-checked (`QuietNearbyScreen.kt:518-520`, `CrowdMappers.kt:181`, `quiet.py:150-160`) |
+| 4516 | I | RECLASSIFIED P3 → P2 | **ACCEPTED** | P2 adopted. `userImpact` now names the visible loss. Confirmed: `onSignedOut` cancels sync, then `clearAll` deletes wishlist, mutations and sync state (`DataCleanup.kt:44-45`, `CacheDatabaseCleaner.kt:22-25`), and the next sync replaces the list (`OfflineFirstWishlistRepository.kt:205`). `blocksLaunch: false` is consistent with P2 |
+| 5500 | B | MISSED | **ACCEPTED** | Recorded in `BACKEND_FINDINGS.json` under J's ID and kept separate from 1024, for a sound reason: issuance and conversion have different causes and fixes. `on_purchase_paid` (`creators/service.py:204-227`) is the only path to `converted` (callers `billing/service.py:398, :429`). TEST-6003 justifies CONFIRMED / RUNTIME VERIFIED for the backend half. P2 and `blocksLaunch: UNKNOWN` are kept |
+| 1024 | B | ACCEPTED | **ACCEPTED** | The only change was adding FINDING-5500 to dependencies, which the 5500 correction required. It is recorded with its previous value |
+
+**Counts.** 8 records reviewed (7 routed and 1 collateral): ACCEPTED 8. REJECTED, PARTIALLY ACCEPTED, NEEDS MORE EVIDENCE, RECLASSIFIED and DUPLICATE: 0. Routed to round 2: 0.
+
+The owners did what round 0 asked, and every changed claim matches the source. None of the remaining issues needs new evidence or an owner's judgment, so none is routed back. They are listed below as edits for K. Several come from J's own round 0 wording.
+
+### Edits for K (no reinvestigation needed)
+
+1. **FINDING-1002 (J's own round 0 wording).** Two sentences hold only for a cold cache. The first is "...no lookup happens..., so alternatives stay unverified even with BestTime enabled" (`observedBehaviour`). The second is "Quiet Nearby without a hero ... shows only unverified alternatives" (`userImpact`). `quiet.rank` marks a candidate `verified_low` from any current cached reading (`backend/app/domains/crowds/quiet.py:92-117`, `:108`), including readings cached by crowd-sheet or typical-week opens and by hero lookups. Suggested wording: "The no-hero request never triggers a lookup, so its alternatives can be verified only from readings already cached by other requests. With a cold cache, all are unverified (TEST-6001)." Also qualify "BestTime is called only for single-destination demand" with "in the default configuration". The proactive plan (`workers/tasks.py:139`) also calls `ensure_fresh`, but it is off by default (`config.py:143`). Severity and flags do not change.
+2. **FINDING-5500.** The first sentences of `observedBehaviour` keep J's round 0 ranges `creators/service.py:204-224` and `LiveBindingsModule.kt:33-57`. The `lineNumbers` field has the correct `:204-227` and `:33-59`; align the text with it. The ID is in J's range but sits in `BACKEND_FINDINGS.json`, as J required, so a per-file range check will flag it by design.
+3. **FINDING-504.** The "requires a social handle" claim is at `CreatorViewModels.kt:136-138`. The cited `:77-106` (from round 0) is `CreatorProgramViewModel.load`. If 504 is merged into 2002, keep the card-audience half at FINDING-2003's P2.
+4. **FINDING-508.** The text "`SEEDING_BLOCKERS.md:21-22` (B0-4)" spans two items: B0-4 (`:21`) and B0-5 (`:22`). Label it "B0-4, B0-5" (J's round 0 wording).
+5. **FINDING-3500.** Add `QuietNearbyViewModel.kt` to `paths`; it is cited only in `lineNumbers`.
+6. **504 and 5500 list each other as dependencies.** Read these as links between related findings, not as an order. The roadmap order is: terms (1024) and Play Billing (507, B-02) before or together with code entry (2002).
+7. **Report groupings.** R marked the new severities next to the old groupings and did not move the items. `CROWD_TRUSTWORTHINESS_AUDIT.md` still lists 3500 under "Launch defects, P2", and `RELIABILITY_AUDIT.md` item 5 still lists 4516 under "P3 UX and cleanup". Regroup them when recomputing.
+
+### New missed finding
+
+**FINDING-5502** (P2, routed to K): footprint points are promised to every user, but only active approved creators can earn them. The Explore card and the Community Footprints rewards card are shown to everyone (`ExploreScreen.kt:287-295`, `strings.xml:12`, `FootprintScreens.kt:222, :289`). The backend awards footprint points only to active creators (`engagement/router.py:199-205`, owner decision 2026-12-17). A passing repository test asserts that (`test_billing_creators.py:418-437`, TEST-1000). It is the same card-audience defect as 504 / 2003 on the neighbouring card. The evidence is complete and no owner's claim is disputed, so it goes to K without reinvestigation. Details: `MISSED_FINDINGS.md`, "Correction round 1".
+
+### Counts after round 1 (for K to recompute from the JSON)
+
+| Item | Count |
+|---|---|
+| Findings in the owners' files | 147 (P0 0, P1 33, P2 62, P3 52); FINDING-5500 now included |
+| J findings only in `12-review` | 2: FINDING-5501 (P2, product decision) and FINDING-5502 (P2) |
+| Distinct P1 after the 10 duplicate P1 records | 23; 22 if 504 merges into 2002 |
+| Test records in `11-testing/TEST_RESULTS.json` | 141 (PASS 75, FAIL 43, BLOCKED 17, NOT EXECUTED 6). J's TEST-5500 to TEST-5503 (4 FAIL, `TMP/tests/J.json`) are not consolidated yet; with them the total is 145 |
+| Correction rounds used | 1 of 2 |
+
+### Limitations of this round
+
+- Android was checked statically only. TEST-6005 is BLOCKED: there is no SDK or device.
+- J did not re-run R's probes. TEST-6001 to TEST-6004 were accepted after checking their claims against source. One R probe step (billing plans) hit a wrong path (404); no record relies on it.
+- Only the routed findings, FINDING-1024 and the five reports R edited were reviewed. Other findings keep their round 0 verdicts.
