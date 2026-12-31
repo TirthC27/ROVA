@@ -1,0 +1,252 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/destinations/{destination_id}",
+ "note": "d1",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "23e754c25f454480808df5dfbc6d1920"
+ },
+ "body": {
+  "id": "6a44af3f-690e-4027-ac12-37b1520bd901",
+  "name": "TEST Cola Beach",
+  "category": "beach",
+  "category_label": "Beach",
+  "subcategory": null,
+  "boundary_type": "none",
+  "location": {
+   "lat": 15.0469,
+   "lon": 73.975
+  },
+  "place": {
+   "id": "8d632bc7-a8cc-4e71-ad44-fe77bb8d5a17",
+   "name": "TEST South Goa",
+   "admin_name": "TEST State",
+   "country_code": "IN",
+   "kind": "district"
+  },
+  "country_code": "IN",
+  "distance_m": null,
+  "primary_photo": {
+   "id": "6513774a-ea57-4e17-9df1-c5b62250b33a",
+   "url": "https://example.test/photo.jpg",
+   "thumbnail_url": null,
+   "width": null,
+   "height": null,
+   "author": "TEST author",
+   "attribution": {
+    "source_name": "TEST source test-fixture",
+    "license_name": "CC BY-SA 4.0",
+    "license_url": null,
+    "text": "TEST photo attribution",
+    "source_url": null,
+    "attribution_url": null,
+    "license_notice": null,
+    "database_url": null
+   }
+  },
+  "is_hidden_gem": false,
+  "crowd": {
+   "destination_id": "6a44af3f-690e-4027-ac12-37b1520bd901",
+   "status": "observed",
+   "level": "moderate",
+   "basis": "authorized_source",
+   "estimated_visitors": 420,
+   "confidence": "high",
+   "reason": null,
+   "as_of": "2026-12-31T15:03:23.799583Z",
+   "valid_until": "2026-12-31T15:33:23.799583Z",
+   "source": "rova",
+   "relative_busyness": null,
+   "retrieved_at": null,
+   "typical": null
+  },
+  "description": null,
+  "description_attribution": null,
+  "photos": [
+   {
+    "id": "6513774a-ea57-4e17-9df1-c5b62250b33a",
+    "url": "https://example.test/photo.jpg",
+    "thumbnail_url": null,
+    "width": null,
+    "height": null,
+    "author": "TEST author",
+    "attribution": {
+     "source_name": "TEST source test-fixture",
+     "license_name": "CC BY-SA 4.0",
+     "license_url": null,
+     "text": "TEST photo attribution",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    }
+   }
+  ],
+  "opening_hours": {
+   "status": "verified",
+   "timezone": "Asia/Kolkata",
+   "weekly": [
+    {
+     "day": 0,
+     "open": "00:00",
+     "close": "23:59"
+    },
+    {
+     "day": 1,
+     "open": "00:00",
+     "close": "23:59"
+    },
+    {
+     "day": 2,
+     "open": "00:00",
+     "close": "23:59"
+    },
+    {
+     "day": 3,
+     "open": "00:00",
+     "close": "23:59"
+    },
+    {
+     "day": 4,
+     "open": "00:00",
+     "close": "23:59"
+    },
+    {
+     "day": 5,
+     "open": "00:00",
+     "close": "23:59"
+    },
+    {
+     "day": 6,
+     "open": "00:00",
+     "close": "23:59"
+    }
+   ],
+   "open_now": true,
+   "verified_at": "2026-12-31T15:03:23.773345Z",
+   "source_name": "TEST source test-fixture"
+  },
+  "provenance": {
+   "source_name": "TEST source test-fixture",
+   "license_name": "TEST-ONLY",
+   "license_url": null,
+   "text": "TEST attribution test-fixture",
+   "source_url": null,
+   "attribution_url": null,
+   "license_notice": null,
+   "database_url": null
+  },
+  "related": [
+   {
+    "id": "beb1d582-76a2-41df-9c27-314843dadae8",
+    "name": "TEST Agonda Beach",
+    "category": "beach",
+    "category_label": "Beach",
+    "subcategory": null,
+    "boundary_type": "none",
+    "location": {
+     "lat": 15.0433,
+     "lon": 73.9863
+    },
+    "place": {
+     "id": "8d632bc7-a8cc-4e71-ad44-fe77bb8d5a17",
+     "name": "TEST South Goa",
+     "admin_name": "TEST State",
+     "country_code": "IN",
+     "kind": "district"
+    },
+    "country_code": "IN",
+    "distance_m": 1278.7,
+    "primary_photo": {
+     "id": "9748a346-3102-4901-8395-7465a006f94a",
+     "url": "https://example.test/photo.jpg",
+     "thumbnail_url": null,
+     "width": null,
+     "height": null,
+     "author": "TEST author",
+     "attribution": {
+      "source_name": "TEST source test-fixture",
+      "license_name": "CC BY-SA 4.0",
+      "license_url": null,
+      "text": "TEST photo attribution",
+      "source_url": null,
+      "attribution_url": null,
+      "license_notice": null,
+      "database_url": null
+     }
+    },
+    "is_hidden_gem": false,
+    "crowd": {
+     "destination_id": "beb1d582-76a2-41df-9c27-314843dadae8",
+     "status": "estimated",
+     "level": "low",
+     "basis": "rova_contributor_sample",
+     "estimated_visitors": null,
+     "confidence": "medium",
+     "reason": null,
+     "as_of": "2026-12-31T15:03:23.799583Z",
+     "valid_until": "2026-12-31T15:18:23.799583Z",
+     "source": "rova",
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    }
+   }
+  ],
+  "navigation": {
+   "destination": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "geo_uri": "geo:15.0469,73.975?q=15.0469,73.975",
+   "offline_routing_available": false
+  },
+  "in_wishlist": false,
+  "updated_at": "2026-12-31T15:03:23.772634Z",
+  "venue": {
+   "subcategory": null,
+   "alt_names": [],
+   "localized_names": {},
+   "admin_region": null,
+   "locality": null,
+   "website": null,
+   "opening_hours_raw": null,
+   "osm": [],
+   "boundary": {
+    "type": "none",
+    "confidence": null,
+    "source_ref": null,
+    "source_url": null,
+    "area_m2": null,
+    "flags": [],
+    "updated_at": null
+   },
+   "source_updated_at": null,
+   "last_synced_at": null
+  },
+  "attributions": [
+   {
+    "source_name": "TEST source test-fixture",
+    "license_name": "TEST-ONLY",
+    "license_url": null,
+    "text": "TEST attribution test-fixture",
+    "source_url": null,
+    "attribution_url": null,
+    "license_notice": null,
+    "database_url": null
+   },
+   {
+    "source_name": "TEST source test-places",
+    "license_name": "TEST-ONLY",
+    "license_url": null,
+    "text": "TEST attribution test-places",
+    "source_url": null,
+    "attribution_url": null,
+    "license_notice": null,
+    "database_url": null
+   }
+  ]
+ }
+}

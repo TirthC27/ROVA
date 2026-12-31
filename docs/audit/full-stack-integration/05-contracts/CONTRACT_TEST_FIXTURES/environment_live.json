@@ -1,0 +1,20 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/environment",
+ "note": "",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "dd417eae0161421e84ff3cfcff8a7ac2"
+ },
+ "body": {
+  "mode": "live",
+  "simulated_data": false,
+  "demo_sign_in": false,
+  "simulated_payments": false,
+  "notice": null,
+  "demo_accounts": [],
+  "contract_version": "0.11.0"
+ }
+}

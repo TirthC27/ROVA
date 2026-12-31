@@ -1,0 +1,91 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/footprints/community",
+ "note": "",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "25f4168a8c3b4ae59b6e837e237b84e6"
+ },
+ "body": {
+  "items": [
+   {
+    "id": "cad8460b-edbe-4349-90d5-1fbddcd86349",
+    "destination": {
+     "id": "6a44af3f-690e-4027-ac12-37b1520bd901",
+     "name": "TEST Cola Beach",
+     "category": "beach",
+     "category_label": "Beach",
+     "subcategory": null,
+     "boundary_type": "none",
+     "location": {
+      "lat": 15.0469,
+      "lon": 73.975
+     },
+     "place": {
+      "id": "8d632bc7-a8cc-4e71-ad44-fe77bb8d5a17",
+      "name": "TEST South Goa",
+      "admin_name": "TEST State",
+      "country_code": "IN",
+      "kind": "district"
+     },
+     "country_code": "IN",
+     "distance_m": null,
+     "primary_photo": {
+      "id": "6513774a-ea57-4e17-9df1-c5b62250b33a",
+      "url": "https://example.test/photo.jpg",
+      "thumbnail_url": null,
+      "width": null,
+      "height": null,
+      "author": "TEST author",
+      "attribution": {
+       "source_name": "TEST source test-fixture",
+       "license_name": "CC BY-SA 4.0",
+       "license_url": null,
+       "text": "TEST photo attribution",
+       "source_url": null,
+       "attribution_url": null,
+       "license_notice": null,
+       "database_url": null
+      }
+     },
+     "is_hidden_gem": false,
+     "crowd": {
+      "destination_id": "6a44af3f-690e-4027-ac12-37b1520bd901",
+      "status": "observed",
+      "level": "moderate",
+      "basis": "authorized_source",
+      "estimated_visitors": 420,
+      "confidence": "high",
+      "reason": null,
+      "as_of": "2026-12-31T15:03:23.799583Z",
+      "valid_until": "2026-12-31T15:33:23.799583Z",
+      "source": "rova",
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     }
+    },
+    "experience_tags": [
+     "peaceful"
+    ],
+    "review": "edited",
+    "sticker_id": "beach",
+    "photo_url": null,
+    "verified": true,
+    "visited_on": "2026-12-31",
+    "same_experience_count": 0,
+    "helpful_count": 0,
+    "my_reactions": []
+   }
+  ],
+  "next_cursor": null,
+  "freshness": {
+   "generated_at": "2026-12-31T15:03:24.697987Z",
+   "as_of": "2026-12-31T15:03:24.657196Z",
+   "stale_after": "2026-12-31T15:05:24.697987Z",
+   "max_age_seconds": 120
+  }
+ }
+}

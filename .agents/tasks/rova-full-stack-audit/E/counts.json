@@ -1,0 +1,57 @@
+{
+ "endpoints": {
+  "COMPATIBLE_WITH_SEMANTIC_ISSUES": 26,
+  "COMPATIBLE": 48,
+  "COMPATIBLE_PAGE_1_ONLY": 4
+ },
+ "comparedEndpoints": 78,
+ "fieldRecords": 705,
+ "fieldStatus": {
+  "COMPATIBLE": 686,
+  "SEMANTIC_MISMATCH": 19
+ },
+ "schemas": 133,
+ "mismatches": 11,
+ "mismatchesBySeverity": {
+  "P2": 2,
+  "P3": 7,
+  "P1": 2
+ },
+ "findingsBySeverity": {
+  "P2": 2,
+  "P3": 6
+ },
+ "decodeOutcomes": {
+  "DECODED_AND_MAPPED": 95,
+  "ERROR_MAPPED": 35,
+  "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+  "NO_CONTENT_OK": 10,
+  "BINARY_OK": 2,
+  "NO_ANDROID_OPERATION": 1
+ },
+ "replay": {
+  "ACCEPTED": 81,
+  "BUSINESS_RULE_OR_STATE": 4
+ },
+ "replayTotal": 85,
+ "captures": 144,
+ "backendRoutes": 115,
+ "unusedBackendRoutes": 37,
+ "androidNotReached": [
+  "DELETE /api/v1/devices/push-token",
+  "GET /api/v1/creators/applications",
+  "GET /api/v1/crowds/heatmap",
+  "GET /api/v1/crowds/typical-week",
+  "GET /api/v1/destinations/{destination_id}/boundary",
+  "GET /api/v1/footprints/community/summary",
+  "GET /api/v1/maps/files/{token}",
+  "GET /api/v1/maps/terrain/manifest",
+  "GET /api/v1/me/preferences",
+  "GET /api/v1/media/{media_id}",
+  "POST /api/v1/creators/referrals",
+  "POST /api/v1/footprints/{footprint_id}/flags",
+  "PUT /api/v1/devices/push-token"
+ ],
+ "structuralFieldFailures": [],
+ "fieldsNeverObserved": 27
+}

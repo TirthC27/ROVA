@@ -1,0 +1,522 @@
+{
+ "agent": "E",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "mismatches": [
+  {
+   "id": "CONTRACT-2700",
+   "title": "QuietAlternative carries a bare primary_photo_url without licence attribution; Android refuses to show it",
+   "kind": "SEMANTIC_GAP",
+   "endpoints": [
+    "GET /api/v1/quiet-nearby"
+   ],
+   "fields": [
+    "QuietAlternative.primary_photo_url"
+   ],
+   "androidExpectation": "A photo is shown only with its credit (Photo.hasCredit: credit != null or attribution text). QuietAlternativeDto.toDomainOrNull builds Photo(url, attribution=null, license=null), so every alternative photo fails hasCredit; QuietNearbyViewModel.withPhotos then reads GET /destinations/{id} for each shown alternative to find a credited Photo.",
+   "backendBehaviour": "QuietAlternative.primary_photo_url = thumbnail_url or url of the destination's first photo (quiet.py:163); no author, licence or attribution is sent, unlike DestinationSummary.primary_photo (Photo with attribution).",
+   "dbRepresentation": "destination_photos.url / thumbnail_url / author / license_name / attribution_text / source_id: the attribution exists in the database and is dropped only in the QuietAlternative serializer.",
+   "documentedContract": "contracts/openapi.yaml 0.11.0 QuietAlternative.primary_photo_url: string|null, no attribution. Android CrowdMappers.kt:154-158 documents the gap as CC-20. [not in snapshot: origin/backend/perf-batch2] contract 0.13.0 adds QuietAlternative.primary_photo.",
+   "examplePayload": {
+    "destination_id": "<uuid>",
+    "name": "TEST Agonda Beach",
+    "verification": "verified_quieter",
+    "primary_photo_url": "https://example.test/photo.jpg",
+    "crowd": {
+     "status": "estimated",
+     "level": "low"
+    }
+   },
+   "failureMechanism": "Decode and mapping succeed (TEST-2503: 5 alternatives, 1 with primary_photo_url, 0 with a credited photo). The UI shows PhotoOrPlaceholder for every alternative unless an extra detail request returns a credited photo.",
+   "userImpact": "Quiet alternatives appear as placeholders, or their photos arrive late after extra detail requests; the quieter-alternative proposition looks less polished.",
+   "preferredResolutionLayer": "contract + backend (additive field), then Android",
+   "compatibility": "Additive: add QuietAlternative.primary_photo: Photo|null (default null) and keep primary_photo_url for older clients. Old app versions ignore the new key (ignoreUnknownKeys=true). Android then drops the per-alternative detail fan-out.",
+   "requiredTest": "Contract test: a quiet-nearby fixture with a photo decodes to an alternative whose coverPhoto.hasCredit() is true; request-count test: one Quiet Nearby load issues no GET /destinations/{id} for alternatives with a photo.",
+   "findingIds": [
+    "FINDING-2500"
+   ],
+   "relatedFindings": [
+    "FINDING-523"
+   ],
+   "severity": "P2",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": [
+    "CONTRACT-2571"
+   ]
+  },
+  {
+   "id": "CONTRACT-2701",
+   "title": "Setup crowd-contribution grant would send placeholder disclosure_version 'pending-b13'; the server accepts only its configured version",
+   "kind": "REQUEST_VALUE_MISMATCH",
+   "endpoints": [
+    "PUT /api/v1/me/location-authorization"
+   ],
+   "fields": [
+    "LocationAuthorizationUpdate.disclosure_version"
+   ],
+   "androidExpectation": "SetupPermissionsViewModel.setCrowdContribution sends profiles.setConsent(LOCATION_CONTRIBUTION, granted, 'pending-b13'); AccountRepositories.setConsent forwards it as LocationAuthorizationUpdateDto(disclosure_version='pending-b13'). The venue-presence path (VenuePresence.authorize) instead sends the server's required_disclosure_version.",
+   "backendBehaviour": "users/location.py:227-235: a grant with disclosure_version != settings.required_location_disclosure returns 422 disclosure_version_outdated; when no version is configured it returns 503 location_disclosure_not_configured.",
+   "dbRepresentation": "user_consents(purpose='location_contribution', policy_version, age_confirmed).",
+   "documentedContract": "openapi 0.11.0 LocationAuthorization.required_disclosure_version and docs/backend/API_ROUTES.md:233-234 (422 disclosure_version_outdated, 503 location_disclosure_not_configured).",
+   "examplePayload": {
+    "request": {
+     "granted": true,
+     "disclosure_version": "pending-b13"
+    },
+    "response": {
+     "code": "disclosure_version_outdated",
+     "message": "Show the current location disclosure (test-location-v1) before granting.",
+     "field_errors": null
+    }
+   },
+   "failureMechanism": "TEST-2504 replayed the Android-encoded request: HTTP 422 disclosure_version_outdated. The setup call is currently not wired to any control (FINDING-537), so no user reaches it today; the Privacy screen only revokes through this path (revocation is not version-checked).",
+   "userImpact": "None today. If the setup opt-in is enabled as FINDING-537 proposes, every grant from setup fails and the switch shows an error.",
+   "preferredResolutionLayer": "android",
+   "compatibility": "No contract change: use GET /me/location-authorization.required_disclosure_version as VenuePresence already does.",
+   "requiredTest": "Android unit test: setup grant sends the required_disclosure_version from the server; replay test expects 200.",
+   "findingIds": [
+    "FINDING-2501"
+   ],
+   "relatedFindings": [
+    "FINDING-503",
+    "FINDING-537"
+   ],
+   "severity": "P3",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": [
+    "CONTRACT-2560"
+   ]
+  },
+  {
+   "id": "CONTRACT-2702",
+   "title": "Absolute photo and map-file URLs are built from ROVA_API_BASE_URL, which defaults to http://localhost:8000 and is not validated or documented for deployment",
+   "kind": "URL_FORMAT_DEPENDENCY",
+   "endpoints": [
+    "POST /api/v1/media",
+    "GET /api/v1/footprints",
+    "POST /api/v1/footprints",
+    "PATCH /api/v1/footprints/{footprint_id}",
+    "GET /api/v1/footprints/community",
+    "GET /api/v1/local-awareness",
+    "POST /api/v1/local-awareness",
+    "GET /api/v1/maps/regions/{region_id}/manifest",
+    "GET /api/v1/maps/terrain/manifest"
+   ],
+   "fields": [
+    "MediaOut.url",
+    "Footprint.photo_url",
+    "CommunityFootprint.photo_url",
+    "LocalAwarenessItem.photo_url",
+    "ManifestAsset.url"
+   ],
+   "androidExpectation": "URLs are used as-is (Coil on the base OkHttp client; map downloader); relative URLs are not resolved; release builds forbid cleartext (network_security_config.xml:8 cleartextTrafficPermitted=false).",
+   "backendBehaviour": "media/service.py:109-115 returns f'{api_base_url}/api/v1/media/{id}'; storage.py:136-142 returns f'{api_base_url}/api/v1/maps/files/{token}' for the local storage backend. config.py:27 api_base_url default 'http://localhost:8000'; the live-mode validators (config.py:220-235) do not check it.",
+   "dbRepresentation": "media_uploads.storage_key (no URL stored); map_package_assets.storage_key. URLs are composed at response time.",
+   "documentedContract": "openapi 0.11.0 declares these as plain strings (no format: uri, no https requirement). ROVA_API_BASE_URL is not mentioned in deploy/ or docs/backend (repository search: 0 matches).",
+   "examplePayload": {
+    "id": "<uuid>",
+    "status": "pending_review",
+    "url": "http://test/api/v1/media/<uuid>"
+   },
+   "failureMechanism": "TEST-2502 captured photo_url and MediaOut.url values whose host is exactly the configured base URL (the test environment sets http://test). An unset production value yields http://localhost:8000/... which a phone cannot reach and a release build refuses (cleartext).",
+   "userImpact": "If the variable is missed at deployment, every user-uploaded photo (footprints, tips) and every locally stored offline-map download fails, while the rest of the app works.",
+   "preferredResolutionLayer": "backend (configuration validation) + infrastructure (deployment documentation)",
+   "compatibility": "No contract shape change. Optionally declare format: uri and document 'absolute https URL' in the canonical contract.",
+   "requiredTest": "Backend settings test: live mode refuses to start when api_base_url is not https or points to localhost; contract test asserts photo_url and asset url start with https:// in a live-configured run.",
+   "findingIds": [
+    "FINDING-2502"
+   ],
+   "relatedFindings": [
+    "FINDING-1018",
+    "FINDING-512"
+   ],
+   "severity": "P2",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": [
+    "CONTRACT-2563",
+    "CONTRACT-2533",
+    "CONTRACT-2534",
+    "CONTRACT-2538",
+    "CONTRACT-2535",
+    "CONTRACT-2543",
+    "CONTRACT-2544",
+    "CONTRACT-2552",
+    "CONTRACT-2553"
+   ]
+  },
+  {
+   "id": "CONTRACT-2703",
+   "title": "Cursor round trip fails on page 2 for wishlist, my footprints and notifications (independent reproduction of FINDING-1000)",
+   "kind": "PAGINATION_BROKEN",
+   "endpoints": [
+    "GET /api/v1/wishlist",
+    "GET /api/v1/footprints",
+    "GET /api/v1/notifications",
+    "GET /api/v1/creators/referrals"
+   ],
+   "fields": [
+    "WishlistPage.next_cursor",
+    "FootprintPage.next_cursor",
+    "NotificationPage.next_cursor",
+    "ReferralStats.next_cursor"
+   ],
+   "androidExpectation": "Cursors are opaque and sent back unchanged (Pagination.kt:7-21); collectAllPages stops at the first failure and returns it.",
+   "backendBehaviour": "Page 1 returns next_cursor; sending it back returns HTTP 500 internal_error (TEST-2506: wishlist, footprints, notifications). Creator referrals page 2 was reproduced by Agent B (TEST-1013), not re-run here.",
+   "dbRepresentation": "wishlist_items, footprints, notifications ordered by (timestamp, id); the cursor encodes those keys.",
+   "documentedContract": "openapi 0.11.0: 'Cursor pagination via opaque cursor / next_cursor'.",
+   "examplePayload": {
+    "page1": {
+     "items": [
+      "..."
+     ],
+     "next_cursor": "<opaque>"
+    },
+    "page2": {
+     "status": 500,
+     "code": "internal_error"
+    }
+   },
+   "failureMechanism": "Server error on the follow-up request; the Android client maps it to RovaError.Server(500) and, for full syncs, discards the pages it already had.",
+   "userImpact": "Users with more saved places, footprints or notifications than one page cannot load the rest (or their wishlist sync fails).",
+   "preferredResolutionLayer": "backend",
+   "compatibility": "No contract change.",
+   "requiredTest": "Backend contract test that follows next_cursor to the end for every cursor-paginated operation.",
+   "findingIds": [],
+   "relatedFindings": [
+    "FINDING-1000"
+   ],
+   "severity": "P1",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": [
+    "CONTRACT-2575",
+    "CONTRACT-2533",
+    "CONTRACT-2565",
+    "CONTRACT-2509"
+   ]
+  },
+  {
+   "id": "CONTRACT-2704",
+   "title": "Consent policy_version accepted as any 1-32 character string; Android sends the placeholder 'pending-b13' (FINDING-503)",
+   "kind": "REQUEST_VALUE_SEMANTICS",
+   "endpoints": [
+    "PUT /api/v1/me/consents/{purpose}"
+   ],
+   "fields": [
+    "ConsentUpdate.policy_version"
+   ],
+   "androidExpectation": "PrivacyViewModel.kt:145/231, FootprintViewModels.kt:59/455, PostTipViewModel.kt:120/213 send 'pending-b13'.",
+   "backendBehaviour": "users/schemas.py:41 accepts any string (length-limited); there is no server-published required version for these purposes, unlike location authorization.",
+   "dbRepresentation": "user_consents.policy_version stores 'pending-b13'.",
+   "documentedContract": "openapi 0.11.0 ConsentUpdate.policy_version: string; no required value is published.",
+   "examplePayload": {
+    "granted": true,
+    "policy_version": "pending-b13"
+   },
+   "failureMechanism": "TEST-2504: HTTP 200; the consent record cannot be tied to an approved policy text.",
+   "userImpact": "No visible failure; the consent evidence is not tied to an approved text.",
+   "preferredResolutionLayer": "product-owner + backend (publish required versions) + android",
+   "compatibility": "Additive: publish required_policy_version per purpose (as LocationAuthorization does).",
+   "requiredTest": "Replay test that a grant with a non-current version is refused once versions are published.",
+   "findingIds": [],
+   "relatedFindings": [
+    "FINDING-503"
+   ],
+   "severity": "P1",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": [
+    "CONTRACT-2556"
+   ]
+  },
+  {
+   "id": "CONTRACT-2705",
+   "title": "Crowd invariants the Android display logic depends on are enforced by backend code but not stated in the contract",
+   "kind": "UNDOCUMENTED_INVARIANT",
+   "endpoints": [
+    "GET /api/v1/crowds/conditions",
+    "GET /api/v1/explore",
+    "GET /api/v1/destinations",
+    "GET /api/v1/destinations/{destination_id}",
+    "GET /api/v1/quiet-nearby",
+    "GET /api/v1/search",
+    "GET /api/v1/wishlist"
+   ],
+   "fields": [
+    "CrowdCondition.valid_until",
+    "CrowdCondition.typical",
+    "CrowdCondition.estimated_visitors",
+    "CrowdCondition.status"
+   ],
+   "androidExpectation": "Crowd.kt:122-138: a condition is current while valid_until is null or in the future; a null valid_until with a known level is current indefinitely (also from the 7-day cache, FINDING-514). typical is used only when status=unavailable; estimated_visitors only when observed.",
+   "backendBehaviour": "engine.py:318 turns any row with valid_until null or past into unavailable 'stale'; besttime/read.py serves a live level only when live_valid_until > now. So a known level always has a non-null future valid_until (TEST-2507: 9 states). DB check estimate_only_observed enforces estimated_visitors only for observed.",
+   "dbRepresentation": "crowd_conditions(status in observed|estimated|unavailable, level null iff unavailable, valid_until), besttime_venues(live_level, live_valid_until, week).",
+   "documentedContract": "openapi 0.11.0 CrowdCondition.valid_until is nullable with no rule linking it to status; descriptions state the typical and estimated_visitors rules in prose only.",
+   "examplePayload": {
+    "status": "estimated",
+    "level": "low",
+    "valid_until": null
+   },
+   "failureMechanism": "Not reachable from the current backend; a future producer (or a demo backend) that emits a level without valid_until would be shown as current forever on Android.",
+   "userImpact": "None today; protects against stale crowd values shown as current after a backend change.",
+   "preferredResolutionLayer": "contract (document) + tests on both sides",
+   "compatibility": "Documentation and tests only.",
+   "requiredTest": "Backend contract test: every non-unavailable CrowdCondition has valid_until > as_of; Android test: a level without valid_until is not shown as current.",
+   "findingIds": [
+    "FINDING-2503"
+   ],
+   "relatedFindings": [
+    "FINDING-514"
+   ],
+   "severity": "P3",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": [
+    "CONTRACT-2517",
+    "CONTRACT-2531",
+    "CONTRACT-2523",
+    "CONTRACT-2524",
+    "CONTRACT-2571",
+    "CONTRACT-2572",
+    "CONTRACT-2575"
+   ]
+  },
+  {
+   "id": "CONTRACT-2706",
+   "title": "Some error codes are lost in the Android error mapping",
+   "kind": "ERROR_MAPPING_LOSS",
+   "endpoints": [
+    "POST /api/v1/creators/referrals",
+    "POST /api/v1/auth/refresh",
+    "POST /api/v1/media"
+   ],
+   "fields": [
+    "ErrorResponse.code"
+   ],
+   "androidExpectation": "SafeApiCall.errorFrom: every 404 -> RovaError.NotFound (no code); every 401 except the three id_token codes -> SessionExpired; statuses other than 400/401/403/404/409/422/429/503 -> Server(status, code).",
+   "backendBehaviour": "404 invalid_referral_code (unknown referral code); 401 account_suspended on /auth/refresh (auth/service.py:113); 413/415 for photo uploads.",
+   "dbRepresentation": "NONE",
+   "documentedContract": "openapi 0.11.0 ErrorResponse {code,message,request_id,field_errors}; docs/backend/API_ROUTES.md error code table.",
+   "examplePayload": {
+    "status": 404,
+    "code": "invalid_referral_code",
+    "message": "This referral code is not valid."
+   },
+   "failureMechanism": "TEST-2508: 404 invalid_referral_code -> NotFound; 415 unsupported_media_type -> Server(415). A suspended account is shown as an expired session.",
+   "userImpact": "Generic or misleading messages: 'not found' for a mistyped referral code (no UI reaches it yet), 'session expired' for a suspended account, a generic failure for a too-large or unsupported photo.",
+   "preferredResolutionLayer": "android (keep code on NotFound/SessionExpired) or backend (422 for invalid referral code)",
+   "compatibility": "Additive on Android (carry the code); a backend status change would be a breaking change for other clients.",
+   "requiredTest": "ErrorMappingTest cases for invalid_referral_code, account_suspended and 413/415.",
+   "findingIds": [
+    "FINDING-2504"
+   ],
+   "relatedFindings": [
+    "FINDING-533"
+   ],
+   "severity": "P3",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": [
+    "CONTRACT-2510",
+    "CONTRACT-2503",
+    "CONTRACT-2563"
+   ]
+  },
+  {
+   "id": "CONTRACT-2707",
+   "title": "OpenAPI declares HTTPValidationError for 422 on six operations; the server always returns ErrorResponse (FINDING-1020)",
+   "kind": "DOCUMENTED_ERROR_SCHEMA_DRIFT",
+   "endpoints": [
+    "POST /api/v1/auth/demo",
+    "POST /api/v1/auth/google",
+    "POST /api/v1/auth/refresh",
+    "POST /api/v1/creators/rewards/orders"
+   ],
+   "fields": [
+    "HTTPValidationError.detail"
+   ],
+   "androidExpectation": "SafeApiCall.parseError decodes ErrorResponse first and falls back to FastAPI {detail:[...]}; both are handled.",
+   "backendBehaviour": "errors.py:90-104 converts every RequestValidationError into ErrorResponse code=validation_failed with field_errors (TEST-2502: 422 on /auth/google returned the envelope).",
+   "dbRepresentation": "NONE",
+   "documentedContract": "openapi 0.11.0: 422 -> HTTPValidationError on 6 operations, ErrorResponse on 102.",
+   "examplePayload": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "<id>",
+    "field_errors": [
+     {
+      "field": "id_token",
+      "code": "missing",
+      "message": "Field required"
+     }
+    ]
+   },
+   "failureMechanism": "None at runtime (TEST-2508 mapped it to Validation with field errors).",
+   "userImpact": "None.",
+   "preferredResolutionLayer": "backend (responses= declarations) then regenerate the contract",
+   "compatibility": "Documentation-only change; Android keeps both parsers.",
+   "requiredTest": "Backend test that every documented error schema matches a captured error body.",
+   "findingIds": [],
+   "relatedFindings": [
+    "FINDING-1020"
+   ],
+   "severity": "P3",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": [
+    "CONTRACT-2500",
+    "CONTRACT-2501",
+    "CONTRACT-2503",
+    "CONTRACT-2513"
+   ]
+  },
+  {
+   "id": "CONTRACT-2708",
+   "title": "Android contract documents state an older pin (0.7.0, two different SHA-256 values) than the enforced pin (0.11.0)",
+   "kind": "DOCUMENTATION_DRIFT",
+   "endpoints": [],
+   "fields": [],
+   "androidExpectation": "android/contract/CONTRACT_PIN: version=0.11.0, sha256=1c0c4f33...a668aa (enforced by verifyContractPin and read by the conformance tests).",
+   "backendBehaviour": "contracts/openapi.yaml 0.11.0 equals the schema generated by the app (TEST-2505: 0 differences).",
+   "dbRepresentation": "NONE",
+   "documentedContract": "docs/android/CONTRACT_COORDINATION.md:9-10 says 0.7.0, SHA 1bbf1742...; docs/android/API_CONSUMPTION.md:5 says 0.7.0, SHA 5746842f..., 75 operations (actual 78); test names say 'Canonical060' and messages '0.9.0'. docs/INTEGRATION_MATRIX.md:7 and docs/backend/API_ROUTES.md state 0.11.0.",
+   "examplePayload": "NOT APPLICABLE: documentation drift, no payload involved",
+   "failureMechanism": "None at runtime; readers of the Android docs see an outdated operation list and field history.",
+   "userImpact": "None.",
+   "preferredResolutionLayer": "docs",
+   "compatibility": "Documentation only.",
+   "requiredTest": "Docs check that the pin version and hash quoted in docs/android equal android/contract/CONTRACT_PIN.",
+   "findingIds": [
+    "FINDING-2505"
+   ],
+   "relatedFindings": [],
+   "severity": "P3",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": []
+  },
+  {
+   "id": "CONTRACT-2709",
+   "title": "No runtime contract-version check: EnvironmentInfo.contract_version and X-ROVA-Mode are never compared by the app",
+   "kind": "VERSION_NEGOTIATION_GAP",
+   "endpoints": [
+    "GET /api/v1/environment"
+   ],
+   "fields": [
+    "EnvironmentInfo.contract_version"
+   ],
+   "androidExpectation": "EnvironmentMediaMappers.kt:31 copies contractVersion into the domain model; no code compares it with the pinned 0.11.0; the X-ROVA-Mode header is not read.",
+   "backendBehaviour": "GET /environment returns contract_version '0.11.0' (TEST-2502); every response carries X-ROVA-Mode.",
+   "dbRepresentation": "NONE",
+   "documentedContract": "openapi 0.11.0 info.description: 'Every response carries X-ROVA-Mode'; CONTRACT_PIN comment: '0.11.0 is frozen: a contract change needs a new version'.",
+   "examplePayload": {
+    "mode": "live",
+    "contract_version": "0.11.0"
+   },
+   "failureMechanism": "A backend deployed with a newer, non-additive contract would be detected only by decode failures (RovaError.Unknown) on individual calls. Branch-only contracts already exist: [not in snapshot: origin/backend/perf-batch2] 0.13.0, [not in snapshot: origin/fix/sprint4-5-validation-defects] 0.12.0.",
+   "userImpact": "None while changes stay additive; otherwise screens fail one by one with generic errors instead of an 'update the app' message.",
+   "preferredResolutionLayer": "android (compare major/minor at start-up) + contract policy",
+   "compatibility": "Additive.",
+   "requiredTest": "Android test: an environment response with an incompatible contract_version produces an explicit 'update required' state.",
+   "findingIds": [
+    "FINDING-2506"
+   ],
+   "relatedFindings": [],
+   "severity": "P3",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": [
+    "CONTRACT-2530"
+   ]
+  },
+  {
+   "id": "CONTRACT-2710",
+   "title": "Ten optional-sign-in operations are documented as requiring a bearer token",
+   "kind": "DOCUMENTED_AUTH_DRIFT",
+   "endpoints": [
+    "GET /api/v1/explore",
+    "GET /api/v1/destinations/{destination_id}",
+    "GET /api/v1/local-awareness",
+    "GET /api/v1/crowds/conditions",
+    "GET /api/v1/crowds/typical-week",
+    "GET /api/v1/quiet-nearby",
+    "GET /api/v1/footprints/community",
+    "GET /api/v1/media/{media_id}",
+    "POST /api/v1/support",
+    "GET /api/v1/plans"
+   ],
+   "fields": [],
+   "androidExpectation": "The API client sends Authorization only when a session exists; anonymous users call these operations without a token (A: API_REQUIREMENTS.json standardHeaders).",
+   "backendBehaviour": "These routes use OptionalUser (deps.py:84-91): no header means anonymous; a present token is validated (expired -> 401 token_expired, revoked -> 401 session_revoked).",
+   "dbRepresentation": "NONE",
+   "documentedContract": "openapi 0.11.0 security: [{BearerAuth: []}] on all ten (no anonymous alternative {}), the same as the 85 bearer-required operations. [not in snapshot: origin/backend/perf-batch2 eade6e5] 'declare optional sign-in on the 10 optional-auth operations (DEF-12)'.",
+   "examplePayload": {
+    "request": "GET /api/v1/explore?lat=15.047&lon=73.975 (no Authorization)",
+    "response": {
+     "status": 200
+    }
+   },
+   "failureMechanism": "None at runtime (TEST-2502 called them anonymously: 200). A reader or generated client concludes that anonymous discovery is impossible.",
+   "userImpact": "None.",
+   "preferredResolutionLayer": "backend (OpenAPI security declaration) then regenerate the contract",
+   "compatibility": "Documentation-only; adding {} to security does not change Android behaviour (ContractConformanceTest only checks that these are not on the auth client).",
+   "requiredTest": "Contract test: every OptionalUser route declares security [{BearerAuth: []}, {}].",
+   "findingIds": [
+    "FINDING-2507"
+   ],
+   "relatedFindings": [
+    "FINDING-1020"
+   ],
+   "severity": "P3",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "endpointContractIds": [
+    "CONTRACT-2531",
+    "CONTRACT-2524",
+    "CONTRACT-2543",
+    "CONTRACT-2517",
+    "CONTRACT-2522",
+    "CONTRACT-2571",
+    "CONTRACT-2535",
+    "CONTRACT-2564",
+    "CONTRACT-2573",
+    "CONTRACT-2570"
+   ]
+  }
+ ]
+}

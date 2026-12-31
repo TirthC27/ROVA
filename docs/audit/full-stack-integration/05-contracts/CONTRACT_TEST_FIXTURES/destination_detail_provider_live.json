@@ -1,0 +1,118 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/destinations/{destination_id}",
+ "note": "d3",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "606d5feb635444b3a1c9613f2fb3bb99"
+ },
+ "body": {
+  "id": "74be8e26-4bca-44a9-ba9b-dfc0a023470a",
+  "name": "TEST Gem Waterfall",
+  "category": "waterfall",
+  "category_label": "Waterfall",
+  "subcategory": null,
+  "boundary_type": "none",
+  "location": {
+   "lat": 15.06,
+   "lon": 73.99
+  },
+  "place": null,
+  "country_code": "IN",
+  "distance_m": null,
+  "primary_photo": null,
+  "is_hidden_gem": true,
+  "crowd": {
+   "destination_id": "74be8e26-4bca-44a9-ba9b-dfc0a023470a",
+   "status": "estimated",
+   "level": "moderate",
+   "basis": "provider_live",
+   "estimated_visitors": null,
+   "confidence": null,
+   "reason": null,
+   "as_of": "2026-12-31T15:00:00Z",
+   "valid_until": "2026-12-31T15:43:23.730207Z",
+   "source": "besttime",
+   "relative_busyness": 64,
+   "retrieved_at": "2026-12-31T14:58:23.801535Z",
+   "typical": null
+  },
+  "description": null,
+  "description_attribution": null,
+  "photos": [],
+  "opening_hours": {
+   "status": "unknown",
+   "timezone": "Asia/Kolkata",
+   "weekly": [],
+   "open_now": null,
+   "verified_at": null,
+   "source_name": null
+  },
+  "provenance": {
+   "source_name": "TEST source test-fixture",
+   "license_name": "TEST-ONLY",
+   "license_url": null,
+   "text": "TEST attribution test-fixture",
+   "source_url": null,
+   "attribution_url": null,
+   "license_notice": null,
+   "database_url": null
+  },
+  "related": [],
+  "navigation": {
+   "destination": {
+    "lat": 15.06,
+    "lon": 73.99
+   },
+   "geo_uri": "geo:15.06,73.99?q=15.06,73.99",
+   "offline_routing_available": false
+  },
+  "in_wishlist": false,
+  "updated_at": "2026-12-31T15:03:23.787260Z",
+  "venue": {
+   "subcategory": null,
+   "alt_names": [],
+   "localized_names": {},
+   "admin_region": null,
+   "locality": null,
+   "website": null,
+   "opening_hours_raw": null,
+   "osm": [],
+   "boundary": {
+    "type": "none",
+    "confidence": null,
+    "source_ref": null,
+    "source_url": null,
+    "area_m2": null,
+    "flags": [],
+    "updated_at": null
+   },
+   "source_updated_at": null,
+   "last_synced_at": null
+  },
+  "attributions": [
+   {
+    "source_name": "TEST source test-fixture",
+    "license_name": "TEST-ONLY",
+    "license_url": null,
+    "text": "TEST attribution test-fixture",
+    "source_url": null,
+    "attribution_url": null,
+    "license_notice": null,
+    "database_url": null
+   },
+   {
+    "source_name": "BestTime.app",
+    "license_name": "BestTime.app API terms (display in app only; no redistribution)",
+    "license_url": "https://besttime.app/terms",
+    "text": "Foot traffic data: BestTime.app (relative busyness, not visitor counts)",
+    "source_url": null,
+    "attribution_url": "https://besttime.app/terms",
+    "license_notice": null,
+    "database_url": null
+   }
+  ]
+ }
+}

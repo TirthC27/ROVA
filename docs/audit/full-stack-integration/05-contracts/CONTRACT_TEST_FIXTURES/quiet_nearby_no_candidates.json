@@ -1,0 +1,28 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/quiet-nearby",
+ "note": "no candidates",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "af0ef3f25c9a449baca3f4e3f6beadf8"
+ },
+ "body": {
+  "origin": {
+   "lat": 0.0,
+   "lon": 0.0
+  },
+  "origin_destination_id": null,
+  "origin_crowd": null,
+  "alternatives": [],
+  "availability": "no_candidates",
+  "freshness": {
+   "generated_at": "2026-12-31T15:03:24.361871Z",
+   "as_of": null,
+   "stale_after": "2026-12-31T15:05:24.361871Z",
+   "max_age_seconds": 120
+  },
+  "attributions": []
+ }
+}

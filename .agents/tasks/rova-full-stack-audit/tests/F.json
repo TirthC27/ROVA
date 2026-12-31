@@ -1,0 +1,162 @@
+{
+ "agent": "F",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "tests": [
+  {
+   "testId": "TEST-3000",
+   "purpose": "What a first user sees on a freshly migrated database (no catalogue loaded) at a Goa coordinate (pytest test_f01_fresh_database_everything_empty)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Every discovery and community surface empty",
+   "actual": "Explore 200 with nearby_favourites 0 (insufficient_community_signal) and discover 0 (no_destinations_in_area); Quiet Nearby 200 availability no_candidates, 0 alternatives; search 'beach' 0 items; Local Awareness 0 items (categories transport, expenses, food present); community footprints 0; map regions 'goa' 0. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable. Suite run: 8 passed, 0 failed, 0 skipped in 6.10 s (final run). Two earlier runs failed because of defects in the probe code itself (Idempotency-Key shorter than 8 characters; raw insert without an id); the probes were corrected and the suite re-run; no application behaviour changed between runs.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f01 fresh database'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-3001",
+   "purpose": "Location denied and no area chosen (pytest test_f02_location_denied)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Explore returns empty sections with location_not_provided; Quiet Nearby, Local Awareness and community footprints return 422",
+   "actual": "Explore 200, both sections reason location_not_provided; Quiet Nearby, Local Awareness, community footprints 422 location_required. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f02 location denied'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-3002",
+   "purpose": "OSM-like catalogue (12 destinations, no photo, description or hours) and no users (pytest test_f03_catalogue_without_users_photos_or_text)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Discover filled; Nearby Favourites unavailable; Quiet Nearby unverified_only; detail without photo/description; summary suppressed; crowd unavailable",
+   "actual": "Explore nearby_favourites 0 (insufficient_community_signal), discover 12; Quiet Nearby unverified_only with 10 alternatives, all verification=unverified, 0 with primary_photo_url; detail description null, primary_photo null, photos 0, opening_hours.status unknown, related 5; community summary suppressed=true; crowd condition status unavailable, reason no_recent_data. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f03 catalogue only'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-3003",
+   "purpose": "One real user saves a destination and shares one verified footprint (pytest test_f04_one_real_user)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Only the anonymous footprint appears; favourites stay unavailable; summary suppressed",
+   "actual": "Footprint 201 location_verified=true visibility=community; Explore nearby_favourites 0; community feed 1 item whose keys contain no author or user field; summary suppressed=true. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f04 one real user'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-3004",
+   "purpose": "How many distinct users must save a destination before Nearby Favourites shows it (pytest test_f05_cohort_threshold)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "0 items after 1 and 2 savers, 1 item after 3 (community_min_cohort = 3)",
+   "actual": "After 1 saver: 0 (insufficient_community_signal); after 2: 0; after 3: 1 item, available. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f05 cohort threshold'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-3005",
+   "purpose": "Free/anonymous Local Awareness cap and the 30-day expiry (pytest test_f06_local_awareness_free_cap_and_expiry)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "7 tips created; anonymous reader sees 5; after valid_until passes, 0",
+   "actual": "created 7, anonymous_visible 5, visible_after_expiry 0. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f06 local awareness'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-3006",
+   "purpose": "Search for a place outside the catalogue and a location outside the catalogue countries (Chile) (pytest test_f07_search_outside_coverage)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Search 0 items; Explore discover no_destinations_in_area; Quiet Nearby no_candidates",
+   "actual": "Search 200 with 0 items; Explore discover reason no_destinations_in_area; Quiet Nearby 200 no_candidates. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f07 outside coverage'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-3007",
+   "purpose": "Can an editorial account and an editorial (non-visited) community footprint be stored? (pytest test_f08_editorial_shapes_rejected)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Account row without sign-in identity is accepted; unverified community footprint rejected by ck_footprints_community_requires_verified",
+   "actual": "users insert accepted with 0 auth_identities; footprint insert rejected: CheckViolationError ck_footprints_community_requires_verified CHECK ((visibility = 'private') OR location_verified); users columns: id, display_name, status, market, onboarding_completed_at, created_at, updated_at. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f08 editorial shapes'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-3008",
+   "purpose": "Restore the canonical venue catalogue baseline and measure photo, description and hours coverage per launch area",
+   "command": "bash backend/scripts/restore_catalogue.sh (not run)",
+   "environment": "n/a",
+   "dependencies": [
+    "rova_catalogue_2026-12-26.dump"
+   ],
+   "testDataSource": "Private release TirthC27/ROVA-DEV-DATA catalogue-2026-12-26 (not accessed)",
+   "expected": "Per-area counts of destinations with photo, description and parsed hours",
+   "actual": "Not run: the dump is in a private repository that the audit may not download (KNOWN_LIMITATIONS; Agent C TEST-1522 also BLOCKED). Documented counts were used instead (docs/backend/DATABASE_RESTORE.md: destination_photos 0).",
+   "status": "BLOCKED",
+   "evidence": "docs/backend/DATABASE_RESTORE.md:18, docs/backend/venues/catalogue_baseline/rebuild_2026-12-26.json:324"
+  },
+  {
+   "testId": "TEST-3009",
+   "purpose": "Render the empty, unverified and photo-unavailable states on Android for the TEST-3000..3007 server responses",
+   "command": "sh ./gradlew :feature:explore:testDebugUnitTest :feature:quietnearby:testDebugUnitTest :feature:localawareness:testDebugUnitTest :feature:footprints:testDebugUnitTest (not run)",
+   "environment": "n/a",
+   "dependencies": [
+    "Android SDK"
+   ],
+   "testDataSource": "n/a",
+   "expected": "Each screen shows its designed empty or unavailable state",
+   "actual": "Not run: no Android SDK in the sandbox (ENVIRONMENT_CAPABILITIES section 1). Android behaviour in the reports is from static reading.",
+   "status": "BLOCKED",
+   "evidence": "docs/audit/full-stack-integration/00-preflight/ENVIRONMENT_CAPABILITIES.md"
+  }
+ ]
+}

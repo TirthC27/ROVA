@@ -1,0 +1,124 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/destinations/{destination_id}",
+ "note": "d4",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "1ac33b9a7a404970801d7f80ff83eabc"
+ },
+ "body": {
+  "id": "ef9cac5e-4178-4a9b-9422-1fea1928e39d",
+  "name": "TEST Big Park",
+  "category": "park",
+  "category_label": "Park / Garden",
+  "subcategory": null,
+  "boundary_type": "mapped",
+  "location": {
+   "lat": 15.05,
+   "lon": 73.97
+  },
+  "place": null,
+  "country_code": "IN",
+  "distance_m": null,
+  "primary_photo": null,
+  "is_hidden_gem": false,
+  "crowd": {
+   "destination_id": "ef9cac5e-4178-4a9b-9422-1fea1928e39d",
+   "status": "unavailable",
+   "level": null,
+   "basis": null,
+   "estimated_visitors": null,
+   "confidence": null,
+   "reason": "no_recent_data",
+   "as_of": null,
+   "valid_until": null,
+   "source": "besttime",
+   "relative_busyness": null,
+   "retrieved_at": null,
+   "typical": {
+    "level": "moderate",
+    "relative_busyness": 55,
+    "hour_start": "2026-12-31T14:30:00Z",
+    "valid_until": "2026-12-31T15:30:00Z",
+    "retrieved_at": "2026-12-30T15:03:23.802933Z"
+   }
+  },
+  "description": null,
+  "description_attribution": null,
+  "photos": [],
+  "opening_hours": {
+   "status": "unknown",
+   "timezone": "Asia/Kolkata",
+   "weekly": [],
+   "open_now": null,
+   "verified_at": null,
+   "source_name": null
+  },
+  "provenance": {
+   "source_name": "TEST source test-fixture",
+   "license_name": "TEST-ONLY",
+   "license_url": null,
+   "text": "TEST attribution test-fixture",
+   "source_url": null,
+   "attribution_url": null,
+   "license_notice": null,
+   "database_url": null
+  },
+  "related": [],
+  "navigation": {
+   "destination": {
+    "lat": 15.05,
+    "lon": 73.97
+   },
+   "geo_uri": "geo:15.05,73.97?q=15.05,73.97",
+   "offline_routing_available": false
+  },
+  "in_wishlist": false,
+  "updated_at": "2026-12-31T15:03:23.789149Z",
+  "venue": {
+   "subcategory": null,
+   "alt_names": [],
+   "localized_names": {},
+   "admin_region": "Goa",
+   "locality": "Cola",
+   "website": null,
+   "opening_hours_raw": null,
+   "osm": [],
+   "boundary": {
+    "type": "mapped",
+    "confidence": "high",
+    "source_ref": null,
+    "source_url": null,
+    "area_m2": null,
+    "flags": [],
+    "updated_at": null
+   },
+   "source_updated_at": null,
+   "last_synced_at": null
+  },
+  "attributions": [
+   {
+    "source_name": "TEST source test-fixture",
+    "license_name": "TEST-ONLY",
+    "license_url": null,
+    "text": "TEST attribution test-fixture",
+    "source_url": null,
+    "attribution_url": null,
+    "license_notice": null,
+    "database_url": null
+   },
+   {
+    "source_name": "BestTime.app",
+    "license_name": "BestTime.app API terms (display in app only; no redistribution)",
+    "license_url": "https://besttime.app/terms",
+    "text": "Foot traffic data: BestTime.app (relative busyness, not visitor counts)",
+    "source_url": null,
+    "attribution_url": "https://besttime.app/terms",
+    "license_notice": null,
+    "database_url": null
+   }
+  ]
+ }
+}

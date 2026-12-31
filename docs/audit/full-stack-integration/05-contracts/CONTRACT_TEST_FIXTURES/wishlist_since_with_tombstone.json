@@ -1,0 +1,83 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/wishlist",
+ "note": "since sync with tombstone",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "0e0cd4e1478d42839ecbd9f043302989"
+ },
+ "body": {
+  "items": [
+   {
+    "destination_id": "beb1d582-76a2-41df-9c27-314843dadae8",
+    "saved": true,
+    "updated_at": "2026-12-31T15:03:24.631650Z",
+    "destination": {
+     "id": "beb1d582-76a2-41df-9c27-314843dadae8",
+     "name": "TEST Agonda Beach",
+     "category": "beach",
+     "category_label": "Beach",
+     "subcategory": null,
+     "boundary_type": "none",
+     "location": {
+      "lat": 15.0433,
+      "lon": 73.9863
+     },
+     "place": {
+      "id": "8d632bc7-a8cc-4e71-ad44-fe77bb8d5a17",
+      "name": "TEST South Goa",
+      "admin_name": "TEST State",
+      "country_code": "IN",
+      "kind": "district"
+     },
+     "country_code": "IN",
+     "distance_m": null,
+     "primary_photo": {
+      "id": "9748a346-3102-4901-8395-7465a006f94a",
+      "url": "https://example.test/photo.jpg",
+      "thumbnail_url": null,
+      "width": null,
+      "height": null,
+      "author": "TEST author",
+      "attribution": {
+       "source_name": "TEST source test-fixture",
+       "license_name": "CC BY-SA 4.0",
+       "license_url": null,
+       "text": "TEST photo attribution",
+       "source_url": null,
+       "attribution_url": null,
+       "license_notice": null,
+       "database_url": null
+      }
+     },
+     "is_hidden_gem": false,
+     "crowd": {
+      "destination_id": "beb1d582-76a2-41df-9c27-314843dadae8",
+      "status": "estimated",
+      "level": "low",
+      "basis": "rova_contributor_sample",
+      "estimated_visitors": null,
+      "confidence": "medium",
+      "reason": null,
+      "as_of": "2026-12-31T15:03:23.799583Z",
+      "valid_until": "2026-12-31T15:18:23.799583Z",
+      "source": "rova",
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     }
+    }
+   },
+   {
+    "destination_id": "6a44af3f-690e-4027-ac12-37b1520bd901",
+    "saved": false,
+    "updated_at": "2026-12-31T15:03:24.646766Z",
+    "destination": null
+   }
+  ],
+  "next_cursor": null,
+  "sync_token": "2026-12-31T15:03:24.650333Z"
+ }
+}

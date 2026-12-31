@@ -1,0 +1,48 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/explore",
+ "note": "no coverage",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "9977b7e2bbbe42d2b6404cb03be6e4b1"
+ },
+ "body": {
+  "origin": {
+   "lat": 0.0,
+   "lon": 0.0
+  },
+  "place": null,
+  "sections": [
+   {
+    "key": "nearby_favourites",
+    "title": "Nearby Favourites",
+    "ranking_basis": "community_favourites",
+    "availability": {
+     "status": "unavailable",
+     "reason": "insufficient_community_signal"
+    },
+    "items": []
+   },
+   {
+    "key": "discover",
+    "title": "Discover",
+    "ranking_basis": "distance",
+    "availability": {
+     "status": "unavailable",
+     "reason": "no_destinations_in_area"
+    },
+    "items": []
+   }
+  ],
+  "hidden_gems": "plus_required",
+  "freshness": {
+   "generated_at": "2026-12-31T15:03:24.082427Z",
+   "as_of": null,
+   "stale_after": "2026-12-31T15:08:24.082427Z",
+   "max_age_seconds": 300
+  },
+  "attributions": []
+ }
+}

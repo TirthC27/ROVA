@@ -1,0 +1,126 @@
+{
+ "agent": "E",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "tests": [
+  {
+   "testId": "TEST-2500",
+   "purpose": "Run the repository's own :core:network unit tests (contract conformance against contracts/openapi.yaml, schema-sample decoding, error mapping, headers, auth refresh, mapper semantics) on plain Kotlin/JVM, because the AGP task is blocked without the Android SDK.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/E/run_kotlin.sh   # gradle 9.6.0 wrapper of android/, harness project TMP/harness/E/kotlin, sources exported with git archive 21b66d1 to /tmp/rova-audit/E/src",
+   "environment": "Amazon Linux 2023 sandbox; Corretto 21.0.13; Kotlin 2.4.21 JVM plugin; kotlinx-serialization 1.13.0, Retrofit 3.0.0, OkHttp/MockWebServer3 5.5.1, coroutines 1.11.0, SnakeYAML 2.7, JUnit 4.13.2 (versions from android/gradle/libs.versions.toml). No Android SDK; NetworkModule.kt and ConnectivityMonitor.kt (Hilt/android.* wiring) excluded from compilation.",
+   "dependencies": ["contracts/openapi.yaml 0.11.0", "android/contract/CONTRACT_PIN"],
+   "testDataSource": "Repository test sources android/core/network/src/test (schema-generated samples, MockWebServer)",
+   "expected": "All repository :core:network tests pass when compiled outside AGP.",
+   "actual": "13 test classes ran in the harness build; the 10 repository classes: 59 tests, 59 passed, 0 failed, 0 skipped (ContractConformanceTest 4, ResponseDecodingTest 5, ErrorMappingTest 8, BaseUrlAndPaginationTest 6, VenuesAndAttributionsTest 8, HeadersAndEnvironmentTest 8, AuthRefreshTest 6, RedactingLoggerAndEnumTest 3, CrowdDisplayStateTest 3, MapperSemanticsTest 8). Not the Gradle/AGP task :core:network:testDebugUnitTest (that remains BLOCKED, TEST-500).",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/kotlin_out/junit/*.xml; E/kotlin_gradle.log"
+  },
+  {
+   "testId": "TEST-2501",
+   "purpose": "Dump what the compiled Android client actually sends and accepts: kotlinx.serialization descriptors of every DTO (wire names, nullability, defaults, enum wire values) and Retrofit annotations of all 78 operations.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/E/run_kotlin.sh   # com.rova.audit.e.DescriptorDumpTest",
+   "environment": "Same as TEST-2500",
+   "dependencies": ["TEST-2500"],
+   "testDataSource": "Compiled android/core/network main sources at 21b66d1",
+   "expected": "78 operations and every reachable DTO descriptor are dumped.",
+   "actual": "78 operations, 133 serial classes dumped (1 test, passed).",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/kotlin_out/android_descriptors.json"
+  },
+  {
+   "testId": "TEST-2502",
+   "purpose": "Capture actual serialized responses of every app-facing operation from the audited backend (real routers, Pydantic models, FastAPI serializer, error handlers) including 9 crowd states, error cases and rate limiting.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh E -- bash -c 'cp $AUDIT_TMP/harness/E/backend/test_agente_capture.py tests/ && pytest -p no:cacheprovider -q -s tests/test_agente_capture.py'",
+   "environment": "audit_run.sh: git archive 21b66d1, locked virtualenv, PostgreSQL 16.10 / PostGIS 3.4 disposable database rova_audit_e on 127.0.0.1:55434 (dropped at end of call), env -i, BestTime disabled with empty keys and dead base URL, Wikidata off, local storage.",
+   "dependencies": ["backend/tests/conftest.py (StaticJwks, test signing keys)", "backend/tests/factories.py", "tests.test_billing_creators.FakePlay"],
+   "testDataSource": "Synthetic TEST-prefixed destinations, places, users; synthetic crowd_conditions rows and synthetic besttime_venues/besttime_venue_mappings cache rows inserted into the disposable database (no provider call)",
+   "expected": "Every app-facing operation produces at least one response; no harness error.",
+   "actual": "144 captures over 79 distinct operation keys: 107 2xx (89x200, 7x201, 10x204, 1x206), 1x304, 36 errors (400 1, 401 6, 403 2, 404 5 incl. 1 unknown route, 405 1, 409 1, 415 1, 422 16, 429 1, 503 2); 0 harness errors; 1 passed.",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/backend_captures.json; E/capture.log"
+  },
+  {
+   "testId": "TEST-2503",
+   "purpose": "Real compatibility test (spec section 15): parse the TEST-2502 backend payloads with the actual Android DTOs and RovaJson configuration and run the production domain mappers; check timestamps parse; summarise crowd domain semantics.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/E/run_kotlin.sh   # com.rova.audit.e.BackendPayloadDecodeTest reads E/backend_captures.json",
+   "environment": "Same as TEST-2500",
+   "dependencies": ["TEST-2502", "TEST-2500"],
+   "testDataSource": "E/backend_captures.json (real backend output, synthetic fixtures)",
+   "expected": "Every 2xx JSON response decodes and maps; no unparseable timestamp; 204 responses have no body; binary responses are binary.",
+   "actual": "95 decoded and mapped, 0 decode failures, 0 mapping failures, 0 mapper refusals, 0 unparseable timestamps, 10 no-content OK, 2 binary OK, 1 304 handled by consumer, 35 error bodies mapped (TEST-2508), 1 capture without an Android operation (unknown route). Quiet Nearby: 5 alternatives, 1 with primary_photo_url, 0 with a credited photo after mapping (FINDING-2500).",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/kotlin_out/decode_results.json; docs/audit/full-stack-integration/05-contracts/CONTRACT_TEST_FIXTURES/decode_results.json"
+  },
+  {
+   "testId": "TEST-2504",
+   "purpose": "Reverse direction: record the exact HTTP requests the production Android client stack encodes for all 78 operations (RequestRecorderTest, MockWebServer) and replay them against the real backend with synthetic fixtures.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/E/run_kotlin.sh && bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh E -- bash -c 'cp $AUDIT_TMP/harness/E/backend/test_agente_replay.py tests/ && pytest -p no:cacheprovider -q -s tests/test_agente_replay.py'",
+   "environment": "Kotlin part as TEST-2500; backend part as TEST-2502 (FakePlay for /billing/verify; admin Plus grant for the replay user)",
+   "dependencies": ["TEST-2500"],
+   "testDataSource": "E/kotlin_out/android_requests.json (85 requests; placeholders replaced by fixture ids and test credentials at replay; the recorder's reserved e-mail domain .invalid was replaced with example.com because EmailStr rejects reserved names)",
+   "expected": "Every Android-encoded request passes backend validation; business-rule refusals are only the intended ones.",
+   "actual": "85 replayed: 81 accepted (2xx/206), 0 schema rejections, 4 business/state answers: signInDemo 404 demo_mode_disabled (live mode, intended), applyReferralCode 422 already_subscribed (fixture user has Plus, intended), getMyReferrals 403 not_a_creator (intended), setLocationAuthorization with 'pending-b13' 422 disclosure_version_outdated (mismatch, FINDING-2501).",
+   "status": "FAIL",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/request_replay.json; E/replay.log"
+  },
+  {
+   "testId": "TEST-2505",
+   "purpose": "Documented contract vs implementation: compare contracts/openapi.yaml with app.openapi() of the audited app.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh E -- bash -c 'cp $AUDIT_TMP/harness/E/backend/test_agente_pages.py tests/ && pytest -p no:cacheprovider -q -s tests/test_agente_pages.py'",
+   "environment": "As TEST-2502",
+   "dependencies": [],
+   "testDataSource": "contracts/openapi.yaml at 21b66d1",
+   "expected": "No difference.",
+   "actual": "documented 0.11.0, generated 0.11.0, 0 differences (structural deep compare).",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/pages_and_contract.json"
+  },
+  {
+   "testId": "TEST-2506",
+   "purpose": "Cursor contract: send next_cursor back unchanged (as the Android client does) for 7 cursor-paginated operations.",
+   "command": "same run as TEST-2505 (test_agente_pages.py)",
+   "environment": "As TEST-2502",
+   "dependencies": [],
+   "testDataSource": "Synthetic: 4 destinations, 4 wishlist entries, 3 footprints, 3 tips, 3 notifications, limit=1",
+   "expected": "Page 2 returns 200 for every operation.",
+   "actual": "Page 2: wishlist 500, my footprints 500, notifications 500 (code internal_error); community footprints 200, local awareness 200, destinations 200, search 200. Independent reproduction of FINDING-1000.",
+   "status": "FAIL",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/pages_and_contract.json; E/pages.log"
+  },
+  {
+   "testId": "TEST-2507",
+   "purpose": "Crowd semantics across the stack: 9 synthetic crowd states (observed with count, contributor estimate, BestTime live, typical only, expired row, provider closed, typically closed, unsupported venue, no data) from the backend through the Android mapper and displayState now, after valid_until and 2 h later.",
+   "command": "covered by TEST-2502 + TEST-2503 (decode_results.json, op GET /api/v1/crowds/conditions, note 'all crowd states')",
+   "environment": "As TEST-2502 and TEST-2500",
+   "dependencies": ["TEST-2502", "TEST-2503"],
+   "testDataSource": "Synthetic crowd_conditions and besttime cache rows",
+   "expected": "No unknown or missing value becomes a level; expired rows never read as current; typical never reads as current; estimated_visitors only for observed.",
+   "actual": "observed->Rova(MODERATE), contributor estimate->Rova(LOW), BestTime live->Live(MODERATE), typical only->Typical(MODERATE), expired row->server 'stale'->Unavailable, closed->Closed, typically closed->TypicallyClosed, unsupported->Unavailable, no data->Unavailable. Every state reads Unavailable after its valid_until and 2 h later. estimated_visitors kept only for observed.",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/kotlin_out/decode_results.json; CONTRACT_TEST_FIXTURES/crowd_conditions_all_states.json"
+  },
+  {
+   "testId": "TEST-2508",
+   "purpose": "Error contract: map 35 real backend error bodies (400 x1, 401 x6, 403 x2, 404 x4, 405 x1, 409 x1, 415 x1, 422 x16, 429 x1, 503 x2) through the production SafeApiCall.errorFrom.",
+   "command": "covered by TEST-2503 (BackendPayloadDecodeTest, ERROR_MAPPED records)",
+   "environment": "As TEST-2500",
+   "dependencies": ["TEST-2502"],
+   "testDataSource": "E/backend_captures.json error captures",
+   "expected": "Every error maps to the documented RovaError; codes the UI needs are preserved.",
+   "actual": "35 mapped; envelope always ErrorResponse (no FastAPI detail body observed); Retry-After 3600 parsed; 503 *_not_configured -> NotConfigured; code lost for 404 invalid_referral_code (NotFound) and 415 (Server); 401 account_suspended path maps to SessionExpired by rule (FINDING-2504).",
+   "status": "PASS",
+   "evidence": "CONTRACT_TEST_FIXTURES/error_envelopes.json"
+  },
+  {
+   "testId": "TEST-2509",
+   "purpose": "Verify that contract fields render correctly in the Android UI (crowd labels, photo credits, opening hours, empty states) on a device or emulator.",
+   "command": "sh ./gradlew :app:connectedLiveDebugAndroidTest (not run)",
+   "environment": "Requires Android SDK and device/emulator; neither available (ENVIRONMENT_CAPABILITIES.md section 1).",
+   "dependencies": ["Android SDK licence acceptance by a person"],
+   "testDataSource": "CONTRACT_TEST_FIXTURES served by a local backend or MockWebServer",
+   "expected": "UI renders the domain states produced in TEST-2503.",
+   "actual": "Not executed: no SDK, no device.",
+   "status": "BLOCKED",
+   "evidence": "docs/audit/full-stack-integration/00-preflight/ENVIRONMENT_CAPABILITIES.md"
+  }
+ ]
+}

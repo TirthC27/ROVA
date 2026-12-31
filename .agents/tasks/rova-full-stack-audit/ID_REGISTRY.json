@@ -4796,7 +4796,542 @@
       "issuedBy": "C"
     }
   ],
-  "CONTRACT": [],
+  "CONTRACT": [
+    {
+      "id": "CONTRACT-2500",
+      "name": "POST /api/v1/auth/demo (signInDemo)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2501",
+      "name": "POST /api/v1/auth/google (signInWithGoogle)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2502",
+      "name": "POST /api/v1/auth/logout (logout)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2503",
+      "name": "POST /api/v1/auth/refresh (refreshSession)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2504",
+      "name": "POST /api/v1/billing/verify (verifyPurchase)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2505",
+      "name": "GET /api/v1/creators/applications (listMyCreatorApplications)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2506",
+      "name": "POST /api/v1/creators/applications (submitCreatorApplication)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2507",
+      "name": "POST /api/v1/creators/applications/{application_id}/withdraw (withdrawCreatorApplication)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2508",
+      "name": "GET /api/v1/creators/me (getCreatorMe)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2509",
+      "name": "GET /api/v1/creators/referrals (getMyReferrals)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2510",
+      "name": "POST /api/v1/creators/referrals (applyReferralCode)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2511",
+      "name": "GET /api/v1/creators/rewards (getRewards)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2512",
+      "name": "GET /api/v1/creators/rewards/catalogue (getRewardCatalogue)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2513",
+      "name": "POST /api/v1/creators/rewards/orders (redeemReward)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2514",
+      "name": "GET /api/v1/crowd-alerts (listCrowdAlerts)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2515",
+      "name": "POST /api/v1/crowd-alerts (createCrowdAlert)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2516",
+      "name": "DELETE /api/v1/crowd-alerts/{alert_id} (deleteCrowdAlert)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2517",
+      "name": "GET /api/v1/crowds/conditions (getCrowdConditions)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2518",
+      "name": "GET /api/v1/crowds/heatmap (getCrowdHeatmap)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2519",
+      "name": "GET /api/v1/crowds/predictions (getCrowdPredictions)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2520",
+      "name": "GET /api/v1/crowds/presence (getCommunityPresence)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2521",
+      "name": "POST /api/v1/crowds/presence (submitPresenceEvent)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2522",
+      "name": "GET /api/v1/crowds/typical-week (getTypicalWeek)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2523",
+      "name": "GET /api/v1/destinations (listDestinations)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2524",
+      "name": "GET /api/v1/destinations/{destination_id} (getDestination)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2525",
+      "name": "GET /api/v1/destinations/{destination_id}/boundary (getDestinationBoundary)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2526",
+      "name": "DELETE /api/v1/devices/push-token (unregisterPushToken)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2527",
+      "name": "PUT /api/v1/devices/push-token (registerPushToken)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2528",
+      "name": "GET /api/v1/entitlements (getEntitlements)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2529",
+      "name": "GET /api/v1/entitlements/keys (getEntitlementKeys)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2530",
+      "name": "GET /api/v1/environment (getEnvironment)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2531",
+      "name": "GET /api/v1/explore (getExplore)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2532",
+      "name": "GET /api/v1/explore/hidden-gems (getHiddenGems)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2533",
+      "name": "GET /api/v1/footprints (listMyFootprints)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2534",
+      "name": "POST /api/v1/footprints (createFootprint)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2535",
+      "name": "GET /api/v1/footprints/community (getCommunityFootprints)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2536",
+      "name": "GET /api/v1/footprints/community/summary (getCommunityFootprintSummary)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2537",
+      "name": "DELETE /api/v1/footprints/{footprint_id} (deleteFootprint)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2538",
+      "name": "PATCH /api/v1/footprints/{footprint_id} (updateFootprint)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2539",
+      "name": "POST /api/v1/footprints/{footprint_id}/flags (flagFootprint)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2540",
+      "name": "DELETE /api/v1/footprints/{footprint_id}/reactions/{kind} (removeFootprintReaction)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2541",
+      "name": "PUT /api/v1/footprints/{footprint_id}/reactions/{kind} (addFootprintReaction)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2542",
+      "name": "GET /api/v1/geofences (getGeofenceCell)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2543",
+      "name": "GET /api/v1/local-awareness (getLocalAwareness)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2544",
+      "name": "POST /api/v1/local-awareness (createLocalAwarenessReport)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2545",
+      "name": "DELETE /api/v1/local-awareness/{report_id} (deleteLocalAwarenessReport)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2546",
+      "name": "POST /api/v1/local-awareness/{report_id}/flags (flagLocalAwareness)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2547",
+      "name": "DELETE /api/v1/local-awareness/{report_id}/vote (unvoteLocalAwareness)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2548",
+      "name": "PUT /api/v1/local-awareness/{report_id}/vote (voteLocalAwareness)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2549",
+      "name": "GET /api/v1/maps/files/{token} (downloadMapFile)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2550",
+      "name": "GET /api/v1/maps/regions (listMapRegions)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2551",
+      "name": "GET /api/v1/maps/regions/{region_id} (getMapRegion)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2552",
+      "name": "GET /api/v1/maps/regions/{region_id}/manifest (getMapRegionManifest)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2553",
+      "name": "GET /api/v1/maps/terrain/manifest (getTerrainManifest)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2554",
+      "name": "GET /api/v1/me (getMe)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2555",
+      "name": "PATCH /api/v1/me (updateMe)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2556",
+      "name": "PUT /api/v1/me/consents/{purpose} (setConsent)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2557",
+      "name": "POST /api/v1/me/delete (deleteAccount)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2558",
+      "name": "GET /api/v1/me/export (exportMyData)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2559",
+      "name": "GET /api/v1/me/location-authorization (getLocationAuthorization)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2560",
+      "name": "PUT /api/v1/me/location-authorization (setLocationAuthorization)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2561",
+      "name": "GET /api/v1/me/preferences (getPreferences)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2562",
+      "name": "PATCH /api/v1/me/preferences (updatePreferences)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2563",
+      "name": "POST /api/v1/media (uploadPhoto)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2564",
+      "name": "GET /api/v1/media/{media_id} (getPhoto)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2565",
+      "name": "GET /api/v1/notifications (listNotifications)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2566",
+      "name": "GET /api/v1/notifications/preferences (getNotificationPreferences)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2567",
+      "name": "PATCH /api/v1/notifications/preferences (updateNotificationPreferences)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2568",
+      "name": "POST /api/v1/notifications/read-all (markAllNotificationsRead)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2569",
+      "name": "POST /api/v1/notifications/{notification_id}/read (markNotificationRead)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2570",
+      "name": "GET /api/v1/plans (listPlans)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2571",
+      "name": "GET /api/v1/quiet-nearby (getQuietNearby)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2572",
+      "name": "GET /api/v1/search (search)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2573",
+      "name": "POST /api/v1/support (createSupportRequest)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2574",
+      "name": "GET /api/v1/support/contact (getSupportContact)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2575",
+      "name": "GET /api/v1/wishlist (getWishlist)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2576",
+      "name": "DELETE /api/v1/wishlist/{destination_id} (removeFromWishlist)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2577",
+      "name": "PUT /api/v1/wishlist/{destination_id} (saveToWishlist)",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2700",
+      "name": "QuietAlternative carries a bare primary_photo_url without licence attribution; Android refuses to show it",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2701",
+      "name": "Setup crowd-contribution grant would send placeholder disclosure_version 'pending-b13'; the server accepts only its configured version",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2702",
+      "name": "Absolute photo and map-file URLs are built from ROVA_API_BASE_URL, which defaults to http://localhost:8000 and is not validated or documented for deployment",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2703",
+      "name": "Cursor round trip fails on page 2 for wishlist, my footprints and notifications (independent reproduction of FINDING-1000)",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2704",
+      "name": "Consent policy_version accepted as any 1-32 character string; Android sends the placeholder 'pending-b13' (FINDING-503)",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2705",
+      "name": "Crowd invariants the Android display logic depends on are enforced by backend code but not stated in the contract",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2706",
+      "name": "Some error codes are lost in the Android error mapping",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2707",
+      "name": "OpenAPI declares HTTPValidationError for 422 on six operations; the server always returns ErrorResponse (FINDING-1020)",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2708",
+      "name": "Android contract documents state an older pin (0.7.0, two different SHA-256 values) than the enforced pin (0.11.0)",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2709",
+      "name": "No runtime contract-version check: EnvironmentInfo.contract_version and X-ROVA-Mode are never compared by the app",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "CONTRACT-2710",
+      "name": "Ten optional-sign-in operations are documented as requiring a bearer token",
+      "sourcePath": "docs/audit/full-stack-integration/05-contracts/FIELD_LEVEL_MISMATCHES.json",
+      "issuedBy": "E"
+    }
+  ],
   "DEP": [
     {
       "id": "DEP-1000",
@@ -4893,6 +5428,132 @@
       "name": "Mapterhorn terrain",
       "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
       "issuedBy": "B"
+    },
+    {
+      "id": "DEP-3000",
+      "name": "Destination catalogue (destinations, places, OSM refs)",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3001",
+      "name": "Timezone areas",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3002",
+      "name": "Licensed destination photos",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3003",
+      "name": "Destination descriptions",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3004",
+      "name": "Opening hours",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3005",
+      "name": "Current crowd data",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3006",
+      "name": "Crowd prediction history",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3007",
+      "name": "Community favourites signal (>= 3 distinct users)",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3008",
+      "name": "Local Awareness tips",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3009",
+      "name": "Community footprints",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3010",
+      "name": "Community summaries (>= 3 users)",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3011",
+      "name": "Offline map regions and packages",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3012",
+      "name": "Contributor and editorial profiles",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3013",
+      "name": "Help topic answers",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3014",
+      "name": "Published creator programme terms",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3015",
+      "name": "Reward items beyond Plus",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3016",
+      "name": "Published Terms, Privacy policy and consent policy version",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3017",
+      "name": "Hidden Gems curation (deferred)",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3018",
+      "name": "Plans catalogue",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3019",
+      "name": "Destination and Local Awareness categories",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
+    },
+    {
+      "id": "DEP-3020",
+      "name": "Related destinations (derived)",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md",
+      "issuedBy": "F"
     }
   ],
   "FINDING": [
@@ -5549,6 +6210,78 @@
       "name": "No one can get past sign-in until Google OAuth client ids exist; there is no guest path",
       "sourcePath": "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt",
       "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2500",
+      "name": "Quiet Nearby alternatives arrive without photo attribution, so Android hides their photos and fetches each destination again",
+      "sourcePath": "backend/app/domains/crowds/schemas.py",
+      "issuedBy": "E"
+    },
+    {
+      "id": "FINDING-2501",
+      "name": "Setup's crowd-contribution grant (currently uncalled) sends the placeholder disclosure version and is refused by the server",
+      "sourcePath": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "FINDING-2502",
+      "name": "Photo and offline-map URLs depend on an undocumented ROVA_API_BASE_URL that defaults to http://localhost:8000",
+      "sourcePath": "backend/app/core/config.py",
+      "issuedBy": "E"
+    },
+    {
+      "id": "FINDING-2503",
+      "name": "Crowd invariants that keep stale values off the screen are enforced in backend code but absent from the contract and its tests",
+      "sourcePath": "backend/app/domains/crowds/schemas.py",
+      "issuedBy": "E"
+    },
+    {
+      "id": "FINDING-2504",
+      "name": "Android drops some server error codes: invalid referral code becomes 'not found', a suspended account becomes 'session expired'",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "FINDING-2505",
+      "name": "Android contract documents quote pin 0.7.0 with two different hashes; the enforced pin is 0.11.0",
+      "sourcePath": "docs/android/CONTRACT_COORDINATION.md",
+      "issuedBy": "E"
+    },
+    {
+      "id": "FINDING-2506",
+      "name": "The app never checks the server's contract version, so a non-additive backend change would surface only as per-screen decode failures",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/EnvironmentMediaMappers.kt",
+      "issuedBy": "E"
+    },
+    {
+      "id": "FINDING-2507",
+      "name": "OpenAPI marks the ten optional-sign-in operations (Explore, destination detail, Quiet Nearby, crowd conditions and others) as bearer-required",
+      "sourcePath": "backend/app/core/deps.py",
+      "issuedBy": "E"
+    },
+    {
+      "id": "FINDING-3000",
+      "name": "The launch destination catalogue has no photos and no descriptions; the only enrichment path is disabled and duplicates OSM venues",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/DATA_READINESS_FINDINGS.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "FINDING-3001",
+      "name": "Community-signal surfaces stay empty for the first users and cannot be filled truthfully by seeding",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/DATA_READINESS_FINDINGS.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "FINDING-3002",
+      "name": "Launch geography is not defined anywhere, so seeding scope, image coverage and map packages cannot be sized",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/DATA_READINESS_FINDINGS.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "FINDING-3003",
+      "name": "Offline Maps tab lists nothing until operator-built map packages are published for each launch area",
+      "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/DATA_READINESS_FINDINGS.json",
+      "issuedBy": "F"
     }
   ],
   "TEST": [
@@ -5903,6 +6636,126 @@
       "name": "State of any configured, shared or production database",
       "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
       "issuedBy": "C"
+    },
+    {
+      "id": "TEST-2500",
+      "name": "Android :core:network unit tests on plain Kotlin/JVM",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/E.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "TEST-2501",
+      "name": "Android DTO descriptor and Retrofit dump",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/E.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "TEST-2502",
+      "name": "Backend response capture",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/E.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "TEST-2503",
+      "name": "Backend payloads decoded by Android DTOs and mappers",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/E.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "TEST-2504",
+      "name": "Android requests replayed to backend",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/E.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "TEST-2505",
+      "name": "Documented contract vs generated schema",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/E.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "TEST-2506",
+      "name": "Cursor round trip",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/E.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "TEST-2507",
+      "name": "Crowd state semantics",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/E.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "TEST-2508",
+      "name": "Error envelope mapping",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/E.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "TEST-2509",
+      "name": "Android UI rendering of contract fields on device",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/E.json",
+      "issuedBy": "E"
+    },
+    {
+      "id": "TEST-3000",
+      "name": "What a first user sees on a freshly migrated database (no catalogue loaded) at a Goa coordinate (pytest test_f01_fresh_d",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "TEST-3001",
+      "name": "Location denied and no area chosen (pytest test_f02_location_denied)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "TEST-3002",
+      "name": "OSM-like catalogue (12 destinations, no photo, description or hours) and no users (pytest test_f03_catalogue_without_use",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "TEST-3003",
+      "name": "One real user saves a destination and shares one verified footprint (pytest test_f04_one_real_user)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "TEST-3004",
+      "name": "How many distinct users must save a destination before Nearby Favourites shows it (pytest test_f05_cohort_threshold)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "TEST-3005",
+      "name": "Free/anonymous Local Awareness cap and the 30-day expiry (pytest test_f06_local_awareness_free_cap_and_expiry)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "TEST-3006",
+      "name": "Search for a place outside the catalogue and a location outside the catalogue countries (Chile) (pytest test_f07_search_",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "TEST-3007",
+      "name": "Can an editorial account and an editorial (non-visited) community footprint be stored? (pytest test_f08_editorial_shapes",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "TEST-3008",
+      "name": "Restore the canonical venue catalogue baseline and measure photo, description and hours coverage per launch area",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
+      "issuedBy": "F"
+    },
+    {
+      "id": "TEST-3009",
+      "name": "Render the empty, unverified and photo-unavailable states on Android for the TEST-3000..3007 server responses",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
+      "issuedBy": "F"
     }
   ],
   "apparentDuplicates": [
@@ -5995,6 +6848,47 @@
       ],
       "kind": "overlap, not confirmed duplicate",
       "note": "P0 named FEAT-010 \"Community Footprints and points\"; D issued points separately",
+      "status": "for later reconciliation"
+    },
+    {
+      "ids": [
+        "FINDING-2501",
+        "FINDING-503"
+      ],
+      "issuedBy": [
+        "E",
+        "A"
+      ],
+      "kind": "overlap, not confirmed duplicate",
+      "note": "same placeholder policy version pending-b13; E covers the server rejection",
+      "status": "for later reconciliation"
+    },
+    {
+      "ids": [
+        "FINDING-3000",
+        "FINDING-1505",
+        "FINDING-1518"
+      ],
+      "issuedBy": [
+        "F",
+        "C",
+        "C"
+      ],
+      "kind": "overlap, not confirmed duplicate",
+      "note": "destination content and image gaps seen from different angles",
+      "status": "for later reconciliation"
+    },
+    {
+      "ids": [
+        "FINDING-3001",
+        "FINDING-511"
+      ],
+      "issuedBy": [
+        "F",
+        "A"
+      ],
+      "kind": "overlap, not confirmed duplicate",
+      "note": "Quiet Nearby hero depends on the favourites signal",
       "status": "for later reconciliation"
     }
   ]

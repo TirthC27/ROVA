@@ -279,3 +279,218 @@ Intermediate files are under `.agents/tasks/rova-full-stack-audit/`: `D/NEW_IDS.
 ### Secret scan
 
 AUD and TMP: 3 pattern matches, all synthetic placeholder values in the disposable-database harness under `harness/C/`. 0 real secrets, nothing redacted.
+
+## Phase 2: complete
+
+Checkpoint checks: every expected deliverable exists and is non-empty, and every `.json` file parses. No JSON syntax repairs were needed.
+
+| Agent | Deliverables present | Missing | Invalid | Findings | Tests |
+|---|---|---|---|---|---|
+| E | 10 of 10, plus `crowd/E_CROWD_CONTRACT_NOTES.md` | none | none | 8 (P2 2, P3 6) | 10 (PASS 7, FAIL 2, BLOCKED 1) |
+| F | 10 of 10 | none | none | 4 (P1 2, P2 2) | 10 (PASS 8, BLOCKED 2) |
+
+### ID issues
+
+- No finding ID or test ID is duplicated (121 findings, 79 tests across all agents so far), and no ID is outside its agent's range. No canonical-ownership violation.
+- E (107 IDs) and F (35 IDs) `NEW_IDS.json` are merged into `ID_REGISTRY.json` with `issuedBy`.
+- Apparent overlaps (not confirmed duplicates), added to `apparentDuplicates`: FINDING-2501/503; FINDING-3000/1505/1518; FINDING-3001/511.
+
+### Secret scan
+
+AUD and TMP: 24 pattern matches, all redaction markers or synthetic placeholder values in captures and disposable-database harnesses. 0 real secrets, nothing redacted. The pattern set is broader than Phase 1's, so it also matches Phase 1 captures.
+
+### Untracked build or cache outputs
+
+`TMP/harness/E/gen/__pycache__/` is left in place and not committed. Files over 5 MB: none.
+
+### Agent E final report (verbatim)
+
+# Agent E: API contract reconciliation (Phase 2)
+
+At snapshot `21b66d1`, no Android request or backend response is structurally incompatible, and every one decodes or passes validation. The problems I found are about meaning and configuration, not the wire format.
+
+## Deliverables
+All ten are written to `docs/audit/full-stack-integration/05-contracts/`; none is missing:
+
+- `API_COMPATIBILITY_MATRIX.md` and `API_COMPATIBILITY_MATRIX.json`
+- `FIELD_LEVEL_MISMATCHES.json`
+- `MISSING_ENDPOINTS.md`, `UNUSED_ENDPOINTS.md`
+- `ERROR_CONTRACT_AUDIT.md`, `CONTRACT_DRIFT.md`, `PROPOSED_CANONICAL_CONTRACT.md`
+- `CONTRACT_TEST_FIXTURES/` (23 files including a README with re-run and on-device instructions)
+- `CONTRACT_FINDINGS.json`
+
+I also wrote:
+- `TMP/crowd/E_CROWD_CONTRACT_NOTES.md` for Agent G
+- `TMP/hidden-gems/E.md`
+- `TMP/tests/E.json`
+- `TMP/E/NEW_IDS.json` (107 IDs, all in the 2500–2999 range)
+- harness sources under `TMP/harness/E/`
+
+## Counts
+
+| Item | Count |
+|---|---|
+| Endpoints compared (Android operation joined with its backend route) | 78 |
+| Fully compatible endpoints | 48 |
+| Compatible but with a meaning-level issue | 26 |
+| Compatible on page 1 only (page 2 returns HTTP 500) | 4 |
+| Incompatible endpoints | 0 |
+| Field records | 705, in 133 schemas |
+| Compatible field records | 686 |
+| Field records with a meaning-level mismatch | 19 |
+| Field records with a structural mismatch | 0 |
+| Field-level mismatch records | 11 (CONTRACT-2700 to 2710) |
+| Android calls with no backend route | 0 |
+| Data Android needs that no operation provides | 8 rows in `MISSING_ENDPOINTS.md` |
+| Backend routes Android never calls | 37 (32 admin, 1 deprecated, 1 ingest, 1 webhook, 2 health) |
+| Android operations with no production caller | 13 of 78 |
+
+## Findings by severity
+
+| Severity | Count | IDs |
+|---|---|---|
+| P0 | 0 | |
+| P1 | 0 | |
+| P2 | 2 | 2500, 2502 |
+| P3 | 6 | 2501, 2503, 2504, 2505, 2506, 2507 |
+
+The two P2 findings:
+- **FINDING-2500:** Quiet Nearby alternatives arrive without photo attribution. Android hides those photos and fetches each destination again to find a credited one. An unmerged branch (`origin/backend/perf-batch2`) already adds the missing field.
+- **FINDING-2502:** user photo and offline-map URLs are built from `ROVA_API_BASE_URL`. It defaults to `http://localhost:8000`, is not checked in live mode, and is not mentioned in the deployment docs. If it is missed, user photos and map downloads fail in production.
+
+Phase 1 findings I checked rather than re-filed are listed under `verifiedPhase1Findings` in `CONTRACT_FINDINGS.json`. The most important: I reproduced the page-2 HTTP 500 of FINDING-1000 for wishlist, my footprints and notifications.
+
+## Real compatibility harness: it ran
+The backend side ran in a disposable `rova_audit_e` database with synthetic data, providers disabled; the database was dropped at the end of each run. The Android side was compiled on a plain JVM outside the Android build plugin, because there is no SDK.
+
+| Status | Count | Tests |
+|---|---|---|
+| PASS | 7 | 2500, 2501, 2502, 2503, 2505, 2507, 2508 |
+| FAIL | 2 | 2504, 2506 |
+| BLOCKED | 1 | 2509 |
+
+- **Repository's own network tests (TEST-2500):** 59 of 59 passed on the plain JVM.
+- **Backend responses into Android (TEST-2503):** 144 responses captured. Of the 95 JSON success responses, all 95 decoded and passed through the app's mapping code, with 0 failures and 0 unreadable timestamps.
+- **Nine crowd states (TEST-2507):** none showed an expired or unknown value as current or quiet.
+- **Android requests into the backend (TEST-2504, FAIL):** of 85 Android-encoded requests, 81 were accepted and none was rejected for its shape. Three of the four refusals are intended. The fourth is a real mismatch: a placeholder disclosure version `pending-b13` returns 422 (FINDING-2501). No screen calls that code path today.
+- **Contract file versus backend (TEST-2505):** `contracts/openapi.yaml` and the schema the app generates have 0 differences.
+- **Pagination (TEST-2506, FAIL):** page 2 returns 500 on 3 of the 7 lists tested.
+
+## What I could not verify
+- **Android on a device (TEST-2509, BLOCKED):** there is no SDK or emulator, so I could not check how the app shows these values, and the Android build itself was not run.
+- **Real BestTime data:** only synthetic cache rows were used.
+- **Production values:** `ROVA_API_BASE_URL`, the disclosure version and other live settings are unknown.
+- **Responses never seen at runtime:** 27 response fields never appeared in a captured response, mostly items inside empty lists (prediction windows, ledger entries, OSM references). They are compared on paper only.
+- **Not re-run:** page 2 of creator referrals (Agent B reproduced it), Agent B's HTTP 500 cases for malformed cursors, and the 413 file-too-large response.
+- **Branch-only material:** contracts 0.12.0 and 0.13.0 on unmerged branches were inspected from their diffs only, not built. On `origin/backend/perf-batch2`, the Android contract pin (0.12.0) does not match that branch's own 0.13.0 contract.
+
+### Agent F final report (verbatim)
+
+# Agent F: data seeding and content readiness audit (snapshot `21b66d1`, Phase 2)
+
+The current schema cannot hold the planned ~100 profiles with posts and images. The first real user would see an app with no photos, no descriptions and no community content.
+
+## Deliverables
+
+All ten files are written to `docs/audit/full-stack-integration/06-data-readiness/`. None are missing.
+
+| File | Content |
+|---|---|
+| `SEEDING_READINESS_AUDIT.md` | Main report: each §16 question answered, 100-profile sizing, insertion route, minimum prerequisites, Hidden Gems section |
+| `CONTENT_DEPENDENCY_MATRIX.md` | Content dependencies `DEP-3000` to `DEP-3020`, and a matrix per app section |
+| `INITIAL_CONTENT_REQUIREMENTS.md` | What Workflow 2 may and may not create per launch area, load order, verification |
+| `INITIAL_PROFILE_REQUIREMENTS.md` | What a profile is today, options (a), (b) and (c), rules that apply to all of them |
+| `IMAGE_STORAGE_REQUIREMENTS.md` | Destination photos versus user media, what Android needs, seeded-image requirements |
+| `GEOGRAPHIC_COVERAGE.md` | Catalogue per country, Goa-only curated data, search radii and candidate caps |
+| `EMPTY_EXPERIENCE_AUDIT.md` | Status of each section for the first user, and each §16 condition |
+| `SEEDING_BLOCKERS.md` | Product decisions PD-1 to PD-4, prerequisites B0-1 to B0-9, and integration items that are not seeding blockers |
+| `SEEDING_WORKFLOW_HANDOFF.md` | Input for Agent K's Workflow 2 handoff |
+| `DATA_READINESS_FINDINGS.json` | 4 findings, all 29 schema keys |
+
+Also written under `.agents/tasks/rova-full-stack-audit/`: `tests/F.json`, `F/NEW_IDS.json` (35 IDs), `F/` probe logs and generator, `harness/F/test_agentf_empty.py` and `hidden-gems/F.md`.
+
+**Note for the checkpoint:** git ignores these `.agents` files, so the checkpoint has to add them explicitly.
+
+## Can the schema hold ~100 initial profiles with posts and images?
+
+**No.** Only bare account rows can be stored.
+
+- **No profile fields:** `users` has only a display name, status, market, onboarding date and timestamps (TEST-3007). There is no handle, bio, avatar, account type or post entity.
+- **No multiple images and no public profile** on either the backend or Android (FINDING-1502, 1015, 508, 2008).
+- **Footprints are anonymous** (TEST-3003: the feed item has no author field). A shared footprint must also claim a verified visit; the database rejected an unverified one (TEST-3007).
+- **Tips expire:** Local Awareness tips disappear after 30 days, and free users see only the 5 newest per area (TEST-3005).
+- **Where profiles would show:** only as the author name on Local Awareness tips.
+- **The 100 target does not match the screens.** Most of what a user sees is capped per area, not per profile: 5 tips, 3 Quiet Nearby alternatives, 3 carousel places, 6 related places. The Community Footprints feed shows 100 per page but can only hold real verified visits. So sizing should be per launch area, and no launch areas have been named (FINDING-3002).
+
+## Minimum seeding prerequisites
+
+These are kept separate from integration work.
+
+1. **PD-1, content form.** Choose one:
+   - (a) editorial destination content only (descriptions and licensed photos);
+   - (b) (a) plus clearly labelled editorial tips from editorial accounts;
+   - (c) public profiles and posts, which is new scope.
+2. **PD-2:** name the launch areas.
+3. **B0-1:** get access to the private catalogue dump, then restore the catalogue and timezones.
+4. **B0-2:** match Wikidata descriptions and Commons photos to existing OSM destinations. The current job creates duplicate destinations instead (FINDING-3000, 1507).
+5. **B0-3:** stop labelling opening hours parsed from OSM as "verified" (FINDING-1006).
+6. **Only for option (b):**
+   - B0-4: add an account type and content provenance;
+   - B0-5: allow editorial items without a verified visit, with their own validity rule;
+   - B0-6: build a dedicated seed command with dry run and rollback.
+7. **B0-7:** an image host, only if ROVA uses its own photos.
+8. **Launch content:** B0-8 offline map packages per area, B0-9 legal documents.
+
+Option (a) needs no schema change and is the smallest truthful route. Inserting content through the current public APIs is not possible: they need a Google sign-in and a real device location next to the place. The admin API has no route to create content.
+
+## Counts
+
+**Content dependencies (21 in total):**
+- Missing on a freshly deployed live database: **17**.
+- Still missing after the catalogue is restored: **15**.
+- Of those 15, 5 can only come from real users or providers and must never be seeded: crowd data, prediction history, the favourites signal, verified footprints and community summaries.
+- 1 cannot be represented without new scope: profiles.
+- 9 can be supplied as clearly identified editorial, legal or operator content.
+
+**Sections empty to the first real user** (catalogue restored, no other content, location granted):
+- **10 content sections are empty:**
+  - the Quiet Nearby hero (needs 3 distinct users to save a place, FINDING-3001);
+  - crowd levels and crowd predictions;
+  - destination photos and descriptions;
+  - the community summary on destination detail;
+  - Local Awareness and Community Footprints;
+  - Offline Maps (FINDING-3003);
+  - help topic answers.
+- **2 are partly filled:** Quiet Nearby alternatives (unverified, no photos) and opening hours.
+- **1 is closed:** the Creator programme, until its terms are published.
+- **5 personal sections** are empty, as for any new account.
+
+On a database with nothing loaded, every discovery surface is empty (TEST-3000).
+
+## Findings by severity
+
+| Severity | Count | IDs |
+|---|---|---|
+| P0 | 0 | |
+| P1 | 2 | 3000 (no photos or descriptions in the catalogue; blocks seeding and launch), 3001 (community-signal sections stay empty and cannot be seeded truthfully) |
+| P2 | 2 | 3002 (launch areas not defined; blocks seeding), 3003 (Offline Maps empty until packages are built per area) |
+| P3 | 0 | |
+
+## Tests
+
+| Status | Tests |
+|---|---|
+| PASS | 8 (TEST-3000 to 3007) |
+| BLOCKED | 2 (TEST-3008, TEST-3009) |
+
+- The 8 probes ran on a disposable `rova_audit_f` database with synthetic rows. The database and its data were thrown away when the run ended. A PASS means the server behaved as the code reading predicted; it does not mean the experience is acceptable.
+- Two earlier runs failed because of mistakes in my own probe code. I fixed the probes and re-ran them, and the record says so.
+
+## Not verified
+
+- **Real coverage per launch area:** catalogue density, photo and opening-hours coverage. The catalogue dump is in a private repository (TEST-3008 BLOCKED), so I used the repository's own documented counts, including 0 photos.
+- **Android empty and editorial states:** not run, because there is no Android SDK here (TEST-3009 BLOCKED). Android behaviour comes from reading code.
+- **Loading Wikimedia photos directly in the app:** whether this is acceptable at production volume is a hypothesis I did not check.
+- **Shared or production databases:** not contacted.
+
+Nothing was seeded or committed. No paid provider was called, and the Android, backend and contract sources are unchanged from the audited commit. The secret scan found 0 matches. Hidden Gems seeding needs are recorded separately in section 9 of the main report and in `hidden-gems/F.md`, and are left out of every count above.
