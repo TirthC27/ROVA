@@ -284,8 +284,8 @@ fun ApplicationDto.toDomain(): CreatorApplication = CreatorApplication(
 fun CreatorApplicationDraft.toDto(): ApplicationCreateDto = ApplicationCreateDto(
     fullName = fullName,
     contactEmail = contactEmail,
-    instagramHandle = instagramHandle?.takeIf { it.isNotBlank() },
-    xHandle = xHandle?.takeIf { it.isNotBlank() },
+    instagramHandle = instagramHandle,
+    xHandle = xHandle,
     audienceRange = audienceRange.toDto(),
     acceptedTermsVersion = acceptedTermsVersion,
 )

@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -56,12 +55,9 @@ import com.rova.core.location.LocationPermissionState
 import com.rova.core.location.LocationPermissions
 import com.rova.core.navigation.RovaNavigator
 
-/** True when the OS needs a runtime prompt for notifications (Android 13+). */
-private val notificationsNeedPrompt: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-
+/** Notifications need the POST_NOTIFICATIONS runtime prompt on every supported version (minSdk 33). */
 private fun notificationsGranted(context: Context): Boolean =
-    !notificationsNeedPrompt ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
 /**
  * INV-SET-03. Permission prompts are requested from this screen with
@@ -100,11 +96,9 @@ fun SetupPermissionsScreen(navigator: RovaNavigator, viewModel: SetupPermissions
 
     SetupPermissionsContent(
         state = state,
-        notificationsApplicable = notificationsNeedPrompt,
+        notificationsApplicable = true,
         onRequestLocation = { locationLauncher.launch(LocationPermissions.FOREGROUND) },
-        onRequestNotifications = {
-            if (notificationsNeedPrompt) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        },
+        onRequestNotifications = { notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
         onOpenSettings = openSettings,
         onFinish = viewModel::finish,
         onBack = navigator::back,
@@ -135,7 +129,7 @@ internal fun SetupPermissionsContent(
                     Text(
                         stringResource(R.string.setup_not_now),
                         style = RovaTheme.typography.label.copy(textDecoration = TextDecoration.Underline),
-                        color = RovaTheme.colors.primary,
+                        color = RovaTheme.colors.textAccent,
                     )
                 }
             }
@@ -273,6 +267,6 @@ private fun SmallOutlinedAction(label: String, a11yLabel: String?, onClick: () -
             .heightIn(min = 48.dp)
             .then(if (a11yLabel != null) Modifier.semantics { contentDescription = a11yLabel } else Modifier),
     ) {
-        Text(label, style = RovaTheme.typography.label, color = RovaTheme.colors.primary)
+        Text(label, style = RovaTheme.typography.label, color = RovaTheme.colors.textAccent)
     }
 }

@@ -5911,17 +5911,12 @@ components:
           format: email
           title: Contact Email
         instagram_handle:
-          anyOf:
-          - type: string
-            pattern: ^@?[A-Za-z0-9._]{1,30}$|^https://(www\.)?(instagram\.com|x\.com|twitter\.com)/[A-Za-z0-9._]{1,30}/?$
-          - type: 'null'
+          type: string
+          pattern: ^(@?[A-Za-z0-9._]{1,30}|https://(www[.])?instagram[.]com/[A-Za-z0-9._]{1,30}/?)$
           title: Instagram Handle
-          description: '@username or profile link'
         x_handle:
-          anyOf:
-          - type: string
-            pattern: ^@?[A-Za-z0-9._]{1,30}$|^https://(www\.)?(instagram\.com|x\.com|twitter\.com)/[A-Za-z0-9._]{1,30}/?$
-          - type: 'null'
+          type: string
+          pattern: ^(@?[A-Za-z0-9_]{1,15}|https://(www[.])?(x|twitter)[.]com/[A-Za-z0-9_]{1,15}/?)$
           title: X Handle
         audience_range:
           type: string
@@ -5943,6 +5938,8 @@ components:
       required:
       - full_name
       - contact_email
+      - instagram_handle
+      - x_handle
       - audience_range
       - accepted_terms_version
       title: ApplicationCreate

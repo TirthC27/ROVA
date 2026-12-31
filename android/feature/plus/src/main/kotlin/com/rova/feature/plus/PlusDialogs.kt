@@ -150,10 +150,10 @@ private fun FeatureRows(first: PlusFeature?, onArt: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 12.dp)) {
         orderedFeatures(first).forEach { feature ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(featureIcon(feature), contentDescription = null, tint = if (onArt) Color.White else RovaTheme.colors.textAccent, modifier = Modifier.size(22.dp))
+                Icon(featureIcon(feature), contentDescription = null, tint = if (onArt) RovaTheme.colors.onScrim else RovaTheme.colors.textAccent, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.size(14.dp))
                 Text(featureLabel(feature), style = if (onArt) RovaTheme.typography.technical else RovaTheme.typography.body,
-                    color = if (onArt) Color.White else RovaTheme.colors.textPrimary)
+                    color = if (onArt) RovaTheme.colors.onScrim else RovaTheme.colors.textPrimary)
             }
         }
     }
@@ -275,7 +275,7 @@ fun PlusPlansDialog(navigator: RovaNavigator, viewModel: PlusPlansViewModel = hi
             )))
             Box(Modifier.align(Alignment.TopCenter).padding(top = 8.dp)) { RovaPlusLockup(height = 24.dp) }
             Box(Modifier.align(Alignment.BottomCenter).padding(5.dp).fillMaxWidth()
-                .background(Color(0xDB422615), RovaTheme.shapes.medium).padding(horizontal = 18.dp)) {
+                .background(RovaTheme.colors.photoShade.copy(.88f), RovaTheme.shapes.medium).padding(horizontal = 18.dp)) {
                 FeatureRows(null, onArt = true)
             }
         }

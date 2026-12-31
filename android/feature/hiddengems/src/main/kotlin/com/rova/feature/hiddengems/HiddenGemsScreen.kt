@@ -100,7 +100,7 @@ fun HiddenGemsScreen(navigator: RovaNavigator, viewModel: HiddenGemsViewModel = 
                 buildAnnotatedString {
                     append(stringResource(R.string.hidden_gems_title_line1))
                     append("\n")
-                    withStyle(SpanStyle(color = RovaTheme.colors.primary)) { append(stringResource(R.string.hidden_gems_title_line2)) }
+                    withStyle(SpanStyle(color = if (RovaTheme.colors.isDark) RovaTheme.colors.textPrimary else RovaTheme.colors.primary)) { append(stringResource(R.string.hidden_gems_title_line2)) }
                 },
                 style = RovaTheme.typography.display,
                 color = RovaTheme.colors.textPrimary,

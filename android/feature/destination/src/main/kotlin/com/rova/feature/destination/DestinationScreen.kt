@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rova.core.brand.RovaWordmark
 import com.rova.core.designsystem.component.RovaBackground
@@ -58,13 +59,13 @@ import com.rova.core.maps.MapPin
 import com.rova.core.maps.MapSource
 import com.rova.core.maps.RovaMapContent
 import com.rova.core.maps.ui.RovaMap
-import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.CrowdCondition
 import com.rova.core.model.Destination
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.Photo
 import com.rova.core.ui.UiStateContent
+import java.time.Instant
 
 data class DestinationActions(
     val onBack: () -> Unit,
@@ -78,6 +79,11 @@ data class DestinationActions(
 @Composable
 fun DestinationRouteScreen(actions: DestinationActions, viewModel: DestinationViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Re-evaluates crowd expiry after the screen was stopped (device sleep); sends no request.
+    LifecycleStartEffect(Unit) {
+        viewModel.onStart()
+        onStopOrDispose { }
+    }
     val context = LocalContext.current
     val wishlistFailed = stringResource(R.string.destination_wishlist_failed)
     val noNavApp = stringResource(R.string.destination_no_navigation_app)
@@ -117,6 +123,7 @@ fun DestinationRouteScreen(actions: DestinationActions, viewModel: DestinationVi
                 DestinationContent(
                     preview = preview,
                     destination = destination,
+                    crowdNow = state.crowdNow,
                     actions = actions,
                     onNavigate = { uri ->
                         try {
@@ -146,7 +153,13 @@ fun DestinationRouteScreen(actions: DestinationActions, viewModel: DestinationVi
 }
 
 @Composable
-private fun DestinationContent(preview: String?, destination: Destination, actions: DestinationActions, onNavigate: (String) -> Unit) {
+private fun DestinationContent(
+    preview: String?,
+    destination: Destination,
+    crowdNow: Instant,
+    actions: DestinationActions,
+    onNavigate: (String) -> Unit,
+) {
     val c = RovaTheme.colors
     val t = RovaTheme.typography
     val point = destination.location
@@ -218,11 +231,11 @@ private fun DestinationContent(preview: String?, destination: Destination, actio
                     Column(Modifier.fillMaxWidth().weight(1f).background(c.surfaceCard, RoundedCornerShape(14.dp))
                         .padding(horizontal = 12.dp), verticalArrangement = Arrangement.SpaceEvenly) {
                         Text(stringResource(R.string.destination_crowd_now), style = t.label)
-                        val level = crowdDisplay(destination.crowd).level
+                        val level = crowdDisplay(destination.crowd, crowdNow).level
                         Meter(level, Modifier.fillMaxWidth().height(if (compact) 15.dp else 20.dp))
                         Text(if (level == null) LevelLabel(null) else stringResource(R.string.crowd_category, LevelLabel(level)),
                             style = t.titleSmall, color = if (level == CrowdLevel.HIGH) RovaTheme.semantic.error else c.textPrimary)
-                        CrowdStatus(destination.crowd)
+                        CrowdStatus(destination.crowd, crowdNow)
                     }
                     Row(Modifier.fillMaxWidth().height(48.dp).clickable { actions.onCrowdInsights(destination.id) },
                         verticalAlignment = Alignment.CenterVertically) {
@@ -238,7 +251,7 @@ private fun DestinationContent(preview: String?, destination: Destination, actio
                     Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp))) {
                         val source = preview?.let { MapSource.OfflinePackageSource(it) } ?: MapSource.ConfiguredOnline
                         DestinationMap(RovaMapContent(source = source, pins = listOf(MapPin(destination.id, point, destination.name,
-                            crowdDisplay(destination.crowd).level, true))), MapCamera.Center(point, 12.0), preview,
+                            crowdDisplay(destination.crowd, crowdNow).level, true))), MapCamera.Center(point, 12.0), preview,
                             onRetry = { actions.onViewOnMap(destination.id) },
                             previewTap = { actions.onViewOnMap(destination.id) })
                     }
@@ -272,7 +285,7 @@ private fun DestinationContent(preview: String?, destination: Destination, actio
             if (destination.related.isNotEmpty()) {
                 Text(stringResource(R.string.destination_related), inner, style = t.titleSmall)
                 LazyRow(modifier = inner, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(destination.related, key = { it.id }) { RelatedDestinationCard(it, cardWidth, compact) { actions.onRelated(it.id) } }
+                    items(destination.related, key = { it.id }) { RelatedDestinationCard(it, cardWidth, compact, crowdNow) { actions.onRelated(it.id) } }
                 }
             }
         }
@@ -311,20 +324,20 @@ private fun Footsteps() {
 }
 
 @Composable
-internal fun CrowdStatus(crowd: CrowdCondition?) {
-    if (crowdDisplay(crowd).level == null) return
-    val status = when {
-        crowdDisplay(crowd).stale -> R.string.crowd_stale
-        crowd?.classification == CrowdClassification.ESTIMATED -> R.string.crowd_estimate
-        crowd?.classification == CrowdClassification.PREDICTED -> R.string.crowd_prediction
-        else -> return
-    }
+internal fun CrowdStatus(crowd: CrowdCondition?, now: Instant) {
+    val status = crowdStatusText(crowdDisplay(crowd, now), crowd?.classification) ?: return
     Text(stringResource(status), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
 }
 
 @Composable
-internal fun RelatedDestinationCard(item: DestinationSummary, width: androidx.compose.ui.unit.Dp, compact: Boolean, onClick: () -> Unit) {
-    val level = crowdDisplay(item.crowd).level
+internal fun RelatedDestinationCard(
+    item: DestinationSummary,
+    width: androidx.compose.ui.unit.Dp,
+    compact: Boolean,
+    now: Instant,
+    onClick: () -> Unit,
+) {
+    val level = crowdDisplay(item.crowd, now).level
     Column(Modifier.width(width).clip(RoundedCornerShape(14.dp)).background(RovaTheme.colors.surfaceCard).clickable(onClick = onClick)) {
         PlacePhoto(item.coverPhoto, item.name, Modifier.fillMaxWidth().aspectRatio(if (compact) 2.03f else 1.76f).clip(RoundedCornerShape(14.dp)))
         Column(Modifier.fillMaxWidth().height(53.dp).padding(horizontal = 9.dp), verticalArrangement = Arrangement.SpaceEvenly) {

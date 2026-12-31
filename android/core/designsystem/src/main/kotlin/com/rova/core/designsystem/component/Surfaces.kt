@@ -1,6 +1,7 @@
 package com.rova.core.designsystem.component
 
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -150,10 +151,13 @@ fun RovaCompactDialog(
 @Composable
 fun RovaBackground(modifier: Modifier = Modifier, illustrated: Boolean = false, content: @Composable () -> Unit) {
     val colors = RovaTheme.colors
+    // One opaque fill: the gradient stops are composited over the background up front, so an
+    // illustrated screen does not paint every pixel twice.
     val fill = if (illustrated) Modifier.background(Brush.verticalGradient(listOf(
-        colors.background, colors.surface.copy(alpha = .95f), colors.background, colors.surface.copy(alpha = .75f), colors.background,
-    ))) else Modifier
-    Box(modifier.fillMaxSize().background(colors.background).then(fill)) {
+        colors.background, colors.surface.copy(alpha = .95f).compositeOver(colors.background), colors.background,
+        colors.surface.copy(alpha = .75f).compositeOver(colors.background), colors.background,
+    ))) else Modifier.background(colors.background)
+    Box(modifier.fillMaxSize().then(fill)) {
         if (illustrated) CornerContours()
         content()
     }

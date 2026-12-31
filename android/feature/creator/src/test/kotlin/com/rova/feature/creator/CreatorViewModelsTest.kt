@@ -81,6 +81,7 @@ class CreatorViewModelsTest {
         vm.onFullName("Asha Rao")
         vm.onEmail("asha@example.org")
         vm.onInstagram("@asha.travels")
+        vm.onX("@asha_r")
         vm.onAudience(AudienceRange.FROM_10K_TO_50K)
         vm.onTermsAccepted(true)
     }
@@ -124,11 +125,23 @@ class CreatorViewModelsTest {
         val empty = CreatorApplicationForm()
         assertTrue(ApplicationField.SOCIAL_REQUIRED in empty.errors())
         assertTrue(ApplicationField.TERMS in empty.errors())
-        val ok = CreatorApplicationForm("Asha Rao", "asha@example.org", "", "https://x.com/asha_r", AudienceRange.UNDER_1K, true)
+        val ok = CreatorApplicationForm("Asha Rao", "asha@example.org", "asha", "https://x.com/asha_r", AudienceRange.UNDER_1K, true)
         assertTrue(ok.errors().isEmpty())
+        assertTrue(ApplicationField.X in ok.copy(x = "").errors())
+        assertTrue(ApplicationField.X in ok.copy(x = "https://instagram.com/asha").errors())
+        assertTrue(ApplicationField.INSTAGRAM in ok.copy(instagram = "https://x.com/asha").errors())
         assertTrue(ApplicationField.INSTAGRAM in ok.copy(instagram = "not a handle!").errors())
         assertTrue(CreatorApplicationForm.isHandle("@asha.travels"))
         assertFalse(CreatorApplicationForm.isHandle("@" + "a".repeat(31)))
+    }
+
+    @Test
+    fun interruptedDraftRestoresAllFieldsAndRequiresFreshConsent() {
+        val saved = SavedStateHandle()
+        val original = CreatorApplicationViewModel(Creators(), saved)
+        filled(original)
+        val restored = CreatorApplicationViewModel(Creators(), saved)
+        assertEquals(original.state.value.form.copy(termsAccepted = false), restored.state.value.form)
     }
 
     @Test
@@ -143,7 +156,7 @@ class CreatorViewModelsTest {
         val (draft, key) = repo.applied.single()
         assertEquals("2026-12", draft.acceptedTermsVersion)
         assertEquals("@asha.travels", draft.instagramHandle)
-        assertEquals(null, draft.xHandle)
+        assertEquals("@asha_r", draft.xHandle)
         assertNotNull(key)
         assertTrue(vm.state.value.submitted)
     }

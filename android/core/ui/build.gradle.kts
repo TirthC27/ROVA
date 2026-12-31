@@ -19,6 +19,7 @@ dependencies {
     implementation(project(":core:network"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.coil.compose)
+    implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation(project(":core:session"))
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

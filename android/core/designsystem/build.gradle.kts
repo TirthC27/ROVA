@@ -25,6 +25,8 @@ dependencies {
     api(libs.androidx.compose.material3)
     api(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.core.ktx)
+    // RovaArtwork decodes bundled art off the main thread (already packaged by :app and :core:ui).
+    implementation(libs.coil.compose)
     // Token file parsing only (JSON element API, no compiler plugin needed).
     implementation(libs.kotlinx.serialization.json)
 

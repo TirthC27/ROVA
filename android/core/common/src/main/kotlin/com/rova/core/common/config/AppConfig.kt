@@ -36,13 +36,21 @@ enum class BuildEnvironment {
 
     /** Release build. LIVE mode only; production endpoints need owner approval. */
     RELEASE,
+
+    /**
+     * Release-like local performance build (`demoPerf`: R8, profileable, debug-signed).
+     * DEMO mode only; never distributed.
+     */
+    PERF,
 }
 
 /**
  * Application environment (ADR-A013).
  *
- * - [DEMO]: in-app demo backend with clearly labelled simulated Goa data, test accounts and
- *   simulated purchases. Only the `demoDebug` variant exists; it can never be a release build.
+ * - [DEMO]: Kiro Cloud's demo backend (configured per build) with clearly labelled simulated Goa
+ *   data, test accounts and simulated purchases. Only the `demoDebug` and `demoPerf` variants
+ *   exist; `demoPerf` is a local, debug-signed performance build, so no demo variant can ever be
+ *   a release build.
  * - [LIVE]: real backend, authentication, payments and notifications only. No demo fallbacks.
  */
 enum class AppMode { DEMO, LIVE }

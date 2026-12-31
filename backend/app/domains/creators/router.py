@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, Query, Request
 from fastapi.responses import JSONResponse
-from pydantic import EmailStr, Field, field_validator, model_validator
+from pydantic import EmailStr, Field, field_validator
 from sqlalchemy import and_, func, or_, select
 
 from app.core.config import get_settings
@@ -37,29 +37,25 @@ E = {
     503: {"model": ErrorResponse},
 }
 AudienceRange = Literal["under_1k", "1k_10k", "10k_50k", "50k_100k", "100k_500k", "500k_plus"]
-_HANDLE = r"^@?[A-Za-z0-9._]{1,30}$|^https://(www\.)?(instagram\.com|x\.com|twitter\.com)/[A-Za-z0-9._]{1,30}/?$"
+_IG = r"^(@?[A-Za-z0-9._]{1,30}|https://(www[.])?instagram[.]com/[A-Za-z0-9._]{1,30}/?)$"
+_X = r"^(@?[A-Za-z0-9_]{1,15}|https://(www[.])?(x|twitter)[.]com/[A-Za-z0-9_]{1,15}/?)$"
 
 
 class ApplicationCreate(ApiModel):
     full_name: str = Field(min_length=2, max_length=120)
     contact_email: EmailStr
-    instagram_handle: str | None = Field(default=None, pattern=_HANDLE, description="@username or profile link")
-    x_handle: str | None = Field(default=None, pattern=_HANDLE)
+    instagram_handle: str = Field(pattern=_IG)
+    x_handle: str = Field(pattern=_X)
     audience_range: AudienceRange = Field(description="Total follower range across the profiles given")
     accepted_terms_version: str = Field(min_length=1, max_length=32)
 
-    @model_validator(mode="after")
-    def _one_social(self) -> ApplicationCreate:
-        if not (self.instagram_handle or self.x_handle):
-            raise ValueError("At least one social profile is required.")
-        return self
-
     @field_validator("instagram_handle", "x_handle")
     @classmethod
-    def _normalise(cls, v: str | None) -> str | None:
-        if not v:
-            return None
-        return v.rstrip("/").rsplit("/", 1)[-1].lstrip("@").lower()
+    def _normalise(cls, v: str) -> str:
+        name = v.rstrip("/").rsplit("/", 1)[-1].lstrip("@").lower()
+        if name.startswith(".") or name.endswith(".") or ".." in name:
+            raise ValueError("Invalid profile name")
+        return name
 
 
 class Application(ApiModel):

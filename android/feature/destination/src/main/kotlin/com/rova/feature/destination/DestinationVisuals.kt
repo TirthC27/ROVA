@@ -136,6 +136,9 @@ internal fun Landscape(modifier: Modifier) {
     }
 }
 
+/** The hero loads the original photo only when both its slot and the photo are wider than this; otherwise the thumbnail. */
+private const val FULL_PHOTO_MIN_PX = 1280
+
 @Composable
 internal fun PlacePhoto(photo: Photo?, name: String, modifier: Modifier, highQuality: Boolean = false) {
     Box(modifier.background(RovaTheme.colors.surfaceSecondary)) {
@@ -144,9 +147,15 @@ internal fun PlacePhoto(photo: Photo?, name: String, modifier: Modifier, highQua
         if (photo != null) {
             val image = com.rova.core.ui.destinationImage(photo.url, photo.thumbnailUrl)
             var fallback by remember(photo) { mutableStateOf(false) }
-            AsyncImage(model = if (highQuality && !fallback && !image.startsWith("file:")) photo.url else image,
-                onError = { fallback = true },
-                contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (highQuality) BoxWithConstraints(Modifier.fillMaxSize()) {
+                val original = !fallback && !image.startsWith("file:") &&
+                    constraints.maxWidth > FULL_PHOTO_MIN_PX && (photo.width ?: 0) > FULL_PHOTO_MIN_PX
+                AsyncImage(model = if (original) photo.url else image,
+                    onError = { fallback = true },
+                    contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                AsyncImage(model = image, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
         }
     }
 }

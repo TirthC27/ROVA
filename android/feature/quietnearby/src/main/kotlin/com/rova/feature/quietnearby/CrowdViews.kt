@@ -24,13 +24,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.rova.core.designsystem.R as DsR
 import com.rova.core.designsystem.component.CrowdBadge
-import com.rova.core.designsystem.component.RovaCrowdMeter
+import androidx.compose.ui.unit.sp
 import com.rova.core.model.CrowdLevel
 import com.rova.core.designsystem.component.RovaPillTag
 import com.rova.core.designsystem.component.RovaTagStyle
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.ConfidenceLevel
+import com.rova.core.model.CrowdBasis
+import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
+import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -45,45 +48,93 @@ internal fun CrowdSummary(condition: CrowdCondition?, modifier: Modifier = Modif
     val facts = crowdFacts(condition)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (facts.level != null) {
+            // Same expiry timer as reading(), so an open sheet drops the level at valid_until.
+            val expired = androidx.compose.runtime.produceState(false, condition) {
+                value = false
+                val until = condition?.validUntil ?: return@produceState
+                kotlinx.coroutines.delay(java.time.Duration.between(java.time.Instant.now(), until).toMillis().coerceAtLeast(0) + 1)
+                value = true
+            }
+            if (!expired.value && condition?.currentLevelAt(java.time.Instant.now()) != null) {
                 CrowdBadge(condition)
             } else {
                 RovaPillTag(stringResource(R.string.qn_crowd_unavailable), style = RovaTagStyle.Surface)
             }
-            facts.confidence?.let { RovaPillTag(confidenceLabel(it), style = RovaTagStyle.Muted) }
+            facts.confidence?.takeUnless { facts.stale }?.let { RovaPillTag(confidenceLabel(it), style = RovaTagStyle.Muted) }
         }
         CrowdFootnote(facts)
     }
 }
 
-@Composable
-private fun levelLabel(level: CrowdLevel?): String = stringResource(
-    when (level) {
-        CrowdLevel.LOW -> DsR.string.rova_ds_crowd_low
-        CrowdLevel.MODERATE -> DsR.string.rova_ds_crowd_moderate
-        CrowdLevel.HIGH -> DsR.string.rova_ds_crowd_high
-        CrowdLevel.UNKNOWN, null -> R.string.qn_crowd_unavailable
-    },
-)
+// The API supplies only low / moderate / high. Reserve the extremes for explicit intensities.
+internal fun segmentCount(level: CrowdLevel?, intensity: Int? = null): Int =
+    intensity?.takeIf { it in -2..2 }?.plus(3) ?: when (level) {
+        CrowdLevel.LOW -> 2
+        CrowdLevel.MODERATE -> 3
+        CrowdLevel.HIGH -> 4
+        else -> 0
+    }
 
-/** Frosted crowd panel on the hero photo (reference: "High Crowd" with the bar gauge). */
+internal data class Reading(val count: Int, val label: String, val color: Color, val source: String?)
+
+@Composable
+internal fun reading(condition: CrowdCondition?): Reading {
+    val expired = androidx.compose.runtime.produceState(false, condition) {
+        value = false
+        val until = condition?.validUntil ?: return@produceState
+        kotlinx.coroutines.delay(java.time.Duration.between(java.time.Instant.now(), until).toMillis().coerceAtLeast(0) + 1)
+        value = true
+    }
+    val facts = crowdFacts(condition)
+    val now = java.time.Instant.now()
+    val expiredNow = expired.value || condition?.validUntil?.let { now.isAfter(it) } == true
+    val count = crowdMeterCount(condition, expiredNow, now)
+    val semantic = RovaTheme.semantic
+    val color = when (count) {
+        1, 2 -> semantic.crowdLow
+        3 -> semantic.crowdModerate
+        4 -> RovaTheme.colors.primaryStrong
+        5 -> semantic.crowdHigh
+        else -> RovaTheme.colors.textSecondary
+    }
+    val source = crowdSourceLabel(condition, expiredNow)
+    return Reading(count, listOf("No data", "Very quiet", "Quiet", "Moderate", "Busy", "Very busy")[count], color, source)
+}
+
+/** Where a shown level comes from. No live-data threshold exists, so no reading is called live. */
+internal fun crowdSourceLabel(condition: CrowdCondition?, expired: Boolean): String? {
+    if (condition == null || !condition.isUsable || condition.validUntil == null) return null
+    return when {
+        expired -> "Expired"
+        condition.basis == CrowdBasis.SIMULATED -> "Demo"
+        condition.classification == CrowdClassification.PREDICTED ||
+            condition.basis == CrowdBasis.HISTORICAL_MODEL -> "Typical"
+        condition.classification == CrowdClassification.OBSERVED && condition.basis == CrowdBasis.AUTHORIZED_SOURCE -> "Observed"
+        condition.classification == CrowdClassification.ESTIMATED && condition.basis == CrowdBasis.ROVA_CONTRIBUTOR_SAMPLE -> "Estimated"
+        else -> null
+    }
+}
+
+internal fun crowdMeterCount(condition: CrowdCondition?, expired: Boolean, now: Instant): Int =
+    if (expired || condition?.currentLevelAt(now) == null) 0 else segmentCount(condition.level)
+
 @Composable
 internal fun HeroCrowdBadge(condition: CrowdCondition?, compact: Boolean = false) {
-    val facts = crowdFacts(condition)
-    val text = levelLabel(facts.level)
-    Column(
-        Modifier
-            .background(Color.Black.copy(alpha = 0.48f), RoundedCornerShape(16.dp))
-            .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
-            .padding(horizontal = 10.dp, vertical = 8.dp)
-            .semantics(mergeDescendants = true) { contentDescription = text },
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Outlined.Groups, contentDescription = null, tint = RovaTheme.colors.onScrim, modifier = Modifier.size(18.dp))
-            Text(text, style = RovaTheme.typography.label, color = RovaTheme.colors.onScrim)
+    val reading = reading(condition)
+    Row(Modifier.background(Color.Black.copy(.74f), RoundedCornerShape(11.dp))
+        .padding(horizontal = 9.dp, vertical = 5.dp).semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column {
+            Text(reading.label, color = Color.White, fontSize = 12.sp, lineHeight = 14.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            reading.source?.let { Text(it, color = Color.White.copy(.87f), fontSize = 10.sp, lineHeight = 11.sp) }
         }
-        facts.level?.let { RovaCrowdMeter(it, barWidth = 7.dp, maxHeight = if (compact) 12.dp else 17.dp, emptyColor = Color.White.copy(alpha = 0.45f)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            repeat(5) { index ->
+                androidx.compose.foundation.layout.Box(Modifier.size(if (compact) 9.dp else 11.dp, 4.dp)
+                    .background(if (index < reading.count) reading.color else Color.White.copy(.32f), RoundedCornerShape(50)))
+            }
+        }
     }
 }
 
@@ -100,22 +151,6 @@ internal fun CrowdFactsLine(condition: CrowdCondition?, modifier: Modifier = Mod
     )
     if (parts.isNotEmpty()) {
         Text(parts.joinToString(" · "), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary, modifier = modifier)
-    }
-}
-
-/** Gauge plus level for compact cards (reference Nearby Favourites: bars and "High"). */
-@Composable
-internal fun CompactCrowd(condition: CrowdCondition?) {
-    val facts = crowdFacts(condition)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        facts.level?.let { RovaCrowdMeter(it, barWidth = 2.dp, maxHeight = 12.dp) }
-        val label = when (facts.level) {
-            CrowdLevel.LOW -> R.string.qn_short_low
-            CrowdLevel.MODERATE -> R.string.qn_short_moderate
-            CrowdLevel.HIGH -> R.string.qn_short_high
-            else -> R.string.qn_crowd_unavailable
-        }
-        Text(stringResource(label), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textPrimary, maxLines = 2)
     }
 }
 

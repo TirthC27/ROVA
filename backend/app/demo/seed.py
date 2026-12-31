@@ -62,6 +62,7 @@ TIP_MEDIA = {
     "ATM queue at weekends": ("Sunset_at_Agonda_Beach.jpg", "Mahabalaindia", "4.0"),
 }
 KEEP = {
+    "reward_catalogue",
     "alembic_version",
     "plans",
     "destination_categories",
@@ -72,19 +73,19 @@ KEEP = {
 }
 DEMO_SOURCE = dict(
     key="rova-demo-simulation",
-    name="ROVA demo (simulated)",
+    name="ROVA private test",
     kind="community",
-    license_name="Simulated demo data",
-    attribution_text="Simulated demo data - not real activity",
+    license_name="Test data",
+    attribution_text="Test data - not real activity",
     is_simulated=True,
 )
 DEMO_TERMS = "DEMO-DRAFT-NOT-APPROVED"
 ACCOUNTS = [  # key, display name, plus?, creator?, onboarding done?
-    ("traveller", "Asha (demo)", False, False, True),
-    ("plus", "Rohan (demo)", True, False, True),
-    ("creator", "Tirth (demo)", False, True, True),
+    ("traveller", "Asha", False, False, True),
+    ("plus", "Rohan", True, False, True),
+    ("creator", "Tirth", False, True, True),
     ("newcomer", None, False, False, False),
-    ("admin", "Moderator (demo)", False, False, True),
+    ("admin", "Moderator", False, False, True),
 ]
 CONSENTS = ("community_sharing", "crowd_alerts", "push_notifications")
 
@@ -247,7 +248,7 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
     session.add(UserRole(user_id=acc["admin"], role="admin"))
     community = [
         await _user(
-            session, f"community-{i:03d}", f"Traveller {i:03d} (demo)", True, created_days_ago=rng.randint(1, 12)
+            session, f"community-{i:03d}", f"Traveller {i:03d}", True, created_days_ago=rng.randint(1, 12)
         )
         for i in range(60)
     ]
@@ -279,6 +280,7 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
         full_name="Tirth Demo",
         contact_email="creator@demo.invalid",
         instagram_handle="rova.demo.creator",
+        x_handle="rova_creator",
         audience_range="10k_50k",
         terms_version=DEMO_TERMS,
     )
@@ -313,7 +315,7 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
         session.add(
             CreatorApplication(
                 user_id=uid,
-                full_name="Applicant (demo)",
+                full_name="Applicant",
                 contact_email="applicant@demo.invalid",
                 x_handle="rova_demo_applicant",
                 audience_range="1k_10k",
@@ -461,7 +463,7 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
         acc["traveller"],
         "crowd_alert",
         "Cola Beach is quiet right now",
-        "Crowds are lower than usual (simulated demo data).",
+        "Crowds are lower than usual (test data).",
         deep_link=f"rova://destinations/{dest_ids.get('Cola Beach')}",
         dedupe_key="demo-1",
     )
@@ -479,7 +481,7 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
         acc["plus"],
         "subscription",
         "Welcome to ROVA Plus",
-        "Hidden Gems, 3D terrain and crowd forecasts are unlocked (simulated payment).",
+        "Hidden Gems, 3D terrain and crowd forecasts are unlocked (test payment).",
         deep_link="rova://plus",
         dedupe_key="demo-3",
     )

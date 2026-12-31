@@ -29,7 +29,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.rova.core.brand.*
 import com.rova.core.designsystem.theme.RovaTheme
-import com.rova.core.designsystem.theme.RovaPalettes
 import com.rova.core.network.dto.*
 import com.rova.core.ui.AtlasLandscape
 import com.rova.core.ui.LeafPrint
@@ -60,7 +59,7 @@ fun RewardCatalogue(
     redeem: (RewardDto, String?, List<List<Uri>>?) -> Unit,
 ) {
     val c = RovaTheme.colors
-    val paper = if (c.isDark) c.background else RovaPalettes.BeachLight.background
+    val paper = c.background
     val type = RovaTheme.typography
     var detail by remember { mutableStateOf<RewardDto?>(null) }
     var history by remember { mutableStateOf(false) }
@@ -166,7 +165,7 @@ private fun Product(code: String, modifier: Modifier) {
 private fun RewardDialog(close: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val c = RovaTheme.colors
     Dialog(onDismissRequest = close) {
-        Surface(shape = RoundedCornerShape(26.dp), color = if (c.isDark) c.surface else RovaPalettes.BeachLight.background,
+        Surface(shape = RoundedCornerShape(26.dp), color = c.surfaceCard,
             contentColor = c.textPrimary) {
             Column(Modifier.fillMaxWidth().atlasPaper(c.primary).verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }

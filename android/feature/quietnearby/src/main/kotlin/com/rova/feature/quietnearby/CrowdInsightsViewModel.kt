@@ -79,6 +79,8 @@ class CrowdInsightsViewModel @Inject constructor(
     private var serverDenied = false
     private var forecastJob: Job? = null
     private var placeJob: Job? = null
+    /** Latest `/crowds/conditions` value; wins over the detail's embedded crowd, whichever arrives first. */
+    private var liveCrowd: CrowdCondition? = null
 
     init {
         loadPlace()
@@ -114,11 +116,9 @@ class CrowdInsightsViewModel @Inject constructor(
                     is DataResult.Success -> {
                         val d = result.data
                         _state.update { current ->
-                            // Keep a fresher /crowds/conditions value once it has arrived.
-                            val known = (current.place as? UiState.Content)?.data?.crowd
                             current.copy(
                                 place = UiState.Content(
-                                    InsightsPlace(d.name, known ?: d.crowd, d.openingHours.timezone),
+                                    InsightsPlace(d.name, liveCrowd ?: d.crowd, d.openingHours.timezone),
                                     result.freshness,
                                 ),
                             )
@@ -133,6 +133,7 @@ class CrowdInsightsViewModel @Inject constructor(
         viewModelScope.launch {
             val conditions = crowd.conditions(listOf(destinationId))
             val current = (conditions as? DataResult.Success)?.data?.get(destinationId) ?: return@launch
+            liveCrowd = current
             _state.update { s ->
                 val place = (s.place as? UiState.Content) ?: return@update s
                 s.copy(place = place.copy(data = place.data.copy(crowd = current)))

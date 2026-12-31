@@ -203,15 +203,8 @@ private fun LoadingGrid() {
 
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        singleLine = true,
-        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-        placeholder = { Text(stringResource(R.string.wishlist_search_hint)) },
-        shape = RovaTheme.shapes.pill,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = RovaTheme.spacing.md, vertical = RovaTheme.spacing.sm),
-    )
+    com.rova.core.ui.RovaSearchPill(stringResource(R.string.wishlist_search_hint),
+            query = query, onQueryChange = onQueryChange)
 }
 
 @Composable

@@ -277,6 +277,7 @@ APP = {
     "full_name": "Tirth Test",
     "contact_email": "tirth@example.com",
     "instagram_handle": "@tirth.travels",
+    "x_handle": "@tirth_travels",
     "audience_range": "10k_50k",
     "accepted_terms_version": "2026-12",
 }
@@ -292,6 +293,10 @@ async def test_application_requires_published_terms_and_social(client, session):
     r = await client.post("/api/v1/creators/applications", json=APP, headers=u["headers"])
     assert r.status_code == 503 and r.json()["code"] == "creator_terms_not_published"
     await _publish_terms(session)
+    for key, value in (("x_handle", None), ("x_handle", "https://instagram.com/asha"),
+                       ("instagram_handle", "https://x.com/asha"), ("instagram_handle", "a..b")):
+        response = await client.post("/api/v1/creators/applications", json={**APP, key: value}, headers=u["headers"])
+        assert response.status_code == 422
     bad = {**APP, "instagram_handle": None}
     assert (await client.post("/api/v1/creators/applications", json=bad, headers=u["headers"])).status_code == 422
     r = await client.post("/api/v1/creators/applications", json=APP, headers=u["headers"])

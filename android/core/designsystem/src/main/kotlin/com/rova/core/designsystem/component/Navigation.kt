@@ -87,7 +87,7 @@ fun RowScope.RovaNavigationItem(
     modifier: Modifier = Modifier,
     selectedIcon: ImageVector = icon,
 ) {
-    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 340
+    val narrow = RovaTheme.windowSize.width < 340.dp
     val colors = RovaTheme.colors
     val motion = RovaTheme.motion
     val container by animateColorAsState(

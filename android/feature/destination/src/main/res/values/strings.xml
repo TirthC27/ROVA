@@ -8,7 +8,7 @@
     <string name="destination_navigate">Navigate</string>
     <!-- Interim copy below (A-COPY-06, A-COPY-07, A-INV-04): not drawn in the reference. -->
     <string name="destination_crowd_unavailable">Crowd data unavailable</string>
-    <string name="destination_crowd_simulated">Simulated</string>
+    <string name="destination_crowd_simulated">Test data</string>
     <string name="destination_crowd_as_of">As of %1$s</string>
     <string name="destination_crowd_stale_as_of">Out of date. Last update %1$s</string>
     <string name="destination_hours">Opening hours</string>

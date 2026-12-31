@@ -38,7 +38,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rova.core.brand.RovaBrandLockup
 import com.rova.core.designsystem.theme.RovaTheme
-import com.rova.core.designsystem.theme.RovaPalettes
 import com.rova.core.entitlements.FeatureAccess
 import com.rova.core.maps.*
 import com.rova.core.maps.offline.LocalPlace
@@ -51,7 +50,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 private val com.rova.core.designsystem.theme.RovaColors.viewerSurface
-    get() = if (isDark) surface else RovaPalettes.BeachLight.background
+    get() = if (isDark) surface else background
 
 @Composable
 internal fun OfflineViewer(pkg: InstalledPackage, state: ViewerState, vm: OfflineViewerViewModel,
@@ -73,7 +72,8 @@ internal fun OfflineViewer(pkg: InstalledPackage, state: ViewerState, vm: Offlin
     }
     LifecycleResumeEffect(vm) {
         vm.refreshPermission()
-        onPauseOrDispose { }
+        vm.onResume()
+        onPauseOrDispose { vm.onPause() }
     }
     LaunchedEffect(locating, state.userLocation) {
         if (!locating) return@LaunchedEffect
@@ -185,22 +185,8 @@ private fun ViewerHeader(pkg: InstalledPackage, region: String, query: String, c
             }
         }
         Row(Modifier.padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).height(41.dp).border(1.dp, colors.textSecondary.copy(alpha = .24f), CircleShape)
-                .padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Search, null, Modifier.size(18.dp), tint = colors.primary)
-                BasicTextField(query, change, Modifier.weight(1f).padding(horizontal = 6.dp).fillMaxHeight()
-                    .semantics { contentDescription = "Search in downloaded map" },
-                    singleLine = true, textStyle = type.labelSmall.copy(color = colors.textPrimary),
-                    decorationBox = { field ->
-                        Box(contentAlignment = Alignment.CenterStart) {
-                            if (query.isEmpty()) Text("Search in downloaded map", style = type.labelSmall.copy(fontSize = 11.sp),
-                                color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            field()
-                        }
-                    })
-                if (query.isNotEmpty()) Control("Clear search", { change("") }, false) {
-                    Icon(Icons.Filled.Close, null, Modifier.size(17.dp))
-                }
+            Box(Modifier.weight(1f)) {
+                com.rova.core.ui.RovaSearchPill("Search in downloaded map", query = query, onQueryChange = change)
             }
             Spacer(Modifier.width(9.dp))
             Row(Modifier.height(40.dp).border(1.dp, colors.primary.copy(alpha = .18f), CircleShape),
@@ -286,7 +272,7 @@ private fun DestinationSheet(modifier: Modifier, place: LocalPlace?, user: Coord
             .padding(bottom = 21.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Place, null, Modifier.size(21.dp), tint = colors.primary)
             Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
-                Text(place.name, style = type.titleSmall, color = colors.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(place.name, style = type.titleSmall, color = colors.textAccent, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (user != null) {
                     val distance = FloatArray(1)
                     Location.distanceBetween(user.latitude, user.longitude, place.point.latitude, place.point.longitude, distance)

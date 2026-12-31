@@ -17,9 +17,11 @@ import java.time.format.FormatStyle
 /**
  * Standard rendering of [UiState] so every screen uses the same honest wording.
  *
- * - [content] is shown for `Content` (with a stale banner when the server validity has passed)
- *   and for `Offline` with cached data (with an offline banner).
+ * - [content] is shown for `Content` (stale or not, without a banner) and for `Offline` with
+ *   cached data (with an offline banner).
  * - Every other state renders [RovaStateView]. Actions are shown only when a handler exists.
+ * - [freshnessBanner] = false hides the offline banner for screens that report data
+ *   freshness in context instead. The state itself is unchanged.
  */
 @Composable
 fun <T> UiStateContent(
@@ -30,14 +32,12 @@ fun <T> UiStateContent(
     onOpenSettings: (() -> Unit)? = null,
     emptyTitle: String? = null,
     emptyMessage: String? = null,
+    freshnessBanner: Boolean = true,
     content: @Composable (data: T) -> Unit,
 ) {
     when (state) {
         UiState.Loading -> RovaStateView(StateViewKind.LOADING, modifier)
         is UiState.Content -> Column(modifier) {
-            if (state.isStale) {
-                RovaStatusBanner(text = staleText(state.freshness), kind = StateViewKind.STALE)
-            }
             content(state.data)
         }
         UiState.Empty -> RovaStateView(StateViewKind.EMPTY, modifier, title = emptyTitle, message = emptyMessage)
@@ -45,7 +45,7 @@ fun <T> UiStateContent(
             val cached = state.cached
             if (cached != null) {
                 Column(modifier) {
-                    RovaStatusBanner(text = offlineText(state.freshness), kind = StateViewKind.OFFLINE)
+                    if (freshnessBanner) RovaStatusBanner(text = offlineText(state.freshness), kind = StateViewKind.OFFLINE)
                     content(cached)
                 }
             } else {
@@ -105,11 +105,6 @@ private fun errorMessage(error: RovaError): String = when (error) {
 
 private val timeFormatter: DateTimeFormatter =
     DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault())
-
-@Composable
-private fun staleText(freshness: Freshness): String =
-    freshness.asOf?.let { stringResource(R.string.rova_ui_stale_as_of, timeFormatter.format(it)) }
-        ?: stringResource(R.string.rova_ui_stale)
 
 @Composable
 private fun offlineText(freshness: Freshness): String =

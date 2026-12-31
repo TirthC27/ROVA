@@ -5,7 +5,7 @@
     <string name="la_area_near_you">Near your location</string>
     <string name="la_area_unknown">Selected area</string>
     <string name="la_area_change">Change area, %1$s</string>
-    <string name="la_simulated_location">Simulated demo location</string>
+    <string name="la_simulated_location">Test location</string>
     <string name="la_filter">Filter by category</string>
     <string name="la_filter_selected">Filter by category, %1$s selected</string>
     <string name="la_filter_all">All categories</string>
@@ -54,7 +54,7 @@
     <string name="la_post_label_field">Where is this? (for example a station name)</string>
     <string name="la_post_counter">%1$d / %2$d</string>
     <string name="la_post_location_note">Your current location is sent once to check that you are near the place. ROVA does not store it, and the tip shows a rounded location.</string>
-    <string name="la_post_location_note_simulated">Demo: the simulated demo location is sent instead of your device location.</string>
+    <string name="la_post_location_note_simulated">Demo: the test location is sent instead of your device location.</string>
     <string name="la_post_submit">Post tip</string>
     <string name="la_post_sign_in">Sign in to share tips with the ROVA community.</string>
     <string name="la_sign_in">Sign in</string>

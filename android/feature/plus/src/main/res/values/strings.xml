@@ -47,7 +47,7 @@
     <string name="purchase_success_title">You’re now Plus.</string>
     <string name="purchase_success_until">ROVA Plus until %1$s</string>
     <string name="purchase_success_start">Start exploring</string>
-    <string name="purchase_simulated_label">Simulated purchase. No payment was taken.</string>
+    <string name="purchase_simulated_label">Test purchase. No payment was taken.</string>
     <string name="purchase_failed_title">Payment unsuccessful</string>
     <string name="purchase_failed_body">We couldn’t confirm your payment.</string>
     <string name="purchase_try_again">Try again</string>

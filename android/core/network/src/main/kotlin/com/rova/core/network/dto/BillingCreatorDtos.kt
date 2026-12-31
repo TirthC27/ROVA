@@ -145,8 +145,8 @@ data class ApplicationDto(
 data class ApplicationCreateDto(
     @SerialName("full_name") val fullName: String,
     @SerialName("contact_email") val contactEmail: String,
-    @SerialName("instagram_handle") val instagramHandle: String? = null,
-    @SerialName("x_handle") val xHandle: String? = null,
+    @SerialName("instagram_handle") val instagramHandle: String,
+    @SerialName("x_handle") val xHandle: String,
     @SerialName("audience_range") val audienceRange: AudienceRangeDto,
     @SerialName("accepted_terms_version") val acceptedTermsVersion: String,
 ) {

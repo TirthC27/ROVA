@@ -5,7 +5,7 @@ from datetime import UTC, datetime, time, timedelta
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
@@ -236,6 +236,7 @@ def _best_time(windows: list[PredictionWindow]) -> BestTime | None:
     summary="Quieter alternatives near a destination or location (free)",
 )
 async def quiet_nearby(
+    request: Request,
     session: DB,
     p: OptionalUser,
     destination_id: uuid.UUID | None = None,
@@ -263,7 +264,12 @@ async def quiet_nearby(
     else:
         raise ApiError(422, "location_required", "Provide destination_id or lat/lon.")
     theme = (await ensure_preferences(session, p.user_id)).travel_theme if p else None
+    from app.core.config import get_settings
+
     alts = await quiet.rank(session, olat, olon, radius_m, origin, origin_crowd, theme, limit)
+    # Sparse demo locations can draw from the surrounding district. Always respect an explicit radius.
+    if get_settings().is_demo and origin and "radius_m" not in request.query_params and len(alts) < min(limit, 5):
+        alts = await quiet.rank(session, olat, olon, 30_000, origin, origin_crowd, theme, limit)
     await session.commit()
     availability = (
         "no_candidates"

@@ -10,8 +10,10 @@ import androidx.work.WorkManager
 import com.rova.core.common.dispatchers.ApplicationScope
 import com.rova.core.common.network.ConnectivityMonitor
 import com.rova.core.data.session.AccountState
+import com.rova.core.database.cache.CacheStore
 import com.rova.core.network.http.IdempotencyKeyInterceptor
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -79,11 +81,22 @@ internal class SyncTriggers @Inject constructor(
     private val account: AccountState,
     private val connectivity: ConnectivityMonitor,
     @ApplicationScope private val scope: CoroutineScope,
+    private val cache: CacheStore,
 ) {
     private val started = AtomicBoolean(false)
 
     fun start() {
         if (!started.compareAndSet(false, true)) return
+        // Once per process: documents past their retention are otherwise removed only when re-read.
+        scope.launch {
+            try {
+                cache.prune()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                // Housekeeping only; the next process start tries again.
+            }
+        }
         scope.launch {
             if (account.isSignedIn()) scheduler.requestSync()
             connectivity.isOnline

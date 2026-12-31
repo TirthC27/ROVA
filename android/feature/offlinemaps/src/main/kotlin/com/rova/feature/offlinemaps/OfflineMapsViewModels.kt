@@ -310,6 +310,8 @@ internal class OfflineViewerViewModel @Inject constructor(
     val state: StateFlow<ViewerState> = _state.asStateFlow()
     @Inject lateinit var plusGate: com.rova.core.entitlements.PlusGate
     private var updates: Job? = null
+    /** GPS runs only while the viewer is resumed and location is granted. */
+    private var resumed = false
 
     init {
         viewModelScope.launch {
@@ -323,9 +325,20 @@ internal class OfflineViewerViewModel @Inject constructor(
             permission.state.collect { p ->
                 val granted = p is LocationPermissionState.Granted
                 _state.update { it.copy(locationPermitted = granted, userLocation = if (granted) it.userLocation else null) }
-                if (granted) startUpdates() else stopUpdates()
+                if (!granted) stopUpdates() else if (resumed) startUpdates()
             }
         }
+    }
+
+    fun onResume() {
+        resumed = true
+        if (_state.value.locationPermitted) startUpdates()
+    }
+
+    /** The last known dot stays on screen; a new fix arrives after [onResume]. */
+    fun onPause() {
+        resumed = false
+        stopUpdates()
     }
 
     /** Device GNSS works without network; the dot is shown only with a granted permission. */

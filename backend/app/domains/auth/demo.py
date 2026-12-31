@@ -24,11 +24,18 @@ router = APIRouter(tags=["environment"])
 DemoAccount = Literal["traveller", "plus", "creator", "newcomer", "admin"]
 DEMO_ACCOUNTS: dict[str, str] = {
     "traveller": "Free traveller with wishlist, footprints and notifications",
-    "plus": "ROVA Plus subscriber (simulated monthly subscription)",
+    "plus": "ROVA Plus subscriber (test monthly subscription)",
     "creator": "Approved creator with referrals, points and complimentary Plus",
     "newcomer": "Fresh account that has not completed onboarding",
     "admin": "Moderator/admin for the internal admin API",
 }
+
+
+def _admin_allowed() -> bool:
+    settings = get_settings()
+    return settings.environment in ("development", "test") and settings.api_base_url.startswith(
+        ("http://localhost:", "http://127.0.0.1:")
+    )
 
 
 class DemoAccountInfo(ApiModel):
@@ -68,11 +75,13 @@ async def environment() -> EnvironmentInfo:
         simulated_data=demo,
         demo_sign_in=demo,
         simulated_payments=demo,
-        notice="Demo environment: users, crowd levels, tips, footprints, notifications and payments are simulated. "
+        notice="Demo environment: users, crowd levels, tips, footprints, notifications and payments are test data. "
         "Destinations, photos, boundaries and maps are real open data."
         if demo
         else None,
-        demo_accounts=[DemoAccountInfo(key=k, description=v) for k, v in DEMO_ACCOUNTS.items()] if demo else [],
+        demo_accounts=[
+            DemoAccountInfo(key=k, description=v) for k, v in DEMO_ACCOUNTS.items() if k != "admin" or _admin_allowed()
+        ] if demo else [],
         contract_version=CONTRACT_VERSION,
     )
 
@@ -88,6 +97,8 @@ async def environment() -> EnvironmentInfo:
 )
 async def demo_sign_in(body: DemoSignInRequest, session: DB) -> SignInResponse:
     require_demo()
+    if body.account == "admin" and not _admin_allowed():
+        raise not_found("demo account")
     user_id = await session.scalar(
         select(AuthIdentity.user_id).where(AuthIdentity.provider == "demo", AuthIdentity.subject == body.account)
     )

@@ -190,7 +190,7 @@ private fun Inbox(
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = RovaTheme.spacing.md), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onMarkAllRead, enabled = state.hasUnread && !state.markingAll) {
-                    Text(stringResource(R.string.notifications_mark_all_read), color = RovaTheme.colors.primary)
+                    Text(stringResource(R.string.notifications_mark_all_read), color = RovaTheme.colors.textAccent)
                 }
             }
             HorizontalDivider(Modifier.padding(horizontal = RovaTheme.spacing.md), color = RovaTheme.colors.outline)

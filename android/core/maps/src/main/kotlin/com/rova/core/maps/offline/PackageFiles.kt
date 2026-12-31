@@ -21,6 +21,10 @@ class PackageFiles(filesDir: File) {
 
     fun installDir(regionId: String, version: String): File = File(File(root, segment(regionId)), segment(version))
 
+    /** `offline_maps/.previews/<regionId>/<version>-<theme>.webp`: rendered list thumbnail. */
+    fun previewFile(regionId: String, version: String, theme: String): File =
+        File(File(File(root, PREVIEWS), segment(regionId)), segment(version) + "-" + segment(theme) + ".webp")
+
     fun stagingDir(regionId: String, version: String): File = File(File(staging, segment(regionId)), segment(version))
 
     /** Partial file for an asset; the verified file gets its final name only inside the staging dir. */
@@ -133,6 +137,7 @@ class PackageFiles(filesDir: File) {
         if (regionRoot.exists()) moveToTrashAndDelete(regionRoot)
         val regionStaging = File(staging, segment(regionId))
         if (regionStaging.exists()) moveToTrashAndDelete(regionStaging)
+        File(File(root, PREVIEWS), segment(regionId)).deleteRecursively()
     }
 
     /** Bytes already on disk for an asset: the partial file, or the full size once staged. */
@@ -151,7 +156,7 @@ class PackageFiles(filesDir: File) {
     fun sweepOrphans(keep: Set<Pair<String, String>>) {
         trash.listFiles()?.forEach { it.deleteRecursively() }
         listOf(root, staging).forEach { base ->
-            base.listFiles()?.filter { it.isDirectory && it.name != STAGING && it.name != TRASH && it.name != SHARED }?.forEach { regionDir ->
+            base.listFiles()?.filter { it.isDirectory && it.name != STAGING && it.name != TRASH && it.name != SHARED && it.name != PREVIEWS }?.forEach { regionDir ->
                 regionDir.listFiles()?.filter { it.isDirectory }?.forEach { versionDir ->
                     if ((regionDir.name to versionDir.name) !in keep) moveToTrashAndDelete(versionDir)
                 }
@@ -183,6 +188,7 @@ class PackageFiles(filesDir: File) {
         const val TRASH = ".trash"
         const val PART_SUFFIX = ".part"
         const val SHARED = ".shared"
+        const val PREVIEWS = ".previews"
         const val SHARED_READY = ".ready"
         const val SHARED_REFS = "shared.refs"
     }
