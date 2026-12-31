@@ -16,6 +16,7 @@ import com.rova.core.network.dto.CrowdConditionDto
 import com.rova.core.network.dto.CrowdStatusDto
 import com.rova.core.network.dto.DataExportDto
 import com.rova.core.network.dto.DeleteAccountResultDto
+import com.rova.core.network.dto.DestinationBoundaryDto
 import com.rova.core.network.dto.DestinationDetailDto
 import com.rova.core.network.dto.DestinationPageDto
 import com.rova.core.network.dto.EntitlementsResponseDto
@@ -32,7 +33,6 @@ import com.rova.core.network.mapper.toContribution
 import com.rova.core.network.dto.MeDto
 import com.rova.core.network.dto.NotificationPageDto
 import com.rova.core.network.dto.NotificationPrefsDto
-import com.rova.core.network.dto.ObservationResultDto
 import com.rova.core.network.dto.PackageManifestDto
 import com.rova.core.network.dto.PlansResponseDto
 import com.rova.core.network.dto.PredictionResponseDto
@@ -55,6 +55,7 @@ import com.rova.core.network.mapper.toDomain
 import com.rova.core.network.mapper.toDomainOrNull
 import com.rova.core.network.mapper.toHiddenGem
 import com.rova.core.network.mapper.toWallet
+import com.rova.core.network.mapper.withAttributions
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -129,7 +130,7 @@ class ResponseDecodingTest {
         }
         println("Decoded $count generated responses; mappers refused ${refusedMinimal.size} minimal sample(s): $refusedMinimal")
         assertTrue("Response decoding problems:\n" + problems.joinToString("\n"), problems.isEmpty())
-        assertEquals("JSON response operations in 0.4.0", 61, jsonOperations)
+        assertEquals("JSON response operations in 0.9.0", 65, jsonOperations)
         assertEquals("decoded responses (2 per JSON response operation)", 2 * jsonOperations, count)
     }
 
@@ -174,8 +175,10 @@ class ResponseDecodingTest {
 
     @Test
     fun unknownPropertiesAreIgnored() {
-        val body = """{"accepted":3,"discarded":1,"added_in_0_3":"x"}"""
-        assertEquals(ObservationResultDto(3, 1), json.decodeFromString(ObservationResultDto.serializer(), body))
+        val body = """{"code":"x","min_dwell_seconds":240,"heartbeat_interval_seconds":1800,"fresh_window_seconds":1800,
+            "expiry_grace_seconds":900,"queue_expiry_seconds":1800,"observation_bucket_seconds":300,"max_accuracy_m":50}"""
+        val expected = com.rova.core.network.dto.PresencePolicyDto(240, 1800, 1800, 900, 1800, 300, 50)
+        assertEquals(expected, json.decodeFromString(com.rova.core.network.dto.PresencePolicyDto.serializer(), body))
     }
 
     private fun decode(type: Type, element: JsonElement): Any? = json.decodeFromJsonElement(serializer(type), element)
@@ -211,15 +214,19 @@ class ResponseDecodingTest {
             is DeleteAccountResultDto -> dto.toDomain()
             is ExploreResponseDto -> dto.toDomain()
             is DestinationPageDto -> {
-                dto.toPage { it.toDomain() }
+                dto.toPage { it.toDomain() }.withAttributions(dto.attributions)
                 dto.items.map { it.toHiddenGem() }
             }
             is DestinationDetailDto -> dto.toDomain()
-            is SearchResponseDto -> dto.toPage { it.toDomainOrNull() }
+            is SearchResponseDto -> dto.toPage { it.toDomainOrNull() }.withAttributions(dto.attributions)
+            // No domain model or screen uses boundaries yet (0.5.0); check the fields a consumer must read.
+            is DestinationBoundaryDto -> {
+                dto.attribution.toDomain()
+                dto.boundary.type.toDomain()
+            }
             is LocalAwarenessFeedDto -> dto.toDomain()
             is LocalAwarenessItemDto -> dto.toDomainOrNull()
             is LocalAwarenessVotesDto -> dto.toDomain()
-            is ObservationResultDto -> dto.toDomain()
             is ConditionsResponseDto -> dto.toDomain(listOf("requested-id"))
             is HeatmapResponseDto -> dto.toDomain()
             is PredictionResponseDto -> dto.toDomain()
@@ -259,6 +266,12 @@ class ResponseDecodingTest {
                 dto.toDomain()
                 dto.toWallet()
             }
+            // Venue presence DTOs are consumed directly by :core:data; there is no domain mapper.
+            is com.rova.core.network.dto.GeofenceCellResponseDto -> check(dto.cell.isNotBlank())
+            is com.rova.core.network.dto.PresenceEventResultDto -> check(dto.serverTime.isNotBlank())
+            is com.rova.core.network.dto.CommunityPresenceDto -> check(dto.destinationId.isNotBlank())
+            // BestTime typical week: no domain mapper until a screen uses it.
+            is com.rova.core.network.dto.TypicalWeekResponseDto -> check(dto.destinationId.isNotBlank())
             is List<*> -> dto.forEach(::mapToDomain)
             else -> error("No mapper exercised for ${dto::class.simpleName}")
         }

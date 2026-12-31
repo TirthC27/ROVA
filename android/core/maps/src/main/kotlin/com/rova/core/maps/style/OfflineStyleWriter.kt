@@ -1,5 +1,6 @@
 package com.rova.core.maps.style
 
+import com.rova.core.common.attribution.OpenDataAttribution
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -137,4 +138,18 @@ object AttributionText {
     /** Joins distinct source attributions in order. */
     fun combine(attributions: List<String>): String =
         attributions.map(::plain).filter { it.isNotEmpty() }.distinct().joinToString(" · ")
+
+    /**
+     * The credit shown on every RovaMap (B-31). ROVA basemaps, pins and outlines are OpenStreetMap
+     * derived, so [osmCredit] is used when the style reports nothing and appended when the style's
+     * own attribution does not name OpenStreetMap.
+     */
+    fun withOpenStreetMap(styleAttribution: String?, osmCredit: String): String {
+        val text = styleAttribution?.let(::plain).orEmpty()
+        return when {
+            text.isEmpty() -> osmCredit
+            OpenDataAttribution.mentionsOpenStreetMap(text) -> text
+            else -> "$text · $osmCredit"
+        }
+    }
 }

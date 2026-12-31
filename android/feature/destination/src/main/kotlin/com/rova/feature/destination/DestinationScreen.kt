@@ -30,11 +30,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +42,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,22 +51,32 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rova.core.brand.RovaWordmark
+import com.rova.core.common.attribution.OpenDataAttribution
+import com.rova.core.designsystem.R as DsR
 import com.rova.core.designsystem.component.RovaBackground
 import com.rova.core.designsystem.component.RovaCard
 import com.rova.core.designsystem.component.RovaCompactDialog
+import com.rova.core.designsystem.component.crowdStateLabel
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.maps.MapCamera
 import com.rova.core.maps.MapPin
 import com.rova.core.maps.MapSource
 import com.rova.core.maps.RovaMapContent
 import com.rova.core.maps.ui.RovaMap
-import com.rova.core.model.CrowdLevel
+import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdDisplayState
+import com.rova.core.model.CrowdLevel
 import com.rova.core.model.Destination
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.Photo
+import com.rova.core.model.creditsBestTime
+import com.rova.core.model.displayState
+import com.rova.core.ui.OpenDataNotice
+import com.rova.core.ui.SourceAttributionCredit
 import com.rova.core.ui.UiStateContent
 import java.time.Instant
+import com.rova.core.ui.hasOpenDataNotice
 
 data class DestinationActions(
     val onBack: () -> Unit,
@@ -152,11 +163,15 @@ fun DestinationRouteScreen(actions: DestinationActions, viewModel: DestinationVi
     }
 }
 
+internal const val PROVENANCE_CREDIT_TAG = "destination-provenance-credit"
+internal const val ATTRIBUTION_CREDIT_TAG = "destination-attribution-credit"
+internal const val OPEN_DATA_NOTICE_TAG = "destination-open-data-notice"
+
 @Composable
-private fun DestinationContent(
+internal fun DestinationContent(
     preview: String?,
     destination: Destination,
-    crowdNow: Instant,
+    crowdNow: Instant = Instant.now(),
     actions: DestinationActions,
     onNavigate: (String) -> Unit,
 ) {
@@ -167,8 +182,15 @@ private fun DestinationContent(
     var information by remember(destination.id) { mutableStateOf(false) }
     val description = destination.description?.takeIf { it.isNotBlank() }
     val hours = destination.openingHours
-    val hasInfo = destination.provenance != null || destination.descriptionAttribution != null ||
-        (hours.verified && hours.weekly.isNotEmpty()) || description != null
+    // Data credits shown on the page: provenance first, then the other server sources (contract
+    // 0.6.0 `attributions`), OpenStreetMap once.
+    val credits = OpenDataAttribution.distinctCredits(listOfNotNull(destination.provenance) + destination.attributions)
+    val extraCredits = if (destination.provenance != null) credits.drop(1) else credits
+    val licenceSources = listOfNotNull(destination.provenance) + destination.attributions
+    // Provenance alone no longer needs the dialog: it is shown on the page below. The ODbL notice
+    // and ROVA open-data link (when the server sends them) are only in the dialog.
+    val hasInfo = destination.descriptionAttribution != null ||
+        (hours.verified && hours.weekly.isNotEmpty()) || description != null || hasOpenDataNotice(licenceSources)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 700.dp
         val gap = if (compact) 3.dp else 9.dp
@@ -233,7 +255,7 @@ private fun DestinationContent(
                         Text(stringResource(R.string.destination_crowd_now), style = t.label)
                         val level = crowdDisplay(destination.crowd, crowdNow).level
                         Meter(level, Modifier.fillMaxWidth().height(if (compact) 15.dp else 20.dp))
-                        Text(if (level == null) LevelLabel(null) else stringResource(R.string.crowd_category, LevelLabel(level)),
+                        Text(if (level == null) crowdStateLabel(destination.crowd.displayState()) else stringResource(R.string.crowd_category, LevelLabel(level)),
                             style = t.titleSmall, color = if (level == CrowdLevel.HIGH) RovaTheme.semantic.error else c.textPrimary)
                         CrowdStatus(destination.crowd, crowdNow)
                     }
@@ -282,6 +304,10 @@ private fun DestinationContent(
                     }
                 }
             }
+            // Venue provenance stays visible on the page (ODbL / OSMF attribution, B-31), outside
+            // the information dialog; it opens the source's copyright page.
+            destination.provenance?.let { SourceAttributionCredit(it, inner.testTag(PROVENANCE_CREDIT_TAG)) }
+            extraCredits.forEach { SourceAttributionCredit(it, inner.testTag(ATTRIBUTION_CREDIT_TAG)) }
             if (destination.related.isNotEmpty()) {
                 Text(stringResource(R.string.destination_related), inner, style = t.titleSmall)
                 LazyRow(modifier = inner, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -296,8 +322,9 @@ private fun DestinationContent(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     description?.let { Text(it) }
-                    destination.descriptionAttribution?.let { Credit(it.text) }
-                    destination.provenance?.let { Credit(it.text.ifBlank { it.sourceName }) }
+                    destination.descriptionAttribution?.let { SourceAttributionCredit(it) }
+                    credits.forEach { SourceAttributionCredit(it) }
+                    OpenDataNotice(licenceSources, Modifier.testTag(OPEN_DATA_NOTICE_TAG))
                     if (hours.verified && hours.weekly.isNotEmpty()) HoursCard(destination)
                 }
             }, confirmButton = {
@@ -323,10 +350,20 @@ private fun Footsteps() {
     }
 }
 
+/** Provenance under the crowd value: how it was obtained and whom to credit. */
 @Composable
-internal fun CrowdStatus(crowd: CrowdCondition?, now: Instant) {
-    val status = crowdStatusText(crowdDisplay(crowd, now), crowd?.classification) ?: return
-    Text(stringResource(status), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
+internal fun CrowdStatus(crowd: CrowdCondition?, now: Instant = Instant.now()) {
+    val state = crowd.displayState(now)
+    val status = when {
+        state is CrowdDisplayState.Live -> stringResource(DsR.string.rova_ds_crowd_live)
+        state is CrowdDisplayState.Typical && state.liveTemporarilyUnavailable ->
+            stringResource(DsR.string.rova_ds_crowd_temporarily_unavailable)
+        else -> crowdStatusText(crowdDisplay(crowd, now), crowd?.classification)?.let { stringResource(it) }
+    }
+    val credit = if (crowd.creditsBestTime(now)) stringResource(DsR.string.rova_ds_crowd_besttime_credit) else null
+    val parts = listOfNotNull(status, credit)
+    if (parts.isEmpty()) return
+    Text(parts.joinToString(" · "), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
 }
 
 @Composable
@@ -343,8 +380,16 @@ internal fun RelatedDestinationCard(
         Column(Modifier.fillMaxWidth().height(53.dp).padding(horizontal = 9.dp), verticalArrangement = Arrangement.SpaceEvenly) {
             Text(item.name, style = RovaTheme.typography.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Meter(level, Modifier.weight(1f).height(12.dp), 6)
-                LevelPill(level)
+                val state = item.crowd.displayState()
+                val credit = if (item.crowd.creditsBestTime()) stringResource(DsR.string.rova_ds_crowd_besttime_credit) else null
+                if (level == null && state != CrowdDisplayState.Unavailable) {
+                    Text(listOfNotNull(crowdStateLabel(state), credit).joinToString(" · "),
+                        style = RovaTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                } else {
+                    if (credit == null) Meter(level, Modifier.weight(1f).height(12.dp), 6)
+                    LevelPill(level)
+                    credit?.let { Text(it, style = RovaTheme.typography.labelSmall, maxLines = 1) }
+                }
             }
         }
     }

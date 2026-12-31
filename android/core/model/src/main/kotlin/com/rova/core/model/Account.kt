@@ -62,7 +62,7 @@ data class AccountPreferences(
 
 /** Optional, revocable consent purposes (contract `PUT /me/consents/{purpose}`). */
 enum class ConsentPurpose {
-    /** Opt-in anonymous crowd contributions (`POST /crowds/observations`). */
+    /** Opt-in anonymous crowd contributions (venue presence, `POST /crowds/presence`). */
     LOCATION_CONTRIBUTION,
 
     /** Community footprints and Local Awareness posts. */

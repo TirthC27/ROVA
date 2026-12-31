@@ -18,12 +18,14 @@ import com.rova.core.model.Appearance
 import com.rova.core.model.Area
 import com.rova.core.model.AreaSelection
 import com.rova.core.model.Attribution
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.ConfidenceLevel
 import com.rova.core.model.Coordinates
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdBasis
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
@@ -139,8 +141,18 @@ internal class FakeCrowd : CrowdRepository {
     override suspend fun heatmap(bounds: GeoBounds): DataResult<List<CrowdHeatCell>> = DataResult.Failure(RovaError.Offline)
     /** Per-reference answers (and gates); [quiet] when null. */
     var handler: (suspend (String?) -> DataResult<QuietNearbyResult>)? = null
-    override suspend fun quietNearby(area: AreaSelection, referenceDestinationId: String?): DataResult<QuietNearbyResult> {
+    val quietFetches = mutableListOf<CrowdFetch>()
+    var demandResult: DataResult<CrowdCondition> = DataResult.Failure(RovaError.Offline)
+    val demandRequests = mutableListOf<String>()
+    var communityResult: DataResult<CommunityBand?> = DataResult.Success(null)
+    override suspend fun requestCondition(destinationId: String): DataResult<CrowdCondition> {
+        demandRequests += destinationId
+        return demandResult
+    }
+    override suspend fun communityPresence(destinationId: String): DataResult<CommunityBand?> = communityResult
+    override suspend fun quietNearby(area: AreaSelection, referenceDestinationId: String?, fetch: CrowdFetch): DataResult<QuietNearbyResult> {
         quietRequests += area to referenceDestinationId
+        quietFetches += fetch
         return handler?.invoke(referenceDestinationId) ?: quiet
     }
     override suspend fun forecast(destinationId: String, day: PredictionDay): DataResult<CrowdForecast> {

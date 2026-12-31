@@ -1,0 +1,16 @@
+{
+  "_comment": "ROVA Plan A daily trigger. NOT DEPLOYED. Input for `aws scheduler create-schedule --cli-input-json file://scheduler/venue-refresh-schedule.json` after removing this _comment key and replacing placeholders. State stays DISABLED until the founder approves activation. cron(30 21 * * ? *) in UTC = 03:00 IST. The scheduler fires daily; venue_ingest.py scheduled decides which extracts are due (India 7 days, others 14 days).",
+  "Name": "rova-venue-refresh-daily",
+  "GroupName": "rova-refresh",
+  "Description": "Starts one temporary EC2 instance that runs backend/scripts/venue_refresh.sh and terminates itself",
+  "ScheduleExpression": "cron(30 21 * * ? *)",
+  "ScheduleExpressionTimezone": "UTC",
+  "FlexibleTimeWindow": { "Mode": "FLEXIBLE", "MaximumWindowInMinutes": 30 },
+  "State": "DISABLED",
+  "Target": {
+    "Arn": "arn:aws:scheduler:::aws-sdk:ec2:runInstances",
+    "RoleArn": "arn:aws:iam::__ACCOUNT_ID__:role/rova-venue-refresh-scheduler",
+    "Input": "{\"LaunchTemplate\":{\"LaunchTemplateId\":\"__LAUNCH_TEMPLATE_ID__\",\"Version\":\"__PINNED_LAUNCH_TEMPLATE_VERSION__\"},\"MinCount\":1,\"MaxCount\":1}",
+    "RetryPolicy": { "MaximumRetryAttempts": 2, "MaximumEventAgeInSeconds": 3600 }
+  }
+}

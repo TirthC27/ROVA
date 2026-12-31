@@ -6,7 +6,7 @@ Methodology (docs/backend/CROWD_METHODOLOGY.md):
   geofence; unmatched fixes are discarded, never stored. No coordinates or user ids are stored, only a
   per-day keyed contributor hash used to count distinct contributors per window.
 * Aggregates count distinct contributors per destination per window. Counts below the minimum cohort
-  (ROVA_CROWD_MIN_COHORT, default 5) are suppressed (stored as NULL) and never published.
+  (ROVA_CROWD_MIN_COHORT, default 10) are suppressed (stored as NULL) and never published.
 * The level is *relative busyness for that place*: the percentile of the current distinct-contributor
   count within the destination's own publishable (>= k) windows of the last 28 days. It needs at least
   ROVA_CROWD_MIN_BASELINE_WINDOWS such windows. It is a sample-based indicator, not a visitor count.
@@ -27,7 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import utcnow
-from app.core.errors import ApiError, not_configured
+from app.core.errors import ApiError
 from app.core.geo import point
 from app.core.security import keyed_hash
 from app.domains.crowds.models import (
@@ -42,6 +42,7 @@ from app.domains.crowds.models import (
 from app.domains.crowds.schemas import CrowdCondition as CrowdConditionOut
 from app.domains.crowds.schemas import ObservationBatch, ObservationResult
 from app.domains.discovery.models import Destination
+from app.domains.users import location
 
 LEVEL_RANK = {"low": 0, "moderate": 1, "high": 2}
 MAX_OBS_AGE = timedelta(minutes=10)
@@ -59,9 +60,7 @@ def window_floor(t: datetime, minutes: int) -> datetime:
 async def ingest_observations(session: AsyncSession, user_id: uuid.UUID, batch: ObservationBatch) -> ObservationResult:
     """Caller must have verified location authorization (app.domains.users.location.require_authorized)."""
     s = get_settings()
-    secret = s.contributor_hash_secret.get_secret_value()
-    if len(secret) < 32:
-        raise not_configured("crowd_contributions")
+    secret = await location.require_current_secret(session)
     now = utcnow()
     accepted = discarded = 0
     for obs in batch.observations:
@@ -306,6 +305,9 @@ def unavailable(dest_id: uuid.UUID, reason: str) -> CrowdConditionOut:
     )
 
 
+OPERATOR_BASES = ("authorized_source", "simulated")
+
+
 async def conditions_for(session: AsyncSession, dest_ids: list[uuid.UUID]) -> dict[uuid.UUID, CrowdConditionOut]:
     now = utcnow()
     out = {d: unavailable(d, "no_recent_data") for d in dest_ids}
@@ -326,7 +328,23 @@ async def conditions_for(session: AsyncSession, dest_ids: list[uuid.UUID]) -> di
             reason=c.reason,
             as_of=c.as_of,
             valid_until=c.valid_until,
+            source="rova",
         )
+    # Precedence: operator and demo rows, then BestTime live, then the legacy ROVA contributor sample, then what the
+    # cache can say without a current level (closed, typical, why it is missing). Cache only: this function never calls
+    # the provider, so lists and map viewports cannot spend credits.
+    others = [d for d, c in out.items() if c.status == "unavailable" or c.basis not in OPERATOR_BASES]
+    if others:
+        from app.domains.crowds.besttime.read import cached_live
+
+        for d, cached in (await cached_live(session, others)).items():
+            current = out[d]
+            if cached.status == "unavailable":
+                if current.status != "unavailable":
+                    continue
+                if cached.reason == "no_recent_data":
+                    cached = cached.model_copy(update={"reason": current.reason})
+            out[d] = cached
     return out
 
 

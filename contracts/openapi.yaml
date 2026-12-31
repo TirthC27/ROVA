@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.4.0
+  version: 0.11.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -461,11 +461,11 @@ paths:
 
         `granted: true` requires `disclosure_version` = `required_disclosure_version` (else 422
 
-        `disclosure_version_outdated`); it covers nearby discovery **and** anonymised crowd intelligence, so the app
+        `disclosure_version_outdated`); it covers nearby discovery **and** anonymised crowd intelligence, including
 
-        then sends fixes to POST /crowds/observations automatically. `granted: false` stops acceptance immediately
+        venue presence detection (POST /crowds/presence, which also requires `age_18_or_over`). `granted: false` stops
 
-        and deletes the user''s retained raw observations.'
+        acceptance immediately and deletes the user''s retained observations and presence records.'
       operationId: setLocationAuthorization
       requestBody:
         content:
@@ -682,7 +682,12 @@ paths:
     get:
       tags:
       - explore
-      summary: Destinations near a point (map and list views), nearest first
+      summary: Destinations near a point or inside a map viewport (bbox), nearest first
+      description: 'Point mode needs `lat` and `lon` (`radius_m` 50-50,000). Viewport mode needs `bbox`. Both use the GiST
+
+        index on `destinations.location`. Items carry `boundary_type`; polygons are served only by
+
+        GET /destinations/{id}/boundary.'
       operationId: listDestinations
       parameters:
       - name: lat
@@ -728,6 +733,20 @@ paths:
               type: string
           - type: 'null'
           title: Category
+      - name: bbox
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Map viewport `min_lon,min_lat,max_lon,max_lat` (at most 4 deg², no antimeridian crossing). Replaces
+            the radius filter. Results are ordered by distance from lat/lon when given, otherwise from the box centre; distance_m
+            is only reported when lat/lon are given.
+          title: Bbox
+        description: Map viewport `min_lon,min_lat,max_lon,max_lat` (at most 4 deg², no antimeridian crossing). Replaces the
+          radius filter. Results are ordered by distance from lat/lon when given, otherwise from the box centre; distance_m
+          is only reported when lat/lon are given.
       - name: limit
         in: query
         required: false
@@ -752,6 +771,139 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DestinationPage'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+  /api/v1/geofences:
+    get:
+      tags:
+      - explore
+      summary: Eligible venue boundaries of one coarse grid cell, for on-device presence detection
+      description: 'Public: send no `Authorization` header. The server receives a cell id (about 11 km), never a position.
+        A
+
+        venue belongs to the cell containing its representative point. The response carries `ETag` and
+
+        `Cache-Control: public, max-age=86400`; revalidate with `If-None-Match`. Point-only, sensitive, disabled and
+
+        oversized venues are not returned. Limit: 600 requests per IP per hour.
+
+
+        The `Date` header of a cached copy (any response carrying `Age`, or one served from a local cache) may be stale:
+
+        do not derive a clock offset from it. Prefer `server_time` from presence responses.'
+      operationId: getGeofenceCell
+      parameters:
+      - name: cell
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^g1:(0|[1-9]\d{0,2}|1[0-7]\d{2}):(0|[1-9]\d{0,2}|[12]\d{3}|3[0-5]\d{2})$
+          description: 0.1 degree grid cell `g1:{floor((lat+90)*10)}:{floor((lon+180)*10)}`, computed on the device.
+          title: Cell
+        description: 0.1 degree grid cell `g1:{floor((lat+90)*10)}:{floor((lon+180)*10)}`, computed on the device.
+      - name: if-none-match
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: If-None-Match
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeofenceCellResponse'
+        '304':
+          description: Not modified (If-None-Match matched the current ETag).
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+  /api/v1/destinations/{destination_id}/boundary:
+    get:
+      tags:
+      - explore
+      summary: Destination boundary geometry (GeoJSON) with classification, confidence and provenance
+      description: '`simplified` (default) is meant for mobile display; `full` returns the stored source geometry. A
+
+        `boundary.type` of `none` returns `geometry: null`: the venue is point-only and no shape is invented.'
+      operationId: getDestinationBoundary
+      parameters:
+      - name: destination_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Destination Id
+      - name: detail
+        in: query
+        required: false
+        schema:
+          enum:
+          - simplified
+          - full
+          type: string
+          default: simplified
+          title: Detail
+      - name: tolerance_m
+        in: query
+        required: false
+        schema:
+          type: number
+          maximum: 1000
+          minimum: 0.5
+          description: Simplification tolerance, metres
+          default: 5.0
+          title: Tolerance M
+        description: Simplification tolerance, metres
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DestinationBoundary'
         '401':
           content:
             application/json:
@@ -1328,7 +1480,12 @@ paths:
 
         stored; unmatched fixes are discarded. Duplicate submissions in the same window are ignored.
 
-        Limit: 60 fixes per user per hour.'
+        Limit: 60 fixes per user per hour.
+
+
+        Superseded by `POST /crowds/presence` since 0.9.0, which takes no coordinates. Disabled by default: returns
+
+        503 `coordinate_observations_not_configured`.'
       operationId: submitCrowdObservations
       requestBody:
         content:
@@ -1379,8 +1536,150 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+      deprecated: true
       security:
       - BearerAuth: []
+  /api/v1/crowds/presence:
+    post:
+      tags:
+      - crowds
+      summary: Confirm or reconfirm presence inside an eligible venue (no coordinates)
+      description: 'The device validates the polygon locally; the server receives its claim, not proof of physical presence.
+
+
+        Requires location authorization `granted` (403 `location_authorization_required`) and `adult_confirmed`
+
+        (403 `age_confirmation_required`). Errors: 404 `not_found` (venue); 422 `venue_not_eligible`; 409
+
+        `boundary_version_mismatch` (refetch the cell); 422 `observation_time_invalid` (not bucket-aligned or in the
+
+        future); 429 `rate_limited` (30 per user per hour); 503 `crowd_contributions_not_configured`.
+
+
+        One current record per user and venue, updated by heartbeats. A newer confirmation at another venue replaces
+
+        the user''s earlier record. A record counts for 45 minutes from the `observation_window` of the last accepted
+
+        confirmation.'
+      operationId: submitPresenceEvent
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresenceEventIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PresenceEventResult'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+    get:
+      tags:
+      - crowds
+      summary: Aggregated recent ROVA participant presence at one venue (public display disabled by default)
+      description: '`insufficient_data` with `display_disabled` while public display is off (the default), and with
+
+        `below_threshold` under 10 distinct contributors. Never merged into crowd conditions, the heatmap or BestTime
+
+        data. Limit: 120 requests per IP per hour.'
+      operationId: getCommunityPresence
+      parameters:
+      - name: destination_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Destination Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityPresence'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
   /api/v1/crowds/conditions:
     get:
       tags:
@@ -1388,8 +1687,12 @@ paths:
       summary: Current crowd conditions (free)
       description: 'Pass up to 100 `destination_id` values, or a `bbox` (min_lon,min_lat,max_lon,max_lat). Destinations
 
-        without reliable current evidence are returned as `unavailable` (never as quiet).'
+        without reliable current evidence are returned as `unavailable` (never as quiet). Lists and map viewports must
+
+        use `fetch=cache`.'
       operationId: getCrowdConditions
+      security:
+      - BearerAuth: []
       parameters:
       - name: destination_id
         in: query
@@ -1411,6 +1714,22 @@ paths:
           - type: string
           - type: 'null'
           title: Bbox
+      - name: fetch
+        in: query
+        required: false
+        schema:
+          enum:
+          - cache
+          - demand
+          type: string
+          description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user
+            opened crowd information for exactly one destination; ROVA may fetch current provider data for it (shared by all
+            users, budget-limited). Only allowed with a single destination_id.'
+          default: cache
+          title: Fetch
+        description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user opened
+          crowd information for exactly one destination; ROVA may fetch current provider data for it (shared by all users,
+          budget-limited). Only allowed with a single destination_id.'
       responses:
         '200':
           description: Successful Response
@@ -1418,6 +1737,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConditionsResponse'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+  /api/v1/crowds/typical-week:
+    get:
+      tags:
+      - crowds
+      summary: Typical weekly busyness by hour (provider pattern, not live)
+      description: 'BestTime''s typical week for the destination, by venue-local weekday and hour, with busy and quiet hours.
+
+        It describes usual patterns from past weeks; it is never current conditions and never a visitor count.'
+      operationId: getTypicalWeek
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: destination_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Destination Id
+      - name: fetch
+        in: query
+        required: false
+        schema:
+          enum:
+          - cache
+          - demand
+          type: string
+          description: demand = the user opened this destination's typical week; ROVA may fetch it once.
+          default: cache
+          title: Fetch
+        description: demand = the user opened this destination's typical week; ROVA may fetch it once.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TypicalWeekResponse'
         '401':
           content:
             application/json:
@@ -1636,6 +2029,22 @@ paths:
           minimum: 1
           default: 10
           title: Limit
+      - name: fetch
+        in: query
+        required: false
+        schema:
+          enum:
+          - cache
+          - demand
+          type: string
+          description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user
+            asked for quieter alternatives to `destination_id`; ROVA may fetch current provider data for it and a few alternatives
+            (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly.'
+          default: cache
+          title: Fetch
+        description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user asked
+          for quieter alternatives to `destination_id`; ROVA may fetch current provider data for it and a few alternatives
+          (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly.'
       responses:
         '200':
           description: Successful Response
@@ -5735,6 +6144,108 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       security:
       - BearerAuth: []
+  /api/v1/internal/admin/besttime/usage:
+    get:
+      tags:
+      - internal-admin
+      summary: Besttime Usage
+      description: Credit budget, ledger by operation and country, cache counters, budget alerts and mapping states.
+      operationId: adminBestTimeUsage
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Adminbesttimeusage
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+  /api/v1/internal/admin/besttime/reconcile:
+    post:
+      tags:
+      - internal-admin
+      summary: Besttime Reconcile
+      description: Read the provider balance (GET /keys, free of charge) and store it next to ROVA's ledger totals.
+      operationId: adminBestTimeReconcile
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Adminbesttimereconcile
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
 components:
   schemas:
     AdminApplication:
@@ -6081,6 +6592,68 @@ components:
       - file
       - purpose
       title: Body_uploadPhoto
+    BoundaryInfo:
+      properties:
+        type:
+          type: string
+          enum:
+          - mapped
+          - associated
+          - none
+          title: Type
+          description: 'mapped: the venue''s own OpenStreetMap polygon (Type A). associated: a building or site outline linked
+            to a point venue by containment plus name or building-type evidence (Type B). none: point only, no reliable boundary
+            (Type C). A boundary is mapped data, not a verified entrance, operating perimeter or geofence.'
+        confidence:
+          anyOf:
+          - type: string
+            enum:
+            - low
+            - medium
+            - high
+          - type: 'null'
+          title: Confidence
+          description: 'high: valid mapped polygon used as-is. medium: mapped polygon repaired or with several parts, or associated
+            by name. low: associated by building type only. Null when type is none.'
+        source_ref:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Ref
+          description: OSM object the geometry comes from, e.g. way/123.
+        source_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Url
+        area_m2:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Area M2
+        flags:
+          items:
+            type: string
+          type: array
+          title: Flags
+          description: Validation notes, e.g. repaired, multi_component, oversized.
+        updated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Updated At
+          description: When the stored geometry last changed.
+      type: object
+      required:
+      - type
+      - confidence
+      - source_ref
+      - source_url
+      - area_m2
+      - flags
+      - updated_at
+      title: BoundaryInfo
     Catalogue:
       properties:
         balance:
@@ -6196,6 +6769,66 @@ components:
       - next_cursor
       - freshness
       title: CommunityFootprintPage
+    CommunityPresence:
+      properties:
+        destination_id:
+          type: string
+          format: uuid
+          title: Destination Id
+        status:
+          type: string
+          enum:
+          - available
+          - insufficient_data
+          title: Status
+        reason:
+          anyOf:
+          - type: string
+            enum:
+            - display_disabled
+            - below_threshold
+          - type: 'null'
+          title: Reason
+        contributor_band:
+          anyOf:
+          - type: string
+            enum:
+            - 10-24
+            - 25-99
+            - 100+
+          - type: 'null'
+          title: Contributor Band
+        freshness:
+          anyOf:
+          - type: string
+            enum:
+            - fresh
+            - recent
+          - type: 'null'
+          title: Freshness
+          description: 'fresh: enough contributors confirmed within the fresh window to meet the threshold alone.'
+        window_seconds:
+          type: integer
+          title: Window Seconds
+          description: 'Observation window: how long a confirmation can count.'
+        as_of:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: As Of
+          description: Floored to the observation bucket.
+      type: object
+      required:
+      - destination_id
+      - status
+      - reason
+      - contributor_band
+      - freshness
+      - window_seconds
+      - as_of
+      title: CommunityPresence
+      description: Participating ROVA users only. Not the number of people at the venue, and never evidence that it is quiet.
     CommunitySummary:
       properties:
         destination_id:
@@ -6233,6 +6866,12 @@ components:
           title: Items
         freshness:
           $ref: '#/components/schemas/Freshness'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Attribution for third-party crowd data in `items` (e.g. BestTime.app).
       type: object
       required:
       - items
@@ -6382,8 +7021,9 @@ components:
           - predicted
           - unavailable
           title: Status
-          description: observed = authorized source count; estimated = relative busyness from opted-in ROVA contributor sample;
-            predicted = model forecast (Plus); unavailable = insufficient evidence.
+          description: observed = authorized source count; estimated = current relative busyness (from opted-in ROVA contributors,
+            or live provider data when `basis` is provider_live); predicted = model forecast (Plus); unavailable = insufficient
+            evidence.
         level:
           anyOf:
           - type: string
@@ -6402,9 +7042,11 @@ components:
             - rova_contributor_sample
             - historical_model
             - simulated
+            - provider_live
           - type: 'null'
           title: Basis
-          description: '''simulated'' appears only in the demo environment (synthetic contributors).'
+          description: '''simulated'' appears only in the demo environment (synthetic contributors). ''provider_live'' = BestTime
+            live foot traffic for the current local hour (venue-relative; see `relative_busyness`).'
         estimated_visitors:
           anyOf:
           - type: integer
@@ -6426,7 +7068,9 @@ components:
           - type: string
           - type: 'null'
           title: Reason
-          description: Why data is unavailable, e.g. insufficient_sample, no_recent_data, insufficient_history, stale.
+          description: Why data is unavailable, e.g. insufficient_sample, no_recent_data, insufficient_history, stale. closed
+            = the provider's live reading says closed; typically_closed = the typical week shows the venue closed at this
+            hour (usual pattern, not a current state).
         as_of:
           anyOf:
           - type: string
@@ -6439,6 +7083,36 @@ components:
             format: date-time
           - type: 'null'
           title: Valid Until
+        source:
+          anyOf:
+          - type: string
+            enum:
+            - rova
+            - besttime
+          - type: 'null'
+          title: Source
+          description: Who produced this condition. Set for typical and provider-derived unavailable states. Null for older
+            responses and for unavailable states with no provider data.
+        relative_busyness:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Relative Busyness
+          description: 'provider_live only: current busyness as a percentage of this venue''s own busiest typical hour (can
+            exceed 100). Not a visitor count, not a share of capacity, not comparable between venues.'
+        retrieved_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Retrieved At
+          description: 'When ROVA retrieved the provider data: live readings, and closed or unavailable states derived from
+            provider data. `as_of` = start of the provider''s hourly observation window (provider_live).'
+        typical:
+          anyOf:
+          - $ref: '#/components/schemas/TypicalNow'
+          - type: 'null'
+          description: The usual pattern for this hour, only when status is unavailable. Never present it as current.
       type: object
       required:
       - destination_id
@@ -6556,6 +7230,50 @@ components:
           title: Status
       type: object
       title: DestinationAdminUpdate
+    DestinationBoundary:
+      properties:
+        destination_id:
+          type: string
+          format: uuid
+          title: Destination Id
+        boundary:
+          $ref: '#/components/schemas/BoundaryInfo'
+        geometry:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Geometry
+          description: GeoJSON Polygon or MultiPolygon (WGS84). Null when boundary.type is none.
+        detail:
+          type: string
+          enum:
+          - simplified
+          - full
+          title: Detail
+        tolerance_m:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Tolerance M
+          description: Simplification tolerance applied (approximate metres).
+        vertex_count:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Vertex Count
+        attribution:
+          $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+      type: object
+      required:
+      - destination_id
+      - boundary
+      - geometry
+      - detail
+      - tolerance_m
+      - vertex_count
+      - attribution
+      title: DestinationBoundary
     DestinationDetail:
       properties:
         id:
@@ -6571,6 +7289,23 @@ components:
         category_label:
           type: string
           title: Category Label
+        subcategory:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Subcategory
+          description: Finer type from the source, e.g. temple, church.
+        boundary_type:
+          type: string
+          enum:
+          - mapped
+          - associated
+          - none
+          title: Boundary Type
+          description: 'mapped: the venue''s own OpenStreetMap polygon (Type A). associated: a building or site outline linked
+            to a point venue by containment plus name or building-type evidence (Type B). none: point only, no reliable boundary
+            (Type C). A boundary is mapped data, not a verified entrance, operating perimeter or geofence.'
+          default: none
         location:
           $ref: '#/components/schemas/GeoPoint'
         place:
@@ -6634,6 +7369,18 @@ components:
           type: string
           format: date-time
           title: Updated At
+        venue:
+          anyOf:
+          - $ref: '#/components/schemas/VenueInfo'
+          - type: 'null'
+          description: Venue catalogue fields (OpenStreetMap-derived venues and linked destinations).
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - id
@@ -6671,6 +7418,13 @@ components:
           title: Next Cursor
         freshness:
           $ref: '#/components/schemas/Freshness'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - items
@@ -6692,6 +7446,23 @@ components:
         category_label:
           type: string
           title: Category Label
+        subcategory:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Subcategory
+          description: Finer type from the source, e.g. temple, church.
+        boundary_type:
+          type: string
+          enum:
+          - mapped
+          - associated
+          - none
+          title: Boundary Type
+          description: 'mapped: the venue''s own OpenStreetMap polygon (Type A). associated: a building or site outline linked
+            to a point venue by containment plus name or building-type evidence (Type B). none: point only, no reliable boundary
+            (Type C). A boundary is mapped data, not a verified entrance, operating perimeter or geofence.'
+          default: none
         location:
           $ref: '#/components/schemas/GeoPoint'
         place:
@@ -6978,6 +7749,13 @@ components:
           description: Whether GET /explore/hidden-gems is available to this caller.
         freshness:
           $ref: '#/components/schemas/Freshness'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - origin
@@ -7380,6 +8158,89 @@ components:
       - lat
       - lon
       title: GeoPoint
+    GeofenceCellResponse:
+      properties:
+        cell:
+          type: string
+          title: Cell
+          description: Requested cell id.
+        venues:
+          items:
+            $ref: '#/components/schemas/GeofenceVenue'
+          type: array
+          title: Venues
+          description: Venues eligible for presence observations in this cell.
+        truncated:
+          type: boolean
+          title: Truncated
+          description: True when the cell holds more eligible venues than the server returns.
+        policy:
+          $ref: '#/components/schemas/PresencePolicy'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+      type: object
+      required:
+      - cell
+      - venues
+      - truncated
+      - policy
+      - attributions
+      title: GeofenceCellResponse
+    GeofenceVenue:
+      properties:
+        venue_id:
+          type: string
+          format: uuid
+          title: Venue Id
+        category:
+          type: string
+          title: Category
+        location:
+          $ref: '#/components/schemas/GeoPoint'
+          description: Representative point of the venue.
+        geometry:
+          additionalProperties: true
+          type: object
+          title: Geometry
+          description: GeoJSON Polygon or MultiPolygon (WGS84), holes included. May be simplified, but never covers ground
+            outside the stored boundary.
+        boundary_type:
+          type: string
+          enum:
+          - mapped
+          - associated
+          title: Boundary Type
+        boundary_confidence:
+          type: string
+          enum:
+          - high
+          - medium
+          title: Boundary Confidence
+        boundary_version:
+          type: string
+          pattern: ^[0-9a-f]{16}$
+          title: Boundary Version
+          description: Changes when the stored geometry changes. Echoed in presence events.
+        contribution_eligible:
+          type: boolean
+          title: Contribution Eligible
+        monitoring:
+          $ref: '#/components/schemas/MonitoringCircle'
+      type: object
+      required:
+      - venue_id
+      - category
+      - location
+      - geometry
+      - boundary_type
+      - boundary_confidence
+      - boundary_version
+      - contribution_eligible
+      - monitoring
+      title: GeofenceVenue
     GoogleSignInRequest:
       properties:
         id_token:
@@ -7475,6 +8336,18 @@ components:
           description: Venue-level aggregates only; never individual positions.
         freshness:
           $ref: '#/components/schemas/Freshness'
+        provider_cells:
+          items:
+            $ref: '#/components/schemas/ProviderHeatCell'
+          type: array
+          title: Provider Cells
+          description: Cached BestTime live readings in the box (never fetched for the map). Venue-relative levels.
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Attribution for provider_cells.
       type: object
       required:
       - cells
@@ -7968,6 +8841,12 @@ components:
             format: date-time
           - type: 'null'
           title: Updated At
+        adult_confirmed:
+          type: boolean
+          title: Adult Confirmed
+          description: The user declared being 18 or older under the accepted disclosure. Venue presence contribution (POST
+            /crowds/presence) requires status `granted` and this flag.
+          default: false
       type: object
       required:
       - status
@@ -7979,9 +8858,9 @@ components:
       title: LocationAuthorization
       description: 'Single disclosed location authorization covering nearby discovery and anonymised crowd intelligence.
 
-        There is no separate crowd-contribution setting: while `status` is `granted`, fixes the app sends to
+        There is no separate crowd-contribution setting. Venue presence events (POST /crowds/presence) additionally
 
-        POST /crowds/observations are accepted.'
+        require `adult_confirmed`.'
     LocationAuthorizationUpdate:
       properties:
         granted:
@@ -7995,6 +8874,13 @@ components:
           minLength: 1
           title: Disclosure Version
           description: Version of the disclosure text the user was shown.
+        age_18_or_over:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Age 18 Or Over
+          description: 'The user''s own declaration on the disclosure screen. Omitted: the stored value is kept while the
+            disclosure version is unchanged. Cleared when `granted` is false.'
       type: object
       required:
       - granted
@@ -8319,6 +9205,20 @@ components:
       - amount_minor
       - currency
       title: Money
+    MonitoringCircle:
+      properties:
+        center:
+          $ref: '#/components/schemas/GeoPoint'
+        radius_m:
+          type: integer
+          title: Radius M
+          description: Covers the whole venue polygon.
+      type: object
+      required:
+      - center
+      - radius_m
+      title: MonitoringCircle
+      description: Coarse wake-up circle for a native geofence. Entering it is not evidence of a visit.
     Navigation:
       properties:
         destination:
@@ -8653,6 +9553,35 @@ components:
       - verified_at
       - source_name
       title: OpeningHours
+    OsmObjectRef:
+      properties:
+        osm_type:
+          type: string
+          enum:
+          - node
+          - way
+          - relation
+          title: Osm Type
+        osm_id:
+          type: integer
+          title: Osm Id
+        role:
+          type: string
+          enum:
+          - primary
+          - merged
+          title: Role
+          description: 'merged: a duplicate OSM object folded into this venue.'
+        url:
+          type: string
+          title: Url
+      type: object
+      required:
+      - osm_type
+      - osm_id
+      - role
+      - url
+      title: OsmObjectRef
     PackageIn:
       properties:
         region_id:
@@ -9231,6 +10160,132 @@ components:
           title: Distance Unit
       type: object
       title: PreferencesUpdate
+    PresenceEventIn:
+      properties:
+        venue_id:
+          type: string
+          format: uuid
+          title: Venue Id
+        event_id:
+          type: string
+          format: uuid
+          title: Event Id
+          description: Random UUID per event; reuse it when retrying the same event.
+        boundary_version:
+          type: string
+          pattern: ^[0-9a-f]{16}$
+          title: Boundary Version
+        event_type:
+          type: string
+          enum:
+          - confirmed_presence
+          - presence_heartbeat
+          title: Event Type
+          description: 'confirmed_presence: first confirmation of a visit. presence_heartbeat: a later reconfirmation.'
+        observation_window:
+          type: string
+          format: date-time
+          title: Observation Window
+          description: UTC time of the confirmation, floored to `policy.observation_bucket_seconds` (300). Correct the device
+            clock before flooring, preferably with `server_time` from a presence response. Never derive the offset from a
+            cached geofence cell response or from the `Date` header of a response carrying `Age`.
+        accuracy_band:
+          type: string
+          enum:
+          - high
+          - medium
+          title: Accuracy Band
+          description: 'high: fix accuracy <= 20 m. medium: <= 50 m.'
+      additionalProperties: false
+      type: object
+      required:
+      - venue_id
+      - event_id
+      - boundary_version
+      - event_type
+      - observation_window
+      - accuracy_band
+      title: PresenceEventIn
+      description: 'A minimized venue presence observation. It has no coordinate or device identifier fields, and unknown
+
+        fields are rejected.'
+    PresenceEventResult:
+      properties:
+        event_id:
+          type: string
+          format: uuid
+          title: Event Id
+        status:
+          type: string
+          enum:
+          - accepted
+          - duplicate
+          - too_soon
+          - stale
+          - superseded
+          title: Status
+          description: 'accepted: presence recorded or refreshed. duplicate: event_id already processed. too_soon: refreshed
+            too recently, record unchanged. stale: older than the queue expiry, discard. superseded: a newer confirmation
+            at another venue exists, discard. All are final: never retry.'
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Expires At
+          description: When the current record for this venue stops counting.
+        next_heartbeat_seconds:
+          type: integer
+          title: Next Heartbeat Seconds
+        server_time:
+          type: string
+          format: date-time
+          title: Server Time
+      type: object
+      required:
+      - event_id
+      - status
+      - expires_at
+      - next_heartbeat_seconds
+      - server_time
+      title: PresenceEventResult
+    PresencePolicy:
+      properties:
+        min_dwell_seconds:
+          type: integer
+          title: Min Dwell Seconds
+        heartbeat_interval_seconds:
+          type: integer
+          title: Heartbeat Interval Seconds
+        fresh_window_seconds:
+          type: integer
+          title: Fresh Window Seconds
+        expiry_grace_seconds:
+          type: integer
+          title: Expiry Grace Seconds
+        queue_expiry_seconds:
+          type: integer
+          title: Queue Expiry Seconds
+          description: Discard a queued event this long after its observation window.
+        observation_bucket_seconds:
+          type: integer
+          title: Observation Bucket Seconds
+          description: '`observation_window` is UTC floored to this many seconds.'
+        max_accuracy_m:
+          type: integer
+          title: Max Accuracy M
+          description: Fixes less accurate than this never confirm presence.
+      type: object
+      required:
+      - min_dwell_seconds
+      - heartbeat_interval_seconds
+      - fresh_window_seconds
+      - expiry_grace_seconds
+      - queue_expiry_seconds
+      - observation_bucket_seconds
+      - max_accuracy_m
+      title: PresencePolicy
+      description: Server-configured presence parameters. Devices use these instead of their built-in defaults.
     Programme:
       properties:
         capacity:
@@ -9289,6 +10344,44 @@ components:
           title: Capacity
       type: object
       title: ProgrammeUpdate
+    ProviderHeatCell:
+      properties:
+        destination_id:
+          type: string
+          format: uuid
+          title: Destination Id
+        location:
+          $ref: '#/components/schemas/GeoPoint'
+        level:
+          type: string
+          enum:
+          - low
+          - moderate
+          - high
+          title: Level
+        relative_busyness:
+          type: integer
+          title: Relative Busyness
+          description: Venue-relative live busyness (% of its busiest typical hour).
+        as_of:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: As Of
+        valid_until:
+          type: string
+          format: date-time
+          title: Valid Until
+      type: object
+      required:
+      - destination_id
+      - location
+      - level
+      - relative_busyness
+      - as_of
+      - valid_until
+      title: ProviderHeatCell
     ProviderProduct:
       properties:
         provider:
@@ -9455,6 +10548,13 @@ components:
           title: Availability
         freshness:
           $ref: '#/components/schemas/Freshness'
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - origin
@@ -9806,6 +10906,13 @@ components:
           - type: string
           - type: 'null'
           title: Next Cursor
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+          description: Distinct data sources of the destinations and places in this response (e.g. OpenStreetMap, Wikidata),
+            for the attribution line shown with the list. Photos carry their own `attribution`.
       type: object
       required:
       - query
@@ -10109,6 +11216,220 @@ components:
       - refresh_token
       - refresh_expires_at
       title: TokenPair
+    TypicalDay:
+      properties:
+        day:
+          type: integer
+          maximum: 6.0
+          minimum: 0.0
+          title: Day
+          description: 0 = Monday ... 6 = Sunday (venue-local calendar day).
+        hours:
+          items:
+            $ref: '#/components/schemas/TypicalHour'
+          type: array
+          title: Hours
+        busy_hours:
+          items:
+            type: integer
+          type: array
+          title: Busy Hours
+        quiet_hours:
+          items:
+            type: integer
+          type: array
+          title: Quiet Hours
+        quietest_open_hours:
+          items:
+            type: integer
+          type: array
+          title: Quietest Open Hours
+          description: 'Computed by ROVA from `hours`: up to 3 lowest open hours.'
+        busiest_hours:
+          items:
+            type: integer
+          type: array
+          title: Busiest Hours
+          description: 'Computed by ROVA from `hours`: up to 3 highest hours.'
+        opening:
+          items:
+            $ref: '#/components/schemas/TypicalOpening'
+          type: array
+          title: Opening
+        open_24h:
+          type: boolean
+          title: Open 24H
+      type: object
+      required:
+      - day
+      - hours
+      - busy_hours
+      - quiet_hours
+      - quietest_open_hours
+      - busiest_hours
+      - opening
+      - open_24h
+      title: TypicalDay
+    TypicalHour:
+      properties:
+        hour:
+          type: integer
+          maximum: 23.0
+          minimum: 0.0
+          title: Hour
+          description: Venue-local hour of the day.
+        relative_busyness:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Relative Busyness
+          description: Typical busyness, % of this venue's busiest typical hour of the week. Null = usually closed.
+      type: object
+      required:
+      - hour
+      - relative_busyness
+      title: TypicalHour
+    TypicalNow:
+      properties:
+        level:
+          type: string
+          enum:
+          - low
+          - moderate
+          - high
+          title: Level
+        relative_busyness:
+          type: integer
+          maximum: 100.0
+          minimum: 1.0
+          title: Relative Busyness
+          description: Typical busyness as a percentage of this venue's own busiest typical hour. Not a visitor count.
+        hour_start:
+          type: string
+          format: date-time
+          title: Hour Start
+          description: Start of the venue-local hour, in UTC.
+        valid_until:
+          type: string
+          format: date-time
+          title: Valid Until
+          description: End of that hour.
+        retrieved_at:
+          type: string
+          format: date-time
+          title: Retrieved At
+          description: When ROVA retrieved the typical week.
+      type: object
+      required:
+      - level
+      - relative_busyness
+      - hour_start
+      - valid_until
+      - retrieved_at
+      title: TypicalNow
+      description: The provider's usual pattern for the current venue-local hour. Never a current reading.
+    TypicalOpening:
+      properties:
+        opens:
+          type: string
+          title: Opens
+          description: Local time HH:MM.
+        closes:
+          type: string
+          title: Closes
+          description: Local time HH:MM; earlier than `opens` when the period crosses midnight.
+      type: object
+      required:
+      - opens
+      - closes
+      title: TypicalOpening
+    TypicalWeekResponse:
+      properties:
+        destination_id:
+          type: string
+          format: uuid
+          title: Destination Id
+        status:
+          type: string
+          enum:
+          - available
+          - unavailable
+          title: Status
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+          description: 'When unavailable: unsupported_venue, ambiguous_match, insufficient_information, provider_outage, budget_limited,
+            request_limited, pending, provider_disabled, not_requested.'
+        data_type:
+          type: string
+          const: typical_week
+          title: Data Type
+          default: typical_week
+        source:
+          type: string
+          const: besttime
+          title: Source
+          default: besttime
+        timezone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Timezone
+        retrieved_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Retrieved At
+          description: When ROVA retrieved this week from the provider.
+        stale:
+          type: boolean
+          title: Stale
+          description: True when the cached week is older than the configured staleness limit.
+        days:
+          items:
+            $ref: '#/components/schemas/TypicalDay'
+          type: array
+          title: Days
+        today:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Today
+          description: Venue-local weekday now (0 = Monday), to highlight in the UI.
+        dwell_time_minutes:
+          anyOf:
+          - additionalProperties:
+              type: integer
+            type: object
+          - type: 'null'
+          title: Dwell Time Minutes
+          description: min / max / avg typical visit, when provided.
+        disclaimer:
+          type: string
+          title: Disclaimer
+          default: Typical busyness for this weekday and hour, based on past weeks (BestTime.app). Not live, not a visitor
+            count; 100 = this venue's busiest typical hour.
+        attributions:
+          items:
+            $ref: '#/components/schemas/app__domains__discovery__schemas__Attribution'
+          type: array
+          title: Attributions
+      type: object
+      required:
+      - destination_id
+      - status
+      - reason
+      - timezone
+      - retrieved_at
+      - stale
+      - days
+      - today
+      - dwell_time_minutes
+      title: TypicalWeekResponse
+      description: Provider-generated typical week. Historical pattern, never current conditions.
     Update:
       properties:
         status:
@@ -10151,6 +11472,83 @@ components:
       - msg
       - type
       title: ValidationError
+    VenueInfo:
+      properties:
+        subcategory:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Subcategory
+        alt_names:
+          items:
+            type: string
+          type: array
+          title: Alt Names
+        localized_names:
+          additionalProperties:
+            type: string
+          type: object
+          title: Localized Names
+          description: 'Language code -> name, e.g. {''hi'': ''…''}.'
+        admin_region:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Admin Region
+          description: State or region from OSM boundaries; null if not resolved.
+        locality:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Locality
+          description: City or locality from OSM boundaries or the venue's address.
+        website:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Website
+        opening_hours_raw:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Opening Hours Raw
+          description: OSM opening_hours value as mapped, unverified. See opening_hours for parsed, verified hours.
+        osm:
+          items:
+            $ref: '#/components/schemas/OsmObjectRef'
+          type: array
+          title: Osm
+        boundary:
+          $ref: '#/components/schemas/BoundaryInfo'
+        source_updated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Source Updated At
+          description: Last edit of the primary OSM object.
+        last_synced_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Synced At
+          description: Last import that confirmed this venue in the source.
+      type: object
+      required:
+      - subcategory
+      - alt_names
+      - localized_names
+      - admin_region
+      - locality
+      - website
+      - opening_hours_raw
+      - osm
+      - boundary
+      - source_updated_at
+      - last_synced_at
+      title: VenueInfo
+      description: Normalized venue catalogue fields. Values come from the source as mapped; missing values are null.
     VerifyPurchaseRequest:
       properties:
         provider:
@@ -10309,6 +11707,27 @@ components:
           - type: string
           - type: 'null'
           title: Source Url
+        attribution_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Attribution Url
+          description: 'Page to link from `text`, about the source and its licence (OpenStreetMap: https://www.openstreetmap.org/copyright).'
+        license_notice:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: License Notice
+          description: 'Only for content from an ODbL database (OpenStreetMap): the ODbL 4.3 notice that the content comes
+            from that database and is available under the ODbL. Show it where the source and licence details are listed (e.g.
+            ''Open data & licences'').'
+        database_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Database Url
+          description: 'Only for ODbL content: where ROVA offers its OpenStreetMap-derived database under the ODbL (ROVA-OpenData).
+            Null until it is published.'
       type: object
       required:
       - source_name

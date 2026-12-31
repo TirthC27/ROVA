@@ -32,8 +32,8 @@ check "demo sign-in" "$([[ -n "$TOK" ]] && echo yes)" "yes"
 H="Authorization: Bearer $TOK"
 check "demo traveller location authorized" "$(curl -s "$BASE/api/v1/me/location-authorization" -H "$H" | json 'd["status"]')" "granted"
 NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-check "crowd observation accepted" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/v1/crowds/observations" -H "$H" \
-  -H 'content-type: application/json' -d "{\"observations\":[{\"lat\":15.0469,\"lon\":73.975,\"accuracy_m\":10,\"observed_at\":\"$NOW\"}]}")" "200"
+check "coordinate observations off by default" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/v1/crowds/observations" -H "$H" \
+  -H 'content-type: application/json' -d "{\"observations\":[{\"lat\":15.0469,\"lon\":73.975,\"accuracy_m\":10,\"observed_at\":\"$NOW\"}]}")" "503"
 ACCT=$(curl -s "$BASE/api/v1/plans?market=IN" -H "$H" | json 'd["billing_account_id"]')
 buy() { curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/v1/billing/verify" -H "$H" -H 'content-type: application/json' \
   -d "{\"provider\":\"demo\",\"kind\":\"trip_pass\",\"product_id\":\"demo.trip_pass_in_day\",\"purchase_token\":\"demo:$ACCT:demo.trip_pass_in_day:$1:smoke$1x$RANDOM$RANDOM\"}"; }

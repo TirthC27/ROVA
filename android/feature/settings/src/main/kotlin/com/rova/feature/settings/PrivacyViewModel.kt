@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
 import com.rova.core.common.ui.UiState
+import com.rova.core.data.presence.VenuePresence
+import com.rova.core.data.presence.VenuePresenceSetup
 import com.rova.core.data.repository.ProfileRepository
 import com.rova.core.data.repository.UserPreferencesRepository
 import com.rova.core.model.ConsentPurpose
@@ -23,7 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class PrivacyMessage { CONSENT_FAILED, EXPORT_FAILED, DELETE_FAILED, OFFLINE }
+enum class PrivacyMessage { CONSENT_FAILED, EXPORT_FAILED, DELETE_FAILED, OFFLINE, WITHDRAWAL_PENDING }
 
 data class PrivacyUiState(
     val profile: UiState<UserProfile> = UiState.Loading,
@@ -38,8 +40,16 @@ data class PrivacyUiState(
     val deletionNotice: String? = null,
     val message: PrivacyMessage? = null,
     val replaceAllWith: RovaRoute? = null,
+    /** Null until read, and hidden while the server has no disclosure version to accept. */
+    val venueDetection: VenuePresenceSetup? = null,
+    val venueDisclosureOpen: Boolean = false,
+    /** One-shot: ask for precise, then background location. */
+    val requestVenuePermissions: Boolean = false,
+    /** Location contribution is off on this device and the server has not confirmed it yet. */
+    val withdrawalPending: Boolean = false,
 ) {
     fun granted(purpose: ConsentPurpose): Boolean =
+        !(withdrawalPending && purpose == ConsentPurpose.LOCATION_CONTRIBUTION) &&
         ((profile as? UiState.Content)?.data ?: (profile as? UiState.Offline)?.cached)?.consent(purpose)?.granted == true
 }
 
@@ -53,12 +63,20 @@ class PrivacyViewModel @Inject constructor(
     private val profiles: ProfileRepository,
     private val preferences: UserPreferencesRepository,
     private val session: SessionRepository,
+    private val venuePresence: VenuePresence,
 ) : ViewModel() {
     private val _state = MutableStateFlow(PrivacyUiState())
     val state: StateFlow<PrivacyUiState> = _state.asStateFlow()
 
     init {
         load()
+        viewModelScope.launch {
+            venuePresence.withdrawalPending.collect { pending ->
+                val confirmed = _state.value.withdrawalPending && !pending
+                _state.update { it.copy(withdrawalPending = pending) }
+                if (confirmed) load()
+            }
+        }
     }
 
     fun load() {
@@ -74,7 +92,48 @@ class PrivacyViewModel @Inject constructor(
             }
             _state.update { it.copy(profile = ui) }
         }
+        refreshVenueDetection()
     }
+
+    private fun refreshVenueDetection() {
+        viewModelScope.launch {
+            val setup = (venuePresence.setup() as? DataResult.Success)?.data
+            _state.update { it.copy(venueDetection = setup) }
+        }
+    }
+
+    /** Disclosure and 18+ declaration first; the system permission prompts only after them. */
+    fun onVenueDetectionClick() {
+        val setup = _state.value.venueDetection ?: return
+        _state.update { if (setup.authorized) it.copy(requestVenuePermissions = true) else it.copy(venueDisclosureOpen = true) }
+    }
+
+    fun cancelVenueDisclosure() {
+        _state.update { it.copy(venueDisclosureOpen = false) }
+    }
+
+    fun acceptVenueDisclosure() {
+        val version = _state.value.venueDetection?.disclosureVersion ?: return
+        _state.update { it.copy(venueDisclosureOpen = false) }
+        viewModelScope.launch {
+            when (val result = venuePresence.authorize(version)) {
+                is DataResult.Success -> {
+                    _state.update { it.copy(venueDetection = result.data, requestVenuePermissions = result.data.authorized) }
+                    // Shows the revoke row for the new grant.
+                    load()
+                }
+                is DataResult.Failure -> _state.update {
+                    it.copy(message = if (result.error == RovaError.Offline) PrivacyMessage.OFFLINE else PrivacyMessage.CONSENT_FAILED)
+                }
+            }
+        }
+    }
+
+    fun onVenuePermissionsRequested() {
+        _state.update { it.copy(requestVenuePermissions = false) }
+    }
+
+    fun onVenuePermissionResult() = venuePresence.onPermissionsChanged()
 
     private suspend fun cachedProfile(): UserProfile? = profiles.observeProfile().first()
 
@@ -90,12 +149,24 @@ class PrivacyViewModel @Inject constructor(
                 is DataResult.Success -> {
                     if (purpose == ConsentPurpose.LOCATION_CONTRIBUTION) preferences.setCrowdContributionConsent(granted)
                     _state.update { it.copy(profile = UiState.Content(result.data), updating = it.updating - purpose) }
+                    if (purpose == ConsentPurpose.LOCATION_CONTRIBUTION) refreshVenueDetection()
                 }
-                is DataResult.Failure -> _state.update {
-                    it.copy(
-                        updating = it.updating - purpose,
-                        message = if (result.error == RovaError.Offline) PrivacyMessage.OFFLINE else PrivacyMessage.CONSENT_FAILED,
-                    )
+                is DataResult.Failure -> {
+                    val pending = !granted && purpose == ConsentPurpose.LOCATION_CONTRIBUTION &&
+                        venuePresence.withdrawalPending.first()
+                    if (pending) preferences.setCrowdContributionConsent(false)
+                    _state.update {
+                        it.copy(
+                            updating = it.updating - purpose,
+                            withdrawalPending = it.withdrawalPending || pending,
+                            message = when {
+                                pending -> PrivacyMessage.WITHDRAWAL_PENDING
+                                result.error == RovaError.Offline -> PrivacyMessage.OFFLINE
+                                else -> PrivacyMessage.CONSENT_FAILED
+                            },
+                        )
+                    }
+                    if (pending) refreshVenueDetection()
                 }
             }
         }

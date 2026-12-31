@@ -1,0 +1,12 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "TerminateOnlyRefreshInstances",
+      "Effect": "Allow",
+      "Action": ["ec2:TerminateInstances"],
+      "Resource": "arn:aws:ec2:__REGION__:__ACCOUNT_ID__:instance/*",
+      "Condition": { "StringEquals": { "aws:ResourceTag/rova:purpose": "venue-refresh" } }
+    }
+  ]
+}

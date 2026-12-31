@@ -1,14 +1,14 @@
 package com.rova.core.network.mapper
 
 import com.rova.core.model.BestTimeWindow
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
-import com.rova.core.model.CrowdObservation
-import com.rova.core.model.CrowdObservationReceipt
 import com.rova.core.model.CrowdPrediction
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.EntityId
@@ -25,14 +25,14 @@ import com.rova.core.network.dto.AlertCreateDto
 import com.rova.core.network.dto.AlertSubscriptionDto
 import com.rova.core.network.dto.AlertTriggerDto
 import com.rova.core.network.dto.BestTimeDto
+import com.rova.core.network.dto.CommunityPresenceDto
+import com.rova.core.network.dto.CommunityPresenceStatusDto
 import com.rova.core.network.dto.ConditionsResponseDto
+import com.rova.core.network.dto.ContributorBandDto
 import com.rova.core.network.dto.CrowdLevelDto
 import com.rova.core.network.dto.HeatCellDto
 import com.rova.core.network.dto.HeatCellStatusDto
 import com.rova.core.network.dto.HeatmapResponseDto
-import com.rova.core.network.dto.ObservationBatchDto
-import com.rova.core.network.dto.ObservationInDto
-import com.rova.core.network.dto.ObservationResultDto
 import com.rova.core.network.dto.PredictionResponseDto
 import com.rova.core.network.dto.PredictionStatusDto
 import com.rova.core.network.dto.QuietAlternativeDto
@@ -44,10 +44,6 @@ import com.rova.core.network.dto.QuietVerificationDto
 
 /** Contract limit for `GET /crowds/conditions?destination_id=`. */
 const val MAX_CONDITION_IDS = 100
-
-/** Contract limits for `POST /crowds/observations`. */
-const val MAX_OBSERVATIONS_PER_BATCH = 20
-const val MAX_OBSERVATION_ACCURACY_M = 100.0
 
 /**
  * Conditions keyed by destination. Every id in [requested] is present: ids the server did not
@@ -80,6 +76,22 @@ fun HeatCellDto.toDomainOrNull(): CrowdHeatCell? {
 }
 
 fun HeatmapResponseDto.toDomain(): List<CrowdHeatCell> = cells.mapNotNull { it.toDomainOrNull() }
+
+fun CrowdFetch.toQuery(): String = when (this) {
+    CrowdFetch.CACHE -> "cache"
+    CrowdFetch.DEMAND -> "demand"
+}
+
+/** Null unless the server says `available` with a band this app knows: the UI then shows nothing. */
+fun CommunityPresenceDto.toDomainOrNull(): CommunityBand? {
+    if (status != CommunityPresenceStatusDto.AVAILABLE) return null
+    return when (contributorBand) {
+        ContributorBandDto.FROM_10 -> CommunityBand.FROM_10
+        ContributorBandDto.FROM_25 -> CommunityBand.FROM_25
+        ContributorBandDto.FROM_100 -> CommunityBand.FROM_100
+        ContributorBandDto.UNKNOWN, null -> null
+    }
+}
 
 fun PredictionDay.toQuery(): String = when (this) {
     PredictionDay.TODAY -> "today"
@@ -193,6 +205,7 @@ fun QuietNearbyResponseDto.toDomain(): QuietNearbyResult {
         originDestinationId = originDestinationId,
         originCrowd = originCrowd?.toDomain(),
         availability = mappedAvailability,
+        attributions = attributions.toAttributions(),
     )
 }
 
@@ -223,24 +236,3 @@ fun AlertSubscriptionDto.toDomainOrNull(): CrowdAlertSubscription? {
         lastNotifiedAt = Timestamps.parseOrNull(lastNotifiedAt),
     )
 }
-
-/**
- * Observation batch for `POST /crowds/observations`. Fixes the server would refuse (accuracy
- * outside (0, 100] m) are dropped on the device. Returns null when nothing is left to send.
- * Callers split larger sets into batches of [MAX_OBSERVATIONS_PER_BATCH].
- */
-fun List<CrowdObservation>.toBatchOrNull(): ObservationBatchDto? {
-    val usable = filter { it.accuracyMeters > 0 && it.accuracyMeters <= MAX_OBSERVATION_ACCURACY_M }
-        .take(MAX_OBSERVATIONS_PER_BATCH)
-        .map { observation ->
-            ObservationInDto(
-                lat = observation.coordinates.latitude,
-                lon = observation.coordinates.longitude,
-                accuracyM = observation.accuracyMeters,
-                observedAt = Timestamps.format(observation.observedAt),
-            )
-        }
-    return usable.takeIf { it.isNotEmpty() }?.let(::ObservationBatchDto)
-}
-
-fun ObservationResultDto.toDomain(): CrowdObservationReceipt = CrowdObservationReceipt(accepted = accepted, discarded = discarded)

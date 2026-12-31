@@ -1,0 +1,1479 @@
+{
+  "schema_version": "1",
+  "synthetic": true,
+  "projection": {
+    "description": "Test geometry in a local equirectangular frame around an arbitrary synthetic origin.",
+    "origin_lat": 15.55,
+    "origin_lon": 73.75,
+    "metres_per_deg_lat": 111320.0,
+    "metres_per_deg_lon": 107245.34
+  },
+  "labels": [
+    "inside",
+    "outside",
+    "uncertain",
+    "stale",
+    "ineligible"
+  ],
+  "reasons": [
+    "in_polygon",
+    "outside_polygon",
+    "in_hole",
+    "edge_margin",
+    "accuracy_limit",
+    "speed_above_limit",
+    "stale_fix",
+    "mock_location",
+    "overlap_ambiguous",
+    "resolved_to_other_venue",
+    "point_only_never_eligible",
+    "not_eligible_flag",
+    "associated_disabled"
+  ],
+  "rules": {
+    "fix_max_age_s": 60,
+    "fix_max_accuracy_m": 50,
+    "fix_max_speed_mps": 5,
+    "accuracy_band_high_max_m": 20,
+    "dwell_min_s": 240,
+    "overlap_margin_factor": 1.5,
+    "order": "stale, mock, speed, accuracy, eligibility, geometry (hole, edge margin, overlap)"
+  },
+  "cases": [
+    {
+      "id": "G01_inside_mapped_venue",
+      "title": "User inside mapped venue",
+      "spec_ref": "SPEC_V2 §24 Venue geometry: inside mapped venue",
+      "candidate_venue_key": "beach",
+      "venues": [
+        {
+          "key": "beach",
+          "venue_id": "593dafe6-957b-5a5c-9482-ddbc1f63b9b4",
+          "name": "Synthetic beach A",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "inside",
+            "reason": "in_polygon",
+            "geometry_inside": true
+          },
+          {
+            "label": "inside",
+            "reason": "in_polygon",
+            "geometry_inside": true
+          }
+        ],
+        "confirmed": true,
+        "confirmed_venue_key": "beach",
+        "contributes": true,
+        "accuracy_band": "high"
+      }
+    },
+    {
+      "id": "G02_outside_venue",
+      "title": "User outside mapped venue, 40 m past the edge",
+      "spec_ref": "SPEC_V2 §24: outside venue",
+      "candidate_venue_key": "beach",
+      "venues": [
+        {
+          "key": "beach",
+          "venue_id": "593dafe6-957b-5a5c-9482-ddbc1f63b9b4",
+          "name": "Synthetic beach A",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.5508085,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.5508085,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "outside",
+            "reason": "outside_polygon",
+            "geometry_inside": false
+          },
+          {
+            "label": "outside",
+            "reason": "outside_polygon",
+            "geometry_inside": false
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      }
+    },
+    {
+      "id": "G03_hotel_adjacent_to_beach",
+      "title": "Hotel polygon next to the beach; fix inside the hotel, inside the beach circle",
+      "spec_ref": "SPEC_V2 §24: hotel adjacent to beach; §12 Baga example",
+      "candidate_venue_key": "beach",
+      "venues": [
+        {
+          "key": "beach",
+          "venue_id": "593dafe6-957b-5a5c-9482-ddbc1f63b9b4",
+          "name": "Synthetic beach A",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.7517716,
+          "accuracy_m": 6,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.55,
+          "lon": 73.7517716,
+          "accuracy_m": 6,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "outside",
+            "reason": "outside_polygon",
+            "geometry_inside": false,
+            "in_monitoring_circle": true
+          },
+          {
+            "label": "outside",
+            "reason": "outside_polygon",
+            "geometry_inside": false,
+            "in_monitoring_circle": true
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      },
+      "companion_polygon_not_a_venue": {
+        "description": "Synthetic hotel building beside the beach. Not a venue. Never registered or counted.",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                73.7514919,
+                15.5496407
+              ],
+              [
+                73.7520514,
+                15.5496407
+              ],
+              [
+                73.7520514,
+                15.5503593
+              ],
+              [
+                73.7514919,
+                15.5503593
+              ],
+              [
+                73.7514919,
+                15.5496407
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "G04_passing_vehicle",
+      "title": "Single fix inside the polygon at vehicle speed, then a second fix inside",
+      "spec_ref": "SPEC_V2 §24: passing vehicle; §12 GPS uncertainty",
+      "candidate_venue_key": "beach",
+      "venues": [
+        {
+          "key": "beach",
+          "venue_id": "593dafe6-957b-5a5c-9482-ddbc1f63b9b4",
+          "name": "Synthetic beach A",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 5,
+          "speed_mps": 14.0,
+          "mock": false
+        },
+        {
+          "t_s": 60,
+          "lat": 15.55,
+          "lon": 73.750373,
+          "accuracy_m": 8,
+          "age_s": 5,
+          "speed_mps": 14.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "uncertain",
+            "reason": "speed_above_limit",
+            "geometry_inside": true
+          },
+          {
+            "label": "uncertain",
+            "reason": "speed_above_limit",
+            "geometry_inside": true
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      }
+    },
+    {
+      "id": "G05_nearby_road",
+      "title": "Road 20 m outside the venue edge, inside the monitoring circle",
+      "spec_ref": "SPEC_V2 §24: nearby road; §12 road outside museum example",
+      "candidate_venue_key": "beach",
+      "venues": [
+        {
+          "key": "beach",
+          "venue_id": "593dafe6-957b-5a5c-9482-ddbc1f63b9b4",
+          "name": "Synthetic beach A",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.5506288,
+          "lon": 73.75,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.5506288,
+          "lon": 73.75,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "outside",
+            "reason": "outside_polygon",
+            "geometry_inside": false
+          },
+          {
+            "label": "outside",
+            "reason": "outside_polygon",
+            "geometry_inside": false
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      }
+    },
+    {
+      "id": "G06_boundary_edge",
+      "title": "Fix inside the polygon 3 m from the edge with 10 m accuracy",
+      "spec_ref": "SPEC_V2 §24: boundary edge; §12 uncertainty area",
+      "candidate_venue_key": "beach",
+      "venues": [
+        {
+          "key": "beach",
+          "venue_id": "593dafe6-957b-5a5c-9482-ddbc1f63b9b4",
+          "name": "Synthetic beach A",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.5504222,
+          "lon": 73.75,
+          "accuracy_m": 10,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.5504222,
+          "lon": 73.75,
+          "accuracy_m": 10,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "uncertain",
+            "reason": "edge_margin",
+            "geometry_inside": true
+          },
+          {
+            "label": "uncertain",
+            "reason": "edge_margin",
+            "geometry_inside": true
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      }
+    },
+    {
+      "id": "G07_polygon_hole",
+      "title": "Fix inside the hole of a courtyard polygon, then two fixes inside the ring",
+      "spec_ref": "SPEC_V2 §24: polygon hole; §12 interior holes",
+      "candidate_venue_key": "courtyard",
+      "venues": [
+        {
+          "key": "courtyard",
+          "venue_id": "fe00f48a-fed4-50de-a027-98eec11fd067",
+          "name": "Synthetic courtyard with hole",
+          "category": "park",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7490676,
+                  15.5491017
+                ],
+                [
+                  73.7509324,
+                  15.5491017
+                ],
+                [
+                  73.7509324,
+                  15.5508983
+                ],
+                [
+                  73.7490676,
+                  15.5508983
+                ],
+                [
+                  73.7490676,
+                  15.5491017
+                ]
+              ],
+              [
+                [
+                  73.7497203,
+                  15.5497305
+                ],
+                [
+                  73.7497203,
+                  15.5502695
+                ],
+                [
+                  73.7502797,
+                  15.5502695
+                ],
+                [
+                  73.7502797,
+                  15.5497305
+                ],
+                [
+                  73.7497203,
+                  15.5497305
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.550539,
+          "lon": 73.7505595,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 600,
+          "lat": 15.550539,
+          "lon": 73.7505595,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "outside",
+            "reason": "in_hole",
+            "geometry_inside": false
+          },
+          {
+            "label": "inside",
+            "reason": "in_polygon",
+            "geometry_inside": true
+          },
+          {
+            "label": "inside",
+            "reason": "in_polygon",
+            "geometry_inside": true
+          }
+        ],
+        "confirmed": true,
+        "confirmed_venue_key": "courtyard",
+        "contributes": true,
+        "accuracy_band": "high"
+      }
+    },
+    {
+      "id": "G08_multipolygon",
+      "title": "Two-part beach: fix in the second part, then the gap between parts",
+      "spec_ref": "SPEC_V2 §24: multipolygon; §12 multipolygon",
+      "candidate_venue_key": "two_part",
+      "venues": [
+        {
+          "key": "two_part",
+          "venue_id": "3de7856c-b0b7-5be7-a9b8-71523aebc6c5",
+          "name": "Synthetic two-part beach",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "MultiPolygon",
+            "coordinates": [
+              [
+                [
+                  [
+                    73.7486013,
+                    15.5495508
+                  ],
+                  [
+                    73.7490676,
+                    15.5495508
+                  ],
+                  [
+                    73.7490676,
+                    15.5504492
+                  ],
+                  [
+                    73.7486013,
+                    15.5504492
+                  ],
+                  [
+                    73.7486013,
+                    15.5495508
+                  ]
+                ]
+              ],
+              [
+                [
+                  [
+                    73.7509324,
+                    15.5495508
+                  ],
+                  [
+                    73.7513987,
+                    15.5495508
+                  ],
+                  [
+                    73.7513987,
+                    15.5504492
+                  ],
+                  [
+                    73.7509324,
+                    15.5504492
+                  ],
+                  [
+                    73.7509324,
+                    15.5495508
+                  ]
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.7511656,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.55,
+          "lon": 73.7511656,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 600,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "inside",
+            "reason": "in_polygon",
+            "geometry_inside": true
+          },
+          {
+            "label": "inside",
+            "reason": "in_polygon",
+            "geometry_inside": true
+          },
+          {
+            "label": "outside",
+            "reason": "outside_polygon",
+            "geometry_inside": false
+          }
+        ],
+        "confirmed": true,
+        "confirmed_venue_key": "two_part",
+        "contributes": true,
+        "accuracy_band": "high"
+      }
+    },
+    {
+      "id": "G09_overlapping_specific_venue_wins",
+      "title": "Beach inside a large park; the beach is the unique smallest polygon",
+      "spec_ref": "SPEC_V2 §24: overlapping venues; §12 most specific venue",
+      "candidate_venue_key": "beach",
+      "venues": [
+        {
+          "key": "beach",
+          "venue_id": "593dafe6-957b-5a5c-9482-ddbc1f63b9b4",
+          "name": "Synthetic beach A",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "key": "park",
+          "venue_id": "06f359c3-97b1-5ce7-ac77-df0fcfd6c25b",
+          "name": "Synthetic park P",
+          "category": "park",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7462702,
+                  15.5473051
+                ],
+                [
+                  73.7537298,
+                  15.5473051
+                ],
+                [
+                  73.7537298,
+                  15.5526949
+                ],
+                [
+                  73.7462702,
+                  15.5526949
+                ],
+                [
+                  73.7462702,
+                  15.5473051
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "inside",
+            "reason": "in_polygon",
+            "geometry_inside": true
+          },
+          {
+            "label": "inside",
+            "reason": "in_polygon",
+            "geometry_inside": true
+          }
+        ],
+        "confirmed": true,
+        "confirmed_venue_key": "beach",
+        "contributes": true,
+        "accuracy_band": "high"
+      }
+    },
+    {
+      "id": "G10_overlapping_ambiguous_skipped",
+      "title": "Two similar-area venues overlap at the fix; no unique most-specific venue",
+      "spec_ref": "SPEC_V2 §24: overlapping venues; §12 skip ambiguous contribution",
+      "candidate_venue_key": "x",
+      "venues": [
+        {
+          "key": "x",
+          "venue_id": "c37e8172-7345-5e98-943e-5c6e811adde0",
+          "name": "Synthetic venue X",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7490676,
+                  15.5491017
+                ],
+                [
+                  73.7509324,
+                  15.5491017
+                ],
+                [
+                  73.7509324,
+                  15.5508983
+                ],
+                [
+                  73.7490676,
+                  15.5508983
+                ],
+                [
+                  73.7490676,
+                  15.5491017
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "key": "y",
+          "venue_id": "30f239e7-fa39-5bce-9baf-1cef12dc82da",
+          "name": "Synthetic venue Y",
+          "category": "museum",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.749254,
+                  15.5491017
+                ],
+                [
+                  73.7513054,
+                  15.5491017
+                ],
+                [
+                  73.7513054,
+                  15.5508983
+                ],
+                [
+                  73.749254,
+                  15.5508983
+                ],
+                [
+                  73.749254,
+                  15.5491017
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "uncertain",
+            "reason": "overlap_ambiguous",
+            "geometry_inside": true
+          },
+          {
+            "label": "uncertain",
+            "reason": "overlap_ambiguous",
+            "geometry_inside": true
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      }
+    },
+    {
+      "id": "G11_poor_gps_accuracy",
+      "title": "Fix inside the venue with 65 m and then 60 m accuracy",
+      "spec_ref": "SPEC_V2 §24: poor GPS accuracy; §12 location confidence",
+      "candidate_venue_key": "beach",
+      "venues": [
+        {
+          "key": "beach",
+          "venue_id": "593dafe6-957b-5a5c-9482-ddbc1f63b9b4",
+          "name": "Synthetic beach A",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 65,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 60,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "uncertain",
+            "reason": "accuracy_limit",
+            "geometry_inside": true
+          },
+          {
+            "label": "uncertain",
+            "reason": "accuracy_limit",
+            "geometry_inside": true
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      }
+    },
+    {
+      "id": "G12_stale_fix",
+      "title": "Fix inside the venue but 120 s old, then 90 s old",
+      "spec_ref": "SPEC_V2 §12 location age; §24 stale GPS reading",
+      "candidate_venue_key": "beach",
+      "venues": [
+        {
+          "key": "beach",
+          "venue_id": "593dafe6-957b-5a5c-9482-ddbc1f63b9b4",
+          "name": "Synthetic beach A",
+          "category": "beach",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": true,
+          "expected_reason": "mapped_high_active",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 120,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 90,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "stale",
+            "reason": "stale_fix",
+            "geometry_inside": true
+          },
+          {
+            "label": "stale",
+            "reason": "stale_fix",
+            "geometry_inside": true
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      }
+    },
+    {
+      "id": "G13_point_only_venue",
+      "title": "Point-only venue with a 50 m radius around the point: never eligible",
+      "spec_ref": "SPEC_V2 §24: point-only venue; §7 Type C",
+      "candidate_venue_key": "point_only",
+      "venues": [
+        {
+          "key": "point_only",
+          "venue_id": "c40a8496-7a80-5a5a-a7df-07c676754e02",
+          "name": "Synthetic point-only attraction",
+          "category": "tourist_attraction",
+          "boundary_type": "none",
+          "boundary_confidence": null,
+          "status": "active",
+          "crowd_contribution_eligible": false,
+          "expected_eligible": false,
+          "expected_reason": "point_only_never_eligible",
+          "geometry": null
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.7502797,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.55,
+          "lon": 73.7502797,
+          "accuracy_m": 5,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "ineligible",
+            "reason": "point_only_never_eligible",
+            "geometry_inside": false
+          },
+          {
+            "label": "ineligible",
+            "reason": "point_only_never_eligible",
+            "geometry_inside": false
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      }
+    },
+    {
+      "id": "G14_ineligible_accommodation",
+      "title": "Accommodation polygon with the eligibility flag false",
+      "spec_ref": "SPEC_V2 §24: ineligible venue; §6 sensitive venue exclusion",
+      "candidate_venue_key": "accommodation",
+      "venues": [
+        {
+          "key": "accommodation",
+          "venue_id": "625adacb-9968-5865-8cf7-0fcebbb23923",
+          "name": "Synthetic accommodation (ineligible)",
+          "category": "accommodation",
+          "boundary_type": "mapped",
+          "boundary_confidence": "high",
+          "status": "active",
+          "crowd_contribution_eligible": false,
+          "expected_eligible": false,
+          "expected_reason": "not_eligible_flag",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "ineligible",
+            "reason": "not_eligible_flag",
+            "geometry_inside": true
+          },
+          {
+            "label": "ineligible",
+            "reason": "not_eligible_flag",
+            "geometry_inside": true
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      }
+    },
+    {
+      "id": "G15_associated_boundary_disabled",
+      "title": "Associated outline, medium confidence, with PRESENCE_ASSOCIATED_ENABLED=false",
+      "spec_ref": "SPEC_V2 §6 Type B; contract §3",
+      "candidate_venue_key": "associated",
+      "venues": [
+        {
+          "key": "associated",
+          "venue_id": "93c473d4-3662-59a6-97c1-4650dfd6dea5",
+          "name": "Synthetic associated outline (flag off)",
+          "category": "beach",
+          "boundary_type": "associated",
+          "boundary_confidence": "medium",
+          "status": "active",
+          "crowd_contribution_eligible": true,
+          "expected_eligible": false,
+          "expected_reason": "associated_disabled",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  73.7486013,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5495508
+                ],
+                [
+                  73.7513987,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5504492
+                ],
+                [
+                  73.7486013,
+                  15.5495508
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "t_s": 0,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        },
+        {
+          "t_s": 300,
+          "lat": 15.55,
+          "lon": 73.75,
+          "accuracy_m": 8,
+          "age_s": 5,
+          "speed_mps": 0.0,
+          "mock": false
+        }
+      ],
+      "expect": {
+        "per_fix": [
+          {
+            "label": "ineligible",
+            "reason": "associated_disabled",
+            "geometry_inside": true
+          },
+          {
+            "label": "ineligible",
+            "reason": "associated_disabled",
+            "geometry_inside": true
+          }
+        ],
+        "confirmed": false,
+        "confirmed_venue_key": null,
+        "contributes": false,
+        "accuracy_band": null
+      }
+    }
+  ]
+}

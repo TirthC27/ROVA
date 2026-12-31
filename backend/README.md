@@ -6,7 +6,9 @@ FastAPI + PostgreSQL/PostGIS modular monolith for ROVA (offline-first travel dis
 * Routes and error codes: [`../docs/backend/API_ROUTES.md`](../docs/backend/API_ROUTES.md)
 * Setup and run: [`../docs/backend/ENVIRONMENT_SETUP.md`](../docs/backend/ENVIRONMENT_SETUP.md)
 * Schema: [`../docs/backend/DATABASE_SCHEMA.md`](../docs/backend/DATABASE_SCHEMA.md)
+* Venue catalogue (OpenStreetMap, 14 countries): [`../docs/backend/venues/README.md`](../docs/backend/venues/README.md), Sprint 1 report [`../docs/backend/venues/SPRINT1_REPORT.md`](../docs/backend/venues/SPRINT1_REPORT.md)
 * Status and blockers: [`../docs/DEVELOPMENT_STATUS.md`](../docs/DEVELOPMENT_STATUS.md), [`../docs/BLOCKERS.md`](../docs/BLOCKERS.md)
+* Crowd intelligence (Sprint 4, implemented, not merged): [`../docs/backend/crowd-intelligence/SPRINT4_REPORT.md`](../docs/backend/crowd-intelligence/SPRINT4_REPORT.md); BestTime cost model `scripts/besttime_cost_projection.py`; benchmark `scripts/crowd_benchmark.py` (run only on a scratch database clone; results in `../docs/backend/crowd-intelligence/BENCHMARK_RESULTS.md`)
 
 ```
 app/
@@ -14,13 +16,14 @@ app/
   domains/
     auth/          Google ID token verification, sessions          users/      profile, preferences, consents, deletion
     discovery/     destinations, search, explore, Local Awareness   crowds/     ingestion, aggregation, Quiet Nearby, predictions, alerts
+      venues/      OpenStreetMap venue pipeline, rule set, country registry, reports
     maps/          regions, packages, manifests, downloads          engagement/ wishlist, footprints, community
     notifications/ inbox, push (FCM)                                support/    support requests, contacts
     billing/       plans, Google Play, entitlements, webhooks       creators/   applications, referrals, points, rewards
     admin/         internal admin API
   workers/     scheduler + job handlers
 migrations/    Alembic (0001 schema, 0002 triggers + reference data)
-scripts/       export_openapi.py, gen_api_docs.py, with_local_pg.sh
+scripts/       export_openapi.py, gen_api_docs.py, with_local_pg.sh, venue_ingest.py, venue_validate.py
 tests/         PostGIS integration, contract, security, concurrency, performance (-m perf)
 ```
 

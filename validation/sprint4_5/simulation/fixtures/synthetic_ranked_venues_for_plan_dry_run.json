@@ -1,0 +1,5047 @@
+{
+ "schema": "rova-sprint4-5-ranked-venues/1",
+ "synthetic": true,
+ "note": "SYNTHETIC planner fixture: invented coordinates and UUIDs, not catalogue data. Used only for dry runs of synthetic_traffic.py. Real venue selection comes from agent C2.",
+ "venues": [
+  {
+   "id": "79a50a1c-fbcb-5ebe-8258-9983c74313dc",
+   "lat": 15.42,
+   "lon": 73.71,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "048bcb36-fd39-5eeb-ba30-7a6ee72c4f6d",
+   "lat": 15.45,
+   "lon": 73.86,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "731d4ea2-965a-5efb-97c9-d43df4f562db",
+   "lat": 15.48,
+   "lon": 73.82,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "f6165bcb-bb2b-5f75-be6d-7028dc035569",
+   "lat": 15.51,
+   "lon": 73.78,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "654fe8e4-726d-5fca-9e74-77af73798132",
+   "lat": 15.54,
+   "lon": 73.74,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "5e69bf2e-9e3b-554c-a27c-c91b48defb34",
+   "lat": 15.57,
+   "lon": 73.89,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "93876053-ceb2-54af-9d44-3399081ff394",
+   "lat": 15.43,
+   "lon": 73.85,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "d47d22f9-9625-5e12-b0b7-9e441ddcbe2d",
+   "lat": 15.46,
+   "lon": 73.81,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "e7c063be-521e-5424-b392-5ffe1dbddfaf",
+   "lat": 15.49,
+   "lon": 73.77,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "2ce302a9-e9a9-5251-bd61-8784dc3ea479",
+   "lat": 15.52,
+   "lon": 73.73,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "7dcd9491-95d0-504b-bc39-fd35b52f6b32",
+   "lat": 15.55,
+   "lon": 73.88,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "2104397a-d4ce-59f3-944e-1c4960b9bc52",
+   "lat": 15.58,
+   "lon": 73.84,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "d957f2d1-dee3-52f5-8525-1904a36d0277",
+   "lat": 15.44,
+   "lon": 73.8,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "7fe30434-5787-59b5-a910-b078cf7cb15c",
+   "lat": 15.47,
+   "lon": 73.76,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "3b3149c7-15d1-5b42-8096-aca43b43314c",
+   "lat": 15.5,
+   "lon": 73.72,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "33edf3df-a37f-5c4f-933a-7350366919f5",
+   "lat": 15.53,
+   "lon": 73.87,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "c6c7f26d-af78-5150-b844-d46643668067",
+   "lat": 15.56,
+   "lon": 73.83,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "b1ba265f-5a75-58e2-bd11-745dd89f57db",
+   "lat": 15.42,
+   "lon": 73.79,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "deddcf43-887f-5aaf-aad3-80da14dbacda",
+   "lat": 15.45,
+   "lon": 73.75,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "95ed1352-a6f4-53c4-a696-03742551b5db",
+   "lat": 15.48,
+   "lon": 73.71,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "d567939b-1ede-5e5d-9a73-685cdd525fac",
+   "lat": 15.51,
+   "lon": 73.86,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "4a64c9ea-24c9-5570-bc5e-868d319ecdfc",
+   "lat": 15.54,
+   "lon": 73.82,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "f29110d8-183f-52ae-947d-9ccb01c8aa32",
+   "lat": 15.57,
+   "lon": 73.78,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "61596497-0fdf-587d-b70a-1093e4e8aa2c",
+   "lat": 15.43,
+   "lon": 73.74,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "6fd52056-af91-5ab0-8940-cdc4ffee587d",
+   "lat": 15.46,
+   "lon": 73.89,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "06cbdf52-f04d-50e9-a9e6-1a00ad0b08db",
+   "lat": 15.49,
+   "lon": 73.85,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "a978da21-cadf-58e2-af14-e6706952beac",
+   "lat": 15.52,
+   "lon": 73.81,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "15d3240b-f147-53cd-a202-6b63373a25ee",
+   "lat": 15.55,
+   "lon": 73.77,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "caa05c64-2c18-5ae3-be04-92e1b915f5ef",
+   "lat": 15.58,
+   "lon": 73.73,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "94dff0fb-c6cb-531a-bc67-a47bc942ac1f",
+   "lat": 15.44,
+   "lon": 73.88,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "585547fa-73df-5286-b0a3-6943a9c9852a",
+   "lat": 15.47,
+   "lon": 73.84,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "09266b22-4fed-536d-aeb2-6c7e6aa45904",
+   "lat": 15.5,
+   "lon": 73.8,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "619e0121-2935-5a20-b4e8-501edf434595",
+   "lat": 15.53,
+   "lon": 73.76,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "6df3c350-5b24-5c6e-8c39-fd0bbc64d651",
+   "lat": 15.56,
+   "lon": 73.72,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "5a7f45f2-2bc7-54d2-a5cd-562523100cbe",
+   "lat": 15.42,
+   "lon": 73.87,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "5dc84511-009d-5701-81fc-1961a2a7db1c",
+   "lat": 15.45,
+   "lon": 73.83,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "b0043b86-ef43-55ef-b8eb-5b12ea569a29",
+   "lat": 15.48,
+   "lon": 73.79,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "11055751-51a7-5888-a169-78ec4768c988",
+   "lat": 15.51,
+   "lon": 73.75,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": true
+  },
+  {
+   "id": "ed4c8167-0900-5fc4-b97f-b3b52f64843c",
+   "lat": 15.54,
+   "lon": 73.71,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "5b55ba4e-0af2-56df-9468-f89de11a92d8",
+   "lat": 15.57,
+   "lon": 73.86,
+   "country": "IN",
+   "timezone": "Asia/Kolkata",
+   "region": "Goa",
+   "besttime_supported": false
+  },
+  {
+   "id": "3ac127a2-0c18-5128-9275-ac20bcbf3cfe",
+   "lat": 25.12,
+   "lon": 55.21,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "51f81b77-1e34-57df-b42b-fb37a58ea115",
+   "lat": 25.15,
+   "lon": 55.36,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "ddfa80ae-4014-5341-a2cc-cc2cf06b2ee6",
+   "lat": 25.18,
+   "lon": 55.32,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "f8484a12-3112-5631-9ece-9db357d2d0d7",
+   "lat": 25.21,
+   "lon": 55.28,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "c2ab7d7d-dd28-56dc-8ea1-249341ec4233",
+   "lat": 25.24,
+   "lon": 55.24,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "800819f0-633f-5ebc-9ad8-453ce0cb1e48",
+   "lat": 25.27,
+   "lon": 55.39,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "19ffca6c-7f84-5c85-b62b-5b1fecd2a0bc",
+   "lat": 25.13,
+   "lon": 55.35,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "51bd8902-ec00-5dd8-96e0-41c579c1489e",
+   "lat": 25.16,
+   "lon": 55.31,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "6a332fbd-c298-5a40-98e2-c8640cfac7be",
+   "lat": 25.19,
+   "lon": 55.27,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "25883354-1786-5665-a60d-d1cb243bb26d",
+   "lat": 25.22,
+   "lon": 55.23,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "4a3d0b75-8832-5743-8e96-8cefc9b33e72",
+   "lat": 25.25,
+   "lon": 55.38,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "6b867246-474a-5faa-8430-18a31fe307ae",
+   "lat": 25.28,
+   "lon": 55.34,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "6c3d2443-5114-5958-9237-460ea21afcab",
+   "lat": 25.14,
+   "lon": 55.3,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "0785e810-1661-5f03-95d1-e78b635d0d06",
+   "lat": 25.17,
+   "lon": 55.26,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "dc360fb6-1793-55d7-b0a3-b69ab813a670",
+   "lat": 25.2,
+   "lon": 55.22,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "810169bf-f5bb-58d0-bd18-441851522752",
+   "lat": 25.23,
+   "lon": 55.37,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "5a051b92-b809-5d7a-b854-3d1f294f331c",
+   "lat": 25.26,
+   "lon": 55.33,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "d2adb64e-69dd-5d46-81d6-9236296757b9",
+   "lat": 25.12,
+   "lon": 55.29,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "c73215c9-6e22-5e7a-9f51-9f057ab4e13c",
+   "lat": 25.15,
+   "lon": 55.25,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "1b84be1d-d0bb-50d6-bc43-2e0bbc3d6b34",
+   "lat": 25.18,
+   "lon": 55.21,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "f429f967-3903-5dd9-9913-3d85e4642b39",
+   "lat": 25.21,
+   "lon": 55.36,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "5911e8be-ed06-54ff-9b36-e4bedc454b13",
+   "lat": 25.24,
+   "lon": 55.32,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "7f68ec05-c1c9-51be-a034-09696222836d",
+   "lat": 25.27,
+   "lon": 55.28,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "c05fe901-0dcd-59f6-abdc-0e1b3a1c6e66",
+   "lat": 25.13,
+   "lon": 55.24,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "c6eaaecb-a3d1-514a-ae54-481001f93c97",
+   "lat": 25.16,
+   "lon": 55.39,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "a8bf8913-177f-5949-b473-9429635d67d2",
+   "lat": 25.19,
+   "lon": 55.35,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "8edac0f2-a720-5b96-9af8-deb6e887349c",
+   "lat": 25.22,
+   "lon": 55.31,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "417c4c67-c2f0-51a8-97ef-014e5dcf5abb",
+   "lat": 25.25,
+   "lon": 55.27,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "a2c1e886-3319-5d6d-b59d-45d5ae49e5da",
+   "lat": 25.28,
+   "lon": 55.23,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "661e3195-6f0d-56b7-a9cf-dde2a7c3a114",
+   "lat": 25.14,
+   "lon": 55.38,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "b71d3dac-7d5a-5c5f-bea9-1870eef0b6f1",
+   "lat": 25.17,
+   "lon": 55.34,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "75fb57c6-c01a-521d-b759-1f053d0f872d",
+   "lat": 25.2,
+   "lon": 55.3,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "69b3e7b4-7646-5e77-b42f-8c2f580a61e5",
+   "lat": 25.23,
+   "lon": 55.26,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "2b09f2c4-a45c-5876-b8da-2d8822a784f2",
+   "lat": 25.26,
+   "lon": 55.22,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "354c85bf-3b8c-57d9-b3f8-8fdb7f23de83",
+   "lat": 25.12,
+   "lon": 55.37,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "7633fc0d-41c7-5d7c-ae4a-2f18f63bd4cb",
+   "lat": 25.15,
+   "lon": 55.33,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "c7112254-c072-5397-b50e-897cf3843bfd",
+   "lat": 25.18,
+   "lon": 55.29,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "21094417-a1dd-570b-a5b9-99b9d9113443",
+   "lat": 25.21,
+   "lon": 55.25,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": true
+  },
+  {
+   "id": "67a785ca-e121-56a2-899e-a380e46e562b",
+   "lat": 25.24,
+   "lon": 55.21,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "338de4ad-7817-56de-98fe-9ebf872a3502",
+   "lat": 25.27,
+   "lon": 55.36,
+   "country": "AE",
+   "timezone": "Asia/Dubai",
+   "region": "Dubai",
+   "besttime_supported": false
+  },
+  {
+   "id": "88923172-279f-5b19-b90c-179f7be56565",
+   "lat": 48.82,
+   "lon": 2.26,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "68128a87-e38e-50a0-964f-14ff8f77f5b8",
+   "lat": 48.85,
+   "lon": 2.41,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "79e43608-fcfc-5275-ace5-ee5ebc856322",
+   "lat": 48.88,
+   "lon": 2.37,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "784f12c3-03f8-5332-9de3-53a4b7b455ce",
+   "lat": 48.91,
+   "lon": 2.33,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "04fde806-c035-5167-89f3-083087bed705",
+   "lat": 48.94,
+   "lon": 2.29,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "b9dec3c2-c60d-501d-b3a9-ad45452b864c",
+   "lat": 48.97,
+   "lon": 2.44,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "f8800681-a5f5-57f6-bda2-abd9c7944c76",
+   "lat": 48.83,
+   "lon": 2.4,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "becf454c-aa90-50fd-aa08-b82df01058ea",
+   "lat": 48.86,
+   "lon": 2.36,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "a6699b37-ee8c-59f2-911f-8a785e303494",
+   "lat": 48.89,
+   "lon": 2.32,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "3cd15edf-c125-5391-ab7b-f90a8bcdc77c",
+   "lat": 48.92,
+   "lon": 2.28,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "d771e450-9f38-51c4-aaec-a191294c1dca",
+   "lat": 48.95,
+   "lon": 2.43,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "46aeca57-0481-54a7-a078-1e295d00f3d3",
+   "lat": 48.98,
+   "lon": 2.39,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "813eb52e-ebbf-56fa-9bb4-873b6afb162c",
+   "lat": 48.84,
+   "lon": 2.35,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "3b847c47-8c93-506b-9c30-9c09e6eac391",
+   "lat": 48.87,
+   "lon": 2.31,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "4c14aff3-a508-5f14-b5e3-3e9171571a2b",
+   "lat": 48.9,
+   "lon": 2.27,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "7ffc05e1-2700-5d84-adb8-c2c2c5884aca",
+   "lat": 48.93,
+   "lon": 2.42,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "8a686984-81fd-53e8-ab2b-8601b2a1ba9c",
+   "lat": 48.96,
+   "lon": 2.38,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "e5ac170b-c05f-5744-bd15-6320da8f62d5",
+   "lat": 48.82,
+   "lon": 2.34,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "5feca733-ebb3-5ca7-9d57-6acd419c1077",
+   "lat": 48.85,
+   "lon": 2.3,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "71465300-929d-5e7e-ae38-2c4f1ff37cef",
+   "lat": 48.88,
+   "lon": 2.26,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "1f5c0cb8-3e9d-514b-a427-1285e39449a5",
+   "lat": 48.91,
+   "lon": 2.41,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "0f1bb74e-c664-5b3e-8bbb-b56694be1262",
+   "lat": 48.94,
+   "lon": 2.37,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "c93bca93-b3ae-511c-bff9-b3deb211ef15",
+   "lat": 48.97,
+   "lon": 2.33,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "9b15ded8-b35f-509f-a20e-899df6e1f216",
+   "lat": 48.83,
+   "lon": 2.29,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "83f69ffb-4601-5c76-878c-67c69542ce0d",
+   "lat": 48.86,
+   "lon": 2.44,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "e719ff69-055a-58a2-b03b-409309b8a106",
+   "lat": 48.89,
+   "lon": 2.4,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "cf0ed2eb-cd04-59c4-8f7d-1f4cf058976a",
+   "lat": 48.92,
+   "lon": 2.36,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "11cbc84d-9475-56cd-8785-e2e48381134b",
+   "lat": 48.95,
+   "lon": 2.32,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "b0c9b198-58b4-587e-b1e2-7a9ae3226adc",
+   "lat": 48.98,
+   "lon": 2.28,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "9e059b6f-7023-5fc8-8801-4a825ba601e7",
+   "lat": 48.84,
+   "lon": 2.43,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "7cc0f2d7-f5c5-5f7b-9694-a93fb65ed2be",
+   "lat": 48.87,
+   "lon": 2.39,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "d1dcf8b3-a08e-5364-aa50-ff5399392721",
+   "lat": 48.9,
+   "lon": 2.35,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "c2987e63-b660-5d66-a904-9abeb578f8b4",
+   "lat": 48.93,
+   "lon": 2.31,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "317c415a-a2fa-5ac5-b1ec-ca0e53eb8ecf",
+   "lat": 48.96,
+   "lon": 2.27,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "a6d6209f-b9e5-58c1-81e2-e0905b6573ed",
+   "lat": 48.82,
+   "lon": 2.42,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "99aab2d4-84f3-54a9-8e59-306868f8e524",
+   "lat": 48.85,
+   "lon": 2.38,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "e15aabb0-29f3-5d6e-b0f9-03494e186814",
+   "lat": 48.88,
+   "lon": 2.34,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "1d94ae0d-b1f7-588a-9ec5-ed2b8ececf2d",
+   "lat": 48.91,
+   "lon": 2.3,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": true
+  },
+  {
+   "id": "a1eb469d-ce96-5926-941a-84f4a84a04c7",
+   "lat": 48.94,
+   "lon": 2.26,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "0dfc1d2e-c802-5459-8af8-1360ef15ba58",
+   "lat": 48.97,
+   "lon": 2.41,
+   "country": "FR",
+   "timezone": "Europe/Paris",
+   "region": "Provence",
+   "besttime_supported": false
+  },
+  {
+   "id": "fd184ff4-786d-5783-ba33-beba0427d210",
+   "lat": 40.62,
+   "lon": -74.09,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "bfcd2eef-d8a4-5ff2-94bd-6149bff73928",
+   "lat": 40.65,
+   "lon": -73.94,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "28fd0b49-13aa-5143-b01d-8204d406b564",
+   "lat": 40.68,
+   "lon": -73.98,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "2c0b8c57-30e9-5483-a11c-50153e2cad12",
+   "lat": 40.71,
+   "lon": -74.02,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "097dc6fe-7827-581b-96fb-f073e3b33662",
+   "lat": 40.74,
+   "lon": -74.06,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f0ee150a-b53e-596b-8247-f0d065133a49",
+   "lat": 40.77,
+   "lon": -73.91,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "62043363-fdf7-5852-b400-d77de9180dda",
+   "lat": 40.63,
+   "lon": -73.95,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "ee754f35-44e3-549e-b028-8bdcb58510c8",
+   "lat": 40.66,
+   "lon": -73.99,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "18477e03-f3d0-555d-a786-264636623200",
+   "lat": 40.69,
+   "lon": -74.03,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "eda36f76-a48a-583d-9825-c58220c376aa",
+   "lat": 40.72,
+   "lon": -74.07,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "334bf2c3-686c-50c2-91f9-12c8fef3cc62",
+   "lat": 40.75,
+   "lon": -73.92,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f89431e7-2ed4-5293-87e0-e7d6cba76e0d",
+   "lat": 40.78,
+   "lon": -73.96,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f5eb0843-ca20-5156-bf03-6f8807cdc719",
+   "lat": 40.64,
+   "lon": -74.0,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d14c37c3-87fd-57ba-9590-03d96d0185f6",
+   "lat": 40.67,
+   "lon": -74.04,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "68010ff7-3177-5701-bc66-dfa41583a815",
+   "lat": 40.7,
+   "lon": -74.08,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "209baaf3-b968-5af4-b2fb-25fe5bd73c8c",
+   "lat": 40.73,
+   "lon": -73.93,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "a757e6b8-f13d-5deb-9af7-d40c58821548",
+   "lat": 40.76,
+   "lon": -73.97,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d2e62a7f-ecfb-5f59-a575-dd20f3d7d253",
+   "lat": 40.62,
+   "lon": -74.01,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "ec633e3e-bfb9-5a3f-9ed7-de8fd4d9a1f9",
+   "lat": 40.65,
+   "lon": -74.05,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "495c587f-a114-5041-be48-15b1010c53b3",
+   "lat": 40.68,
+   "lon": -74.09,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "1f191c57-47c9-5222-b69a-af7d29d71c90",
+   "lat": 40.71,
+   "lon": -73.94,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3b719b5f-3a20-5b18-aed0-79a54692a393",
+   "lat": 40.74,
+   "lon": -73.98,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "5eb6ff1f-b117-5ebf-aba6-d5b1fe271578",
+   "lat": 40.77,
+   "lon": -74.02,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d81c0980-b321-5e2d-af96-2b433cf57474",
+   "lat": 40.63,
+   "lon": -74.06,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "510eb83b-341d-5a7d-a911-81f21da40b5e",
+   "lat": 40.66,
+   "lon": -73.91,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "17de5dd9-ee79-53a8-9c98-035ff4f290ad",
+   "lat": 40.69,
+   "lon": -73.95,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "70ec916e-532c-5172-a3f9-fdf3cf99f187",
+   "lat": 40.72,
+   "lon": -73.99,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3ece0364-963b-59f9-a71c-cabac2097617",
+   "lat": 40.75,
+   "lon": -74.03,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e6a33c45-fe9a-557e-9cd8-0eddc3385780",
+   "lat": 40.78,
+   "lon": -74.07,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "3f38d80c-e6d9-5bbc-8adb-61723dbadaab",
+   "lat": 40.64,
+   "lon": -73.92,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "33b2064e-8748-5dce-9a57-e742c67abe34",
+   "lat": 40.67,
+   "lon": -73.96,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b988b7e2-3108-55bd-beae-599e74be05a3",
+   "lat": 40.7,
+   "lon": -74.0,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "97e8bdc6-20a8-595d-92a3-e892ae8864ab",
+   "lat": 40.73,
+   "lon": -74.04,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "fc437120-b10d-5a11-81e9-803fbba6daea",
+   "lat": 40.76,
+   "lon": -74.08,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "1fdcdfd2-fb34-5e08-bbb3-41340b492575",
+   "lat": 40.62,
+   "lon": -73.93,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "4425cae4-0688-5554-9744-5f2890ab79f2",
+   "lat": 40.65,
+   "lon": -73.97,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "6f93487d-b090-5ba0-8428-2c695b183a35",
+   "lat": 40.68,
+   "lon": -74.01,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "df36d570-c086-563d-9b47-cc93671c70d7",
+   "lat": 40.71,
+   "lon": -74.05,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "0874db25-7977-5798-93a1-4efa7d4f9a47",
+   "lat": 40.74,
+   "lon": -74.09,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "6546af5c-8a66-5904-9039-9a07a0e7213a",
+   "lat": 40.77,
+   "lon": -73.94,
+   "country": "US",
+   "timezone": "America/New_York",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "ca682c09-5b58-5cea-8f2b-175d6f43e1ac",
+   "lat": 51.42,
+   "lon": -0.19,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "0063ea32-6dee-5f7f-8b74-972a1c194549",
+   "lat": 51.45,
+   "lon": -0.04,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "bdcc645b-55fb-50f6-be43-e75abcfd96a3",
+   "lat": 51.48,
+   "lon": -0.08,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d25b582c-c3ce-515b-9d97-f54116ce8204",
+   "lat": 51.51,
+   "lon": -0.12,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "4ec45806-d1ca-5985-9261-36e19c0d77c2",
+   "lat": 51.54,
+   "lon": -0.16,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "28e11401-9dab-5240-b769-950cdb8dd5e0",
+   "lat": 51.57,
+   "lon": -0.01,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "4241f27b-d625-55e9-b427-dbead044e40b",
+   "lat": 51.43,
+   "lon": -0.05,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "a9291d87-a688-590d-add1-fc6057ff2f51",
+   "lat": 51.46,
+   "lon": -0.09,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "05de9a66-a26f-5997-9c07-a0da2184c480",
+   "lat": 51.49,
+   "lon": -0.13,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "69ce4e67-fbfd-5ea5-987d-9cc7d8a54535",
+   "lat": 51.52,
+   "lon": -0.17,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "c1cd397a-7c05-50e5-ac9c-cabc46a3b5ad",
+   "lat": 51.55,
+   "lon": -0.02,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "73e17ca3-be99-5dd8-a527-f2939d8aa360",
+   "lat": 51.58,
+   "lon": -0.06,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3afea525-375a-5488-a0ae-e65e9d295a39",
+   "lat": 51.44,
+   "lon": -0.1,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "5fe97914-4586-5da8-a196-0c164130e0c8",
+   "lat": 51.47,
+   "lon": -0.14,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "efd8042d-2a93-51b7-ac99-9777bf9c94d9",
+   "lat": 51.5,
+   "lon": -0.18,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "8bea05be-1aa6-5648-a9b9-bb62361c5658",
+   "lat": 51.53,
+   "lon": -0.03,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3aaa22f9-d20f-5f16-a2e2-d9b7483a7694",
+   "lat": 51.56,
+   "lon": -0.07,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d3ce3ff2-616a-52a0-843e-ef6fe17c8754",
+   "lat": 51.42,
+   "lon": -0.11,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f5bdefd2-da41-5526-a929-30a8f1311197",
+   "lat": 51.45,
+   "lon": -0.15,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "3ae0f624-2be3-57de-b765-2b13d8ede0bb",
+   "lat": 51.48,
+   "lon": -0.19,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f1118a91-2627-5abf-b2d3-3b199dcee285",
+   "lat": 51.51,
+   "lon": -0.04,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e03fa00d-2e29-5354-aef2-181064fa2466",
+   "lat": 51.54,
+   "lon": -0.08,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "0d552346-ba6f-5a24-80da-3d8356e923fc",
+   "lat": 51.57,
+   "lon": -0.12,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d0072a85-23cd-51b1-8529-598b1e12719f",
+   "lat": 51.43,
+   "lon": -0.16,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "2f7faa38-4ff8-5072-894a-a208f951136d",
+   "lat": 51.46,
+   "lon": -0.01,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "24983c21-a695-53fb-ad34-a8c6707f9ff7",
+   "lat": 51.49,
+   "lon": -0.05,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e84cddbc-203c-5557-86e8-7d0e60cf0429",
+   "lat": 51.52,
+   "lon": -0.09,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d30ed76e-5214-5472-8aed-e49869ebdc99",
+   "lat": 51.55,
+   "lon": -0.13,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b29552c0-72e2-511b-9fc9-ef130952fe7a",
+   "lat": 51.58,
+   "lon": -0.17,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "ffa80a1d-0c57-5e96-bae1-f0d94056c7e2",
+   "lat": 51.44,
+   "lon": -0.02,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "6f9766b7-4c0c-5f73-a2e1-7a48b3ae87cc",
+   "lat": 51.47,
+   "lon": -0.06,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "5548f1c5-6461-5e1f-a069-bc572b7a0971",
+   "lat": 51.5,
+   "lon": -0.1,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "14386e86-9716-5d91-8e25-fbdd6b6cc195",
+   "lat": 51.53,
+   "lon": -0.14,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e03e905f-53f4-5f4b-884f-c6e2915fb9d7",
+   "lat": 51.56,
+   "lon": -0.18,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "58e9c173-e8c5-5286-9df5-758183235b0e",
+   "lat": 51.42,
+   "lon": -0.03,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "16858335-3643-50ce-8e34-5ad52548baec",
+   "lat": 51.45,
+   "lon": -0.07,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "49dfcf5c-5599-5ec5-aa5a-2aa95e717170",
+   "lat": 51.48,
+   "lon": -0.11,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "a14c708e-c60b-575a-8d9b-901e29115cb5",
+   "lat": 51.51,
+   "lon": -0.15,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "a850ceef-b2e0-5d35-84a7-65049acf090c",
+   "lat": 51.54,
+   "lon": -0.19,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "478d28e4-47f6-5e9b-99cf-40eb4f66ec0f",
+   "lat": 51.57,
+   "lon": -0.04,
+   "country": "GB",
+   "timezone": "Europe/London",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "a8990d46-6639-51e2-888e-922f0c937360",
+   "lat": 43.62,
+   "lon": -79.49,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "8325cce6-a7db-5ac0-a474-fcc424ec8965",
+   "lat": 43.65,
+   "lon": -79.34,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "0d205734-d4b8-55bd-b916-3ef4a83aed97",
+   "lat": 43.68,
+   "lon": -79.38,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f74e2934-7f3d-5ff8-baf6-615da11c7ea7",
+   "lat": 43.71,
+   "lon": -79.42,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "fd62cf02-5676-5091-a3e1-a21aff416060",
+   "lat": 43.74,
+   "lon": -79.46,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "9398323f-a6c6-5566-9575-30ed0d150d81",
+   "lat": 43.77,
+   "lon": -79.31,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c4ce368e-ae7c-5639-b0fe-4cff723d2420",
+   "lat": 43.63,
+   "lon": -79.35,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "2d03e338-7df7-57cf-8524-c85d30eacf8f",
+   "lat": 43.66,
+   "lon": -79.39,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f1212527-acf9-59d8-956b-074fb1b8dbd9",
+   "lat": 43.69,
+   "lon": -79.43,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "43c88561-77f6-5b17-93c3-ac4e5722c237",
+   "lat": 43.72,
+   "lon": -79.47,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "aa3dd386-567d-5d29-99c1-6aa4a6c43c0f",
+   "lat": 43.75,
+   "lon": -79.32,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "45edadec-fe55-55b1-9f2e-974c19f44b33",
+   "lat": 43.78,
+   "lon": -79.36,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "7b69d8ff-5260-50f5-9ec1-dc8a187a225b",
+   "lat": 43.64,
+   "lon": -79.4,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "4164e07f-0299-5635-ad85-558508ae4566",
+   "lat": 43.67,
+   "lon": -79.44,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "99f24316-2940-5f8c-8170-3fb5b80d352a",
+   "lat": 43.7,
+   "lon": -79.48,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "e10d3d11-f219-5599-a8b9-902ca0ab02e0",
+   "lat": 43.73,
+   "lon": -79.33,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "1c21f401-8a8e-5cce-b0d9-308f30ca35e3",
+   "lat": 43.76,
+   "lon": -79.37,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "02e9f118-b7dd-5026-9c5f-edfa31a4aa98",
+   "lat": 43.62,
+   "lon": -79.41,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e5dbb3d5-75a6-572a-a628-cc21f3c2833b",
+   "lat": 43.65,
+   "lon": -79.45,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "e3722cef-739f-546f-9102-501440b4bec4",
+   "lat": 43.68,
+   "lon": -79.49,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "1f5dc8cf-dd18-5b72-93df-307f0be1e415",
+   "lat": 43.71,
+   "lon": -79.34,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "230f3b8a-aeb2-5544-bf14-6aa28fbd474c",
+   "lat": 43.74,
+   "lon": -79.38,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "9d825e39-cf3f-53ed-a77f-09da1b61009c",
+   "lat": 43.77,
+   "lon": -79.42,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "dda2b774-e975-5ae7-befe-be3b08e6fb6e",
+   "lat": 43.63,
+   "lon": -79.46,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "615c3c89-ed13-5916-8bc9-0978de059759",
+   "lat": 43.66,
+   "lon": -79.31,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "bca4b38b-6662-5e17-80a9-4a94270b7806",
+   "lat": 43.69,
+   "lon": -79.35,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "a215f545-f93e-54ef-a6f7-603cf8cbafe9",
+   "lat": 43.72,
+   "lon": -79.39,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "0d85a8cc-e20a-5792-904d-94e57bc41402",
+   "lat": 43.75,
+   "lon": -79.43,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e84b68dd-7c7d-5f8b-b443-6d5619a15407",
+   "lat": 43.78,
+   "lon": -79.47,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "177a7909-68cf-509b-9d17-62b5f5bee324",
+   "lat": 43.64,
+   "lon": -79.32,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "d1f03cda-289a-5d57-bc16-66686d9c4ff2",
+   "lat": 43.67,
+   "lon": -79.36,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c59b5cec-eb49-5a5c-8b22-185960ce3b0e",
+   "lat": 43.7,
+   "lon": -79.4,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "cf6a3440-4739-557b-994d-aeaf0bf810ce",
+   "lat": 43.73,
+   "lon": -79.44,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d270a47c-e574-597b-aaf1-f731d63617a4",
+   "lat": 43.76,
+   "lon": -79.48,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "86779ca2-389a-549e-971c-ae6c7b88c797",
+   "lat": 43.62,
+   "lon": -79.33,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "41885adc-7d83-5fa4-9cf4-d5622e98e3cb",
+   "lat": 43.65,
+   "lon": -79.37,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "68127188-51be-5ea9-885b-5b2bfa64859b",
+   "lat": 43.68,
+   "lon": -79.41,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b6cb5c2e-527f-50c9-b83d-dff6d281187d",
+   "lat": 43.71,
+   "lon": -79.45,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "afd9b572-0e33-5ce2-be88-2b9ece90be0f",
+   "lat": 43.74,
+   "lon": -79.49,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "74be8547-1cf6-5d24-beda-ba674f6d5e0f",
+   "lat": 43.77,
+   "lon": -79.34,
+   "country": "CA",
+   "timezone": "America/Toronto",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "40d04517-83e2-5330-a0d0-f9d87ccc7d4b",
+   "lat": -33.98,
+   "lon": 151.11,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "84836aa6-981e-5018-a37d-3cd3757afe5f",
+   "lat": -33.95,
+   "lon": 151.26,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e38cf896-2f64-522d-a836-e7923ad854d3",
+   "lat": -33.92,
+   "lon": 151.22,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b488ebbd-b34f-58f3-9fb2-fede6929a594",
+   "lat": -33.89,
+   "lon": 151.18,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "bec0d511-d80d-5d5b-8900-8c3f07d2d296",
+   "lat": -33.86,
+   "lon": 151.14,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "1d8d7294-5543-5bdd-ae61-2cc19959408b",
+   "lat": -33.83,
+   "lon": 151.29,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "713efab9-54bf-54d6-889b-0e2fb8cd8aab",
+   "lat": -33.97,
+   "lon": 151.25,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "61df2a92-f81b-5eda-b357-51bcf7007595",
+   "lat": -33.94,
+   "lon": 151.21,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f5317bc4-936f-5a32-9040-d87d874a2fa1",
+   "lat": -33.91,
+   "lon": 151.17,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "99e4095f-806d-538b-9508-480882ada69d",
+   "lat": -33.88,
+   "lon": 151.13,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "9ca20720-5054-50b0-985b-a34b9726a178",
+   "lat": -33.85,
+   "lon": 151.28,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b399ade3-d408-5b24-826e-50e8c0e03c5e",
+   "lat": -33.82,
+   "lon": 151.24,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "13d3298f-4755-5ed1-946a-18f585a66d7b",
+   "lat": -33.96,
+   "lon": 151.2,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "4724b8e7-daba-5477-93c6-955f44325e5d",
+   "lat": -33.93,
+   "lon": 151.16,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "6e06162d-a20d-5e1a-a73d-94e54083f31b",
+   "lat": -33.9,
+   "lon": 151.12,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "dbe731d1-8651-5fba-a6ba-7a31366987c7",
+   "lat": -33.87,
+   "lon": 151.27,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "159d9ed9-ac87-5456-9d73-daed3fad8104",
+   "lat": -33.84,
+   "lon": 151.23,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "fb1424ee-10e1-57df-8a92-1a9754e7cefe",
+   "lat": -33.98,
+   "lon": 151.19,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "47615ab8-5011-5d75-966b-0bd725f6955f",
+   "lat": -33.95,
+   "lon": 151.15,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f652f1ce-88a9-5b82-aa2f-35dba392ee40",
+   "lat": -33.92,
+   "lon": 151.11,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "120b3749-f7e4-5eb8-b17c-17fa8443fe2a",
+   "lat": -33.89,
+   "lon": 151.26,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "1baba241-d7d5-541c-9c15-d8256dd2d2b5",
+   "lat": -33.86,
+   "lon": 151.22,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "8d1d39c2-f3cb-5009-a670-49298fea2a31",
+   "lat": -33.83,
+   "lon": 151.18,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "fdbd2bd5-112c-5e31-ac6d-26d0368e8625",
+   "lat": -33.97,
+   "lon": 151.14,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "07b17114-e077-5ecb-8d51-e14800bc9568",
+   "lat": -33.94,
+   "lon": 151.29,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "c60e5d47-aa4a-5e25-a6da-ab62ad8d5ad1",
+   "lat": -33.91,
+   "lon": 151.25,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "120a18ca-dd25-566c-a90a-516550ac52d2",
+   "lat": -33.88,
+   "lon": 151.21,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "215b71e5-6ebf-5f95-92fe-2233398dfb05",
+   "lat": -33.85,
+   "lon": 151.17,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "155c4dcb-686d-5615-8db1-1671ccd6c24f",
+   "lat": -33.82,
+   "lon": 151.13,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "e9799d5d-3aa5-5de0-813d-293a842322e4",
+   "lat": -33.96,
+   "lon": 151.28,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "432119cd-3c73-5a98-aaeb-501fd82d3b0f",
+   "lat": -33.93,
+   "lon": 151.24,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "10836c14-73a8-520f-a4c6-8bd60b6c3bad",
+   "lat": -33.9,
+   "lon": 151.2,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b493a086-4790-5962-b256-d5a88637d30f",
+   "lat": -33.87,
+   "lon": 151.16,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "fdc96ba7-4d9b-560f-aae8-83239123435b",
+   "lat": -33.84,
+   "lon": 151.12,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "08481a97-b6a5-5339-878d-d8503ad0bfd1",
+   "lat": -33.98,
+   "lon": 151.27,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "5177bc4e-848c-5ebb-83d6-ecef6702a2be",
+   "lat": -33.95,
+   "lon": 151.23,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "5cc9dded-1ab8-58da-aa05-b552a9d39ff2",
+   "lat": -33.92,
+   "lon": 151.19,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "255c3ee4-e8d7-5abe-aeae-5c5f5715cd31",
+   "lat": -33.89,
+   "lon": 151.15,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "7b3c8487-750f-517d-8eb8-e0b463c82aae",
+   "lat": -33.86,
+   "lon": 151.11,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "0f06595c-4cbb-5874-8ec9-0eb1f94fce88",
+   "lat": -33.83,
+   "lon": 151.26,
+   "country": "AU",
+   "timezone": "Australia/Sydney",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f8a711ca-1641-5a39-ad39-251ed95224c5",
+   "lat": 1.27,
+   "lon": 103.71,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "0d33f9af-671f-5b87-86f2-2d6c45a693e7",
+   "lat": 1.3,
+   "lon": 103.86,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "dd9cef56-d05a-57f1-a7dd-c6d37073f8a5",
+   "lat": 1.33,
+   "lon": 103.82,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "30e95b6f-72ef-5017-936b-7de6d760a4e0",
+   "lat": 1.36,
+   "lon": 103.78,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "5d7ad1b7-bf9f-51b3-80c5-8d8170b18bf2",
+   "lat": 1.39,
+   "lon": 103.74,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "0ffa52ac-691e-597a-8f32-8a7df094973a",
+   "lat": 1.42,
+   "lon": 103.89,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "10ab0562-df82-58f9-bc51-7f5903d5b583",
+   "lat": 1.28,
+   "lon": 103.85,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3941a9ef-5197-5045-b86b-8f8096491a63",
+   "lat": 1.31,
+   "lon": 103.81,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e5f30473-73ce-54a9-ad1e-67529f456430",
+   "lat": 1.34,
+   "lon": 103.77,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "1e6d7cd8-1514-5964-85f3-ea6b6868248f",
+   "lat": 1.37,
+   "lon": 103.73,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f31bfaf5-ab35-5c28-8357-044de847a290",
+   "lat": 1.4,
+   "lon": 103.88,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "70337c40-9594-5fd0-839c-9d7b17875bf4",
+   "lat": 1.43,
+   "lon": 103.84,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b650163d-1c1b-59e0-9120-a6b402704b42",
+   "lat": 1.29,
+   "lon": 103.8,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "dc2b3740-1431-5bce-9449-5fe2922c8403",
+   "lat": 1.32,
+   "lon": 103.76,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "862c9931-058b-5409-b058-b7453abc14e9",
+   "lat": 1.35,
+   "lon": 103.72,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "568f7088-00d1-58e2-821c-e3e6f7fb67c9",
+   "lat": 1.38,
+   "lon": 103.87,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "56db1f4e-8e86-5bcd-b2f2-4c47c70fd90e",
+   "lat": 1.41,
+   "lon": 103.83,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3a8869c8-d61f-5689-8c4f-8a1116ed8904",
+   "lat": 1.27,
+   "lon": 103.79,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "cc5d25b9-7d90-563a-91fa-f20ba2976f7a",
+   "lat": 1.3,
+   "lon": 103.75,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "b95aa88c-bf1e-55e6-9bac-9bc593c683ab",
+   "lat": 1.33,
+   "lon": 103.71,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "ab16fc77-f401-513b-9ec2-c52d09d8e012",
+   "lat": 1.36,
+   "lon": 103.86,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "5418f19b-93a6-5228-9a5e-99ac93811c41",
+   "lat": 1.39,
+   "lon": 103.82,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "7cf502fa-d839-54d1-bda7-145f013996ff",
+   "lat": 1.42,
+   "lon": 103.78,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "7c3b6928-83f1-58be-ad50-9636873c6924",
+   "lat": 1.28,
+   "lon": 103.74,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "da614fb4-c3c3-5f22-a2e6-3ca8e563b69c",
+   "lat": 1.31,
+   "lon": 103.89,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "94922800-1c92-54f6-968a-c8d1e0ffbd3e",
+   "lat": 1.34,
+   "lon": 103.85,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "8efcc047-c137-5cb6-a6c2-1d7d9f231ede",
+   "lat": 1.37,
+   "lon": 103.81,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c9e41702-d170-554a-b96f-d42d2cf6bf40",
+   "lat": 1.4,
+   "lon": 103.77,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f3c2f65f-bf6b-5ddc-a10f-6c7caac9263a",
+   "lat": 1.43,
+   "lon": 103.73,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "87cf3ece-297c-57ee-a1ab-7f92cffda692",
+   "lat": 1.29,
+   "lon": 103.88,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "ad1cf510-dfea-5db0-8f79-0681fb79df56",
+   "lat": 1.32,
+   "lon": 103.84,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d6c70319-8eec-5dac-ae03-21ec9dd70ef2",
+   "lat": 1.35,
+   "lon": 103.8,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "6fe95a87-31ed-5003-96b3-913ecd55ed73",
+   "lat": 1.38,
+   "lon": 103.76,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c577edf0-1478-5835-8733-9e94f74bf99a",
+   "lat": 1.41,
+   "lon": 103.72,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "581a5d14-e4e6-5377-a5ba-aaddda8eba82",
+   "lat": 1.27,
+   "lon": 103.87,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "22aea632-c221-5676-ae30-70795c78cb93",
+   "lat": 1.3,
+   "lon": 103.83,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "2054b24c-998d-5982-a683-1cb791c56f02",
+   "lat": 1.33,
+   "lon": 103.79,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b0d86e4f-5bb8-5c67-92ec-1f4db897baa1",
+   "lat": 1.36,
+   "lon": 103.75,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "83628bcd-1c2c-5977-bab2-ada38b34440a",
+   "lat": 1.39,
+   "lon": 103.71,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "9dceb297-c034-51f7-802e-1eed87852993",
+   "lat": 1.42,
+   "lon": 103.86,
+   "country": "SG",
+   "timezone": "Asia/Singapore",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "3b0699ef-3b3f-5963-9f00-8c6251caf38a",
+   "lat": 3.02,
+   "lon": 101.61,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f01b2df0-48fd-5528-bda7-fe7561546af8",
+   "lat": 3.05,
+   "lon": 101.76,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "56326908-ad1c-5d0e-9668-ee8dae8f56b7",
+   "lat": 3.08,
+   "lon": 101.72,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "8bf0da3a-2d7f-5a56-86db-d2a32dc40e3e",
+   "lat": 3.11,
+   "lon": 101.68,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "3deecbc0-0376-5b90-a3f9-2f208e82e315",
+   "lat": 3.14,
+   "lon": 101.64,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "09b98bd4-8d39-50cb-b7d9-59be25f020af",
+   "lat": 3.17,
+   "lon": 101.79,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "2a9f118e-3f80-5922-90c8-b44b7e63f4a9",
+   "lat": 3.03,
+   "lon": 101.75,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "cb0f5121-881e-5515-9811-afb911a1dce6",
+   "lat": 3.06,
+   "lon": 101.71,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "dc5b0dbb-6f11-5b71-b52d-100233cc1fd4",
+   "lat": 3.09,
+   "lon": 101.67,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "d67e29c6-7175-5387-8e00-6b82025bc754",
+   "lat": 3.12,
+   "lon": 101.63,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "8b4cede8-e38d-52e0-b50c-05d58367f100",
+   "lat": 3.15,
+   "lon": 101.78,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "923b905d-aee6-57c4-8239-85dad033ca40",
+   "lat": 3.18,
+   "lon": 101.74,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b3eaede7-d718-569b-a782-ca0f8030c1ae",
+   "lat": 3.04,
+   "lon": 101.7,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3c4baea5-3b24-5bdd-a561-08b145ff8927",
+   "lat": 3.07,
+   "lon": 101.66,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "5dbc9abb-fc15-5f89-b465-52fc4acab97f",
+   "lat": 3.1,
+   "lon": 101.62,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "34063f2e-e280-5362-a214-da5569fc9e58",
+   "lat": 3.13,
+   "lon": 101.77,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "8c39f410-f300-51c7-a2cb-4addbb3e6e9f",
+   "lat": 3.16,
+   "lon": 101.73,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "876a5aef-e9b8-5c09-98b3-926bc05a299e",
+   "lat": 3.02,
+   "lon": 101.69,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "43256d39-4b0c-5621-84bf-b697d0258e89",
+   "lat": 3.05,
+   "lon": 101.65,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "696faff3-4473-51a9-9cb7-e162d81cc06c",
+   "lat": 3.08,
+   "lon": 101.61,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "fc73388d-98c9-5849-8f0a-ee8f9dfe4359",
+   "lat": 3.11,
+   "lon": 101.76,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "4226332f-7c97-5463-be88-ac97c4fd7d65",
+   "lat": 3.14,
+   "lon": 101.72,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "6ce71862-c47d-5589-8be0-aa6771040fb8",
+   "lat": 3.17,
+   "lon": 101.68,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "a937e041-758a-5478-873a-421f3cc153ef",
+   "lat": 3.03,
+   "lon": 101.64,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "ce1e291a-3ecf-58f9-a99e-d7edcee147df",
+   "lat": 3.06,
+   "lon": 101.79,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "e673fa56-0f64-59a1-a722-17bcb70c445d",
+   "lat": 3.09,
+   "lon": 101.75,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "1ae924be-2df4-521f-8d1c-a03027044b6a",
+   "lat": 3.12,
+   "lon": 101.71,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "6cadb0f5-4f2b-57c7-a79f-0d3065ac2ff1",
+   "lat": 3.15,
+   "lon": 101.67,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "6a1eded3-0514-56cf-afee-28dab9c18843",
+   "lat": 3.18,
+   "lon": 101.63,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "2188ec82-e8b4-5562-80e6-aab2cdfd96f7",
+   "lat": 3.04,
+   "lon": 101.78,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "7ced679b-3341-50c3-ae36-e12cf5ce2a75",
+   "lat": 3.07,
+   "lon": 101.74,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "5360e442-d336-5f0e-90a4-7ae67b524310",
+   "lat": 3.1,
+   "lon": 101.7,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "90cfa069-1a05-535c-8ac1-64cde35a1156",
+   "lat": 3.13,
+   "lon": 101.66,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e3a308e3-87e8-5269-8501-741bf652e447",
+   "lat": 3.16,
+   "lon": 101.62,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "1b2e7ab9-0a0c-56b7-9d17-bbdabfae6c6a",
+   "lat": 3.02,
+   "lon": 101.77,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "31bda308-40b5-51c2-9ba2-f00b0c043b66",
+   "lat": 3.05,
+   "lon": 101.73,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "1e23b54f-1557-5ed4-89a8-d265d63524bd",
+   "lat": 3.08,
+   "lon": 101.69,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "953c44ea-bbb8-502c-8351-ae489b9b51e5",
+   "lat": 3.11,
+   "lon": 101.65,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "47100e33-cde6-5c01-958b-f3c71948ed3d",
+   "lat": 3.14,
+   "lon": 101.61,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "009cf1e8-4c6e-5a11-97fb-892401633f74",
+   "lat": 3.17,
+   "lon": 101.76,
+   "country": "MY",
+   "timezone": "Asia/Kuala_Lumpur",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "c62d6d9d-3fb0-5684-b106-cdcd3313de3f",
+   "lat": 14.52,
+   "lon": 120.91,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "ee1b1d13-4cb8-5a8b-8b6b-763ac779077d",
+   "lat": 14.55,
+   "lon": 121.06,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "2c88a50b-fd74-5f7a-b89b-97b502fe1562",
+   "lat": 14.58,
+   "lon": 121.02,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "09343f47-f7ca-5d00-9a9c-f6a5e69d0fd3",
+   "lat": 14.61,
+   "lon": 120.98,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "b81dc19b-4f28-5ac8-b1bd-edcb52f4ef92",
+   "lat": 14.64,
+   "lon": 120.94,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "2ee734e9-fbdf-58d2-afef-68c987b14818",
+   "lat": 14.67,
+   "lon": 121.09,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "cea6831d-d051-563d-ad25-1341edd1c92a",
+   "lat": 14.53,
+   "lon": 121.05,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "06a8d0e8-4cd0-5ad2-b940-cb246a939b6a",
+   "lat": 14.56,
+   "lon": 121.01,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "adbcffbb-6225-5bca-afbe-801278c0b03d",
+   "lat": 14.59,
+   "lon": 120.97,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "3d474e39-49ef-51cd-b96a-7e077a43c917",
+   "lat": 14.62,
+   "lon": 120.93,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "924718dd-bc5c-5818-b5f8-42505b165809",
+   "lat": 14.65,
+   "lon": 121.08,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "82d9b62f-f6dd-5884-bdc2-bad2e7f3f391",
+   "lat": 14.68,
+   "lon": 121.04,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "ca9505ea-b663-528c-9c62-51f7172aa73d",
+   "lat": 14.54,
+   "lon": 121.0,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "60b036a9-8593-5580-917e-fddac2432de1",
+   "lat": 14.57,
+   "lon": 120.96,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "ad2c2fed-22f0-57fb-bbd0-0ec3d13f830a",
+   "lat": 14.6,
+   "lon": 120.92,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "95ffb89c-af70-5007-8a5a-5d59902a0c9b",
+   "lat": 14.63,
+   "lon": 121.07,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "77f1f881-11c6-5953-b187-e98b3c756b53",
+   "lat": 14.66,
+   "lon": 121.03,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "8eb09da5-04fc-56be-acce-78d0031db15e",
+   "lat": 14.52,
+   "lon": 120.99,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b6232178-c9f9-5dce-bc6d-8c8ef300edc2",
+   "lat": 14.55,
+   "lon": 120.95,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "7703ce23-0cf7-5265-8481-e40045078f4a",
+   "lat": 14.58,
+   "lon": 120.91,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "65aee501-ef43-5bfe-8000-879b2a5d2934",
+   "lat": 14.61,
+   "lon": 121.06,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "2fec12f4-da0c-5398-b92b-946468160aec",
+   "lat": 14.64,
+   "lon": 121.02,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "607f5a54-6744-5e9a-8350-c33f7a414f34",
+   "lat": 14.67,
+   "lon": 120.98,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "00349412-8587-507e-bfbd-ccdb06b8f944",
+   "lat": 14.53,
+   "lon": 120.94,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "b3b0feab-98b3-5114-8f18-ec8ece48685a",
+   "lat": 14.56,
+   "lon": 121.09,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "b7e0d5f3-f4d7-53eb-934a-b5c59727d150",
+   "lat": 14.59,
+   "lon": 121.05,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "0d13901c-dc03-55ec-9307-e91457f9c0dc",
+   "lat": 14.62,
+   "lon": 121.01,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "1687fdd0-55cc-51d1-af54-04d69cd02ce1",
+   "lat": 14.65,
+   "lon": 120.97,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "0c616182-65f1-56cc-8222-beb6bf55b9c2",
+   "lat": 14.68,
+   "lon": 120.93,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "4b9e008f-205f-53b1-8e8e-ee0aa053ebab",
+   "lat": 14.54,
+   "lon": 121.08,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "afdb6819-073a-579f-829d-abf323a3f988",
+   "lat": 14.57,
+   "lon": 121.04,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c741c86b-9256-560f-bf8b-a7ff1884b280",
+   "lat": 14.6,
+   "lon": 121.0,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b854361e-cef7-5f4a-b00c-d51906899b38",
+   "lat": 14.63,
+   "lon": 120.96,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "9511f9b1-0540-58ac-a37a-b06a66462b46",
+   "lat": 14.66,
+   "lon": 120.92,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "2c7cf6af-6a86-57c9-abdd-4635accd251d",
+   "lat": 14.52,
+   "lon": 121.07,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "d5a86171-b3d3-5480-b55f-423233801331",
+   "lat": 14.55,
+   "lon": 121.03,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "ef4fcfa6-ad3f-59b3-a7f7-bf622d58e262",
+   "lat": 14.58,
+   "lon": 120.99,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "2b62aa02-43e1-580d-8041-df044ce69e00",
+   "lat": 14.61,
+   "lon": 120.95,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "165abb13-1ef8-5bab-9cc0-964f10aaa294",
+   "lat": 14.64,
+   "lon": 120.91,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "7cebe8e6-3bd0-5e69-bab7-2feb8bc13b8d",
+   "lat": 14.67,
+   "lon": 121.06,
+   "country": "PH",
+   "timezone": "Asia/Manila",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "1164e956-fb59-598f-85e3-0376d7934d34",
+   "lat": 52.42,
+   "lon": 13.31,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3983cbae-7bd4-5c62-8f88-dd14fb62209b",
+   "lat": 52.45,
+   "lon": 13.46,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "6bcecc23-1920-5dc9-8da0-4c2bf8eb54f7",
+   "lat": 52.48,
+   "lon": 13.42,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "84f336c8-f7b9-51bd-a91a-cc15ffdcd489",
+   "lat": 52.51,
+   "lon": 13.38,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "c8f069b4-a95e-5d69-9627-a45633c34012",
+   "lat": 52.54,
+   "lon": 13.34,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "b2a5d51a-6c51-540d-830b-34f5062865bc",
+   "lat": 52.57,
+   "lon": 13.49,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3b3f56c8-34c4-51c5-bd8f-f981bb6000ea",
+   "lat": 52.43,
+   "lon": 13.45,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b96d6884-db12-5ed5-b11e-d0fe9eb90305",
+   "lat": 52.46,
+   "lon": 13.41,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d04e231f-abeb-5959-8adb-4f8a7b0b208f",
+   "lat": 52.49,
+   "lon": 13.37,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "54a5ec8e-880e-5f6c-ab84-6c913c7951ac",
+   "lat": 52.52,
+   "lon": 13.33,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "25a89824-574d-5498-b38b-185621eef381",
+   "lat": 52.55,
+   "lon": 13.48,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e34e00b5-ebd1-5be9-a03f-26b5fa6c865b",
+   "lat": 52.58,
+   "lon": 13.44,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e0986160-48f3-5594-b6e2-1d757a09fa7d",
+   "lat": 52.44,
+   "lon": 13.4,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "2e169058-c1cb-5407-a547-a2feb504448c",
+   "lat": 52.47,
+   "lon": 13.36,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "895aa5c5-c873-54ea-b53f-41a849f64719",
+   "lat": 52.5,
+   "lon": 13.32,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "a048389e-12df-5a7a-b5a2-d0b0a4987b2b",
+   "lat": 52.53,
+   "lon": 13.47,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "22c34139-7f7e-5e9d-888b-17f66b11e254",
+   "lat": 52.56,
+   "lon": 13.43,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "7f5a9015-83cf-58de-a46e-5cb7d7213816",
+   "lat": 52.42,
+   "lon": 13.39,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "0f8ae611-a3b0-586c-9d5a-d1f478e1594b",
+   "lat": 52.45,
+   "lon": 13.35,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "3a1b23c9-d479-5b65-85f9-43ca1d6350fc",
+   "lat": 52.48,
+   "lon": 13.31,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "422549d8-0063-5c92-ae57-406f7ee65c3b",
+   "lat": 52.51,
+   "lon": 13.46,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c78d7922-7bf9-5eeb-a799-f854dcd8233f",
+   "lat": 52.54,
+   "lon": 13.42,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "ec17df2b-5831-5d79-9fdb-1a010acbab46",
+   "lat": 52.57,
+   "lon": 13.38,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b6a3d74d-f43f-5d00-a428-e0c7dbb61278",
+   "lat": 52.43,
+   "lon": 13.34,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "e93d533d-7f93-5330-a5a1-0676afeb7d99",
+   "lat": 52.46,
+   "lon": 13.49,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "6c5fe679-b9d8-5e72-b1b5-50d298e28312",
+   "lat": 52.49,
+   "lon": 13.45,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "58cb9cf4-dbac-59c3-836d-f25ea30ac47d",
+   "lat": 52.52,
+   "lon": 13.41,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "ccfaaa02-08a1-5817-8ced-5f6f70c2f10f",
+   "lat": 52.55,
+   "lon": 13.37,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "79af27c0-79ad-50c8-8aff-83ce0d00af20",
+   "lat": 52.58,
+   "lon": 13.33,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "5f06182f-0463-52d4-ad64-3964f55cfe54",
+   "lat": 52.44,
+   "lon": 13.48,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "bb655a0c-405b-50ce-a730-d7734b698b48",
+   "lat": 52.47,
+   "lon": 13.44,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "8a17de9f-ba8b-5020-be93-659cf386768f",
+   "lat": 52.5,
+   "lon": 13.4,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "a6f3d658-a8fd-5a49-b874-c6aff50527ba",
+   "lat": 52.53,
+   "lon": 13.36,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c2319b41-5fab-585c-9134-bf275cffb181",
+   "lat": 52.56,
+   "lon": 13.32,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "ce2358b6-f2a5-5771-bfd3-28a0e82ffefc",
+   "lat": 52.42,
+   "lon": 13.47,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "0dcce26e-fd07-5c46-8fc2-e4b2ee2ed480",
+   "lat": 52.45,
+   "lon": 13.43,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "76c5d9f3-b9f6-543f-854c-1f5d225b73bc",
+   "lat": 52.48,
+   "lon": 13.39,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c82af5c1-25e6-5988-8e4b-18dfd6e820ca",
+   "lat": 52.51,
+   "lon": 13.35,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3edd5797-e5b4-5f6d-87e6-8f6330758841",
+   "lat": 52.54,
+   "lon": 13.31,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "2b407e8c-ae4d-5dae-a7e8-71beb1313a20",
+   "lat": 52.57,
+   "lon": 13.46,
+   "country": "DE",
+   "timezone": "Europe/Berlin",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "3f9fd3e1-ca26-5336-9bbc-fd6ce803240d",
+   "lat": 52.32,
+   "lon": 4.81,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b33b6082-478b-51ea-b3e8-3909153269d2",
+   "lat": 52.35,
+   "lon": 4.96,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c1a6c20e-d103-5b4a-9d93-717ecae85dc5",
+   "lat": 52.38,
+   "lon": 4.92,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "cf288886-8c46-5e62-b22d-fea303b786ff",
+   "lat": 52.41,
+   "lon": 4.88,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "2f904e21-2b78-5195-bbce-0768e77220ec",
+   "lat": 52.44,
+   "lon": 4.84,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "73bda144-2667-5b19-a8ce-b0d0ab1c4696",
+   "lat": 52.47,
+   "lon": 4.99,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "eac797ac-a5a6-5007-882e-8ae38afda91c",
+   "lat": 52.33,
+   "lon": 4.95,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f5f38e0f-7ead-5fec-9517-97e868ff1a10",
+   "lat": 52.36,
+   "lon": 4.91,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "84b31052-46f9-5c2b-855c-57867da75581",
+   "lat": 52.39,
+   "lon": 4.87,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "911dc97d-be9c-5e0a-855e-d1cc3b2aaa56",
+   "lat": 52.42,
+   "lon": 4.83,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "b5578b51-0e41-55bb-9ead-5c0c235211d4",
+   "lat": 52.45,
+   "lon": 4.98,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d4d720f9-19c3-5a7e-9f1e-6d4ca00bc12c",
+   "lat": 52.48,
+   "lon": 4.94,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f8d40a30-01aa-5603-ae14-1f1ea9818f14",
+   "lat": 52.34,
+   "lon": 4.9,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "32a8eaf1-7420-57f5-acf7-4afd68e39bfa",
+   "lat": 52.37,
+   "lon": 4.86,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "a89e7b94-afdb-59a0-8953-8886da091415",
+   "lat": 52.4,
+   "lon": 4.82,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "76dfff64-1676-5434-8534-6758473c75f1",
+   "lat": 52.43,
+   "lon": 4.97,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "62e30bf2-59cc-5be9-b40d-03d4acf0e19c",
+   "lat": 52.46,
+   "lon": 4.93,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e041e02a-d3f6-5c62-915c-bc402cf7b39f",
+   "lat": 52.32,
+   "lon": 4.89,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3b261dec-b3c4-55cc-ba56-cfed867a769e",
+   "lat": 52.35,
+   "lon": 4.85,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "c50ab9d3-163f-5bc2-9760-4b76864739f2",
+   "lat": 52.38,
+   "lon": 4.81,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "181b7139-9e2d-5ff6-bd42-4a95a3c07e1a",
+   "lat": 52.41,
+   "lon": 4.96,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "948c8442-b15e-56a8-8d8e-df96189e3fbe",
+   "lat": 52.44,
+   "lon": 4.92,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c2b21ff4-1034-520f-bf5e-61de83c6e7b9",
+   "lat": 52.47,
+   "lon": 4.88,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "5721ad59-b027-57a1-aa74-6dfaf54a59cd",
+   "lat": 52.33,
+   "lon": 4.84,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "c5b8db91-9b4b-5062-bf39-efc77a346e28",
+   "lat": 52.36,
+   "lon": 4.99,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "a5cfcc25-335f-5a8d-b18d-70b48a842be0",
+   "lat": 52.39,
+   "lon": 4.95,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "a62dddf6-6741-5679-867c-519b970d10d3",
+   "lat": 52.42,
+   "lon": 4.91,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "5806c769-5606-56b3-a13e-70598294fd79",
+   "lat": 52.45,
+   "lon": 4.87,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f18b2d29-2ed3-5788-9678-77aecd503d6b",
+   "lat": 52.48,
+   "lon": 4.83,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "0a73ba84-f1a6-5d98-b97e-7c7945b42916",
+   "lat": 52.34,
+   "lon": 4.98,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "86de82fa-457b-5ccf-873f-2d6b480fa6f7",
+   "lat": 52.37,
+   "lon": 4.94,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "da785108-7f9d-55f8-8798-601be3bcb326",
+   "lat": 52.4,
+   "lon": 4.9,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "692b1ced-05c0-5a29-ab9b-9dfc82df757a",
+   "lat": 52.43,
+   "lon": 4.86,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f0c78ad8-e680-5229-a762-1e0299e31a76",
+   "lat": 52.46,
+   "lon": 4.82,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f21bce03-f3ee-591d-addf-6e61867b4d9e",
+   "lat": 52.32,
+   "lon": 4.97,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "cf6a7753-d1e7-5c51-abd7-d96c62aa63ee",
+   "lat": 52.35,
+   "lon": 4.93,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "86514ead-36e7-5eee-b7ff-099859b2b1b4",
+   "lat": 52.38,
+   "lon": 4.89,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "792305a6-ed4c-5aff-a2ea-0c15918e5da4",
+   "lat": 52.41,
+   "lon": 4.85,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "71eed2b3-e7c7-5733-a278-689d325b71cd",
+   "lat": 52.44,
+   "lon": 4.81,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "d76bf8db-e093-562d-a220-81b806672105",
+   "lat": 52.47,
+   "lon": 4.96,
+   "country": "NL",
+   "timezone": "Europe/Amsterdam",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f7ddf457-fe7f-5b03-9661-f4141ec3248d",
+   "lat": 40.32,
+   "lon": -3.79,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "704218f4-8c70-5db0-bdd6-99cd756cb151",
+   "lat": 40.35,
+   "lon": -3.64,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "63991d57-82f5-5240-ba4a-9d189a4c3e4d",
+   "lat": 40.38,
+   "lon": -3.68,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "d203d6c8-42f0-5d5f-8412-66b42e92ca81",
+   "lat": 40.41,
+   "lon": -3.72,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "62211e66-318a-59bc-a5f5-7a35b775d2f4",
+   "lat": 40.44,
+   "lon": -3.76,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "ff2f551e-d508-5485-bd20-a0d33c340021",
+   "lat": 40.47,
+   "lon": -3.61,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "1ee8ba9e-c966-5fa2-ad75-922a667935a0",
+   "lat": 40.33,
+   "lon": -3.65,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "6ae78ecd-15d3-5180-9ccf-5799349203d1",
+   "lat": 40.36,
+   "lon": -3.69,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "dc57255b-34e8-5e55-af16-81750f330ba0",
+   "lat": 40.39,
+   "lon": -3.73,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "5710c166-1b29-5ce1-b0ea-9ebca9526144",
+   "lat": 40.42,
+   "lon": -3.77,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f5bf00da-8ddc-5eba-9fd9-3d37a239b980",
+   "lat": 40.45,
+   "lon": -3.62,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c0e9f202-6ec2-5c44-8da6-5c1801f1e4de",
+   "lat": 40.48,
+   "lon": -3.66,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "06fa4ed6-3c3a-5e8e-a278-8555a6545163",
+   "lat": 40.34,
+   "lon": -3.7,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "f2b161f6-d73f-52a7-961d-d9d6ca9ba6ed",
+   "lat": 40.37,
+   "lon": -3.74,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "7a373548-4888-5d64-a571-12b30f95042b",
+   "lat": 40.4,
+   "lon": -3.78,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "48ab2c46-de93-5cf0-9b03-e9a01273f113",
+   "lat": 40.43,
+   "lon": -3.63,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3aed8646-feac-58e6-83a1-b6b9db5de928",
+   "lat": 40.46,
+   "lon": -3.67,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "3e38bc3f-a808-56c5-b0ad-0cfa7228e845",
+   "lat": 40.32,
+   "lon": -3.71,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "831dd753-5905-5679-89d8-cdfa9c0ee9b5",
+   "lat": 40.35,
+   "lon": -3.75,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "d29e3563-18ec-5901-8503-3ba18589d766",
+   "lat": 40.38,
+   "lon": -3.79,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "549a6521-9564-5cf3-b7af-2e9e46e3c7d5",
+   "lat": 40.41,
+   "lon": -3.64,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "e872edc5-7139-5882-bf24-85ddf11f9f5b",
+   "lat": 40.44,
+   "lon": -3.68,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "666ef758-0dfb-5ce9-b183-430e44cb8d06",
+   "lat": 40.47,
+   "lon": -3.72,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "acfeb75a-dbb3-55bd-a6b6-4aac8310a627",
+   "lat": 40.33,
+   "lon": -3.76,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "192b1033-ee09-54ec-b298-9faacd7a0887",
+   "lat": 40.36,
+   "lon": -3.61,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "982f1bf7-3f13-59bb-8e6a-0f450967dc5a",
+   "lat": 40.39,
+   "lon": -3.65,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "73651d5a-5f5e-5cda-b1eb-e00257e5e461",
+   "lat": 40.42,
+   "lon": -3.69,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "b39b28c5-e83f-5473-96dd-0ac17023a614",
+   "lat": 40.45,
+   "lon": -3.73,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "139c851d-06f6-59ab-9ff3-6daaaaabee24",
+   "lat": 40.48,
+   "lon": -3.77,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "badb5c0d-191e-5789-a8f5-cef25cd2ddad",
+   "lat": 40.34,
+   "lon": -3.62,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "24135326-6161-55db-bd64-66c06ba0b715",
+   "lat": 40.37,
+   "lon": -3.66,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "8cd427a9-707d-549d-973d-5d376f8806a3",
+   "lat": 40.4,
+   "lon": -3.7,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "68353c3e-2d19-5e5f-90bf-53b807fd9c6d",
+   "lat": 40.43,
+   "lon": -3.74,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "5f800ce5-1ee4-5f2a-bdd8-bb186728d1b4",
+   "lat": 40.46,
+   "lon": -3.78,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "1d6344ed-7ce7-582a-8cf5-b54da76dbe29",
+   "lat": 40.32,
+   "lon": -3.63,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "002d1427-183d-505f-a8ed-f519b9cd9dde",
+   "lat": 40.35,
+   "lon": -3.67,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "7beac12a-b207-5d0c-95bc-857b584abec8",
+   "lat": 40.38,
+   "lon": -3.71,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c548d827-5886-564d-aadf-e307cd60deca",
+   "lat": 40.41,
+   "lon": -3.75,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "56cda85b-7545-5dba-a2e2-3b0a9ee5dc81",
+   "lat": 40.44,
+   "lon": -3.79,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "b7345180-5c24-5a6e-bb79-a0db95494f44",
+   "lat": 40.47,
+   "lon": -3.64,
+   "country": "ES",
+   "timezone": "Europe/Madrid",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "82b6b540-4bd9-5928-b9a4-c45e6c77dec7",
+   "lat": 41.82,
+   "lon": 12.41,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "77f04353-db5b-5503-a24b-084bed776cd5",
+   "lat": 41.85,
+   "lon": 12.56,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "eb2dda8f-96b0-5b28-95d3-e592feb99659",
+   "lat": 41.88,
+   "lon": 12.52,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "144f0ee3-197f-5ebd-9cd6-bba885b4f2fb",
+   "lat": 41.91,
+   "lon": 12.48,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "b61cba12-c203-5097-a41f-fbf0b97150ed",
+   "lat": 41.94,
+   "lon": 12.44,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "4e2ddb38-14d9-5d2e-89f1-c6f85e3e5737",
+   "lat": 41.97,
+   "lon": 12.59,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "adfd92d8-b7b7-58fc-9ab8-32b04a5843cd",
+   "lat": 41.83,
+   "lon": 12.55,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "eb8a5004-32b1-5468-85ee-3c2ce88f1c08",
+   "lat": 41.86,
+   "lon": 12.51,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "340054fd-aa6e-5f67-9ef4-d360731c152a",
+   "lat": 41.89,
+   "lon": 12.47,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "40ef2065-5a0b-56be-9f27-f57010760457",
+   "lat": 41.92,
+   "lon": 12.43,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "200a670e-575a-515a-9e71-e2c428d20a9c",
+   "lat": 41.95,
+   "lon": 12.58,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "8b92cfef-8ce2-5d11-8d97-cb29c5af874e",
+   "lat": 41.98,
+   "lon": 12.54,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "a8001c11-21f4-5dca-a5e8-acd22ce843a1",
+   "lat": 41.84,
+   "lon": 12.5,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "fac4255c-874c-5869-aa7d-d9a1fe11bb5c",
+   "lat": 41.87,
+   "lon": 12.46,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "07b3e737-67d5-54d1-9369-2535e6839eea",
+   "lat": 41.9,
+   "lon": 12.42,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "e677e5f8-46ef-56a6-b51d-31611f09c406",
+   "lat": 41.93,
+   "lon": 12.57,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c9b154ae-0c21-5b60-a5b8-027848e8b86b",
+   "lat": 41.96,
+   "lon": 12.53,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "6b5ab50b-6ee9-5d22-b235-d1b86317d785",
+   "lat": 41.82,
+   "lon": 12.49,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "6f2ef996-fee0-5ee5-98e1-cce1f6f51974",
+   "lat": 41.85,
+   "lon": 12.45,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "81582b7a-7203-554b-a716-b3129d024cb8",
+   "lat": 41.88,
+   "lon": 12.41,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f1477ffc-d148-5db4-a1ff-841ea396db3a",
+   "lat": 41.91,
+   "lon": 12.56,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "beaf8565-bfe7-5eb2-9493-693cb8c6a285",
+   "lat": 41.94,
+   "lon": 12.52,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "fd850f3f-ab4e-5171-b899-a9212c3656b1",
+   "lat": 41.97,
+   "lon": 12.48,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "db3608b3-cbb5-5421-bbcc-2a9b97c45aa0",
+   "lat": 41.83,
+   "lon": 12.44,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f5010097-7502-5030-ac74-e482f271a71c",
+   "lat": 41.86,
+   "lon": 12.59,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "e2ddc335-0020-5db6-a104-0b6e21b0a286",
+   "lat": 41.89,
+   "lon": 12.55,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "9fa12e17-8928-5134-b2b5-37a3fe5ac9c2",
+   "lat": 41.92,
+   "lon": 12.51,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "7494949f-0c68-5f08-96e2-e50704f15dea",
+   "lat": 41.95,
+   "lon": 12.47,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "fdcde985-3912-5b58-a52b-04e8bc92a384",
+   "lat": 41.98,
+   "lon": 12.43,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "49005e1a-09fd-52fb-80f8-b43a5fa05285",
+   "lat": 41.84,
+   "lon": 12.58,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "8bd4e567-6ce0-5431-97b7-b2de508fd6f4",
+   "lat": 41.87,
+   "lon": 12.54,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "4f21e10d-79a4-58ed-ba98-9a8b12f436e1",
+   "lat": 41.9,
+   "lon": 12.5,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "09739d90-c869-5e37-9df9-d1904588b9e7",
+   "lat": 41.93,
+   "lon": 12.46,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c54d6f7b-9580-5734-8db8-e6251d7df023",
+   "lat": 41.96,
+   "lon": 12.42,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "f65674c4-77ea-5b5c-b0a5-05774a5b9425",
+   "lat": 41.82,
+   "lon": 12.57,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "e63e14f9-ce4e-5ab3-9322-b2b4bddaf678",
+   "lat": 41.85,
+   "lon": 12.53,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "c3ee9d4e-8df6-543c-a400-6c88e683ccfe",
+   "lat": 41.88,
+   "lon": 12.49,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "2d7cd1f8-736d-554c-8fa9-80d829188bf0",
+   "lat": 41.91,
+   "lon": 12.45,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": true
+  },
+  {
+   "id": "ad7d0634-ce1d-5840-8161-8e1d71077aff",
+   "lat": 41.94,
+   "lon": 12.41,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  },
+  {
+   "id": "50cc6c5e-27d5-5136-ba22-b377808fa228",
+   "lat": 41.97,
+   "lon": 12.56,
+   "country": "IT",
+   "timezone": "Europe/Rome",
+   "region": "other",
+   "besttime_supported": false
+  }
+ ]
+}

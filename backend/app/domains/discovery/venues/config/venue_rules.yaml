@@ -1,0 +1,276 @@
+# ROVA venue classification and eligibility rules for OpenStreetMap objects.
+#
+# This file is the only place where OSM tags are mapped to ROVA categories. Code reads it; it does not
+# contain category logic. Changing a rule takes effect on the next import of each country.
+#
+# Matching semantics
+#   match:   every key must match. A string value is an exact match; a list is "any of"; "*" means
+#            "key present with any value".
+#   unless:  same syntax; when it matches, the rule (or exclusion) does not apply. A rule's `unless` may be a list
+#            (any-of). In a rule's `unless` entries only, "!*" means "key absent" (v4), e.g.
+#            {building: "yes", amenity: "!*"} is a building with no amenity tag.
+#   require_any: the object must also carry at least one of these signals (key, or key=value). Used to keep
+#            ordinary, non-tourist objects (a neighbourhood church, an unnamed rock) out of discovery.
+#   Rules are evaluated top to bottom and the first match wins, so more specific rules come first.
+version: 5
+
+# Signals that an object is a destination people travel to, rather than an everyday local facility.
+# (`tourism` counts only with attraction values: tourism=hotel is not a notability signal.)
+notability: &notability [wikidata, wikipedia, "tourism=attraction", "tourism=museum", "tourism=viewpoint", "tourism=yes", heritage, "heritage:operator", pilgrimage]
+
+# A mapped footprint at least this large (m²) also counts as a notability signal for these categories:
+# a large temple or church complex is a destination even without a wikidata/tourism tag (Goa validation:
+# e.g. Shri Mahalasa Narayani Devalaya, 43,700 m², has no other signal).
+notability_by_area_m2:
+  religious_site: 2000
+
+names:
+  # Primary name: first present key. Objects with none of these are rejected as `no_name`
+  # (a venue without any name cannot be presented without inventing one).
+  primary_keys: [name, "name:en", official_name, int_name]
+  # Alternative names (values split on ';').
+  alt_keys: [alt_name, official_name, short_name, loc_name, int_name]
+  # Localized names kept: name:en plus each country's languages from countries.yaml.
+  always_languages: [en]
+  stopwords: [the, of, and, de, la, le, les, du, des, der, die, das, el, los, las, di, del, della, van, het, da, do, dos]
+  # Category nouns. A second, weaker name key without them ("Cabo de Rama" = "Cabo de Rama Fort") may only
+  # merge venues of the SAME category; the full key is required across compatible categories.
+  generic_words: [fort, fortress, forte, fuerte, beach, playa, plage, strand, spiaggia, praia, temple, mandir,
+    mandiram, kovil, church, chapel, cathedral, basilica, iglesia, eglise, kirche, chiesa, mosque, masjid,
+    museum, museo, musee, park, parc, parque, parco, garden, gardens, jardin, garten, giardino, lake, lago, lac,
+    falls, waterfall, cascada, cascade, cascata, wasserfall, island, isla, ile, insel, isola, cave, caves,
+    cueva, grotte, grotta, hoehle, castle, castillo, chateau, schloss, burg, castello, palace, palacio, palais,
+    palazzo, market, mercado, marche, markt, mercato, mall, zoo, aquarium, viewpoint, mirador]
+
+categories:
+  # code:            label, similarity_group (existing column), theme (beach|mountain|null), group (report
+  #                  grouping), sensitive (not eligible for automatic crowd contribution), max_boundary_km2
+  # Existing codes (migration 0002) keep their labels and groups.
+  beach:              {label: Beach, group: natural, similarity_group: coast, theme: beach, max_boundary_km2: 30}
+  bay:                {label: Bay / Cove, group: natural, similarity_group: coast, theme: beach, max_boundary_km2: 2000}
+  island:             {label: Island, group: natural, similarity_group: coast, theme: beach, max_boundary_km2: 5000}
+  waterfall:          {label: Waterfall, group: natural, similarity_group: water, theme: mountain, max_boundary_km2: 5}
+  lake:               {label: Lake, group: natural, similarity_group: water, theme: null, max_boundary_km2: 5000}
+  viewpoint:          {label: Viewpoint, group: natural, similarity_group: scenic, theme: null, max_boundary_km2: 2}
+  park:               {label: Park / Garden, group: natural, similarity_group: nature, theme: null, max_boundary_km2: 500}
+  garden:             {label: Public garden, group: natural, similarity_group: nature, theme: null, max_boundary_km2: 50}
+  national_park:      {label: National park, group: natural, similarity_group: nature, theme: mountain, max_boundary_km2: 100000}
+  nature_reserve:     {label: Nature reserve, group: natural, similarity_group: nature, theme: null, max_boundary_km2: 50000}
+  picnic_site:        {label: Picnic area, group: natural, similarity_group: nature, theme: null, max_boundary_km2: 5}
+  natural_attraction: {label: Natural attraction, group: natural, similarity_group: nature, theme: mountain, max_boundary_km2: 500}
+  mountain_peak:      {label: Mountain peak, group: natural, similarity_group: mountain, theme: mountain, max_boundary_km2: 50}
+  mountain_pass:      {label: Mountain pass, group: natural, similarity_group: mountain, theme: mountain, max_boundary_km2: 50}
+  valley:             {label: Valley, group: natural, similarity_group: mountain, theme: mountain, max_boundary_km2: 5000}
+  cave:               {label: Cave, group: natural, similarity_group: nature, theme: null, max_boundary_km2: 5}
+  tourist_attraction: {label: Tourist attraction, group: attraction, similarity_group: attraction, theme: null, max_boundary_km2: 50}
+  landmark:           {label: Landmark, group: attraction, similarity_group: attraction, theme: null, max_boundary_km2: 2}
+  observation_deck:   {label: Observation deck, group: attraction, similarity_group: scenic, theme: null, max_boundary_km2: 1}
+  monument:           {label: Monument, group: attraction, similarity_group: heritage, theme: null, max_boundary_km2: 5}
+  recreation_area:    {label: Recreation area, group: attraction, similarity_group: entertainment, theme: null, max_boundary_km2: 50}
+  fort:               {label: Fort, group: heritage, similarity_group: heritage, theme: null, max_boundary_km2: 50}
+  castle:             {label: Castle / Palace, group: heritage, similarity_group: heritage, theme: null, max_boundary_km2: 20}
+  museum:             {label: Museum, group: heritage, similarity_group: culture, theme: null, max_boundary_km2: 5}
+  art_gallery:        {label: Art gallery, group: heritage, similarity_group: culture, theme: null, max_boundary_km2: 2}
+  historic_site:      {label: Historic site, group: heritage, similarity_group: heritage, theme: null, max_boundary_km2: 50}
+  heritage_site:      {label: Heritage site, group: heritage, similarity_group: heritage, theme: null, max_boundary_km2: 500}
+  archaeological_site: {label: Archaeological site, group: heritage, similarity_group: heritage, theme: null, max_boundary_km2: 50}
+  cultural_attraction: {label: Cultural attraction, group: heritage, similarity_group: culture, theme: null, max_boundary_km2: 5}
+  religious_site:     {label: Religious site, group: religious, similarity_group: heritage, theme: null, max_boundary_km2: 20, sensitive: true}
+  zoo:                {label: Zoo, group: entertainment, similarity_group: entertainment, theme: null, max_boundary_km2: 50}
+  aquarium:           {label: Aquarium, group: entertainment, similarity_group: entertainment, theme: null, max_boundary_km2: 2}
+  theme_park:         {label: Theme / amusement park, group: entertainment, similarity_group: entertainment, theme: null, max_boundary_km2: 100}
+  water_park:         {label: Water park, group: entertainment, similarity_group: entertainment, theme: beach, max_boundary_km2: 10}
+  shopping_mall:      {label: Shopping mall, group: shopping, similarity_group: shopping, theme: null, max_boundary_km2: 5}
+  market:             {label: Market, group: shopping, similarity_group: culture, theme: null, max_boundary_km2: 5}
+  shopping_district:  {label: Shopping district, group: shopping, similarity_group: shopping, theme: null, max_boundary_km2: 20}
+  # Existing codes used only by the Wikidata source (no OSM rule maps to them): hill_station, river, forest,
+  # village.
+
+# Applied before the rules to every object that a rule would match. Reason codes appear in reports.
+exclude:
+  # v5 curated review (docs/backend/venues/HERITAGE2_AUDIT.md, "Curated review"): National Register / monument
+  # historique entries whose OSM object is a road segment named after the road, or a building named after the
+  # office that occupies it. Their suitability as a visitor destination could not be established, so they are
+  # not recommended. Keyed by Wikidata id and limited to heritage=2 objects.
+  - reason: curated_unsuitable
+    match:
+      heritage: "2"
+      wikidata: [Q4680294, Q5428764, Q5180049, Q29468824, Q25247919, Q7875823, Q3396714, Q3146100, Q2377788, Q14628585, Q14628590, Q22975612, Q22923952, Q17347074, Q15953427, Q51796734]
+  - {reason: private_access, match: {access: [private, "no", military]}}
+  - {reason: military, match: {military: "*"}}
+  - {reason: military, match: {landuse: military}}
+  - {reason: disused, match: {disused: "yes"}}
+  - {reason: disused, match: {abandoned: "yes"}}
+  - {reason: private_residence, match: {building: [house, residential, apartments, detached, semidetached_house, terrace, bungalow, farm, dormitory]}, unless: {tourism: [museum, gallery, attraction]}}
+  - {reason: office, match: {office: "*"}, unless: {tourism: "*"}}
+  - {reason: industrial, match: {landuse: industrial}, unless: {tourism: "*"}}
+  - {reason: industrial, match: {man_made: [works, wastewater_plant, petroleum_well, pumping_station]}, unless: {tourism: "*"}}
+  - {reason: restricted, match: {amenity: prison}}
+  - {reason: accommodation, match: {tourism: [hotel, guest_house, hostel, motel, apartment, chalet, camp_site, caravan_site, alpine_hut, wilderness_hut]}}
+  - {reason: accommodation, match: {leisure: beach_resort}}
+  - {reason: food_and_drink, match: {amenity: [restaurant, cafe, bar, pub, fast_food, nightclub, food_court, biergarten]}, unless: {historic: "*"}}
+  - {reason: commercial_shop, match: {shop: "*"}, unless: {shop: mall}}
+
+rules:
+  # --- Entertainment (before heritage: a zoo in a historic park is a zoo) ---
+  - {category: zoo, match: {tourism: zoo}, subcategory_from: zoo}
+  - {category: aquarium, match: {tourism: aquarium}}
+  - {category: aquarium, match: {amenity: aquarium}}
+  - {category: theme_park, match: {tourism: theme_park}}
+  - {category: water_park, match: {leisure: water_park}}
+
+  # --- Religious (sensitive) ---
+  - category: religious_site
+    match: {amenity: monastery}
+    subcategory: monastery
+  - category: religious_site
+    match: {amenity: place_of_worship}
+    require_any: [wikidata, wikipedia, "tourism=attraction", "tourism=yes", historic, heritage, pilgrimage, "building=cathedral", "building=basilica", "place_of_worship=cathedral", "place_of_worship=basilica", "place_of_worship=shrine", "place_of_worship=monastery"]
+    subcategory_from: religion
+    subcategory_map: {christian: church, hindu: temple, buddhist: temple, jain: temple, taoist: temple, shinto: shrine, sikh: gurdwara, muslim: mosque, jewish: synagogue}
+    subcategory_default: other
+  - {category: religious_site, match: {historic: monastery}, subcategory: monastery}
+  - {category: religious_site, match: {historic: [church, temple, mosque]}, subcategory_from: historic, subcategory_map: {church: church, temple: temple, mosque: mosque}}
+
+  # --- Heritage ---
+  - {category: fort, match: {historic: fort}}
+  - {category: fort, match: {historic: castle, castle_type: [fortress, defensive, citadel, kremlin]}, subcategory_from: castle_type}
+  - {category: castle, match: {historic: castle}, subcategory_from: castle_type}
+  - {category: castle, match: {historic: [palace, manor]}, subcategory_from: historic}
+  - {category: archaeological_site, match: {historic: archaeological_site}, subcategory_from: site_type}
+  - {category: heritage_site, match: {heritage: "1"}}
+  - {category: monument, match: {historic: monument}}
+  # Tombs and mausoleums (India audit v2: e.g. Mughal tombs). Wikidata alone is not enough (GB listed tombs).
+  - {category: historic_site, match: {historic: tomb}, subcategory: tomb, require_any: [wikipedia, "tourism=attraction"]}
+  - {category: monument, match: {historic: memorial, memorial: [war_memorial, statue, obelisk, monument, sculpture]}, subcategory_from: memorial, sensitive: true}
+  # Other memorials need a Wikipedia article or attraction tag (India audit v2; wikidata alone admits thousands
+  # of small British memorials, GB check v2).
+  - {category: monument, match: {historic: memorial}, unless: {memorial: [plaque, blue_plaque, stolperstein, ghost_bike, bench, stone, cross, grave]}, subcategory_from: memorial, subcategory_default: memorial, require_any: [wikipedia, "tourism=attraction"], sensitive: true}
+  - {category: historic_site, match: {historic: [ruins, city_gate, citywalls, battlefield, tower, aqueduct, pa]}, subcategory_from: historic, require_any: *notability}
+  - {category: historic_site, match: {historic: "*"}, unless: {historic: [memorial, wayside_shrine, wayside_cross, boundary_stone, milestone, tomb, grave, stone, plaque, district, yes]}, subcategory_from: historic, require_any: *notability}
+
+  # --- Culture ---
+  - {category: museum, match: {tourism: museum}, subcategory_from: museum}
+  - {category: art_gallery, match: {tourism: gallery}}
+  - {category: cultural_attraction, match: {amenity: [arts_centre, planetarium]}, subcategory_from: amenity}
+
+  # --- Natural ---
+  - {category: beach, match: {natural: beach}}
+  - {category: waterfall, match: {waterway: waterfall}}
+  - {category: waterfall, match: {natural: waterfall}}
+  - {category: national_park, match: {boundary: national_park}}
+  - {category: national_park, match: {boundary: protected_area, protect_class: "2"}}
+  - {category: nature_reserve, match: {leisure: nature_reserve}}
+  - {category: garden, match: {leisure: garden}, unless: {"garden:type": [residential, private, community, allotment]}}
+  - {category: park, match: {leisure: park}}
+  - {category: picnic_site, match: {tourism: picnic_site}}
+  - {category: viewpoint, match: {tourism: viewpoint}}
+  - {category: natural_attraction, match: {natural: [hot_spring, geyser, arch]}, subcategory_from: natural}
+  - {category: natural_attraction, match: {natural: [glacier, dune, rock, stone, sinkhole, gorge, canyon, wetland, cape]}, subcategory_from: natural, require_any: *notability}
+  # Mountain passes and valleys (India audit, v2: Rohtang Pass is natural=saddle + wikidata).
+  - {category: mountain_pass, match: {natural: saddle}, require_any: *notability}
+  - {category: mountain_pass, match: {mountain_pass: "yes"}, require_any: *notability}
+  - {category: valley, match: {natural: valley}, require_any: *notability}
+  - {category: cave, match: {natural: cave_entrance}}
+  - {category: lake, match: {natural: water, water: [lake, lagoon, reservoir, oxbow]}, subcategory_from: water, require_any: *notability}
+  - {category: mountain_peak, match: {natural: [peak, volcano]}, require_any: *notability}
+  - {category: bay, match: {natural: bay}, require_any: *notability}
+  - {category: island, match: {place: [island, islet]}, require_any: *notability}
+
+  # --- Shopping ---
+  - {category: shopping_mall, match: {shop: mall}}
+  - {category: market, match: {amenity: marketplace}}
+  - {category: shopping_district, match: {landuse: retail}, require_any: [wikidata, wikipedia, "tourism=attraction"]}
+
+  # --- Attractions (generic last) ---
+  - {category: observation_deck, match: {man_made: tower, "tower:type": observation}}
+  # Notable public statues and sculptures (with a Wikipedia article; wikidata alone admits small works).
+  - {category: landmark, match: {tourism: artwork, artwork_type: [statue, sculpture]}, subcategory_from: artwork_type, require_any: [wikipedia]}
+  - {category: landmark, match: {man_made: lighthouse}}
+  - {category: landmark, match: {man_made: [obelisk, windmill, watermill]}, subcategory_from: man_made, require_any: *notability}
+  # Mappers often tag resorts, hotels and restaurants as attractions; such names are excluded (Goa validation).
+  # v5 curated review: plain National Register buildings and one road bridge that the v4 heritage=2 exclusions
+  # remove but that an official operator source shows are open to the public (museum hours, public tours or a
+  # county visitor route; evidence in HERITAGE2_AUDIT.md, "Curated review"). Only these ids; the general
+  # exclusions below stay unchanged.
+  - category: heritage_site
+    match:
+      heritage: "2"
+      wikidata: [Q3185521, Q7707718, Q4982459, Q6117061, Q679366, Q4718520, Q7982995, Q7522028, Q5607528]
+  - category: heritage_site
+    match: {heritage: "2", wikipedia: "en:Arvada Flour Mill"}
+  # National-level heritage (e.g. ASI monuments in India) that no more specific rule above covers (India audit,
+  # v2; placed last in v3 so museums, memorials, parks and lighthouses keep their own category and sensitivity).
+  # Wikidata alone is not enough: most British listed buildings (heritage=2) carry one (GB check, v2).
+  # v4 (US and France audit, docs/backend/venues/HERITAGE2_AUDIT.md): settlements and districts, residential
+  # areas and working farms, roads, demolished objects, care homes, clubs, hospitals, tourist offices and plain
+  # National Register (NRHP) buildings are not venues. Wikipedia covers nearly every NRHP listing, so for NRHP a
+  # Wikipedia article is no evidence of a visitor destination (the GB wikidata finding again); a plain NRHP
+  # building needs a visitor or function tag (amenity, tourism, attraction, leisure, man_made, opening_hours or
+  # fee), else it is excluded.
+  - category: heritage_site
+    match: {heritage: "2"}
+    require_any: [wikipedia, "tourism=attraction"]
+    unless:
+      - {historic: [wayside_shrine, wayside_cross, boundary_stone, milestone, grave, stone, plaque, district]}
+      - {memorial: [plaque, blue_plaque, stolperstein, bench, grave]}
+      - {amenity: [school, college, university, kindergarten, bank, townhall, courthouse, hospital, clinic, police, post_office, library, fire_station, pub, bar, restaurant, cafe, fuel, social_facility, studio]}
+      - {railway: "*"}
+      - {public_transport: "*"}
+      - {building: [house, residential, apartments, detached, semidetached_house, terrace, farm, farm_auxiliary, barn, school, hospital, train_station, office, commercial, industrial, retail, warehouse]}
+      - {healthcare: "*"}
+      - {club: "*"}
+      - {tourism: information, information: office}
+      - {place: [city, town, village, hamlet, suburb, quarter, neighbourhood, city_block, isolated_dwelling, farm, allotments]}
+      - {protected_area: historic_district}
+      - {landuse: [residential, farmyard, farmland, orchard, allotments]}
+      # A road that is not a bridge, or a road segment named with a US Census (TIGER) street name ("Mill Street"
+      # on a listed bridge). Bridges named as bridges ("Pont Vieux", "Eads Bridge"), footways, paths and pedestrian
+      # areas (old footbridges, squares) stay.
+      - {highway: &vehicular [motorway, motorway_link, trunk, trunk_link, primary, primary_link, secondary, secondary_link, tertiary, tertiary_link, unclassified, residential, living_street, service, track, road, busway], bridge: "!*"}
+      - {highway: *vehicular, "tiger:name_base": "*"}
+      - {demolished: "*"}
+      - {"demolished:building": "*"}
+      - {"destroyed:building": "*"}
+      - {"heritage:operator": [nrhp, "nrhp;nhl", "nhl;nrhp", nhl], building: "yes", amenity: "!*", tourism: "!*", attraction: "!*", leisure: "!*", man_made: "!*", opening_hours: "!*", fee: "!*"}
+  - {category: tourist_attraction, match: {tourism: attraction}, exclude_name_words: [resort, resorts, hotel, hotels, homestay, guesthouse, guest, villa, villas, restaurant, cafe, shack, bar, inn, lodge, hostel, spa, cottages]}
+
+# Deduplication (conservative). Names are "compatible" only when one of the normalized name keys of each
+# object is identical (token-set equality after case folding, accent removal for Latin script and stopword
+# removal). Similar-but-different names never merge.
+dedup:
+  point_merge_radius_m: 100       # two point venues with a common name key and compatible category
+  polygon_overlap_ratio: 0.8      # two polygons with a common name key whose intersection covers >= 80 % of the smaller
+  cross_source_radius_m: 300      # link to an existing non-OSM destination (e.g. Wikidata) by name key
+  # A category is compatible with itself and with every category in the same set.
+  compatible_sets:
+    - [fort, castle, historic_site, heritage_site, archaeological_site, monument, tourist_attraction, landmark, museum]
+    - [museum, art_gallery, cultural_attraction, tourist_attraction]
+    - [park, garden, nature_reserve, national_park, picnic_site]
+    - [religious_site, historic_site, heritage_site, tourist_attraction]
+    - [zoo, aquarium, theme_park, water_park, tourist_attraction, recreation_area]
+    - [viewpoint, observation_deck, mountain_peak, mountain_pass]
+    - [shopping_mall, market, shopping_district]
+    - [beach, bay]
+    - [lake, waterfall]
+
+# Type B association: a point venue inside a non-venue polygon (a building or site outline).
+association:
+  max_area_m2: 250000
+  # Unnamed polygons qualify only when their building value fits the venue category and the polygon contains
+  # exactly one eligible venue. Named polygons qualify only with a compatible name.
+  building_values:
+    religious_site: [church, cathedral, chapel, temple, mosque, shrine, synagogue, monastery, religious, gurdwara, basilica]
+    museum: [museum]
+    castle: [castle, palace]
+    fort: [fort, castle]
+    art_gallery: [museum, gallery]
+    shopping_mall: [retail, commercial, mall]
+    aquarium: [aquarium]
+    observation_deck: [tower]
+    landmark: [lighthouse, tower]
+
+boundary:
+  min_area_m2: 10                 # smaller polygons are degenerate and rejected
+  repair_max_area_change: 0.10    # a repaired polygon whose area changes by more than 10 % is rejected
+  simplify_tolerance_m: 5         # default tolerance for API responses (source geometry is retained)

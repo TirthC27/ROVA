@@ -17,6 +17,8 @@ data class LocalPreferences(
     val onboarding: OnboardingProgress = OnboardingProgress.Initial,
     /** Last manually chosen area as returned by the server. Never a device location. */
     val lastManualArea: Area? = null,
+    /** Location contribution was withdrawn on this device and not granted on it since. */
+    val contributionRevoked: Boolean = false,
 ) {
     companion object {
         val Defaults = LocalPreferences()

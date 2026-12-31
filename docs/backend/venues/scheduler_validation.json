@@ -1,0 +1,608 @@
+{
+ "generated_at": "2026-12-25T15:21:23+00:00",
+ "wrapper": "backend/scripts/venue_refresh.sh --max-extracts 1 (ROVA_VENUE_WORK_DIR=osm-work, ROVA_VENUE_LOG_DIR=osm-work/logs)",
+ "invocations": [
+  {
+   "log": "venue-refresh-20261225T113107Z-16.log",
+   "start": "2026-12-25T11:31:07Z",
+   "end": "2026-12-25T11:32:51Z",
+   "duration_s": 104,
+   "exit_code": 0,
+   "status": "ok",
+   "selected": [
+    "gcc-states"
+   ],
+   "pipeline_runs": [
+    "90 gcc-states"
+   ],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[16] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[16] attempt 1: exit 0",
+    "venue-refresh[16] final: gcc-states succeeded",
+    "venue-refresh[16] end: exit 0 (ok)"
+   ],
+   "extracts": {
+    "gcc-states": {
+     "status": "succeeded",
+     "run_ids": [
+      90
+     ],
+     "elapsed_s": 102.6
+    }
+   }
+  },
+  {
+   "log": "venue-refresh-20261225T113300Z-20.log",
+   "start": "2026-12-25T11:33:00Z",
+   "end": "2026-12-25T11:35:24Z",
+   "duration_s": 144,
+   "exit_code": 0,
+   "status": "ok",
+   "selected": [
+    "philippines"
+   ],
+   "pipeline_runs": [
+    "91 philippines"
+   ],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[20] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[20] attempt 1: exit 0",
+    "venue-refresh[20] final: philippines succeeded",
+    "venue-refresh[20] end: exit 0 (ok)"
+   ],
+   "extracts": {
+    "philippines": {
+     "status": "succeeded",
+     "run_ids": [
+      91
+     ],
+     "elapsed_s": 142.7
+    }
+   }
+  },
+  {
+   "log": "venue-refresh-20261225T113524Z-345.log",
+   "start": "2026-12-25T11:35:24Z",
+   "end": "2026-12-25T11:42:30Z",
+   "duration_s": 426,
+   "exit_code": 0,
+   "status": "ok",
+   "selected": [
+    "australia"
+   ],
+   "pipeline_runs": [
+    "92 australia"
+   ],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[345] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[345] attempt 1: exit 0",
+    "venue-refresh[345] final: australia succeeded",
+    "venue-refresh[345] end: exit 0 (ok)"
+   ],
+   "extracts": {
+    "australia": {
+     "status": "succeeded",
+     "run_ids": [
+      92
+     ],
+     "elapsed_s": 424.4
+    }
+   }
+  },
+  {
+   "log": "venue-refresh-20261225T114230Z-693.log",
+   "start": "2026-12-25T11:42:30Z",
+   "end": "2026-12-25T11:48:23Z",
+   "duration_s": 353,
+   "exit_code": 0,
+   "status": "ok",
+   "selected": [
+    "netherlands"
+   ],
+   "pipeline_runs": [
+    "93 netherlands"
+   ],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[693] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[693] attempt 1: exit 0",
+    "venue-refresh[693] final: netherlands succeeded",
+    "venue-refresh[693] end: exit 0 (ok)"
+   ],
+   "extracts": {
+    "netherlands": {
+     "status": "succeeded",
+     "run_ids": [
+      93
+     ],
+     "elapsed_s": 351.5
+    }
+   }
+  },
+  {
+   "log": "venue-refresh-20261225T114836Z-18.log",
+   "start": "2026-12-25T11:48:36Z",
+   "end": "2026-12-25T11:55:50Z",
+   "duration_s": 434,
+   "exit_code": 0,
+   "status": "ok",
+   "selected": [
+    "spain"
+   ],
+   "pipeline_runs": [
+    "94 spain"
+   ],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[18] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[18] attempt 1: exit 0",
+    "venue-refresh[18] final: spain succeeded",
+    "venue-refresh[18] end: exit 0 (ok)"
+   ],
+   "extracts": {
+    "spain": {
+     "status": "succeeded",
+     "run_ids": [
+      94
+     ],
+     "elapsed_s": 432.6
+    }
+   }
+  },
+  {
+   "log": "venue-refresh-20261225T115550Z-378.log",
+   "start": "2026-12-25T11:55:50Z",
+   "end": "2026-12-25T12:04:25Z",
+   "duration_s": 515,
+   "exit_code": 0,
+   "status": "ok",
+   "selected": [
+    "italy"
+   ],
+   "pipeline_runs": [
+    "95 italy"
+   ],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[378] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[378] attempt 1: exit 0",
+    "venue-refresh[378] final: italy succeeded",
+    "venue-refresh[378] end: exit 0 (ok)"
+   ],
+   "extracts": {
+    "italy": {
+     "status": "succeeded",
+     "run_ids": [
+      95
+     ],
+     "elapsed_s": 512.9
+    }
+   }
+  },
+  {
+   "log": "venue-refresh-20261225T120445Z-19.log",
+   "start": "2026-12-25T12:04:45Z",
+   "end": "2026-12-25T12:23:37Z",
+   "duration_s": 1132,
+   "exit_code": 0,
+   "status": "ok",
+   "selected": [
+    "germany"
+   ],
+   "pipeline_runs": [
+    "96 germany"
+   ],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[19] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[19] attempt 1: exit 0",
+    "venue-refresh[19] final: germany succeeded",
+    "venue-refresh[19] end: exit 0 (ok)"
+   ],
+   "extracts": {
+    "germany": {
+     "status": "succeeded",
+     "run_ids": [
+      96
+     ],
+     "elapsed_s": 1127.5
+    }
+   }
+  },
+  {
+   "log": "venue-refresh-20261225T122402Z-18.log",
+   "start": "2026-12-25T12:24:02Z",
+   "end": null,
+   "duration_s": null,
+   "exit_code": null,
+   "status": "no summary (killed with SIGKILL)",
+   "selected": null,
+   "pipeline_runs": [
+    "97 france"
+   ],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[18] start: work dir /projects/sandbox/osm-work, log dir /projects/sandbox/osm-work/logs, retries 2, priority 'nice -n 10 ionice -c3'",
+    "venue-refresh[18] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1"
+   ]
+  },
+  {
+   "log": "venue-refresh-20261225T125145Z-28.log",
+   "start": "2026-12-25T12:51:45Z",
+   "end": "2026-12-25T13:00:38Z",
+   "duration_s": 533,
+   "exit_code": 0,
+   "status": "ok",
+   "selected": [
+    "france"
+   ],
+   "pipeline_runs": [
+    "130 france"
+   ],
+   "recovered": [
+    [
+     "[97]",
+     "['v_97', 'a_97', 'adm_97', 'm_97', 'admp_97']"
+    ]
+   ],
+   "checkpoints_reused": [
+    "reusing downloaded france-5009.osm.pbf",
+    "pass a1: reusing checkpoint france-a37f511dc0ce.filtered.a1.osm.pbf",
+    "pass a1s: reusing checkpoint france-a37f511dc0ce.filtered.a1s.osm.pbf",
+    "pass a2: reusing checkpoint france-a37f511dc0ce.filtered.a2.osm.pbf",
+    "pass a3: reusing checkpoint france-a37f511dc0ce.filtered.a3.osm.pbf"
+   ],
+   "wrapper_lines": [
+    "venue-refresh[28] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[28] attempt 1: exit 0",
+    "venue-refresh[28] final: france succeeded",
+    "venue-refresh[28] end: exit 0 (ok)"
+   ],
+   "extracts": {
+    "france": {
+     "status": "succeeded",
+     "run_ids": [
+      130
+     ],
+     "elapsed_s": 526.9
+    }
+   }
+  },
+  {
+   "log": "venue-refresh-20261225T130243Z-29.log",
+   "start": "2026-12-25T13:02:43Z",
+   "end": "2026-12-25T13:28:42Z",
+   "duration_s": 1559,
+   "exit_code": 0,
+   "status": "ok",
+   "selected": [
+    "canada"
+   ],
+   "pipeline_runs": [
+    "131 canada"
+   ],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[29] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[29] attempt 1: exit 0",
+    "venue-refresh[29] final: canada succeeded",
+    "venue-refresh[29] end: exit 0 (ok)"
+   ],
+   "extracts": {
+    "canada": {
+     "status": "succeeded",
+     "run_ids": [
+      131
+     ],
+     "elapsed_s": 1558.1
+    }
+   }
+  },
+  {
+   "log": "venue-refresh-20261225T133755Z-27.log",
+   "start": "2026-12-25T13:37:55Z",
+   "end": null,
+   "duration_s": null,
+   "exit_code": null,
+   "status": "no summary (killed with SIGKILL)",
+   "selected": null,
+   "pipeline_runs": [
+    "132 us"
+   ],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[27] start: work dir /projects/sandbox/osm-work, log dir /projects/sandbox/osm-work/logs, retries 2, priority 'nice -n 10 ionice -c3'",
+    "venue-refresh[27] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1"
+   ]
+  },
+  {
+   "log": "venue-refresh-20261225T135507Z-27.log",
+   "start": "2026-12-25T13:55:07Z",
+   "end": "2026-12-25T14:23:49Z",
+   "duration_s": 1722,
+   "exit_code": 130,
+   "status": "interrupted",
+   "selected": null,
+   "pipeline_runs": [
+    "133 us"
+   ],
+   "recovered": [
+    [
+     "[132]",
+     "[]"
+    ]
+   ],
+   "checkpoints_reused": [
+    "reusing downloaded us-2483.osm.pbf"
+   ],
+   "wrapper_lines": [
+    "venue-refresh[27] start: work dir /projects/sandbox/osm-work, log dir /projects/sandbox/osm-work/logs, retries 2, priority 'nice -n 10 ionice -c3'",
+    "venue-refresh[27] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[27] attempt 1: exit 130",
+    "venue-refresh[27] interrupted by signal"
+   ]
+  },
+  {
+   "log": "venue-refresh-20261225T142401Z-27.log",
+   "start": "2026-12-25T14:24:01Z",
+   "end": "2026-12-25T14:45:43Z",
+   "duration_s": 1302,
+   "exit_code": 0,
+   "status": "ok",
+   "selected": [
+    "us"
+   ],
+   "pipeline_runs": [
+    "134 us"
+   ],
+   "recovered": null,
+   "checkpoints_reused": [
+    "reusing downloaded us-2483.osm.pbf",
+    "pass a1: reusing checkpoint us-a87eab5b5b22.filtered.a1.osm.pbf",
+    "pass a1s: reusing checkpoint us-a87eab5b5b22.filtered.a1s.osm.pbf",
+    "pass a2: reusing checkpoint us-a87eab5b5b22.filtered.a2.osm.pbf",
+    "pass a3: reusing checkpoint us-a87eab5b5b22.filtered.a3.osm.pbf"
+   ],
+   "wrapper_lines": [
+    "venue-refresh[27] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[27] attempt 1: exit 0",
+    "venue-refresh[27] final: us succeeded",
+    "venue-refresh[27] end: exit 0 (ok)"
+   ],
+   "extracts": {
+    "us": {
+     "status": "succeeded",
+     "run_ids": [
+      134
+     ],
+     "elapsed_s": 1299.9
+    }
+   }
+  },
+  {
+   "log": "venue-refresh-20261225T144633Z-21.log",
+   "start": "2026-12-25T14:46:33Z",
+   "end": "2026-12-25T14:46:34Z",
+   "duration_s": 1,
+   "exit_code": 0,
+   "status": "nothing_due",
+   "selected": [],
+   "pipeline_runs": [],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[21] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[21] attempt 1: exit 0",
+    "venue-refresh[21] nothing due",
+    "venue-refresh[21] end: exit 0 (nothing_due)"
+   ]
+  },
+  {
+   "log": "venue-refresh-20261225T144634Z-161.log",
+   "start": "2026-12-25T14:46:34Z",
+   "end": "2026-12-25T14:46:35Z",
+   "duration_s": 1,
+   "exit_code": 0,
+   "status": "nothing_due",
+   "selected": [],
+   "pipeline_runs": [],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[161] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+    "venue-refresh[161] attempt 1: exit 0",
+    "venue-refresh[161] nothing due",
+    "venue-refresh[161] end: exit 0 (nothing_due)"
+   ]
+  },
+  {
+   "log": "venue-refresh-20261225T144635Z-190.log",
+   "start": "2026-12-25T14:46:35Z",
+   "end": "2026-12-25T14:46:35Z",
+   "duration_s": 0,
+   "exit_code": 0,
+   "status": "already_running",
+   "selected": null,
+   "pipeline_runs": [],
+   "recovered": null,
+   "checkpoints_reused": null,
+   "wrapper_lines": [
+    "venue-refresh[190] already running (lock held on /projects/sandbox/osm-work/.refresh.lock); nothing to do"
+   ]
+  }
+ ],
+ "invocation_count": 16,
+ "jsonl_summary_lines": 14,
+ "recovery_events": [
+  {
+   "extract": "france",
+   "interrupted_run": 97,
+   "how": "previous session cancelled while run 97 was in validate_geometry; process killed without cleanup, row left 'running'",
+   "recovered_by": "run 130 (invocation venue-refresh-20261225T125145Z-28): 'recovered: runs [97] marked interrupted; dropped staging [v_97, a_97, adm_97, m_97, admp_97]'; reused france-5009.osm.pbf and all four filter checkpoints (france-a37f511dc0ce.filtered.a1/a1s/a2/a3); succeeded in 525 s instead of about 1,520 s",
+   "run_97_error": "interrupted (process ended before completion)"
+  },
+  {
+   "extract": "us",
+   "interrupted_run": 132,
+   "how": "pgrun timeout (1000 s) after the 12.35 GB download; SIGINT was ignored because the wrapper ran as a background job, so SIGKILL followed; no JSONL line",
+   "recovered_by": "run 133: 'recovered: runs [132] marked interrupted'; reused us-2483.osm.pbf"
+  },
+  {
+   "extract": "us",
+   "interrupted_run": 133,
+   "how": "pgrun timeout (1720 s) right after all four filter passes (1,552 s); SIGINT handled: run marked failed (CancelledError), wrapper exit 130, status interrupted",
+   "recovered_by": "run 134: reused us-2483.osm.pbf and checkpoints us-a87eab5b5b22.filtered.a1/a1s/a2/a3; succeeded"
+  }
+ ],
+ "nothing_due_run": {
+  "log": "venue-refresh-20261225T144633Z-21.log",
+  "exit_code": 0,
+  "status": "nothing_due",
+  "output": [
+   "2026-12-25T14:46:33Z venue-refresh[21] start: work dir /projects/sandbox/osm-work, log dir /projects/sandbox/osm-work/logs, retries 2, priority 'nice -n 10 ionice -c3'",
+   "2026-12-25T14:46:33Z venue-refresh[21] attempt 1: uv run --group ingest python scripts/venue_ingest.py scheduled --max-extracts 1",
+   "2026-12-25T14:46:34Z venue-refresh[21] attempt 1: exit 0",
+   "2026-12-25T14:46:34Z venue-refresh[21] nothing due",
+   "2026-12-25T14:46:34Z venue-refresh[21] end: exit 0 (nothing_due)"
+  ]
+ },
+ "lock_test": {
+  "method": "two wrappers started 0.5 s apart in one pgrun call (osm-work/b33v/nothing_due_lock.sh)",
+  "first": {
+   "exit_code": 0,
+   "status": "nothing_due"
+  },
+  "second": {
+   "exit_code": 0,
+   "status": "already_running",
+   "line": "2026-12-25T14:46:35Z venue-refresh[190] already running (lock held on /projects/sandbox/osm-work/.refresh.lock); nothing to do"
+  },
+  "pipeline_runs_created": 0,
+  "pytest": "tests/test_venue_refresh.py (see final test run)"
+ },
+ "interference": {
+  "benchmark": "app.domains.discovery.venues.report.run_benchmark, 300 random venue points, in-process API (osm-work/bench.py); started when pg_stat_activity showed the importer in the destinations upsert",
+  "steady_before_b33": {
+   "nearby_10km": {
+    "median_ms": 2.83,
+    "p95_ms": 18.33,
+    "p99_ms": 47.01,
+    "max_ms": 89.28,
+    "errors": 0
+   },
+   "api_r25km": {
+    "median_ms": 11.89,
+    "p95_ms": 22.87,
+    "p99_ms": 42.8,
+    "max_ms": 45.2,
+    "errors": 0
+   },
+   "settings": null
+  },
+  "before_mitigation_germany_run96": {
+   "nearby_10km": {
+    "median_ms": 5.23,
+    "p95_ms": 42.65,
+    "p99_ms": 164.73,
+    "max_ms": 468.87,
+    "errors": 0
+   },
+   "api_r25km": {
+    "median_ms": 17.04,
+    "p95_ms": 33.16,
+    "p99_ms": 54.34,
+    "max_ms": 66.03,
+    "errors": 0
+   },
+   "settings": {
+    "batch": 20000,
+    "pause_ms": 0,
+    "async_commit": false,
+    "lock_connection_idle_in_transaction": true
+   }
+  },
+  "france_run130": {
+   "nearby_10km": {
+    "median_ms": 5.11,
+    "p95_ms": 80.93,
+    "p99_ms": 173.5,
+    "max_ms": 1365.56,
+    "errors": 0
+   },
+   "api_r25km": {
+    "median_ms": 15.98,
+    "p95_ms": 29.69,
+    "p99_ms": 66.12,
+    "max_ms": 70.98,
+    "errors": 0
+   },
+   "settings": {
+    "batch": 5000,
+    "pause_ms": 50,
+    "async_commit": true,
+    "lock_connection_idle_in_transaction": true,
+    "unchanged_rows_filtered": false
+   }
+  },
+  "canada_run131": {
+   "nearby_10km": {
+    "median_ms": 15.26,
+    "p95_ms": 168.54,
+    "p99_ms": 381.97,
+    "max_ms": 2915.78,
+    "errors": 0
+   },
+   "api_r25km": {
+    "median_ms": 16.53,
+    "p95_ms": 58.81,
+    "p99_ms": 150.82,
+    "max_ms": 364.22,
+    "errors": 0
+   },
+   "settings": {
+    "batch": 5000,
+    "pause_ms": 250,
+    "async_commit": true,
+    "lock_connection_idle_in_transaction": false,
+    "unchanged_rows_filtered": false
+   }
+  },
+  "us_run134_after_mitigation": {
+   "nearby_10km": {
+    "median_ms": 7.73,
+    "p95_ms": 90.91,
+    "p99_ms": 178.31,
+    "max_ms": 488.9,
+    "errors": 0
+   },
+   "api_r25km": {
+    "median_ms": 17.05,
+    "p95_ms": 45.84,
+    "p99_ms": 63.13,
+    "max_ms": 80.02,
+    "errors": 0
+   },
+   "settings": {
+    "batch": 5000,
+    "pause_ms": 50,
+    "async_commit": true,
+    "lock_connection_idle_in_transaction": false,
+    "unchanged_rows_filtered": true
+   }
+  },
+  "conclusion": "p95 for nearby queries stayed below 200 ms with 0 errors in every write-phase measurement (max p95 168.5 ms, Canada). The mitigation did not lower the measured latency: US p95 90.9 ms vs Germany 42.7 ms before (different extracts, shared host, load average up to 7). Both API and importer backends wait on IO/DataFileRead; B-33 rewrote every venue (unchanged = 0 in all runs because rules v3 changed every content hash)."
+ }
+}

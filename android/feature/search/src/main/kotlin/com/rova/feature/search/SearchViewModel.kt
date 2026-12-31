@@ -8,6 +8,7 @@ import com.rova.core.common.ui.UiState
 import com.rova.core.data.repository.SearchRepository
 import com.rova.core.data.repository.UserPreferencesRepository
 import com.rova.core.model.Area
+import com.rova.core.model.Attribution
 import com.rova.core.model.SearchResult
 import com.rova.core.model.SearchType
 import com.rova.core.navigation.DestinationRoute
@@ -36,6 +37,8 @@ data class SearchResults(
     val nextCursor: String?,
     val loadingMore: Boolean = false,
     val loadMoreFailed: Boolean = false,
+    /** Data sources of the loaded pages (contract 0.6.0 `attributions`), for the list credit. */
+    val attributions: List<Attribution> = emptyList(),
 )
 
 data class SearchUiState(
@@ -89,7 +92,7 @@ class SearchViewModel @Inject constructor(
                         results = when (result) {
                             is DataResult.Success ->
                                 if (result.data.items.isEmpty()) UiState.Empty
-                                else UiState.Content(SearchResults(result.data.items, result.data.nextCursor))
+                                else UiState.Content(SearchResults(result.data.items, result.data.nextCursor, attributions = result.data.attributions))
                             is DataResult.Failure -> result.error.toUiState()
                         },
                     )
@@ -123,6 +126,7 @@ class SearchViewModel @Inject constructor(
                                 items = latest.items + result.data.items.filter { new -> latest.items.none { it.id == new.id } },
                                 nextCursor = result.data.nextCursor,
                                 loadingMore = false,
+                                attributions = (latest.attributions + result.data.attributions).distinct(),
                             )
                             is DataResult.Failure -> latest.copy(loadingMore = false, loadMoreFailed = true)
                         },

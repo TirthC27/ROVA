@@ -534,6 +534,19 @@ A001–A099 platform, A100–A199 design/brand, A200–A299 contract/data, A300�
 Owner decision: footprint points are exclusive to approved creators. The `ROVA_FOOTPRINT_POINTS_SCOPE` switch
 was removed.
 
+### ADR-A410: Background venue monitoring (reverses the background part of ADR-A307)
+* **Status**: Architecture approved 2026-12-26 (founder directive, Sprint 3 closure, section 1; see ADR-B033). The release
+  is still gated: the Google Play background-location declaration and prominent disclosure review (B-36), the founder
+  approval of background contribution and of associated boundaries staying off (B-38), and the age rule (B-37). Until
+  those close, LIVE stays foreground only and nothing requests `ACCESS_BACKGROUND_LOCATION`.
+* **Decision**: Android may request `ACCESS_BACKGROUND_LOCATION` after the disclosure, and only with fine location, server
+  authorization `granted` and the adult self-declaration (`age_18_or_over`, ADR-B033). Native circular geofences are wake-up signals only. Each wake-up
+  takes one bounded fix, checked locally against the venue polygon. No foreground service, no exact alarms, no periodic
+  location updates, and no FCM-triggered location checks.
+* **Consequences**: ADR-A307's foreground-only rule is superseded for venue monitoring. The permission state machine and
+  `AndroidLocationPermissionController` states are unchanged. The manifest gains `RECEIVE_BOOT_COMPLETED` and the
+  geofence and boot receivers. Details: docs/backend/geofencing/ANDROID.md.
+
 ### ADR-A415: The demo flavour uses Kiro Cloud's demo backend; the in-app demo backend is retired
 * **Date**: 2026-12-18.
 * **Context**: Kiro Cloud has published contract 0.3.0 and a runnable demo environment (`docs/HANDOVER_KIRO_LOCAL.md`). It provides real Goa data (303 places), simulated crowds, demo sign-in (`POST /auth/demo`), simulated payments (`provider: demo`) and real map packages. The owner asked us to connect the demo APK to it and not to duplicate backends.
@@ -561,3 +574,233 @@ was removed.
 * **Contract**: 0.4.0 (breaking, see INTEGRATION_MATRIX.md).
 * **Risk accepted by owner, pending legal review**: bundled purposes (DPDP/GDPR specificity). The app must stay
   usable without location. See LOCATION_DISCLOSURE_DRAFT.md.
+
+### ADR-B021: One OpenStreetMap venue pipeline (pyosmium + PostGIS staging) for every country
+* **Status**: Accepted 2026-12-24 (Sprint 1). **Supersedes** the Goa-only two-pass extractor in
+  `osm_ingestion.py` (its strict `opening_hours` parser and `OSM_SOURCE` remain).
+* **Decision**: Geofabrik extract → pyosmium C++ tag filters (4 streaming passes into small filtered PBFs, kept as
+  checkpoints) → pyosmium area assembly on the filtered files only → batched COPY into per-run UNLOGGED PostGIS
+  staging tables → validation, admin attribution, dedup and boundary association in SQL → batched upserts into
+  `destinations`. Categories, rules and countries are YAML configuration. A separate CLI process with an advisory
+  lock per extract; not the job queue (runs exceed its 10-minute lock timeout).
+* **Why**: pyosmium was already the pinned optional dependency; osm2pgsql would add a second toolchain and a
+  large flex schema; Overpass forbids bulk use. SQL in PostGIS keeps Python memory flat (2.7 GB peak for the US).
+* **Alternatives**: osm2pgsql flex output (rejected: second pipeline, larger permanent tables); in-Python
+  geometry with shapely (rejected: memory and speed at country scale).
+
+### ADR-B022: Venues extend `destinations`; stable ids through an OSM alias table
+* **Decision**: Venue fields and the boundary (`geography(MULTIPOLYGON)`, `boundary_type` mapped/associated/none,
+  confidence, provenance, flags) are columns of `destinations`. `destination_osm_refs(osm_type, osm_id)` maps every
+  OSM object, including merged duplicates, to the destination uuid. Rows are never deleted by imports, only marked
+  `inactive` with `inactive_reason`.
+* **Why**: one destination model for crowds, wishlists and footprints (their foreign keys cascade on delete). The
+  alias table keeps ids stable across renames, merges and point-to-polygon changes.
+
+### ADR-B023: Updates refresh whole extracts, gated by the Geofabrik replication sequence
+* **Decision**: `scheduled` refreshes an extract when its `refresh_days` (India 7, others 14) have elapsed and its
+  `state.txt` sequence advanced; unchanged venues are detected by content hash. Removed venues become inactive
+  after a complete run, with a 10 % mass-deactivation guard.
+* **Why**: `.osc` diffs would need a persistent node-location store and polygon re-assembly per change, i.e. a
+  second ingestion path. Measured full refreshes take 1–25 minutes per country (see SPRINT1_REPORT.md).
+* **Trade-off**: source changes appear with up to 7–14 days delay.
+
+### ADR-B024: Boundaries are mapped data, never fabricated; polygons only on request
+* **Decision**: No circles or estimated shapes are stored. Point venues without reliable evidence stay `none`.
+  List endpoints never load polygons (`defer`); `GET /destinations/{id}/boundary` returns simplified (default
+  5 m) or full GeoJSON. Repairs that change area by more than 10 %, degenerate and oversized polygons are rejected.
+* **Why**: sprint rule. A wrong boundary is worse than none for later geofencing, and mobile responses stay small.
+
+### ADR-B025: Offline IANA timezones from timezone-boundary-builder polygons in PostGIS
+* **Status**: Accepted 2026-12-25 (Sprint 1 corrections; amended the same day after the code review of e8f7e57).
+* **Decision**: `destinations.timezone` is computed from the venue's coordinate against timezone-boundary-builder
+  land polygons (ODbL, derived from OSM), loaded into `timezone_areas` (migration `0009`) and split with
+  `ST_Subdivide` under a GiST index. Lookup: containing polygon, else the nearest polygon within 25 km (the
+  index pre-filter is 25 km converted to degrees, `TZ_NEAREST_M / DEG_M`, valid up to about 75° latitude). The
+  per-country `timezone` in `countries.yaml` is only a fallback when no release is loaded or no polygon is near.
+  Only the IANA id is stored; DST is applied at read time by Python `zoneinfo`. A new release is loaded with
+  `venue_ingest.py timezones`, which also recomputes every destination's timezone without re-downloading OSM data.
+* **Safety rules** (`timezones.py`, `upsert.py`, `ingestion.py`):
+  * The loader refuses a file with fewer than 300 zones or with a zone id that the local `zoneinfo` database
+    does not know. It rolls back, so the previously loaded release stays in place.
+  * A null result never overwrites a stored timezone. The venue upsert writes `coalesce(new, existing)`, the
+    enrichment of linked Wikidata destinations `coalesce(polygon, existing)`, and the backfill writes only
+    resolved values.
+  * The Wikidata ingester keeps an existing timezone on re-ingest and fills it only when missing.
+* **Why**: multi-zone countries (US, CA, AU) had null timezones, so `open_now` was unknown there. The lookup runs
+  in the same PostGIS staging step as the admin attribution, offline and free. The safety rules close gaps the
+  review found: an empty or wrong release file emptied the table, and an import without polygons or a Wikidata
+  re-ingest reset polygon timezones to the fallback or null.
+* **Alternatives**: the `timezonefinder` Python package (rejected: an extra per-row Python pass over every venue
+  and another copy of the same data); paid timezone APIs (rejected: cost, network dependency, per-venue calls).
+* **Consequence**: the API image (for `open_now`) and the worker host running the importer (for the load
+  validation) must contain the system tz database; not yet verified for `python:3.12-slim` (B-34). Venues near
+  borders take the zone of their coordinate, which can differ from the country's main zone. A non-null country
+  fallback can still replace a stored value when no release is loaded, so polygons are loaded before importing.
+* **Trade-offs accepted**: the loader parses the GeoJSON in one piece (about 1.5 GB of memory for the 173 MB
+  2026f release); where polygons overlap, the alphabetically first `tzid` wins.
+
+### ADR-B026: Locality from admin boundaries and OSM place polygons, containment only
+* **Status**: Accepted 2026-12-25 (Sprint 1 corrections; amended the same day after the code review of e8f7e57).
+* **Decision**: locality = the first configured `admin.locality` level, in the listed order of preference, with a
+  containing boundary (India `[8, 10, 9]`, Malaysia `[7, 8]`), else a named OSM place polygon (`locality_places`,
+  default city, town, village, municipality) that contains the venue, else `addr:city`. Ties within a level go
+  to the smallest area, then the lowest OSM id. In `places`, the first `admin.locality` level is stored as kind
+  `city` and further levels as kind `area` (villages and wards are not cities). Place polygons do not set
+  `locality_ref`, so `place_id` still points to an imported admin area.
+* **Cross-border venues**: area venues whose point lies outside every configured country but with at least 25 %
+  of their area in a target country are kept for that country, with the point moved into that part and the flag
+  `cross_border`. The step never applies when the point lies in another configured country
+  (`configured=list(reg.countries)` from `pipeline.run`), nor to an OSM object that is already an active
+  destination of a country outside the run's targets (via `destination_osm_refs`). The second guard covers
+  neighbours whose national boundary the extract cannot assemble, such as US/Canada border lakes.
+* **Why**: India locality coverage was 30.4 % (now 36.5 %); Malaysia 17.8 % (now 32.1 %). Pangong Tso and the
+  Sunderbans were missing from India. Without the guards a border venue could be claimed by two extracts and
+  change country on every run.
+* **Alternatives**: nearest `place=*` node (rejected: a guess; India has 197,222 village nodes but only 3,851
+  village polygons, so most matches would be unverified). A lower cross-border share (rejected: slivers from
+  imprecise borders would import venues of neighbouring countries).
+* **Trade-off**: many rural Indian venues keep a null locality until OSM maps the areas.
+
+### ADR-B027: Rule-set versioning forces re-processing; rule changes need an independent review and a second-country dry run
+* **Status**: Accepted 2026-12-25 (Sprint 1 corrections; extended the same day after the code review of e8f7e57).
+* **Decision**: `venue_rules.yaml` carries a `version` (now 3), stored per run in
+  `venue_ingestion_runs.rules_version`. Each run also stores `rules_digest` in its statistics: a SHA-256 over
+  both configuration files (`venue_rules.yaml`, `countries.yaml`), first 12 hex digits. A version or digest
+  different from the last successful run makes `--update` re-process the extract even when the Geofabrik
+  sequence is unchanged, and makes `scheduled` treat the extract as due. Runs without a stored digest count as
+  matching.
+* **Process**: before a rule change is released, it gets (1) an independent code review of the rule file and the
+  matching code, which checks rule order, since the first match wins, and signals that can never match; and
+  (2) a dry run with spot checks on India and at least one other country (Great Britain so far). Both results are
+  recorded in the venue docs.
+* **Why**: a rule change otherwise reached a country only after its next source change, and a configuration
+  edit without a version bump was skipped. The Great Britain check cut the version 2 draft from 3,046 to 868
+  added venues (`wikidata` alone and `wikimedia_commons` admitted listed buildings, small memorials and parish
+  churches). The review of version 2 (`backend/var/review_e8f7e57.md`) found what the dry run missed: the
+  `heritage=2` rule pre-empted the museum, memorial, park and lighthouse rules and removed the `sensitive` flag
+  from listed war memorials. Version 3 moved it to the end with an any-of `unless` list; re-processing Great
+  Britain with version 3 deactivated 75 `heritage_site` venues that version 2 had added.
+* **Trade-off**: until each country is refreshed, countries carry data from different rule versions (version 3
+  for India, Malaysia/Singapore and Great Britain after the corrections; version 1 for the other 10 extracts,
+  B-33).
+
+### ADR-B029: Two deployment strategies, one codebase; cost policy mandatory
+* **Status**: Accepted 2026-12-25 (founder decision).
+* **Decision**: ROVA keeps two deployment strategies on one backend, schema, ingestion pipeline, API contract,
+  test suite and security/privacy model. **Plan A** (only if AWS startup credits are approved): EventBridge
+  Scheduler starts a temporary EC2 instance (8 GiB, Graviton `m7g.large` by default, subject to a benchmark)
+  for each scheduled venue refresh; it runs `backend/scripts/venue_refresh.sh` and terminates itself
+  (templates in `deploy/aws/`, NOT DEPLOYED). **Plan B** (otherwise): the most economical reliable option, in
+  order: the existing worker host once chosen, an authorized developer machine with the systemd timer from
+  `deploy/venue-refresh/`, then a temporary low-cost VM only for refresh windows. Today only the existing Kiro
+  sandbox is approved, with no expenses; production is not operational (B-07, B-32).
+* **Cost policy**: `docs/backend/INFRASTRUCTURE_COST_POLICY.md` is authoritative and is read at every sprint
+  start and updated at every sprint end (`.kiro/steering/rova-backend-rules.md`). Any new external service
+  first passes the 9-point framework (why needed, existing infrastructure, free alternatives, free-tier limits,
+  cost with and without credits, lock-in, migration/fallback, security/reliability/performance) and needs
+  founder approval. Free tiers are never assumed unlimited; every price carries its source URL and fetch date.
+* **Why**: the refresh needs about 6–7 compute-hours per month (measured on 8 vCPU), so permanent compute for
+  it is waste. Verified 2026-12-25 prices put the Plan A refresh at about $0.7–2.1/month in ap-south-1 and
+  $0.9–2.8/month in us-east-1 for 10–30 instance-hours. One entry point keeps the two plans interchangeable:
+  moving between them changes the trigger and the host, not the code.
+* **Alternatives**: GitHub Actions (rejected: private-repository runners have 14 GB SSD, the US extract needs
+  about 18 GB free, and minutes are billed); a permanent refresh VM (rejected: pays about 730 hours for
+  6–30 hours of work); Terraform/CDK for the adapter (rejected: new tooling for about ten resources; plain JSON
+  plus the AWS CLI); burstable `t3`/`t4g` as the default (rejected: sustained CPU incurs surplus charges).
+* **Consequences**: the production database location (B-07) decides the refresh region and network path
+  (same VPC, no NAT gateway). Credit expiry dates must be tracked, and Plan B must stay runnable at all times.
+
+### ADR-B030: Narrowing-only rule changes may be applied without a re-import; `"!*"` in `unless`
+* **Status**: Accepted 2026-12-25 (rules v4, `heritage=2` audit of the US and France).
+* **Decision**: A rule change that only **narrows** one rule (a stricter `unless`) can change only the venues that
+  rule matches today. Such a change may be applied to an existing catalogue by classifying exactly those venues
+  (and their merged OSM refs) from their current OSM tags, then updating them in one guarded transaction.
+  Excluded venues become `inactive` / `source_removed`, as a re-import would write. Groups whose primary object
+  changes are left to the next scheduled refresh. Any other change (new rules, wider matches, notability,
+  dedup) still needs the re-processing of ADR-B027. The rules version and digest are bumped in every case, so
+  the scheduler re-processes each extract on its next run anyway.
+* **Rule language**: inside a rule's `unless` entries, `"!*"` means "key absent". It is rejected in `match`
+  (the C++ pre-filter needs present keys), in lists, in exclusions, and in an entry without a present key.
+* **Why**: v4 removed 181 venues across 6 countries. Re-importing those countries would have meant downloading
+  24.5 GB of extracts (last run sizes) and re-processing about 745,000 venues. The narrowing-only argument and
+  the per-row reclassification give the same result for the affected rows, with 27 OSM API reads.
+* **Evidence**: docs/backend/venues/HERITAGE2_AUDIT.md, `heritage2_correction.json`, tests in
+  `backend/tests/test_venue_corrections.py`.
+* **Addendum (rules v5, same day)**: curated, evidence-backed lists are allowed as a last resort when tags cannot
+  separate good from bad objects: keyed by Wikidata id (or `wikipedia` when OSM has no `wikidata`), limited to the
+  tag class they correct (`heritage=2`), each id documented with its official source in HERITAGE2_AUDIT.md. They
+  never replace a general rule. v5 restored 10 verified public sites and excluded 16 unsuitable ones; the impact
+  check on all 8,322 fetched objects showed exactly those 26 changes.
+
+### ADR-B031: BestTime as the external crowd provider, demand-driven, PostgreSQL ledger and shared cache
+* **Decision** (Sprint 2, 2026-12-25; founder-approved provider): one BestTime adapter in
+  `app/domains/crowds/besttime/`. Paid requests only for explicit single-venue demand (`fetch=demand`, typical-week
+  demand, Quiet Nearby with at most 3 enrichments); every list, map and search path is cache-only. The ROVA venue id
+  stays authoritative; a BestTime id is stored only after validation (distance, names, type, commercial namesake,
+  country). Shared cache, single-flight markers and the credit ledger live in PostgreSQL (advisory-lock
+  reservations before every call); Redis is not required. Live is cached until the end of the venue's local clock
+  hour; typical weeks refresh on demand after 14 days. Provider data stays in `besttime_*` tables, outside the
+  OpenData export, with restrictive retention until BestTime confirms caching and retention rights.
+* **Why**: 1.2 M venues cannot be enriched; credits are scarce; the cache must be shared across users and
+  processes without new infrastructure; provider levels are venue-relative and must not be shown as counts or
+  compared across venues.
+* **Consequences**: contract 0.8.0 (additive). Proactive polling exists but is off. Circuit breaker and concurrency
+  limit are per process. Details: docs/backend/besttime/README.md.
+
+### ADR-B032: Venue presence is one current record per account; the server stores a client claim
+* **Decision**: Presence is stored in `sensitive.venue_presence` with the keyed hash of the account as primary key, so each
+  account has at most one current venue. Event hashes are kept for 48 hours in `sensitive.presence_events`. Heartbeats
+  update the record and never add a visitor. Ingestion, consent withdrawal and account deletion share one per-account
+  transaction-level advisory lock taken before authorization. Public display is off by default. The server does not
+  verify physical location.
+* **Why**: The window table `sensitive.crowd_observations` counts one row per window and cannot be refreshed by a
+  heartbeat (audit §14.3). SPEC_V2 §16 requires one current record per contributor and venue. The database lock avoids
+  Redis and a distributed lock (directive §1, finding 16).
+* **Consequences**: Additive migration 0012 (contract §8). `POST /crowds/observations` (coordinate matching) is disabled
+  unless `LEGACY_COORDINATE_OBSERVATIONS_ENABLED=true`. Threshold for any published community figure is 10 distinct
+  contributors (`CROWD_MIN_COHORT`). Presence never writes aggregates or conditions. Details: docs/backend/geofencing/.
+
+### ADR-B033: Sprint 3 closure approvals and age policy (2026-12-26)
+* **Status**: Accepted 2026-12-26 (founder directive, Sprint 3 final closure, section 1). It approves architecture only. The
+  release gates B-29, B-36, B-37 and B-38 stay **OPEN**. Nothing here is a legal or Google Play approval.
+* **Decision**:
+  * Consent-based background geofence monitoring is approved (ADR-A410). Regional geofence registration stays automatic
+    when a user travels between cities.
+  * Architecture kept as approved: best-effort 30-minute heartbeat; 45-minute presence expiry; one active venue presence
+    per account (ADR-B032); no continuous GPS; no server-initiated device polling; no raw coordinates in crowd
+    contributions; no ROVA crowd predictions; both deployment plans (ADR-B029).
+  * Venue boundaries for automatic contributions: mapped, eligible venue boundaries are enabled. Associated boundaries
+    stay disabled. Point-only venues are excluded from automatic contributions. Every legitimate venue stays discoverable,
+    whatever its contribution eligibility.
+  * Age: the intended general application age range is 13 or over. Automatic background contributions stay restricted to
+    users with a confirmed adult declaration (`age_18_or_over`, stored as `adult_confirmed`, contract 0.9.0), pending final
+    founder and legal approval (B-37). The existing self-declaration is **not** verified age assurance. Store listings,
+    disclosures and in-app copy must not describe it as verification.
+* **Assumptions**: "Adult" keeps the threshold of 18 or over used in contract 0.9.0. Counsel must confirm that threshold per
+  jurisdiction. The Indian DPDP Act (`PRIVACY.md` §8) defines a child as a person under 18. Contract 0.9.0 §7 keeps users under 18
+  on every feature except background detection and contribution, including foreground location for nearby discovery.
+  Counsel must review that handling before launch in the 13 or over range.
+* **Consequences**: No code or contract change. Blocker wording is updated in `BLOCKERS.md` (B-36, B-37, B-38). The
+  background release cannot happen until founder and counsel sign off, and nothing in this ADR is a release approval.
+
+### ADR-B034: Sprint 4 crowd-source precedence, typical fallback and cache-first Quiet Nearby
+* **Status**: Accepted and implemented (2026-12-26, branch `backend/sprint4-crowd-intelligence`, not merged). **S4-D1 approved by the founder (2026-12-27)**: the frozen Quiet Nearby candidate-selection rule stays, and Sprint 2 is not restored. The extra credit use is accepted within the existing hard budget controls. Production credit limits are unchanged. Efficiency work must not reduce recommendation quality (BLOCKERS.md, S4-D1).
+* **Decision**: One selector (`conditions_for`) applies the precedence in `crowd-intelligence/SPRINT4_REPORT.md` section 3. A fresh provider live reading
+  outranks a stored ROVA contributor row. A usable cached typical week for the local hour is attached as `typical` inside an
+  `unavailable` condition, so an older client cannot show it as live. A closed state derived from the cached week gives
+  `typically_closed` and yields to any unexpired provider reading. Live failures are backed off for 30 minutes. Unsupported
+  venues are retried only when their query changes or an operator resets them. Quiet Nearby is cache-first, makes at most
+  three paid enrichment slots and 12 credits per request, makes one provider run per origin per local hour, and offers
+  `fetch=cache` for carousel and swipe pages. Contract 0.10.0 is additive. Contract 0.11.0 (closure, 2026-12-27) makes `cache` the
+  Quiet Nearby default, so only an explicit `fetch=demand` can spend. No migration.
+* **Why**: Task sections 7 to 11 and 13. A typical value shown as live, a failed request shown as zero, and a closed venue
+  offered as quiet are the three correctness failures the brief rules out. The Sprint 2 Android carousel spent credits on
+  every favourite. The cache must be shared across users, and the existing PostgreSQL mechanisms already provide it.
+* **Trade-off**: Under the frozen slot rule (a candidate with no possible live call uses no slot), Quiet Nearby spends more
+  credits than Sprint 2 in 14 of 16 simulated rows (up to 16 %), while it finds a low alternative more often in concentrated
+  traffic (57 % against 11 % at 1,000 MAU). Counting skipped candidates as slots would restore Sprint 2's spend and lose
+  that gain. The founder approved keeping the rule (S4-D1, 2026-12-27). Numbers: INFRASTRUCTURE_COST_POLICY.md § 14.4 and
+  `crowd-intelligence/COST_RESULTS_SPRINT4.md` section 3b (recommendation efficiency).
+* **Consequences**: Android sends `fetch=demand` for one destination when Crowd Insights opens and for the Quiet Nearby hero only.
+  Typical week stays free and predictions stay Plus. Negative-cache and live-backoff rules reuse existing columns and tables.
+  Provider data retention is unchanged, and the 30-day typical-week figure is a planning target only.

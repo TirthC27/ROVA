@@ -3,22 +3,26 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Header, Query, Request, Response
 from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.deps import DB, OptionalUser, PlusUser
 from app.core.errors import ApiError, ErrorResponse, FieldError, not_found
-from app.core.geo import validate_radius
+from app.core.geo import parse_bbox, validate_radius
+from app.core.ratelimit import Limit as RateLimit
+from app.core.ratelimit import client_ip, enforce
 from app.core.schemas import Availability, GeoPoint, decode_cursor, encode_cursor
 from app.domains.billing.service import has_active_plus
-from app.domains.discovery import service
+from app.domains.discovery import geofences, service
 from app.domains.discovery.models import DestinationCategory
 from app.domains.discovery.schemas import (
+    DestinationBoundary,
     DestinationDetail,
     DestinationPage,
     ExploreResponse,
     ExploreSection,
+    GeofenceCellResponse,
     PlaceRef,
     SearchResponse,
     SearchResult,
@@ -135,6 +139,9 @@ async def explore(
         else Availability(status="unavailable", reason="no_destinations_in_area"),
         items=await service.summaries(session, disc_rows),
     )
+    attributions = await service.attributions_for(
+        session, [r[0] for r in (*fav_rows, *disc_rows)], place_ids=[place.id] if place else []
+    )
     await session.commit()
     return ExploreResponse(
         origin=GeoPoint(lat=olat, lon=olon),
@@ -146,6 +153,7 @@ async def explore(
         sections=[fav, disc],
         hidden_gems=gems,
         freshness=service.freshness(),
+        attributions=attributions,
     )
 
 
@@ -174,11 +182,18 @@ async def hidden_gems(
 
 
 async def _page(session: DB, rows: list, limit: int) -> DestinationPage:
+    """rows: (Destination, lat, lon, distance[, order_distance]); the cursor uses the ordering distance."""
     nxt = None
     if len(rows) > limit:
         rows = rows[:limit]
-        nxt = encode_cursor({"d": rows[-1][3], "id": str(rows[-1][0].id)})
-    return DestinationPage(items=await service.summaries(session, rows), next_cursor=nxt, freshness=service.freshness())
+        last = rows[-1]
+        nxt = encode_cursor({"d": last[4] if len(last) > 4 else last[3], "id": str(last[0].id)})
+    return DestinationPage(
+        items=await service.summaries(session, [r[:4] for r in rows]),
+        next_cursor=nxt,
+        freshness=service.freshness(),
+        attributions=await service.attributions_for(session, [r[0] for r in rows]),
+    )
 
 
 @router.get(
@@ -186,7 +201,7 @@ async def _page(session: DB, rows: list, limit: int) -> DestinationPage:
     response_model=DestinationPage,
     responses=E,
     operation_id="listDestinations",
-    summary="Destinations near a point (map and list views), nearest first",
+    summary="Destinations near a point or inside a map viewport (bbox), nearest first",
 )
 async def list_destinations(
     session: DB,
@@ -194,10 +209,24 @@ async def list_destinations(
     lon: Lon = None,
     radius_m: Radius = 10_000,
     category: Annotated[list[str] | None, Query()] = None,
+    bbox: Annotated[
+        str | None,
+        Query(
+            description="Map viewport `min_lon,min_lat,max_lon,max_lat` (at most 4 deg², no antimeridian "
+            "crossing). Replaces the radius filter. Results are ordered by distance from lat/lon when given, "
+            "otherwise from the box centre; distance_m is only reported when lat/lon are given."
+        ),
+    ] = None,
     limit: Limit = 20,
     cursor: str | None = None,
 ) -> DestinationPage:
-    lat, lon = _need_point(lat, lon)
+    """Point mode needs `lat` and `lon` (`radius_m` 50-50,000). Viewport mode needs `bbox`. Both use the GiST
+    index on `destinations.location`. Items carry `boundary_type`; polygons are served only by
+    GET /destinations/{id}/boundary."""
+    if bbox is None:
+        lat, lon = _need_point(lat, lon)
+    elif (lat is None) != (lon is None):
+        _need_point(lat, lon)
     if category:
         known = set((await session.scalars(select(DestinationCategory.code))).all())
         bad = [c for c in category if c not in known]
@@ -209,10 +238,96 @@ async def list_destinations(
                 [FieldError(field="category", code="unknown", message=", ".join(bad))],
             )
     c = decode_cursor(cursor)
-    rows = await service.nearby(
-        session, lat, lon, radius_m, limit + 1, (c["d"], c["id"]) if c else None, categories=category
-    )
+    after = (float(c["d"]), str(c["id"])) if c and "d" in c and "id" in c else None
+    if c and after is None:
+        raise ApiError(400, "invalid_cursor", "The pagination cursor is invalid.")
+    if bbox is not None:
+        b = parse_bbox(bbox)
+        has_point = lat is not None and lon is not None
+        olat, olon = (lat, lon) if has_point else ((b[1] + b[3]) / 2, (b[0] + b[2]) / 2)
+        rows = await service.nearby(
+            session, olat, olon, radius_m, limit + 1, after, categories=category, bbox=b, report_distance=has_point
+        )
+    else:
+        assert lat is not None and lon is not None
+        rows = await service.nearby(session, lat, lon, radius_m, limit + 1, after, categories=category)
     return await _page(session, rows, limit)
+
+
+def _accepts_gzip(accept_encoding: str) -> bool:
+    for item in accept_encoding.lower().split(","):
+        coding, _, params = item.partition(";")
+        if coding.strip() == "gzip":
+            return params.replace(" ", "") not in ("q=0", "q=0.0", "q=0.00", "q=0.000")
+    return False
+
+
+@router.get(
+    "/geofences",
+    response_model=GeofenceCellResponse,
+    responses={
+        304: {"description": "Not modified (If-None-Match matched the current ETag)."},
+        422: {"model": ErrorResponse},
+        429: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
+    },
+    operation_id="getGeofenceCell",
+    summary="Eligible venue boundaries of one coarse grid cell, for on-device presence detection",
+)
+async def get_geofence_cell(
+    cell: Annotated[
+        str,
+        Query(
+            pattern=r"^g1:(0|[1-9]\d{0,2}|1[0-7]\d{2}):(0|[1-9]\d{0,2}|[12]\d{3}|3[0-5]\d{2})$",
+            description="0.1 degree grid cell `g1:{floor((lat+90)*10)}:{floor((lon+180)*10)}`, computed on the device.",
+        ),
+    ],
+    request: Request,
+    session: DB,
+    if_none_match: Annotated[str | None, Header()] = None,
+) -> Response:
+    """Public: send no `Authorization` header. The server receives a cell id (about 11 km), never a position. A
+    venue belongs to the cell containing its representative point. The response carries `ETag` and
+    `Cache-Control: public, max-age=86400`; revalidate with `If-None-Match`. Point-only, sensitive, disabled and
+    oversized venues are not returned. Limit: 600 requests per IP per hour.
+
+    The `Date` header of a cached copy (any response carrying `Age`, or one served from a local cache) may be stale:
+    do not derive a clock offset from it. Prefer `server_time` from presence responses."""
+    await enforce(RateLimit("geofence_cell", get_settings().geofence_cell_rate_per_hour, 3600), client_ip(request))
+    payload = await geofences.cell_payload(session, cell)
+    gzipped = _accepts_gzip(request.headers.get("accept-encoding", ""))
+    headers = {
+        # The compressed representation gets the weak form of the same validator.
+        "ETag": f"W/{payload.etag}" if gzipped else payload.etag,
+        "Cache-Control": "public, max-age=86400",
+        "Vary": "Accept-Encoding",
+    }
+    if if_none_match and any(t.strip().removeprefix("W/") in (payload.etag, "*") for t in if_none_match.split(",")):
+        return Response(status_code=304, headers=headers)
+    if gzipped:
+        headers["Content-Encoding"] = "gzip"
+    return Response(payload.gzipped if gzipped else payload.body, media_type="application/json", headers=headers)
+
+
+@router.get(
+    "/destinations/{destination_id}/boundary",
+    response_model=DestinationBoundary,
+    responses=E,
+    operation_id="getDestinationBoundary",
+    summary="Destination boundary geometry (GeoJSON) with classification, confidence and provenance",
+)
+async def get_destination_boundary(
+    destination_id: uuid.UUID,
+    session: DB,
+    detail: Literal["simplified", "full"] = "simplified",
+    tolerance_m: Annotated[float, Query(ge=0.5, le=1000, description="Simplification tolerance, metres")] = 5.0,
+) -> DestinationBoundary:
+    """`simplified` (default) is meant for mobile display; `full` returns the stored source geometry. A
+    `boundary.type` of `none` returns `geometry: null`: the venue is point-only and no shape is invented."""
+    b = await service.destination_boundary(session, destination_id, detail, tolerance_m)
+    if b is None:
+        raise not_found("destination")
+    return b
 
 
 @router.get(
@@ -272,4 +387,12 @@ async def search(
         else:
             s = dsum[r[0].id]
             items.append(SearchResult(type="destination", destination=s, location=s.location, score=round(score, 4)))
-    return SearchResponse(query=q, items=items, next_cursor=encode_cursor({"o": offset + limit}) if more else None)
+    attributions = await service.attributions_for(
+        session, [r[0] for r in dest_rows], places=[r[0] for kind, r, _ in found if kind == "place"]
+    )
+    return SearchResponse(
+        query=q,
+        items=items,
+        next_cursor=encode_cursor({"o": offset + limit}) if more else None,
+        attributions=attributions,
+    )

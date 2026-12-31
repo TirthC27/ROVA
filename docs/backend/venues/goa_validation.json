@@ -1,0 +1,903 @@
+{
+ "region": "goa",
+ "country": "IN",
+ "admin_region": "Goa",
+ "totals": {
+  "mapped": 375,
+  "none": 175
+ },
+ "by_category": {
+  "beach": {
+   "venues": 82,
+   "mapped": 73,
+   "associated": 0,
+   "point_only": 9
+  },
+  "park": {
+   "venues": 72,
+   "mapped": 70,
+   "associated": 0,
+   "point_only": 2
+  },
+  "tourist_attraction": {
+   "venues": 71,
+   "mapped": 13,
+   "associated": 0,
+   "point_only": 58
+  },
+  "market": {
+   "venues": 65,
+   "mapped": 56,
+   "associated": 0,
+   "point_only": 9
+  },
+  "religious_site": {
+   "venues": 63,
+   "mapped": 62,
+   "associated": 0,
+   "point_only": 1
+  },
+  "viewpoint": {
+   "venues": 35,
+   "mapped": 0,
+   "associated": 0,
+   "point_only": 35
+  },
+  "garden": {
+   "venues": 25,
+   "mapped": 24,
+   "associated": 0,
+   "point_only": 1
+  },
+  "nature_reserve": {
+   "venues": 20,
+   "mapped": 19,
+   "associated": 0,
+   "point_only": 1
+  },
+  "museum": {
+   "venues": 19,
+   "mapped": 6,
+   "associated": 0,
+   "point_only": 13
+  },
+  "waterfall": {
+   "venues": 15,
+   "mapped": 0,
+   "associated": 0,
+   "point_only": 15
+  },
+  "fort": {
+   "venues": 12,
+   "mapped": 12,
+   "associated": 0,
+   "point_only": 0
+  },
+  "monument": {
+   "venues": 10,
+   "mapped": 1,
+   "associated": 0,
+   "point_only": 9
+  },
+  "archaeological_site": {
+   "venues": 8,
+   "mapped": 6,
+   "associated": 0,
+   "point_only": 2
+  },
+  "island": {
+   "venues": 8,
+   "mapped": 8,
+   "associated": 0,
+   "point_only": 0
+  },
+  "art_gallery": {
+   "venues": 6,
+   "mapped": 0,
+   "associated": 0,
+   "point_only": 6
+  },
+  "historic_site": {
+   "venues": 6,
+   "mapped": 5,
+   "associated": 0,
+   "point_only": 1
+  },
+  "cultural_attraction": {
+   "venues": 5,
+   "mapped": 4,
+   "associated": 0,
+   "point_only": 1
+  },
+  "cave": {
+   "venues": 5,
+   "mapped": 0,
+   "associated": 0,
+   "point_only": 5
+  },
+  "landmark": {
+   "venues": 5,
+   "mapped": 4,
+   "associated": 0,
+   "point_only": 1
+  },
+  "shopping_mall": {
+   "venues": 4,
+   "mapped": 3,
+   "associated": 0,
+   "point_only": 1
+  },
+  "water_park": {
+   "venues": 3,
+   "mapped": 3,
+   "associated": 0,
+   "point_only": 0
+  },
+  "castle": {
+   "venues": 3,
+   "mapped": 3,
+   "associated": 0,
+   "point_only": 0
+  },
+  "picnic_site": {
+   "venues": 2,
+   "mapped": 0,
+   "associated": 0,
+   "point_only": 2
+  },
+  "theme_park": {
+   "venues": 2,
+   "mapped": 1,
+   "associated": 0,
+   "point_only": 1
+  },
+  "natural_attraction": {
+   "venues": 1,
+   "mapped": 0,
+   "associated": 0,
+   "point_only": 1
+  },
+  "heritage_site": {
+   "venues": 1,
+   "mapped": 0,
+   "associated": 0,
+   "point_only": 1
+  },
+  "national_park": {
+   "venues": 1,
+   "mapped": 1,
+   "associated": 0,
+   "point_only": 0
+  },
+  "zoo": {
+   "venues": 1,
+   "mapped": 1,
+   "associated": 0,
+   "point_only": 0
+  }
+ },
+ "spot_checks": [
+  {
+   "query": "Baga Beach",
+   "found": true,
+   "name": "Baga Beach",
+   "category": "beach",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 123270.0,
+   "osm_ref": "relation/6423947",
+   "locality": null,
+   "lat": 15.5573721,
+   "lon": 73.75098000806346
+  },
+  {
+   "query": "Calangute Beach",
+   "found": true,
+   "name": "Calangute Beach",
+   "category": "beach",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 167208.0,
+   "osm_ref": "relation/6423948",
+   "locality": null,
+   "lat": 15.54248845,
+   "lon": 73.75556172684907
+  },
+  {
+   "query": "Anjuna Beach",
+   "found": true,
+   "name": "Anjuna Beach",
+   "category": "beach",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 26223.0,
+   "osm_ref": "way/128565248",
+   "locality": null,
+   "lat": 15.57609565,
+   "lon": 73.7401836165028
+  },
+  {
+   "query": "Palolem Beach",
+   "found": true,
+   "name": "Palolem Beach",
+   "category": "beach",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "medium",
+   "area_m2": 68900.0,
+   "osm_ref": "relation/8111859",
+   "locality": null,
+   "lat": 15.0093077,
+   "lon": 74.02422899735367
+  },
+  {
+   "query": "Agonda Beach",
+   "found": true,
+   "name": "Agonda Beach",
+   "category": "beach",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 310997.0,
+   "osm_ref": "way/128594641",
+   "locality": null,
+   "lat": 15.0423161,
+   "lon": 73.9865227930118
+  },
+  {
+   "query": "Colva Beach",
+   "found": true,
+   "name": "Colva Beach",
+   "category": "beach",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 235290.0,
+   "osm_ref": "way/397058297",
+   "locality": null,
+   "lat": 15.2756507,
+   "lon": 73.9137265
+  },
+  {
+   "query": "Cola Beach",
+   "found": true,
+   "name": "Cola Beach",
+   "category": "beach",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 27382.0,
+   "osm_ref": "way/256543711",
+   "locality": null,
+   "lat": 15.0592525,
+   "lon": 73.97015111593342
+  },
+  {
+   "query": "Arambol Beach",
+   "found": true,
+   "name": "Arambol Beach Mountain",
+   "category": "viewpoint",
+   "subcategory": null,
+   "boundary_type": "none",
+   "confidence": null,
+   "area_m2": null,
+   "osm_ref": "node/3248797373",
+   "locality": null,
+   "lat": 15.6928174,
+   "lon": 73.6988541
+  },
+  {
+   "query": "Butterfly Beach",
+   "found": true,
+   "name": "Butterfly Beach",
+   "category": "beach",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 3146.0,
+   "osm_ref": "way/409238682",
+   "locality": null,
+   "lat": 15.01946635,
+   "lon": 74.0016343284091
+  },
+  {
+   "query": "Fort Aguada",
+   "found": true,
+   "name": "Fort Aguada",
+   "category": "fort",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 18339.0,
+   "osm_ref": "relation/6411419",
+   "locality": null,
+   "lat": 15.4923866,
+   "lon": 73.77359755781772
+  },
+  {
+   "query": "Chapora Fort",
+   "found": true,
+   "name": "Chapora Fort",
+   "category": "fort",
+   "subcategory": "fortress",
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 36341.0,
+   "osm_ref": "relation/15959326",
+   "locality": null,
+   "lat": 15.605977249999999,
+   "lon": 73.7363109439524
+  },
+  {
+   "query": "Cabo de Rama",
+   "found": true,
+   "name": "Cabo de Rama fort",
+   "category": "fort",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 178711.0,
+   "osm_ref": "way/265848074",
+   "locality": null,
+   "lat": 15.0886314,
+   "lon": 73.9216425
+  },
+  {
+   "query": "Reis Magos Fort",
+   "found": true,
+   "name": "Reis Magos Fort",
+   "category": "fort",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 5017.0,
+   "osm_ref": "way/194550880",
+   "locality": null,
+   "lat": 15.4965081,
+   "lon": 73.80913161703482
+  },
+  {
+   "query": "Basilica of Bom Jesus",
+   "found": true,
+   "name": "Basilica of Bom Jesus",
+   "category": "religious_site",
+   "subcategory": "church",
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 4610.0,
+   "osm_ref": "relation/3569663",
+   "locality": null,
+   "lat": 15.50069605,
+   "lon": 73.91170390863039
+  },
+  {
+   "query": "Se Cathedral",
+   "found": true,
+   "name": "Se Cathedral",
+   "category": "religious_site",
+   "subcategory": "church",
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 3731.0,
+   "osm_ref": "way/201243945",
+   "locality": null,
+   "lat": 15.50373485,
+   "lon": 73.91219377800635
+  },
+  {
+   "query": "Shri Manguesh Temple",
+   "found": true,
+   "name": "Shri Manguesh Temple",
+   "category": "religious_site",
+   "subcategory": "temple",
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 727.0,
+   "osm_ref": "way/614843591",
+   "locality": null,
+   "lat": 15.4448989,
+   "lon": 73.9664141576087
+  },
+  {
+   "query": "Dudhsagar Falls",
+   "found": true,
+   "name": "Dudhsagar Falls",
+   "category": "waterfall",
+   "subcategory": null,
+   "boundary_type": "none",
+   "confidence": null,
+   "area_m2": null,
+   "osm_ref": "node/1241285499",
+   "locality": null,
+   "lat": 15.3156176,
+   "lon": 74.3142493
+  },
+  {
+   "query": "Mollem National Park",
+   "found": true,
+   "name": "Bhagwan Mahaveer National Park",
+   "category": "national_park",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 105205233.0,
+   "osm_ref": "relation/19153509",
+   "locality": null,
+   "lat": 15.3390192,
+   "lon": 74.28316099545663
+  },
+  {
+   "query": "Netravali",
+   "found": true,
+   "name": "Netravali WLS ESZ",
+   "category": "nature_reserve",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "medium",
+   "area_m2": 74893019.0,
+   "osm_ref": "relation/19619038",
+   "locality": null,
+   "lat": 15.1414398,
+   "lon": 74.2193208711484
+  },
+  {
+   "query": "Dona Paula",
+   "found": true,
+   "name": "Dona Paula Pier",
+   "category": "tourist_attraction",
+   "subcategory": null,
+   "boundary_type": "mapped",
+   "confidence": "high",
+   "area_m2": 3741.0,
+   "osm_ref": "way/976607776",
+   "locality": "Panaji",
+   "lat": 15.451141750000001,
+   "lon": 73.80337492393916
+  }
+ ],
+ "samples": {
+  "beach": [
+   {
+    "name": "Cavelossim Beach",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 439561.0,
+    "osm_ref": "way/397058898",
+    "merged_refs": 0
+   },
+   {
+    "name": "Cansaulim beach",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 355916.0,
+    "osm_ref": "way/90864112",
+    "merged_refs": 0
+   },
+   {
+    "name": "Varca Beach",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 337222.0,
+    "osm_ref": "way/397058899",
+    "merged_refs": 1
+   },
+   {
+    "name": "Agonda Beach",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 310997.0,
+    "osm_ref": "way/128594641",
+    "merged_refs": 0
+   },
+   {
+    "name": "Marjoda Beach",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 264976.0,
+    "osm_ref": "way/221469527",
+    "merged_refs": 0
+   }
+  ],
+  "fort": [
+   {
+    "name": "Rachol Fort",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 575276.0,
+    "osm_ref": "way/1425373389",
+    "merged_refs": 0
+   },
+   {
+    "name": "Cabo de Rama fort",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 178711.0,
+    "osm_ref": "way/265848074",
+    "merged_refs": 1
+   },
+   {
+    "name": "Chapora Fort",
+    "subcategory": "fortress",
+    "boundary_type": "mapped",
+    "area_m2": 36341.0,
+    "osm_ref": "relation/15959326",
+    "merged_refs": 0
+   },
+   {
+    "name": "Fort Aguada",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 18339.0,
+    "osm_ref": "relation/6411419",
+    "merged_refs": 1
+   },
+   {
+    "name": "Alorna Fort",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 14692.0,
+    "osm_ref": "way/1362012795",
+    "merged_refs": 0
+   }
+  ],
+  "tourist_attraction": [
+   {
+    "name": "Mapusa Mela (Dec)",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 44567.0,
+    "osm_ref": "way/1524930931",
+    "merged_refs": 0
+   },
+   {
+    "name": "Savoi Plantation",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 44210.0,
+    "osm_ref": "way/264909802",
+    "merged_refs": 0
+   },
+   {
+    "name": "Agro-Ecotourism Center",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 21630.0,
+    "osm_ref": "way/1349252611",
+    "merged_refs": 0
+   },
+   {
+    "name": "Science Center",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 17764.0,
+    "osm_ref": "way/1379887485",
+    "merged_refs": 0
+   },
+   {
+    "name": "Santa Monica Boat Jetty",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 12189.0,
+    "osm_ref": "relation/18159872",
+    "merged_refs": 0
+   }
+  ],
+  "religious_site": [
+   {
+    "name": "Shri Mahalasa Narayani Devalaya",
+    "subcategory": "temple",
+    "boundary_type": "mapped",
+    "area_m2": 43703.0,
+    "osm_ref": "way/805981223",
+    "merged_refs": 0
+   },
+   {
+    "name": "St. Joseph Vas Spiritual Renewal Centre",
+    "subcategory": "church",
+    "boundary_type": "mapped",
+    "area_m2": 15750.0,
+    "osm_ref": "way/978893708",
+    "merged_refs": 0
+   },
+   {
+    "name": "Shree Ramnath Prasanna",
+    "subcategory": "temple",
+    "boundary_type": "mapped",
+    "area_m2": 13857.0,
+    "osm_ref": "way/1185058814",
+    "merged_refs": 0
+   },
+   {
+    "name": "Our Lady of Piety Church",
+    "subcategory": "church",
+    "boundary_type": "mapped",
+    "area_m2": 13121.0,
+    "osm_ref": "way/1185058795",
+    "merged_refs": 0
+   },
+   {
+    "name": "Mother of God Church",
+    "subcategory": "church",
+    "boundary_type": "mapped",
+    "area_m2": 12752.0,
+    "osm_ref": "way/1225709401",
+    "merged_refs": 0
+   }
+  ],
+  "park": [
+   {
+    "name": "Bhagwan Mahavir Children Park",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 74156.0,
+    "osm_ref": "way/200647970",
+    "merged_refs": 0
+   },
+   {
+    "name": "Jogger's Park",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 26652.0,
+    "osm_ref": "way/511557868",
+    "merged_refs": 0
+   },
+   {
+    "name": "Joggers Park",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 26196.0,
+    "osm_ref": "way/319099511",
+    "merged_refs": 0
+   },
+   {
+    "name": "Caranzalem Children's Park",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 20670.0,
+    "osm_ref": "way/324649952",
+    "merged_refs": 0
+   },
+   {
+    "name": "kari park 1",
+    "subcategory": null,
+    "boundary_type": "mapped",
+    "area_m2": 18914.0,
+    "osm_ref": "way/824442900",
+    "merged_refs": 0
+   }
+  ],
+  "point_only": [
+   {
+    "name": "Abyss Marine Fish Aquarium",
+    "category": "tourist_attraction",
+    "osm_ref": "node/4269208991"
+   },
+   {
+    "name": "Agonda rock sunset view",
+    "category": "viewpoint",
+    "osm_ref": "node/5380203821"
+   },
+   {
+    "name": "Aguada Point Lighthouse",
+    "category": "landmark",
+    "osm_ref": "way/1565232189"
+   },
+   {
+    "name": "Aguada Rocky Beach",
+    "category": "beach",
+    "osm_ref": "node/5809643255"
+   },
+   {
+    "name": "Ambora Spring",
+    "category": "tourist_attraction",
+    "osm_ref": "node/4307398589"
+   },
+   {
+    "name": "Amoeba Bowling Alley",
+    "category": "tourist_attraction",
+    "osm_ref": "node/4759413132"
+   },
+   {
+    "name": "Ancestral Goa",
+    "category": "museum",
+    "osm_ref": "node/4270094790"
+   },
+   {
+    "name": "Anjuna Valley Viewpoint",
+    "category": "viewpoint",
+    "osm_ref": "node/12364201417"
+   },
+   {
+    "name": "Arambol Beach Mountain",
+    "category": "viewpoint",
+    "osm_ref": "node/3248797373"
+   },
+   {
+    "name": "Archeological Museum",
+    "category": "museum",
+    "osm_ref": "node/4532503789"
+   }
+  ]
+ },
+ "merged_examples": [
+  {
+   "name": "Varca Beach",
+   "category": "beach",
+   "primary": "way/397058899",
+   "merged": "node/2635792802"
+  },
+  {
+   "name": "Fort Aguada",
+   "category": "fort",
+   "primary": "relation/6411419",
+   "merged": "relation/6411420"
+  },
+  {
+   "name": "Cabo de Rama fort",
+   "category": "fort",
+   "primary": "way/265848074",
+   "merged": "node/2714781658"
+  },
+  {
+   "name": "Colva Beach",
+   "category": "beach",
+   "primary": "way/397058297",
+   "merged": "node/493623284"
+  },
+  {
+   "name": "Arambol Beach Mountain",
+   "category": "viewpoint",
+   "primary": "node/3248797373",
+   "merged": "node/3248805261"
+  }
+ ],
+ "geometry_comparison": [
+  {
+   "name": "Mahadev Temple",
+   "category": "religious_site",
+   "osm_ref": "way/791267630",
+   "stored_version": 3,
+   "osm_version_now": 3,
+   "stored_area_m2": 43,
+   "osm_area_m2": 43,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "Marjoda Beach",
+   "category": "beach",
+   "osm_ref": "way/221469527",
+   "stored_version": 20,
+   "osm_version_now": 20,
+   "stored_area_m2": 264976,
+   "osm_area_m2": 264976,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "Anna Fonte Garden",
+   "category": "park",
+   "osm_ref": "way/437932984",
+   "stored_version": 2,
+   "osm_version_now": 2,
+   "stored_area_m2": 3246,
+   "osm_area_m2": 3246,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "Candolim Market",
+   "category": "market",
+   "osm_ref": "way/366205885",
+   "stored_version": 1,
+   "osm_version_now": 1,
+   "stored_area_m2": 103,
+   "osm_area_m2": 103,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "Pilerne Lake Notified Wetland",
+   "category": "nature_reserve",
+   "osm_ref": "way/1445403008",
+   "stored_version": 7,
+   "osm_version_now": 7,
+   "stored_area_m2": 49873,
+   "osm_area_m2": 49873,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "Wednesday Anjuna Flea Market",
+   "category": "market",
+   "osm_ref": "way/1351509749",
+   "stored_version": 4,
+   "osm_version_now": 4,
+   "stored_area_m2": 7406,
+   "osm_area_m2": 7406,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "St. Rita's Chapel",
+   "category": "religious_site",
+   "osm_ref": "way/1370046105",
+   "stored_version": 2,
+   "osm_version_now": 2,
+   "stored_area_m2": 502,
+   "osm_area_m2": 502,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "Art Park",
+   "category": "park",
+   "osm_ref": "way/1459805948",
+   "stored_version": 1,
+   "osm_version_now": 1,
+   "stored_area_m2": 6110,
+   "osm_area_m2": 6110,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "Canaguinim Beach",
+   "category": "beach",
+   "osm_ref": "way/314569356",
+   "stored_version": 3,
+   "osm_version_now": 3,
+   "stored_area_m2": 14847,
+   "osm_area_m2": 14847,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "Canca Circle Market",
+   "category": "market",
+   "osm_ref": "way/1518565045",
+   "stored_version": 1,
+   "osm_version_now": 1,
+   "stored_area_m2": 6740,
+   "osm_area_m2": 6740,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "Chapora Fort Flea Market",
+   "category": "market",
+   "osm_ref": "way/945600791",
+   "stored_version": 2,
+   "osm_version_now": 2,
+   "stored_area_m2": 2823,
+   "osm_area_m2": 2823,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  },
+  {
+   "name": "playing area",
+   "category": "park",
+   "osm_ref": "way/1297282031",
+   "stored_version": 1,
+   "osm_version_now": 1,
+   "stored_area_m2": 7480,
+   "osm_area_m2": 7480,
+   "area_diff_pct": 0.0,
+   "hausdorff_m_approx": 0.0,
+   "symmetric_difference_m2": 0.0
+  }
+ ]
+}

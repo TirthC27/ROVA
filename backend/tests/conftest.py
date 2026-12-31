@@ -42,6 +42,8 @@ os.environ.update(
         "ROVA_LOG_LEVEL": "WARNING",
         "ROVA_CROWD_MIN_BASELINE_WINDOWS": "12",
         "ROVA_LOCATION_DISCLOSURE_VERSION": "test-location-v1",
+        # Off by default; the tests of the deprecated POST /crowds/observations route need it.
+        "ROVA_LEGACY_COORDINATE_OBSERVATIONS_ENABLED": "true",
     }
 )
 

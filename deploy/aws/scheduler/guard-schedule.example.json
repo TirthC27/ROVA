@@ -1,0 +1,14 @@
+{
+  "_comment": "EXAMPLE ONLY. user-data.sh creates one schedule like this per instance at boot (launch + 390 min) when /rova/refresh/guard-role-arn is set. It terminates the instance if it is still running, then deletes itself (ActionAfterCompletion DELETE). The instance deletes it on a normal exit. Requires the schedule group rova-refresh-guard.",
+  "Name": "guard-i-0123456789abcdef0",
+  "GroupName": "rova-refresh-guard",
+  "ScheduleExpression": "at(2027-01-01T04:00:00)",
+  "ScheduleExpressionTimezone": "UTC",
+  "FlexibleTimeWindow": { "Mode": "OFF" },
+  "ActionAfterCompletion": "DELETE",
+  "Target": {
+    "Arn": "arn:aws:scheduler:::aws-sdk:ec2:terminateInstances",
+    "RoleArn": "arn:aws:iam::__ACCOUNT_ID__:role/rova-refresh-guard",
+    "Input": "{\"InstanceIds\":[\"i-0123456789abcdef0\"]}"
+  }
+}

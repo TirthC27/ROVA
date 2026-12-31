@@ -76,6 +76,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.rova.core.ui.VenueDataCredit
 
 data class ExploreActions(
     val onNotifications: () -> Unit,
@@ -281,6 +282,8 @@ private fun HeroCard(state: ExploreUiState, modifier: Modifier, onClick: () -> U
                     if (featured != null) {
                         Text(featured.name, style = RovaTheme.typography.headline, color = primaryText)
                         featured.place?.name?.let { Text(it, style = RovaTheme.typography.bodySmall, color = primaryText) }
+                        // The featured venue is shown without a map (B-31): server sources, else the static OSM line.
+                        VenueDataCredit(attributions = state.featuredAttributions, color = secondaryText)
                     }
                     when (state.heroAccess) {
                         HeroAccess.OFFLINE_EXPIRED, HeroAccess.UNKNOWN -> Text(

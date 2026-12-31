@@ -1,8 +1,5 @@
 package com.rova.feature.wishlist
 
-import com.rova.core.designsystem.component.RovaArtwork
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,14 +18,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import com.rova.core.designsystem.component.RovaCrowdMeter
-import com.rova.core.designsystem.component.crowdColor
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Search
@@ -43,7 +36,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -51,25 +47,34 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.rova.core.designsystem.R as DsR
 import com.rova.core.designsystem.component.PhotoUnavailable
+import com.rova.core.designsystem.component.RovaArtwork
 import com.rova.core.designsystem.component.RovaBackground
+import com.rova.core.designsystem.component.RovaCrowdMeter
+import com.rova.core.designsystem.component.RovaPrimaryButton
 import com.rova.core.designsystem.component.RovaSkeletonCard
 import com.rova.core.designsystem.component.RovaStateView
 import com.rova.core.designsystem.component.RovaStatusBanner
 import com.rova.core.designsystem.component.RovaToolbar
 import com.rova.core.designsystem.component.StateViewKind
+import com.rova.core.designsystem.component.crowdColor
+import com.rova.core.designsystem.component.crowdStateLabel
 import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.model.CrowdDisplayState
 import com.rova.core.model.WishlistItem
-import com.rova.core.navigation.TopLevelDestination
+import com.rova.core.model.creditsBestTime
+import com.rova.core.model.displayState
 import com.rova.core.navigation.DestinationRoute
-import com.rova.core.designsystem.component.RovaPrimaryButton
 import com.rova.core.navigation.RovaNavigator
 import com.rova.core.navigation.SignInRoute
+import com.rova.core.navigation.TopLevelDestination
 
 /** INV-PRF-04 (profile board panel 4). Empty state: INV-SYS-03. */
 @Composable
@@ -245,18 +250,7 @@ private fun WishlistCard(item: WishlistItem, featured: Boolean, onOpen: () -> Un
                             style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textPrimary)
                     }
                 }
-                destination.crowd?.takeIf { it.isUsable && it.level != com.rova.core.model.CrowdLevel.UNKNOWN && !it.isStaleAt(java.time.Instant.now()) }?.let {
-                    Row(Modifier.background(crowdColor(it.level).copy(alpha = .13f), RovaTheme.shapes.pill)
-                        .padding(horizontal = 8.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        RovaCrowdMeter(it.level, barWidth = 2.dp, maxHeight = 10.dp)
-                        Text(stringResource(when (it.level) {
-                            com.rova.core.model.CrowdLevel.LOW -> R.string.saved_low
-                            com.rova.core.model.CrowdLevel.MODERATE -> R.string.saved_moderate
-                            else -> R.string.saved_high
-                        }), style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textPrimary)
-                    }
-                }
+                SavedCrowdChip(destination.crowd)
                 if (item.pendingSync) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.CloudUpload, null, modifier = Modifier.size(16.dp))
@@ -268,5 +262,30 @@ private fun WishlistCard(item: WishlistItem, featured: Boolean, onOpen: () -> Un
                 Icon(Icons.Filled.Bookmark, stringResource(R.string.wishlist_remove, name), tint = RovaTheme.colors.primary)
             }
         }
+    }
+}
+
+/** Only a current value is coloured; typical, closed and temporary states are neutral text. */
+@Composable
+private fun SavedCrowdChip(crowd: com.rova.core.model.CrowdCondition?) {
+    val state = crowd.displayState()
+    if (state == CrowdDisplayState.Unavailable) return
+    val level = state.currentLevel
+    val label = when (level) {
+        null -> crowdStateLabel(state)
+        else -> stringResource(when (level) {
+            com.rova.core.model.CrowdLevel.LOW -> R.string.saved_low
+            com.rova.core.model.CrowdLevel.MODERATE -> R.string.saved_moderate
+            else -> R.string.saved_high
+        })
+    }
+    val named = if (state is CrowdDisplayState.Live) stringResource(DsR.string.rova_ds_crowd_live_level, label) else label
+    val credit = if (crowd.creditsBestTime()) stringResource(DsR.string.rova_ds_crowd_besttime_credit) else null
+    Row(Modifier.background(crowdColor(level ?: com.rova.core.model.CrowdLevel.UNKNOWN).copy(alpha = .13f), RovaTheme.shapes.pill)
+        .padding(horizontal = 8.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        level?.let { RovaCrowdMeter(it, barWidth = 2.dp, maxHeight = 10.dp) }
+        Text(listOfNotNull(named, credit).joinToString(" · "), style = RovaTheme.typography.labelSmall,
+            color = RovaTheme.colors.textPrimary)
     }
 }

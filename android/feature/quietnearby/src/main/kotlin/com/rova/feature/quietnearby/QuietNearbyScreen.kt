@@ -26,7 +26,9 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,8 +62,16 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -70,47 +80,40 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import com.rova.core.common.ui.UiState
-import com.rova.core.designsystem.component.PhotoUnavailable
-import com.rova.core.designsystem.component.RovaBackground
-import com.rova.core.designsystem.component.RovaCard
-import com.rova.core.designsystem.component.RovaCompactDialog
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.font.FontWeight
-import kotlinx.coroutines.launch
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import com.rova.core.common.ui.UiState
+import com.rova.core.designsystem.R as DsR
+import com.rova.core.designsystem.component.PhotoUnavailable
+import com.rova.core.designsystem.component.RovaBackground
+import com.rova.core.designsystem.component.RovaCard
+import com.rova.core.designsystem.component.RovaCompactDialog
 import com.rova.core.designsystem.component.RovaSkeletonCard
 import com.rova.core.designsystem.component.RovaStateView
 import com.rova.core.designsystem.component.RovaStatusBanner
 import com.rova.core.designsystem.component.StateViewKind
+import com.rova.core.designsystem.component.crowdStateLabel
 import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.model.CrowdDisplayState
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.Photo
+import com.rova.core.model.creditsBestTime
+import com.rova.core.model.displayState
 import com.rova.core.ui.MainTabHeader
 import com.rova.core.ui.UiStateContent
+import com.rova.core.ui.VenueDataCredit
 import com.rova.core.ui.destinationImage
+import java.time.Instant
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 data class QuietNearbyActions(
     val onNotifications: () -> Unit,
@@ -309,7 +312,9 @@ private fun QuietNearbyContentList(
         val compact = maxHeight < 535.dp
         val titleHeight = if (compact) 35.dp else 44.dp
         val searchHeight = (maxWidth * .146f).coerceIn(48.dp, 72.dp)
-        val available = maxHeight - titleHeight - searchHeight - 8.dp
+        // The venue-data credit line (B-31) is reserved below the approved layout.
+        val credit = 28.dp
+        val available = maxHeight - titleHeight - searchHeight - 8.dp - credit
         val actionHeight = (available * .091f).coerceAtLeast(30.dp)
         val alternativesHeight = (available * .066f).coerceAtLeast(24.dp)
         val favouritesHeight = (available * .081f).coerceAtLeast(27.dp)
@@ -424,6 +429,13 @@ private fun QuietNearbyContentList(
                     }
                 }
             }
+            // Venues are listed here without a map; the crowd map carries its own credit. The
+            // sources of the shown page (explore feed + quiet-nearby, contract 0.7.0); OpenStreetMap
+            // once, and the static OSM line when the server sent none.
+            VenueDataCredit(
+                Modifier.fillMaxWidth().padding(horizontal = inset),
+                attributions = (page ?: content).attributions,
+            )
         }
     }
 }
@@ -431,7 +443,8 @@ private fun QuietNearbyContentList(
 /** Its own recomposition scope: an unchanged page is skipped when other state is emitted. */
 @Composable
 private fun AlternativeWindows(page: QuietNearbyContent?, onDestination: (String) -> Unit) {
-    val alternatives = page?.alternatives.orEmpty()
+    // Evidence that expired since the page loaded is shown as unverified.
+    val alternatives = page?.alternatives.orEmpty().map { it.at(Instant.now()) }
     if (alternatives.isNotEmpty()) {
         PhotoWindows(alternatives, 2, { it.id }, { it.name }, onDestination) { item, fade ->
             NearbyTile(item.name, item.photo, item.crowd.takeUnless { item.label == AlternativeLabel.UNVERIFIED },
@@ -562,6 +575,7 @@ private fun NearbyTile(name: String, photo: Photo?, crowd: com.rova.core.model.C
                 Text(listOfNotNull(reading.label, km).joinToString(" \u00b7 "), fontSize = if (favourite) 10.sp else 11.sp,
                     lineHeight = 13.sp, maxLines = 1, color = colors.textSecondary, overflow = TextOverflow.Ellipsis)
             }
+            reading.credit?.let { Text(it, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1, color = colors.textSecondary) }
         }
     }
 }

@@ -12,6 +12,8 @@ data class RawFix(
     val longitude: Double,
     val accuracyMeters: Float?,
     val timeMillis: Long,
+    val speedMps: Float? = null,
+    val isMock: Boolean = false,
 ) {
     override fun toString(): String = "RawFix(<redacted>)"
 }

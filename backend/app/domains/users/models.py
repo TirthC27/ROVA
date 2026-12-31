@@ -76,6 +76,8 @@ class UserConsent(Base):
     purpose: Mapped[str] = mapped_column(String(32), primary_key=True)
     granted: Mapped[bool] = mapped_column(Boolean)
     policy_version: Mapped[str] = mapped_column(String(32))
+    # `location` row only: the user's own 18+ declaration, required for venue presence contribution.
+    age_confirmed: Mapped[bool | None] = mapped_column(Boolean)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

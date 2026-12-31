@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -26,16 +29,21 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +54,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -70,18 +79,35 @@ import com.rova.core.designsystem.component.RovaStatusBanner
 import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.HiddenGem
+import com.rova.core.model.Photo
 import com.rova.core.model.PlusFeature
 import com.rova.core.navigation.DestinationRoute
 import com.rova.core.navigation.PlusUpgradeRoute
 import com.rova.core.navigation.RovaNavigator
 import com.rova.core.navigation.SignInRoute
 import com.rova.core.ui.UiStateContent
+import com.rova.core.ui.VenueDataCredit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
 
 internal fun distanceKm(meters: Double): String = String.format(Locale.getDefault(), "%.1f", meters / 1000.0)
+
+internal const val PHOTO_CREDIT_TAG = "hidden-gems-photo-credit"
+
+/**
+ * Credit lines of a licensed photo, as on the destination page: the attribution text, then the
+ * licence when the text does not already name it. Empty when the server sent no credit.
+ */
+internal fun Photo.creditLines(): List<String> {
+    val attribution = (credit?.text ?: attribution)?.takeIf { it.isNotBlank() }
+    val license = (credit?.licenseName ?: license)?.takeIf { it.isNotBlank() }
+    return listOfNotNull(attribution, license?.takeUnless { attribution?.contains(it) == true })
+}
+
+/** The gem's photo only when it carries a credit (A-INV-04, CC-20); otherwise none is shown. */
+internal fun HiddenGem.creditedPhoto(): Photo? = destination.coverPhoto?.takeIf { it.creditLines().isNotEmpty() }
 
 @Composable
 fun HiddenGemsScreen(navigator: RovaNavigator, viewModel: HiddenGemsViewModel = hiltViewModel()) {
@@ -214,6 +240,12 @@ private fun GemStack(
             }
         }
         ActionRow(enabled = state.front != null, onSkip = onSkip, onSave = onSave, onUnsave = onUnsave)
+        // Gems are OpenStreetMap venues shown without a map, so the venue credit is required here
+        // (docs/backend/venues/OSM_LICENSING.md §5): one line per server source, OpenStreetMap once.
+        VenueDataCredit(
+            Modifier.fillMaxWidth().padding(start = 30.dp, end = 30.dp, bottom = 12.dp),
+            attributions = state.attributions,
+        )
     }
 }
 
@@ -280,6 +312,7 @@ private fun BoxScope.FrontCard(gem: HiddenGem, onOpen: () -> Unit, onSkip: () ->
             },
     ) {
         GemPhoto(gem)
+        gem.creditedPhoto()?.let { PhotoCreditButton(it, Modifier.align(Alignment.TopEnd).padding(10.dp)) }
         Column(
             Modifier
                 .align(Alignment.BottomStart)
@@ -302,7 +335,7 @@ private fun BoxScope.FrontCard(gem: HiddenGem, onOpen: () -> Unit, onSkip: () ->
 
 @Composable
 private fun GemPhoto(gem: HiddenGem) {
-    val photo = gem.destination.coverPhoto
+    val photo = gem.creditedPhoto()
     if (photo != null) {
         AsyncImage(
             model = photo.thumbnailUrl ?: photo.url,
@@ -312,6 +345,30 @@ private fun GemPhoto(gem: HiddenGem) {
         )
     } else {
         PhotoUnavailable(Modifier.fillMaxSize())
+    }
+}
+
+/**
+ * Photo credit for the front card, the same control as the destination photo pager: a small info
+ * button on the photo that opens the attribution and licence. Nothing is drawn without a credit.
+ */
+@Composable
+internal fun PhotoCreditButton(photo: Photo, modifier: Modifier = Modifier) {
+    val lines = photo.creditLines()
+    if (lines.isEmpty()) return
+    var open by remember(photo) { mutableStateOf(false) }
+    val label = stringResource(R.string.hidden_gems_photo_credit)
+    IconButton(onClick = { open = true }, modifier = modifier.testTag(PHOTO_CREDIT_TAG)) {
+        Icon(Icons.Outlined.Info, label, tint = Color.White,
+            modifier = Modifier.background(Color(0x99000000), CircleShape).padding(5.dp))
+    }
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(label) },
+            text = { Text(lines.joinToString("\n"), Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(android.R.string.ok)) } },
+        )
     }
 }
 

@@ -6,6 +6,9 @@ import com.rova.core.data.cache.CacheKeys
 import com.rova.core.data.cache.CachedReads
 import com.rova.core.data.cache.mapSafely
 import com.rova.core.data.discovery.DeviceAreaMemo
+import com.rova.core.data.presence.ConsentWithdrawals
+import com.rova.core.data.presence.VenuePresence
+import com.rova.core.network.dto.LocationAuthorizationUpdateDto
 import com.rova.core.data.repository.ProfileRepository
 import com.rova.core.data.repository.SupportRepository
 import com.rova.core.datastore.RovaPreferencesDataSource
@@ -34,6 +37,7 @@ import com.rova.core.network.mapper.toPreferencesUpdate
 import com.rova.core.network.mapper.toUserPreferences
 import com.rova.core.network.service.ProfileService
 import com.rova.core.network.service.SupportService
+import dagger.Lazy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -63,6 +67,8 @@ internal class NetworkProfileRepository @Inject constructor(
     private val cache: CachedReads,
     private val preferences: RovaPreferencesDataSource,
     private val memo: DeviceAreaMemo,
+    private val presence: Lazy<VenuePresence>,
+    private val withdrawals: ConsentWithdrawals,
 ) : ProfileRepository {
     private val meKey = checkNotNull(CacheKeys.of(CacheKeys.PROFILE, "me"))
     private val preferencesKey = checkNotNull(CacheKeys.of(CacheKeys.PROFILE, "preferences"))
@@ -112,37 +118,58 @@ internal class NetworkProfileRepository @Inject constructor(
 
     /**
      * `PUT /me/consents/{purpose}`. For `location_contribution` the local copy follows: a
-     * revocation applies on the device before the request (privacy first, even offline); a grant
-     * only after the server accepted it.
+     * revocation applies on the device before the request (privacy first, even offline) and is
+     * kept until the server confirms it ([ConsentWithdrawals]); a grant only after the server
+     * accepted it.
      */
     override suspend fun setConsent(purpose: ConsentPurpose, granted: Boolean, policyVersion: String): DataResult<UserProfile> {
         val body = runCatching { consentUpdate(granted, policyVersion) }
             .getOrElse { return invalidInput("policy_version", "Policy version must be 1 to 32 characters.") }
-        val contribution = purpose == ConsentPurpose.LOCATION_CONTRIBUTION
-        if (contribution) {
-            if (!granted) setLocalContributionConsent(false)
-            // Never substitute the server's current version for the disclosure the caller presented.
-            val update = com.rova.core.network.dto.LocationAuthorizationUpdateDto(granted, policyVersion)
-            val result = safeApiCall({ service.setLocationAuthorization(update) }) { it }
+        if (purpose != ConsentPurpose.LOCATION_CONTRIBUTION) {
+            val result = safeApiCall({ service.setConsent(purpose.toDto(), body) }) { it }
+            if (result is DataResult.Success) {
+                cache.put(meKey, MeDto.serializer(), result.data)
+            }
+            return result.mapSafely { it.toDomain() }
+        }
+        // Never substitute the server's current version for the disclosure the caller presented.
+        val update = LocationAuthorizationUpdateDto(granted, policyVersion)
+        if (granted) {
+            val result = withdrawals.grant { safeApiCall({ service.setLocationAuthorization(update) }) { it } }
             if (result is DataResult.Failure) return result
+            setContributionRevoked(false)
             val refreshed = refreshProfile()
-            if (granted && refreshed is DataResult.Success) {
+            if (refreshed is DataResult.Success) {
                 setLocalContributionConsent(refreshed.data.consent(purpose)?.granted == true)
             }
             return refreshed
         }
-        val result = safeApiCall({ service.setConsent(purpose.toDto(), body) }) { it }
-        if (result is DataResult.Success) {
-            cache.put(meKey, MeDto.serializer(), result.data)
+        setLocalContributionConsent(false)
+        // Kept until a grant on this device, so a failed request cannot restart monitoring.
+        setContributionRevoked(true)
+        // Persisted before anything else can fail, so the server still learns of it after a restart.
+        val recorded = withdrawals.record(policyVersion)
+        // Monitoring stops on the device before the request, so it also stops offline.
+        presence.get().withdraw()
+        val sent = if (recorded) {
+            withdrawals.sync()
+        } else {
+            safeApiCall({ service.setLocationAuthorization(update) }) { }
         }
-        return result.mapSafely { it.toDomain() }
+        return if (sent is DataResult.Failure) sent else refreshProfile()
     }
 
     override suspend fun exportData(): DataResult<DataExport> = safeApiCall({ service.exportMyData() }) { it.toDomain() }
 
     override suspend fun deleteAccount(): DataResult<AccountDeletion> {
+        val account = withdrawals.accountId()
         val result = safeApiCall({ service.deleteAccount(DeleteAccountRequestDto.confirmed()) }) { it.toDomain() }
-        if (result is DataResult.Success) cache.invalidatePrefix(CacheKeys.PROFILE)
+        if (result is DataResult.Success) {
+            presence.get().withdraw()
+            // Deletion removed this account's presence records; nothing is left to send for it.
+            withdrawals.forget(account)
+            cache.invalidatePrefix(CacheKeys.PROFILE)
+        }
         return result
     }
 
@@ -152,9 +179,15 @@ internal class NetworkProfileRepository @Inject constructor(
         return result.mapSafely { it.toDomain() }
     }
 
-    private suspend fun setLocalContributionConsent(granted: Boolean) {
+    private suspend fun setLocalContributionConsent(granted: Boolean) =
+        storeQuietly { preferences.setCrowdContributionConsent(granted) }
+
+    private suspend fun setContributionRevoked(revoked: Boolean) =
+        storeQuietly { preferences.setContributionRevoked(revoked) }
+
+    private suspend fun storeQuietly(write: suspend () -> Unit) {
         try {
-            preferences.setCrowdContributionConsent(granted)
+            write()
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {

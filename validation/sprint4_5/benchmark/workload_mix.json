@@ -1,0 +1,74 @@
+{
+ "schema": "rova-sprint4-5-workload-mix/1",
+ "concurrency_levels": [
+  1,
+  10,
+  50,
+  100
+ ],
+ "primary_baseline": "single uvicorn worker (production Dockerfile default); API and load generator in separate processes",
+ "monthly_counts_100_mau_concentrated_typical": {
+  "cached_crowd_reads": 600,
+  "nearby_discovery": 600,
+  "cache_only_quiet_nearby": 60,
+  "demand_retrieval": 0,
+  "geofence_cell_downloads": 4500,
+  "presence_submissions": 2400
+ },
+ "monthly_counts_sources": {
+  "cached_crowd_reads": "cost_projection_sprint4.json crowd_lookups (600; includes typical-week views)",
+  "nearby_discovery": "assumption: one nearby search per visit (workload.json visits_per_user_per_month x 100)",
+  "cache_only_quiet_nearby": "cost_projection_sprint4.json B_sprint2_steady quiet_nearby_requests (60)",
+  "demand_retrieval": "0 in the monthly model (no fetch=demand flow). Stress share added below",
+  "geofence_cell_downloads": "workload.json cell_requests_per_refresh x (regional recentres + intercity) x 100",
+  "presence_submissions": "workload.json visits x submissions_per_visit x 100"
+ },
+ "model_shares": {
+  "cached_crowd_reads": 0.0735,
+  "nearby_discovery": 0.0735,
+  "cache_only_quiet_nearby": 0.0074,
+  "demand_retrieval": 0.0,
+  "geofence_cell_downloads": 0.5515,
+  "presence_submissions": 0.2941
+ },
+ "stage_j_mix": {
+  "cached_crowd_reads": 0.0698,
+  "nearby_discovery": 0.0698,
+  "cache_only_quiet_nearby": 0.007,
+  "geofence_cell_downloads": 0.5239,
+  "presence_submissions": 0.2794,
+  "demand_retrieval": 0.05
+ },
+ "stage_j_mix_note": "Shares of requests. demand_retrieval is a stress assumption, not an observed rate.",
+ "category_to_existing_script": {
+  "nearby_discovery": {
+   "script": null,
+   "status": "GAP: no Sprint 3 or Sprint 4 benchmark covers GET /destinations"
+  },
+  "cached_crowd_reads": {
+   "script": "backend/scripts/multiworker_bench.py",
+   "covers": "mixed_* conditions_cache"
+  },
+  "cache_only_quiet_nearby": {
+   "script": "backend/scripts/multiworker_bench.py",
+   "covers": "mixed_* quiet_nearby_cache"
+  },
+  "mocked_demand_retrieval": {
+   "script": "backend/scripts/multiworker_bench.py",
+   "covers": "mixed_* demand_warm (mock provider)"
+  },
+  "geofence_cell_downloads": {
+   "script": "backend/scripts/geofencing_measure/bench_cell_query.py",
+   "covers": "GET /geofences, modes http"
+  },
+  "presence_submissions": {
+   "script": null,
+   "status": "GAP: the Sprint 3 presence closed-loop run is described in TEST_AND_MEASUREMENT.md section 4 but no runnable script is in the repository"
+  }
+ },
+ "commands_for_later_step": {
+  "multiworker_mix_1_10_50_100": "cd backend && ROVA_BENCH_DATABASE_URL=\"$ROVA_BENCH_DATABASE_URL\" uv run python scripts/multiworker_bench.py --workers 1 --clients 1 10 50 100 --out <run>/evidence/j/multiworker_1w.json",
+  "geofence_cells_1_10_50_100": "cd backend && uv run python scripts/geofencing_measure/bench_cell_query.py --modes http --concurrency 1,10,50,100 --out <run>/evidence/j/cell_query_http.json"
+ },
+ "note_on_commands": "Commands are for the later step. This preparation runs neither. ROVA_BENCH_DATABASE_URL must point at a scratch database that agent A1 owns. Its value is never printed."
+}

@@ -7,6 +7,10 @@ import com.rova.core.data.discovery.DestinationSnapshots
 import com.rova.core.data.discovery.DeviceAreaMemo
 import com.rova.core.data.discovery.NetworkExploreRepository
 import com.rova.core.data.preferences.hostPreferencesDataStore
+import com.rova.core.data.presence.ConsentWithdrawals
+import com.rova.core.data.presence.FakeWithdrawalScheduler
+import com.rova.core.data.presence.VenuePresence
+import com.rova.core.data.presence.VenuePresenceSetup
 import com.rova.core.data.testing.DataTestHarness
 import com.rova.core.data.testing.Fixtures
 import com.rova.core.data.testing.error
@@ -52,6 +56,18 @@ class AccountRepositoriesTest {
     private lateinit var preferences: RovaPreferencesDataSource
     private val memo = DeviceAreaMemo()
 
+    private var withdrawals = 0
+    private val presence = object : VenuePresence {
+        override suspend fun setup() = DataResult.Success(VenuePresenceSetup(null, false))
+        override suspend fun authorize(disclosureVersion: String) = setup()
+        override fun onAppStart() = Unit
+        override fun onAppForeground() = Unit
+        override fun onPermissionsChanged() = Unit
+        override suspend fun withdraw() {
+            withdrawals++
+        }
+    }
+
     @Before
     fun setUp() {
         server = MockWebServer()
@@ -67,7 +83,9 @@ class AccountRepositoriesTest {
     private fun TestScope.newProfileRepository(): NetworkProfileRepository {
         val h = DataTestHarness(server, backgroundScope).also { harness = it }
         preferences = RovaPreferencesDataSource(hostPreferencesDataStore(backgroundScope, File(tmp.root, "prefs.preferences_pb")))
-        return NetworkProfileRepository(h.service<ProfileService>(), h.cache, preferences, memo)
+        val withdrawals =
+            ConsentWithdrawals({ h.service<ProfileService>() }, preferences, h.tokenSource, FakeWithdrawalScheduler(), h.cache)
+        return NetworkProfileRepository(h.service<ProfileService>(), h.cache, preferences, memo, { presence }, withdrawals)
     }
 
     @Test
@@ -138,7 +156,11 @@ class AccountRepositoriesTest {
         harness.offline = true
 
         assertEquals(DataResult.Failure(RovaError.Offline), repository.setConsent(ConsentPurpose.LOCATION_CONTRIBUTION, false, "2026-12"))
+        // Venue monitoring stops on the device even when the request cannot be sent.
+        assertEquals(1, withdrawals)
         assertFalse(preferences.data.first().crowdContributionConsent)
+        assertTrue(preferences.data.first().contributionRevoked)
+        assertEquals(1, preferences.pendingWithdrawals.first().size)
 
         assertEquals(DataResult.Failure(RovaError.Offline), repository.setConsent(ConsentPurpose.LOCATION_CONTRIBUTION, true, "2026-12"))
         assertFalse(preferences.data.first().crowdContributionConsent)
@@ -149,6 +171,8 @@ class AccountRepositoriesTest {
         val profile = (repository.setConsent(ConsentPurpose.LOCATION_CONTRIBUTION, true, "2026-12") as DataResult.Success).data
         assertTrue(profile.consent(ConsentPurpose.LOCATION_CONTRIBUTION)!!.granted)
         assertTrue(preferences.data.first().crowdContributionConsent)
+        assertFalse(preferences.data.first().contributionRevoked)
+        assertTrue(preferences.pendingWithdrawals.first().isEmpty())
         val put = harness.takeRequest()
         assertEquals("/api/v1/me/location-authorization", put.url.encodedPath)
         assertEquals("{\"granted\":true,\"disclosure_version\":\"2026-12\"}", put.body!!.utf8())
@@ -167,6 +191,7 @@ class AccountRepositoriesTest {
         harness.takeRequest()
         server.enqueue(json(200, """{"deleted":true,"subscription_notice":"Cancel your Google Play subscription."}"""))
         assertEquals("Cancel your Google Play subscription.", (repository.deleteAccount() as DataResult.Success).data.subscriptionNotice)
+        assertEquals(1, withdrawals)
         assertEquals("{\"confirm\":\"DELETE\"}", harness.takeRequest().body!!.utf8())
         assertNull(repository.observeProfile().first())
 

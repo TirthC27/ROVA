@@ -32,7 +32,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-      - run: uv sync --frozen
+      - run: uv sync --frozen --group ingest  # pyosmium: venue pipeline tests
       - name: Lint
         run: uv run ruff check app tests scripts migrations
       - name: Contract and route docs are up to date
@@ -52,4 +52,8 @@ jobs:
       - name: Dependency audit
         run: |
           uv export --frozen --no-emit-project > /tmp/req.txt
-          uvx pip-audit -r /tmp/req.txt --no-deps --disable-pip
+          # CVE-2026-137940 (Pillow ImageMath INT32_MIN / -1): no patched release exists (Pillow 13.0.0 is the
+          # latest, re-checked 2026-12-25). ROVA never calls ImageMath and every Image.open is restricted to
+          # JPEG/PNG/WebP (formats=...), so the crash path is unreachable. Removal conditions:
+          # docs/backend/SECURITY_EXCEPTIONS.md ("Removing the CVE-2026-137940 exception").
+          uvx pip-audit -r /tmp/req.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940

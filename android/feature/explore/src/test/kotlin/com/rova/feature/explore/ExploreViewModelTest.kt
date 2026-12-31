@@ -15,6 +15,7 @@ import com.rova.core.location.LocationProvider
 import com.rova.core.model.Appearance
 import com.rova.core.model.Area
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.Attribution
 import com.rova.core.model.Coordinates
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
@@ -161,6 +162,21 @@ class ExploreViewModelTest {
         val vm = vm()
         assertEquals("Cola Beach", vm.state.value.featured?.name)
         assertEquals(HiddenGemsRoute, vm.heroTarget())
+        assertEquals("no server attributions: the screen keeps the static OSM credit", emptyList<Attribution>(), vm.state.value.featuredAttributions)
+    }
+
+    @Test
+    fun `the featured gem carries the server attributions of its page`() = runTest {
+        prefs.area.value = AreaSelection.Manual(Area("p1", "X", null, null, null))
+        explore.result = DataResult.Success(feed())
+        gate.access.value = FeatureAccess.Granted
+        val osm = Attribution("OpenStreetMap", "ODbL 1.0", null, "© OpenStreetMap contributors", null)
+        gems.result = DataResult.Success(Page(listOf(HiddenGem("d1", summary, null, null)), null, attributions = listOf(osm)))
+        val vm = vm()
+        assertEquals(listOf(osm), vm.state.value.featuredAttributions)
+        gate.access.value = FeatureAccess.Locked
+        assertNull(vm.state.value.featured)
+        assertEquals(emptyList<Attribution>(), vm.state.value.featuredAttributions)
     }
 
     @Test

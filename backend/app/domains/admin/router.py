@@ -854,3 +854,35 @@ async def diagnostics(_: AdminUser, session: DB) -> dict[str, Any]:
             ).all()
         ],
     }
+
+
+# --- BestTime (Sprint 2) -------------------------------------------------------------------------------------------
+
+
+@router.get("/besttime/usage", responses=E, operation_id="adminBestTimeUsage")
+async def besttime_usage(_: AdminUser, session: DB) -> dict[str, Any]:
+    """Credit budget, ledger by operation and country, cache counters, budget alerts and mapping states."""
+    from app.domains.crowds.besttime.report import usage_report
+
+    return await usage_report(session)
+
+
+@router.post(
+    "/besttime/reconcile", responses={**E, 503: {"model": ErrorResponse}}, operation_id="adminBestTimeReconcile"
+)
+async def besttime_reconcile(p: AdminUser, session: DB, request: Request) -> dict[str, Any]:
+    """Read the provider balance (GET /keys, free of charge) and store it next to ROVA's ledger totals."""
+    from app.domains.crowds.besttime import credits as bt_credits
+    from app.domains.crowds.besttime import service as bt
+    from app.domains.crowds.besttime.types import BestTimeError
+
+    if not bt.configured():
+        raise ApiError(503, "besttime_not_configured", "BestTime is not enabled or its keys are missing.")
+    try:
+        ks = await bt.get_client().key_status()
+    except BestTimeError as err:
+        raise ApiError(503, "besttime_unavailable", f"BestTime balance unavailable ({err.kind}).") from None
+    out = await bt_credits.record_balance(session, ks.credits_forecast, ks.credits_query)
+    audit.record(session, actor_type="user", actor_id=p.user_id, action="besttime.reconcile", request_id=_rid(request))
+    await session.commit()
+    return out

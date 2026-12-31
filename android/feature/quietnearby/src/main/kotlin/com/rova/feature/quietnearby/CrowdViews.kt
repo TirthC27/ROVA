@@ -28,11 +28,14 @@ import androidx.compose.ui.unit.sp
 import com.rova.core.model.CrowdLevel
 import com.rova.core.designsystem.component.RovaPillTag
 import com.rova.core.designsystem.component.RovaTagStyle
+import com.rova.core.designsystem.component.crowdStateLabel
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.ConfidenceLevel
 import com.rova.core.model.CrowdBasis
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdDisplayState
+import com.rova.core.model.creditsBestTime
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -58,10 +61,11 @@ internal fun CrowdSummary(condition: CrowdCondition?, modifier: Modifier = Modif
             if (!expired.value && condition?.currentLevelAt(java.time.Instant.now()) != null) {
                 CrowdBadge(condition)
             } else {
-                RovaPillTag(stringResource(R.string.qn_crowd_unavailable), style = RovaTagStyle.Surface)
+                RovaPillTag(crowdStateLabel(facts.state), style = RovaTagStyle.Surface)
             }
             facts.confidence?.takeUnless { facts.stale }?.let { RovaPillTag(confidenceLabel(it), style = RovaTagStyle.Muted) }
         }
+        CrowdSourceNotes(condition, facts.state)
         CrowdFootnote(facts)
     }
 }
@@ -75,7 +79,8 @@ internal fun segmentCount(level: CrowdLevel?, intensity: Int? = null): Int =
         else -> 0
     }
 
-internal data class Reading(val count: Int, val label: String, val color: Color, val source: String?)
+/** [credit] is the BestTime.app credit, required next to provider data (contract 0.8.0). */
+internal data class Reading(val count: Int, val label: String, val color: Color, val source: String?, val credit: String? = null)
 
 @Composable
 internal fun reading(condition: CrowdCondition?): Reading {
@@ -97,11 +102,21 @@ internal fun reading(condition: CrowdCondition?): Reading {
         5 -> semantic.crowdHigh
         else -> RovaTheme.colors.textSecondary
     }
-    val source = crowdSourceLabel(condition, expiredNow)
-    return Reading(count, listOf("No data", "Very quiet", "Quiet", "Moderate", "Busy", "Very busy")[count], color, source)
+    val state = facts.state
+    // A typical, closed or temporarily unavailable state says why there is no current level.
+    val label = if (count == 0 && state != CrowdDisplayState.Unavailable) crowdStateLabel(state)
+        else listOf("No data", "Very quiet", "Quiet", "Moderate", "Busy", "Very busy")[count]
+    val source = when {
+        count > 0 && state is CrowdDisplayState.Live -> stringResource(DsR.string.rova_ds_crowd_live)
+        (state as? CrowdDisplayState.Typical)?.liveTemporarilyUnavailable == true ->
+            stringResource(DsR.string.rova_ds_crowd_temporarily_unavailable)
+        else -> crowdSourceLabel(condition, expiredNow)
+    }
+    val credit = if (condition.creditsBestTime(now)) stringResource(DsR.string.rova_ds_crowd_besttime_credit) else null
+    return Reading(count, label, color, source, credit)
 }
 
-/** Where a shown level comes from. No live-data threshold exists, so no reading is called live. */
+/** Where a shown ROVA level comes from. Provider live readings are labelled by [reading]. */
 internal fun crowdSourceLabel(condition: CrowdCondition?, expired: Boolean): String? {
     if (condition == null || !condition.isUsable || condition.validUntil == null) return null
     return when {
@@ -118,6 +133,18 @@ internal fun crowdSourceLabel(condition: CrowdCondition?, expired: Boolean): Str
 internal fun crowdMeterCount(condition: CrowdCondition?, expired: Boolean, now: Instant): Int =
     if (expired || condition?.currentLevelAt(now) == null) 0 else segmentCount(condition.level)
 
+/** "Live data temporarily unavailable" beside a typical value, and the BestTime.app credit. */
+@Composable
+private fun CrowdSourceNotes(condition: CrowdCondition?, state: CrowdDisplayState) {
+    val lines = listOfNotNull(
+        if ((state as? CrowdDisplayState.Typical)?.liveTemporarilyUnavailable == true) {
+            stringResource(DsR.string.rova_ds_crowd_temporarily_unavailable)
+        } else null,
+        if (condition.creditsBestTime()) stringResource(DsR.string.rova_ds_crowd_besttime_credit) else null,
+    )
+    lines.forEach { Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary) }
+}
+
 @Composable
 internal fun HeroCrowdBadge(condition: CrowdCondition?, compact: Boolean = false) {
     val reading = reading(condition)
@@ -128,6 +155,7 @@ internal fun HeroCrowdBadge(condition: CrowdCondition?, compact: Boolean = false
             Text(reading.label, color = Color.White, fontSize = 12.sp, lineHeight = 14.sp,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             reading.source?.let { Text(it, color = Color.White.copy(.87f), fontSize = 10.sp, lineHeight = 11.sp) }
+            reading.credit?.let { Text(it, color = Color.White.copy(.87f), fontSize = 10.sp, lineHeight = 11.sp) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             repeat(5) { index ->
@@ -160,7 +188,8 @@ internal fun CrowdFootnote(facts: CrowdFacts) {
         facts.asOf?.let {
             stringResource(if (facts.stale) R.string.qn_crowd_stale_as_of else R.string.qn_crowd_as_of, crowdTimeFormatter.format(it))
         },
-        facts.unavailableReason?.let { reasonText(it) },
+        // A typical, closed or temporary state already says why there is no current value.
+        facts.unavailableReason?.takeIf { facts.state == CrowdDisplayState.Unavailable }?.let { reasonText(it) },
     )
     lines.forEach { Text(it, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary) }
 }

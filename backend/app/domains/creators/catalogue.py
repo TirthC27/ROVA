@@ -85,7 +85,7 @@ def check_pages(pages: list[list[str]] | None) -> None:
     for page in pages:
         for photo in page:
             try:
-                with Image.open(io.BytesIO(base64.b64decode(photo, validate=True))) as image:
+                with Image.open(io.BytesIO(base64.b64decode(photo, validate=True)), formats=["JPEG"]) as image:
                     if image.format != "JPEG" or image.width * image.height > 12_000_000:
                         raise ValueError
                     image.verify()

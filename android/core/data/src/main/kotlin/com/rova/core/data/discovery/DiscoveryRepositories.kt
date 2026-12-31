@@ -38,6 +38,7 @@ import com.rova.core.network.mapper.toDomainOrNull
 import com.rova.core.network.mapper.toDto
 import com.rova.core.network.mapper.toHiddenGem
 import com.rova.core.network.mapper.toHiddenGemOrNull
+import com.rova.core.network.mapper.withAttributions
 import com.rova.core.network.service.ExploreService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
@@ -163,7 +164,7 @@ internal class NetworkSearchRepository @Inject constructor(
             call = { service.search(q = q, lat = point?.lat, lon = point?.lon, type = type.toDto(), cursor = cursor) },
             transform = { dto ->
                 snapshots.record(dto.items.mapNotNull { it.destination })
-                dto.toPage { it.toDomainOrNull() }
+                dto.toPage { it.toDomainOrNull() }.withAttributions(dto.attributions)
             },
         )
     }
@@ -241,7 +242,7 @@ internal class NetworkDestinationRepository @Inject constructor(
             },
             transform = { dto ->
                 snapshots.record(dto.items)
-                dto.toPage { it.toDomain() }
+                dto.toPage { it.toDomain() }.withAttributions(dto.attributions)
             },
         )
     }
@@ -268,7 +269,7 @@ internal class NetworkHiddenGemsRepository @Inject constructor(
             call = { service.getHiddenGems(lat = query.lat, lon = query.lon, limit = PageLimits.DISCOVERY_MAX, cursor = cursor) },
             transform = { dto ->
                 snapshots.record(dto.items)
-                dto.toPage { it.toHiddenGem() }
+                dto.toPage { it.toHiddenGem() }.withAttributions(dto.attributions)
             },
         )
         if (result is DataResult.Failure && result.error is RovaError.Forbidden) cache.invalidatePrefix(CacheKeys.HIDDEN_GEMS)

@@ -109,6 +109,25 @@ internal fun Project.disableNonDebugHostTests() {
 }
 
 /**
+ * Gradle 9 fails a test task that runs no tests (`failOnNoDiscoveredTests`, default true). AGP still
+ * creates `test<Variant>UnitTest` for every module, and Hilt/R classes on the test classpath make
+ * Gradle think there are test sources, so modules without any host tests (`:core:demo`,
+ * `:core:testing`, `:feature:terrain`) fail an aggregate `testDebugUnitTest`.
+ *
+ * Only for a module with no `.kt`/`.java` file under any `src/test*` source set is the check turned
+ * off. A module with host-test sources keeps the default, so a misconfiguration that discovers no
+ * tests (wrong runner, broken filter) still fails there.
+ */
+internal fun Project.allowNoTestsWithoutHostTestSources() {
+    val testSourceSets = file("src").listFiles { dir -> dir.isDirectory && dir.name.startsWith("test") }.orEmpty()
+    val hasHostTestSources = testSourceSets.any { dir ->
+        dir.walkTopDown().any { it.isFile && (it.extension == "kt" || it.extension == "java") }
+    }
+    if (hasHostTestSources) return
+    tasks.withType(Test::class.java).configureEach { failOnNoDiscoveredTests.set(false) }
+}
+
+/**
  * Architecture rules enforced at configuration time (Task 2):
  *  1. A :feature:* module never depends on another :feature:* module.
  *  2. :core:testing (fixtures, fakes, contract stubs) is reachable only from debug and test

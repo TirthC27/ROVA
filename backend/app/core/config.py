@@ -7,6 +7,7 @@ pretending to succeed.
 
 from __future__ import annotations
 
+import uuid
 from functools import lru_cache
 from typing import Annotated, Literal
 
@@ -68,12 +69,79 @@ class Settings(BaseSettings):
     location_disclosure_version: str | None = None
 
     # --- Crowd engine ----------------------------------------------------------------------
-    crowd_min_cohort: int = 5  # k-anonymity threshold for any published aggregate.
+    crowd_min_cohort: int = 10  # k-anonymity threshold for any published aggregate.
     crowd_window_minutes: int = 15
     crowd_observation_retention_hours: int = 48
     crowd_condition_validity_minutes: int = 60
     crowd_min_baseline_windows: int = 12
     contributor_hash_secret: SecretStr = SecretStr("")
+    # POST /crowds/observations takes raw coordinates; superseded by POST /crowds/presence and off by default.
+    legacy_coordinate_observations_enabled: bool = False
+
+    # --- Venue presence (Sprint 3): geofence cells and on-device confirmations -----------------------
+    # Associated outlines are not screened by the import exclusions, so they stay off until they are.
+    presence_associated_enabled: bool = False
+    # Administrative disable, kept in configuration because re-imports rewrite crowd_contribution_eligible.
+    presence_disabled_categories: Csv = Field(default_factory=list)
+    presence_disabled_venue_ids: Annotated[list[uuid.UUID], NoDecode] = Field(default_factory=list)
+    presence_max_monitor_radius_m: int = Field(default=2500, ge=100)
+    presence_geometry_tolerance_m: float = Field(default=5.0, gt=0, le=50)
+    presence_cell_max_venues: int = Field(default=1000, ge=1, le=5000)
+    presence_min_dwell_seconds: int = Field(default=240, ge=180, le=300)
+    presence_heartbeat_seconds: int = Field(default=1800, ge=900)
+    presence_fresh_seconds: int = Field(default=1800, ge=60)
+    presence_grace_seconds: int = Field(default=900, ge=0)  # a record expires fresh + grace after confirmation
+    presence_queue_expiry_seconds: int = Field(default=1800, ge=0)
+    presence_bucket_seconds: int = Field(default=300, ge=60, le=3600)
+    presence_max_future_seconds: int = Field(default=120, ge=0)
+    presence_min_interval_seconds: int = Field(default=600, ge=0)
+    presence_max_accuracy_m: int = Field(default=50, ge=1)
+    presence_rate_per_hour: int = Field(default=30, ge=1)
+    geofence_cell_rate_per_hour: int = Field(default=600, ge=1)  # per IP
+    presence_read_rate_per_hour: int = Field(default=120, ge=1)  # per IP
+    presence_public_enabled: bool = False
+
+    # --- BestTime crowd-data provider (Sprint 2; docs/backend/besttime/README.md) --------------------
+    # Off unless explicitly enabled AND both keys are set. Keys are server-side only: never sent to clients, logged
+    # or put in error responses. Every billable call reserves credits in the PostgreSQL ledger first.
+    besttime_enabled: bool = False
+    besttime_api_key_private: SecretStr = SecretStr("")
+    besttime_api_key_public: SecretStr = SecretStr("")
+    besttime_base_url: str = "https://besttime.app/api/v1"
+    besttime_timeout_seconds: float = Field(default=40.0, ge=2.0, le=60.0)  # new forecasts measured up to 19 s
+    besttime_max_concurrency: int = Field(default=4, ge=1, le=16)  # upstream calls in flight per process
+    besttime_live_enabled: bool = True  # live entitlement verified on the current account 2026-12-25
+    # Typical week: refresh only when requested and older than this (hot venues: the shorter interval).
+    besttime_typical_refresh_days: int = Field(default=14, ge=1, le=60)
+    besttime_typical_refresh_days_hot: int = Field(default=7, ge=1, le=60)
+    besttime_hot_venue_requests_7d: int = Field(default=50, ge=1)
+    besttime_typical_stale_days: int = Field(default=35, ge=7, le=120)  # after this the cached week is "stale"
+    # Live: cached until the end of the venue's current local clock hour, never longer than this.
+    besttime_live_max_age_minutes: int = Field(default=60, ge=15, le=60)
+    # Cooldowns that stop repeated spending on venues that cannot be served.
+    besttime_unsupported_cooldown_days: int = Field(default=30, ge=1, le=365)
+    besttime_ambiguous_cooldown_days: int = Field(default=30, ge=1, le=365)
+    besttime_temporary_cooldown_minutes: int = Field(default=30, ge=1, le=1440)
+    # After N consecutive open-hour live checks without live data, stop live checks for this long (typical week only).
+    besttime_live_unavailable_streak: int = Field(default=3, ge=1, le=24)
+    besttime_live_unavailable_cooldown_hours: int = Field(default=24, ge=1, le=336)
+    # Credit budget (credits, per bucket). Defaults = the founder-approved Sprint 2 validation allowance.
+    besttime_forecast_daily_limit: int = Field(default=50, ge=0)
+    besttime_forecast_monthly_limit: int = Field(default=100, ge=0)
+    besttime_query_daily_limit: int = Field(default=50, ge=0)
+    besttime_query_monthly_limit: int = Field(default=100, ge=0)
+    besttime_total_monthly_limit: int = Field(default=200, ge=0)
+    # Abuse protection for requests that may trigger a billable call (cache hits are not limited by these).
+    besttime_user_daily_triggers: int = Field(default=30, ge=1)
+    besttime_ip_hourly_triggers: int = Field(default=30, ge=1)
+    # Founder cap 2026-12-26: <= 12 credits per uncached Quiet Nearby request = origin (3) + 3 alternatives x 3.
+    besttime_quiet_nearby_max_enrichments: int = Field(default=3, ge=0, le=3)
+    besttime_circuit_failure_threshold: int = Field(default=5, ge=1)
+    besttime_circuit_open_seconds: int = Field(default=300, ge=10, le=3600)
+    besttime_singleflight_wait_seconds: float = Field(default=25.0, ge=1.0, le=60.0)
+    # Proactive refresh is OFF (Sprint 2 decision). The optional plan polls only the N most relevant open hours.
+    besttime_proactive_live_enabled: bool = False
+    besttime_proactive_hours_per_day: int = Field(default=8, ge=1, le=24)
 
     # --- Community --------------------------------------------------------------------------
     community_min_cohort: int = 3
@@ -87,13 +155,30 @@ class Settings(BaseSettings):
     # --- Destination ingestion (owner must approve the source first; BLOCKERS.md B-08) ---------------
     wikidata_ingestion_enabled: bool = False
 
+    # --- OSM venue importer: write phase (docs/backend/venues/README.md, "Load on the API during imports") ------
+    # Rows per destinations / destination_osm_refs write transaction (staging id range), pause between those
+    # transactions, and asynchronous commit for the importer's write transactions only (re-runs are idempotent).
+    venue_write_batch: int = Field(default=5000, ge=100, le=100_000)
+    venue_write_pause_ms: int = Field(default=50, ge=0, le=60_000)
+    venue_write_async_commit: bool = True
+
+    # --- Open data (ODbL share-alike offer; docs/backend/venues/OSM_LICENSING.md) -----------------------
+    # Public https URL where ROVA offers its OpenStreetMap-derived venue database under the ODbL (the
+    # ROVA-OpenData repository). Unset until the founder approves and publishes it; returned as
+    # `attributions[].database_url`. Must be set before public launch (BLOCKERS B-31).
+    open_data_url: str | None = None
+
     # --- Storage / map delivery ----------------------------------------------------------------
     storage_backend: Literal["local", "s3"] = "local"
     local_storage_dir: str = "./var/storage"
     s3_bucket: str | None = None
-    s3_endpoint_url: str | None = None
-    s3_region: str | None = None
-    download_url_ttl_seconds: int = 3600
+    s3_endpoint_url: str | None = None  # Cloudflare R2: https://<account_id>.r2.cloudflarestorage.com (required)
+    s3_region: str | None = None  # "auto" for R2 (then s3_endpoint_url must be set)
+    # Read through Settings like every other value, so backend/.env works too (R2 evaluation F1).
+    s3_access_key_id: SecretStr = SecretStr("")
+    s3_secret_access_key: SecretStr = SecretStr("")
+    # SigV4 presigned URLs (AWS S3 and R2) are valid for at most 7 days (604,800 s).
+    download_url_ttl_seconds: int = Field(default=3600, ge=1, le=604_800)
     download_signing_key: SecretStr = SecretStr("")
 
     # --- User photo uploads ------------------------------------------------------------------------
@@ -110,12 +195,28 @@ class Settings(BaseSettings):
     # --- Rate limiting ------------------------------------------------------------------------
     rate_limit_enabled: bool = True
 
-    @field_validator("google_oauth_client_ids", "cors_allow_origins", "google_issuers", mode="before")
+    @field_validator(
+        "google_oauth_client_ids",
+        "cors_allow_origins",
+        "google_issuers",
+        "presence_disabled_categories",
+        "presence_disabled_venue_ids",
+        mode="before",
+    )
     @classmethod
     def _split_csv(cls, v: object) -> object:
         if isinstance(v, str):
             return [s.strip() for s in v.split(",") if s.strip()]
         return v
+
+    @field_validator("open_data_url", mode="before")
+    @classmethod
+    def _https_url(cls, v: object) -> object:
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return None
+        if not isinstance(v, str) or not v.strip().startswith("https://"):
+            raise ValueError("ROVA_OPEN_DATA_URL must be an https:// URL")
+        return v.strip()
 
     @model_validator(mode="after")
     def _mode_guards(self) -> Settings:
@@ -123,6 +224,12 @@ class Settings(BaseSettings):
             raise ValueError("ROVA_MODE=demo is not allowed when ROVA_ENVIRONMENT=production")
         if self.mode == "live" and (self.location_disclosure_version or "").upper().startswith("DEMO"):
             raise ValueError("A DEMO location disclosure version cannot be used in live mode")
+        if (self.s3_region or "").strip().lower() == "auto" and not (self.s3_endpoint_url or "").strip():
+            # Region "auto" is Cloudflare R2; without an endpoint the AWS fallback host would be bogus.
+            raise ValueError(
+                "ROVA_S3_REGION=auto (Cloudflare R2) requires ROVA_S3_ENDPOINT_URL "
+                "(https://<account_id>.r2.cloudflarestorage.com)"
+            )
         return self
 
     @property
@@ -167,8 +274,20 @@ class Settings(BaseSettings):
         need("crowds", bool(self.contributor_hash_secret.get_secret_value()), "ROVA_CONTRIBUTOR_HASH_SECRET")
         need("location", bool(self.required_location_disclosure), "ROVA_LOCATION_DISCLOSURE_VERSION")
         need("maps", bool(self.download_signing_key.get_secret_value()), "ROVA_DOWNLOAD_SIGNING_KEY")
+        if self.storage_backend == "s3":
+            need("maps", bool(self.s3_bucket), "ROVA_S3_BUCKET")
+            # The endpoint may be omitted only for AWS S3, where it is derived from bucket + region (R2 needs it;
+            # region "auto" without an endpoint is already rejected by _mode_guards).
+            need("maps", bool(self.s3_endpoint_url or (self.s3_bucket and self.s3_region)), "ROVA_S3_ENDPOINT_URL")
+            need("maps", bool(self.s3_region), "ROVA_S3_REGION")
+            need("maps", bool(self.s3_access_key_id.get_secret_value()), "ROVA_S3_ACCESS_KEY_ID")
+            need("maps", bool(self.s3_secret_access_key.get_secret_value()), "ROVA_S3_SECRET_ACCESS_KEY")
         need("support", bool(self.support_email), "ROVA_SUPPORT_EMAIL")
         need("support", bool(self.travel_agency_contact_email), "ROVA_TRAVEL_AGENCY_CONTACT_EMAIL")
+        need("licensing", bool(self.open_data_url), "ROVA_OPEN_DATA_URL")
+        if self.besttime_enabled:
+            need("besttime", bool(self.besttime_api_key_private.get_secret_value()), "ROVA_BESTTIME_API_KEY_PRIVATE")
+            need("besttime", bool(self.besttime_api_key_public.get_secret_value()), "ROVA_BESTTIME_API_KEY_PUBLIC")
         return missing
 
 

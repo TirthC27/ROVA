@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import uuid
+from collections.abc import Iterable
 from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -8,26 +10,34 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import Select, and_, func, literal, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import defer
 
+from app.core.config import get_settings
 from app.core.db import utcnow
-from app.core.geo import distance_m, lat_expr, lon_expr, within_radius
+from app.core.geo import bbox_envelope, distance_m, lat_expr, lon_expr, within_radius
 from app.core.models import DataSource
 from app.core.schemas import Freshness, GeoPoint
 from app.domains.crowds.engine import conditions_for
 from app.domains.discovery.models import (
     Destination,
     DestinationCategory,
+    DestinationOsmRef,
     DestinationPhoto,
     Place,
 )
+from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.discovery.schemas import (
     Attribution,
+    BoundaryInfo,
+    DestinationBoundary,
     DestinationDetail,
     DestinationSummary,
     Navigation,
     OpeningHours,
+    OsmObjectRef,
     Photo,
     PlaceRef,
+    VenueInfo,
     WeeklyHours,
 )
 
@@ -51,24 +61,80 @@ async def sources_map(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.U
     return {s.id: s for s in (await session.scalars(select(DataSource).where(DataSource.id.in_(ids)))).all()}
 
 
+# ODbL 4.3 notice for Produced Works (API responses, app screens) that contain content from an ODbL database.
+ODBL_NOTICE = "Contains information from {name}, which is made available under the Open Database License (ODbL)."
+# Added only once ROVA_OPEN_DATA_URL is set: the derived database is then actually offered there (ODbL 4.6).
+DERIVED_DATABASE_NOTICE = " ROVA's venue database derived from it is available under the ODbL at {url}."
+
+
+def is_odbl(src: DataSource) -> bool:
+    return src.license_name.upper().startswith("ODBL")
+
+
 def attribution(src: DataSource, source_url: str | None = None) -> Attribution:
+    notice = database_url = None
+    if is_odbl(src):
+        database_url = get_settings().open_data_url
+        notice = ODBL_NOTICE.format(name=src.name)
+        if database_url:
+            notice += DERIVED_DATABASE_NOTICE.format(url=database_url)
     return Attribution(
         source_name=src.name,
         license_name=src.license_name,
         license_url=src.license_url,
         text=src.attribution_text,
         source_url=source_url,
+        attribution_url=src.terms_url,
+        license_notice=notice,
+        database_url=database_url,
     )
+
+
+async def _osm_source(session: AsyncSession) -> DataSource | None:
+    return await session.scalar(select(DataSource).where(DataSource.key == OSM_SOURCE["key"]))
+
+
+async def attributions_for(
+    session: AsyncSession,
+    destinations: Iterable[Destination] = (),
+    places: Iterable[Place] = (),
+    place_ids: Iterable[uuid.UUID] = (),
+    source_ids: Iterable[uuid.UUID] = (),
+) -> list[Attribution]:
+    """Distinct data sources of the destinations and places shown in a response: each destination's source, the
+    source of its place, and OpenStreetMap for destinations of another source that carry OSM-derived fields
+    (`osm_type` set: name variants, subcategory, boundary, region, timezone). Sources with the same name, licence
+    and text (the two OpenStreetMap source rows) appear once. Photos are attributed per photo, not here."""
+    dests = list(destinations)
+    ids = {d.source_id for d in dests} | {p.source_id for p in places} | set(source_ids)
+    pids = {d.place_id for d in dests if d.place_id} | set(place_ids)
+    if pids:
+        ids |= set((await session.scalars(select(Place.source_id).where(Place.id.in_(pids)).distinct())).all())
+    srcs = list((await sources_map(session, ids)).values())
+    if any(d.osm_type is not None for d in dests) and not any(s.key == OSM_SOURCE["key"] for s in srcs):
+        osm = await _osm_source(session)
+        if osm is not None:
+            srcs.append(osm)
+    out: dict[tuple[str, str, str], Attribution] = {}
+    for src in sorted(srcs, key=lambda s: (s.name, s.license_name, s.key)):
+        a = attribution(src)
+        out.setdefault((a.source_name, a.license_name, a.text), a)
+    return list(out.values())
 
 
 def base_query(lat: float | None = None, lon: float | None = None) -> Select:
     dist = distance_m(Destination.location, lat, lon) if lat is not None and lon is not None else literal(None)
-    return select(
-        Destination,
-        lat_expr(Destination.location).label("lat"),
-        lon_expr(Destination.location).label("lon"),
-        dist.label("distance"),
-    ).where(Destination.status == "active")
+    return (
+        select(
+            Destination,
+            lat_expr(Destination.location).label("lat"),
+            lon_expr(Destination.location).label("lon"),
+            dist.label("distance"),
+        )
+        .where(Destination.status == "active")
+        # Polygons are never loaded for lists or details; GET /destinations/{id}/boundary serves them.
+        .options(defer(Destination.boundary))
+    )
 
 
 async def _photos(
@@ -87,6 +153,10 @@ async def _photos(
     for p in (await session.scalars(q)).all():
         out.setdefault(p.destination_id, []).append(p)
     return out
+
+
+async def primary_photos(session: AsyncSession, dest_ids: list[uuid.UUID]) -> dict[uuid.UUID, DestinationPhoto]:
+    return {d: p[0] for d, p in (await _photos(session, dest_ids, primary_only=True)).items()}
 
 
 def photo_out(p: DestinationPhoto, src: DataSource) -> Photo:
@@ -137,6 +207,8 @@ async def summaries(session: AsyncSession, rows: list[Any], with_crowd: bool = T
                 name=d.name,
                 category=d.category,
                 category_label=cats[d.category].label,
+                subcategory=d.subcategory,
+                boundary_type=d.boundary_type,
                 location=GeoPoint(lat=lat, lon=lon),
                 place=places.get(d.place_id) if d.place_id else None,
                 country_code=d.country_code,
@@ -222,6 +294,16 @@ async def destination_detail(
             )
         )
     lat, lon = summary.location.lat, summary.location.lon
+    related = await summaries(session, list(rel_rows))
+    attributions = await attributions_for(
+        session,
+        [d, *(r[0] for r in rel_rows)],
+        source_ids={x for x in (d.description_source_id, d.hours_source_id) if x},
+    )
+    if summary.crowd is not None and summary.crowd.source == "besttime":
+        from app.domains.crowds.besttime import service as besttime
+
+        attributions.append(await besttime.attribution(session))
     return DestinationDetail(
         **summary.model_dump(),
         description=d.description,
@@ -229,10 +311,105 @@ async def destination_detail(
         photos=[photo_out(p, srcs[p.source_id]) for p in photos],
         opening_hours=opening_hours(d, srcs[d.hours_source_id].name if d.hours_source_id else None),
         provenance=attribution(srcs[d.source_id], d.source_url),
-        related=await summaries(session, list(rel_rows)),
+        related=related,
         navigation=Navigation(destination=GeoPoint(lat=lat, lon=lon), geo_uri=f"geo:{lat},{lon}?q={lat},{lon}"),
         in_wishlist=in_wishlist,
         updated_at=d.updated_at,
+        venue=await venue_info(session, d),
+        attributions=attributions,
+    )
+
+
+def _osm_url(ref: str | None) -> str | None:
+    return f"https://www.openstreetmap.org/{ref}" if ref else None
+
+
+def boundary_info(d: Destination) -> BoundaryInfo:
+    return BoundaryInfo(
+        type=d.boundary_type,
+        confidence=d.boundary_confidence,
+        source_ref=d.boundary_source_ref,
+        source_url=_osm_url(d.boundary_source_ref),
+        area_m2=round(d.boundary_area_m2, 1) if d.boundary_area_m2 is not None else None,
+        flags=list(d.boundary_flags or []),
+        updated_at=d.boundary_updated_at,
+    )
+
+
+async def venue_info(session: AsyncSession, d: Destination) -> VenueInfo:
+    refs = (
+        await session.scalars(
+            select(DestinationOsmRef)
+            .where(DestinationOsmRef.destination_id == d.id)
+            .order_by(DestinationOsmRef.role.desc(), DestinationOsmRef.osm_type, DestinationOsmRef.osm_id)
+        )
+    ).all()
+    return VenueInfo(
+        subcategory=d.subcategory,
+        alt_names=list(d.alt_names or []),
+        localized_names=dict(d.localized_names or {}),
+        admin_region=d.admin_region,
+        locality=d.locality,
+        website=d.website,
+        opening_hours_raw=d.opening_hours_raw,
+        osm=[
+            OsmObjectRef(
+                osm_type=r.osm_type,
+                osm_id=r.osm_id,
+                role=r.role,
+                url=f"https://www.openstreetmap.org/{r.osm_type}/{r.osm_id}",
+            )
+            for r in refs
+        ],
+        boundary=boundary_info(d),
+        source_updated_at=d.source_updated_at,
+        last_synced_at=d.last_synced_at,
+    )
+
+
+METRES_PER_DEGREE = 111_320.0
+MAX_FULL_VERTICES = 200_000
+
+
+async def destination_boundary(
+    session: AsyncSession, dest_id: uuid.UUID, detail: str, tolerance_m: float
+) -> DestinationBoundary | None:
+    """GeoJSON boundary. `simplified` applies ST_SimplifyPreserveTopology with an approximate metric tolerance
+    (converted at the equator, so it is finer than requested away from it); the stored source geometry is
+    never modified."""
+    d = await session.scalar(
+        select(Destination)
+        .where(Destination.id == dest_id, Destination.status == "active")
+        .options(defer(Destination.boundary))
+    )
+    if d is None:
+        return None
+    # The geometry of a destination with OSM identity comes from OpenStreetMap, also when the destination itself
+    # was created from another source (e.g. a Wikidata destination enriched by the venue pipeline).
+    src = await _osm_source(session) if d.osm_type is not None else None
+    src = src or await session.get(DataSource, d.source_id)
+    assert src is not None
+    geometry = None
+    vertices = None
+    tol = None
+    if d.boundary_type != "none":
+        g = func.geometry(Destination.boundary)
+        if detail == "simplified":
+            tol = tolerance_m
+            g = func.ST_SimplifyPreserveTopology(g, tolerance_m / METRES_PER_DEGREE)
+        row = (
+            await session.execute(select(func.ST_AsGeoJSON(g, 7), func.ST_NPoints(g)).where(Destination.id == dest_id))
+        ).first()
+        if row and row[0]:
+            geometry, vertices = json.loads(row[0]), int(row[1])
+    return DestinationBoundary(
+        destination_id=d.id,
+        boundary=boundary_info(d),
+        geometry=geometry,
+        detail=detail,  # type: ignore[arg-type]
+        tolerance_m=tol,
+        vertex_count=vertices,
+        attribution=attribution(src, _osm_url(d.boundary_source_ref)),
     )
 
 
@@ -245,9 +422,19 @@ async def nearby(
     after: tuple[float, str] | None = None,
     categories: list[str] | None = None,
     hidden_gems_only: bool = False,
+    bbox: tuple[float, float, float, float] | None = None,
+    report_distance: bool = True,
 ) -> list[Any]:
+    """Nearest first from (lat, lon). With `bbox`, the area filter is the box instead of the radius (map
+    viewport); (lat, lon) is then only the ordering origin, and `report_distance=False` hides the distance."""
     dist = distance_m(Destination.location, lat, lon)
-    q = base_query(lat, lon).where(within_radius(Destination.location, lat, lon, radius_m))
+    if bbox is not None:
+        q = base_query(lat, lon) if report_distance else base_query()
+        q = q.where(func.ST_Intersects(Destination.location, bbox_envelope(*bbox)))
+        if not report_distance:
+            q = q.add_columns(dist.label("order_distance"))
+    else:
+        q = base_query(lat, lon).where(within_radius(Destination.location, lat, lon, radius_m))
     if categories:
         q = q.where(Destination.category.in_(categories))
     if hidden_gems_only:

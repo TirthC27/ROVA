@@ -69,7 +69,38 @@ KEEP = {
     "creator_programme",
     "spatial_ref_sys",
     "deployment_marker",
+    "reward_catalogue",
 }
+# Approved reward catalogue as created by migration 0006 (docs/backend/REWARD_FULFILMENT.md: four fixed codes, only
+# Plus enabled initially, no stock for physical rewards). A demo reset keeps the table (orders reference it) and
+# restores these rows, so stock/enabled/limit changes made while using the demo do not survive a reset.
+REWARD_CATALOGUE = [  # code, title, price, conditions, enabled, stock
+    ("plus", "ROVA Plus", 1500, "One month of ROVA Plus. Existing paid benefits are preserved.", True, None),
+    (
+        "bag",
+        "ROVA Travel Bag",
+        5000,
+        "Olive travel backpack. Shipping address and stock confirmation required.",
+        False,
+        0,
+    ),
+    (
+        "book",
+        "ROVA Travel Book",
+        10000,
+        "Your photos · Up to 25 pages. Review your layout and confirm shipping before production.",
+        False,
+        0,
+    ),
+    (
+        "hotel",
+        "ROVA 1-Night Hotel Stay",
+        20000,
+        "One night at a participating property. Subject to date, occupancy, value limit and manual confirmation.",
+        False,
+        0,
+    ),
+]
 DEMO_SOURCE = dict(
     key="rova-demo-simulation",
     name="ROVA demo (simulated)",
@@ -116,6 +147,23 @@ async def reset(session: AsyncSession) -> None:
     await session.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
     await session.execute(insert(DeploymentMarker).values(id=1, mode="demo").on_conflict_do_nothing())
     await session.execute(update(CreatorProgramme).values(capacity=100, terms_version=DEMO_TERMS, terms_url=None))
+    await restore_reward_catalogue(session)
+
+
+async def restore_reward_catalogue(session: AsyncSession) -> None:
+    """Reset `reward_catalogue` to the migration-defined rows (reference data, never truncated)."""
+    for code, title, price, conditions, enabled, stock in REWARD_CATALOGUE:
+        await session.execute(
+            text("""
+                INSERT INTO reward_catalogue (code, title, price, conditions, enabled, stock, per_user, policy,
+                                              hotel_offer)
+                VALUES (:code, :title, :price, :conditions, :enabled, :stock, NULL, 'append', NULL)
+                ON CONFLICT (code) DO UPDATE SET title = EXCLUDED.title, price = EXCLUDED.price,
+                    conditions = EXCLUDED.conditions, enabled = EXCLUDED.enabled, stock = EXCLUDED.stock,
+                    per_user = NULL, policy = 'append', hotel_offer = NULL
+            """),
+            dict(code=code, title=title, price=price, conditions=conditions, enabled=enabled, stock=stock),
+        )
 
 
 async def _source(session: AsyncSession, key: str, values: dict) -> uuid.UUID:
@@ -403,11 +451,16 @@ async def seed(session: AsyncSession, with_maps: bool = False, build_date: str =
     # Personal history for the returning Plus account. No public review or points award.
     for index, place in enumerate(("Agonda Beach", "Cola Beach")):
         if place in dest_ids:
-            session.add(Footprint(
-                user_id=acc["plus"], destination_id=dest_ids[place],
-                visited_at=utcnow() - timedelta(days=4 + index * 5),
-                location_verified=False, visibility="private", experience_tags=["peaceful"],
-            ))
+            session.add(
+                Footprint(
+                    user_id=acc["plus"],
+                    destination_id=dest_ids[place],
+                    visited_at=utcnow() - timedelta(days=4 + index * 5),
+                    location_verified=False,
+                    visibility="private",
+                    experience_tags=["peaceful"],
+                )
+            )
 
     # Wishlist + alerts for the traveller
     for n in ["Cola Beach", "Agonda Beach", "Dudhsagar Falls", "Cabo de Rama", "Butterfly Beach", "Arambol Beach"]:

@@ -5,6 +5,9 @@ All geometry is WGS84 (SRID 4326) stored as `geography` (distances in metres). A
 
 | Migration | Content |
 |---|---|
+| `0010` remove synthetic country places | Data-only, idempotent, no schema change (`20261225_0010_remove_synthetic_country_places.py`). Deletes `places` rows of source `osm-boundaries` with `source_ref` `relation/-<id>`: stand-in `country` places that older importer versions created from first-level subdivisions when a national relation could not be assembled. Rows still referenced by `destinations`, `map_regions` or `local_awareness_reports` are kept. Development database: 224 → 0 (ES 17, FR 13, IN 35, MY 15, NL 12, PH 82, US 50). The importer no longer creates them (`upsert.py`) and the open-data export excludes them. Downgrade is a no-op (the rows are not recreated). Round trip 0010 → 0007 → head and `alembic check` clean on `rova_test` |
+| `0009` timezone areas | Additive. New `timezone_areas` (IANA timezone polygons, empty after the migration; loaded by `scripts/venue_ingest.py timezones`). No change to existing tables |
+| `0008` venue catalogue | Additive. `destinations` gains OSM identity (`osm_type`, `osm_id`, `osm_version`), `subcategory`, `alt_names`, `localized_names`, `admin_region`, `locality`, `website`, `opening_hours_raw`, boundary (`boundary` geography MULTIPOLYGON, `boundary_type` mapped/associated/none, `boundary_confidence`, `boundary_source_ref`, `boundary_flags`, `boundary_area_m2`, `boundary_updated_at`), sync fields (`source_updated_at`, `last_synced_at`, `last_import_run_id`, `content_hash`, `inactive_reason`) and `crowd_contribution_eligible`; checks keep boundary, type and confidence consistent; index `(country_code, status)`. New `destination_osm_refs`, `venue_ingestion_runs`, schema `venue_staging` (per-run UNLOGGED tables), 19 new categories. Back-fills OSM refs of previously imported OSM destinations so their ids are kept |
 | `0001` initial schema | Extensions, `sensitive` schema, every table, FK, unique/check constraint, GiST and trigram index |
 | `0004` unified location authorization | `user_consents.purpose` `location_contribution` → `location`. Existing `location_contribution` rows are **deleted, not mapped** (granted under a different disclosure; history kept in `audit_events`) |
 | `0003` demo/live + media | `deployment_marker` (demo/live stamp), `data_sources.is_simulated`, provider `demo` allowed for identities / plan products / purchases (only creatable in demo mode), `media_uploads`, `footprint_flags`, `photo_upload_id` on footprints and Local Awareness, flag reason `inappropriate_photo` |
@@ -76,7 +79,10 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `data_sources` | key, kind, license_name, license_url, attribution_text, terms_url, health fields | Every external record references one |
 | `places` | kind, name, admin_name, country_code, location (POINT), boundary (MULTIPOLYGON, nullable), source_id/source_ref | `UNIQUE(source_id, source_ref)`; GiST on location/boundary; trigram on `lower(name)` |
 | `destination_categories` | code, label, theme, similarity_group | Reference data (migration 0002) |
-| `destinations` | name, category, description(+source), location, geofence_radius_m (25-3000), place_id, timezone, opening_hours JSONB (+hours_source_id, hours_verified_at), is_hidden_gem, status, source_id/source_ref/source_url | `UNIQUE(source_id, source_ref)`; `CHECK opening_hours IS NULL OR hours_source_id IS NOT NULL`; GiST; trigram; partial index on hidden gems |
+| `destinations` | name, category, description(+source), location, geofence_radius_m (25-3000), place_id, timezone, opening_hours JSONB (+hours_source_id, hours_verified_at), is_hidden_gem, status, source_id/source_ref/source_url; venue and boundary fields from `0008` (docs/backend/venues/README.md) | `UNIQUE(source_id, source_ref)`; `CHECK opening_hours IS NULL OR hours_source_id IS NOT NULL`; boundary consistency checks; GiST on location; trigram; partial index on hidden gems; `(country_code, status)` |
+| `destination_osm_refs` | (osm_type, osm_id) PK → destination_id, role primary/merged, last_import_run_id | Stable ROVA ids across OSM changes and merges (ADR-B022) |
+| `venue_ingestion_runs` | extract_key, region_key, countries, mode full/update/dry_run, status, source url/sequence/timestamp/bytes/md5, rules_version, stats JSONB, error, heartbeat | One row per pipeline run; latest succeeded run = imported source version |
+| `timezone_areas` | id (`bigint identity`), tzid (varchar 64, IANA id), release (varchar 16, e.g. `2026f`), geom (`geometry(GEOMETRY, 4326)`) | GiST `idx_timezone_areas_geom`. timezone-boundary-builder polygons (ODbL) split with `ST_Subdivide` (255 vertices); one release at a time. A reload replaces all rows in one transaction and is refused, keeping the loaded release, when the file has fewer than 300 zones or a `tzid` unknown to the server's `zoneinfo`. Reference data for `destinations.timezone` (docs/backend/venues/README.md#timezones). Stored as `geometry`, unlike the `geography` columns of the other tables |
 | `destination_photos` | url, thumbnail_url, author, license_name, license_url, attribution_text, source_id/source_ref, source_page_url, position | Author + licence mandatory (NOT NULL) |
 | `local_awareness_categories` | code, label, sort_order, active | transport, expenses, food (approved UI reference) |
 | `local_awareness_reports` | author_user_id, category, place_id, destination_id, location_label, location (snapped ~110 m), title (60), body (280), location_verified, status, up/down/flag counts, valid_until | Status published / hidden_pending_review / removed. Expires after 30 days |
@@ -94,6 +100,9 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `crowd_prediction_models` | destination_id, method, status (ready/insufficient_data/failed_validation), training/holdout windows, holdout_accuracy, baseline_accuracy | Model registry with validation metrics |
 | `crowd_predictions` | model_id, destination_id, window_start, level, confidence | |
 | `crowd_alert_subscriptions` | user_id, destination_id, trigger_level (low/high), last_notified_at/level | `UNIQUE(user_id, destination_id)`; deleted when crowd_alerts consent is revoked |
+| `sensitive.venue_presence` _(migration 0012, Sprint 3)_ | contributor_hash (PK, keyed hash of the account), destination_id, confirmed_at, expires_at, accuracy_band | One current record per account, so one active venue per account. `CHECK expires_at > confirmed_at`. Indexes `(destination_id, expires_at)` and `(expires_at)`. Deleted at expiry (hourly), on withdrawal and on account deletion |
+| `sensitive.presence_events` _(migration 0012)_ | event_hash (PK, keyed hash of the account and event id), contributor_hash, received_at | Duplicate detection only. Holds no venue and no coordinates. Purged after 48 h |
+| `sensitive.contributor_secret_epoch` _(migration 0013)_ | id (always 1), fingerprint, registered_at | Fingerprint of the contributor secret that transient records are keyed under. See geofencing/SECRET_ROTATION.md. Holds no personal data |
 
 ### Offline maps
 
@@ -168,6 +177,21 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `RV001` | creator capacity | 409 `creator_capacity_reached` |
 | `RV002` | self-referral | 422 `self_referral` (checked first in the service) |
 | `RV003` | invalid points reversal | 500 (programming error) |
+
+## Migration 0012 (Sprint 3, implemented on `backend/sprint3-geofencing-heartbeat`)
+
+Contract 0.9.0 §8. Additive only. No change to `destinations` and no data rewrite. Canonical venue IDs are untouched.
+
+| Table / column | Notes |
+|---|---|
+| `user_consents.age_confirmed` | Nullable boolean on the location row. Set by the 18+ self-declaration. Cleared on withdrawal |
+| `sensitive.venue_presence` | See the crowds table above |
+| `sensitive.presence_events` | See the crowds table above |
+| `sensitive.contributor_secret_epoch` | See the crowds table above |
+
+Downgrade drops the two tables and the column. Migration checks: `alembic upgrade head`, `downgrade base`, `upgrade head`,
+`alembic check`, all against PostgreSQL with PostGIS. Run on a scratch database on 2026-12-26 (head `30a380b`): passed. The load measurements used a copy of the restored
+catalogue migrated from `0011` to `0012` (`measurements.md`, environment).
 
 ## Added in 0003
 

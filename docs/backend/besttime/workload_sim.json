@@ -1,0 +1,905 @@
+{
+ "note": "100-MAU month through the real API, ledger and cache with a mocked provider (0 BestTime credits). Seeds 1-3; qn_per_user 0 and 3.",
+ "runs": [
+  {
+   "scenario": "concentrated",
+   "simulated": true,
+   "venues_in_pool": 40,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 40,
+   "distinct_venue_hours_with_live_demand": 542,
+   "quiet_nearby_requests": 0,
+   "quiet_nearby_upstream_calls": 0,
+   "supported_venues": 31,
+   "live_venues": 5,
+   "upstream_calls": {
+    "forecast_new": 40,
+    "live": 233,
+    "forecast_refresh": 20
+   },
+   "upstream_calls_total": 293,
+   "credits_by_operation": {
+    "forecast_new": 71,
+    "forecast_refresh": 40,
+    "live": 233
+   },
+   "credits_total": 344,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 1876,
+   "credits_avoided_pct": 84.5,
+   "requests_total": 810,
+   "requests_served_without_upstream": 517,
+   "cache_hit_ratio": 0.638,
+   "counters": {
+    "forecast_refresh": {
+     "cache_hits": 151,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 146,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 252,
+     "cache_misses": 233,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:live_unavailable": 448,
+    "unavailable:unsupported_venue": 115,
+    "estimated": 37
+   },
+   "latency_ms_cached_median": 8.26,
+   "latency_ms_uncached_median_mocked": 17.89,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 1,
+   "qn_per_user": 0
+  },
+  {
+   "scenario": "dispersed",
+   "simulated": true,
+   "venues_in_pool": 500,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 363,
+   "distinct_venue_hours_with_live_demand": 598,
+   "quiet_nearby_requests": 0,
+   "quiet_nearby_upstream_calls": 0,
+   "supported_venues": 212,
+   "live_venues": 58,
+   "upstream_calls": {
+    "forecast_new": 363,
+    "live": 350,
+    "forecast_refresh": 13
+   },
+   "upstream_calls_total": 726,
+   "credits_by_operation": {
+    "forecast_new": 575,
+    "forecast_refresh": 26,
+    "live": 350
+   },
+   "credits_total": 951,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 1269,
+   "credits_avoided_pct": 57.2,
+   "requests_total": 810,
+   "requests_served_without_upstream": 84,
+   "cache_hit_ratio": 0.104,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 185,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 2,
+     "cache_misses": 350,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 110,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:live_unavailable": 247,
+    "unavailable:unsupported_venue": 248,
+    "estimated": 105
+   },
+   "latency_ms_cached_median": 7.09,
+   "latency_ms_uncached_median_mocked": 20.01,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 1,
+   "qn_per_user": 0
+  },
+  {
+   "scenario": "concentrated",
+   "simulated": true,
+   "venues_in_pool": 40,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 38,
+   "distinct_venue_hours_with_live_demand": 554,
+   "quiet_nearby_requests": 0,
+   "quiet_nearby_upstream_calls": 0,
+   "supported_venues": 26,
+   "live_venues": 7,
+   "upstream_calls": {
+    "forecast_new": 38,
+    "live": 192,
+    "forecast_refresh": 15
+   },
+   "upstream_calls_total": 245,
+   "credits_by_operation": {
+    "forecast_new": 64,
+    "forecast_refresh": 30,
+    "live": 192
+   },
+   "credits_total": 286,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 1934,
+   "credits_avoided_pct": 87.1,
+   "requests_total": 810,
+   "requests_served_without_upstream": 565,
+   "cache_hit_ratio": 0.698,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 268,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 201,
+     "cache_misses": 192,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 124,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:unsupported_venue": 207,
+    "unavailable:live_unavailable": 352,
+    "estimated": 41
+   },
+   "latency_ms_cached_median": 7.92,
+   "latency_ms_uncached_median_mocked": 17.99,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 2,
+   "qn_per_user": 0
+  },
+  {
+   "scenario": "dispersed",
+   "simulated": true,
+   "venues_in_pool": 500,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 343,
+   "distinct_venue_hours_with_live_demand": 597,
+   "quiet_nearby_requests": 0,
+   "quiet_nearby_upstream_calls": 0,
+   "supported_venues": 200,
+   "live_venues": 72,
+   "upstream_calls": {
+    "forecast_new": 343,
+    "live": 344,
+    "forecast_refresh": 10
+   },
+   "upstream_calls_total": 697,
+   "credits_by_operation": {
+    "forecast_new": 543,
+    "forecast_refresh": 20,
+    "live": 344
+   },
+   "credits_total": 907,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 1313,
+   "credits_avoided_pct": 59.1,
+   "requests_total": 810,
+   "requests_served_without_upstream": 113,
+   "cache_hit_ratio": 0.14,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 200,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 109,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 6,
+     "cache_misses": 344,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:unsupported_venue": 250,
+    "unavailable:live_unavailable": 233,
+    "estimated": 117
+   },
+   "latency_ms_cached_median": 7.22,
+   "latency_ms_uncached_median_mocked": 19.79,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 2,
+   "qn_per_user": 0
+  },
+  {
+   "scenario": "concentrated",
+   "simulated": true,
+   "venues_in_pool": 40,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 40,
+   "distinct_venue_hours_with_live_demand": 548,
+   "quiet_nearby_requests": 0,
+   "quiet_nearby_upstream_calls": 0,
+   "supported_venues": 18,
+   "live_venues": 1,
+   "upstream_calls": {
+    "forecast_new": 40,
+    "live": 146,
+    "forecast_refresh": 11
+   },
+   "upstream_calls_total": 197,
+   "credits_by_operation": {
+    "forecast_new": 58,
+    "forecast_refresh": 22,
+    "live": 146
+   },
+   "credits_total": 226,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 1994,
+   "credits_avoided_pct": 89.8,
+   "requests_total": 810,
+   "requests_served_without_upstream": 613,
+   "cache_hit_ratio": 0.757,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 359,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 97,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 176,
+     "cache_misses": 146,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:live_unavailable": 318,
+    "unavailable:unsupported_venue": 278,
+    "estimated": 4
+   },
+   "latency_ms_cached_median": 7.68,
+   "latency_ms_uncached_median_mocked": 17.71,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 3,
+   "qn_per_user": 0
+  },
+  {
+   "scenario": "dispersed",
+   "simulated": true,
+   "venues_in_pool": 500,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 344,
+   "distinct_venue_hours_with_live_demand": 598,
+   "quiet_nearby_requests": 0,
+   "quiet_nearby_upstream_calls": 0,
+   "supported_venues": 222,
+   "live_venues": 66,
+   "upstream_calls": {
+    "forecast_new": 344,
+    "live": 362,
+    "forecast_refresh": 13
+   },
+   "upstream_calls_total": 719,
+   "credits_by_operation": {
+    "forecast_new": 566,
+    "forecast_refresh": 26,
+    "live": 362
+   },
+   "credits_total": 954,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 1266,
+   "credits_avoided_pct": 57.0,
+   "requests_total": 810,
+   "requests_served_without_upstream": 91,
+   "cache_hit_ratio": 0.112,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 196,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 112,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 6,
+     "cache_misses": 362,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:live_unavailable": 256,
+    "unavailable:unsupported_venue": 232,
+    "estimated": 112
+   },
+   "latency_ms_cached_median": 7.21,
+   "latency_ms_uncached_median_mocked": 20.82,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 3,
+   "qn_per_user": 0
+  },
+  {
+   "scenario": "concentrated",
+   "simulated": true,
+   "venues_in_pool": 40,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 40,
+   "distinct_venue_hours_with_live_demand": 542,
+   "quiet_nearby_requests": 161,
+   "quiet_nearby_upstream_calls": 147,
+   "supported_venues": 24,
+   "live_venues": 6,
+   "upstream_calls": {
+    "forecast_new": 40,
+    "live": 307,
+    "forecast_refresh": 19
+   },
+   "upstream_calls_total": 366,
+   "credits_by_operation": {
+    "forecast_new": 64,
+    "forecast_refresh": 38,
+    "live": 307
+   },
+   "credits_total": 409,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 1811,
+   "credits_avoided_pct": 81.6,
+   "requests_total": 810,
+   "requests_served_without_upstream": 444,
+   "cache_hit_ratio": 0.548,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 474,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 503,
+     "cache_misses": 307,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 136,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:live_unavailable": 390,
+    "unavailable:unsupported_venue": 158,
+    "estimated": 52
+   },
+   "latency_ms_cached_median": 8.4,
+   "latency_ms_uncached_median_mocked": 18.03,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 1,
+   "qn_per_user": 3
+  },
+  {
+   "scenario": "dispersed",
+   "simulated": true,
+   "venues_in_pool": 500,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 451,
+   "distinct_venue_hours_with_live_demand": 598,
+   "quiet_nearby_requests": 161,
+   "quiet_nearby_upstream_calls": 455,
+   "supported_venues": 257,
+   "live_venues": 69,
+   "upstream_calls": {
+    "forecast_new": 451,
+    "live": 583,
+    "forecast_refresh": 23
+   },
+   "upstream_calls_total": 1057,
+   "credits_by_operation": {
+    "forecast_new": 708,
+    "forecast_refresh": 46,
+    "live": 583
+   },
+   "credits_total": 1337,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 883,
+   "credits_avoided_pct": 39.8,
+   "requests_total": 810,
+   "requests_served_without_upstream": -247,
+   "cache_hit_ratio": -0.305,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 452,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 100,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 103,
+     "cache_misses": 583,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:live_unavailable": 252,
+    "unavailable:unsupported_venue": 260,
+    "estimated": 88
+   },
+   "latency_ms_cached_median": 6.98,
+   "latency_ms_uncached_median_mocked": 19.0,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 1,
+   "qn_per_user": 3
+  },
+  {
+   "scenario": "concentrated",
+   "simulated": true,
+   "venues_in_pool": 40,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 40,
+   "distinct_venue_hours_with_live_demand": 554,
+   "quiet_nearby_requests": 174,
+   "quiet_nearby_upstream_calls": 141,
+   "supported_venues": 21,
+   "live_venues": 7,
+   "upstream_calls": {
+    "forecast_new": 40,
+    "live": 251,
+    "forecast_refresh": 13
+   },
+   "upstream_calls_total": 304,
+   "credits_by_operation": {
+    "forecast_new": 61,
+    "forecast_refresh": 26,
+    "live": 251
+   },
+   "credits_total": 338,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 1882,
+   "credits_avoided_pct": 84.8,
+   "requests_total": 810,
+   "requests_served_without_upstream": 506,
+   "cache_hit_ratio": 0.625,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 663,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 113,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 449,
+     "cache_misses": 251,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:unsupported_venue": 254,
+    "unavailable:live_unavailable": 308,
+    "estimated": 38
+   },
+   "latency_ms_cached_median": 8.01,
+   "latency_ms_uncached_median_mocked": 17.6,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 2,
+   "qn_per_user": 3
+  },
+  {
+   "scenario": "dispersed",
+   "simulated": true,
+   "venues_in_pool": 500,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 440,
+   "distinct_venue_hours_with_live_demand": 597,
+   "quiet_nearby_requests": 174,
+   "quiet_nearby_upstream_calls": 540,
+   "supported_venues": 273,
+   "live_venues": 83,
+   "upstream_calls": {
+    "forecast_new": 440,
+    "live": 665,
+    "forecast_refresh": 24
+   },
+   "upstream_calls_total": 1129,
+   "credits_by_operation": {
+    "forecast_new": 713,
+    "forecast_refresh": 48,
+    "live": 665
+   },
+   "credits_total": 1426,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 794,
+   "credits_avoided_pct": 35.8,
+   "requests_total": 810,
+   "requests_served_without_upstream": -319,
+   "cache_hit_ratio": -0.394,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 432,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 97,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 123,
+     "cache_misses": 665,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:unsupported_venue": 260,
+    "unavailable:live_unavailable": 241,
+    "estimated": 99
+   },
+   "latency_ms_cached_median": 7.13,
+   "latency_ms_uncached_median_mocked": 18.77,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 2,
+   "qn_per_user": 3
+  },
+  {
+   "scenario": "concentrated",
+   "simulated": true,
+   "venues_in_pool": 40,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 40,
+   "distinct_venue_hours_with_live_demand": 548,
+   "quiet_nearby_requests": 180,
+   "quiet_nearby_upstream_calls": 201,
+   "supported_venues": 20,
+   "live_venues": 4,
+   "upstream_calls": {
+    "forecast_new": 40,
+    "live": 356,
+    "forecast_refresh": 17
+   },
+   "upstream_calls_total": 413,
+   "credits_by_operation": {
+    "forecast_new": 60,
+    "forecast_refresh": 34,
+    "live": 356
+   },
+   "credits_total": 450,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 1770,
+   "credits_avoided_pct": 79.7,
+   "requests_total": 810,
+   "requests_served_without_upstream": 397,
+   "cache_hit_ratio": 0.49,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 687,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 355,
+     "cache_misses": 356,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 96,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:live_unavailable": 232,
+    "unavailable:unsupported_venue": 288,
+    "estimated": 80
+   },
+   "latency_ms_cached_median": 7.6,
+   "latency_ms_uncached_median_mocked": 17.69,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 3,
+   "qn_per_user": 3
+  },
+  {
+   "scenario": "dispersed",
+   "simulated": true,
+   "venues_in_pool": 500,
+   "users_requesting_crowd": 60,
+   "crowd_lookups": 600,
+   "typical_week_opens": 210,
+   "unique_venues_requested": 456,
+   "distinct_venue_hours_with_live_demand": 598,
+   "quiet_nearby_requests": 180,
+   "quiet_nearby_upstream_calls": 535,
+   "supported_venues": 279,
+   "live_venues": 74,
+   "upstream_calls": {
+    "forecast_new": 456,
+    "live": 678,
+    "forecast_refresh": 27
+   },
+   "upstream_calls_total": 1161,
+   "credits_by_operation": {
+    "forecast_new": 735,
+    "forecast_refresh": 54,
+    "live": 678
+   },
+   "credits_total": 1467,
+   "naive_credits_no_cache": 2220,
+   "credits_avoided": 753,
+   "credits_avoided_pct": 33.9,
+   "requests_total": 810,
+   "requests_served_without_upstream": -351,
+   "cache_hit_ratio": -0.433,
+   "counters": {
+    "forecast_new": {
+     "cache_hits": 0,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 414,
+     "blocked_circuit": 0
+    },
+    "live": {
+     "cache_hits": 124,
+     "cache_misses": 678,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    },
+    "forecast_refresh": {
+     "cache_hits": 111,
+     "cache_misses": 0,
+     "deduplicated": 0,
+     "blocked_budget": 0,
+     "blocked_cooldown": 0,
+     "blocked_circuit": 0
+    }
+   },
+   "response_status": {
+    "unavailable:live_unavailable": 267,
+    "unavailable:unsupported_venue": 236,
+    "estimated": 97
+   },
+   "latency_ms_cached_median": 7.22,
+   "latency_ms_uncached_median_mocked": 18.99,
+   "assumptions": {
+    "mau": 100,
+    "crowd_share": 0.6,
+    "lookups_per_user": 10,
+    "week_share": 0.35,
+    "supported_share": 0.6,
+    "live_share": 0.3
+   },
+   "seed": 3,
+   "qn_per_user": 3
+  }
+ ]
+}

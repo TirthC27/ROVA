@@ -7,6 +7,7 @@ import com.rova.core.model.AccountPreferences
 import com.rova.core.model.AppNotification
 import com.rova.core.model.Area
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.CommunityExperienceSummary
 import com.rova.core.model.CommunityFootprint
 import com.rova.core.model.CommunityFootprintSort
@@ -19,11 +20,10 @@ import com.rova.core.model.CreatorOverview
 import com.rova.core.model.CreatorRewards
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
-import com.rova.core.model.CrowdObservation
-import com.rova.core.model.CrowdObservationReceipt
 import com.rova.core.model.DataExport
 import com.rova.core.model.Destination
 import com.rova.core.model.DestinationSummary
@@ -153,7 +153,16 @@ interface CrowdRepository {
     suspend fun heatmap(bounds: GeoBounds): DataResult<List<CrowdHeatCell>>
 
     /** GET /quiet-nearby. Uses [referenceDestinationId] when given, otherwise the area's coordinates. */
-    suspend fun quietNearby(area: AreaSelection, referenceDestinationId: EntityId? = null): DataResult<QuietNearbyResult>
+    suspend fun quietNearby(area: AreaSelection, referenceDestinationId: EntityId?, fetch: CrowdFetch): DataResult<QuietNearbyResult>
+
+    /**
+     * `fetch=demand` for the one destination the user opened: the server may spend provider credits.
+     * Every other read is cache-only.
+     */
+    suspend fun requestCondition(destinationId: EntityId): DataResult<CrowdCondition>
+
+    /** Null when there is nothing to show (disabled, below threshold or unknown). */
+    suspend fun communityPresence(destinationId: EntityId): DataResult<CommunityBand?>
 
     /** GET /crowds/predictions (Plus). 403 plus_required maps to RovaError.Forbidden. */
     suspend fun forecast(destinationId: EntityId, day: PredictionDay = PredictionDay.TODAY): DataResult<CrowdForecast>
@@ -162,14 +171,6 @@ interface CrowdRepository {
     /** POST /crowd-alerts. [threshold] must be LOW or HIGH; other levels fail without a request. */
     suspend fun subscribeAlert(destinationId: EntityId, threshold: CrowdLevel): DataResult<CrowdAlertSubscription>
     suspend fun unsubscribeAlert(subscriptionId: EntityId): DataResult<Unit>
-}
-
-/**
- * POST /crowds/observations: opt-in anonymous contributions (`location_contribution` consent).
- * Batches of 1..20 fixes, accuracy within 100 m, at most 10 minutes old.
- */
-interface CrowdContributionRepository {
-    suspend fun submit(observations: List<CrowdObservation>): DataResult<CrowdObservationReceipt>
 }
 
 /** /local-awareness: community tips with votes and flags (ADR-B011). */

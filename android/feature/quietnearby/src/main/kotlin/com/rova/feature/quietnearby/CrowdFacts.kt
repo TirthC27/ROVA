@@ -4,8 +4,10 @@ import com.rova.core.model.ConfidenceLevel
 import com.rova.core.model.CrowdBasis
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdDisplayState
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.Photo
+import com.rova.core.model.displayState
 import java.time.Instant
 
 /**
@@ -24,12 +26,16 @@ data class CrowdFacts(
     val stale: Boolean,
     /** Server reason code when unavailable (for example `insufficient_sample`). */
     val unavailableReason: String?,
+    /** What to say; [level] is its current level. */
+    val state: CrowdDisplayState = CrowdDisplayState.Unavailable,
 )
 
 fun crowdFacts(condition: CrowdCondition?, now: Instant = Instant.now()): CrowdFacts {
-    val usable = condition?.isUsable == true
+    val state = condition.displayState(now)
+    val usable = state.currentLevel != null
     return CrowdFacts(
-        level = if (usable) condition!!.level else null,
+        level = state.currentLevel,
+        state = state,
         classification = condition?.classification,
         simulated = condition?.basis == CrowdBasis.SIMULATED,
         confidence = if (usable) condition!!.confidence else null,

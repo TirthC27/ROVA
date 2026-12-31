@@ -19,7 +19,26 @@ enum class ConfidenceLevel { LOW, MEDIUM, HIGH }
 
 /** Evidence behind a crowd value (contract `CrowdCondition.basis`). */
 /** [SIMULATED] only on a demo backend (0.3.0); the UI labels it as simulated, never as measured. */
-enum class CrowdBasis { AUTHORIZED_SOURCE, ROVA_CONTRIBUTOR_SAMPLE, HISTORICAL_MODEL, SIMULATED }
+enum class CrowdBasis { AUTHORIZED_SOURCE, ROVA_CONTRIBUTOR_SAMPLE, HISTORICAL_MODEL, SIMULATED, PROVIDER_LIVE }
+
+/** Where a crowd value comes from (contract `CrowdCondition.source`). */
+enum class CrowdSource { ROVA, BESTTIME }
+
+/** The usual pattern for the current venue-local hour (contract `TypicalNow`, 0.10.0). Never current. */
+data class TypicalNow(
+    val level: CrowdLevel,
+    /** 1-100, relative to this venue. Not a visitor count. */
+    val relativeBusyness: Int,
+    val hourStart: Instant,
+    val validUntil: Instant,
+    val retrievedAt: Instant,
+)
+
+/** `GET /crowds/conditions` and `/quiet-nearby` `fetch`: only [DEMAND] may make the server call its provider. */
+enum class CrowdFetch { CACHE, DEMAND }
+
+/** Banded number of participating ROVA users (contract `CommunityPresence`). Never a total crowd. */
+enum class CommunityBand { FROM_10, FROM_25, FROM_100 }
 
 /**
  * Crowd condition for a place at a point in time.
@@ -41,6 +60,12 @@ data class CrowdCondition(
     val estimatedVisitors: Int? = null,
     /** Why data is unavailable, e.g. `insufficient_sample`, `no_recent_data`, `stale`. */
     val unavailableReason: String? = null,
+    val source: CrowdSource? = null,
+    /** 1-100, relative to this venue. Not a visitor count. */
+    val relativeBusyness: Int? = null,
+    val retrievedAt: Instant? = null,
+    /** Only when unavailable; never a current value. */
+    val typical: TypicalNow? = null,
 ) {
     val isUsable: Boolean
         get() = classification != CrowdClassification.UNAVAILABLE && level != CrowdLevel.UNKNOWN
@@ -70,6 +95,63 @@ data class CrowdCondition(
         fun unavailable(destinationId: EntityId?, reason: String?): CrowdCondition =
             Unavailable.copy(destinationId = destinationId, unavailableReason = reason)
     }
+}
+
+/** What a surface may say about a place's crowd at one moment. Every surface renders from this. */
+sealed interface CrowdDisplayState {
+    /** Fresh provider live reading. */
+    data class Live(val level: CrowdLevel) : CrowdDisplayState
+
+    /** Usual pattern for this hour. [liveTemporarilyUnavailable] adds that note. */
+    data class Typical(val level: CrowdLevel, val liveTemporarilyUnavailable: Boolean = false) : CrowdDisplayState
+
+    /** A current ROVA value (observed, estimated, predicted or simulated). */
+    data class Rova(val level: CrowdLevel) : CrowdDisplayState
+
+    /** The provider says the place is closed now. */
+    data object Closed : CrowdDisplayState
+
+    /** Derived from the typical week: not a current state. */
+    data object TypicallyClosed : CrowdDisplayState
+    data object TemporarilyUnavailable : CrowdDisplayState
+    data object Unavailable : CrowdDisplayState
+
+    /** The only level that may colour a pin or meter as current. */
+    val currentLevel: CrowdLevel?
+        get() = when (this) {
+            is Live -> level
+            is Rova -> level
+            else -> null
+        }
+}
+
+private val TEMPORARY_REASONS = setOf("provider_outage", "budget_limited", "request_limited", "pending", "provider_error")
+
+/** An expired condition never reads as current; its typical pattern lasts until its own `valid_until`. */
+fun CrowdCondition?.displayState(now: Instant = Instant.now()): CrowdDisplayState {
+    if (this == null) return CrowdDisplayState.Unavailable
+    val expired = validUntil != null && !validUntil.isAfter(now)
+    if (!expired && isUsable) {
+        return if (basis == CrowdBasis.PROVIDER_LIVE) CrowdDisplayState.Live(level) else CrowdDisplayState.Rova(level)
+    }
+    if (classification != CrowdClassification.UNAVAILABLE) return CrowdDisplayState.Unavailable
+    val temporary = !expired && unavailableReason in TEMPORARY_REASONS
+    val usual = typical?.takeIf { it.validUntil.isAfter(now) && it.level != CrowdLevel.UNKNOWN }
+    return when {
+        usual != null -> CrowdDisplayState.Typical(usual.level, temporary)
+        expired -> CrowdDisplayState.Unavailable
+        temporary -> CrowdDisplayState.TemporarilyUnavailable
+        unavailableReason == "closed" -> CrowdDisplayState.Closed
+        unavailableReason == "typically_closed" -> CrowdDisplayState.TypicallyClosed
+        else -> CrowdDisplayState.Unavailable
+    }
+}
+
+/** Whether "BestTime.app" must be credited next to [displayState]. */
+fun CrowdCondition?.creditsBestTime(now: Instant = Instant.now()): Boolean = when (displayState(now)) {
+    is CrowdDisplayState.Live, is CrowdDisplayState.Typical -> true
+    CrowdDisplayState.Closed, CrowdDisplayState.TypicallyClosed -> this?.source == CrowdSource.BESTTIME
+    else -> false
 }
 
 /** How a quieter alternative was verified (contract `QuietAlternative.verification`). */
@@ -116,6 +198,8 @@ data class QuietNearbyResult(
     val originDestinationId: EntityId? = null,
     val originCrowd: CrowdCondition? = null,
     val availability: QuietNearbyAvailability = QuietNearbyAvailability.NO_CANDIDATES,
+    /** Distinct data sources of the origin and the alternatives (contract 0.7.0 `attributions`). */
+    val attributions: List<Attribution> = emptyList(),
 )
 
 /** Plus-only crowd prediction for a future time window. */
@@ -182,11 +266,3 @@ data class CrowdAlertSubscription(
     val createdAt: Instant? = null,
     val lastNotifiedAt: Instant? = null,
 )
-
-/** One opted-in location fix for `POST /crowds/observations`. Never logged. */
-data class CrowdObservation(val coordinates: Coordinates, val accuracyMeters: Double, val observedAt: Instant) {
-    override fun toString(): String = "CrowdObservation(<redacted>)"
-}
-
-/** Contract `ObservationResult`. Discarded fixes are not stored by the server. */
-data class CrowdObservationReceipt(val accepted: Int, val discarded: Int)

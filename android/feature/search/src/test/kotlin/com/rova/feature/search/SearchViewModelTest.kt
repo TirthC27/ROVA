@@ -9,6 +9,7 @@ import com.rova.core.data.repository.UserPreferencesRepository
 import com.rova.core.model.Appearance
 import com.rova.core.model.Area
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.Attribution
 import com.rova.core.model.Coordinates
 import com.rova.core.model.OnboardingProgress
 import com.rova.core.model.Page
@@ -110,6 +111,21 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `server attributions of all loaded pages are kept for the credit`() = runTest(main.testDispatcher) {
+        val osm = Attribution("OpenStreetMap", "ODbL 1.0", null, "© OpenStreetMap contributors", null)
+        val wikidata = Attribution("Wikidata", "CC0 1.0", null, "Data from Wikidata", null)
+        repo.pages = mapOf(null to ("c1" to listOf("a")), "c1" to (null to listOf("b")))
+        repo.attributions = mapOf(null to listOf(osm), "c1" to listOf(osm, wikidata))
+        val vm = vm()
+        vm.onQueryChange("cola")
+        advanceUntilIdle()
+        assertEquals(listOf(osm), (vm.state.value.results as UiState.Content).data.attributions)
+        vm.loadMore()
+        advanceUntilIdle()
+        assertEquals(listOf(osm, wikidata), (vm.state.value.results as UiState.Content).data.attributions)
+    }
+
+    @Test
     fun `empty and offline results map to states`() = runTest(main.testDispatcher) {
         repo.pages = mapOf(null to (null to emptyList()))
         val vm = vm()
@@ -153,6 +169,7 @@ class SearchViewModelTest {
         var cancelled = 0
         var failure: RovaError? = null
         var pages: Map<String?, Pair<String?, List<String>>>? = null
+        var attributions: Map<String?, List<Attribution>> = emptyMap()
 
         override suspend fun search(query: String, near: Coordinates?, cursor: String?, type: SearchType): DataResult<Page<SearchResult>> {
             queries += query
@@ -170,7 +187,9 @@ class SearchViewModelTest {
             failure?.let { return DataResult.Failure(it) }
             val page = pages?.get(cursor)
             val ids = page?.second ?: listOf("$query-1")
-            return DataResult.Success(Page(ids.map { id -> SearchResult(SearchResultKind.DESTINATION, id, id, null, null, null) }, page?.first))
+            return DataResult.Success(
+                Page(ids.map { id -> SearchResult(SearchResultKind.DESTINATION, id, id, null, null, null) }, page?.first, attributions[cursor].orEmpty()),
+            )
         }
     }
 }

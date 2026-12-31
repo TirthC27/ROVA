@@ -31,6 +31,7 @@ import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.SearchResult
 import com.rova.core.navigation.SearchPurpose
 import com.rova.core.ui.UiStateContent
+import com.rova.core.ui.VenueDataCredit
 
 @Composable
 fun SearchRouteScreen(
@@ -97,6 +98,10 @@ fun SearchScreen(
                                 }
                                 LaunchedEffect(data.items.size) { if (!data.loadMoreFailed) onLoadMore() }
                             }
+                        }
+                        // Results list OSM-derived venues and places without a map (B-31).
+                        if (data.items.isNotEmpty()) {
+                            item(key = "venue-data-credit") { VenueDataCredit(Modifier.fillMaxWidth(), attributions = data.attributions) }
                         }
                     }
                 }

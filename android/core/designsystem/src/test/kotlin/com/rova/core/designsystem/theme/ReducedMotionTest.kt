@@ -19,6 +19,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import androidx.test.core.app.ApplicationProvider
+import com.rova.core.designsystem.component.ProgressDotReachedWidth
+import com.rova.core.designsystem.component.ProgressDotUpcomingWidth
 import com.rova.core.designsystem.component.RovaProgressDots
 import com.rova.core.designsystem.component.RovaSkeleton
 import com.rova.core.designsystem.component.progressDotTestTag
@@ -88,7 +90,7 @@ class ReducedMotionTest {
 
     @Test
     fun progressDotsJumpToTheEndStateUnderReducedMotion() {
-        assertEquals(12f, activeDotWidthAfterFewFrames(reducedMotion = true), 0.01f)
+        assertEquals(REACHED, activeDotWidthAfterFewFrames(reducedMotion = true), 0.01f)
     }
 
     @Test
@@ -120,12 +122,21 @@ class ReducedMotionTest {
     fun progressDotsAnimateWithoutReducedMotion() {
         val widthAfterFewFrames = activeDotWidthAfterFewFrames(reducedMotion = false)
         assertTrue(
-            "expected an in-progress width between 10 and 12 dp, was $widthAfterFewFrames",
-            widthAfterFewFrames > 10.01f && widthAfterFewFrames < 11.99f,
+            "expected an in-progress width strictly between $UPCOMING and $REACHED dp, was $widthAfterFewFrames",
+            widthAfterFewFrames > UPCOMING + 0.01f && widthAfterFewFrames < REACHED - 0.01f,
         )
         composeRule.mainClock.advanceTimeBy(1_000)
         val settled = composeRule.onNodeWithTag(progressDotTestTag(1), useUnmergedTree = true).getUnclippedBoundsInRoot().width
-        assertEquals(12f, settled.value, 0.01f)
+        assertEquals(REACHED, settled.value, 0.01f)
+    }
+
+    private companion object {
+        // End-state widths of the node that becomes active (index 1): upcoming before, reached after.
+        // They come from the component because the node design is owned by the setup stepper spec
+        // (screen-specs/auth-setup.md, changed from a 8/24 dp pill in 7849aaa); this test checks
+        // ADR-A106 (snap under reduced motion, tween otherwise), not the node size.
+        val UPCOMING = ProgressDotUpcomingWidth.value
+        val REACHED = ProgressDotReachedWidth.value
     }
 
     /**
@@ -141,6 +152,9 @@ class ReducedMotionTest {
             }
         }
         composeRule.waitForIdle()
+        val before = composeRule.onNodeWithTag(progressDotTestTag(1), useUnmergedTree = true)
+            .getUnclippedBoundsInRoot().width.value
+        assertEquals("node 1 starts as upcoming", UPCOMING, before, 0.01f)
         composeRule.mainClock.autoAdvance = false
         active = 1
         // The test thread writes outside a composition; publish the change to the recomposer.

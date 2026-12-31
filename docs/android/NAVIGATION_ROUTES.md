@@ -50,8 +50,9 @@ Auth column: **Public** means no account is needed. **Account** means a ROVA ses
 | `WishlistRoute` | none | feature/wishlist | Profile, QuietNearby (saved places) | Destination | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `NotificationsRoute` | none | feature/notifications | Main header bell, deep link | validated deep-link targets, NotificationPreferences | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `NotificationPreferencesRoute` | none | feature/notifications | Notifications, Settings | back | Account | IMPLEMENTED (Agent 2 batch 3) |
-| `SettingsRoute` | none | feature/settings | Profile | Privacy, Intro (replay), OfflineStorage, NotificationPreferences, SignIn (after logout) | Account | IMPLEMENTED (Agent 2 batch 3) |
+| `SettingsRoute` | none | feature/settings | Profile | Privacy, OpenDataLicences, Intro (replay), OfflineStorage, NotificationPreferences, SignIn (after logout) | Account | IMPLEMENTED (Agent 2 batch 3) |
 | `PrivacyRoute` | none | feature/settings | Settings | back | Account | IMPLEMENTED (Agent 2 batch 3) |
+| `OpenDataLicencesRoute` | none | feature/settings | Settings "Open data & licences" (About section) | OSM copyright, ODbL and timezone-boundary-builder pages in the browser; ROVA open-data URL once `OpenDataAttribution.ROVA_OPEN_DATA_URL` is set ("Publication pending" while empty) | Public (reached through Settings) | IMPLEMENTED (B-31, 2026-12-25) |
 | `HelpSupportRoute` | none | feature/support | Profile | email intent (configured address only) | Public | IMPLEMENTED (Agent 2 batch 3) |
 | `PlusUpgradeRoute` (dialog) | `feature`: a PlusFeature name | feature/plus | Any locked Plus entry point | PlusPlans, TripPass | Account | IMPLEMENTED |
 | `PlusPlansRoute` (dialog) | none | feature/plus | PlusUpgrade, Profile banner | Play purchase flow (feature/billing) | Account | IMPLEMENTED |

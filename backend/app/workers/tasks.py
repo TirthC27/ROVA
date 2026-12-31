@@ -16,9 +16,10 @@ from app.core.jobs import handler
 from app.core.models import IdempotencyKey, Job
 from app.domains.billing.models import Entitlement, Purchase
 from app.domains.creators.service import evaluate_rewards
-from app.domains.crowds import engine
+from app.domains.crowds import engine, presence
 from app.domains.crowds.models import CrowdAggregate
 from app.domains.discovery import ingestion as _ingestion  # noqa: F401  (registers ingest_wikidata)
+from app.domains.discovery.models import Destination
 from app.domains.notifications import service as _notifications  # noqa: F401  (registers push_send)
 from app.domains.users.models import RefreshToken, UsedIdToken
 
@@ -41,7 +42,7 @@ async def crowd_alerts(session: AsyncSession, _: dict[str, Any]) -> None:
 
 @handler("crowd_purge")
 async def crowd_purge(session: AsyncSession, _: dict[str, Any]) -> None:
-    n = await engine.purge_observations(session)
+    n = await engine.purge_observations(session) + await presence.purge_expired(session)
     # Aggregates are kept 400 days (enough for seasonal models), then dropped.
     await session.execute(delete(CrowdAggregate).where(CrowdAggregate.window_start < utcnow() - timedelta(days=400)))
     log.info("crowd_purge", extra={"job": "crowd_purge", "error_code": f"deleted={n}"})
@@ -112,6 +113,34 @@ async def housekeeping(session: AsyncSession, _: dict[str, Any]) -> None:
     await session.execute(delete(UsedIdToken).where(UsedIdToken.expires_at < now))
     await session.execute(delete(RefreshToken).where(RefreshToken.expires_at < now - timedelta(days=7)))
     await session.execute(delete(Job).where(Job.status == "succeeded", Job.finished_at < now - timedelta(days=7)))
+
+
+@handler("besttime_housekeeping")
+async def besttime_housekeeping(session: AsyncSession, _: dict[str, Any]) -> None:
+    from app.domains.crowds.besttime import service as bt
+
+    n = await bt.purge(session)
+    log.info("besttime_housekeeping", extra={"job": "besttime_housekeeping", "error_code": str(n)})
+
+
+@handler("besttime_proactive_live")
+async def besttime_proactive_live(session: AsyncSession, _: dict[str, Any]) -> None:
+    """Optional proactive live refresh of hot venues in their busiest hours. Disabled by default (Sprint 2)."""
+    from app.domains.crowds.besttime import service as bt
+    from app.domains.crowds.besttime.models import BestTimeMapping
+
+    for venue_id in await bt.proactive_candidates(session):
+        dest_id = await session.scalar(
+            select(BestTimeMapping.destination_id).where(BestTimeMapping.besttime_venue_id == venue_id).limit(1)
+        )
+        dest = await session.get(Destination, dest_id) if dest_id else None
+        if dest is None:
+            continue
+        out = await bt.ensure_fresh(
+            session, dest, bt.Demand(trigger="refresh", want_live=True, enforce_abuse_limits=False)
+        )
+        if out.live_reason in ("budget_limited", "provider_outage"):
+            break
 
 
 @handler("demo_crowd_tick")

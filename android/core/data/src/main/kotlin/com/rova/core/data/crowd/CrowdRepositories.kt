@@ -4,21 +4,17 @@ import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
 import com.rova.core.data.cache.CacheKeys
 import com.rova.core.data.cache.CachedReads
-import com.rova.core.data.cache.DataClock
 import com.rova.core.data.cache.isServableFromCache
 import com.rova.core.data.cache.mapSafely
-import com.rova.core.data.repository.CrowdContributionRepository
 import com.rova.core.data.repository.CrowdRepository
-import com.rova.core.data.session.AccountState
-import com.rova.core.datastore.RovaPreferencesDataSource
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
-import com.rova.core.model.CrowdObservation
-import com.rova.core.model.CrowdObservationReceipt
 import com.rova.core.model.EntityId
 import com.rova.core.model.GeoBounds
 import com.rova.core.model.PredictionDay
@@ -30,9 +26,7 @@ import com.rova.core.network.call.safeApiCallNoContent
 import com.rova.core.network.dto.AlertSubscriptionDto
 import com.rova.core.network.mapper.AreaQuery
 import com.rova.core.network.mapper.MAX_CONDITION_IDS
-import com.rova.core.network.mapper.MAX_OBSERVATIONS_PER_BATCH
 import com.rova.core.network.mapper.alertCreate
-import com.rova.core.network.mapper.toBatchOrNull
 import com.rova.core.network.mapper.toBboxQuery
 import com.rova.core.network.mapper.toDomain
 import com.rova.core.network.mapper.toDomainOrNull
@@ -45,7 +39,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.builtins.ListSerializer
-import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -85,12 +78,28 @@ internal class NetworkCrowdRepository @Inject constructor(
     override suspend fun heatmap(bounds: GeoBounds): DataResult<List<CrowdHeatCell>> =
         safeApiCall({ service.getCrowdHeatmap(bounds.toBboxQuery()) }) { it.toDomain() }
 
-    override suspend fun quietNearby(area: AreaSelection, referenceDestinationId: EntityId?): DataResult<QuietNearbyResult> {
+    override suspend fun requestCondition(destinationId: EntityId): DataResult<CrowdCondition> {
+        val ids = listOf(destinationId)
+        return safeApiCall({ service.getCrowdConditions(destinationIds = ids, fetch = CrowdFetch.DEMAND.toQuery()) }) {
+            it.toDomain(ids).getValue(destinationId)
+        }
+    }
+
+    override suspend fun communityPresence(destinationId: EntityId): DataResult<CommunityBand?> =
+        safeApiCall({ service.getCommunityPresence(destinationId) }) { it.toDomainOrNull() }
+
+    override suspend fun quietNearby(
+        area: AreaSelection,
+        referenceDestinationId: EntityId?,
+        fetch: CrowdFetch,
+    ): DataResult<QuietNearbyResult> {
         if (referenceDestinationId != null) {
-            return safeApiCall({ service.getQuietNearby(destinationId = referenceDestinationId) }) { it.toDomain() }
+            return safeApiCall({ service.getQuietNearby(destinationId = referenceDestinationId, fetch = fetch.toQuery()) }) {
+                it.toDomain()
+            }
         }
         val query = AreaQuery.pointOnly(area) ?: return AreaQuery.locationRequired
-        return safeApiCall({ service.getQuietNearby(lat = query.lat, lon = query.lon) }) { it.toDomain() }
+        return safeApiCall({ service.getQuietNearby(lat = query.lat, lon = query.lon, fetch = fetch.toQuery()) }) { it.toDomain() }
     }
 
     override suspend fun forecast(destinationId: EntityId, day: PredictionDay): DataResult<CrowdForecast> =
@@ -158,53 +167,5 @@ internal class NetworkCrowdRepository @Inject constructor(
 
     private companion object {
         val alertListSerializer = ListSerializer(AlertSubscriptionDto.serializer())
-    }
-}
-
-/**
- * `POST /crowds/observations`. Data minimisation on the device: nothing is sent without the local
- * `location_contribution` consent or a session, fixes older than [MAX_FIX_AGE] are dropped, and
- * larger sets are split into batches of [MAX_OBSERVATIONS_PER_BATCH].
- */
-@Singleton
-internal class NetworkCrowdContributionRepository @Inject constructor(
-    private val service: CrowdService,
-    private val preferences: RovaPreferencesDataSource,
-    private val account: AccountState,
-    private val clock: DataClock,
-) : CrowdContributionRepository {
-    override suspend fun submit(observations: List<CrowdObservation>): DataResult<CrowdObservationReceipt> {
-        if (!preferences.data.first().crowdContributionConsent) {
-            return DataResult.Failure(RovaError.Forbidden(ApiErrorCodes.CONSENT_REQUIRED, "Crowd contribution is not enabled."))
-        }
-        if (!account.isSignedIn()) return DataResult.Failure(RovaError.SessionExpired)
-        val now = clock.now()
-        val recent = observations.filter { observation ->
-            !observation.observedAt.isBefore(now.minus(MAX_FIX_AGE)) && !observation.observedAt.isAfter(now.plus(CLOCK_SKEW))
-        }
-        val batches = recent.chunked(MAX_OBSERVATIONS_PER_BATCH).mapNotNull { it.toBatchOrNull() }
-        if (batches.isEmpty()) {
-            return DataResult.Failure(
-                RovaError.Validation(message = "No recent, accurate location fixes to send.", code = ApiErrorCodes.VALIDATION_FAILED),
-            )
-        }
-        var accepted = 0
-        var discarded = observations.size - batches.sumOf { it.observations.size }
-        for (batch in batches) {
-            when (val result = safeApiCall({ service.submitCrowdObservations(batch) }) { it.toDomain() }) {
-                is DataResult.Failure -> return result
-                is DataResult.Success -> {
-                    accepted += result.data.accepted
-                    discarded += result.data.discarded
-                }
-            }
-        }
-        return DataResult.Success(CrowdObservationReceipt(accepted = accepted, discarded = discarded))
-    }
-
-    private companion object {
-        /** Contract: observations at most 10 minutes old. */
-        val MAX_FIX_AGE: Duration = Duration.ofMinutes(10)
-        val CLOCK_SKEW: Duration = Duration.ofMinutes(1)
     }
 }

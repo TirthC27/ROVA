@@ -7,6 +7,7 @@ import com.rova.core.common.ui.UiState
 import com.rova.core.data.repository.DestinationRepository
 import com.rova.core.entitlements.FeatureAccess
 import com.rova.core.model.BestTimeWindow
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.CrowdPrediction
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -51,6 +53,27 @@ class CrowdInsightsViewModelTest {
         assertEquals("Asia/Kolkata", place.timezone)
         assertEquals(CrowdLevel.HIGH, place.crowd?.level)
         assertEquals(listOf(PlusFeature.CROWD_PREDICTIONS), gate.requested)
+    }
+
+    @Test
+    fun `opening the sheet shows the cached value and demands once`() = runTest {
+        crowd.conditionsResult = DataResult.Success(mapOf("d1" to crowd(CrowdLevel.LOW)))
+        crowd.demandResult = DataResult.Success(crowd(CrowdLevel.HIGH))
+        crowd.communityResult = DataResult.Success(CommunityBand.FROM_10)
+        val vm = vm()
+        vm.retry()
+        val place = (vm.state.value.place as UiState.Content).data
+        assertEquals(CrowdLevel.HIGH, place.crowd?.level)
+        assertEquals(CommunityBand.FROM_10, place.community)
+        assertEquals(listOf("d1"), crowd.demandRequests)
+    }
+
+    @Test
+    fun `a failed demand keeps the cached value`() = runTest {
+        crowd.conditionsResult = DataResult.Success(mapOf("d1" to crowd(CrowdLevel.LOW)))
+        val place = (vm().state.value.place as UiState.Content).data
+        assertEquals(CrowdLevel.LOW, place.crowd?.level)
+        assertNull(place.community)
     }
 
     @Test

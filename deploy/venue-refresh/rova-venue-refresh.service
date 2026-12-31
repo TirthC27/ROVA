@@ -1,0 +1,28 @@
+# ROVA OSM venue refresh: one run of backend/scripts/venue_refresh.sh (started by rova-venue-refresh.timer).
+# Install: see README.md in this directory. Paths assume a backend checkout in /opt/rova and the env file
+# /etc/rova/venue-refresh.env; adjust both to the host.
+[Unit]
+Description=ROVA OSM venue refresh (scheduled venue_ingest.py)
+Documentation=file:///opt/rova/deploy/venue-refresh/README.md
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+User=rova
+Group=rova
+WorkingDirectory=/opt/rova/backend
+# ROVA_DATABASE_URL (required), ROVA_VENUE_WORK_DIR, ROVA_VENUE_LOG_DIR, PATH including uv
+EnvironmentFile=/etc/rova/venue-refresh.env
+ExecStart=/opt/rova/backend/scripts/venue_refresh.sh
+# Low priority so the API and PostgreSQL on the same host keep their latency.
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=6G
+TimeoutStartSec=6h
+# SIGINT lets the importer mark its run failed and keep checkpoints; the next run resumes.
+KillSignal=SIGINT
+TimeoutStopSec=2min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full

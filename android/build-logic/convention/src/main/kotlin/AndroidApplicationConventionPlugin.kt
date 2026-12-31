@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.ApplicationExtension
+import com.rova.buildlogic.allowNoTestsWithoutHostTestSources
 import com.rova.buildlogic.configureAndroidApplication
 import com.rova.buildlogic.disableNonDebugHostTests
 import com.rova.buildlogic.enforceModuleGraphRules
@@ -23,6 +24,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             add("androidTestImplementation", libs.lib("androidx-test-ext-junit"))
         }
         disableNonDebugHostTests()
+        allowNoTestsWithoutHostTestSources()
         enforceModuleGraphRules()
     }
 }

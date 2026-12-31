@@ -24,6 +24,16 @@ from app.domains.creators.models import (  # noqa: F401
     PointsLedgerEntry,
     ReferralAttribution,
 )
+from app.domains.crowds.besttime.models import (  # noqa: F401
+    BestTimeBalanceSnapshot,
+    BestTimeBudgetAlert,
+    BestTimeCounter,
+    BestTimeDemand,
+    BestTimeInflight,
+    BestTimeMapping,
+    BestTimeUsage,
+    BestTimeVenue,
+)
 from app.domains.crowds.models import (  # noqa: F401
     CrowdAggregate,
     CrowdAlertSubscription,
@@ -32,16 +42,21 @@ from app.domains.crowds.models import (  # noqa: F401
     CrowdPrediction,
     CrowdSourceReading,
     PredictionModel,
+    PresenceEvent,
+    VenuePresence,
 )
 from app.domains.discovery.models import (  # noqa: F401
     Destination,
     DestinationCategory,
+    DestinationOsmRef,
     DestinationPhoto,
     LocalAwarenessCategory,
     LocalAwarenessFlag,
     LocalAwarenessReport,
     LocalAwarenessVote,
     Place,
+    TimezoneArea,
+    VenueIngestionRun,
 )
 from app.domains.engagement.models import Footprint, FootprintFlag, FootprintReaction, WishlistItem  # noqa: F401
 from app.domains.maps.models import MapPackage, MapPackageAsset, MapRegion  # noqa: F401

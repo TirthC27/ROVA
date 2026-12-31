@@ -1,0 +1,580 @@
+{
+  "dataset": "ROVA OpenData: venues and places derived from OpenStreetMap",
+  "export_format_version": 1,
+  "schema_version": "1.0.0",
+  "exported_at": "2026-12-25T16:34:43Z",
+  "license": {
+    "name": "Open Database License (ODbL) 1.0",
+    "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "contents_license": {
+      "name": "Database Contents License (DbCL) 1.0",
+      "url": "https://opendatacommons.org/licenses/dbcl/1-0/"
+    }
+  },
+  "attribution": "© OpenStreetMap contributors",
+  "attribution_url": "https://www.openstreetmap.org/copyright",
+  "repository": "https://github.com/<OWNER>/ROVA-OpenData",
+  "countries": [
+    "AE",
+    "AU",
+    "CA",
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "IN",
+    "IT",
+    "MY",
+    "NL",
+    "PH",
+    "SG",
+    "US"
+  ],
+  "totals": {
+    "venues": 1199680,
+    "venues_active": 1199403,
+    "venues_inactive": 277,
+    "places": 176142
+  },
+  "sources": {
+    "openstreetmap_extracts": [
+      {
+        "extract": "australia",
+        "region": null,
+        "countries": [
+          "AU"
+        ],
+        "url": "https://download.geofabrik.de/australia-oceania/australia/australia-latest.osm.pbf",
+        "url_source": "run",
+        "replication_sequence": 5010,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T11:42:29Z"
+      },
+      {
+        "extract": "canada",
+        "region": null,
+        "countries": [
+          "CA"
+        ],
+        "url": "https://download.geofabrik.de/north-america/canada/canada-latest.osm.pbf",
+        "url_source": "run",
+        "replication_sequence": 5013,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T13:28:41Z"
+      },
+      {
+        "extract": "france",
+        "region": null,
+        "countries": [
+          "FR"
+        ],
+        "url": "https://download.geofabrik.de/europe/france/france-latest.osm.pbf",
+        "url_source": "run",
+        "replication_sequence": 5009,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T13:00:31Z"
+      },
+      {
+        "extract": "gcc-states",
+        "region": null,
+        "countries": [
+          "AE"
+        ],
+        "url": "https://download.geofabrik.de/asia/gcc-states/gcc-states-latest.osm.pbf",
+        "url_source": "run",
+        "replication_sequence": 3926,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T11:32:50Z"
+      },
+      {
+        "extract": "germany",
+        "region": null,
+        "countries": [
+          "DE"
+        ],
+        "url": "https://download.geofabrik.de/europe/germany/germany-latest.osm.pbf",
+        "url_source": "run",
+        "replication_sequence": 5009,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T12:23:32Z"
+      },
+      {
+        "extract": "india",
+        "region": null,
+        "countries": [
+          "IN"
+        ],
+        "url": "https://download.geofabrik.de/asia/india/india-latest.osm.pbf",
+        "url_source": "registry (local copy imported)",
+        "replication_sequence": 5007,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T10:39:06Z"
+      },
+      {
+        "extract": "india",
+        "region": "goa",
+        "countries": [
+          "IN"
+        ],
+        "url": "https://download.geofabrik.de/asia/india/india-latest.osm.pbf",
+        "url_source": "registry (local copy imported)",
+        "replication_sequence": 5006,
+        "replication_timestamp": "2026-12-23T21:21:27Z",
+        "imported_at": "2026-12-24T20:55:57Z"
+      },
+      {
+        "extract": "italy",
+        "region": null,
+        "countries": [
+          "IT"
+        ],
+        "url": "https://download.geofabrik.de/europe/italy/italy-latest.osm.pbf",
+        "url_source": "run",
+        "replication_sequence": 5009,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T12:04:24Z"
+      },
+      {
+        "extract": "malaysia-singapore-brunei",
+        "region": null,
+        "countries": [
+          "MY",
+          "SG"
+        ],
+        "url": "https://download.geofabrik.de/asia/malaysia-singapore-brunei/malaysia-singapore-brunei-latest.osm.pbf",
+        "url_source": "registry (local copy imported)",
+        "replication_sequence": 5010,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T10:40:32Z"
+      },
+      {
+        "extract": "netherlands",
+        "region": null,
+        "countries": [
+          "NL"
+        ],
+        "url": "https://download.geofabrik.de/europe/netherlands/netherlands-latest.osm.pbf",
+        "url_source": "run",
+        "replication_sequence": 5009,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T11:48:23Z"
+      },
+      {
+        "extract": "philippines",
+        "region": null,
+        "countries": [
+          "PH"
+        ],
+        "url": "https://download.geofabrik.de/asia/philippines/philippines-latest.osm.pbf",
+        "url_source": "run",
+        "replication_sequence": 5010,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T11:35:24Z"
+      },
+      {
+        "extract": "spain",
+        "region": null,
+        "countries": [
+          "ES"
+        ],
+        "url": "https://download.geofabrik.de/europe/spain/spain-latest.osm.pbf",
+        "url_source": "run",
+        "replication_sequence": 5008,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T11:55:50Z"
+      },
+      {
+        "extract": "united-kingdom",
+        "region": null,
+        "countries": [
+          "GB"
+        ],
+        "url": "https://download.geofabrik.de/europe/united-kingdom/united-kingdom-latest.osm.pbf",
+        "url_source": "registry (local copy imported)",
+        "replication_sequence": 1125,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T10:48:58Z"
+      },
+      {
+        "extract": "us",
+        "region": null,
+        "countries": [
+          "US"
+        ],
+        "url": "https://download.geofabrik.de/north-america/us/us-latest.osm.pbf",
+        "url_source": "run",
+        "replication_sequence": 2483,
+        "replication_timestamp": "2026-12-24T21:21:14Z",
+        "imported_at": "2026-12-25T14:45:42Z"
+      }
+    ],
+    "timezone_boundary_builder": [
+      {
+        "release": "2026f",
+        "url": "https://github.com/evansiroky/timezone-boundary-builder/releases/download/2026f/timezones.geojson.zip",
+        "license": "ODbL 1.0"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "places/AE.geojsonl.gz",
+      "asset_name": "places-AE.geojsonl.gz",
+      "kind": "places",
+      "country": "AE",
+      "part": 1,
+      "parts": 1,
+      "features": 382,
+      "bytes": 198755,
+      "sha256": "c00803869d34e1b937b184e0ed217cd98ec3fd7f88089364a46abb795f438882"
+    },
+    {
+      "path": "places/AU.geojsonl.gz",
+      "asset_name": "places-AU.geojsonl.gz",
+      "kind": "places",
+      "country": "AU",
+      "part": 1,
+      "parts": 1,
+      "features": 16269,
+      "bytes": 28649004,
+      "sha256": "75c9f554172993e16485d0cec5c52cd15c8fd4defd4b023fede3a044d1242b5a"
+    },
+    {
+      "path": "places/CA.geojsonl.gz",
+      "asset_name": "places-CA.geojsonl.gz",
+      "kind": "places",
+      "country": "CA",
+      "part": 1,
+      "parts": 1,
+      "features": 7148,
+      "bytes": 17623699,
+      "sha256": "b824dc7ba3736606f7b7affe42fc3c161e290c32087d4c3c186ba1fb9a525297"
+    },
+    {
+      "path": "places/DE.geojsonl.gz",
+      "asset_name": "places-DE.geojsonl.gz",
+      "kind": "places",
+      "country": "DE",
+      "part": 1,
+      "parts": 1,
+      "features": 11246,
+      "bytes": 26058690,
+      "sha256": "d41a02bc85eacc8795ae3cede07e573ebbbda2d7125f28c90ee8ab0b0970daf1"
+    },
+    {
+      "path": "places/ES.geojsonl.gz",
+      "asset_name": "places-ES.geojsonl.gz",
+      "kind": "places",
+      "country": "ES",
+      "part": 1,
+      "parts": 1,
+      "features": 8237,
+      "bytes": 15733500,
+      "sha256": "dd8e894bfc731c77c5a37b9262e7c21b317e3294d551980e585bfdac45142d69"
+    },
+    {
+      "path": "places/FR.geojsonl.gz",
+      "asset_name": "places-FR.geojsonl.gz",
+      "kind": "places",
+      "country": "FR",
+      "part": 1,
+      "parts": 1,
+      "features": 34857,
+      "bytes": 52585348,
+      "sha256": "4ef05a355db7ad3673a172ce1b44afce321bd7dd94d43737a0406738a1666694"
+    },
+    {
+      "path": "places/GB.geojsonl.gz",
+      "asset_name": "places-GB.geojsonl.gz",
+      "kind": "places",
+      "country": "GB",
+      "part": 1,
+      "parts": 1,
+      "features": 376,
+      "bytes": 6407134,
+      "sha256": "ae62f631aefbc21f90793131cae550a20770d8dbaf7996599b3f8fa699c19dfc"
+    },
+    {
+      "path": "places/IN.geojsonl.gz",
+      "asset_name": "places-IN.geojsonl.gz",
+      "kind": "places",
+      "country": "IN",
+      "part": 1,
+      "parts": 1,
+      "features": 58319,
+      "bytes": 42565637,
+      "sha256": "baaa0c8aa3c2aa6da0e8b68c80a17fa9686960f3483ff3bdf83cccea75e09463"
+    },
+    {
+      "path": "places/IT.geojsonl.gz",
+      "asset_name": "places-IT.geojsonl.gz",
+      "kind": "places",
+      "country": "IT",
+      "part": 1,
+      "parts": 1,
+      "features": 8024,
+      "bytes": 18045705,
+      "sha256": "027a6c6a80194f96686dd12b47a31a8626e6f45aceddbfb4d41473af78e5b4cf"
+    },
+    {
+      "path": "places/MY.geojsonl.gz",
+      "asset_name": "places-MY.geojsonl.gz",
+      "kind": "places",
+      "country": "MY",
+      "part": 1,
+      "parts": 1,
+      "features": 199,
+      "bytes": 1522778,
+      "sha256": "0b9526aa0361ed6f284e2ca5cd62907da0246a03da23c7acbef1b23b21b1010c"
+    },
+    {
+      "path": "places/NL.geojsonl.gz",
+      "asset_name": "places-NL.geojsonl.gz",
+      "kind": "places",
+      "country": "NL",
+      "part": 1,
+      "parts": 1,
+      "features": 354,
+      "bytes": 692898,
+      "sha256": "98d3a4bef2a07f362af9f0c133d337d90e74c75f35d5d1f09b56d7451349400e"
+    },
+    {
+      "path": "places/PH.geojsonl.gz",
+      "asset_name": "places-PH.geojsonl.gz",
+      "kind": "places",
+      "country": "PH",
+      "part": 1,
+      "parts": 1,
+      "features": 960,
+      "bytes": 2467924,
+      "sha256": "2a9d1fe8a8012a35ee1c60ac8fed954d2025b5e33fc48fc9cf53c491bb90a049"
+    },
+    {
+      "path": "places/SG.geojsonl.gz",
+      "asset_name": "places-SG.geojsonl.gz",
+      "kind": "places",
+      "country": "SG",
+      "part": 1,
+      "parts": 1,
+      "features": 56,
+      "bytes": 47623,
+      "sha256": "77c7653b25ca11003958dd27b7d10f5999c234680a57fae9c9b5b81cd8871f2c"
+    },
+    {
+      "path": "places/US.geojsonl.gz",
+      "asset_name": "places-US.geojsonl.gz",
+      "kind": "places",
+      "country": "US",
+      "part": 1,
+      "parts": 1,
+      "features": 29715,
+      "bytes": 34212935,
+      "sha256": "1e1b5246da687df60971332f993359afa6cf81328d55c692774b0f9195669771"
+    },
+    {
+      "path": "venues/AE.geojsonl.gz",
+      "asset_name": "venues-AE.geojsonl.gz",
+      "kind": "venues",
+      "country": "AE",
+      "part": 1,
+      "parts": 1,
+      "features": 2065,
+      "bytes": 803390,
+      "sha256": "3da8bec6dad65388909f7b93624b81681f465a7a11ffc0fa1d767e778cd4623b"
+    },
+    {
+      "path": "venues/AU.geojsonl.gz",
+      "asset_name": "venues-AU.geojsonl.gz",
+      "kind": "venues",
+      "country": "AU",
+      "part": 1,
+      "parts": 1,
+      "features": 68661,
+      "bytes": 55721374,
+      "sha256": "38719ada83cb2acb76b6045c53d5b097318cce13e859a7fa18fa007b8de6d892"
+    },
+    {
+      "path": "venues/CA/part-0001.geojsonl.gz",
+      "asset_name": "venues-CA-part-0001.geojsonl.gz",
+      "kind": "venues",
+      "country": "CA",
+      "part": 1,
+      "parts": 2,
+      "features": 41041,
+      "bytes": 94205451,
+      "sha256": "3e50ef6144be418e3e8e510b7d7c1a1ad749df232857f81d80bc4c5e25382a40"
+    },
+    {
+      "path": "venues/CA/part-0002.geojsonl.gz",
+      "asset_name": "venues-CA-part-0002.geojsonl.gz",
+      "kind": "venues",
+      "country": "CA",
+      "part": 2,
+      "parts": 2,
+      "features": 32711,
+      "bytes": 80694124,
+      "sha256": "34ff9daaaa37df628c299705f70e590c6f1901388e7a0ded29e672375b9d5fb2"
+    },
+    {
+      "path": "venues/DE.geojsonl.gz",
+      "asset_name": "venues-DE.geojsonl.gz",
+      "kind": "venues",
+      "country": "DE",
+      "part": 1,
+      "parts": 1,
+      "features": 171174,
+      "bytes": 58976620,
+      "sha256": "a3362de2e33062a7359f86a8818a72e63350a0e010437aa21467322ad722a28a"
+    },
+    {
+      "path": "venues/ES.geojsonl.gz",
+      "asset_name": "venues-ES.geojsonl.gz",
+      "kind": "venues",
+      "country": "ES",
+      "part": 1,
+      "parts": 1,
+      "features": 99129,
+      "bytes": 37445376,
+      "sha256": "7964c7bb4937658a261397984dfc7e61eb41cc1ce6d9c283e4ef6718cd8ff792"
+    },
+    {
+      "path": "venues/FR.geojsonl.gz",
+      "asset_name": "venues-FR.geojsonl.gz",
+      "kind": "venues",
+      "country": "FR",
+      "part": 1,
+      "parts": 1,
+      "features": 149672,
+      "bytes": 48468048,
+      "sha256": "3ce1b46d7deaed38394cd1ae4fdc9d8f4780763db56d5b7409d40d69f468b316"
+    },
+    {
+      "path": "venues/GB.geojsonl.gz",
+      "asset_name": "venues-GB.geojsonl.gz",
+      "kind": "venues",
+      "country": "GB",
+      "part": 1,
+      "parts": 1,
+      "features": 83981,
+      "bytes": 37761725,
+      "sha256": "1d19e0c395133a9d01d4184e219356aaefcfc7c2f5375fb10bb2a9b634721523"
+    },
+    {
+      "path": "venues/IN.geojsonl.gz",
+      "asset_name": "venues-IN.geojsonl.gz",
+      "kind": "venues",
+      "country": "IN",
+      "part": 1,
+      "parts": 1,
+      "features": 34592,
+      "bytes": 12163685,
+      "sha256": "fd151f4c1fd74fac44b7c179690cb797803f189c03e3e8944b90a6a44e43154a"
+    },
+    {
+      "path": "venues/IT.geojsonl.gz",
+      "asset_name": "venues-IT.geojsonl.gz",
+      "kind": "venues",
+      "country": "IT",
+      "part": 1,
+      "parts": 1,
+      "features": 115270,
+      "bytes": 38239314,
+      "sha256": "50ddaeb17b52bd1b27e350127ee56b71834cceed10553005038036b3ff8af715"
+    },
+    {
+      "path": "venues/MY.geojsonl.gz",
+      "asset_name": "venues-MY.geojsonl.gz",
+      "kind": "venues",
+      "country": "MY",
+      "part": 1,
+      "parts": 1,
+      "features": 8643,
+      "bytes": 7481201,
+      "sha256": "47c73d60e7690fc7fc022dbb731090f5c0451531fb0b94a95cb5b43c3228d004"
+    },
+    {
+      "path": "venues/NL.geojsonl.gz",
+      "asset_name": "venues-NL.geojsonl.gz",
+      "kind": "venues",
+      "country": "NL",
+      "part": 1,
+      "parts": 1,
+      "features": 18671,
+      "bytes": 12109470,
+      "sha256": "69a81009398fa7a52d73dc2159793d6f20e093cde74840250e6dbac9225b9c85"
+    },
+    {
+      "path": "venues/PH.geojsonl.gz",
+      "asset_name": "venues-PH.geojsonl.gz",
+      "kind": "venues",
+      "country": "PH",
+      "part": 1,
+      "parts": 1,
+      "features": 13082,
+      "bytes": 8856475,
+      "sha256": "3c3a0fa70c5950937176cb0f5ca2943386a446cc076a8d6bb5313fa8ff237117"
+    },
+    {
+      "path": "venues/SG.geojsonl.gz",
+      "asset_name": "venues-SG.geojsonl.gz",
+      "kind": "venues",
+      "country": "SG",
+      "part": 1,
+      "parts": 1,
+      "features": 1974,
+      "bytes": 685626,
+      "sha256": "8f6845c54236035f2bce9826ebd92fa624ec6d1d962c93b9023c399fead1539f"
+    },
+    {
+      "path": "venues/US/part-0001.geojsonl.gz",
+      "asset_name": "venues-US-part-0001.geojsonl.gz",
+      "kind": "venues",
+      "country": "US",
+      "part": 1,
+      "parts": 3,
+      "features": 147657,
+      "bytes": 94299421,
+      "sha256": "cae58c44545571d94ab4365da15270c58df143dc7ba37c7fce3d7fb68aea26ef"
+    },
+    {
+      "path": "venues/US/part-0002.geojsonl.gz",
+      "asset_name": "venues-US-part-0002.geojsonl.gz",
+      "kind": "venues",
+      "country": "US",
+      "part": 2,
+      "parts": 3,
+      "features": 146823,
+      "bytes": 93872873,
+      "sha256": "3f275cb423a25cac5445db943ca72f96bc102a011b74c52cfc2d7ebc68555d7d"
+    },
+    {
+      "path": "venues/US/part-0003.geojsonl.gz",
+      "asset_name": "venues-US-part-0003.geojsonl.gz",
+      "kind": "venues",
+      "country": "US",
+      "part": 3,
+      "parts": 3,
+      "features": 64534,
+      "bytes": 43478230,
+      "sha256": "c8e24cc1f86bda6f4199e9c783bdf70de4591ffaf5f51804517f8dc0e808822e"
+    }
+  ],
+  "documents": [
+    {
+      "path": "ATTRIBUTION.md",
+      "sha256": "7ac329d1748f86551f8791ac81e7575bd2f3e8d12139e9d700979591c788d6b8"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "2567c5c46ac676f566bee875f6b192269a6f339583eb617fe3473af72f5e0c45"
+    },
+    {
+      "path": "README.md",
+      "sha256": "464074aaa7bc23a898b4b9699727d55a5b28c86244e2f9dd5fb6087b7e980cf7"
+    },
+    {
+      "path": "SCHEMA.md",
+      "sha256": "864b83d26e121de9166b6a270af20957894848f538d536038ab34c738e2c3ae0"
+    }
+  ]
+}

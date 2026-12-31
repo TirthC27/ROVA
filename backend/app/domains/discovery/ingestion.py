@@ -298,8 +298,9 @@ async def ingest_bbox(
                 .values(**values)
                 .on_conflict_do_update(
                     constraint="uq_destinations_source_ref",
-                    set_={k: v for k, v in values.items() if k not in ("source_id", "source_ref")}
-                    | {"updated_at": utcnow()},
+                    set_={k: v for k, v in values.items() if k not in ("source_id", "source_ref", "timezone")}
+                    # keep a timezone set from the IANA polygons (venues pipeline); fill it only when missing
+                    | {"timezone": func.coalesce(Destination.timezone, values["timezone"]), "updated_at": utcnow()},
                 )
                 .returning(Destination.id)
             )

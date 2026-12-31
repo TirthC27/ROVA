@@ -425,4 +425,44 @@ class DiscoveryRepositoriesTest {
         assertEquals(DataResult.Failure(RovaError.Offline), repository.refresh("d1"))
         assertNull(h.cacheStore.get(key))
     }
+
+    // ---- data attributions (contract 0.6.0) ----
+
+    private val osmAttribution = """{"source_name":"OpenStreetMap","license_name":"ODbL 1.0","license_url":null,
+        "text":"© OpenStreetMap contributors","source_url":null,"attribution_url":"https://www.openstreetmap.org/copyright",
+        "license_notice":"Contains information from OpenStreetMap (ODbL).","database_url":null}"""
+
+    private fun String.withAttributions(): String = dropLast(1) + ""","attributions":[$osmAttribution]}"""
+
+    @Test
+    fun attributionsReachTheDomainAndSurviveTheOfflineCopy() = runTest {
+        val h = newHarness()
+        val explore = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        val search = NetworkSearchRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        val destinations = NetworkDestinationRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        val gems = NetworkHiddenGemsRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        server.enqueue(json(200, Fixtures.explore("d1").withAttributions()))
+        server.enqueue(json(200, Fixtures.searchPage("d1").withAttributions()))
+        server.enqueue(json(200, Fixtures.destinationPage("d1").withAttributions()))
+        server.enqueue(json(200, Fixtures.destinationPage("d1").withAttributions()))
+        server.enqueue(json(200, Fixtures.destinationDetail("d1").dropLast(1) + ""","boundary_type":"mapped","attributions":[$osmAttribution]}"""))
+
+        val sources = listOf("OpenStreetMap")
+        assertEquals(sources, (explore.explore(southGoa) as DataResult.Success).data.attributions.map { it.sourceName })
+        val page = (search.search("cola", near = null, type = SearchType.DESTINATION) as DataResult.Success).data
+        assertEquals("https://www.openstreetmap.org/copyright", page.attributions.single().attributionUrl)
+        assertEquals("Contains information from OpenStreetMap (ODbL).", page.attributions.single().licenseNotice)
+        assertEquals(sources, (destinations.nearby(Coordinates(15.1, 74.1)) as DataResult.Success).data.attributions.map { it.sourceName })
+        assertEquals(sources, (gems.hiddenGems(southGoa) as DataResult.Success).data.attributions.map { it.sourceName })
+        val detail = (destinations.refresh("d1") as DataResult.Success).data
+        assertEquals(sources, detail.attributions.map { it.sourceName })
+        assertEquals(com.rova.core.model.BoundaryType.MAPPED, detail.boundaryType)
+
+        // Cached copies keep their attributions (OSM_LICENSING.md section 5).
+        h.offline = true
+        assertEquals(sources, (explore.explore(southGoa) as DataResult.Success).data.attributions.map { it.sourceName })
+        assertEquals(sources, (search.search("cola", near = null, type = SearchType.DESTINATION) as DataResult.Success).data.attributions.map { it.sourceName })
+        assertEquals(sources, (gems.hiddenGems(southGoa) as DataResult.Success).data.attributions.map { it.sourceName })
+        assertEquals(sources, (destinations.refresh("d1") as DataResult.Success).data.attributions.map { it.sourceName })
+    }
 }

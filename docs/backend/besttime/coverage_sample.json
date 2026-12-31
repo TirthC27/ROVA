@@ -1,0 +1,1240 @@
+{
+ "venues": [
+  {
+   "country": "IN",
+   "name": "Calangute Beach",
+   "category": "beach",
+   "popularity": "popular",
+   "destination_id": "70e2829e-46d2-438c-a91d-84c62e046946",
+   "locality": null,
+   "admin_region": "Goa",
+   "wall_ms": 19224,
+   "mapping_state": "unsupported",
+   "match_reasons": null,
+   "distance_m": null,
+   "name_similarity": null,
+   "provider_type_verdict": null,
+   "provider_venue_type": null,
+   "typical_week": false,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": "unsupported_venue",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "forecast_unavailable",
+     "http": 404,
+     "credits": 1,
+     "ms": 19141
+    }
+   ]
+  },
+  {
+   "country": "IN",
+   "name": "Dudhsagar Falls",
+   "category": "waterfall",
+   "popularity": "popular",
+   "destination_id": "f047e6ad-a434-433b-99eb-1434c8cb0e73",
+   "locality": null,
+   "admin_region": "Goa",
+   "wall_ms": 14737,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 131.4,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "NATURE_RESERVE",
+   "typical_week": true,
+   "live_requested": true,
+   "live_available": false,
+   "live_reason": "live_unavailable",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 14199
+    },
+    {
+     "op": "live",
+     "outcome": "live_unavailable",
+     "http": 200,
+     "credits": 1,
+     "ms": 481
+    }
+   ]
+  },
+  {
+   "country": "IN",
+   "name": "Chapora Fort",
+   "category": "fort",
+   "popularity": "popular",
+   "destination_id": "dbc6ab8f-3be1-49b4-9871-e5efa1b46e56",
+   "locality": "Anjuna",
+   "admin_region": "Goa",
+   "wall_ms": 400,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 164.5,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "TOURIST_DESTINATION",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 354
+    }
+   ]
+  },
+  {
+   "country": "IN",
+   "name": "Butterfly Beach",
+   "category": "beach",
+   "popularity": "lesser-known",
+   "destination_id": "a3e70207-c8d9-4551-9a60-07aa773228de",
+   "locality": null,
+   "admin_region": "Goa",
+   "wall_ms": 20038,
+   "mapping_state": "temporarily_unavailable",
+   "match_reasons": null,
+   "distance_m": null,
+   "name_similarity": null,
+   "provider_type_verdict": null,
+   "provider_venue_type": null,
+   "typical_week": false,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": "provider_outage",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "error_timeout",
+     "http": null,
+     "credits": 2,
+     "ms": 20012
+    }
+   ]
+  },
+  {
+   "country": "IN",
+   "name": "Goa State Museum",
+   "category": "museum",
+   "popularity": "lesser-known",
+   "destination_id": "10f6546e-5ab8-4563-bf96-16a74c122fc6",
+   "locality": "Panaji",
+   "admin_region": "Goa",
+   "wall_ms": 1501,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 16.9,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "MUSEUM",
+   "typical_week": true,
+   "live_requested": true,
+   "live_available": false,
+   "live_reason": "closed",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 1096
+    },
+    {
+     "op": "live",
+     "outcome": "live_unavailable",
+     "http": 200,
+     "credits": 1,
+     "ms": 363
+    }
+   ]
+  },
+  {
+   "country": "US",
+   "name": "Griffith Observatory",
+   "category": "museum",
+   "popularity": "popular",
+   "destination_id": "b7cd6ff7-6b7f-4c11-b6b7-59b590f1818f",
+   "locality": "Los Angeles",
+   "admin_region": "California",
+   "wall_ms": 1238,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 25.7,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "TOURIST_DESTINATION",
+   "typical_week": true,
+   "live_requested": true,
+   "live_available": true,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 857
+    },
+    {
+     "op": "live",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 1,
+     "ms": 279
+    }
+   ]
+  },
+  {
+   "country": "GB",
+   "name": "British Museum",
+   "category": "historic_site",
+   "popularity": "popular",
+   "destination_id": "0d6a31a0-9e25-4794-a481-3cfdf610a74f",
+   "locality": "London Borough of Camden",
+   "admin_region": "England",
+   "wall_ms": 710,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 20.7,
+   "name_similarity": 0.875,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "MUSEUM",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 677
+    }
+   ]
+  },
+  {
+   "country": "CA",
+   "name": "Royal Ontario Museum",
+   "category": "museum",
+   "popularity": "popular",
+   "destination_id": "01488d0b-fff3-4601-9474-7b5868451ccd",
+   "locality": "Toronto",
+   "admin_region": "Ontario",
+   "wall_ms": 657,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 8.6,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "MUSEUM",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 630
+    }
+   ]
+  },
+  {
+   "country": "AU",
+   "name": "Bondi Beach",
+   "category": "beach",
+   "popularity": "popular",
+   "destination_id": "1e3a3a27-2c79-4144-be20-0a34a6976c7b",
+   "locality": "Bondi Beach",
+   "admin_region": "New South Wales",
+   "wall_ms": 1527,
+   "mapping_state": "unsupported",
+   "match_reasons": null,
+   "distance_m": null,
+   "name_similarity": null,
+   "provider_type_verdict": null,
+   "provider_venue_type": null,
+   "typical_week": false,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": "unsupported_venue",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "forecast_unavailable",
+     "http": 404,
+     "credits": 1,
+     "ms": 1503
+    }
+   ]
+  },
+  {
+   "country": "AE",
+   "name": "Louvre Abu Dhabi",
+   "category": "tourist_attraction",
+   "popularity": "popular",
+   "destination_id": "28a13860-7e1d-4a18-bf72-88e8d5274bf9",
+   "locality": "أبوظبي",
+   "admin_region": "أبو ظبي",
+   "wall_ms": 978,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_neutral",
+    "distance_ok"
+   ],
+   "distance_m": 200.7,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "neutral",
+   "provider_venue_type": "OTHER",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 947
+    }
+   ]
+  },
+  {
+   "country": "SG",
+   "name": "Gardens by the Bay",
+   "category": "park",
+   "popularity": "popular",
+   "destination_id": "5478268b-c130-4045-adcd-98400069be32",
+   "locality": "Singapore",
+   "admin_region": "Marina South",
+   "wall_ms": 931,
+   "mapping_state": "ambiguous",
+   "match_reasons": [
+    "type_unverified"
+   ],
+   "distance_m": 156.8,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "unverified",
+   "provider_venue_type": null,
+   "typical_week": false,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": "ambiguous_match",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 907
+    }
+   ]
+  },
+  {
+   "country": "PH",
+   "name": "Rizal Park",
+   "category": "park",
+   "popularity": "popular",
+   "destination_id": "5a7276c5-af8c-45ee-9040-06bde2227420",
+   "locality": "Koronadal",
+   "admin_region": "South Cotabato",
+   "wall_ms": 14873,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 22.3,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "PARK",
+   "typical_week": true,
+   "live_requested": true,
+   "live_available": true,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 14333
+    },
+    {
+     "op": "live",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 1,
+     "ms": 501
+    }
+   ]
+  },
+  {
+   "country": "FR",
+   "name": "Musée d'Orsay",
+   "category": "museum",
+   "popularity": "popular",
+   "destination_id": "0805188c-7479-4491-9974-9d802d5e1730",
+   "locality": "Paris",
+   "admin_region": "Île-de-France",
+   "wall_ms": 1159,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 5.0,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "MUSEUM",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 1129
+    }
+   ]
+  },
+  {
+   "country": "DE",
+   "name": "Pergamonmuseum",
+   "category": "museum",
+   "popularity": "popular",
+   "destination_id": "b02b96d7-ceee-4b9d-b3c2-4d7c06cbf302",
+   "locality": "Berlin",
+   "admin_region": "Berlin",
+   "wall_ms": 1313,
+   "mapping_state": "unsupported",
+   "match_reasons": null,
+   "distance_m": null,
+   "name_similarity": null,
+   "provider_type_verdict": null,
+   "provider_venue_type": null,
+   "typical_week": false,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": "unsupported_venue",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "forecast_unavailable",
+     "http": 404,
+     "credits": 1,
+     "ms": 1290
+    }
+   ]
+  },
+  {
+   "country": "NL",
+   "name": "Rijksmuseum",
+   "category": "museum",
+   "popularity": "popular",
+   "destination_id": "4a16764f-2d63-4e57-b330-9f646cae847d",
+   "locality": "Amsterdam",
+   "admin_region": "Noord-Holland",
+   "wall_ms": 551,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 21.1,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "MUSEUM",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 523
+    }
+   ]
+  },
+  {
+   "country": "IT",
+   "name": "Colosseo",
+   "category": "archaeological_site",
+   "popularity": "popular",
+   "destination_id": "b3b33b8c-a3f3-401d-bd9f-0076ae913be3",
+   "locality": "Roma",
+   "admin_region": "Lazio",
+   "wall_ms": 492,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 13.7,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "HISTORICAL",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 466
+    }
+   ]
+  },
+  {
+   "country": "IN",
+   "name": "Taj Mahal",
+   "category": "historic_site",
+   "popularity": "popular",
+   "destination_id": "337a80de-7f51-47b7-8a27-81bcfc8eff35",
+   "locality": null,
+   "admin_region": "Uttar Pradesh",
+   "wall_ms": 1024,
+   "mapping_state": "unsupported",
+   "match_reasons": null,
+   "distance_m": null,
+   "name_similarity": null,
+   "provider_type_verdict": null,
+   "provider_venue_type": null,
+   "typical_week": false,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": "unsupported_venue",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "forecast_unavailable",
+     "http": 404,
+     "credits": 1,
+     "ms": 1001
+    }
+   ]
+  },
+  {
+   "country": "US",
+   "name": "Multnomah Falls",
+   "category": "waterfall",
+   "popularity": "popular",
+   "destination_id": "c001e6f9-f451-4717-965c-9c3b16ec58b8",
+   "locality": null,
+   "admin_region": "Oregon",
+   "wall_ms": 1727,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 92.0,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "TOURIST_DESTINATION",
+   "typical_week": true,
+   "live_requested": true,
+   "live_available": false,
+   "live_reason": "live_unavailable",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 1286
+    },
+    {
+     "op": "live",
+     "outcome": "live_unavailable",
+     "http": 200,
+     "credits": 1,
+     "ms": 403
+    }
+   ]
+  },
+  {
+   "country": "GB",
+   "name": "Tower of London",
+   "category": "heritage_site",
+   "popularity": "popular",
+   "destination_id": "6bfcd84a-f088-47e6-b562-76a24578b0ab",
+   "locality": "London Borough of Tower Hamlets",
+   "admin_region": "England",
+   "wall_ms": 620,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 48.9,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "HISTORICAL",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 588
+    }
+   ]
+  },
+  {
+   "country": "CA",
+   "name": "Stanley Park",
+   "category": "park",
+   "popularity": "popular",
+   "destination_id": "27a6016c-a310-4498-916e-01cc8bc70724",
+   "locality": "Vancouver",
+   "admin_region": "British Columbia",
+   "wall_ms": 1780,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 323.0,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "PARK",
+   "typical_week": true,
+   "live_requested": true,
+   "live_available": true,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 1300
+    },
+    {
+     "op": "live",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 1,
+     "ms": 439
+    }
+   ]
+  },
+  {
+   "country": "AU",
+   "name": "Australian Museum",
+   "category": "museum",
+   "popularity": "popular",
+   "destination_id": "d5a63f7f-1db0-4432-b70c-5bf5d3e4e93c",
+   "locality": "Darlinghurst",
+   "admin_region": "New South Wales",
+   "wall_ms": 1461,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 70.2,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "MUSEUM",
+   "typical_week": true,
+   "live_requested": true,
+   "live_available": true,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 1155
+    },
+    {
+     "op": "live",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 1,
+     "ms": 268
+    }
+   ]
+  },
+  {
+   "country": "AE",
+   "name": "The Dubai Mall",
+   "category": "shopping_mall",
+   "popularity": "popular",
+   "destination_id": "476da979-6668-4f93-b5f4-1a3eeb41f02b",
+   "locality": "دبي",
+   "admin_region": "دبي",
+   "wall_ms": 525,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_partial",
+    "type_allowed",
+    "distance_close"
+   ],
+   "distance_m": 82.6,
+   "name_similarity": 0.8333,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "SHOPPING_CENTER",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 497
+    }
+   ]
+  },
+  {
+   "country": "SG",
+   "name": "National Museum of Singapore",
+   "category": "museum",
+   "popularity": "popular",
+   "destination_id": "0f078636-d58b-49ff-b497-f742f5d02747",
+   "locality": "Singapore",
+   "admin_region": "Museum",
+   "wall_ms": 686,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 22.6,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "MUSEUM",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 659
+    }
+   ]
+  },
+  {
+   "country": "MY",
+   "name": "Islamic Arts Museum Malaysia",
+   "category": "museum",
+   "popularity": "popular",
+   "destination_id": "baa8dbd7-cf16-43e8-ac89-f16a88c8cb35",
+   "locality": "Kuala Lumpur",
+   "admin_region": "Kuala Lumpur",
+   "wall_ms": 1136,
+   "mapping_state": "unsupported",
+   "match_reasons": null,
+   "distance_m": null,
+   "name_similarity": null,
+   "provider_type_verdict": null,
+   "provider_venue_type": null,
+   "typical_week": false,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": "unsupported_venue",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "forecast_unavailable",
+     "http": 404,
+     "credits": 1,
+     "ms": 1062
+    }
+   ]
+  },
+  {
+   "country": "ES",
+   "name": "Museo del Prado",
+   "category": "museum",
+   "popularity": "popular",
+   "destination_id": "4263c57c-0682-46f7-a6ea-e03ca528bc9b",
+   "locality": "Madrid",
+   "admin_region": "Comunidad de Madrid",
+   "wall_ms": 1570,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 7.4,
+   "name_similarity": 0.96,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "MUSEUM",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 1530
+    }
+   ]
+  },
+  {
+   "country": "ES",
+   "name": "Parque del Retiro",
+   "category": "park",
+   "popularity": "popular",
+   "destination_id": "70ec4087-40d0-4c24-aae2-94928ad0e47a",
+   "locality": "Madrid",
+   "admin_region": "Comunidad de Madrid",
+   "wall_ms": 1032,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 37.9,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "PARK",
+   "typical_week": true,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 999
+    }
+   ]
+  },
+  {
+   "country": "FR",
+   "name": "Jardin du Luxembourg",
+   "category": "park",
+   "popularity": "popular",
+   "destination_id": "e4d845a7-c20f-4704-8a0b-bd871713aec5",
+   "locality": "Paris",
+   "admin_region": "Île-de-France",
+   "wall_ms": 1478,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 13.5,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "PARK",
+   "typical_week": true,
+   "live_requested": true,
+   "live_available": false,
+   "live_reason": "live_unavailable",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 1002
+    },
+    {
+     "op": "live",
+     "outcome": "live_unavailable",
+     "http": 200,
+     "credits": 1,
+     "ms": 428
+    }
+   ]
+  },
+  {
+   "country": "DE",
+   "name": "Englischer Garten",
+   "category": "park",
+   "popularity": "popular",
+   "destination_id": "e2093052-ec44-4ec5-b695-62c198ba9aef",
+   "locality": null,
+   "admin_region": "Bayern",
+   "wall_ms": 1480,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 94.2,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "PARK",
+   "typical_week": true,
+   "live_requested": true,
+   "live_available": true,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 976
+    },
+    {
+     "op": "live",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 1,
+     "ms": 458
+    }
+   ]
+  },
+  {
+   "country": "NL",
+   "name": "Vondelpark",
+   "category": "park",
+   "popularity": "popular",
+   "destination_id": "11e98646-8450-4229-893a-30e761317a76",
+   "locality": "Amsterdam",
+   "admin_region": "Noord-Holland",
+   "wall_ms": 1640,
+   "mapping_state": "matched",
+   "match_reasons": [
+    "name_match",
+    "type_allowed",
+    "distance_ok"
+   ],
+   "distance_m": 320.1,
+   "name_similarity": 1.0,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": "PARK",
+   "typical_week": true,
+   "live_requested": true,
+   "live_available": true,
+   "live_reason": null,
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 954
+    },
+    {
+     "op": "live",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 1,
+     "ms": 646
+    }
+   ]
+  },
+  {
+   "country": "IT",
+   "name": "Galleria degli Uffizi",
+   "category": "museum",
+   "popularity": "popular",
+   "destination_id": "985394c8-eb05-469e-8446-0f5c192c88df",
+   "locality": "Firenze",
+   "admin_region": "Toscana",
+   "wall_ms": 1030,
+   "mapping_state": "ambiguous",
+   "match_reasons": [
+    "name_mismatch"
+   ],
+   "distance_m": 70.6,
+   "name_similarity": 0.4324,
+   "provider_type_verdict": "allowed",
+   "provider_venue_type": null,
+   "typical_week": false,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": "ambiguous_match",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "ok",
+     "http": 200,
+     "credits": 2,
+     "ms": 1008
+    }
+   ]
+  },
+  {
+   "country": "AU",
+   "name": "Hyams Beach",
+   "category": "beach",
+   "popularity": "lesser-known",
+   "destination_id": "2f28540e-41ad-407a-bb9e-41b58195d652",
+   "locality": "Jervis Bay",
+   "admin_region": "New South Wales",
+   "wall_ms": 12999,
+   "mapping_state": "unsupported",
+   "match_reasons": null,
+   "distance_m": null,
+   "name_similarity": null,
+   "provider_type_verdict": null,
+   "provider_venue_type": null,
+   "typical_week": false,
+   "live_requested": false,
+   "live_available": null,
+   "live_reason": "unsupported_venue",
+   "calls": [
+    {
+     "op": "forecast_new",
+     "outcome": "forecast_unavailable",
+     "http": 404,
+     "credits": 1,
+     "ms": 12978
+    }
+   ]
+  }
+ ],
+ "per_country": {
+  "IN": {
+   "tested": 6,
+   "matched": 3,
+   "ambiguous": 0,
+   "unsupported": 2,
+   "outage": 1,
+   "week": 3,
+   "live_req": 2,
+   "live_ok": 0,
+   "credits": 12
+  },
+  "US": {
+   "tested": 2,
+   "matched": 2,
+   "ambiguous": 0,
+   "unsupported": 0,
+   "outage": 0,
+   "week": 2,
+   "live_req": 2,
+   "live_ok": 1,
+   "credits": 6
+  },
+  "GB": {
+   "tested": 2,
+   "matched": 2,
+   "ambiguous": 0,
+   "unsupported": 0,
+   "outage": 0,
+   "week": 2,
+   "live_req": 0,
+   "live_ok": 0,
+   "credits": 4
+  },
+  "CA": {
+   "tested": 2,
+   "matched": 2,
+   "ambiguous": 0,
+   "unsupported": 0,
+   "outage": 0,
+   "week": 2,
+   "live_req": 1,
+   "live_ok": 1,
+   "credits": 5
+  },
+  "AU": {
+   "tested": 3,
+   "matched": 1,
+   "ambiguous": 0,
+   "unsupported": 2,
+   "outage": 0,
+   "week": 1,
+   "live_req": 1,
+   "live_ok": 1,
+   "credits": 5
+  },
+  "AE": {
+   "tested": 2,
+   "matched": 2,
+   "ambiguous": 0,
+   "unsupported": 0,
+   "outage": 0,
+   "week": 2,
+   "live_req": 0,
+   "live_ok": 0,
+   "credits": 4
+  },
+  "SG": {
+   "tested": 2,
+   "matched": 1,
+   "ambiguous": 1,
+   "unsupported": 0,
+   "outage": 0,
+   "week": 1,
+   "live_req": 0,
+   "live_ok": 0,
+   "credits": 4
+  },
+  "PH": {
+   "tested": 1,
+   "matched": 1,
+   "ambiguous": 0,
+   "unsupported": 0,
+   "outage": 0,
+   "week": 1,
+   "live_req": 1,
+   "live_ok": 1,
+   "credits": 3
+  },
+  "FR": {
+   "tested": 2,
+   "matched": 2,
+   "ambiguous": 0,
+   "unsupported": 0,
+   "outage": 0,
+   "week": 2,
+   "live_req": 1,
+   "live_ok": 0,
+   "credits": 5
+  },
+  "DE": {
+   "tested": 2,
+   "matched": 1,
+   "ambiguous": 0,
+   "unsupported": 1,
+   "outage": 0,
+   "week": 1,
+   "live_req": 1,
+   "live_ok": 1,
+   "credits": 4
+  },
+  "NL": {
+   "tested": 2,
+   "matched": 2,
+   "ambiguous": 0,
+   "unsupported": 0,
+   "outage": 0,
+   "week": 2,
+   "live_req": 1,
+   "live_ok": 1,
+   "credits": 5
+  },
+  "IT": {
+   "tested": 2,
+   "matched": 1,
+   "ambiguous": 1,
+   "unsupported": 0,
+   "outage": 0,
+   "week": 1,
+   "live_req": 0,
+   "live_ok": 0,
+   "credits": 4
+  },
+  "MY": {
+   "tested": 1,
+   "matched": 0,
+   "ambiguous": 0,
+   "unsupported": 1,
+   "outage": 0,
+   "week": 0,
+   "live_req": 0,
+   "live_ok": 0,
+   "credits": 1
+  },
+  "ES": {
+   "tested": 2,
+   "matched": 2,
+   "ambiguous": 0,
+   "unsupported": 0,
+   "outage": 0,
+   "week": 2,
+   "live_req": 0,
+   "live_ok": 0,
+   "credits": 4
+  }
+ },
+ "total": {
+  "tested": 31,
+  "matched": 22,
+  "ambiguous": 2,
+  "unsupported": 6,
+  "outage": 1,
+  "week": 22,
+  "live_req": 10,
+  "live_ok": 6,
+  "credits": 66
+ },
+ "not_in_catalogue_free": [
+  "MY Batu Caves",
+  "ES Museo Nacional del Prado",
+  "PH Fort Santiago",
+  "IN Lodhi Garden",
+  "PH National Museum of Fine Arts",
+  "NL Kinderdijk"
+ ]
+}

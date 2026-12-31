@@ -12,7 +12,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -79,6 +84,11 @@ class RovaMapLayoutTest {
     private val offline = ResolvedMapStyle.Ready(MapStyleSpec.Json("{\"version\":8}"), "Protomaps © OpenStreetMap contributors")
     private val resolver = MapStyleResolver { source -> if (source is MapSource.OfflinePackageSource) offline else online }
 
+    private val opened = mutableListOf<String>()
+    private val uriHandler = object : UriHandler {
+        override fun openUri(uri: String) { opened += uri }
+    }
+
     private val pin = MapPin("cola", Coordinates(15.05, 74.03), "Cola Beach", CrowdLevel.LOW)
 
     private fun setMap(
@@ -90,7 +100,7 @@ class RovaMapLayoutTest {
         onPin: (EntityId) -> Unit = {},
     ) {
         compose.setContent {
-            RovaTheme {
+            CompositionLocalProvider(LocalUriHandler provides uriHandler) { RovaTheme {
                 RovaMapLayout(
                     content = content(),
                     modifier = Modifier.size(300.dp),
@@ -104,7 +114,7 @@ class RovaMapLayoutTest {
                     onMapFailure = onFailure,
                     hasLocationPermission = { permission },
                 )
-            }
+            } }
         }
     }
 
@@ -236,5 +246,28 @@ class RovaMapLayoutTest {
         compose.runOnIdle { hosts.single().listener!!.onStyleFailed() }
         compose.onNodeWithText("Map unavailable").assertIsDisplayed()
         assertEquals(1, hosts.size)
+    }
+
+    @Test
+    fun `online map shows the OpenStreetMap credit before the style reports one`() {
+        setMap(content = { RovaMapContent() })
+        compose.waitForIdle()
+        compose.onNodeWithText("© OpenStreetMap contributors").assertIsDisplayed()
+    }
+
+    @Test
+    fun `style credit without OpenStreetMap gets the OSM credit appended`() {
+        setMap(content = { RovaMapContent() })
+        compose.waitForIdle()
+        compose.runOnIdle { hosts.single().listener!!.onStyleLoaded("© Example Tiles") }
+        compose.onNodeWithText("© Example Tiles · © OpenStreetMap contributors").assertIsDisplayed()
+    }
+
+    @Test
+    fun `tapping the map credit opens the OpenStreetMap copyright page`() {
+        setMap(content = { RovaMapContent(source = MapSource.OfflinePackageSource("r")) })
+        compose.waitForIdle()
+        compose.onNodeWithText("Protomaps © OpenStreetMap contributors").assertHasClickAction().performClick()
+        assertEquals(listOf("https://www.openstreetmap.org/copyright"), opened)
     }
 }
