@@ -15,7 +15,9 @@ import org.gradle.kotlin.dsl.getByType
 
 /**
  * Android SDK levels (see docs/android/ENVIRONMENT_SETUP.md and ADR-A003).
- * targetSdk 36 and minSdk 26 are the approved values. compileSdk is 37.2 because current
+ * targetSdk 36 and minSdk 33 (Android 13) are the approved values. minSdk was raised from 26 to
+ * 33 by user decision on 2026-12-30 (docs/android/performance/MINSDK33_ADR_AMENDMENT.md); the
+ * supported range is Android 13 and newer. compileSdk is 37.2 because current
  * AndroidX/Compose/OkHttp releases refuse to build against android-36 (checkAarMetadata);
  * compileSdk only changes which APIs are visible at compile time, not runtime behaviour.
  */
@@ -23,7 +25,7 @@ object RovaSdk {
     const val COMPILE = 37
     const val COMPILE_MINOR = 2
     const val TARGET = 36
-    const val MIN = 26
+    const val MIN = 33
     val JAVA = JavaVersion.VERSION_17
 }
 
@@ -89,12 +91,21 @@ internal fun Project.configureAndroidLibrary(extension: LibraryExtension) {
 }
 
 /**
- * Host (unit) tests run against the debug variant only. Release/staging host tests would
- * duplicate work and cannot use debug-only test manifests.
+ * Host (unit) test rules:
+ *  1. Host tests run against the debug variant only. Release/staging/perf host tests would
+ *     duplicate work and cannot use debug-only test manifests.
+ *  2. A module without a `src/test` directory has no host tests, so its Test tasks do not fail
+ *     on "no tests discovered" (Gradle 9 default). Modules with test sources keep that check.
  */
 internal fun Project.disableNonDebugHostTests() {
-    tasks.matching { it.name == "testReleaseUnitTest" || it.name == "testStagingUnitTest" }
+    tasks.matching {
+        it.name == "testReleaseUnitTest" || it.name == "testStagingUnitTest" ||
+            it.name.startsWith("test") && it.name.endsWith("PerfUnitTest")
+    }
         .configureEach { enabled = false }
+    if (!file("src/test").exists()) {
+        tasks.withType(Test::class.java).configureEach { failOnNoDiscoveredTests.set(false) }
+    }
 }
 
 /**
@@ -123,7 +134,8 @@ internal fun Project.allowNoTestsWithoutHostTestSources() {
  *     configurations, so release and staging builds cannot select mock sources.
  *  3. :core:demo (demo backend, seed data, simulated billing/auth/location) is reachable only
  *     from demo-flavour and test configurations (ADR-A013). The app disables every demo
- *     variant except demoDebug, so no release build can contain it.
+ *     variant except demoDebug and demoPerf (a local, debug-signed performance build), so no
+ *     demo variant is a distributable release and no release build can contain it.
  */
 internal fun Project.enforceModuleGraphRules() {
     afterEvaluate {

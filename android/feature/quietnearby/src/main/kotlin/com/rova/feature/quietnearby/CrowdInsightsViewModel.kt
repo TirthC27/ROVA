@@ -82,7 +82,6 @@ class CrowdInsightsViewModel @Inject constructor(
     private var serverDenied = false
     private var forecastJob: Job? = null
     private var placeJob: Job? = null
-
     /** Newest `/crowds/conditions` value and community band; kept until the place row exists. */
     private var latestCrowd: CrowdCondition? = null
     private var community: CommunityBand? = null

@@ -88,6 +88,7 @@ fun LocalAwarenessRouteScreen(
     viewModel: LocalAwarenessViewModel = hiltViewModel(),
     postViewModel: PostTipViewModel = hiltViewModel(),
 ) {
+    com.rova.core.ui.RefreshOnReconnect(viewModel::retry)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val postState by postViewModel.state.collectAsStateWithLifecycle()
     var posting by rememberSaveable { mutableStateOf(false) }
@@ -169,9 +170,6 @@ internal fun LocalAwarenessContent(
                         FilterButton(state, onSelectCategory)
                     }
                 }
-                Text(if (state.areaName == null) "Local advice" else "Local advice for $area",
-                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = RovaTheme.typography.title,
-                    color = RovaTheme.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 when {
                     state.areaRequired -> RovaStateView(
                         StateViewKind.PERMISSION_DENIED,

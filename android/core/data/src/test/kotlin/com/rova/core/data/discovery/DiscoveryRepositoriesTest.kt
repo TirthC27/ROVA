@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
 import com.rova.core.data.cache.CacheKeys
+import com.rova.core.data.repository.RefreshPolicy
 import com.rova.core.data.testing.DataTestHarness
 import com.rova.core.data.testing.Fixtures
 import com.rova.core.data.testing.error
@@ -15,7 +16,9 @@ import com.rova.core.model.Coordinates
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.SearchType
 import com.rova.core.network.call.ApiErrorCodes
+import com.rova.core.network.dto.ExploreResponseDto
 import com.rova.core.network.service.ExploreService
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
@@ -29,6 +32,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import retrofit2.Response
 import java.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
@@ -60,7 +64,7 @@ class DiscoveryRepositoriesTest {
     @Test
     fun exploreWithoutLocationSendsNothing() = runTest {
         val h = newHarness()
-        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
 
         val result = repository.explore(AreaSelection.None)
 
@@ -71,7 +75,7 @@ class DiscoveryRepositoriesTest {
     @Test
     fun exploreForManualAreaSendsPlaceIdReturnsServerFreshnessAndServesCacheOffline() = runTest {
         val h = newHarness()
-        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
         server.enqueue(json(200, Fixtures.explore("d1", "d2")))
 
         val online = repository.explore(southGoa) as DataResult.Success
@@ -97,7 +101,7 @@ class DiscoveryRepositoriesTest {
     @Test
     fun exploreOfflineWithoutCacheIsOffline() = runTest {
         val h = newHarness()
-        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
         h.offline = true
         assertEquals(DataResult.Failure(RovaError.Offline), repository.explore(southGoa))
     }
@@ -105,7 +109,7 @@ class DiscoveryRepositoriesTest {
     @Test
     fun exploreForDeviceLocationRoundsCoordinatesAndCachesWithoutThePosition() = runTest {
         val h = newHarness()
-        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
         server.enqueue(json(200, Fixtures.explore("d1")))
 
         val online = repository.explore(device) as DataResult.Success
@@ -128,7 +132,7 @@ class DiscoveryRepositoriesTest {
     @Test
     fun exploreServerErrorServesCacheButNotFoundDoesNot() = runTest {
         val h = newHarness()
-        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
         server.enqueue(json(200, Fixtures.explore("d1")))
         repository.explore(southGoa)
 
@@ -140,6 +144,157 @@ class DiscoveryRepositoriesTest {
 
         server.enqueue(error(422, ApiErrorCodes.VALIDATION_FAILED))
         assertTrue((repository.explore(southGoa) as DataResult.Failure).error is RovaError.Validation)
+    }
+
+    // ---- cache-first explore (P1-03) ----
+
+    /** A summary whose embedded crowd is valid until [validUntil]; [unavailable] makes it an `unavailable` marker. */
+    private fun summaryWithCrowd(id: String, validUntil: String, unavailable: Boolean = false): String {
+        val summary = Fixtures.summary(id).replace("\"valid_until\":\"2026-12-17T10:20:00Z\"", "\"valid_until\":\"$validUntil\"")
+        return if (unavailable) summary.replace("\"status\":\"estimated\",\"level\":\"low\"", "\"status\":\"unavailable\",\"level\":null") else summary
+    }
+
+    private fun exploreWith(items: List<String>, asOf: String? = Fixtures.AS_OF, staleAfter: String = Fixtures.STALE_AFTER): String =
+        Fixtures.explore("x")
+            .replace(Fixtures.summary("x"), items.joinToString(","))
+            .replace(Fixtures.freshness(), Fixtures.freshness(asOf = asOf, staleAfter = staleAfter))
+
+    @Test
+    fun revalidateAtIsTheEarliestUsableCrowdValidityAndIgnoresUnavailableMarkers() = runTest {
+        val h = newHarness()
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
+        server.enqueue(json(200, exploreWith(listOf(
+            summaryWithCrowd("d1", "2026-12-17T10:10:01Z"),
+            summaryWithCrowd("d2", "2026-12-17T10:10:00Z"),
+            summaryWithCrowd("d3", "2026-12-17T10:10:02Z"),
+            summaryWithCrowd("d4", "2026-12-17T10:05:00Z", unavailable = true),
+        ))))
+
+        val withLevels = repository.observeExplore(southGoa).toList()
+        assertEquals(1, withLevels.size)
+        assertFalse(withLevels[0].fromCache)
+        assertEquals(Instant.parse("2026-12-17T10:10:00Z"), withLevels[0].revalidateAt)
+
+        server.enqueue(json(200, exploreWith(listOf(summaryWithCrowd("d4", "2026-12-17T10:05:00Z", unavailable = true)))))
+        val withoutLevels = repository.observeExplore(southGoa, RefreshPolicy.Always).toList()
+        assertEquals(1, withoutLevels.size)
+        assertEquals(Instant.parse(Fixtures.STALE_AFTER), withoutLevels[0].revalidateAt)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun savedCopyIsEmittedFromCacheThenTheNetworkResult() = runTest {
+        val h = newHarness()
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
+        server.enqueue(json(200, Fixtures.explore("d1")))
+        assertTrue(repository.explore(southGoa) is DataResult.Success)
+        h.clock.advanceSeconds(16 * 60)
+        server.enqueue(json(200, Fixtures.explore("d2")))
+
+        val emissions = repository.observeExplore(southGoa).toList()
+
+        assertEquals(2, emissions.size)
+        assertTrue(emissions[0].fromCache)
+        assertEquals(listOf("d1"), (emissions[0].result as DataResult.Success).data.nearbyFavourites.map { it.id })
+        assertFalse(emissions[1].fromCache)
+        assertEquals(listOf("d2"), (emissions[1].result as DataResult.Success).data.nearbyFavourites.map { it.id })
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun manualAreaObserveAfterExploreWithinValiditySendsNothing() = runTest {
+        val h = newHarness()
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
+        server.enqueue(json(200, Fixtures.explore("d1")))
+        repository.explore(southGoa)
+
+        val emissions = repository.observeExplore(southGoa).toList()
+
+        assertEquals(1, emissions.size)
+        assertTrue(emissions[0].fromCache)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun deviceAreaWithinValidityIsServedFromTheMemoWithItsStoreTime() = runTest {
+        val h = newHarness()
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
+        server.enqueue(json(200, exploreWith(listOf(Fixtures.summary("d1")), asOf = null)))
+        val storedAt = h.clock.now
+
+        val first = repository.observeExplore(device).toList()
+        assertEquals(1, first.size)
+        assertFalse(first[0].fromCache)
+
+        h.clock.advanceSeconds(60)
+        val second = repository.observeExplore(device).toList()
+
+        assertEquals(1, second.size)
+        assertTrue(second[0].fromCache)
+        val memo = second[0].result as DataResult.Success
+        assertEquals(storedAt, memo.freshness.asOf)
+        assertEquals(Instant.parse(Fixtures.STALE_AFTER), memo.freshness.validUntil)
+        assertEquals(Instant.parse(Fixtures.STALE_AFTER), second[0].revalidateAt)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun deviceAreaWithAlwaysIgnoresAValidMemoEntry() = runTest {
+        val h = newHarness()
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
+        server.enqueue(json(200, Fixtures.explore("d1")))
+        server.enqueue(json(200, Fixtures.explore("d2")))
+        repository.observeExplore(device).toList()
+
+        val emissions = repository.observeExplore(device, RefreshPolicy.Always).toList()
+
+        assertEquals(1, emissions.size)
+        assertFalse(emissions[0].fromCache)
+        assertEquals(listOf("d2"), (emissions[0].result as DataResult.Success).data.nearbyFavourites.map { it.id })
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun deviceFixesFiveKilometresApartAreSeparateMemoEntries() = runTest {
+        val h = newHarness()
+        val repository = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
+        val elsewhere = AreaSelection.DeviceLocation(Coordinates(15.299_412 + 0.045, 74.123_996), accuracyMeters = 12f)
+        server.enqueue(json(200, Fixtures.explore("d1")))
+        server.enqueue(json(200, Fixtures.explore("d2")))
+
+        assertEquals(1, repository.observeExplore(device).toList().size)
+        val other = repository.observeExplore(elsewhere).toList()
+
+        assertEquals(1, other.size)
+        assertFalse(other[0].fromCache)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun memoClearedWhileARequestIsInFlightDoesNotStoreTheResult() = runTest {
+        val h = newHarness()
+        val memo = DeviceAreaMemo()
+        val real = h.service<ExploreService>()
+        var clearOnce = true
+        val clearing = object : ExploreService by real {
+            override suspend fun getExplore(lat: Double?, lon: Double?, placeId: String?, radiusM: Int?, limit: Int?): Response<ExploreResponseDto> {
+                if (clearOnce) {
+                    clearOnce = false
+                    memo.clear() // sign-out while the response is on its way
+                }
+                return real.getExplore(lat, lon, placeId, radiusM, limit)
+            }
+        }
+        val repository = NetworkExploreRepository(clearing, h.cache, h.snapshots(), memo)
+        server.enqueue(json(200, Fixtures.explore("d1")))
+        server.enqueue(json(200, Fixtures.explore("d1")))
+
+        assertEquals(1, repository.observeExplore(device).toList().size)
+        val next = repository.observeExplore(device).toList()
+
+        assertEquals(1, next.size)
+        assertFalse(next[0].fromCache)
+        assertEquals(2, server.requestCount)
     }
 
     // ---- search ----
@@ -282,7 +437,7 @@ class DiscoveryRepositoriesTest {
     @Test
     fun attributionsReachTheDomainAndSurviveTheOfflineCopy() = runTest {
         val h = newHarness()
-        val explore = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        val explore = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
         val search = NetworkSearchRepository(h.service<ExploreService>(), h.cache, h.snapshots())
         val destinations = NetworkDestinationRepository(h.service<ExploreService>(), h.cache, h.snapshots())
         val gems = NetworkHiddenGemsRepository(h.service<ExploreService>(), h.cache, h.snapshots())

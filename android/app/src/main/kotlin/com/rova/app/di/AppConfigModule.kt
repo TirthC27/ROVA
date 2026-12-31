@@ -15,9 +15,9 @@ import javax.inject.Singleton
 /**
  * Maps BuildConfig fields (resolved from config.local.properties / env) to [AppConfig].
  *
- * DEMO (demoDebug only): the API base URL is Kiro Cloud's demo backend (rova.api.baseUrl.demo,
- * default http://127.0.0.1:8000 with adb reverse); billing is simulated and push is local.
- * No live credentials are read.
+ * DEMO (demoDebug and demoPerf only): the API base URL is Kiro Cloud's demo backend
+ * (rova.api.baseUrl.demo, default http://127.0.0.1:8000 with adb reverse); billing is simulated
+ * and push is local. No live credentials are read.
  * LIVE: values come only from configuration; missing values stay null ("not configured").
  */
 @Module
@@ -29,9 +29,7 @@ object AppConfigModule {
     fun provideAppConfig(): AppConfig {
         val mode = AppMode.valueOf(BuildConfig.APP_MODE)
         val environment = BuildEnvironment.valueOf(BuildConfig.ROVA_ENVIRONMENT)
-        check(mode == AppMode.LIVE || environment == BuildEnvironment.DEBUG) {
-            "DEMO mode is only allowed in debug builds"
-        }
+        checkModeAndEnvironment(mode, environment)
         return when (mode) {
             AppMode.DEMO -> AppConfig(
                 environment = environment,
@@ -67,6 +65,19 @@ object AppConfigModule {
                 versionName = BuildConfig.VERSION_NAME,
                 mode = AppMode.LIVE,
             )
+        }
+    }
+
+    /**
+     * ADR-A013 build rule: DEMO runs only in DEBUG or PERF builds, and PERF runs only in DEMO
+     * mode. Throws [IllegalStateException] for any other combination.
+     */
+    internal fun checkModeAndEnvironment(mode: AppMode, environment: BuildEnvironment) {
+        check(mode == AppMode.LIVE || environment == BuildEnvironment.DEBUG || environment == BuildEnvironment.PERF) {
+            "DEMO mode is only allowed in debug and perf builds"
+        }
+        check(environment != BuildEnvironment.PERF || mode == AppMode.DEMO) {
+            "PERF builds are only allowed in DEMO mode"
         }
     }
 

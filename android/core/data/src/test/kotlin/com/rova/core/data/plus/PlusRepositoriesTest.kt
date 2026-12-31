@@ -135,7 +135,7 @@ class PlusRepositoriesTest {
             fullName = "Asha K",
             contactEmail = "asha@example.com",
             instagramHandle = "asha.travels",
-            xHandle = null,
+            xHandle = "asha_travels",
             audienceRange = com.rova.core.model.AudienceRange.FROM_1K_TO_10K,
             acceptedTermsVersion = "2026-12",
         )

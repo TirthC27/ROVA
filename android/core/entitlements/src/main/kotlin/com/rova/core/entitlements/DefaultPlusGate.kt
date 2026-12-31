@@ -61,6 +61,10 @@ internal class DefaultPlusGate(
     private var userJob: Job? = null
     @Volatile
     private var expiryRefresh: Job? = null
+    /** User and time of the latest successful fetch; throttles the foreground refresh only. */
+    @Volatile
+    private var lastFetch: Pair<String, Instant>? = null
+
     override val entitlements: StateFlow<Entitlements?> = gate
         .map { (it as? GateState.SignedIn)?.snapshot?.entitlements }
         .stateIn(scope, SharingStarted.Eagerly, null)
@@ -68,7 +72,7 @@ internal class DefaultPlusGate(
         scope.launch { session.state.collect { onSessionState(it) } }
         scope.launch {
             foreground.foregrounded.collect {
-                if (session.state.value is SessionState.SignedIn) refresh()
+                if (session.state.value is SessionState.SignedIn && !fetchedRecently()) refresh()
             }
         }
     }
@@ -101,6 +105,7 @@ internal class DefaultPlusGate(
         if (signedInUser() != userId) return@withLock DataResult.Failure(RovaError.SessionExpired)
         when (result) {
             is DataResult.Success -> {
+                lastFetch = userId to now()
                 val previous = (gate.value as? GateState.SignedIn)?.takeIf { it.userId == userId }?.snapshot
                 val (keys, keysFetchedAt) = keysFor(result.data, previous)
                 val snapshot = Snapshot.of(userId, CachedEntitlements(result.data, keys, keysFetchedAt))
@@ -166,6 +171,20 @@ internal class DefaultPlusGate(
             refresh()
         }
     }
+    /**
+     * True while the server answer on screen is under [FOREGROUND_MIN_INTERVAL] old and Plus has not
+     * run out, so a quick app switch sends no request. Purchases call [refresh] directly.
+     */
+    private fun fetchedRecently(): Boolean {
+        val state = gate.value as? GateState.SignedIn ?: return false
+        val (userId, at) = lastFetch ?: return false
+        val time = now()
+        val expiresAt = state.snapshot?.entitlements?.expiresAt
+        return state.fresh && userId == state.userId && userId == signedInUser() &&
+            !time.isBefore(at) && Duration.between(at, time) < FOREGROUND_MIN_INTERVAL &&
+            (expiresAt == null || time.isBefore(expiresAt))
+    }
+
     private fun signedInUser(): String? = (session.state.value as? SessionState.SignedIn)?.userId
     /**
      * Applies [transform] only while the gate belongs to [userId]. The signed-in gate state is
@@ -179,6 +198,7 @@ internal class DefaultPlusGate(
     companion object {
         /** Re-fetch the JWKS when the cached copy is older than this. */
         val KEYS_MAX_AGE: Duration = Duration.ofHours(24)
+        val FOREGROUND_MIN_INTERVAL: Duration = Duration.ofMinutes(5)
         private const val EXPIRY_REFRESH_DELAY_MILLIS = 1_000L
     }
 }

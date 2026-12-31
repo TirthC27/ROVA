@@ -20,6 +20,6 @@
     <string name="auth_try_again">Try again</string>
     <!-- DEMO flavour only: labelled demo affordance (DEMO_MODE.md). -->
     <string name="auth_demo_accounts_title">Choose an account</string>
-    <string name="auth_demo_accounts_note">Simulated test accounts from the demo backend.</string>
+    <string name="auth_demo_accounts_note">Test accounts from the demo backend.</string>
     <string name="auth_demo_accounts_unavailable">Accounts are unavailable. Please try again.</string>
 </resources>

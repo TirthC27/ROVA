@@ -1,13 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- INV-CR-01 Creator Program. Status, terms and eligibility copy is not drawn: interim (A-COPY-16). -->
+    <string name="creator_loading">Loading Creator Program</string>
     <string name="creator_title_line1">Creator</string>
     <string name="creator_title_line2">Program</string>
-    <string name="creator_tagline">Create. Inspire. Get away.</string>
+    <string name="creator_tagline">Share the spirit of mindful travel and grow with ROVA.</string>
     <string name="creator_spots">%1$s creator spots</string>
-    <string name="creator_benefit_plus">Free ROVA Plus</string>
-    <string name="creator_benefit_trip">Sponsored trip for up to 4</string>
-    <string name="creator_threshold">Reach %1$s active paying subscribers to be eligible for a sponsored trip review.</string>
+    <string name="creator_benefit_plus">Complimentary ROVA Plus</string>
+    <string name="creator_benefit_trip">Sponsored international trip for up to 4</string>
+    <string name="creator_threshold">After reaching %1$s active paying subscribers, you\u2019ll be eligible for a sponsored international trip review for up to four people.</string>
+    <string name="creator_story_intro">Share the spirit of mindful travel\nand grow with ROVA.</string>
+    <string name="creator_story_plus">Complimentary\nROVA Plus</string>
+    <string name="creator_story_trip">Sponsored\ninternational trip\nfor up to 4</string>
+    <string name="creator_how">How it works</string>
+    <string name="creator_begin">Apply</string>
+    <string name="creator_introduce">Share ROVA</string>
+    <string name="creator_reach">Reach the milestone</string>
+    <string name="creator_begin_hint">Tell us about you and your travel content.</string>
+    <string name="creator_introduce_hint">Introduce ROVA to your audience.</string>
+    <string name="creator_cabin">Cabin windows</string>
+    <string name="creator_hut">Beach hut windows</string>
+    <string name="creator_lantern">Travel lantern</string>
+    <string name="creator_lighthouse">Lighthouse beam</string>
+    <string name="creator_board_lamp">Sign %1$d lamp</string>
+    <string name="creator_hanging">Sign %1$d hanging lantern</string>
     <string name="creator_apply">Apply now</string>
     <string name="creator_terms_link">Program terms</string>
     <string name="creator_status_pending">Your application is being reviewed.</string>
@@ -26,10 +42,10 @@
     <string name="creator_field_name_hint">Your name</string>
     <string name="creator_field_email">Email address</string>
     <string name="creator_field_email_hint">you@example.com</string>
-    <string name="creator_field_instagram">Instagram profile (optional)</string>
-    <string name="creator_field_x">X profile (optional)</string>
+    <string name="creator_field_instagram">Instagram profile</string>
+    <string name="creator_field_x">X profile</string>
     <string name="creator_field_handle_hint">\@username or profile link</string>
-    <string name="creator_social_required">At least one social profile required.</string>
+    <string name="creator_social_required">Both profiles are required. Use a username or HTTPS profile link.</string>
     <string name="creator_field_audience">Total audience</string>
     <string name="creator_field_audience_hint">Select follower range</string>
     <string name="creator_audience_under_1k">&lt; 1K</string>

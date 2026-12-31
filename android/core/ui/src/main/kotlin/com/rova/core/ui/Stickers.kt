@@ -10,11 +10,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rova.core.designsystem.component.PostArtwork
+import com.rova.core.designsystem.component.PostArt
+import com.rova.core.designsystem.component.RovaArtwork
 import com.rova.core.designsystem.R
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.VisualTheme
@@ -87,17 +89,22 @@ object StickerRegistry {
 fun StickerArt(id: String?, modifier: Modifier, fallback: String = "footprints") {
     val sticker = StickerRegistry.resolve(id, fallback)
     val asset = if (RovaTheme.visualTheme == VisualTheme.MOUNTAIN) sticker.mountain else sticker.beach
-    Image(painterResource(asset), sticker.description, modifier, contentScale = ContentScale.Fit)
+    // Decoded off the main thread; every caller gives the slot a bounded size.
+    RovaArtwork(asset, modifier, fit = true, contentDescription = sticker.description)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StickerPicker(current: String?, onChoose: (String) -> Unit, dismiss: () -> Unit) {
+fun StickerPicker(current: String?, onChoose: (String) -> Unit, dismiss: () -> Unit, footprint: Boolean = false) {
+    @Composable
+    fun Preview(id: String, modifier: Modifier) {
+        if (footprint) FootprintSticker(id, modifier) else StickerArt(id, modifier)
+    }
     var choice by remember(current) { mutableStateOf(current) }
     val colors = RovaTheme.colors
     ModalBottomSheet(onDismissRequest = dismiss, containerColor = colors.surfaceCard) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            choice?.let { StickerArt(it, Modifier.size(56.dp)) }
+            choice?.let { Preview(it, Modifier.size(56.dp)) }
             Text(choice?.let { StickerRegistry.resolve(it, "footprints").name } ?: "Choose a sticker",
                 Modifier.weight(1f).padding(8.dp), style = RovaTheme.typography.titleSmall)
             TextButton(enabled = choice != null, onClick = { choice?.let(onChoose) }) { Text("Use sticker") }
@@ -110,7 +117,7 @@ fun StickerPicker(current: String?, onChoose: (String) -> Unit, dismiss: () -> U
                 items(stickers, key = { it.id }) { sticker ->
                     val active = sticker.id == choice
                     val tint by animateColorAsState(if (active) colors.accentMuted else colors.surfaceCard)
-                    StickerArt(sticker.id, Modifier.aspectRatio(1f).padding(2.dp).clip(RovaTheme.shapes.small)
+                    Preview(sticker.id, Modifier.aspectRatio(1f).padding(2.dp).clip(RovaTheme.shapes.small)
                         .background(tint).semantics { selected = active }
                         .clickable { choice = sticker.id }.padding(6.dp))
                 }
@@ -119,3 +126,17 @@ fun StickerPicker(current: String?, onChoose: (String) -> Unit, dismiss: () -> U
     }
 }
 
+
+@Composable
+fun isScenicStamp(id: String?): Boolean =
+    id == (if (RovaTheme.visualTheme == VisualTheme.MOUNTAIN) "mountains" else "beach")
+
+@Composable
+fun FootprintSticker(id: String?, modifier: Modifier) {
+    val description = StickerRegistry.resolve(id, "footprints").description
+    when {
+        id == null || id == "footprints" -> PostArtwork(PostArt.FOOTPRINT_STICKER, modifier, description)
+        isScenicStamp(id) -> PostArtwork(PostArt.STICKER_POSTCARD_LANDSCAPE, modifier, description)
+        else -> StickerArt(id, modifier)
+    }
+}

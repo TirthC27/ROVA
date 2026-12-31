@@ -4,6 +4,7 @@ import com.rova.core.common.demo.DemoControls
 import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
 import com.rova.core.common.ui.UiState
+import com.rova.core.data.repository.RefreshPolicy
 import com.rova.core.location.LocationFix
 import com.rova.core.model.Area
 import com.rova.core.model.AreaSelection
@@ -22,6 +23,11 @@ import com.rova.core.model.QuietVerification
 import com.rova.core.session.SessionState
 import com.rova.core.testing.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -311,6 +317,382 @@ class QuietNearbyViewModelTest {
         vm.toggleWishlist("hero")
         assertTrue(vm.state.value.signInPrompt)
         assertEquals(listOf("add:hero"), wishlist.ops)
+    }
+
+    // Three carousel pages with overlapping alternatives (P1-05, M-03).
+
+    private val second = summary("b", "Butterfly Beach")
+    private val third = summary("c", "Cola Beach")
+    private var alternativesOf = mapOf("hero" to listOf("a1", "a2", "a3", "a4"), "b" to listOf("a1", "a2", "a5"), "c" to listOf("a3", "a5", "a6"))
+
+    private fun quietIds(ids: List<String>) = quiet(
+        QuietNearbyAvailability.AVAILABLE,
+        *ids.map { alt(it, QuietVerification.UNVERIFIED, CrowdCondition.Unavailable, photo = null) }.toTypedArray(),
+    )
+
+    private fun threePages() {
+        prefs.area.value = AreaSelection.Manual(manualArea)
+        explore.result = DataResult.Success(feed(palolem, second, third))
+        crowd.handler = { id -> quietIds(alternativesOf[id].orEmpty()) }
+        (1..9).forEach { destinations.details["a$it"] = DataResult.Success(destination("a$it", "Place a$it", photo = creditedPhoto)) }
+    }
+
+    private val QuietNearbyViewModel.content get() = (state.value.content as UiState.Content).data
+    private fun QuietNearbyContent.ids() = alternatives.map { it.id }
+
+    @Test
+    fun `first open looks each distinct place up once with at most three in flight`() = runTest {
+        threePages()
+        val gate = CompletableDeferred<Unit>()
+        destinations.before = { gate.await() }
+        val vm = vm()
+        assertEquals(3, destinations.inFlight)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(3, destinations.maxInFlight)
+        assertEquals(listOf("a1", "a2", "a3", "a4", "a5", "a6"), destinations.lookups.sorted())
+        // First-open request count: 1 explore read, 3 quiet-nearby, 6 detail lookups.
+        assertEquals(1, explore.requests.size)
+        assertEquals(3, crowd.quietRequests.size)
+        assertEquals(setOf("b", "c"), vm.content.pages.keys)
+        assertTrue(vm.content.alternatives.all { it.photo == creditedPhoto })
+        assertTrue(vm.content.pages.values.all { page -> page.alternatives.all { it.photo == creditedPhoto } })
+    }
+
+    @Test
+    fun `a photo the app already has needs no detail lookup`() = runTest {
+        threePages()
+        (1..6).forEach { destinations.cached["a$it"] = creditedPhoto }
+        val vm = vm()
+        assertTrue(destinations.lookups.isEmpty())
+        assertTrue(vm.content.alternatives.all { it.photo == creditedPhoto })
+    }
+
+    @Test
+    fun `first load reuses a valid feed while refresh and retry ask the network`() = runTest {
+        threePages()
+        val vm = vm()
+        vm.refresh()
+        vm.retry()
+        assertEquals(listOf(RefreshPolicy.IfStale, RefreshPolicy.Always, RefreshPolicy.Always), explore.policies)
+    }
+
+    @Test
+    fun `page one is published before the other pages finish`() = runTest {
+        threePages()
+        val gate = CompletableDeferred<Unit>()
+        destinations.before = { if (it == "a5") gate.await() }
+        val vm = vm()
+        assertTrue(vm.content.alternatives.all { it.photo == creditedPhoto })
+        assertTrue(vm.content.pages.isEmpty())
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(setOf("b", "c"), vm.content.pages.keys)
+    }
+
+    @Test
+    fun `a new load cancels outstanding photo lookups`() = runTest {
+        threePages()
+        destinations.before = { CompletableDeferred<Unit>().await() }
+        val vm = vm()
+        assertEquals(3, destinations.inFlight)
+        destinations.before = null
+        vm.retry()
+        runCurrent()
+        assertEquals(3, destinations.cancelled)
+        assertEquals(0, destinations.inFlight)
+    }
+
+    @Test
+    fun `photo arrival keeps the server order`() = runTest {
+        threePages()
+        destinations.details.remove("a1")
+        val vm = vm()
+        assertEquals(listOf("a1", "a2", "a3", "a4"), vm.content.ids())
+        assertNull(vm.content.alternatives.first().photo)
+    }
+
+    // C2: the indicator follows the refresh.
+
+    @Test
+    fun `indicator stays until the refreshed content is published`() = runTest {
+        threePages()
+        val vm = vm()
+        val feedGate = CompletableDeferred<Unit>()
+        val quietGate = CompletableDeferred<Unit>()
+        explore.before = { feedGate.await() }
+        crowd.handler = { id -> quietGate.await(); quietIds(alternativesOf[id].orEmpty()) }
+        vm.refresh()
+        assertTrue(vm.state.value.isRefreshing)
+        assertTrue(vm.state.value.content is UiState.Content)
+        feedGate.complete(Unit)
+        runCurrent()
+        assertTrue(vm.state.value.isRefreshing)
+        quietGate.complete(Unit)
+        runCurrent()
+        assertFalse(vm.state.value.isRefreshing)
+    }
+
+    @Test
+    fun `indicator clears after a failed feed or quiet nearby call`() = runTest {
+        threePages()
+        val vm = vm()
+        explore.result = DataResult.Failure(RovaError.Server(500, null, null, null))
+        vm.refresh()
+        assertFalse(vm.state.value.isRefreshing)
+
+        explore.result = DataResult.Success(feed(palolem, second, third))
+        crowd.handler = { DataResult.Failure(RovaError.Server(500, null, null, null)) }
+        vm.refresh()
+        assertFalse(vm.state.value.isRefreshing)
+        // Every page, the first one included, keeps what was on screen.
+        assertEquals(listOf("a1", "a2", "a3", "a4"), vm.content.ids())
+        assertEquals(AlternativesStatus.AVAILABLE, vm.content.alternativesStatus)
+        assertEquals(listOf("a1", "a2", "a5"), vm.content.pages.getValue("b").ids())
+        assertEquals(QuietNearbyMessage.REFRESH_FAILED, vm.state.value.message)
+    }
+
+    @Test
+    fun `a cancelled refresh clears the indicator and never clears a newer one`() = runTest {
+        threePages()
+        val vm = vm()
+        val shown = vm.content
+        val old = CompletableDeferred<Unit>()
+        explore.before = { withContext(NonCancellable) { old.await() } }
+        vm.refresh()
+        explore.before = { CompletableDeferred<Unit>().await() }
+        prefs.area.value = AreaSelection.Manual(manualArea.copy(id = "p-other"))
+        runCurrent()
+        assertFalse(vm.state.value.isRefreshing)
+        assertEquals(shown, vm.content)
+        vm.refresh()
+        old.complete(Unit)
+        runCurrent()
+        assertTrue(vm.state.value.isRefreshing)
+    }
+
+    @Test
+    fun `concurrent refresh requests send one set of requests`() = runTest {
+        threePages()
+        val vm = vm()
+        val gate = CompletableDeferred<Unit>()
+        explore.before = { gate.await() }
+        repeat(3) { vm.refresh() }
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(2, explore.requests.size)
+        assertEquals(6, crowd.quietRequests.size)
+    }
+
+    @Test
+    fun `a slow failing refresh keeps the indicator until the failure`() = runTest {
+        threePages()
+        val vm = vm()
+        explore.before = { delay(60_000) }
+        explore.result = DataResult.Failure(RovaError.Offline)
+        vm.refresh()
+        advanceTimeBy(59_999)
+        assertTrue(vm.state.value.isRefreshing)
+        advanceTimeBy(2)
+        assertFalse(vm.state.value.isRefreshing)
+        assertEquals("hero", (vm.state.value.content as UiState.Offline).cached?.hero?.id)
+    }
+
+    // Background-safe failures (P-02, M-02).
+
+    private fun deviceSelection() {
+        threePages()
+        prefs.area.value = AreaSelection.None
+        location.fix = LocationFix.Available(Coordinates(15.0, 74.0), 20f, 0L)
+    }
+
+    @Test
+    fun `refresh without a fix keeps the content while retry asks for an area`() = runTest {
+        deviceSelection()
+        val vm = vm()
+        val shown = vm.content
+        location.fix = LocationFix.Unavailable
+        vm.refresh()
+        assertEquals(shown, vm.content)
+        assertFalse(vm.state.value.areaRequired)
+        assertFalse(vm.state.value.isRefreshing)
+        assertEquals(QuietNearbyMessage.REFRESH_FAILED, vm.state.value.message)
+        vm.retry()
+        assertTrue(vm.state.value.areaRequired)
+    }
+
+    @Test
+    fun `refresh failures keep content unless it is gone or offline`() = runTest {
+        threePages()
+        val vm = vm()
+        val shown = vm.content
+        explore.result = DataResult.Failure(RovaError.Validation(message = null, code = "location_required"))
+        vm.refresh()
+        assertEquals(shown, vm.content)
+        assertFalse(vm.state.value.areaRequired)
+        assertEquals(QuietNearbyMessage.REFRESH_FAILED, vm.state.value.message)
+        explore.result = DataResult.Failure(RovaError.Offline)
+        vm.refresh()
+        assertEquals(shown, (vm.state.value.content as UiState.Offline).cached)
+        explore.result = DataResult.Failure(RovaError.NotFound)
+        vm.refresh()
+        assertFalse(vm.state.value.content is UiState.Content || vm.state.value.content is UiState.Offline)
+    }
+
+    @Test
+    fun `offline saved content survives a refresh without a fix`() = runTest {
+        deviceSelection()
+        val vm = vm()
+        explore.result = DataResult.Failure(RovaError.Offline)
+        vm.retry()
+        val offline = vm.state.value.content as UiState.Offline
+        location.fix = LocationFix.Unavailable
+        vm.refresh()
+        assertEquals(offline, vm.state.value.content)
+        assertFalse(vm.state.value.areaRequired)
+        assertEquals(QuietNearbyMessage.REFRESH_FAILED, vm.state.value.message)
+    }
+
+    @Test
+    fun `saved content after being offline is replaced by a successful refresh`() = runTest {
+        threePages()
+        val vm = vm()
+        explore.result = DataResult.Failure(RovaError.Offline)
+        vm.retry()
+        assertTrue(vm.state.value.content is UiState.Offline)
+        explore.result = DataResult.Success(feed(palolem, second, third))
+        alternativesOf = alternativesOf + ("hero" to listOf("a7"))
+        vm.refresh()
+        assertTrue(vm.state.value.content is UiState.Content)
+        assertEquals(listOf("a7"), vm.content.ids())
+        assertFalse(vm.state.value.isRefreshing)
+        assertNull(vm.state.value.message)
+    }
+
+    @Test
+    fun `a refresh answered by the saved copy keeps the screen and says so`() = runTest {
+        threePages()
+        val vm = vm()
+        val shown = vm.content
+        val requests = crowd.quietRequests.size
+        explore.refreshError = RovaError.Offline
+        // The saved copy carries no device distances (ADR-A271).
+        explore.result = DataResult.Success(feed(palolem.copy(distanceMeters = null), second, third))
+        vm.refresh()
+        assertEquals(shown, vm.content)
+        assertEquals(requests, crowd.quietRequests.size)
+        assertFalse(vm.state.value.isRefreshing)
+        assertEquals(QuietNearbyMessage.REFRESH_FAILED, vm.state.value.message)
+    }
+
+    @Test
+    fun `a first page whose data is gone is not kept`() = runTest {
+        threePages()
+        val vm = vm()
+        crowd.handler = { id ->
+            if (id == "hero") DataResult.Failure(RovaError.NotFound) else quietIds(alternativesOf[id].orEmpty())
+        }
+        vm.refresh()
+        assertTrue(vm.content.alternatives.isEmpty())
+        assertEquals(AlternativesStatus.UNAVAILABLE, vm.content.alternativesStatus)
+    }
+
+    // M-03: refresh with pages on screen.
+
+    @Test
+    fun `refresh keeps loaded pages and photos without new lookups`() = runTest {
+        threePages()
+        val vm = vm()
+        vm.toggleWishlist("a1")
+        val shown = vm.content
+        val lookups = destinations.lookups.size
+        val gate = CompletableDeferred<Unit>()
+        crowd.handler = { id -> if (id != "hero") gate.await(); quietIds(alternativesOf[id].orEmpty()) }
+        vm.refresh()
+        assertFalse(vm.state.value.isRefreshing)
+        assertEquals(shown, vm.content)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(shown, vm.content)
+        assertEquals(lookups, destinations.lookups.size)
+        assertTrue(vm.state.value.isSaved("a1"))
+        assertNull(vm.state.value.message)
+    }
+
+    @Test
+    fun `a failed later page keeps its previous content and says so`() = runTest {
+        threePages()
+        val vm = vm()
+        vm.toggleWishlist("a1")
+        val before = vm.content.pages.getValue("b")
+        alternativesOf = alternativesOf + ("c" to listOf("a7"))
+        crowd.handler = { id ->
+            if (id == "b") DataResult.Failure(RovaError.Offline) else quietIds(alternativesOf[id].orEmpty())
+        }
+        vm.refresh()
+        assertEquals(before, vm.content.pages.getValue("b"))
+        assertEquals(listOf("a7"), vm.content.pages.getValue("c").ids())
+        assertEquals(QuietNearbyMessage.REFRESH_FAILED, vm.state.value.message)
+        assertTrue(vm.state.value.isSaved("a1"))
+    }
+
+    @Test
+    fun `refresh during pagination finishes with one consistent set of pages`() = runTest {
+        threePages()
+        val gate = CompletableDeferred<Unit>()
+        crowd.handler = { id -> if (id != "hero") gate.await(); quietIds(alternativesOf[id].orEmpty()) }
+        val vm = vm()
+        assertTrue(vm.content.pages.isEmpty())
+        vm.refresh()
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(setOf("b", "c"), vm.content.pages.keys)
+        assertEquals(listOf("a1", "a2", "a3", "a4"), vm.content.ids())
+        assertFalse(vm.state.value.isRefreshing)
+    }
+
+    @Test
+    fun `a late page from an older load is ignored`() = runTest {
+        threePages()
+        val old = CompletableDeferred<Unit>()
+        crowd.handler = { id ->
+            if (id != "b") quietIds(alternativesOf[id].orEmpty())
+            else withContext(NonCancellable) { old.await(); quietIds(listOf("a9")) }
+        }
+        val vm = vm()
+        crowd.handler = { id -> quietIds(alternativesOf[id].orEmpty()) }
+        vm.refresh()
+        old.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("a1", "a2", "a5"), vm.content.pages.getValue("b").ids())
+    }
+
+    @Test
+    fun `changed recommendations are reconciled in server order`() = runTest {
+        threePages()
+        val vm = vm()
+        val lookups = destinations.lookups.size
+        alternativesOf = alternativesOf + ("hero" to listOf("a7", "a3", "a1"))
+        vm.refresh()
+        assertEquals(listOf("a7", "a3", "a1"), vm.content.ids())
+        assertTrue(vm.content.alternatives.all { it.photo == creditedPhoto })
+        assertEquals(listOf("a7"), destinations.lookups.drop(lookups))
+    }
+
+    @Test
+    fun `pages of places that left the carousel are dropped`() = runTest {
+        threePages()
+        val vm = vm()
+        explore.result = DataResult.Success(feed(palolem, second, summary("d", "Dona Paula")))
+        alternativesOf = alternativesOf + ("d" to listOf("a8"))
+        val gate = CompletableDeferred<Unit>()
+        crowd.handler = { id -> if (id != "hero") gate.await(); quietIds(alternativesOf[id].orEmpty()) }
+        vm.refresh()
+        assertEquals(setOf("b"), vm.content.pages.keys)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(setOf("b", "d"), vm.content.pages.keys)
+        assertEquals(listOf("a8"), vm.content.pages.getValue("d").ids())
     }
 
     @Test

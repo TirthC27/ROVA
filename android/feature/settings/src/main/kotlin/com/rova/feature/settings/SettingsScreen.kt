@@ -27,7 +27,12 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Copyright
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.MailOutline
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Monitor
@@ -48,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -64,6 +70,7 @@ import com.rova.core.designsystem.component.TravelScene
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.Appearance
 import com.rova.core.model.VisualTheme
+import com.rova.core.navigation.LegalLinks
 import com.rova.core.navigation.NotificationPreferencesRoute
 import com.rova.core.navigation.OfflineStorageRoute
 import com.rova.core.navigation.OpenDataLicencesRoute
@@ -85,7 +92,7 @@ fun SettingsScreen(navigator: RovaNavigator, viewModel: SettingsViewModel = hilt
     val spacing = RovaTheme.spacing
     RovaBackground {
         Column(Modifier.fillMaxSize()) {
-            CoastalHeader(coast = R.drawable.settings_cove, title = stringResource(R.string.settings_title).uppercase(), onBack = navigator::back)
+            CoastalHeader(title = stringResource(R.string.settings_title).uppercase(), onBack = navigator::back)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = spacing.md)) {
                 SectionLabel(stringResource(R.string.settings_appearance))
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -138,6 +145,17 @@ fun SettingsScreen(navigator: RovaNavigator, viewModel: SettingsViewModel = hilt
                     enabled = !state.signingOut,
                     onClick = viewModel::signOut,
                 )
+                // Published legal pages on the website; they open in the browser and need no sign-in.
+                val uriHandler = LocalUriHandler.current
+                val open = { url: String -> runCatching { uriHandler.openUri(url) }; Unit }
+                SectionLabel(stringResource(R.string.settings_legal))
+                SettingsRow(Icons.Outlined.Description, stringResource(R.string.settings_terms)) { open(LegalLinks.TERMS) }
+                SettingsRow(Icons.Outlined.Policy, stringResource(R.string.settings_privacy_policy)) { open(LegalLinks.PRIVACY) }
+                SettingsRow(Icons.Outlined.Payments, stringResource(R.string.settings_refunds)) { open(LegalLinks.REFUNDS) }
+                SettingsRow(Icons.Outlined.Groups, stringResource(R.string.settings_community_guidelines)) {
+                    open(LegalLinks.COMMUNITY_GUIDELINES)
+                }
+                SettingsRow(Icons.Outlined.MailOutline, stringResource(R.string.settings_contact)) { open(LegalLinks.CONTACT) }
 
                 SectionLabel(stringResource(R.string.settings_about))
                 SettingsRow(

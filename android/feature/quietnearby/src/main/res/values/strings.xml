@@ -6,7 +6,7 @@
     <string name="qn_subtitle">Popular places around you with real-time crowd insight.</string>
     <string name="qn_area_named">Area: %1$s</string>
     <string name="qn_area_device">Area: your location</string>
-    <string name="qn_simulated_location">Simulated location</string>
+    <string name="qn_simulated_location">Test location</string>
     <string name="qn_change_area">Change area</string>
     <string name="qn_no_area_title">Choose an area</string>
     <string name="qn_no_area_message">ROVA needs your location or a chosen area to show crowd insight. Nothing is assumed.</string>
@@ -18,7 +18,7 @@
     <string name="qn_save">Save to wishlist</string>
     <string name="qn_unsave">Remove from wishlist</string>
     <string name="qn_photo_credit">Photo: %1$s</string>
-    <string name="qn_crowd_simulated">Simulated</string>
+    <string name="qn_crowd_simulated">Test data</string>
     <string name="qn_crowd_confidence_low">Low confidence</string>
     <string name="qn_crowd_confidence_medium">Medium confidence</string>
     <string name="qn_crowd_confidence_high">High confidence</string>
@@ -86,11 +86,12 @@
     <string name="ci_forecast_error">The forecast could not be loaded.</string>
     <string name="ci_retry">Retry</string>
     <string name="ci_sign_in_again">Your session has expired. Sign in again to see forecasts.</string>
-    <string name="qn_simulated_short">Simulated</string>
+    <string name="qn_simulated_short">Test data</string>
     <string name="qn_search_area">Search places or areas</string>
     <string name="qn_minutes">(%1$d min)</string>
     <string name="qn_show_page">Show destination %1$d</string>
     <string name="qn_short_high">High</string>
     <string name="qn_short_moderate">Moderate</string>
     <string name="qn_short_low">Low</string>
+    <string name="qn_refresh_failed">Couldn\'t refresh. Showing earlier results.</string>
 </resources>

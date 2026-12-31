@@ -9,7 +9,7 @@
     <string name="fp_points_chip_description">ROVA points balance %1$d, open wallet</string>
     <string name="fp_area_near_you">Near your location</string>
     <string name="fp_area_choose">Choose area</string>
-    <string name="fp_simulated_location">Simulated demo location</string>
+    <string name="fp_simulated_location">Test location</string>
     <string name="fp_no_area">Choose an area or allow location to see community footprints.</string>
     <string name="fp_empty_title">No footprints yet</string>
     <string name="fp_empty_message">Nobody has shared a footprint here yet.</string>
@@ -19,7 +19,7 @@
     <string name="fp_visited_on">Visited %1$s</string>
     <string name="fp_same_experience">Same experience</string>
     <string name="fp_helpful">Helpful</string>
-    <string name="fp_reaction_count">%1$s, %2$d</string>
+    <string name="fp_reaction_count">%1$s · %2$d</string>
     <string name="fp_leave">Add footprint</string>
     <string name="fp_retry">Retry</string>
     <string name="fp_load_more_failed">More footprints could not be loaded.</string>
@@ -38,8 +38,8 @@
     <string name="fp_share_label">Share with the community</string>
     <string name="fp_share_note">Shared footprints are anonymous and need a location-verified visit.</string>
     <string name="fp_location_note">Your current location and its accuracy are sent once to check that you are at this place. ROVA does not store them.</string>
-    <string name="fp_location_note_simulated">Demo: the simulated demo location is sent instead of your device location.</string>
-    <string name="fp_submit">Submit footprint</string>
+    <string name="fp_location_note_simulated">Demo: the test location is sent instead of your device location.</string>
+    <string name="fp_submit">Post footprint</string>
     <string name="fp_sign_in_needed">Sign in to leave a footprint.</string>
     <string name="fp_sign_in">Sign in</string>
     <string name="fp_consent_title">Share with the community?</string>

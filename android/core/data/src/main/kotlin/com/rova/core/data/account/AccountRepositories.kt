@@ -5,6 +5,7 @@ import com.rova.core.common.result.RovaError
 import com.rova.core.data.cache.CacheKeys
 import com.rova.core.data.cache.CachedReads
 import com.rova.core.data.cache.mapSafely
+import com.rova.core.data.discovery.DeviceAreaMemo
 import com.rova.core.data.presence.ConsentWithdrawals
 import com.rova.core.data.presence.VenuePresence
 import com.rova.core.network.dto.LocationAuthorizationUpdateDto
@@ -65,6 +66,7 @@ internal class NetworkProfileRepository @Inject constructor(
     private val service: ProfileService,
     private val cache: CachedReads,
     private val preferences: RovaPreferencesDataSource,
+    private val memo: DeviceAreaMemo,
     private val presence: Lazy<VenuePresence>,
     private val withdrawals: ConsentWithdrawals,
 ) : ProfileRepository {
@@ -99,12 +101,17 @@ internal class NetworkProfileRepository @Inject constructor(
         transform = { it.toDomain() },
     )
 
-    /** Sends theme and appearance only; the consent flag never leaves through this call. */
+    /**
+     * Sends theme and appearance only; the consent flag never leaves through this call. On success
+     * the saved explore feeds are dropped, because the server orders explore by travel theme.
+     */
     override suspend fun syncPreferences(preferences: UserPreferences): DataResult<UserPreferences> {
         val result = safeApiCall({ service.updatePreferences(preferences.toPreferencesUpdate()) }) { it }
         if (result is DataResult.Success) {
             cache.put(preferencesKey, PreferencesDto.serializer(), result.data)
             cache.getDto(meKey, MeDto.serializer())?.let { me -> cache.put(meKey, MeDto.serializer(), me.copy(preferences = result.data)) }
+            cache.invalidatePrefix(CacheKeys.EXPLORE)
+            memo.clear()
         }
         return result.mapSafely { it.toDomain().toUserPreferences(local = preferences) }
     }

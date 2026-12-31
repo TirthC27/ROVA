@@ -4,21 +4,26 @@ import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
 import com.rova.core.data.cache.CacheKeys
 import com.rova.core.data.cache.CachedReads
+import com.rova.core.data.cache.Sourced
 import com.rova.core.data.cache.isServableFromCache
 import com.rova.core.data.cache.mapSafely
 import com.rova.core.data.cache.withoutDeviceDistance
 import com.rova.core.data.repository.DestinationRepository
 import com.rova.core.data.repository.ExploreRepository
 import com.rova.core.data.repository.HiddenGemsRepository
+import com.rova.core.data.repository.RefreshPolicy
 import com.rova.core.data.repository.SearchRepository
+import com.rova.core.model.Area
 import com.rova.core.model.AreaSelection
 import com.rova.core.model.Coordinates
 import com.rova.core.model.Destination
 import com.rova.core.model.DestinationSummary
 import com.rova.core.model.EntityId
 import com.rova.core.model.ExploreFeed
+import com.rova.core.model.Freshness
 import com.rova.core.model.HiddenGem
 import com.rova.core.model.Page
+import com.rova.core.model.Photo
 import com.rova.core.model.SearchResult
 import com.rova.core.model.SearchType
 import com.rova.core.network.call.PageLimits
@@ -41,6 +46,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -50,21 +56,69 @@ internal class NetworkExploreRepository @Inject constructor(
     private val service: ExploreService,
     private val cache: CachedReads,
     private val snapshots: DestinationSnapshots,
+    private val memo: DeviceAreaMemo,
 ) : ExploreRepository {
-    override suspend fun explore(area: AreaSelection): DataResult<ExploreFeed> {
-        val query = AreaQuery.withPlace(area) ?: return AreaQuery.locationRequired
+    override suspend fun explore(area: AreaSelection): DataResult<ExploreFeed> = exploreSourced(area).result
+
+    /**
+     * Manual area: [CachedReads.stream] over `explore/place/<id>`, valid until the earlier of the
+     * envelope (`stale_after`) and the earliest usable embedded crowd `valid_until`. Device location:
+     * the [DeviceAreaMemo] entry while it is valid ([RefreshPolicy.IfStale] only), otherwise one
+     * network read. No area: the location-required failure, without a request.
+     */
+    override fun observeExplore(area: AreaSelection, refresh: RefreshPolicy): Flow<Sourced<ExploreFeed>> {
+        val key = (area as? AreaSelection.Manual)?.let { manual ->
+            CacheKeys.areaScope(manual)?.let { CacheKeys.of(CacheKeys.EXPLORE, *it.toTypedArray()) }
+        }
+        if (area is AreaSelection.Manual && key != null) {
+            return cache.stream(
+                key = key,
+                serializer = ExploreResponseDto.serializer(),
+                refresh = refresh,
+                contentValidUntil = ::earliestUsableCrowdValidUntil,
+                call = { service.getExplore(lat = null, lon = null, placeId = area.area.id) },
+                transform = { dto -> mapExplore(dto, area.area) },
+            )
+        }
+        return flow {
+            if (area is AreaSelection.DeviceLocation && refresh == RefreshPolicy.IfStale) {
+                val query = AreaQuery.withPlace(area)
+                val entry = query?.let { memo.get(it, cache.now()) }
+                if (entry != null) {
+                    val freshness = Freshness(asOf = entry.freshness.asOf ?: entry.storedAt, validUntil = entry.freshness.validUntil)
+                    emit(Sourced(DataResult.Success(entry.feed, freshness), fromCache = true, revalidateAt = entry.effectiveValidUntil))
+                    return@flow
+                }
+            }
+            emit(exploreSourced(area))
+        }
+    }
+
+    /** One network read (with the served-offline fallback); a device-area success is memoized. */
+    private suspend fun exploreSourced(area: AreaSelection): Sourced<ExploreFeed> {
+        val query = AreaQuery.withPlace(area) ?: return Sourced(AreaQuery.locationRequired, fromCache = false, revalidateAt = null)
         val device = area is AreaSelection.DeviceLocation
         val selected = (area as? AreaSelection.Manual)?.area
-        return cache.read(
+        val generation = memo.generation()
+        val sourced = cache.readSourced(
             key = CacheKeys.areaScope(area)?.let { CacheKeys.of(CacheKeys.EXPLORE, *it.toTypedArray()) },
             serializer = ExploreResponseDto.serializer(),
             sanitizeForCache = { dto -> if (device) dto.withoutDevicePosition() else dto },
+            contentValidUntil = ::earliestUsableCrowdValidUntil,
             call = { service.getExplore(lat = query.lat, lon = query.lon, placeId = query.placeId) },
-            transform = { dto ->
-                snapshots.record(dto.sections.flatMap { it.items })
-                dto.toDomain(selected)
-            },
+            transform = { dto -> mapExplore(dto, selected) },
         )
+        val result = sourced.result
+        val validUntil = sourced.revalidateAt
+        if (device && sourced.refreshError == null && result is DataResult.Success && validUntil != null) {
+            memo.put(query, DeviceAreaMemo.Entry(result.data, result.freshness, validUntil, cache.now()), generation)
+        }
+        return sourced
+    }
+
+    private fun mapExplore(dto: ExploreResponseDto, selected: Area?): ExploreFeed {
+        snapshots.record(dto.sections.flatMap { it.items })
+        return dto.toDomain(selected)
     }
 
     /** `origin` is the (rounded) device position and distances are relative to it: neither is cached. */
@@ -73,6 +127,18 @@ internal class NetworkExploreRepository @Inject constructor(
         sections = sections.map { section -> section.copy(items = section.items.map { it.withoutDeviceDistance() }) },
     )
 }
+
+/**
+ * The earliest `valid_until` over the usable, level-bearing crowd conditions embedded in an explore
+ * response; `unavailable` markers and conditions without a `valid_until` are ignored (AUDIT_REPORT
+ * L.5). An `observed` condition can expire before the 300 s explore envelope; for estimated ones
+ * (`as_of` + 60 minutes by default) the envelope sets the limit.
+ */
+internal fun earliestUsableCrowdValidUntil(dto: ExploreResponseDto): Instant? =
+    dto.sections.asSequence()
+        .flatMap { it.items.asSequence() }
+        .mapNotNull { item -> item.crowd?.toDomain()?.takeIf { it.isUsable }?.validUntil }
+        .minOrNull()
 
 /** `GET /search`. First pages are cached under a hash of type, query and whether `near` was sent. */
 @Singleton
@@ -149,6 +215,10 @@ internal class NetworkDestinationRepository @Inject constructor(
             dto.toDomain()
         },
     )
+
+    /** The cached `destination/<id>` copy's photo, then a loaded summary's; never a request. */
+    override suspend fun cachedPhoto(id: EntityId): Photo? =
+        snapshots.find(id)?.primaryPhoto?.let { photo -> runCatching { photo.toDomain() }.getOrNull() }
 
     override suspend fun nearby(
         center: Coordinates,

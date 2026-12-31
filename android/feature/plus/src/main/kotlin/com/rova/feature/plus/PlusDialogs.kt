@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -66,6 +67,7 @@ import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.entitlements.PurchaseLaunchResult
 import com.rova.core.model.PlanKind
 import com.rova.core.model.PlusFeature
+import com.rova.core.navigation.LegalLinks
 import com.rova.core.navigation.PlusPlansRoute
 import com.rova.core.navigation.RovaNavigator
 import com.rova.core.navigation.SignInRoute
@@ -148,10 +150,10 @@ private fun FeatureRows(first: PlusFeature?, onArt: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 12.dp)) {
         orderedFeatures(first).forEach { feature ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(featureIcon(feature), contentDescription = null, tint = if (onArt) Color.White else RovaTheme.colors.textAccent, modifier = Modifier.size(22.dp))
+                Icon(featureIcon(feature), contentDescription = null, tint = if (onArt) RovaTheme.colors.onScrim else RovaTheme.colors.textAccent, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.size(14.dp))
                 Text(featureLabel(feature), style = if (onArt) RovaTheme.typography.technical else RovaTheme.typography.body,
-                    color = if (onArt) Color.White else RovaTheme.colors.textPrimary)
+                    color = if (onArt) RovaTheme.colors.onScrim else RovaTheme.colors.textPrimary)
             }
         }
     }
@@ -173,6 +175,22 @@ private fun Body(text: String, center: Boolean = false) {
         textAlign = if (center) TextAlign.Center else TextAlign.Start,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+@Composable
+private fun tripPassTerms(minDays: Int?): String =
+    if (minDays != null) stringResource(R.string.plus_disclosure_trip_pass, minDays)
+    else stringResource(R.string.plus_disclosure_trip_pass_no_min)
+
+/** Pre-purchase terms shown above the buy button: renewal, cancellation and the no-refund summary (refunds §3). */
+@Composable
+private fun PurchaseDisclosure(planTerms: String) {
+    val uriHandler = LocalUriHandler.current
+    Column(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(planTerms, style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
+        Text(stringResource(R.string.plus_disclosure_no_refund), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
+        LinkButton(stringResource(R.string.plus_refund_policy), onClick = { runCatching { uriHandler.openUri(LegalLinks.REFUNDS) } })
+    }
 }
 
 // ---- PlusUpgradeRoute -------------------------------------------------------------------------
@@ -257,7 +275,7 @@ fun PlusPlansDialog(navigator: RovaNavigator, viewModel: PlusPlansViewModel = hi
             )))
             Box(Modifier.align(Alignment.TopCenter).padding(top = 8.dp)) { RovaPlusLockup(height = 24.dp) }
             Box(Modifier.align(Alignment.BottomCenter).padding(5.dp).fillMaxWidth()
-                .background(Color(0xDB422615), RovaTheme.shapes.medium).padding(horizontal = 18.dp)) {
+                .background(RovaTheme.colors.photoShade.copy(.88f), RovaTheme.shapes.medium).padding(horizontal = 18.dp)) {
                 FeatureRows(null, onArt = true)
             }
         }
@@ -299,6 +317,10 @@ fun PlusPlansDialog(navigator: RovaNavigator, viewModel: PlusPlansViewModel = hi
                     }
                     else -> {
                         if (!selected.purchasable) Body(stringResource(R.string.plus_plan_unavailable))
+                        PurchaseDisclosure(
+                            if (selected.kind == PlanKind.TRIP_PASS) tripPassTerms(selected.minDays)
+                            else stringResource(R.string.plus_disclosure_monthly),
+                        )
                         RovaPrimaryButton(
                             stringResource(R.string.plus_get_plus),
                             enabled = selected.canBuy && state.purchase != PurchaseStatus.InProgress,
@@ -439,6 +461,7 @@ fun TripPassDialog(navigator: RovaNavigator, viewModel: TripPassViewModel = hilt
                     !state.storeConfigured || plan.option.productId == null -> Body(stringResource(R.string.plus_store_not_configured_body))
                     else -> {
                         if (!plan.option.purchasable) Body(stringResource(R.string.plus_plan_unavailable))
+                        PurchaseDisclosure(tripPassTerms(plan.minDays))
                         RovaPrimaryButton(
                             stringResource(R.string.trip_pass_continue),
                             enabled = plan.option.canBuy && state.purchase != PurchaseStatus.InProgress,

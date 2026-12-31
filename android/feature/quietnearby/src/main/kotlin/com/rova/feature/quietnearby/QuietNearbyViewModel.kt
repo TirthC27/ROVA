@@ -9,6 +9,7 @@ import com.rova.core.common.ui.UiState
 import com.rova.core.data.repository.CrowdRepository
 import com.rova.core.data.repository.DestinationRepository
 import com.rova.core.data.repository.ExploreRepository
+import com.rova.core.data.repository.RefreshPolicy
 import com.rova.core.data.repository.UserPreferencesRepository
 import com.rova.core.data.repository.WishlistRepository
 import com.rova.core.location.LocationFix
@@ -35,17 +36,22 @@ import com.rova.core.session.SessionRepository
 import com.rova.core.session.SessionState
 import com.rova.core.ui.toUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import java.time.Instant
 import java.util.Optional
 import javax.inject.Inject
@@ -67,8 +73,9 @@ data class AlternativeItem(
     val distanceMeters: Double?,
     /** `distance_from_origin_m`: from the reference (hero) place. */
     val distanceFromReferenceMeters: Double?,
-    /** Shown only with its credit (CC-20); null renders `PhotoUnavailable`. */
+    /** Shown only with its credit (CC-20); otherwise use an illustrated category thumbnail. */
     val photo: Photo?,
+    val category: String? = null,
     /** The "less crowded" entries of [reasons]; dropped once the evidence expires. */
     val lessCrowdedReasons: Set<String> = emptySet(),
 ) {
@@ -102,7 +109,7 @@ data class QuietNearbyContent(
     val attributions: List<Attribution> = emptyList(),
 )
 
-enum class QuietNearbyMessage { WISHLIST_FAILED, ALERT_CONSENT_REQUIRED, ALERT_FAILED, NO_NAVIGATION_APP }
+enum class QuietNearbyMessage { WISHLIST_FAILED, ALERT_CONSENT_REQUIRED, ALERT_FAILED, NO_NAVIGATION_APP, REFRESH_FAILED }
 
 enum class AlertsStatus { HIDDEN, LOADING, READY, UNAVAILABLE }
 
@@ -144,6 +151,9 @@ class QuietNearbyViewModel @Inject constructor(
     val state: StateFlow<QuietNearbyUiState> = _state.asStateFlow()
 
     private var loadJob: Job? = null
+    private var loadToken = 0L
+    /** Area of the content on screen. */
+    private var shownArea: AreaSelection? = null
     private var alertsJob: Job? = null
 
     /** Set after the first load that reached Quiet Nearby: later automatic reloads are cache-only. */
@@ -152,7 +162,7 @@ class QuietNearbyViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             preferences.areaSelection.distinctUntilChanged().collect {
-                load(it, refreshing = false, fetch = if (hasLoaded) CrowdFetch.CACHE else CrowdFetch.DEMAND)
+                load(RefreshPolicy.IfStale, chosen = it, fetch = if (hasLoaded) CrowdFetch.CACHE else CrowdFetch.DEMAND)
             }
         }
         viewModelScope.launch {
@@ -176,77 +186,167 @@ class QuietNearbyViewModel @Inject constructor(
         }
     }
 
-    fun retry() {
-        viewModelScope.launch { load(preferences.areaSelection.first(), refreshing = false, fetch = CrowdFetch.DEMAND) }
-    }
+    fun retry() = load(RefreshPolicy.Always)
 
+    /** Pull to refresh and reconnect. A call during a refresh joins it. */
     fun refresh() {
-        viewModelScope.launch { load(preferences.areaSelection.first(), refreshing = true, fetch = CrowdFetch.DEMAND) }
+        if (_state.value.isRefreshing) return
+        load(RefreshPolicy.Always, refreshing = true)
     }
 
     /** [fetch] applies to the hero only. Prefetched carousel pages are always cache-only. */
-    private fun load(selection: AreaSelection, refreshing: Boolean, fetch: CrowdFetch) {
+    private fun load(
+        policy: RefreshPolicy,
+        refreshing: Boolean = false,
+        chosen: AreaSelection? = null,
+        fetch: CrowdFetch = CrowdFetch.DEMAND,
+    ) {
+        val token = ++loadToken
         loadJob?.cancel()
-        loadJob = viewModelScope.launch {
-            _state.update {
-                if (refreshing) it.copy(isRefreshing = true)
-                else it.copy(content = if (it.content is UiState.Content) it.content else UiState.Loading, areaRequired = false)
-            }
-            val area = if (selection == AreaSelection.None) deviceArea() else selection
-            if (area == null) {
-                _state.update { it.copy(areaRequired = true, isRefreshing = false, content = UiState.Loading) }
-                return@launch
-            }
-            val simulated = area is AreaSelection.DeviceLocation &&
-                demoControls.map { it.simulatedLocationEnabled.value }.orElse(false)
-            val feedResult = explore.explore(area)
-            if (feedResult is DataResult.Failure) {
-                val error = feedResult.error
-                _state.update { current ->
-                    if (error.isLocationRequired()) current.copy(areaRequired = true, isRefreshing = false)
-                    else current.copy(content = failureState(current.content, error), isRefreshing = false)
-                }
-                return@launch
-            }
-            val feed = (feedResult as DataResult.Success).data
-            val nearby = feed.nearbyFavouriteItems()
-            // The reference hero is a photo card: prefer the top-ranked favourite with a credited
-            // photo, otherwise the top favourite (shown with the honest "photo unavailable" state).
-            val hero = nearby.firstOrNull { it.coverPhoto?.hasCredit() == true } ?: nearby.firstOrNull()
-            val quiet = crowd.quietNearby(area, hero?.id, fetch)
-            if (quiet is DataResult.Success) hasLoaded = true
-            val content = buildContent(
-                areaName = feed.place?.name ?: (area as? AreaSelection.Manual)?.area?.name ?: feed.area?.name,
-                simulated = simulated,
-                hero = hero,
-                favourites = nearby.filter { it.id != hero?.id },
-                quiet = quiet,
-                feedAttributions = feed.attributions,
+        _state.update {
+            if (refreshing) it.copy(isRefreshing = true)
+            else it.copy(
+                content = if (it.content is UiState.Content) it.content else UiState.Loading,
+                areaRequired = false,
+                isRefreshing = false,
             )
-            _state.update {
-                it.copy(
-                    content = if (content.hero == null && content.alternatives.isEmpty()) UiState.Empty
-                    else UiState.Content(content, feedResult.freshness),
-                    areaRequired = false,
-                    isRefreshing = false,
-                )
+        }
+        loadJob = viewModelScope.launch {
+            try {
+                runLoad(token, policy, refreshing, chosen ?: preferences.areaSelection.first(), fetch)
+            } finally {
+                // A superseded load leaves the newer one's indicator alone.
+                if (token == loadToken) _state.update { it.copy(isRefreshing = false) }
             }
-            val first = withPhotos(content, nearby)
-            publishPage(first)
-            first.carousel().drop(1).map { place ->
+        }
+    }
+
+    private suspend fun runLoad(token: Long, policy: RefreshPolicy, refreshing: Boolean, selection: AreaSelection, fetch: CrowdFetch) {
+        // Background-safe: content of this selection that is on screen survives a failed refresh.
+        val keepsContent = refreshing && _state.value.content.shownData() != null &&
+            when (val shown = shownArea) {
+                is AreaSelection.DeviceLocation -> selection == AreaSelection.None
+                else -> shown == selection
+            }
+        val area = if (selection == AreaSelection.None) deviceArea() else selection
+        if (area == null) {
+            publish(token) {
+                if (keepsContent) it.copy(message = QuietNearbyMessage.REFRESH_FAILED)
+                else it.copy(areaRequired = true, content = UiState.Loading)
+            }
+            return
+        }
+        val simulated = area is AreaSelection.DeviceLocation &&
+            demoControls.map { it.simulatedLocationEnabled.value }.orElse(false)
+
+        val sourced = explore.observeExplore(area, policy).last()
+        val feedResult = sourced.result
+        if (feedResult is DataResult.Failure) {
+            val error = feedResult.error
+            publish(token) { current ->
+                when {
+                    keepsContent && !error.removesContent() && error != RovaError.Offline ->
+                        current.copy(message = QuietNearbyMessage.REFRESH_FAILED)
+                    error.isLocationRequired() -> current.copy(areaRequired = true)
+                    else -> current.copy(content = failureState(current.content, error))
+                }
+            }
+            return
+        }
+        // A saved copy served because the refresh failed is no newer than the screen, and it has no
+        // device distances (ADR-A271): keep what is shown.
+        if (keepsContent && sourced.refreshError != null) {
+            publish(token) { it.copy(message = QuietNearbyMessage.REFRESH_FAILED) }
+            return
+        }
+        val feed = (feedResult as DataResult.Success).data
+        val nearby = feed.nearbyFavouriteItems()
+        // The reference hero is a photo card: prefer the top-ranked favourite with a credited
+        // photo, otherwise the top favourite (shown with the honest "photo unavailable" state).
+        val hero = nearby.firstOrNull { it.coverPhoto?.hasCredit() == true } ?: nearby.firstOrNull()
+        val quiet = crowd.quietNearby(area, hero?.id, fetch)
+        if (quiet is DataResult.Success) hasLoaded = true
+        if (token != loadToken) return
+
+        // A refresh keeps the pages and credited photos already on screen until replacements arrive.
+        val previous = if (keepsContent) _state.value.content.shownData() else null
+        val known = previous?.creditedPhotos().orEmpty() + nearby.mapNotNull { place ->
+            place.coverPhoto?.takeIf { it.hasCredit() }?.let { place.id to it }
+        }
+        val built = buildContent(
+            areaName = feed.place?.name ?: (area as? AreaSelection.Manual)?.area?.name ?: feed.area?.name,
+            simulated = simulated,
+            hero = hero,
+            favourites = nearby.filter { it.id != hero?.id },
+            quiet = quiet,
+            feedAttributions = feed.attributions,
+        ).withKnownPhotos(known)
+        // The first page follows the same rule as the others: a failed lookup keeps what the refresh
+        // already had for this place, unless the data is gone. Kept levels still expire on screen.
+        val heldHero = hero?.takeIf { quiet is DataResult.Failure && !quiet.error.removesContent() }
+            ?.let { previous?.pagesFor(listOf(it))?.get(it.id) }
+        val firstPage = if (heldHero == null) built else built.copy(
+            alternatives = heldHero.alternatives,
+            alternativesStatus = heldHero.alternativesStatus,
+        )
+        val content = firstPage.copy(pages = previous?.pagesFor(firstPage.carousel().drop(1)).orEmpty())
+        shownArea = area
+        _state.update {
+            it.copy(
+                content = if (content.hero == null && content.alternatives.isEmpty()) UiState.Empty
+                else UiState.Content(content, feedResult.freshness),
+                areaRequired = false,
+                isRefreshing = false,
+                message = if (heldHero != null) QuietNearbyMessage.REFRESH_FAILED else it.message,
+            )
+        }
+
+        coroutineScope {
+            // One lookup per distinct place, shared by all pages and cancelled with this load.
+            val lookups = mutableMapOf<EntityId, Deferred<Photo?>>()
+            val limit = Semaphore(MAX_PHOTO_LOOKUPS)
+            suspend fun withPhotos(page: QuietNearbyContent): QuietNearbyContent {
+                val pending = page.alternatives.filter { it.photo == null }
+                    .associate { item -> item.id to lookups.getOrPut(item.id) { async { creditedPhoto(item.id, limit) } } }
+                return page.copy(alternatives = page.alternatives.map { it.copy(photo = it.photo ?: pending[it.id]?.await()) })
+            }
+
+            val first = withPhotos(content)
+            publishPage(token, first)
+            val others = first.carousel().drop(1).map { place ->
                 async {
-                    val page = buildContent(
-                        areaName = first.areaName,
-                        simulated = simulated,
-                        hero = place,
-                        favourites = nearby.filter { it.id != place.id },
-                        quiet = crowd.quietNearby(area, place.id, CrowdFetch.CACHE),
-                        feedAttributions = feed.attributions,
-                    )
-                    publishPage(withPhotos(page, nearby))
+                    val result = crowd.quietNearby(area, place.id, CrowdFetch.CACHE)
+                    // A failed page keeps what a refresh already had, unless the data is gone.
+                    if (result is DataResult.Failure && !result.error.removesContent() && place.id in content.pages) {
+                        null
+                    } else {
+                        withPhotos(
+                            buildContent(
+                                areaName = first.areaName,
+                                simulated = simulated,
+                                hero = place,
+                                favourites = nearby.filter { it.id != place.id },
+                                quiet = result,
+                                feedAttributions = feed.attributions,
+                            ).withKnownPhotos(known),
+                        )
+                    }
                 }
             }.awaitAll()
+            publish(token) { current ->
+                val shown = current.content as? UiState.Content ?: return@publish current
+                val pages = others.filterNotNull().associateBy { checkNotNull(it.hero).id }
+                current.copy(
+                    content = shown.copy(data = shown.data.copy(pages = shown.data.pages + pages)),
+                    message = if (null in others) QuietNearbyMessage.REFRESH_FAILED else current.message,
+                )
+            }
         }
+    }
+
+    /** Applies [change] only while the load tagged [token] is the current one. */
+    private inline fun publish(token: Long, change: (QuietNearbyUiState) -> QuietNearbyUiState) {
+        if (token == loadToken) _state.update(change)
     }
 
     private suspend fun deviceArea(): AreaSelection? = when (val fix = location.currentLocation()) {
@@ -255,46 +355,22 @@ class QuietNearbyViewModel @Inject constructor(
     }
 
     /**
-     * Alternatives carry a bare `primary_photo_url` without attribution (CC-20). For the shown
-     * alternatives, the destination detail is read to get a credited `primary_photo`; without one
-     * the card keeps `PhotoUnavailable`.
+     * Alternatives carry a bare `primary_photo_url` without attribution (CC-20). A credited photo
+     * comes from data the app already has, else from the destination detail; without one the card
+     * keeps `PhotoUnavailable`.
      */
-    private suspend fun withPhotos(content: QuietNearbyContent, nearby: List<DestinationSummary>): QuietNearbyContent {
-        val photos = nearby.associate { it.id to it.coverPhoto?.takeIf { photo -> photo.hasCredit() } }
-        val missing = content.alternatives.filter { it.photo == null && photos[it.id] == null }
-        val found = kotlinx.coroutines.coroutineScope {
-            missing.map { item ->
-                async {
-                    val detail = destinations.observeDestination(item.id).first()
-                    val photo = (detail as? DataResult.Success)?.data?.let { d ->
-                        (listOfNotNull(d.primaryPhoto) + d.photos).firstOrNull { it.hasCredit() }
-                    }
-                    item.id to photo
-                }
-            }.awaitAll().mapNotNull { (id, photo) -> photo?.let { id to it } }.toMap()
+    private suspend fun creditedPhoto(id: EntityId, limit: Semaphore): Photo? =
+        destinations.cachedPhoto(id)?.takeIf { it.hasCredit() } ?: limit.withPermit {
+            val detail = destinations.observeDestination(id).first()
+            (detail as? DataResult.Success)?.data?.let { d ->
+                (listOfNotNull(d.primaryPhoto) + d.photos).firstOrNull { it.hasCredit() }
+            }
         }
-        val enriched = content.alternatives.map { item ->
-            item.copy(photo = item.photo ?: photos[item.id] ?: found[item.id])
-        }.sortedWith(compareBy({ it.label == AlternativeLabel.UNVERIFIED }, { it.photo == null }))
-        // An already quiet origin may have no strictly quieter match. A nearby, currently
-        // low favourite is a useful non-comparative option without changing verification.
-        val other = if (content.alternativesStatus == AlternativesStatus.UNVERIFIED_ONLY &&
-            enriched.none { it.photo != null }) content.favourites.firstOrNull { place ->
-            crowdFacts(place.crowd).level == CrowdLevel.LOW && photos[place.id] != null && place.distanceMeters != null
-        } else null
-        if (other == null) return content.copy(alternatives = enriched)
-        val low = AlternativeItem(
-            id = other.id, name = other.name, label = AlternativeLabel.LOW_NOW,
-            reasons = emptyList(), crowd = other.crowd, distanceMeters = other.distanceMeters,
-            distanceFromReferenceMeters = null, photo = photos[other.id],
-        )
-        return content.copy(alternatives = listOf(low) + enriched.filterNot { it.id == other.id })
-    }
 
-    private fun publishPage(page: QuietNearbyContent) {
+    private fun publishPage(token: Long, page: QuietNearbyContent) {
         val id = page.hero?.id ?: return
-        _state.update { current ->
-            val data = (current.content as? UiState.Content)?.data ?: return@update current
+        publish(token) { current ->
+            val data = (current.content as? UiState.Content)?.data ?: return@publish current
             val updated = if (data.hero?.id == id) page.copy(pages = data.pages)
                 else data.copy(pages = data.pages + (id to page))
             current.copy(content = (current.content as UiState.Content).copy(data = updated))
@@ -397,7 +473,8 @@ class QuietNearbyViewModel @Inject constructor(
     companion object {
         const val LOCATION_REQUIRED = "location_required"
         const val CONSENT_REQUIRED = "consent_required"
-        const val MAX_ALTERNATIVES = 3
+        const val MAX_ALTERNATIVES = 10
+        const val MAX_PHOTO_LOOKUPS = 3
     }
 }
 
@@ -406,6 +483,31 @@ private fun RovaError.isLocationRequired(): Boolean =
 
 internal fun QuietNearbyContent.carousel(): List<DestinationSummary> =
     (listOfNotNull(hero) + favourites.filter { it.coverPhoto?.hasCredit() == true }).distinctBy { it.id }.take(3)
+
+/** Credited photos already shown on any page, by destination. */
+private fun QuietNearbyContent.creditedPhotos(): Map<EntityId, Photo> =
+    (listOf(this) + pages.values).flatMap { it.alternatives }
+        .mapNotNull { item -> item.photo?.takeIf { it.hasCredit() }?.let { item.id to it } }
+        .toMap()
+
+private fun QuietNearbyContent.withKnownPhotos(known: Map<EntityId, Photo>): QuietNearbyContent =
+    copy(alternatives = alternatives.map { it.copy(photo = it.photo ?: known[it.id]) })
+
+/** The content already held for [heroes], including a former first page; other pages are dropped. */
+private fun QuietNearbyContent.pagesFor(heroes: List<DestinationSummary>): Map<EntityId, QuietNearbyContent> {
+    val held = pages + listOfNotNull(hero?.let { it.id to copy(pages = emptyMap()) })
+    return heroes.mapNotNull { place -> held[place.id]?.let { place.id to it } }.toMap()
+}
+
+private fun <T> UiState<T>.shownData(): T? = when (this) {
+    is UiState.Content -> data
+    is UiState.Offline -> cached
+    else -> null
+}
+
+/** Deleted or no longer authorized data is never kept on screen. */
+private fun RovaError.removesContent(): Boolean =
+    this == RovaError.NotFound || this is RovaError.Forbidden || this == RovaError.SessionExpired
 
 internal fun ExploreFeed.nearbyFavouriteItems(): List<DestinationSummary> =
     sections.firstOrNull { it.key == ExploreSectionKey.NEARBY_FAVOURITES }?.items ?: nearbyFavourites
@@ -474,6 +576,7 @@ internal fun QuietAlternative.toItem(now: Instant = Instant.now()): AlternativeI
         distanceMeters = destination.distanceMeters,
         distanceFromReferenceMeters = distanceFromOriginMeters,
         photo = destination.coverPhoto?.takeIf { it.hasCredit() },
+        category = destination.category,
         lessCrowdedReasons = reasons.filter { it.code == QuietReasonCode.LESS_CROWDED }.map { it.text.trim() }.toSet(),
     )
 }

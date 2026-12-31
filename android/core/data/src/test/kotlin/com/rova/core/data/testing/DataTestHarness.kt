@@ -25,6 +25,7 @@ import com.rova.core.network.http.RequestIdTracker
 import com.rova.core.network.http.RovaHttpClients
 import dagger.Lazy
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -77,11 +78,11 @@ internal class DataTestHarness(val server: MockWebServer, scope: CoroutineScope)
             .build()
     val cacheStore = RoomCacheStore(database.cachedDocumentDao()) { clock.now }
     val dataClock = DataClock { clock.now }
-    val cache = CachedReads(cacheStore, dataClock)
+    val cache = CachedReads(cacheStore, dataClock, Dispatchers.Default)
     val account = AccountState(tokenSource)
     val scheduler = FakeSyncScheduler()
     val connectivity = FakeConnectivity()
-    val triggers = SyncTriggers(scheduler, account, connectivity, scope)
+    val triggers = SyncTriggers(scheduler, account, connectivity, scope, cacheStore)
     val keys = SequentialKeys()
 
     fun close() {

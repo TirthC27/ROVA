@@ -6,18 +6,20 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/**
- * Typography tokens. Font families are configurable; no unapproved font is final and no
- * font file is bundled (docs/BLOCKERS.md A-BRAND-03, ADR-A007). All sizes are in `sp`, so
- * system font scaling up to 200% applies; components grow with the text instead of clipping it.
- *
- * INTERIM: [technicalFamily] uses the platform monospace until the owner approves a font
- * (IBM Plex Mono is a recorded candidate only). [displayFamily]/[bodyFamily] use the
- * platform sans-serif.
- *
- * To switch fonts once approved, pass `RovaTypography.Interim.copy(technicalFamily = ...)` (or a
- * new instance) to `RovaTheme(typography = ...)`; every style below is derived from the families.
- */
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontVariation
+import com.rova.core.designsystem.R
+
+@OptIn(ExperimentalTextApi::class)
+private fun variableFamily(resource: Int) = FontFamily(
+    *listOf(400, 500, 600, 700).map { weight ->
+        Font(resource, weight = FontWeight(weight),
+            variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+    }.toTypedArray(),
+)
+
+/** Locally bundled OFL faces. Android supplies fallback glyphs and accessibility scaling. */
 @Immutable
 data class RovaTypography(
     val displayFamily: FontFamily,
@@ -35,14 +37,30 @@ data class RovaTypography(
     /** Small label for tags and badges (regular-weight family, no extra letter spacing). */
     val labelSmall = TextStyle(fontFamily = bodyFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp)
 
-    /** Technical monospace label (regular weight, no excessive letter spacing). */
+    /** Compact metadata stays legible at small sizes. */
     val technical = TextStyle(fontFamily = technicalFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp)
 
+    internal fun material(): androidx.compose.material3.Typography {
+        val defaults = androidx.compose.material3.Typography()
+        fun TextStyle.heading() = copy(fontFamily = displayFamily, fontWeight = FontWeight.SemiBold)
+        fun TextStyle.copyFace() = copy(fontFamily = bodyFamily)
+        return with(defaults) {
+            copy(
+                displayLarge = displayLarge.heading(), displayMedium = displayMedium.heading(), displaySmall = displaySmall.heading(),
+                headlineLarge = headlineLarge.heading(), headlineMedium = headlineMedium.heading(), headlineSmall = headlineSmall.heading(),
+                titleLarge = titleLarge.heading(), titleMedium = titleMedium.heading(), titleSmall = titleSmall.heading(),
+                bodyLarge = bodyLarge.copyFace(), bodyMedium = bodyMedium.copyFace(), bodySmall = bodySmall.copyFace(),
+                labelLarge = labelLarge.copyFace(), labelMedium = labelMedium.copyFace(), labelSmall = labelSmall.copyFace(),
+            )
+        }
+    }
+
     companion object {
-        val Interim = RovaTypography(
-            displayFamily = FontFamily.SansSerif,
-            bodyFamily = FontFamily.SansSerif,
-            technicalFamily = FontFamily.Monospace,
+        private val bodyFace = variableFamily(R.font.manrope)
+        val Default = RovaTypography(
+            displayFamily = variableFamily(R.font.spacegrotesk),
+            bodyFamily = bodyFace,
+            technicalFamily = bodyFace,
         )
     }
 }

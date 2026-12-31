@@ -15,7 +15,10 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.rova.core.model.Appearance
 import com.rova.core.model.VisualTheme
@@ -68,7 +71,7 @@ data class RovaMotion(
 
 val LocalRovaColors = staticCompositionLocalOf { RovaPalettes.BeachLight }
 val LocalRovaSemanticColors = staticCompositionLocalOf { RovaPalettes.SemanticLight }
-val LocalRovaTypography = staticCompositionLocalOf { RovaTypography.Interim }
+val LocalRovaTypography = staticCompositionLocalOf { RovaTypography.Default }
 val LocalRovaSpacing = staticCompositionLocalOf { RovaSpacing() }
 val LocalRovaShapes = staticCompositionLocalOf { RovaShapes() }
 val LocalRovaMotion = staticCompositionLocalOf { RovaMotion(reducedMotion = false) }
@@ -77,6 +80,13 @@ val LocalRovaTokenApproval = staticCompositionLocalOf { TokenApproval.APPROVED }
 
 /** Accessors: `RovaTheme.colors.primary`, `RovaTheme.semantic.crowdHigh`, ... */
 object RovaTheme {
+    /** Whole-window breakpoints in the same dp as our layouts. Use constraints for content. */
+    val windowSize: DpSize
+        @Composable get() {
+            val pixels = LocalWindowInfo.current.containerSize
+            return with(LocalDensity.current) { DpSize(pixels.width.toDp(), pixels.height.toDp()) }
+        }
+
     val colors: RovaColors @Composable @ReadOnlyComposable get() = LocalRovaColors.current
     val semantic: RovaSemanticColors @Composable @ReadOnlyComposable get() = LocalRovaSemanticColors.current
     val typography: RovaTypography @Composable @ReadOnlyComposable get() = LocalRovaTypography.current
@@ -108,7 +118,7 @@ fun RovaTheme(
     visualTheme: VisualTheme = VisualTheme.BEACH,
     appearance: Appearance = Appearance.SYSTEM,
     reducedMotion: Boolean = rememberReducedMotion(),
-    typography: RovaTypography = RovaTypography.Interim,
+    typography: RovaTypography = RovaTypography.Default,
     tokens: RovaThemeTokens = rememberRovaThemeTokens(),
     content: @Composable () -> Unit,
 ) {
@@ -116,8 +126,10 @@ fun RovaTheme(
     val palette = tokens.palette(visualTheme, dark)
     val colors = palette.colors
     val semantic = RovaPalettes.semantic(dark)
+    val materialType = remember(typography) { typography.material() }
     val materialScheme = remember(colors, semantic) { materialColorScheme(colors, semantic) }
     CompositionLocalProvider(
+        LocalDensity provides rememberRovaDensity(),
         LocalRovaColors provides colors,
         LocalRovaSemanticColors provides semantic,
         LocalRovaTypography provides typography,
@@ -127,64 +139,40 @@ fun RovaTheme(
         LocalVisualTheme provides visualTheme,
         LocalRovaTokenApproval provides palette.approval,
     ) {
-        MaterialTheme(colorScheme = materialScheme, content = content)
+        MaterialTheme(colorScheme = materialScheme, typography = materialType) {
+            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides colors.textPrimary, content = content)
+        }
     }
 }
 
 /** Maps Rova roles onto Material 3 so Material primitives never fall back to baseline purple. */
-internal fun materialColorScheme(colors: RovaColors, semantic: RovaSemanticColors): ColorScheme =
-    if (colors.isDark) {
-        darkColorScheme(
-            primary = colors.primary,
-            onPrimary = colors.onPrimary,
-            primaryContainer = colors.surfaceSecondary,
-            onPrimaryContainer = colors.textPrimary,
-            secondary = colors.primaryStrong,
-            onSecondary = colors.onPrimary,
-            secondaryContainer = colors.surfaceSecondary,
-            onSecondaryContainer = colors.textPrimary,
-            background = colors.background,
-            onBackground = colors.textPrimary,
-            surface = colors.surface,
-            onSurface = colors.textPrimary,
-            surfaceVariant = colors.surfaceSecondary,
-            onSurfaceVariant = colors.textSecondary,
-            surfaceContainerLowest = colors.background,
-            surfaceContainerLow = colors.surfaceCard,
-            surfaceContainer = colors.surfaceCard,
-            surfaceContainerHigh = colors.surface,
-            surfaceContainerHighest = colors.surfaceSecondary,
-            outline = colors.outline,
-            outlineVariant = colors.outline,
-            scrim = colors.scrim,
-            error = semantic.error,
-            onError = semantic.onError,
-        )
-    } else {
-        lightColorScheme(
-            primary = colors.primary,
-            onPrimary = colors.onPrimary,
-            primaryContainer = colors.surfaceSecondary,
-            onPrimaryContainer = colors.textPrimary,
-            secondary = colors.primaryStrong,
-            onSecondary = colors.onPrimary,
-            secondaryContainer = colors.surfaceSecondary,
-            onSecondaryContainer = colors.textPrimary,
-            background = colors.background,
-            onBackground = colors.textPrimary,
-            surface = colors.surface,
-            onSurface = colors.textPrimary,
-            surfaceVariant = colors.surfaceSecondary,
-            onSurfaceVariant = colors.textSecondary,
-            surfaceContainerLowest = colors.surfaceCard,
-            surfaceContainerLow = colors.surfaceCard,
-            surfaceContainer = colors.surfaceCard,
-            surfaceContainerHigh = colors.surface,
-            surfaceContainerHighest = colors.surfaceSecondary,
-            outline = colors.outline,
-            outlineVariant = colors.outline,
-            scrim = colors.scrim,
-            error = semantic.error,
-            onError = semantic.onError,
-        )
-    }
+fun materialColorScheme(colors: RovaColors, semantic: RovaSemanticColors): ColorScheme = with(colors) {
+    val base = if (isDark) darkColorScheme() else lightColorScheme()
+    base.copy(
+        primary = primary, onPrimary = onPrimary,
+        primaryContainer = surfaceSecondary, onPrimaryContainer = textPrimary,
+        secondary = primaryStrong, onSecondary = onPrimary,
+        secondaryContainer = surfaceSecondary, onSecondaryContainer = textPrimary,
+        tertiary = textAccent, onTertiary = onPrimary,
+        tertiaryContainer = surfaceSecondary, onTertiaryContainer = textPrimary,
+        background = background, onBackground = textPrimary,
+        surface = surface, onSurface = textPrimary, surfaceTint = primary,
+        surfaceVariant = surfaceSecondary, onSurfaceVariant = textSecondary,
+        surfaceContainerLowest = if (isDark) background else surfaceCard,
+        surfaceContainerLow = surfaceCard, surfaceContainer = surfaceCard,
+        surfaceContainerHigh = surface, surfaceContainerHighest = surfaceSecondary,
+        surfaceBright = if (isDark) surfaceSecondary else surfaceCard,
+        surfaceDim = if (isDark) background else surfaceSecondary,
+        inverseSurface = textPrimary, inverseOnSurface = background, inversePrimary = surfaceCard,
+        outline = outline, outlineVariant = outline, scrim = scrim,
+        error = semantic.error, onError = semantic.onError,
+        errorContainer = androidx.compose.ui.graphics.lerp(surface, semantic.error, .12f),
+        onErrorContainer = textPrimary,
+        primaryFixed = surfaceCard, primaryFixedDim = surfaceSecondary,
+        onPrimaryFixed = textPrimary, onPrimaryFixedVariant = textSecondary,
+        secondaryFixed = surfaceCard, secondaryFixedDim = surfaceSecondary,
+        onSecondaryFixed = textPrimary, onSecondaryFixedVariant = textSecondary,
+        tertiaryFixed = surfaceCard, tertiaryFixedDim = surfaceSecondary,
+        onTertiaryFixed = textPrimary, onTertiaryFixedVariant = textSecondary,
+    )
+}

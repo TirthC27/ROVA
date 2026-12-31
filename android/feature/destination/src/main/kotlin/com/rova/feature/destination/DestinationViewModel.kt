@@ -10,6 +10,7 @@ import com.rova.core.common.ui.UiState
 import com.rova.core.data.repository.DestinationRepository
 import com.rova.core.data.repository.WishlistRepository
 import com.rova.core.model.CrowdBasis
+import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.displayState
@@ -20,11 +21,13 @@ import com.rova.core.session.SessionState
 import com.rova.core.ui.toUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 
@@ -39,17 +42,41 @@ data class CrowdDisplay(
     val unavailableReason: String?,
 )
 
+/**
+ * The crowd chip at [now]. A level is shown only while it is current ([CrowdCondition.currentLevelAt]):
+ * an expired usable level gives `level = null, stale = true` ("Out of date"), a usable level with no
+ * `valid_until` gives `level = null, stale = false` (unavailable). An `unavailable` marker is never stale.
+ */
 fun crowdDisplay(condition: CrowdCondition?, now: Instant = Instant.now()): CrowdDisplay {
-    val level = condition.displayState(now).currentLevel
-    val usable = level != null
+    val usable = condition?.isUsable == true
     return CrowdDisplay(
-        level = level,
+        level = condition.displayState(now).currentLevel?.takeIf { condition?.currentLevelAt(now) != null },
         simulated = condition?.basis == CrowdBasis.SIMULATED,
-        stale = condition?.isStaleAt(now) == true,
+        stale = usable && condition!!.isStaleAt(now),
         asOf = condition?.asOf,
         unavailableReason = if (usable) null else condition?.unavailableReason,
     )
 }
+
+/**
+ * The status line under a crowd level: "Out of date" for an expired level; otherwise, only while a
+ * level is shown, the estimate or prediction label; null when nothing is drawn.
+ */
+internal fun crowdStatusText(display: CrowdDisplay, classification: CrowdClassification?): Int? = when {
+    display.stale -> R.string.crowd_stale
+    display.level == null -> null
+    classification == CrowdClassification.ESTIMATED -> R.string.crowd_estimate
+    classification == CrowdClassification.PREDICTED -> R.string.crowd_prediction
+    else -> null
+}
+
+/** The earliest `valid_until` after [now] among the usable [conditions], or null (nothing to expire). */
+internal fun nextCrowdExpiry(conditions: List<CrowdCondition?>, now: Instant): Instant? =
+    conditions.mapNotNull { condition -> condition?.takeIf { it.isUsable }?.validUntil?.takeIf { it.isAfter(now) } }.minOrNull()
+
+/** Delay until 1 ms after [expiry], so the evaluation at the end of it sees the level as expired. */
+internal fun crowdExpiryDelayMillis(now: Instant, expiry: Instant): Long =
+    Duration.between(now, expiry).toMillis().coerceAtLeast(0) + 1
 
 /** Only server-built `geo:` URIs are handed to external apps. */
 fun safeGeoUri(uri: String?): String? = uri?.trim()?.takeIf { it.startsWith("geo:") && it.length <= 512 }
@@ -62,6 +89,8 @@ data class DestinationUiState(
     val wishlistPending: Boolean = false,
     val signInPrompt: Boolean = false,
     val message: DestinationMessage? = null,
+    /** The time crowd levels are evaluated at; set whenever [detail] holds a destination. */
+    val crowdNow: Instant = Instant.EPOCH,
 )
 
 @HiltViewModel
@@ -79,10 +108,14 @@ class DestinationViewModel @Inject constructor(
 
     val destinationId: String = checkNotNull(savedStateHandle.get<String>("destinationId")) { "destinationId missing" }
 
-    private val _state = MutableStateFlow(DestinationUiState())
+    /** Device time for crowd expiry; replaced by tests. */
+    internal var now: () -> Instant = Instant::now
+
+    private val _state = MutableStateFlow(DestinationUiState(crowdNow = now()))
     val state: StateFlow<DestinationUiState> = _state.asStateFlow()
 
     private var observeJob: Job? = null
+    private var crowdJob: Job? = null
 
     init {
         observe()
@@ -109,7 +142,33 @@ class DestinationViewModel @Inject constructor(
                         is DataResult.Failure -> current.copy(detail = failure(current.detail, result.error))
                     }
                 }
+                evaluateCrowd()
             }
+        }
+    }
+
+    /**
+     * Screen start: re-evaluates crowd expiry at once, because `delay` does not advance while the
+     * device sleeps. Sends no request.
+     */
+    fun onStart() = evaluateCrowd()
+
+    /**
+     * Sets [DestinationUiState.crowdNow] and schedules the next evaluation at 1 ms after the earliest
+     * usable `valid_until` of the shown destination and its related places. Only the crowd evaluation
+     * changes: no request is sent and [DestinationUiState.detail] is untouched.
+     */
+    private fun evaluateCrowd() {
+        crowdJob?.cancel()
+        crowdJob = null
+        val destination = shownDestination(_state.value.detail) ?: return
+        val at = now()
+        _state.update { it.copy(crowdNow = at) }
+        val next = nextCrowdExpiry(listOf(destination.crowd) + destination.related.map { it.crowd }, at) ?: return
+        crowdJob = viewModelScope.launch {
+            delay(crowdExpiryDelayMillis(at, next))
+            crowdJob = null
+            evaluateCrowd()
         }
     }
 
@@ -145,6 +204,9 @@ class DestinationViewModel @Inject constructor(
 
     fun messageShown() = _state.update { it.copy(message = null) }
 }
+
+private fun shownDestination(detail: UiState<Destination>): Destination? =
+    (detail as? UiState.Content)?.data ?: (detail as? UiState.Offline)?.cached
 
 private fun failure(previous: UiState<Destination>, error: RovaError): UiState<Destination> {
     val cached = (previous as? UiState.Content)?.data ?: (previous as? UiState.Offline)?.cached

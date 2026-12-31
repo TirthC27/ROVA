@@ -219,18 +219,18 @@ private fun PlusBanner(isPlus: Boolean, onClick: () -> Unit) {
     ) {
         RovaArtwork(R.drawable.profile_sunset, Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
-            0f to Color(0xED40261A), .5f to Color(0xAA40261A), 1f to Color.Transparent,
+            0f to RovaTheme.colors.photoShade.copy(.94f), .5f to RovaTheme.colors.photoShade.copy(.74f), 1f to Color.Transparent,
         )))
         Column(Modifier.fillMaxWidth(.72f).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             RovaPlusLockup(height = 18.dp, treatment = com.rova.core.brand.RovaBrandTreatment.Reversed, decorative = false)
             Text(
                 stringResource(if (isPlus) R.string.profile_plus_active else R.string.profile_plus_tagline),
-                style = RovaTheme.typography.technical, color = Color.White,
+                style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.onScrim,
             )
             Text(
                 stringResource(if (isPlus) R.string.profile_plus_view else R.string.profile_plus_explore),
-                color = Color(0xFF933F28), style = RovaTheme.typography.technical,
-                modifier = Modifier.background(Color(0xFFFFF3E6), RoundedCornerShape(24.dp)).padding(14.dp, 8.dp),
+                color = RovaTheme.colors.onPrimary, style = RovaTheme.typography.label,
+                modifier = Modifier.background(RovaTheme.colors.primaryStrong, RoundedCornerShape(24.dp)).padding(14.dp, 8.dp),
             )
         }
     }

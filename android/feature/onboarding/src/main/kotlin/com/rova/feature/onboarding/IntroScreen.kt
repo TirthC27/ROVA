@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rova.core.designsystem.component.RovaArtwork
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.navigation.RovaNavigator
 import kotlinx.coroutines.launch
@@ -76,9 +77,10 @@ internal fun IntroContent(onComplete: () -> Unit) {
     // System back on pages 2 and 3 returns to the previous page; on page 1 it exits.
     BackHandler(enabled = pagerState.currentPage > 0) { goTo(pagerState.currentPage - 1) }
 
-    val ink = Color(0xFF391B12)
-    val rust = Color(0xFFBE5B32)
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFFFCF2E6))) {
+    val ink = RovaTheme.colors.textPrimary
+    val arrow = RovaTheme.colors.onPrimary
+    val rust = RovaTheme.colors.primaryStrong
+    BoxWithConstraints(Modifier.fillMaxSize().background(RovaTheme.colors.background)) {
         val unit = maxWidth / 504
         val header = maxOf(maxHeight * .078f, 52.dp)
         val footer = maxOf(maxHeight * .135f, 64.dp)
@@ -88,11 +90,11 @@ internal fun IntroContent(onComplete: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Image(painterResource(R.drawable.intro_wordmark), "ROVA", Modifier.size(unit * 114, unit * 28))
+                Image(painterResource(R.drawable.intro_wordmark), "ROVA", Modifier.size(unit * 114, unit * 28), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(ink))
                 Text(
                     stringResource(R.string.intro_skip).uppercase(),
                     modifier = Modifier.clickable(role = Role.Button, onClick = onComplete).padding(8.dp, 12.dp),
-                    fontFamily = FontFamily.Monospace, fontSize = (unit.value * 21).sp,
+                    fontFamily = RovaTheme.typography.bodyFamily, fontSize = (unit.value * 21).sp,
                     letterSpacing = (unit.value * 1.6f).sp, color = ink,
                 )
             }
@@ -120,7 +122,7 @@ internal fun IntroContent(onComplete: () -> Unit) {
                 ) {
                     val k = size.width / 70
                     fun segment(x: Float, y: Float) = drawLine(
-                        Color.White, Offset(x * k, y * k), Offset(50 * k, 35 * k), 3.6f * k, StrokeCap.Round,
+                        arrow, Offset(x * k, y * k), Offset(50 * k, 35 * k), 3.6f * k, StrokeCap.Round,
                     )
                     segment(20f, 35f)
                     segment(40f, 25f)
@@ -139,19 +141,19 @@ private fun IntroPageContent(index: Int, page: IntroPage, unit: Dp, ink: Color) 
         else -> R.drawable.intro_3
     }
     Column(Modifier.fillMaxSize()) {
-        Image(painterResource(artwork), null, Modifier.fillMaxWidth().weight(1f))
+        RovaArtwork(artwork, Modifier.fillMaxWidth().weight(1f), fit = true)
         val titleSize = unit.value * when (index) {
             0 -> 37.5f
             1 -> 33.5f
             else -> 36f
         }
         Text(
-            stringResource(page.headline), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+            stringResource(page.headline), fontFamily = RovaTheme.typography.displayFamily, fontWeight = FontWeight.Bold,
             fontSize = titleSize.sp, lineHeight = (unit.value * 48).sp, color = ink,
             modifier = Modifier.padding(start = unit * (if (index == 1) 31 else 37)).semantics { heading() },
         )
         Text(
-            stringResource(page.body), fontFamily = FontFamily.Monospace, color = ink,
+            stringResource(page.body), fontFamily = RovaTheme.typography.bodyFamily, color = ink,
             fontSize = (unit.value * 25).sp, lineHeight = (unit.value * 33).sp,
             modifier = Modifier.padding(horizontal = unit * 40, vertical = unit * 17),
         )

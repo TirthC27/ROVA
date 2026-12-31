@@ -1,5 +1,7 @@
 package com.rova.feature.localawareness
 
+import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -47,12 +49,14 @@ internal fun PostTipSheet(
     onSignIn: () -> Unit,
     onSubmit: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = RovaTheme.colors.background,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.navigationBarsPadding().imePadding()) {
         Column(
             Modifier
                 .fillMaxWidth()
+                .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
-                .imePadding()
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -73,8 +77,14 @@ internal fun PostTipSheet(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                null -> PostForm(state, categories.orEmpty(), onCategory, onTitle, onBody, onMedia, onLocationLabel, onSubmit)
+                null -> PostForm(state, categories.orEmpty(), onCategory, onTitle, onBody, onMedia, onLocationLabel)
             }
+        }
+        if (state.gate == null) RovaPrimaryButton(
+            stringResource(R.string.la_post_submit), onClick = onSubmit,
+            enabled = !state.submitting && !categories.isNullOrEmpty() && (state.stickerId != null || state.photoUploadId != null),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        )
         }
     }
 }
@@ -89,9 +99,19 @@ private fun PostForm(
     onBody: (String) -> Unit,
     onMedia: (String?, String?) -> Unit,
     onLocationLabel: (String) -> Unit,
-    onSubmit: () -> Unit,
 ) {
     val invalid = state.invalidFields
+    var photo by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    com.rova.core.ui.ContributionPreview(
+        categories.firstOrNull { it.code == state.category }?.label ?: "Category",
+        state.body.ifBlank { state.title }, state.stickerId, photo,
+        when (state.category) {
+            LocalAwarenessCategoryCode.TRANSPORT -> "bus"
+            LocalAwarenessCategoryCode.EXPENSES -> "cash_payment"
+            LocalAwarenessCategoryCode.FOOD -> "local_food"
+            else -> "trail_sign"
+        }, state.locationLabel, local = true
+    )
     Text(stringResource(R.string.la_post_category), style = RovaTheme.typography.label)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         categories.forEach { category ->
@@ -131,7 +151,7 @@ private fun PostForm(
         supportingText = { Counter(state.locationLabel.length, PostTipViewModel.LABEL_MAX) },
         modifier = Modifier.fillMaxWidth(),
     )
-    com.rova.core.ui.ContributionMedia("local_awareness", state.stickerId, state.photoUploadId, !state.submitting, onMedia)
+    com.rova.core.ui.ContributionMedia("local_awareness", state.stickerId, state.photoUploadId, !state.submitting, onMedia, onPreview = { photo = it })
     Text(stringResource(R.string.la_post_location_note), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
     state.locationProblem?.let { problem ->
         RovaStatusBanner(
@@ -147,12 +167,6 @@ private fun PostForm(
         )
     }
     state.error?.let { RovaStatusBanner(it.text(), kind = StateViewKind.ERROR) }
-    RovaPrimaryButton(
-        stringResource(R.string.la_post_submit),
-        onClick = onSubmit,
-        enabled = !state.submitting && categories.isNotEmpty() && (state.stickerId != null || state.photoUploadId != null),
-        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-    )
 }
 
 @Composable

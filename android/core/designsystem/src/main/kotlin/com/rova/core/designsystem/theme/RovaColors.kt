@@ -40,7 +40,10 @@ data class RovaColors(
     val textAccent: Color = primaryStrong,
     /** Text and icons drawn over [scrim] on photographs (>= 4.5:1 over the scrim). */
     val onScrim: Color = Color.White,
-)
+) {
+    /** Dark ink beneath reversed text, including in light appearance. */
+    val photoShade: Color get() = if (isDark) background else textPrimary
+}
 
 /**
  * Semantic status colours. Identical roles in both themes and never replaced by brand

@@ -2,6 +2,7 @@ package com.rova.app.ui
 
 import android.util.Log
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -19,10 +20,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -46,17 +43,22 @@ import com.rova.app.R
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.core.view.WindowCompat
 import com.rova.core.designsystem.component.RovaNavigationBar
-import com.rova.core.designsystem.component.RovaNavigationItem
+import com.rova.core.designsystem.component.RovaNavigationDestination
+import com.rova.core.designsystem.component.RovaNavigationIcons
 import com.rova.core.designsystem.component.RovaStatusBanner
 import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.navigation.ExploreRoute
 import com.rova.core.navigation.FeatureEntry
+import com.rova.core.navigation.CreatorApplicationRoute
+import com.rova.core.navigation.CreatorProgramRoute
 import com.rova.core.navigation.IntroRoute
 import com.rova.core.navigation.OfflineMapsRoute
 import com.rova.core.navigation.OfflineViewerRoute
@@ -83,20 +85,26 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel
     val navigator = remember(navController) { NavControllerNavigator(navController) { unavailable.tryEmit(it) } }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val tabSelection = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val showBottomBar = TopLevelTab.entries.any { currentDestination.isOn(it.routeClass) }
 
     val startRoute by viewModel.startRoute.collectAsStateWithLifecycle()
-    val fullBleed = currentDestination.isOn(SignInRoute::class) ||
+    // The Creator Program pages paint their own page colour and scenery behind the system bars.
+    val creatorPage = currentDestination.isOn(CreatorProgramRoute::class) || currentDestination.isOn(CreatorApplicationRoute::class)
+    val fullBleed = creatorPage || currentDestination.isOn(SignInRoute::class) ||
         currentDestination.isOn(OfflineViewerRoute::class) || currentDestination.isOn(PointsWalletRoute::class)
     val view = LocalView.current
-    val lightSurface = !fullBleed && RovaTheme.colors.background.luminance() > 0.5f
-    SideEffect {
-        val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
-        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
-        WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = lightSurface
-            isAppearanceLightNavigationBars = lightSurface
+    val lightSurface = (!fullBleed || creatorPage) && RovaTheme.colors.background.luminance() > 0.5f
+    // Writes the system bars only when the value changes, not on every shell recomposition.
+    DisposableEffect(view, lightSurface) {
+        (view.context as? android.app.Activity)?.window?.let { window ->
+            window.isNavigationBarContrastEnforced = false
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = lightSurface
+                isAppearanceLightNavigationBars = lightSurface
+            }
         }
+        onDispose {}
     }
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     val pendingDeepLink by viewModel.pendingDeepLink.collectAsStateWithLifecycle()
@@ -110,9 +118,11 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel
         unavailable.collect { snackbarHostState.showSnackbar(unavailableMessage) }
     }
 
-    // Start gate: leave StartRoute once the decision exists.
-    LaunchedEffect(startRoute) {
-        startRoute?.let { navigator.replaceAll(it) }
+    // A cached start decision can arrive before Scaffold has composed its NavHost.
+    LaunchedEffect(navController, startRoute) {
+        val route = startRoute ?: return@LaunchedEffect
+        navController.currentBackStackEntryFlow.first()
+        navigator.replaceAll(route)
     }
 
     // Deep links wait until the user is past the start, sign-in and setup flow.
@@ -124,8 +134,9 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel
         }
     }
 
-    LaunchedEffect(sessionExpired) {
+    LaunchedEffect(navController, sessionExpired) {
         if (sessionExpired) {
+            navController.currentBackStackEntryFlow.first()
             viewModel.onSessionExpiredHandled()
             navigator.replaceAll(SignInRoute)
             snackbarHostState.showSnackbar(expiredMessage)
@@ -138,26 +149,44 @@ fun RovaAppShell(featureEntries: Set<FeatureEntry>, viewModel: AppShellViewModel
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
-                RovaBottomBar(currentDestination = currentDestination, onSelect = { navigator.navigateToTopLevel(it.destination) })
+                RovaBottomBar(currentDestination = currentDestination) { tab ->
+                    if (!currentDestination.isOn(tab.routeClass)) {
+                        navigator.navigateToTopLevel(tab.destination)
+                        tabSelection.intValue++
+                    }
+                }
             }
         },
     ) { padding ->
         Column(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) {
-            if (!fullBleed && !isOnline && startRoute != null) {
+            val offlineBanner = (!fullBleed || creatorPage) && !isOnline && startRoute != null
+            if (offlineBanner) {
                 RovaStatusBanner(
                     text = stringResource(R.string.offline_banner_title),
                     kind = StateViewKind.OFFLINE,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = (if (creatorPage) Modifier.statusBarsPadding() else Modifier).fillMaxWidth(),
                 )
             }
-            NavHost(
-                navController = navController,
-                startDestination = StartRoute,
-                modifier = Modifier.weight(1f),
-            ) {
-                // Blank while the system splash is kept on screen (setKeepOnScreenCondition).
-                composable<StartRoute> { StartupArtwork() }
-                featureEntries.forEach { entry -> with(entry) { register(navigator) } }
+            androidx.compose.runtime.CompositionLocalProvider(com.rova.core.ui.LocalOnline provides isOnline) {
+                com.rova.core.ui.TabReveal(tabSelection.intValue) {
+                    NavHost(
+                        navController = navController,
+                        startDestination = StartRoute,
+                        enterTransition = { androidx.compose.animation.EnterTransition.None },
+                        exitTransition = { androidx.compose.animation.ExitTransition.None },
+                        popEnterTransition = { androidx.compose.animation.EnterTransition.None },
+                        popExitTransition = { androidx.compose.animation.ExitTransition.None },
+                        predictivePopEnterTransition = { _ -> androidx.compose.animation.EnterTransition.None },
+                        predictivePopExitTransition = { _ -> androidx.compose.animation.ExitTransition.None },
+                        modifier = Modifier.weight(1f).then(
+                            if (creatorPage && offlineBanner) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier,
+                        ),
+                    ) {
+                        // Blank while the system splash is kept on screen (setKeepOnScreenCondition).
+                        composable<StartRoute> { StartupArtwork() }
+                        featureEntries.forEach { entry -> with(entry) { register(navigator) } }
+                    }
+                }
             }
         }
     }
@@ -196,23 +225,19 @@ private enum class TopLevelTab(
     @StringRes val label: Int,
     val icon: ImageVector,
 ) {
-    EXPLORE(TopLevelDestination.EXPLORE, ExploreRoute::class, R.string.nav_explore, Icons.Outlined.Home),
-    QUIET_NEARBY(TopLevelDestination.QUIET_NEARBY, QuietNearbyRoute::class, R.string.nav_quiet_nearby, Icons.Outlined.Explore),
-    OFFLINE_MAPS(TopLevelDestination.OFFLINE_MAPS, OfflineMapsRoute::class, R.string.nav_offline_maps, Icons.Outlined.Download),
+    EXPLORE(TopLevelDestination.EXPLORE, ExploreRoute::class, R.string.nav_explore, RovaNavigationIcons.Explore),
+    QUIET_NEARBY(TopLevelDestination.QUIET_NEARBY, QuietNearbyRoute::class, R.string.nav_quiet_nearby, RovaNavigationIcons.QuietNearby),
+    OFFLINE_MAPS(TopLevelDestination.OFFLINE_MAPS, OfflineMapsRoute::class, R.string.nav_offline_maps, RovaNavigationIcons.OfflineMaps),
 }
 
 @Composable
 private fun RovaBottomBar(currentDestination: NavDestination?, onSelect: (TopLevelTab) -> Unit) {
-    RovaNavigationBar {
-        TopLevelTab.entries.forEach { tab ->
-            RovaNavigationItem(
-                selected = currentDestination.isOn(tab.routeClass),
-                onClick = { onSelect(tab) },
-                icon = tab.icon,
-                label = stringResource(tab.label),
-            )
-        }
-    }
+    val destinations = TopLevelTab.entries.map { RovaNavigationDestination(stringResource(it.label), it.icon) }
+    RovaNavigationBar(
+        destinations = destinations,
+        selectedIndex = TopLevelTab.entries.indexOfFirst { currentDestination.isOn(it.routeClass) },
+        onSelect = { onSelect(TopLevelTab.entries[it]) },
+    )
 }
 
 private fun NavDestination?.isOn(route: KClass<out RovaRoute>): Boolean =
