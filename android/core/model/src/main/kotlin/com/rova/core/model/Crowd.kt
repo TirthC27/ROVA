@@ -47,6 +47,15 @@ data class CrowdCondition(
 
     fun isStaleAt(now: Instant): Boolean = validUntil != null && now.isAfter(validUntil)
 
+    /**
+     * The level to show as current at [now], or null. A level is current only when the condition is
+     * usable and the server's `valid_until` has not passed. A null [validUntil] is never current:
+     * the backend sends one with every usable condition, so a missing value means an old cached
+     * copy or an incomplete response, and the level is shown as unavailable instead.
+     */
+    fun currentLevelAt(now: Instant): CrowdLevel? =
+        if (isUsable && validUntil != null && !now.isAfter(validUntil)) level else null
+
     companion object {
         val Unavailable = CrowdCondition(
             classification = CrowdClassification.UNAVAILABLE,

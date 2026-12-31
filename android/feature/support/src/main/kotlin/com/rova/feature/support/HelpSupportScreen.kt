@@ -207,15 +207,8 @@ private fun ContactSection(
 ) {
     val spacing = RovaTheme.spacing
     if (contact.helpTopics.isNotEmpty()) {
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = onQueryChange,
-            singleLine = true,
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-            placeholder = { Text(stringResource(R.string.support_search_hint)) },
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-        )
+        com.rova.core.ui.RovaSearchPill(stringResource(R.string.support_search_hint),
+            query = state.query, onQueryChange = onQueryChange)
         Spacer(Modifier.size(spacing.sm))
         val topics = state.topics
         if (topics.isEmpty()) {

@@ -90,7 +90,7 @@ fun SettingsScreen(navigator: RovaNavigator, viewModel: SettingsViewModel = hilt
     val spacing = RovaTheme.spacing
     RovaBackground {
         Column(Modifier.fillMaxSize()) {
-            CoastalHeader(coast = R.drawable.settings_cove, title = stringResource(R.string.settings_title).uppercase(), onBack = navigator::back)
+            CoastalHeader(title = stringResource(R.string.settings_title).uppercase(), onBack = navigator::back)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = spacing.md)) {
                 SectionLabel(stringResource(R.string.settings_appearance))
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

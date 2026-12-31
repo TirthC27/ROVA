@@ -31,7 +31,9 @@ import com.rova.core.model.TerrainAvailability
 import com.rova.core.session.SessionRepository
 import com.rova.core.session.SessionState
 import com.rova.core.testing.MainDispatcherRule
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -261,6 +263,39 @@ class OfflineMapsViewModelsTest {
         )
         advanceUntilIdle()
         assertTrue(granted.state.value.content is ViewerContent.Ready)
+        assertEquals("granted but not resumed", 0, location.updatesRequested)
+        assertNull(granted.state.value.userLocation)
+
+        granted.onResume()
+        advanceUntilIdle()
+        assertEquals(1, location.updatesRequested)
         assertEquals(Coordinates(15.0, 74.0), granted.state.value.userLocation)
+    }
+
+    @Test
+    fun `viewer stops location updates on pause and restarts them on resume`() = runTest {
+        var active = 0
+        var started = 0
+        val location = object : LocationProvider by FakeLocation() {
+            override fun locationUpdates(intervalMillis: Long): Flow<LocationFix> = flow {
+                started++
+                active++
+                try { awaitCancellation() } finally { active-- }
+            }
+        }
+        val viewer = OfflineViewerViewModel(
+            SavedStateHandle(mapOf("regionId" to "kushavati")), FakeManager(), FakePermission(LocationPermissionState.Granted(true)), location,
+        )
+        viewer.onResume()
+        advanceUntilIdle()
+        assertEquals(1, active)
+        viewer.onPause()
+        advanceUntilIdle()
+        assertEquals(0, active)
+        viewer.onResume()
+        advanceUntilIdle()
+        assertEquals(1, active)
+        assertEquals(2, started)
+        viewer.onPause()
     }
 }

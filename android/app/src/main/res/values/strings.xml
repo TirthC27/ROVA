@@ -3,7 +3,7 @@
     <string name="app_name">ROVA</string>
     <string name="nav_explore">Explore</string>
     <string name="nav_quiet_nearby">Quiet Nearby</string>
-    <string name="nav_offline_maps">Offline</string>
+    <string name="nav_offline_maps">Offline Maps</string>
     <!-- Approved title from the offline banner reference (system-states INV-SYS-04). -->
     <string name="offline_banner_title">You’re offline.</string>
     <!-- INTERIM copy, owner approval pending (A-COPY-04): session expired or revoked. -->

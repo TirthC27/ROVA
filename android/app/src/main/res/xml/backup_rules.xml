@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and lower. Tokens, caches and offline map packages are never backed up. -->
+<!-- Android 11 and lower. Only shared preferences are included, so databases, files (DataStore,
+     offline map packages) and no_backup are never backed up; the token file is excluded. -->
 <full-backup-content>
     <include domain="sharedpref" path="." />
     <exclude domain="sharedpref" path="rova_secure_tokens.xml" />
-    <exclude domain="database" path="." />
-    <exclude domain="file" path="datastore/rova_secure.preferences_pb" />
-    <exclude domain="file" path="offline_maps/" />
-    <exclude domain="no_backup" path="." />
 </full-backup-content>

@@ -2,6 +2,7 @@ package com.rova.core.data.cleanup
 
 import com.rova.core.data.community.CommunityIndexes
 import com.rova.core.data.discovery.DestinationSnapshots
+import com.rova.core.data.discovery.DeviceAreaMemo
 import com.rova.core.data.repository.UserPreferencesRepository
 import com.rova.core.data.sync.SyncTriggers
 import com.rova.core.database.CacheDatabaseCleaner
@@ -33,11 +34,13 @@ class DataCleanup @Inject internal constructor(
     private val triggers: SyncTriggers,
     private val snapshots: DestinationSnapshots,
     private val community: CommunityIndexes,
+    private val deviceAreaMemo: DeviceAreaMemo,
 ) {
     /**
      * Logout: cancels the background sync and deletes every cached document, the wishlist, queued
-     * mutations, notifications, sync state and in-memory indexes. Preferences (theme, appearance,
-     * onboarding progress) and offline map packages are kept: they belong to the device user.
+     * mutations, notifications, sync state and in-memory indexes (including the device-area explore
+     * memo). Preferences (theme, appearance, onboarding progress) and offline map packages are kept:
+     * they belong to the device user.
      */
     suspend fun onSignedOut() {
         runAll(
@@ -45,6 +48,7 @@ class DataCleanup @Inject internal constructor(
             { database.clearAll() },
             { snapshots.clear() },
             { community.clear() },
+            { deviceAreaMemo.clear() },
         )
     }
 

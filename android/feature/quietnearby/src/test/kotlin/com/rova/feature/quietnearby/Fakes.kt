@@ -3,6 +3,8 @@ package com.rova.feature.quietnearby
 import com.rova.core.common.demo.DemoControls
 import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
+import com.rova.core.data.cache.Sourced
+import com.rova.core.data.repository.RefreshPolicy
 import com.rova.core.data.repository.CrowdRepository
 import com.rova.core.data.repository.DestinationRepository
 import com.rova.core.data.repository.ExploreRepository
@@ -27,6 +29,7 @@ import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.Destination
 import com.rova.core.model.DestinationSummary
+import com.rova.core.model.EntityId
 import com.rova.core.model.Entitlements
 import com.rova.core.model.ExploreFeed
 import com.rova.core.model.ExploreSection
@@ -53,7 +56,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
 import java.time.Instant
 
 internal val NOW: Instant = Instant.now()
@@ -103,9 +106,19 @@ internal fun destination(id: String, name: String, timezone: String? = null, pho
 internal class FakeExplore : ExploreRepository {
     var result: DataResult<ExploreFeed> = DataResult.Failure(RovaError.NotFound)
     val requests = mutableListOf<AreaSelection>()
+    val policies = mutableListOf<RefreshPolicy>()
+    /** Runs before a read answers; suspend here to hold the request open. */
+    var before: (suspend () -> Unit)? = null
+    /** Set to answer like a saved copy served after the network failed. */
+    var refreshError: RovaError? = null
     override suspend fun explore(area: AreaSelection): DataResult<ExploreFeed> {
         requests += area
+        before?.invoke()
         return result
+    }
+    override fun observeExplore(area: AreaSelection, refresh: RefreshPolicy): Flow<Sourced<ExploreFeed>> = flow {
+        policies += refresh
+        emit(Sourced(explore(area), fromCache = false, revalidateAt = null, refreshError = refreshError))
     }
 }
 
@@ -124,9 +137,11 @@ internal class FakeCrowd : CrowdRepository {
     override suspend fun conditions(destinationIds: List<String>): DataResult<Map<String, CrowdCondition>> = conditionsResult
     override suspend fun conditionsIn(bounds: GeoBounds): DataResult<Map<String, CrowdCondition>> = DataResult.Failure(RovaError.Offline)
     override suspend fun heatmap(bounds: GeoBounds): DataResult<List<CrowdHeatCell>> = DataResult.Failure(RovaError.Offline)
+    /** Per-reference answers (and gates); [quiet] when null. */
+    var handler: (suspend (String?) -> DataResult<QuietNearbyResult>)? = null
     override suspend fun quietNearby(area: AreaSelection, referenceDestinationId: String?): DataResult<QuietNearbyResult> {
         quietRequests += area to referenceDestinationId
-        return quiet
+        return handler?.invoke(referenceDestinationId) ?: quiet
     }
     override suspend fun forecast(destinationId: String, day: PredictionDay): DataResult<CrowdForecast> {
         forecastRequests += destinationId to day
@@ -145,8 +160,26 @@ internal class FakeCrowd : CrowdRepository {
 
 internal class FakeDestinations : DestinationRepository {
     val details = mutableMapOf<String, DataResult<Destination>>()
-    override fun observeDestination(id: String): Flow<DataResult<Destination>> =
-        flowOf(details[id] ?: DataResult.Failure(RovaError.NotFound))
+    val cached = mutableMapOf<EntityId, Photo>()
+    val lookups = mutableListOf<EntityId>()
+    var before: (suspend (EntityId) -> Unit)? = null
+    var inFlight = 0
+    var maxInFlight = 0
+    var cancelled = 0
+    override suspend fun cachedPhoto(id: EntityId): Photo? = cached[id]
+    override fun observeDestination(id: String): Flow<DataResult<Destination>> = flow {
+        lookups += id
+        maxInFlight = maxOf(maxInFlight, ++inFlight)
+        var answered = false
+        try {
+            before?.invoke(id)
+            answered = true
+            emit(details[id] ?: DataResult.Failure(RovaError.NotFound))
+        } finally {
+            inFlight--
+            if (!answered) cancelled++
+        }
+    }
     override suspend fun refresh(id: String): DataResult<Destination> = details[id] ?: DataResult.Failure(RovaError.NotFound)
     override suspend fun nearby(center: Coordinates, radiusMeters: Int?, categories: Set<String>, cursor: String?): DataResult<Page<DestinationSummary>> =
         DataResult.Failure(RovaError.Offline)

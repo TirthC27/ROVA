@@ -18,7 +18,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * request, when:
  * - no base URL is configured (there is no production default),
  * - the URL is not a valid http(s) URL, or has a query, fragment, user info or another path,
- * - the URL uses cleartext `http` outside a DEBUG build.
+ * - the URL uses cleartext `http` outside a DEBUG or PERF build (PERF is the DEMO-only local
+ *   performance build; the platform network security config still limits cleartext to the
+ *   configured demo host).
  */
 object ApiBaseUrl {
     const val API_PREFIX = "/api/v1"
@@ -29,7 +31,7 @@ object ApiBaseUrl {
         val trimmed = rawBaseUrl?.trim()
         if (trimmed.isNullOrEmpty()) return null
         val parsed = trimmed.toHttpUrlOrNull() ?: return null
-        if (!parsed.isHttps && environment != BuildEnvironment.DEBUG) return null
+        if (!parsed.isHttps && environment != BuildEnvironment.DEBUG && environment != BuildEnvironment.PERF) return null
         if (parsed.query != null || parsed.fragment != null || parsed.username.isNotEmpty() || parsed.password.isNotEmpty()) {
             return null
         }

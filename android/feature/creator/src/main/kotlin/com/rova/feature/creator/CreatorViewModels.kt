@@ -133,19 +133,22 @@ data class CreatorApplicationForm(
         if (!EMAIL.matches(email.trim())) add(ApplicationField.EMAIL)
         val ig = instagram.trim()
         val xh = x.trim()
-        if (ig.isNotEmpty() && !isHandle(ig)) add(ApplicationField.INSTAGRAM)
-        if (xh.isNotEmpty() && !isHandle(xh)) add(ApplicationField.X)
-        if ((ig.isEmpty() || !isHandle(ig)) && (xh.isEmpty() || !isHandle(xh))) add(ApplicationField.SOCIAL_REQUIRED)
+        if (!isHandle(ig)) add(ApplicationField.INSTAGRAM)
+        if (!X.matches(xh)) add(ApplicationField.X)
+        if (ig.isEmpty() || xh.isEmpty()) add(ApplicationField.SOCIAL_REQUIRED)
         if (audience == null) add(ApplicationField.AUDIENCE)
         if (!termsAccepted) add(ApplicationField.TERMS)
     }
 
     companion object {
         private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
-        private val HANDLE = Regex("^@?[A-Za-z0-9._]{1,30}$")
-        private val PROFILE_URL = Regex("^https?://(www\\.)?(instagram\\.com|x\\.com|twitter\\.com)/[A-Za-z0-9._]{1,30}/?$")
-
-        fun isHandle(value: String): Boolean = HANDLE.matches(value) || PROFILE_URL.matches(value)
+        private val X = Regex("""(?:@?[A-Za-z0-9_]{1,15}|https://(?:www[.])?(?:x|twitter)[.]com/[A-Za-z0-9_]{1,15}/?)""")
+        private val IG = Regex("""(?:@?|https://(?:www[.])?instagram[.]com/)[A-Za-z0-9._]{1,30}""")
+        fun isHandle(value: String): Boolean {
+            val profile = if (value.startsWith("https://")) value.removeSuffix("/") else value
+            val name = profile.substringAfterLast('/').removePrefix("@")
+            return IG.matches(profile) && !name.startsWith('.') && !name.endsWith('.') && ".." !in name
+        }
     }
 }
 
@@ -163,22 +166,33 @@ data class CreatorApplicationUiState(
 ) {
     val termsVersion: String? get() = (terms as? UiState.Content)?.data?.programme?.termsVersion
     val termsUrl: String? get() = (terms as? UiState.Content)?.data?.programme?.termsUrl
-    val fieldErrors: Set<ApplicationField> get() = if (showErrors) form.errors() else emptySet()
-    val canSubmit: Boolean get() = termsVersion != null && !submitting && submitError != SubmitError.TERMS_NOT_PUBLISHED
+    val fieldErrors: Set<ApplicationField> get() = form.errors().filterTo(mutableSetOf()) {
+        showErrors || when (it) {
+            ApplicationField.INSTAGRAM -> form.instagram.isNotBlank()
+            ApplicationField.X -> form.x.isNotBlank()
+            ApplicationField.FULL_NAME -> form.fullName.isNotBlank()
+            ApplicationField.EMAIL -> form.email.isNotBlank()
+            else -> false
+        }
+    }
+    val canSubmit: Boolean get() = form.errors().isEmpty() && serverFieldErrors.isEmpty() && termsVersion != null && !submitting && submitError != SubmitError.TERMS_NOT_PUBLISHED
 }
 
 @HiltViewModel
 class CreatorApplicationViewModel @Inject constructor(
     private val creators: CreatorRepository,
     private val savedState: SavedStateHandle,
+    session: com.rova.core.session.SessionRepository? = null,
 ) : ViewModel() {
+    private val account = session?.state?.value as? com.rova.core.session.SessionState.SignedIn
     private val _state = MutableStateFlow(
         CreatorApplicationUiState(
             form = CreatorApplicationForm(
-                fullName = savedState.get<String>(KEY_NAME).orEmpty(),
-                email = savedState.get<String>(KEY_EMAIL).orEmpty(),
+                fullName = savedState.get<String>(KEY_NAME) ?: account?.displayName.orEmpty(),
+                email = savedState.get<String>(KEY_EMAIL) ?: account?.email.orEmpty(),
                 instagram = savedState.get<String>(KEY_IG).orEmpty(),
                 x = savedState.get<String>(KEY_X).orEmpty(),
+                audience = AudienceRange.entries.firstOrNull { it.name == savedState.get<String>(KEY_AUDIENCE) },
             ),
         ),
     )
@@ -202,7 +216,7 @@ class CreatorApplicationViewModel @Inject constructor(
     fun onEmail(v: String) = edit(KEY_EMAIL, v) { it.copy(email = v.trim()) }
     fun onInstagram(v: String) = edit(KEY_IG, v) { it.copy(instagram = v.trim()) }
     fun onX(v: String) = edit(KEY_X, v) { it.copy(x = v.trim()) }
-    fun onAudience(range: AudienceRange) = edit(null, null) { it.copy(audience = range) }
+    fun onAudience(range: AudienceRange) = edit(KEY_AUDIENCE, range.name) { it.copy(audience = range) }
     fun onTermsAccepted(accepted: Boolean) = edit(null, null) { it.copy(termsAccepted = accepted) }
 
     private fun edit(key: String?, value: String?, transform: (CreatorApplicationForm) -> CreatorApplicationForm) {
@@ -214,12 +228,12 @@ class CreatorApplicationViewModel @Inject constructor(
 
     fun submit() {
         val current = _state.value
-        if (!current.canSubmit) return
         val terms = current.termsVersion ?: return
         if (current.form.errors().isNotEmpty()) {
             _state.update { it.copy(showErrors = true) }
             return
         }
+        if (!current.canSubmit) return
         val form = current.form
         val audience = form.audience ?: return
         val key = savedState.get<String>(KEY_IDEMPOTENCY) ?: UUID.randomUUID().toString().also { savedState[KEY_IDEMPOTENCY] = it }
@@ -228,14 +242,14 @@ class CreatorApplicationViewModel @Inject constructor(
             val draft = CreatorApplicationDraft(
                 fullName = form.fullName.trim(),
                 contactEmail = form.email.trim(),
-                instagramHandle = form.instagram.trim().ifEmpty { null },
-                xHandle = form.x.trim().ifEmpty { null },
+                instagramHandle = form.instagram.trim(),
+                xHandle = form.x.trim(),
                 audienceRange = audience,
                 acceptedTermsVersion = terms,
             )
             when (val result = creators.apply(draft, key)) {
                 is DataResult.Success -> {
-                    listOf(KEY_IDEMPOTENCY, KEY_NAME, KEY_EMAIL, KEY_IG, KEY_X).forEach { savedState.remove<String>(it) }
+                    listOf(KEY_IDEMPOTENCY, KEY_NAME, KEY_EMAIL, KEY_IG, KEY_X, KEY_AUDIENCE).forEach { savedState.remove<String>(it) }
                     _state.update { it.copy(submitting = false, submitted = true) }
                 }
                 is DataResult.Failure -> {
@@ -270,6 +284,7 @@ class CreatorApplicationViewModel @Inject constructor(
         const val KEY_NAME = "creator_name"
         const val KEY_EMAIL = "creator_email"
         const val KEY_IG = "creator_instagram"
+        const val KEY_AUDIENCE = "creator_audience"
         const val KEY_X = "creator_x"
         const val KEY_IDEMPOTENCY = "creator_idempotency_key"
     }

@@ -10,6 +10,8 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import com.rova.core.common.result.DataResult
 import com.rova.core.data.community.CommunityIndexes
 import com.rova.core.data.discovery.DestinationSnapshots
+import com.rova.core.data.discovery.DeviceAreaMemo
+import com.rova.core.data.discovery.NetworkExploreRepository
 import com.rova.core.data.notifications.CachedNotificationRepository
 import com.rova.core.data.preferences.DataStoreUserPreferencesRepository
 import com.rova.core.data.preferences.hostPreferencesDataStore
@@ -27,21 +29,26 @@ import com.rova.core.maps.DownloadRequestResult
 import com.rova.core.maps.InstalledPackage
 import com.rova.core.maps.OfflineRegionManager
 import com.rova.core.maps.manifest.OfflinePackageManifest
+import com.rova.core.model.AreaSelection
+import com.rova.core.model.Coordinates
 import com.rova.core.model.EntityId
 import com.rova.core.model.OfflinePackage
 import com.rova.core.model.OfflinePackageState
 import com.rova.core.model.VisualTheme
+import com.rova.core.network.service.ExploreService
 import com.rova.core.network.service.NotificationsService
 import com.rova.core.network.service.WishlistService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -81,6 +88,7 @@ class DataCleanupAndSyncTest {
         val snapshots: DestinationSnapshots,
         val cleanup: DataCleanup,
         val sync: DataSync,
+        val memo: DeviceAreaMemo,
     )
 
     private fun TestScope.fixture(): Fixture {
@@ -109,8 +117,9 @@ class DataCleanupAndSyncTest {
             }
         }
         val regions = FakeOfflineRegions(listOf("r-south-goa", "r-north-goa"))
-        val cleanup = DataCleanup(cleaner, preferences, regions, h.triggers, snapshots, CommunityIndexes())
-        return Fixture(h, wishlist, notifications, preferences, regions, snapshots, cleanup, DataSync(wishlist, notifications, h.account, h.triggers))
+        val memo = DeviceAreaMemo()
+        val cleanup = DataCleanup(cleaner, preferences, regions, h.triggers, snapshots, CommunityIndexes(), memo)
+        return Fixture(h, wishlist, notifications, preferences, regions, snapshots, cleanup, DataSync(wishlist, notifications, h.account, h.triggers), memo)
     }
 
     private suspend fun Fixture.seedUserData() {
@@ -140,6 +149,25 @@ class DataCleanupAndSyncTest {
         assertEquals(VisualTheme.MOUNTAIN, f.preferences.preferences.first().visualTheme)
         assertTrue(f.preferences.onboarding.first().introCompleted)
         assertTrue(f.regions.deleted.isEmpty())
+    }
+
+    @Test
+    fun signOutClearsTheDeviceAreaMemo() = runTest {
+        val f = fixture()
+        val explore = NetworkExploreRepository(f.harness.service<ExploreService>(), f.harness.cache, f.snapshots, f.memo)
+        val device = AreaSelection.DeviceLocation(Coordinates(15.299_412, 74.123_996), accuracyMeters = 12f)
+        server.enqueue(json(200, Fixtures.explore("d1")))
+        server.enqueue(json(200, Fixtures.explore("d1")))
+        assertEquals(1, explore.observeExplore(device).toList().size)
+        assertTrue(explore.observeExplore(device).toList().single().fromCache)
+        assertEquals(1, server.requestCount)
+
+        f.cleanup.onSignedOut()
+
+        val afterSignOut = explore.observeExplore(device).toList()
+        assertEquals(1, afterSignOut.size)
+        assertFalse(afterSignOut[0].fromCache)
+        assertEquals(2, server.requestCount)
     }
 
     @Test
@@ -198,6 +226,18 @@ class DataCleanupAndSyncTest {
         assertEquals(DataResult.Failure(com.rova.core.common.result.RovaError.SessionExpired), f.wishlist.sync())
     }
 
+    @Test
+    fun startPrunesDocumentsPastTheirRetention() = runTest {
+        val f = fixture()
+        f.harness.cacheStore.put(CacheKey("profile", "me"), Fixtures.me(), asOf = null, validUntil = null)
+        f.harness.clock.now = f.harness.clock.now.plus(java.time.Duration.ofDays(400))
+        f.sync.start()
+        testScheduler.runCurrent()
+        // Room runs the delete on its own executor.
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { kotlinx.coroutines.delay(500) }
+        testScheduler.runCurrent()
+        assertEquals("nothing left to prune", 0, f.harness.cacheStore.prune())
+    }
     @Test
     fun startRequestsASyncWhenSignedInAndOnEveryReconnect() = runTest {
         val f = fixture()

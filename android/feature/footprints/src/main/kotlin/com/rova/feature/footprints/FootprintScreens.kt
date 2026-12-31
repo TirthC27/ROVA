@@ -1,11 +1,13 @@
 package com.rova.feature.footprints
 
+import androidx.compose.foundation.lazy.LazyRow
 import com.rova.core.ui.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.ui.res.painterResource
@@ -15,14 +17,12 @@ import com.rova.core.designsystem.displayCopy
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -40,6 +40,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -77,6 +80,12 @@ import com.rova.core.designsystem.component.RovaToolbar
 import com.rova.core.designsystem.component.StateViewKind
 import com.rova.core.designsystem.component.RovaBackground
 import com.rova.core.designsystem.theme.RovaTheme
+import com.rova.core.designsystem.component.PostArtwork
+import com.rova.core.designsystem.component.IntegratedScene
+import com.rova.core.designsystem.component.PostArt
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.filled.Check
 import com.rova.core.model.CommunityFootprint
 import com.rova.core.model.CommunityFootprintSort
 import com.rova.core.model.ExperienceTag
@@ -132,8 +141,8 @@ private fun NoticeEffect(notice: FpNotice?, snackbar: SnackbarHostState, onShown
 }
 
 @Composable
-private fun Screen(title: String, onBack: () -> Unit, snackbar: SnackbarHostState, content: @Composable ColumnScope.() -> Unit) {
-    RovaBackground(illustrated = true) {
+private fun Screen(title: String, onBack: () -> Unit, snackbar: SnackbarHostState, branded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    RovaBackground(illustrated = !branded) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -145,11 +154,15 @@ private fun Screen(title: String, onBack: () -> Unit, snackbar: SnackbarHostStat
                     Text(androidx.compose.ui.text.buildAnnotatedString {
                         if (split < 0) append(title) else {
                             append(title.take(split + 1))
-                            pushStyle(androidx.compose.ui.text.SpanStyle(color = RovaTheme.colors.primaryStrong))
+                            pushStyle(androidx.compose.ui.text.SpanStyle(color = if (RovaTheme.colors.isDark) RovaTheme.colors.textPrimary else RovaTheme.colors.primaryStrong))
                             append(title.drop(split + 1))
                             pop()
                         }
-                    }, style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary)
+                    }, style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary,
+                        modifier = if (branded) Modifier.weight(1f) else Modifier)
+                    if (branded) {
+                        com.rova.core.brand.RovaBrandLockup(Modifier.padding(end = 12.dp), height = 18.dp)
+                    }
                 }
                 content()
             }
@@ -171,6 +184,7 @@ data class FootprintsActions(
 /** INV-FP-01. */
 @Composable
 fun CommunityFootprintsScreen(actions: FootprintsActions, viewModel: CommunityFootprintsViewModel = hiltViewModel()) {
+    com.rova.core.ui.RefreshOnReconnect(viewModel::retry)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     NoticeEffect(state.notice, snackbar, viewModel::onNoticeShown)
@@ -194,7 +208,7 @@ internal fun CommunityContent(
     react: (CommunityFootprint, ReactionKind) -> Unit, loadMore: () -> Unit,
 ) {
     val c = RovaTheme.colors
-    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp <= 680
+    val compact = RovaTheme.windowSize.height <= 680.dp
     RovaBackground(illustrated = true) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
@@ -300,28 +314,6 @@ internal fun com.rova.core.model.Photo.footprintCredit(): String? =
     (credit?.text?.takeIf { it.isNotBlank() } ?: attribution)?.takeIf { it.isNotBlank() }
 
 @Composable
-private fun CommunityPhoto(item: CommunityFootprint, showCredit: Boolean = false) {
-    if (item.photoUrl.isNullOrBlank() && item.stickerId != null) {
-        StickerArt(item.stickerId, Modifier.fillMaxWidth().height(ContributionSizes.stickerHeight))
-        return
-    }
-    val cover = item.destination.coverPhoto
-    val credit = cover?.footprintCredit()
-    val photo = item.photoUrl ?: cover?.takeIf { !credit.isNullOrBlank() }?.let { com.rova.core.ui.destinationImage(it.url, it.thumbnailUrl) } ?: return
-    AsyncImage(
-        model = photo,
-        contentDescription = item.destination.name,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxWidth().height(186.dp).clip(RovaTheme.shapes.organic),
-    )
-    if (showCredit && item.photoUrl == null && credit != null) {
-        var expanded by rememberSaveable(item.id) { mutableStateOf(false) }
-        androidx.compose.material3.TextButton(onClick = { expanded = !expanded }) { Text(stringResource(R.string.fp_photo_credit)) }
-        if (expanded) Text(credit, style = RovaTheme.typography.labelSmall, color = RovaTheme.colors.textSecondary)
-    }
-}
-
-@Composable
 private fun VerifiedLine(verified: Boolean) {
     RovaPillTag(
         stringResource(if (verified) R.string.fp_verified else R.string.fp_unverified),
@@ -338,6 +330,7 @@ private fun Reactions(item: CommunityFootprint, enabled: Boolean, onReact: (Reac
             selected = ReactionKind.SAME_EXPERIENCE in item.myReactions,
             enabled = enabled,
             onClick = { onReact(ReactionKind.SAME_EXPERIENCE) },
+            leadingIcon = Icons.Outlined.People,
         )
         RovaFilterChip(
             text = stringResource(R.string.fp_reaction_count, stringResource(R.string.fp_helpful), item.helpfulCount),
@@ -366,22 +359,100 @@ fun CommunityFootprintDetailScreen(
             onSignIn()
         }
     }
-    Screen(stringResource(R.string.fp_detail_title), onBack, snackbar) {
+    DetailPage(onBack, snackbar) {
         UiStateContent(state = state.item, onRetry = viewModel::load, onSignIn = onSignIn) { item ->
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                CommunityPhoto(item, showCredit = true)
-                Text(item.destination.name, style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary)
-                item.destination.regionName?.let { Text(it, style = RovaTheme.typography.bodySmall) }
-                VerifiedLine(item.verified)
-                Text(stringResource(R.string.fp_anonymous), style = RovaTheme.typography.label)
-                Text(stringResource(R.string.fp_visited_on, dateFormat.format(item.visitedOn)), style = RovaTheme.typography.bodySmall)
+            DetailContent(item, !state.reacting, viewModel::react, onDestination)
+        }
+    }
+}
+
+@Composable
+internal fun DetailPage(back: () -> Unit, snackbar: SnackbarHostState, content: @Composable ColumnScope.() -> Unit) =
+    Screen(stringResource(R.string.fp_detail_title), back, snackbar, branded = true, content = content)
+
+@Composable
+internal fun DetailContent(item: CommunityFootprint, enabled: Boolean, react: (ReactionKind) -> Unit,
+                           onDestination: (String) -> Unit) {
+    val colors = RovaTheme.colors
+    val photo = !item.photoUrl.isNullOrBlank()
+    val mediaFree = !photo && item.stickerId == null
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val footerHeight = if (mediaFree) (maxWidth * .45f).coerceAtMost(204.dp) else (maxWidth * .255f).coerceAtMost(122.dp)
+        val rhythm = when {
+            mediaFree -> (maxHeight * .026f).coerceIn(12.dp, 22.dp)
+            photo -> 6.dp
+            else -> 15.dp
+        }
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+            verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(rhythm)) {
+                if (mediaFree) {
+                    androidx.compose.foundation.layout.Spacer(Modifier.height(2.dp))
+                } else {
+                    FootprintStamp(item)
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(item.destination.name, style = RovaTheme.typography.headline.copy(fontSize = 28.sp, lineHeight = 33.sp),
+                            color = colors.textPrimary)
+                        PlaceRegion(item.destination.regionName)
+                    }
+                    PostArtwork(PostArt.DESTINATION_SIDE_ART, Modifier.fillMaxWidth(if (mediaFree) .37f else .29f))
+                }
+                if (item.verified) VerifiedLine(true)
+                Traveller(stringResource(R.string.fp_anonymous), stringResource(R.string.fp_visited_on, dateFormat.format(item.visitedOn)))
                 if (item.experienceTags.isNotEmpty()) TagChips(item.experienceTags)
-                item.review?.let { Text(it.displayCopy(), style = RovaTheme.typography.body) }
-                Reactions(item, !state.reacting, viewModel::react)
-                Text(stringResource(R.string.fp_verified_only), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
-                RovaSecondaryButton(stringResource(R.string.fp_open_destination), onClick = { onDestination(item.destination.id) })
+                item.review?.takeIf { it.isNotBlank() }?.let {
+                    Row(Modifier.fillMaxWidth().background(colors.primaryStrong.copy(alpha = .085f), RoundedCornerShape(18.dp))
+                        .padding(12.dp, 10.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("“", style = RovaTheme.typography.headline, color = colors.textAccent)
+                        Text(it.displayCopy(), Modifier.weight(1f), style = RovaTheme.typography.body, color = colors.textPrimary,
+                            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
+                        PostArtwork(PostArt.REVIEW_FIELD_CORNER, Modifier.align(Alignment.Bottom).width(43.dp))
+                    }
+                }
+                if (!mediaFree) DetailActions(item, enabled, react, onDestination, rhythm)
+            }
+            if (mediaFree) {
+                Column(Modifier.padding(horizontal = 18.dp, vertical = rhythm)) {
+                    DetailActions(item, enabled, react, onDestination, rhythm)
+                }
+            }
+            Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+                Row(Modifier.padding(horizontal = 21.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Outlined.Info, null, tint = colors.textSecondary)
+                    Text(stringResource(R.string.fp_verified_only), style = RovaTheme.typography.bodySmall, color = colors.textSecondary)
+                }
+                DetailScenery(footerHeight, mediaFree)
             }
         }
+    }
+}
+
+@Composable
+private fun DetailActions(item: CommunityFootprint, enabled: Boolean, react: (ReactionKind) -> Unit,
+                          onDestination: (String) -> Unit, rhythm: androidx.compose.ui.unit.Dp) {
+    Column(verticalArrangement = Arrangement.spacedBy(rhythm)) {
+        Reactions(item, enabled, react)
+        RovaSecondaryButton(stringResource(R.string.fp_open_destination), onClick = { onDestination(item.destination.id) },
+                    leadingIcon = Icons.Outlined.LocationOn)
+    }
+}
+
+@Composable
+private fun DetailScenery(height: androidx.compose.ui.unit.Dp, expanded: Boolean) {
+    val base = RovaTheme.colors.primaryStrong
+    val clear = base.copy(alpha = 0f)
+    Box(Modifier.fillMaxWidth().height(height).clip(androidx.compose.ui.graphics.RectangleShape)
+        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(clear, base.copy(alpha = .12f))))) {
+        if (expanded) {
+            PostArtwork(PostArt.POSTCARD_LANDSCAPE_CORNER, Modifier.align(Alignment.TopEnd).fillMaxWidth(.55f))
+        }
+        IntegratedScene(PostArt.FOOTPRINT_FOOTER_LANDSCAPE,
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(if (expanded) height * .67f else height)
+                .offset(y = 12.dp),
+            topFade = .32f, opacity = .84f, alignment = Alignment.BottomCenter, scale = 1.12f)
     }
 }
 
@@ -406,36 +477,57 @@ fun LeaveFootprintScreen(onBack: () -> Unit, onSignIn: () -> Unit, viewModel: Le
         savedNotice = FpNotice(if (saved.locationVerified) FpNoticeKind.SAVED_VERIFIED else FpNoticeKind.SAVED_UNVERIFIED)
     }
     NoticeEffect(savedNotice, snackbar) { savedNotice = null }
-    Screen(stringResource(R.string.fp_leave_title), onBack, snackbar) {
+    Screen(stringResource(R.string.fp_leave_title), onBack, snackbar, branded = true) {
         if (!state.signedIn) {
             RovaStateView(StateViewKind.SESSION_EXPIRED, message = stringResource(R.string.fp_sign_in_needed), actionLabel = stringResource(R.string.fp_sign_in), onAction = onSignIn)
             return@Screen
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val upload: com.rova.core.ui.ContributionUpload = hiltViewModel()
+        var uploading by remember { mutableStateOf(false) }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 15.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             UiStateContent(
                 state = state.destination,
                 onRetry = viewModel::loadDestination,
                 emptyMessage = stringResource(R.string.fp_no_place_nearby),
             ) { destination ->
-                RovaCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(destination.name, style = RovaTheme.typography.titleSmall)
-                        destination.regionName?.let { Text(it, style = RovaTheme.typography.bodySmall) }
-                    }
-                }
+                Text("Preview", style = RovaTheme.typography.label)
+                DraftStamp(destination, state, upload.previewFor(state.photoUploadId))
             }
             if (state.choices.size > 1) {
-                Text(stringResource(R.string.fp_choose_place), style = RovaTheme.typography.label)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    state.choices.forEach { choice ->
-                        RovaFilterChip(choice.name, selected = (state.destination as? UiState.Content)?.data?.id == choice.id, onClick = { viewModel.choose(choice) })
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(state.choices.size) { index ->
+                        val choice = state.choices[index]
+                        val selected = (state.destination as? UiState.Content)?.data?.id == choice.id
+                        val colors = RovaTheme.colors
+                        val ink = if (selected) colors.onPrimary else colors.textPrimary
+                        Row(Modifier.heightIn(min = 48.dp).clickable { viewModel.choose(choice) }
+                            .padding(vertical = 6.dp).background(if (selected) colors.primaryStrong else colors.surfaceCard, RovaTheme.shapes.pill)
+                            .border(1.dp, colors.outline, RovaTheme.shapes.pill).padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            if (selected) Icon(Icons.Default.Check, null, Modifier.size(15.dp), tint = ink)
+                            Text(choice.name, style = RovaTheme.typography.labelSmall, color = ink)
+                        }
                     }
                 }
             }
-            Text(stringResource(R.string.fp_your_experience), style = RovaTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ExperienceTag.entries.forEach { tag ->
-                    RovaFilterChip(stringResource(tag.label()), selected = tag in state.tags, onClick = { viewModel.toggleTag(tag) })
+            Text(stringResource(R.string.fp_your_experience), style = RovaTheme.typography.titleSmall, color = RovaTheme.colors.textPrimary)
+            ExperienceTag.entries.chunked(if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f) 2 else 3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    row.forEach { tag ->
+                        val selected = tag in state.tags
+                        val colors = RovaTheme.colors
+                        val ink = if (selected) colors.onPrimary else colors.textPrimary
+                        Row(Modifier.weight(1f).heightIn(min = 48.dp).toggleable(selected) { viewModel.toggleTag(tag) }
+                            .padding(vertical = 5.dp).clip(RovaTheme.shapes.pill)
+                            .background(if (selected) colors.primaryStrong else colors.surfaceCard)
+                            .border(1.dp, colors.outline, RovaTheme.shapes.pill)
+                            .padding(4.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                            if (selected) Icon(Icons.Default.Check, null, Modifier.size(16.dp), tint = ink)
+                            Text(stringResource(tag.label()), style = RovaTheme.typography.labelSmall, color = ink,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
                 }
             }
             OutlinedTextField(
@@ -443,21 +535,30 @@ fun LeaveFootprintScreen(onBack: () -> Unit, onSignIn: () -> Unit, viewModel: Le
                 onValueChange = viewModel::onReview,
                 label = { Text(stringResource(R.string.fp_review_label)) },
                 placeholder = { Text(stringResource(R.string.fp_review_hint)) },
-                supportingText = { Text("${LeaveFootprintViewModel.REVIEW_MAX - state.review.length} remaining") },
+                trailingIcon = {
+                    Column(Modifier.padding(end = 8.dp), horizontalAlignment = Alignment.End) {
+                        PostArtwork(PostArt.REVIEW_FIELD_CORNER, Modifier.width(68.dp))
+                        Text("${state.review.length} / ${LeaveFootprintViewModel.REVIEW_MAX}", style = RovaTheme.typography.labelSmall)
+                    }
+                },
                 minLines = 2,
                 maxLines = 4,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
-            ContributionMedia("footprint", state.stickerId, state.photoUploadId, !state.submitting, viewModel::onMedia)
+            ContributionMedia("footprint", state.stickerId, state.photoUploadId, !state.submitting, viewModel::onMedia, onBusy = { uploading = it })
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.fp_share_label), style = RovaTheme.typography.label)
+                Text(stringResource(R.string.fp_share_label), style = RovaTheme.typography.label, color = RovaTheme.colors.textPrimary)
                     Text(stringResource(R.string.fp_share_note), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
                 }
                 Switch(checked = state.share, onCheckedChange = viewModel::setShare)
             }
-            Text(stringResource(R.string.fp_location_note), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
+            Row(Modifier.background(RovaTheme.colors.surfaceCard, RoundedCornerShape(14.dp)).padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Outlined.LocationOn,null,tint = RovaTheme.colors.textSecondary)
+                Text(stringResource(R.string.fp_location_note), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
+            }
             state.fixProblem?.let { problem ->
                 RovaStatusBanner(
                     stringResource(
@@ -473,12 +574,17 @@ fun LeaveFootprintScreen(onBack: () -> Unit, onSignIn: () -> Unit, viewModel: Le
             }
             state.error?.let { RovaStatusBanner(it.text(), kind = StateViewKind.ERROR) }
         }
-        RovaPrimaryButton(
-            stringResource(R.string.fp_submit),
-            onClick = viewModel::submit,
-            enabled = !state.submitting && state.destination is UiState.Content && (state.photoUploadId != null || state.stickerId != null),
-            modifier = Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+        Box(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
+            IntegratedScene(PostArt.FOOTPRINT_FOOTER_LANDSCAPE, Modifier.align(Alignment.BottomEnd).fillMaxWidth().height(18.dp),
+                topFade = .55f, opacity = .42f, alignment = Alignment.BottomCenter)
+            RovaPrimaryButton(
+                stringResource(R.string.fp_submit),
+                leadingIcon = Icons.AutoMirrored.Outlined.Send,
+                onClick = viewModel::submit,
+                enabled = !uploading && !state.submitting && state.destination is UiState.Content && (state.photoUploadId != null || state.stickerId != null),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 18.dp),
+            )
+        }
     }
     if (state.consentPrompt) {
         RovaCompactDialog(
@@ -513,21 +619,13 @@ fun MyFootprintsScreen(onBack: () -> Unit, onSignIn: () -> Unit, viewModel: MyFo
                 items(list.items, key = { it.id }) { item ->
                     RovaCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            val photo = item.destination.coverPhoto
-                            val credit = photo?.footprintCredit()
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                if (photo != null && !credit.isNullOrBlank()) {
-                                    var open by rememberSaveable(item.id) { mutableStateOf(false) }
-                                    val label = stringResource(R.string.fp_photo_credit)
-                                    AsyncImage(com.rova.core.ui.destinationImage(photo.url, photo.thumbnailUrl), item.destination.name,
-                                        contentScale = ContentScale.Crop, modifier = Modifier.width(84.dp).height(76.dp)
-                                            .clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = label) { open = true })
-                                    if (open) androidx.compose.material3.AlertDialog(
-                                        onDismissRequest = { open = false },
-                                        title = { Text(label) }, text = { Text(credit) },
-                                        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(android.R.string.ok)) } },
-                                    )
-                                }
+                                val thumbnail = Modifier.size(84.dp, 76.dp).clip(RoundedCornerShape(14.dp))
+                                if (!item.photoUrl.isNullOrBlank()) {
+                                    AsyncImage(FootprintPhotoModel(item.photoUrl.orEmpty()), item.destination.name,
+                                        thumbnail, placeholder = ColorPainter(RovaTheme.colors.surfaceSecondary),
+                                        contentScale = ContentScale.Crop)
+                                } else if (item.stickerId != null) FootprintSticker(item.stickerId, thumbnail)
                                 Column(Modifier.weight(1f)) {
                                     Text(item.destination.name, style = RovaTheme.typography.titleSmall)
                                     Text(dateTimeFormat.format(item.visitedAt), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)

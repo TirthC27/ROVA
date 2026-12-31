@@ -4,6 +4,7 @@ import com.rova.buildlogic.lib
 import com.rova.buildlogic.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.kotlin.dsl.dependencies
 
 /** Applies the Compose compiler plugin and the shared Compose BOM dependencies. */
@@ -15,6 +16,16 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
         }
         pluginManager.withPlugin("com.android.library") {
             extensions.getByType(LibraryExtension::class.java).buildFeatures.compose = true
+        }
+        // Opt-in Compose compiler reports and metrics (ROADMAP P2-09): -Prova.composeReports=true
+        // writes them to <module build dir>/compose_compiler/. Default builds are unchanged. The
+        // extension is read by name because build-logic does not compile against Kotlin plugins.
+        if (providers.gradleProperty("rova.composeReports").orNull == "true") {
+            val composeCompiler = extensions.getByName("composeCompiler")
+            val outputDir = layout.buildDirectory.dir("compose_compiler")
+            for (getter in listOf("getReportsDestination", "getMetricsDestination")) {
+                (composeCompiler.javaClass.getMethod(getter).invoke(composeCompiler) as DirectoryProperty).set(outputDir)
+            }
         }
         dependencies {
             val bom = libs.lib("androidx-compose-bom")

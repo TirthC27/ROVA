@@ -4,7 +4,8 @@
 
 .DESCRIPTION
   Checks (ADR-A013):
-    1. Variant model: no demo staging/release variant exists.
+    1. Variant model: no demo staging/release variant and no livePerf variant exists (the only
+       demo variants are demoDebug and the local, debug-signed demoPerf build).
     2. Dependency graph: :core:demo is absent from liveDebug, liveStaging and liveRelease
        runtime classpaths.
     3. APK contents (if a live APK was built): no demo seed assets (assets/demo/) and no
@@ -26,8 +27,8 @@ foreach ($cfg in @('liveDebugRuntimeClasspath', 'liveStagingRuntimeClasspath', '
 }
 & $gw ':app:tasks' '--all' -Tail 0 | Out-Null
 $log = (Get-ChildItem $env:TEMP -Filter 'rova-gradle-*.log' | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
-if (Select-String -Path $log -Pattern 'assembleDemoRelease|assembleDemoStaging' -Quiet) { $failures.Add('A demo release/staging variant exists') }
-else { Write-Output 'OK  no demoRelease / demoStaging variants' }
+if (Select-String -Path $log -Pattern 'assembleDemoRelease|assembleDemoStaging|assembleLivePerf' -Quiet) { $failures.Add('A demo release/staging variant or a livePerf variant exists') }
+else { Write-Output 'OK  no demoRelease / demoStaging / livePerf variants' }
 
 # 3: APK contents
 Add-Type -AssemblyName System.IO.Compression.FileSystem

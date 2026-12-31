@@ -1,6 +1,7 @@
 package com.rova.core.data.repository
 
 import com.rova.core.common.result.DataResult
+import com.rova.core.data.cache.Sourced
 import com.rova.core.model.AccountDeletion
 import com.rova.core.model.AccountPreferences
 import com.rova.core.model.AppNotification
@@ -42,6 +43,7 @@ import com.rova.core.model.MapRegionManifest
 import com.rova.core.model.NotificationPreferences
 import com.rova.core.model.OnboardingProgress
 import com.rova.core.model.Page
+import com.rova.core.model.Photo
 import com.rova.core.model.Plan
 import com.rova.core.model.PlanCatalog
 import com.rova.core.model.PlanMarket
@@ -67,6 +69,7 @@ import com.rova.core.model.UserProfile
 import com.rova.core.model.VoteValue
 import com.rova.core.model.WishlistItem
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 /*
  * Published repository interfaces (Task 2, updated to canonical contract 0.2.0 by Lane C-contract).
@@ -84,9 +87,26 @@ import kotlinx.coroutines.flow.Flow
  *    queued mutation is retried.
  */
 
+/** When a cache-first read contacts the server. */
+enum class RefreshPolicy {
+    /** Show the saved copy and revalidate only once its server-given validity has passed. */
+    IfStale,
+
+    /** Pull to refresh, reconnect, retry: one network read, no saved-copy emission first. */
+    Always,
+}
+
 /** GET /explore */
 interface ExploreRepository {
     suspend fun explore(area: AreaSelection): DataResult<ExploreFeed>
+
+    /**
+     * Cache-first explore feed: the saved copy (or device-area memo entry) first when one exists,
+     * then a network result only once its validity has passed ([RefreshPolicy.IfStale]); exactly one
+     * network result with [RefreshPolicy.Always]. One or two emissions, then completes.
+     */
+    fun observeExplore(area: AreaSelection, refresh: RefreshPolicy = RefreshPolicy.IfStale): Flow<Sourced<ExploreFeed>> =
+        flow { emit(Sourced(explore(area), fromCache = false, revalidateAt = null)) }
 }
 
 /** GET /search */
@@ -103,6 +123,12 @@ interface SearchRepository {
 interface DestinationRepository {
     fun observeDestination(id: EntityId): Flow<DataResult<Destination>>
     suspend fun refresh(id: EntityId): DataResult<Destination>
+
+    /**
+     * The primary photo of a destination the app already has (cached detail or a loaded summary),
+     * without a request; null when none is known. The caller applies the credit check.
+     */
+    suspend fun cachedPhoto(id: EntityId): Photo? = null
 
     /** GET /destinations. [categories] are server category codes. */
     suspend fun nearby(

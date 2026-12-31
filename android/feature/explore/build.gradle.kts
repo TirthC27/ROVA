@@ -12,4 +12,6 @@ dependencies {
     implementation(project(":core:entitlements"))
     implementation(project(":core:session"))
     implementation(libs.coil.compose)
+    // ReportDrawnWhen for time-to-full-display (ROADMAP P0-04); already packaged through :app.
+    implementation(libs.androidx.activity.compose)
 }

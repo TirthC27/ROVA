@@ -1,7 +1,10 @@
 package com.rova.core.data.cache
 
+import com.rova.core.common.dispatchers.Dispatcher
+import com.rova.core.common.dispatchers.RovaDispatchers
 import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
+import com.rova.core.data.repository.RefreshPolicy
 import com.rova.core.database.cache.CacheEntry
 import com.rova.core.database.cache.CacheKey
 import com.rova.core.database.cache.CacheStore
@@ -11,8 +14,12 @@ import com.rova.core.network.RovaJson
 import com.rova.core.network.call.cacheableUntil
 import com.rova.core.network.call.safeApiCall
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import retrofit2.Response
@@ -48,6 +55,8 @@ internal fun interface DataClock {
 internal class CachedReads @Inject constructor(
     private val store: CacheStore,
     private val clock: DataClock,
+    /** Mapping, sanitizing and JSON work runs here, never on the caller's (main) thread. */
+    @Dispatcher(RovaDispatchers.Default) private val default: CoroutineDispatcher,
 ) {
     private val json: Json = RovaJson.instance
 
@@ -59,17 +68,85 @@ internal class CachedReads @Inject constructor(
         sanitizeForCache: (D) -> D = { it },
         call: suspend () -> Response<D>,
         transform: (D) -> T,
-    ): DataResult<T> {
+    ): DataResult<T> = readSourced(key, serializer, policy, sanitizeForCache, call = call, transform = transform).result
+
+    /**
+     * [read] with its provenance: [Sourced.refreshError] is the network error behind a served-offline
+     * copy, and [Sourced.revalidateAt] the effective validity of a network result (the earlier of the
+     * server envelope, or the [FreshnessPolicy.fallbackMaxAge] when it sent none, and
+     * [contentValidUntil]). [Sourced.fromCache] is always false.
+     */
+    suspend fun <D, T> readSourced(
+        key: CacheKey?,
+        serializer: KSerializer<D>,
+        policy: FreshnessPolicy = FreshnessPolicy.Default,
+        sanitizeForCache: (D) -> D = { it },
+        contentValidUntil: (D) -> Instant? = { null },
+        call: suspend () -> Response<D>,
+        transform: (D) -> T,
+    ): Sourced<T> {
         val network = safeApiCall(call) { it }
         return when (network) {
             is DataResult.Success -> {
-                val mapped = mapCatching(network.data, transform).getOrElse { return mappingFailure(it) }
-                if (key != null) put(key, serializer, sanitizeForCache(network.data), network.freshness)
-                DataResult.Success(mapped, network.freshness)
+                val mapped = withContext(default) { mapCatching(network.data, transform) }
+                    .getOrElse { return Sourced(mappingFailure(it), fromCache = false, revalidateAt = null) }
+                if (key != null) put(key, serializer, withContext(default) { sanitizeForCache(network.data) }, network.freshness)
+                val envelope = network.freshness.cacheableUntil() ?: clock.now().plus(policy.fallbackMaxAge)
+                Sourced(
+                    DataResult.Success(mapped, network.freshness),
+                    fromCache = false,
+                    revalidateAt = earliest(envelope, contentValidUntil(network.data)),
+                )
             }
-            is DataResult.Failure -> onFailure(key, serializer, policy, network.error, transform)
+            is DataResult.Failure -> {
+                val result = onFailure(key, serializer, policy, network.error, transform)
+                Sourced(result, fromCache = false, revalidateAt = null, refreshError = network.error.takeIf { result is DataResult.Success })
+            }
         }
     }
+
+    /**
+     * Cache-first read (C1 decisions, C2). A finite flow with one or two emissions, never zero:
+     *
+     * 1. [RefreshPolicy.Always]: no cached emission; one [readSourced] result (network result,
+     *    served-offline copy for `Offline`/5xx/`RateLimited`, or the failure).
+     * 2. [RefreshPolicy.IfStale], no copy or an undecodable one: one [readSourced] result.
+     * 3. A copy that decodes is emitted first (`fromCache = true`, [cachedFreshness]). Its effective
+     *    validity is the earlier of the server envelope (or the existing fallback when the server sent
+     *    none) and [contentValidUntil]. Before it, the flow completes without a request.
+     * 4. Otherwise the [readSourced] result follows, whatever it is; no failure is dropped.
+     *
+     * No client lifetime is added: every validity comes from the response.
+     */
+    fun <D, T> stream(
+        key: CacheKey,
+        serializer: KSerializer<D>,
+        policy: FreshnessPolicy = FreshnessPolicy.Default,
+        refresh: RefreshPolicy = RefreshPolicy.IfStale,
+        sanitizeForCache: (D) -> D = { it },
+        contentValidUntil: (D) -> Instant? = { null },
+        call: suspend () -> Response<D>,
+        transform: (D) -> T,
+    ): Flow<Sourced<T>> = flow {
+        suspend fun network(): Sourced<T> = readSourced(key, serializer, policy, sanitizeForCache, contentValidUntil, call, transform)
+        if (refresh == RefreshPolicy.Always) {
+            emit(network())
+            return@flow
+        }
+        val entry = safeGet(key, policy)
+        val dto = entry?.let { cached -> runCatching { json.decodeFromString(serializer, cached.payloadJson) }.getOrNull() }
+        val mapped = dto?.let { mapCatching(it, transform) }
+        if (entry == null || dto == null || mapped == null || mapped.isFailure) {
+            if (entry != null) invalidate(key)
+            emit(network())
+            return@flow
+        }
+        val freshness = cachedFreshness(entry, policy)
+        val validUntil = earliest(checkNotNull(freshness.validUntil), contentValidUntil(dto))
+        emit(Sourced(DataResult.Success(mapped.getOrThrow(), freshness), fromCache = true, revalidateAt = validUntil))
+        if (clock.now().isBefore(validUntil)) return@flow
+        emit(network())
+    }.flowOn(default)
 
     /** The cached copy presented as served offline, or null when absent, expired or undecodable. */
     suspend fun <D, T> servedOffline(
@@ -89,9 +166,9 @@ internal class CachedReads @Inject constructor(
         serializer: KSerializer<D>,
         policy: FreshnessPolicy = FreshnessPolicy.Default,
         transform: (D) -> T,
-    ): Flow<DataResult.Success<T>?> = store.observe(key, policy).map { entry ->
+    ): Flow<DataResult.Success<T>?> = store.observe(key, policy).map<CacheEntry?, DataResult.Success<T>?> { entry ->
         entry?.let { cached -> decode(cached, serializer, transform).getOrNull()?.let { DataResult.Success(it, cachedFreshness(cached, policy)) } }
-    }
+    }.flowOn(default)
 
     /** Decoded DTOs of every cached document in [prefix] (newest first). Undecodable ones are skipped. */
     suspend fun <D> documents(prefix: String, serializer: KSerializer<D>, policy: FreshnessPolicy = FreshnessPolicy.Default): List<D> =
@@ -106,7 +183,8 @@ internal class CachedReads @Inject constructor(
     /** Stores [dto] under [key]. Never fails the caller: a write error only means no cache. */
     suspend fun <D> put(key: CacheKey, serializer: KSerializer<D>, dto: D, freshness: Freshness = Freshness.Unknown) {
         try {
-            store.put(key, json.encodeToString(serializer, dto), freshness.asOf, freshness.cacheableUntil())
+            val payload = withContext(default) { json.encodeToString(serializer, dto) }
+            store.put(key, payload, freshness.asOf, freshness.cacheableUntil())
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {
@@ -188,6 +266,27 @@ internal class CachedReads @Inject constructor(
     /** Current device time, for callers that stamp derived values. */
     fun now(): Instant = clock.now()
 }
+
+/**
+ * A read result with where it came from (P1-03).
+ *
+ * - [fromCache]: true only for the saved copy emitted before a revalidation and for a device-area
+ *   memo emission. A served-offline copy has `fromCache = false` and a non-null [refreshError].
+ * - [revalidateAt]: the effective validity of the data in [result] (the earlier of the server
+ *   envelope and the earliest usable embedded `valid_until`); null for a failure or a served-offline copy.
+ * - [refreshError]: the network error behind a served-offline copy (`Offline`, 5xx, `RateLimited`
+ *   with its `Retry-After`), so a failed refresh is never mistaken for fresh data; null otherwise.
+ */
+data class Sourced<out T>(
+    val result: DataResult<T>,
+    val fromCache: Boolean,
+    val revalidateAt: Instant?,
+    val refreshError: RovaError? = null,
+)
+
+/** The earlier of [validUntil] and [other], ignoring a null [other]. */
+internal fun earliest(validUntil: Instant, other: Instant?): Instant =
+    if (other != null && other.isBefore(validUntil)) other else validUntil
 
 /** Network failures for which a cached copy may be shown instead. */
 internal fun RovaError.isServableFromCache(): Boolean = when (this) {

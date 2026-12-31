@@ -9,8 +9,6 @@
     <string name="rova_ui_forbidden">You don\'t have access to this.</string>
     <string name="rova_ui_rate_limited">Too many requests. Please wait a moment and try again.</string>
     <string name="rova_ui_error_generic">Something went wrong. Please try again.</string>
-    <string name="rova_ui_stale">This information may be out of date.</string>
-    <string name="rova_ui_stale_as_of">Last updated %1$s. May be out of date.</string>
     <string name="rova_ui_offline_as_of">Offline. Showing information from %1$s.</string>
     <string name="rova_ui_offline_cached">Offline. Showing saved information.</string>
 </resources>

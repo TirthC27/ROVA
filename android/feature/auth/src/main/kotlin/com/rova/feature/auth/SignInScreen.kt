@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rova.core.designsystem.component.RovaArtwork
 import com.rova.core.designsystem.component.RovaCard
 import com.rova.core.designsystem.component.RovaSecondaryButton
 import com.rova.core.designsystem.theme.RovaTheme
@@ -79,7 +80,7 @@ fun SignInScreen(navigator: RovaNavigator, viewModel: SignInViewModel = hiltView
     )
 }
 
-private val OnArt = Color(0xFFF7EBD6)
+private val OnArt @Composable get() = RovaTheme.colors.onScrim
 
 @Composable
 internal fun SignInContent(
@@ -92,11 +93,8 @@ internal fun SignInContent(
         val u = maxWidth / 853
         val h = maxHeight
         var open by remember { mutableStateOf(false) }
-        val brown = Color(0xFF401E10)
-        Image(
-            painterResource(R.drawable.signin_sunset), null,
-            Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds,
-        )
+        val buttonInk = RovaTheme.colors.textPrimary
+        RovaArtwork(R.drawable.signin_sunset, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
         Image(
             painterResource(R.drawable.signin_wordmark), "ROVA",
             Modifier.align(Alignment.TopCenter).padding(top = h * .035f).size(u * 256, u * 46),
@@ -106,14 +104,14 @@ internal fun SignInContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                stringResource(R.string.auth_headline), fontFamily = FontFamily.Monospace,
+                stringResource(R.string.auth_headline), fontFamily = RovaTheme.typography.displayFamily,
                 fontWeight = FontWeight.Bold, fontSize = (u.value * 70).sp, lineHeight = (u.value * 74).sp,
                 color = OnArt, textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() }.padding(bottom = h * .033f),
             )
             Row(
-                Modifier.width(u * 630).background(Color(0xFFFBEAC6), CircleShape)
-                    .border(u * 5, Color(0xFFC55022), CircleShape)
+                Modifier.width(u * 630).background(RovaTheme.colors.surfaceCard, CircleShape)
+                    .border(u * 5, RovaTheme.colors.primary, CircleShape)
                     .clickable(enabled = !state.busy, role = Role.Button) {
                         if (state.demoAccounts != null) open = true else onGoogle()
                     }
@@ -124,8 +122,8 @@ internal fun SignInContent(
                 Image(painterResource(R.drawable.google_g), null, Modifier.size(u * 59))
                 Text(
                     stringResource(if (state.busyTarget == SignInViewModel.GOOGLE) R.string.auth_signing_in else R.string.auth_continue_google),
-                    fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
-                    fontSize = (u.value * 32).sp, color = brown,
+                    fontFamily = RovaTheme.typography.bodyFamily, fontWeight = FontWeight.Bold,
+                    fontSize = (u.value * 32).sp, color = buttonInk,
                 )
             }
             val uriHandler = LocalUriHandler.current
@@ -142,7 +140,7 @@ internal fun SignInContent(
                 )
                 for ((id, url) in legal) {
                     Text(
-                        stringResource(id), fontFamily = FontFamily.Monospace, fontSize = (u.value * 29).sp, color = OnArt,
+                        stringResource(id), fontFamily = RovaTheme.typography.bodyFamily, fontSize = (u.value * 29).sp, color = OnArt,
                         textDecoration = if (url != null) TextDecoration.Underline else null,
                         modifier = if (url == null) Modifier else Modifier
                             .clickable(role = Role.Button) { runCatching { uriHandler.openUri(url) } }
@@ -172,7 +170,7 @@ internal fun SignInContent(
                 ) {
                     Text(
                         stringResource(R.string.auth_demo_accounts_title), color = OnArt,
-                        fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = (u.value * 30).sp,
+                        fontFamily = RovaTheme.typography.bodyFamily, fontWeight = FontWeight.Bold, fontSize = (u.value * 30).sp,
                     )
                 }
                 if (open) Dialog(onDismissRequest = { open = false }) {

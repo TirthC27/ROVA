@@ -1,5 +1,6 @@
 package com.rova.feature.offlinemaps
 
+import com.rova.core.ui.tabReveal
 import com.rova.core.designsystem.component.RovaArtwork
 import androidx.compose.runtime.produceState
 import androidx.compose.material.icons.outlined.Place
@@ -79,6 +80,7 @@ import com.rova.core.maps.DownloadProgress
 import com.rova.core.maps.MapCamera
 import com.rova.core.maps.MapSource
 import com.rova.core.maps.RovaMapContent
+import com.rova.core.maps.ui.OfflineMapPreview
 import com.rova.core.maps.ui.RovaMap
 import com.rova.core.model.GeoBounds
 import com.rova.core.model.MapRegion
@@ -129,7 +131,9 @@ internal fun OfflineLibraryRouteScreen(
         Column(Modifier.fillMaxSize()) {
             MainTabHeader(onProfile = onProfile)
             LibraryTitle()
-            SearchPill(text = stringResource(R.string.offline_search_hint), onClick = onDownloadMap)
+            Box(Modifier.tabReveal(1)) {
+                com.rova.core.ui.RovaSearchPill(text = stringResource(R.string.offline_search_hint), onClick = onDownloadMap)
+            }
             state.notice?.takeUnless { it == OfflineNotice.ENQUEUED }?.let { RovaStatusBanner(text = noticeText(it), kind = StateViewKind.ERROR) }
             if (state.packages is UiState.Empty) {
                 EmptyLibrary(onDownloadMap)
@@ -138,7 +142,7 @@ internal fun OfflineLibraryRouteScreen(
                     state,
                     viewModel,
                     onOpen,
-                    Modifier.weight(1f),
+                    Modifier.weight(1f).tabReveal(2),
                     emptyTitle = stringResource(R.string.offline_empty_title),
                     footer = { StorageChip(bytes(state.usedBytes), onStorage) },
                 )
@@ -150,9 +154,9 @@ internal fun OfflineLibraryRouteScreen(
 
 /** Reference: bold "Offline Maps" with a short hand-drawn underline in the accent colour. */
 @Composable
-private fun LibraryTitle() {
+internal fun LibraryTitle() {
     val accent = RovaTheme.colors.primary
-    Column(Modifier.padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 16.dp)) {
+    Column(Modifier.tabReveal(0).padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 16.dp)) {
         Text(
             stringResource(R.string.offline_title),
             style = RovaTheme.typography.display,
@@ -169,40 +173,21 @@ private fun LibraryTitle() {
     }
 }
 
-/** Search-field look (reference) that opens the region search screen. */
 @Composable
-private fun SearchPill(text: String, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .padding(horizontal = 22.dp)
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .background(RovaTheme.colors.surfaceCard, RovaTheme.shapes.pill)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Icon(Icons.Outlined.Search, contentDescription = null, tint = RovaTheme.colors.textPrimary)
-        Text(text, style = RovaTheme.typography.body, color = RovaTheme.colors.textSecondary)
-    }
-}
-
-@Composable
-private fun EmptyLibrary(onAddRegion: () -> Unit) {
+internal fun EmptyLibrary(onAddRegion: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 18.dp)) {
         Column(
-            Modifier.fillMaxWidth().aspectRatio(1.46f).clip(RovaTheme.shapes.organic)
+            Modifier.fillMaxWidth().tabReveal(2).aspectRatio(1.46f).clip(RovaTheme.shapes.organic)
                 .background(RovaTheme.colors.surfaceCard).padding(vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
-                RovaArtwork(R.drawable.library_map, Modifier.size(104.dp).clip(RoundedCornerShape(32.dp)), fit = true)
+                com.rova.core.designsystem.component.FoldedMap(Modifier.padding(top = 24.dp).size(112.dp))
             }
             RovaPrimaryButton(text = stringResource(R.string.offline_select_area), onClick = onAddRegion, modifier = Modifier.padding(bottom = 24.dp, top = 10.dp))
         }
-        Column(Modifier.weight(1f).padding(start = 10.dp, top = 22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).tabReveal(3).padding(start = 10.dp, top = 22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.offline_downloaded_heading), style = RovaTheme.typography.title, color = RovaTheme.colors.textPrimary)
             Text(stringResource(R.string.offline_empty_title), style = RovaTheme.typography.bodySmall, color = RovaTheme.colors.textSecondary)
         }
@@ -269,12 +254,13 @@ private fun PackageList(
         emptyTitle = emptyTitle,
         emptyMessage = stringResource(R.string.offline_empty_body),
     ) { packages ->
+        val previewed = packages.take(2).toSet()
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = 20.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            items(packages, key = { it.regionId }) { pkg -> PackageCard(pkg, viewModel, onOpen, preview = pkg in packages.take(2)) }
+            items(packages, key = { it.regionId }) { pkg -> PackageCard(pkg, viewModel, onOpen, preview = pkg in previewed) }
             footer?.let { item(key = "footer") { it() } }
         }
     }
@@ -309,13 +295,14 @@ private fun PackageCard(pkg: OfflinePackage, viewModel: OfflineLibraryViewModel,
         ) {
             val area = bounds
             if (area != null) {
-                RovaMap(
-                    content = RovaMapContent(source = MapSource.OfflinePackageSource(pkg.regionId)),
-                    camera = MapCamera.Fit(area, paddingDp = 0),
-                    adjacentAttribution = pkg.attribution,
+                OfflineMapPreview(
+                    regionId = pkg.regionId,
+                    version = pkg.version,
+                    bounds = area,
+                    attribution = pkg.attribution,
+                    onOpen = { onOpen(pkg.regionId) },
                     modifier = Modifier.fillMaxSize(),
                 )
-                Box(Modifier.fillMaxSize().clickable { onOpen(pkg.regionId) })
             } else {
                 Icon(Icons.Outlined.Map, contentDescription = null, tint = RovaTheme.colors.textPrimary, modifier = Modifier.size(40.dp))
             }
@@ -418,28 +405,9 @@ internal fun OfflineSearchRouteScreen(onBack: () -> Unit, onRegion: (String) -> 
     RovaBackground(illustrated = true) {
         Column(Modifier.fillMaxSize()) {
             RovaToolbar(title = stringResource(R.string.offline_search_title), onBack = onBack)
-            OutlinedTextField(
-                shape = RoundedCornerShape(32.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = RovaTheme.colors.surfaceCard,
-                    unfocusedContainerColor = RovaTheme.colors.surfaceCard,
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedBorderColor = RovaTheme.colors.outline,
-                ),
-                value = state.query,
-                onValueChange = viewModel::onQueryChange,
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (state.query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onQueryChange("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.offline_search_clear))
-                        }
-                    }
-                },
-                placeholder = { Text(stringResource(R.string.offline_search_hint)) },
-                modifier = Modifier.padding(horizontal = 18.dp).fillMaxWidth(),
-            )
+            com.rova.core.ui.RovaSearchPill(stringResource(R.string.offline_search_hint),
+                query = state.query, onQueryChange = viewModel::onQueryChange,
+                clearLabel = stringResource(R.string.offline_search_clear))
             val results = state.results
             if (results == null) {
                 Text(stringResource(R.string.offline_search_idle), modifier = Modifier.padding(18.dp))

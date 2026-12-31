@@ -237,7 +237,7 @@ class ComponentBehaviourTest {
     @Test
     fun demoRibbonShowsTheDemoLabel() {
         setThemed { RovaDemoRibbon(windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)) }
-        composeRule.onNodeWithText("DEMO · simulated data").assertIsDisplayed()
+        composeRule.onNodeWithText("DEMO · test data").assertIsDisplayed()
     }
 
     @Test

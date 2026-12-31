@@ -3,7 +3,6 @@ package com.rova.core.maps.offline
 import android.app.Notification
 import android.content.Context
 import android.content.pm.ServiceInfo
-import android.os.Build
 import android.text.format.Formatter
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
@@ -43,11 +42,7 @@ class DownloadNotifications @Inject constructor(
             .setProgress(PROGRESS_MAX, progressValue(downloaded, total), total <= 0)
             .build()
         val id = notificationId(regionKey)
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ForegroundInfo(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        } else {
-            ForegroundInfo(id, notification)
-        }
+        return ForegroundInfo(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
     }
 
     private fun ensureChannel() {

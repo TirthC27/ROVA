@@ -130,8 +130,8 @@ data class CreatorApplicationDraft(
     val fullName: String,
     val contactEmail: String,
     /** @username or profile link. */
-    val instagramHandle: String?,
-    val xHandle: String?,
+    val instagramHandle: String,
+    val xHandle: String,
     val audienceRange: AudienceRange,
     /** Programme terms version the user accepted (from [CreatorProgramme.termsVersion]). */
     val acceptedTermsVersion: String,

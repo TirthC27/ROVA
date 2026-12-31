@@ -26,7 +26,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.*
-import coil3.compose.SubcomposeAsyncImage
+import androidx.compose.ui.graphics.painter.ColorPainter
+import coil3.compose.AsyncImage
 import com.rova.core.brand.RovaBrandLockup
 import com.rova.core.designsystem.component.RovaSkeletonCard
 import com.rova.core.model.*
@@ -46,11 +47,7 @@ object ContributionSizes {
 fun FeedHeader(title: String, back: () -> Unit, add: (() -> Unit)? = null, location: @Composable () -> Unit) {
     val c = RovaTheme.colors
     Box(Modifier.fillMaxWidth()) {
-        val scene = if (RovaTheme.visualTheme == VisualTheme.MOUNTAIN) R.drawable.scene_mountain else R.drawable.scene_beach
-        Image(painterResource(scene), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop,
-            alignment = Alignment.Center, alpha = if (c.isDark) .24f else .55f)
-        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(c.background, Color.Transparent)))
-            .background(Brush.verticalGradient(listOf(Color.Transparent, c.background))))
+        com.rova.core.designsystem.component.TravelLandscape(Modifier.matchParentSize())
         Column {
             Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
                 IconButton(back, Modifier.align(Alignment.CenterStart)) {
@@ -113,7 +110,7 @@ private fun FeedText(text: String, size: Int, color: Color, lines: Int = 1, bold
 @Composable
 private fun ContributionCard(
     photo: String?, sticker: String?, fallback: String, heading: String, message: String, local: Boolean,
-    onOpen: () -> Unit, footer: @Composable ColumnScope.() -> Unit,
+    onOpen: (() -> Unit)?, footer: @Composable ColumnScope.() -> Unit,
 ) {
     val c = RovaTheme.colors
     val illustrated = photo.isNullOrBlank()
@@ -126,7 +123,7 @@ private fun ContributionCard(
         Spacer(Modifier.height(4.dp))
         FeedText(message, if (!local) 13 else if (illustrated) 17 else 22, ink, if (local) 3 else 2, local)
     }
-    Surface(Modifier.fillMaxWidth().clickable(onClick = onOpen), shape = ContributionSizes.shape,
+    Surface(Modifier.fillMaxWidth().then(if (onOpen == null) Modifier else Modifier.clickable(onClick = onOpen)), shape = ContributionSizes.shape,
         color = c.surfaceCard, shadowElevation = 2.dp) {
         Column {
             if (illustrated) {
@@ -139,9 +136,12 @@ private fun ContributionCard(
             } else {
                 Box(Modifier.fillMaxWidth().aspectRatio(ContributionSizes.ratio).clip(RoundedCornerShape(10.dp))
                     .background(c.surfaceSecondary)) {
-                    SubcomposeAsyncImage(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                        loading = { RovaSkeletonCard(Modifier.fillMaxSize()) },
-                        error = { StickerArt(sticker, Modifier.fillMaxSize().padding(28.dp), fallback) })
+                    // A static placeholder: no skeleton blink when a cached photo comes back on revisits.
+                    var failed by remember(photo) { mutableStateOf(false) }
+                    AsyncImage(if (local) photo else FootprintPhotoModel(photo), null, Modifier.fillMaxSize(),
+                        placeholder = ColorPainter(c.surfaceSecondary),
+                        onSuccess = { failed = false }, onError = { failed = true }, contentScale = ContentScale.Crop)
+                    if (failed && local) StickerArt(sticker, Modifier.fillMaxSize().padding(28.dp), fallback)
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(
                         .15f to Color.Transparent, 1f to Color.Black.copy(alpha = .82f))))
                     Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) { copy() }
@@ -155,7 +155,7 @@ private fun ContributionCard(
 @Composable
 private fun RowScope.Attribution(name: String?, location: String) {
     val c = RovaTheme.colors
-    val display = name?.takeIf { it.isNotBlank() } ?: "Anonymous"
+    val display = name?.replace(Regex("""(?i)\s*\((demo|simulated)\)"""), "")?.takeIf { it.isNotBlank() } ?: "Anonymous"
     Box(Modifier.size(33.dp).background(c.accentMuted, CircleShape), contentAlignment = Alignment.Center) {
         if (name.isNullOrBlank()) Icon(Icons.Outlined.Person, null, Modifier.size(20.dp), tint = c.textPrimary)
         else FeedText(display.trim().split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.uppercase(),
@@ -247,3 +247,17 @@ private fun FootprintCard(item: CommunityFootprint, photo: String?, enabled: Boo
     }
 }
 
+
+@Composable
+fun ContributionPreview(
+    heading: String, message: String, sticker: String?, photo: String?,
+    fallback: String, location: String, local: Boolean = false,
+) {
+    FeedText("Preview", 13, RovaTheme.colors.textSecondary, bold = true)
+    ContributionCard(photo, sticker, fallback, heading, message, local, null) {
+        Row(Modifier.height(ContributionSizes.authorHeight).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Attribution(if (local) "You" else null, location)
+        }
+    }
+}

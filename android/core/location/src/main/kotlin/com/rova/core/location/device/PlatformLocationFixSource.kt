@@ -3,7 +3,6 @@ package com.rova.core.location.device
 import android.annotation.SuppressLint
 import android.content.Context
 import android.location.LocationManager
-import android.os.Build
 import android.os.CancellationSignal
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
@@ -73,11 +72,10 @@ class PlatformLocationFixSource @Inject constructor(
     }
 
     private fun provider(locationManager: LocationManager, precise: Boolean): String? {
-        // Approximate-only apps may use the GPS provider from Android 12 (the platform coarsens it).
+        // Approximate-only apps may use the GPS provider (Android 12+, the platform coarsens it).
         val candidates = when {
             precise -> listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
-            else -> listOf(LocationManager.NETWORK_PROVIDER)
+            else -> listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
         }
         return candidates.firstOrNull { name ->
             runCatching { locationManager.allProviders.contains(name) && locationManager.isProviderEnabled(name) }

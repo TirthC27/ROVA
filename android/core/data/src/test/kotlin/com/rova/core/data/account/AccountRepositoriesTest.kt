@@ -3,6 +3,9 @@ package com.rova.core.data.account
 import app.cash.turbine.test
 import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
+import com.rova.core.data.discovery.DestinationSnapshots
+import com.rova.core.data.discovery.DeviceAreaMemo
+import com.rova.core.data.discovery.NetworkExploreRepository
 import com.rova.core.data.preferences.hostPreferencesDataStore
 import com.rova.core.data.testing.DataTestHarness
 import com.rova.core.data.testing.Fixtures
@@ -10,14 +13,19 @@ import com.rova.core.data.testing.error
 import com.rova.core.data.testing.json
 import com.rova.core.datastore.RovaPreferencesDataSource
 import com.rova.core.model.Appearance
+import com.rova.core.model.Area
+import com.rova.core.model.AreaSelection
 import com.rova.core.model.ConsentPurpose
+import com.rova.core.model.Coordinates
 import com.rova.core.model.SupportCategory
 import com.rova.core.model.SupportRequest
 import com.rova.core.model.UserPreferences
 import com.rova.core.model.VisualTheme
+import com.rova.core.network.service.ExploreService
 import com.rova.core.network.service.ProfileService
 import com.rova.core.network.service.SupportService
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
@@ -42,6 +50,7 @@ class AccountRepositoriesTest {
     private lateinit var server: MockWebServer
     private lateinit var harness: DataTestHarness
     private lateinit var preferences: RovaPreferencesDataSource
+    private val memo = DeviceAreaMemo()
 
     @Before
     fun setUp() {
@@ -58,7 +67,29 @@ class AccountRepositoriesTest {
     private fun TestScope.newProfileRepository(): NetworkProfileRepository {
         val h = DataTestHarness(server, backgroundScope).also { harness = it }
         preferences = RovaPreferencesDataSource(hostPreferencesDataStore(backgroundScope, File(tmp.root, "prefs.preferences_pb")))
-        return NetworkProfileRepository(h.service<ProfileService>(), h.cache, preferences)
+        return NetworkProfileRepository(h.service<ProfileService>(), h.cache, preferences, memo)
+    }
+
+    @Test
+    fun successfulPreferenceSyncDropsTheSavedExploreFeed() = runTest {
+        val repository = newProfileRepository()
+        val explore = NetworkExploreRepository(harness.service<ExploreService>(), harness.cache, DestinationSnapshots(harness.cache), memo)
+        val southGoa = AreaSelection.Manual(Area("place-south-goa", "South Goa", "Goa", center = Coordinates(15.2, 74.1), bounds = null))
+        server.enqueue(json(200, Fixtures.explore("d1")))
+        explore.explore(southGoa)
+        assertTrue(explore.observeExplore(southGoa).toList().single().fromCache) // fresh copy: no request
+        assertEquals(1, server.requestCount)
+
+        server.enqueue(json(200, Fixtures.preferences(theme = "mountain", appearance = "dark")))
+        assertTrue(repository.syncPreferences(UserPreferences(VisualTheme.MOUNTAIN, Appearance.DARK, crowdContributionConsent = false)) is DataResult.Success)
+        server.enqueue(json(200, Fixtures.explore("d2")))
+
+        val emissions = explore.observeExplore(southGoa).toList()
+
+        assertEquals(1, emissions.size)
+        assertFalse(emissions[0].fromCache)
+        assertEquals(listOf("d2"), (emissions[0].result as DataResult.Success).data.nearbyFavourites.map { it.id })
+        assertEquals(3, server.requestCount)
     }
 
     @Test

@@ -62,13 +62,8 @@ fun SearchScreen(
                 title = stringResource(if (state.purpose == SearchPurpose.AREA) R.string.search_title_area else R.string.search_title_destination),
                 onBack = onBack,
             )
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = onQueryChange,
-                singleLine = true,
-                label = { Text(stringResource(R.string.search_field_label)) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            )
+            com.rova.core.ui.RovaSearchPill(stringResource(R.string.search_field_label),
+                query = state.query, onQueryChange = onQueryChange)
             val results = state.results
             if (results == null) {
                 Text(

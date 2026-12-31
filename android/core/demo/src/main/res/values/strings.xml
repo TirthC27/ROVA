@@ -11,6 +11,6 @@
     <string name="demo_purchase_cancel">Cancel</string>
     <!-- Sends a demo token whose nonce starts with "fail": the demo backend declines it. -->
     <string name="demo_purchase_decline">Simulate declined payment</string>
-    <string name="demo_simulated_location_label">Simulated location: Palolem Beach, Goa (demo)</string>
+    <string name="demo_simulated_location_label">Test location: Palolem Beach, Goa</string>
     <string name="demo_dataset_label">Goa demo data (Kiro Cloud demo backend)</string>
 </resources>

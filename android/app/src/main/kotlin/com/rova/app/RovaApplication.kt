@@ -6,8 +6,10 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
-import com.rova.core.maps.maplibre.MapLibreSetup
 import com.rova.core.network.BaseOkHttpClient
+import com.rova.core.network.service.MediaService
+import com.rova.core.ui.OwnerMediaFetcherFactory
+import com.rova.core.ui.OwnerMediaKeyer
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import okhttp3.OkHttpClient
@@ -25,20 +27,19 @@ import javax.inject.Inject
 class RovaApplication : Application(), SingletonImageLoader.Factory {
 
     @Inject
-    lateinit var mapLibreSetup: MapLibreSetup
-
-    @Inject
     @BaseOkHttpClient
     lateinit var httpClient: Lazy<OkHttpClient>
-
-    override fun onCreate() {
-        super.onCreate()
-        mapLibreSetup.ensureInitialized()
-    }
+    @Inject
+    lateinit var mediaService: Lazy<MediaService>
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
-            .components { add(OkHttpNetworkFetcherFactory(callFactory = { httpClient.get() })) }
+            .components {
+                add(OkHttpNetworkFetcherFactory(callFactory = { httpClient.get() }))
+                // Owner-only photos: authenticated Retrofit call, per-account memory key, no disk cache.
+                add(OwnerMediaFetcherFactory { mediaService.get() })
+                add(OwnerMediaKeyer)
+            }
             .crossfade(true)
             .build()
 }

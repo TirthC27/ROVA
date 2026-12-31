@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.SavedStateHandle
@@ -55,7 +56,11 @@ import com.rova.core.model.Coordinates
 import com.rova.core.model.CrowdLevel
 import com.rova.core.model.DestinationSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
 import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -69,7 +74,24 @@ internal data class DiscoveryState(
     val offline: String? = null,
     val camera: MapCamera? = null,
     val content: RovaMapContent = RovaMapContent(),
+    /** The time pin and card crowd levels are evaluated at. */
+    val crowdNow: Instant = Instant.EPOCH,
 )
+
+/**
+ * [pins] with each crowd level evaluated at [now] from its place ([CrowdCondition.currentLevelAt]):
+ * an expired or missing level becomes null (the neutral unknown style). A pin whose level does not
+ * change is returned as the same instance, and when no pin changes [pins] itself is returned.
+ */
+internal fun pinsAt(places: List<DestinationSummary>, pins: List<MapPin>, now: Instant): List<MapPin> {
+    val crowds = places.associate { it.id to it.crowd }
+    var changed = false
+    val evaluated = pins.map { pin ->
+        val level = crowds[pin.id]?.currentLevelAt(now)
+        if (pin.crowdLevel == level) pin else pin.copy(crowdLevel = level).also { changed = true }
+    }
+    return if (changed) evaluated else pins
+}
 
 @HiltViewModel
 internal class MapDiscoveryViewModel @Inject constructor(
@@ -80,19 +102,31 @@ internal class MapDiscoveryViewModel @Inject constructor(
     private val packages: OfflineRegionManager,
     private val config: AppConfig,
 ) : ViewModel() {
+    /** Device time for crowd expiry; replaced by tests. */
+    internal var now: () -> Instant = Instant::now
+
     private val mutable = MutableStateFlow(DiscoveryState())
     val state = mutable.asStateFlow()
+
+    /** The one crowd-expiry timer for every pin; runs only while the screen is started. */
+    private var crowdJob: Job? = null
+    private var started = false
 
     init { load() }
 
     fun load() {
+        cancelCrowdJob()
         mutable.value = DiscoveryState()
         viewModelScope.launch {
-            val focus = args.get<String>("focusDestinationId")?.let { id ->
-                (destinations.observeDestination(id).first() as? DataResult.Success)?.data
-                    ?: (destinations.refresh(id) as? DataResult.Success)?.data
+            // The two reads are independent. observeDestination's first emission is the cached copy,
+            // or the network result when there is none, so a failure is not requested again.
+            val focusRead = async {
+                args.get<String>("focusDestinationId")?.let { id ->
+                    (destinations.observeDestination(id).first() as? DataResult.Success)?.data
+                }
             }
             val area = args.get<String>("regionId")?.let { (regions.region(it) as? DataResult.Success)?.data?.bounds }
+            val focus = focusRead.await()
             val center = focus?.location ?: area?.let { Coordinates((it.south + it.north) / 2, (it.west + it.east) / 2) }
             if (center == null) {
                 mutable.value = DiscoveryState(loading = false)
@@ -109,14 +143,17 @@ internal class MapDiscoveryViewModel @Inject constructor(
                 addAll(nearby)
                 addAll(focus?.related.orEmpty())
             }.filter { it.location != null }.distinctBy { it.id }
-            val pins = places.map { place ->
-                MapPin(place.id, requireNotNull(place.location), place.name, crowdDisplay(place.crowd).level, place == places.first())
-            }
+            val at = now()
+            val pins = pinsAt(places, places.map { place ->
+                MapPin(place.id, requireNotNull(place.location), place.name, null, place == places.first())
+            }, at)
             mutable.value = DiscoveryState(
                 offline = offline, loading = false, places = places, selected = places.firstOrNull(),
                 camera = area?.let { MapCamera.Fit(it) } ?: MapCamera.Center(center, 11.0),
                 content = RovaMapContent(source = source, pins = pins),
+                crowdNow = at,
             )
+            scheduleCrowdExpiry(at)
         }
     }
 
@@ -124,17 +161,58 @@ internal class MapDiscoveryViewModel @Inject constructor(
         val ids = state.value.places.map { it.id }
         for (batch in ids.chunked(100)) {
             val levels = (crowds.conditions(batch) as? DataResult.Success)?.data ?: continue
+            val at = now()
             mutable.update { old ->
                 val places = old.places.map { place ->
                     levels[place.id]?.let { place.copy(crowd = it) } ?: place
                 }
-                val pins = old.content.pins.map { pin ->
-                    levels[pin.id]?.let { pin.copy(crowdLevel = crowdDisplay(it).level) } ?: pin
-                }
-                old.copy(places = places, selected = places.find { it.id == old.selected?.id },
-                    content = old.content.copy(pins = pins))
+                old.copy(places = places, selected = places.find { it.id == old.selected?.id }, crowdNow = at,
+                    content = old.content.copy(pins = pinsAt(places, old.content.pins, at)))
             }
         }
+        evaluateCrowds()
+    }
+
+    /** Screen start: re-evaluates every pin at once (the device may have slept) and starts the timer. */
+    fun onStart() {
+        started = true
+        evaluateCrowds()
+    }
+
+    /** Screen stop: no expiry timer runs while the map is not visible. */
+    fun onStop() {
+        started = false
+        cancelCrowdJob()
+    }
+
+    /**
+     * Re-evaluates the pins and the card at [now] and reschedules the timer. Sends no request and
+     * leaves camera, selection and map source unchanged, so the map is not recreated.
+     */
+    private fun evaluateCrowds() {
+        val at = now()
+        mutable.update { old ->
+            val pins = pinsAt(old.places, old.content.pins, at)
+            old.copy(crowdNow = at, content = if (pins === old.content.pins) old.content else old.content.copy(pins = pins))
+        }
+        scheduleCrowdExpiry(at)
+    }
+
+    /** One job at 1 ms after the earliest usable `valid_until` among the places; none when nothing can expire. */
+    private fun scheduleCrowdExpiry(at: Instant) {
+        cancelCrowdJob()
+        if (!started) return
+        val next = nextCrowdExpiry(state.value.places.map { it.crowd }, at) ?: return
+        crowdJob = viewModelScope.launch {
+            delay(crowdExpiryDelayMillis(at, next))
+            crowdJob = null
+            evaluateCrowds()
+        }
+    }
+
+    private fun cancelCrowdJob() {
+        crowdJob?.cancel()
+        crowdJob = null
     }
 
     fun select(id: String) {
@@ -150,6 +228,10 @@ internal class MapDiscoveryViewModel @Inject constructor(
 @Composable
 internal fun MapDiscoveryScreen(onBack: () -> Unit, onDetails: (String) -> Unit, model: MapDiscoveryViewModel = hiltViewModel()) {
     val state by model.state.collectAsStateWithLifecycle()
+    LifecycleStartEffect(Unit) {
+        model.onStart()
+        onStopOrDispose { model.onStop() }
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle, state.loading) {
         if (!state.loading) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -250,14 +332,14 @@ internal fun MapDiscoveryScreen(onBack: () -> Unit, onDetails: (String) -> Unit,
                     }
                     HorizontalPager(pager, Modifier.fillMaxSize()) { index ->
                         val place = state.places[index]
-                        val crowd = crowdDisplay(place.crowd)
+                        val crowd = crowdDisplay(place.crowd, state.crowdNow)
                         Row(Modifier.fillMaxSize().clickable { onDetails(place.id) }.padding(start = 14.dp, top = 18.dp, end = 10.dp, bottom = 10.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             PlacePhoto(place.coverPhoto, place.name, Modifier.fillMaxWidth(.37f).fillMaxHeight(.92f).clip(RoundedCornerShape(22.dp)))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(place.name, style = RovaTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 LevelPill(crowd.level, dot = true)
-                                CrowdStatus(place.crowd)
+                                CrowdStatus(place.crowd, state.crowdNow)
                                 Text(stringResource(R.string.discovery_details), style = RovaTheme.typography.label)
                             }
                             IconButton(onClick = { onDetails(place.id) }, modifier = Modifier.offset(y = 18.dp)

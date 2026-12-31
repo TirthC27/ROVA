@@ -15,8 +15,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rova.core.designsystem.component.RovaArtwork
 import com.rova.core.designsystem.component.RovaChoiceCard
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.model.VisualTheme
@@ -92,16 +94,12 @@ private fun ThemeOption(
         onClick = { onSelect(theme) },
         enabled = !state.continuing,
         media = {
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(
-                    if (theme == VisualTheme.BEACH) com.rova.core.designsystem.R.drawable.scene_beach else com.rova.core.designsystem.R.drawable.scene_mountain,
-                ),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            RovaArtwork(
+                if (theme == VisualTheme.BEACH) com.rova.core.designsystem.R.drawable.scene_beach else com.rova.core.designsystem.R.drawable.scene_mountain,
+                Modifier.fillMaxSize(),
             )
         },
-        mediaAspectRatio = if (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 760) 3.6f else 2.1f,
+        mediaAspectRatio = if (RovaTheme.windowSize.height < 760.dp) 3.6f else 2.1f,
         modifier = Modifier.fillMaxWidth(),
     )
 }

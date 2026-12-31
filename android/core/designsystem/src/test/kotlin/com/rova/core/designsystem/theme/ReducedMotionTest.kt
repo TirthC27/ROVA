@@ -88,7 +88,7 @@ class ReducedMotionTest {
 
     @Test
     fun progressDotsJumpToTheEndStateUnderReducedMotion() {
-        assertEquals(24f, activeDotWidthAfterFewFrames(reducedMotion = true), 0.01f)
+        assertEquals(12f, activeDotWidthAfterFewFrames(reducedMotion = true), 0.01f)
     }
 
     @Test
@@ -120,12 +120,12 @@ class ReducedMotionTest {
     fun progressDotsAnimateWithoutReducedMotion() {
         val widthAfterFewFrames = activeDotWidthAfterFewFrames(reducedMotion = false)
         assertTrue(
-            "expected an in-progress width between 8 and 24 dp, was $widthAfterFewFrames",
-            widthAfterFewFrames > 8.01f && widthAfterFewFrames < 23.99f,
+            "expected an in-progress width between 10 and 12 dp, was $widthAfterFewFrames",
+            widthAfterFewFrames > 10.01f && widthAfterFewFrames < 11.99f,
         )
         composeRule.mainClock.advanceTimeBy(1_000)
         val settled = composeRule.onNodeWithTag(progressDotTestTag(1), useUnmergedTree = true).getUnclippedBoundsInRoot().width
-        assertEquals(24f, settled.value, 0.01f)
+        assertEquals(12f, settled.value, 0.01f)
     }
 
     /**

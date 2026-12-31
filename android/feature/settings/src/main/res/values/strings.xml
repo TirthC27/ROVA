@@ -33,7 +33,7 @@
     <!-- Demo builds only (DemoControls present) -->
     <string name="settings_demo">Demo</string>
     <string name="settings_demo_dataset">Dataset</string>
-    <string name="settings_demo_simulated_location">Simulated location</string>
+    <string name="settings_demo_simulated_location">Test location</string>
     <string name="settings_demo_simulated_location_hint">Use the simulated Goa location instead of this device\'s location</string>
     <string name="settings_demo_reset">Reset demo data</string>
     <string name="settings_demo_resetting">Resetting demo data…</string>

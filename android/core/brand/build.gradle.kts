@@ -31,11 +31,12 @@ dependencies {
     testImplementation(libs.roborazzi.junit.rule)
 }
 
-// Release gate (ADR-A104, A-BRAND-01): fails while brand placeholders are in use. Only release
-// variants depend on it; debug builds never run it.
+// Release gate (ADR-A104, A-BRAND-01): fails while brand placeholders are in use. The app's
+// preLiveReleaseBuild and preLiveStagingBuild depend on it (android/app/build.gradle.kts); debug
+// builds and the local demoPerf build never run it.
 val verifyBrandAssets = tasks.register<VerifyBrandAssetsTask>("verifyBrandAssets") {
     group = "verification"
-    description = "Fails while ROVA brand placeholders are in use (A-BRAND-01). preReleaseBuild depends on it."
+    description = "Fails while ROVA brand placeholders are in use (A-BRAND-01). :app:preLiveReleaseBuild and :app:preLiveStagingBuild depend on it."
     val appSources = rootProject.layout.projectDirectory.dir("app/src")
     markerFile.from(layout.projectDirectory.file("brand-masters.properties"))
     geometrySource.from(layout.projectDirectory.file("src/main/kotlin/com/rova/core/brand/RovaBrandPaths.kt"))
@@ -44,4 +45,3 @@ val verifyBrandAssets = tasks.register<VerifyBrandAssetsTask>("verifyBrandAssets
     displayRoot.set(rootProject.layout.projectDirectory)
     report.set(layout.buildDirectory.file("reports/rova/brand-assets.txt"))
 }
-tasks.named { it == "preReleaseBuild" }.configureEach { dependsOn(verifyBrandAssets) }

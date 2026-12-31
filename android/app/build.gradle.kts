@@ -53,7 +53,14 @@ val privateMapStyle = run {
 }
 
 val demoApiBaseUrl: String = rovaConfig("api.baseUrl.demo").ifBlank { "http://127.0.0.1:8000" }.trimEnd('/')
-val demoApiHost: String = URI(demoApiBaseUrl).host ?: "127.0.0.1"
+val demoUri = URI(demoApiBaseUrl)
+val demoApiHost = requireNotNull(demoUri.host) { "Missing demo backend host" }
+require(demoUri.userInfo == null && demoUri.query == null && demoUri.fragment == null)
+val localBackend = demoUri.scheme == "http"
+require(demoUri.scheme == "https" || localBackend && (
+    demoApiHost in setOf("127.0.0.1", "localhost", "10.0.2.2") ||
+    demoApiHost.matches(Regex("""(?:10|192[.]168|172[.](?:1[6-9]|2[0-9]|3[01]))[.][0-9.]+"""))
+)) { "Remote demo servers require HTTPS" }
 
 /**
  * Demo-only network security config (ADR-A416): cleartext HTTP to the demo backend's host plus the
@@ -76,9 +83,11 @@ abstract class DemoNetworkSecurityConfigTask : DefaultTask() {
                 appendLine("<!-- GENERATED for the demo flavour only: cleartext to the local demo backend (ADR-A416). -->")
                 appendLine("<network-security-config>")
                 appendLine("    <base-config cleartextTrafficPermitted=\"false\" />")
+                if (hosts.get().isNotEmpty()) {
                 appendLine("    <domain-config cleartextTrafficPermitted=\"true\">")
                 hosts.get().forEach { appendLine("        <domain includeSubdomains=\"false\">$it</domain>") }
                 appendLine("    </domain-config>")
+                }
                 appendLine("</network-security-config>")
             },
         )
@@ -86,7 +95,7 @@ abstract class DemoNetworkSecurityConfigTask : DefaultTask() {
 }
 
 val generateDemoNetworkConfig = tasks.register<DemoNetworkSecurityConfigTask>("generateDemoNetworkSecurityConfig") {
-    hosts.set(listOf("127.0.0.1", "localhost", "10.0.2.2", demoApiHost).distinct())
+    hosts.set(if (localBackend) listOf(demoApiHost) else emptyList())
 }
 
 android {
@@ -163,16 +172,47 @@ android {
             // No production default. Production endpoints require owner approval.
             buildConfigField("String", "API_BASE_URL", quoted(rovaConfig("api.baseUrl.release")))
         }
+        // Release-like local performance build (docs/android/performance/ROADMAP.md P0-01): R8 and
+        // resource shrinking exactly as release, profileable from the shell, signed with the local
+        // debug key (no release key is created or referenced). DEMO only: livePerf is disabled below.
+        create("perf") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            isProfileable = true
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".perf"
+            versionNameSuffix = "-perf"
+            // Libraries only publish debug/release; perf consumes release library variants so no
+            // debug-only library code (component catalog, ui-tooling, ui-test-manifest) is packaged.
+            matchingFallbacks += listOf("release")
+            // x86_64 lets API 33+ emulators run the R8 build.
+            ndk.abiFilters += setOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            buildConfigField("String", "ROVA_ENVIRONMENT", quoted("PERF"))
+            buildConfigField("String", "API_BASE_URL", quoted(""))
+        }
     }
+
+    // Release library variants carry no glyph/sprite assets (:core:maps adds them to debug only),
+    // so the perf build bundles the same local, gitignored set as debug builds (ADR-A301).
+    sourceSets.getByName("perf").assets.srcDir(rootProject.file("devtools/maps/data/app-assets"))
 }
 
-// Demo exists only as demoDebug: no demo staging or release build can be produced (ADR-A013).
+// Brand release gate (ADR-A104, A-BRAND-01): every LIVE release and staging build fails while brand
+// placeholders are in use. demoPerf is not gated: it is a local, debug-signed DEMO build.
+tasks.named { it == "preLiveReleaseBuild" || it == "preLiveStagingBuild" }.configureEach {
+    dependsOn(":core:brand:verifyBrandAssets")
+}
+
+// Demo exists only as demoDebug and demoPerf (local, debug-signed, release-like performance build):
+// no demo staging or release build can be produced, and livePerf does not exist (ADR-A013).
 androidComponents {
     onVariants(selector().withFlavor("mode" to "demo")) { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(generateDemoNetworkConfig, DemoNetworkSecurityConfigTask::outputDirectory)
     }
     beforeVariants { variant ->
-        if (variant.productFlavors.any { it.second == "demo" } && variant.buildType != "debug") {
+        val demo = variant.productFlavors.any { it.second == "demo" }
+        val allowed = if (demo) variant.buildType == "debug" || variant.buildType == "perf" else variant.buildType != "perf"
+        if (!allowed) {
             variant.enable = false
         }
     }
@@ -233,7 +273,7 @@ dependencies {
     // (android-all jars, CJK fonts, ICU data) into the demo APK: 248 MB, too big for the emulator.
     testImplementation(project(":core:testing"))
     // Device tests need Android's looper, not the host-side Robolectric shadows.
-    androidTestImplementation(project(":core:ui"))
+    implementation(project(":core:ui"))
     androidTestImplementation(libs.androidx.room.runtime)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

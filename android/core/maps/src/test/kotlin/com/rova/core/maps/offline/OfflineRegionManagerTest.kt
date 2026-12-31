@@ -151,7 +151,11 @@ class OfflineRegionManagerTest {
     @Test
     fun `delete removes every version and its files`() = runTest {
         install("1")
+        val preview = files.previewFile(SOUTH_GOA_ID, "1", "BEACH")
+        preview.parentFile!!.mkdirs()
+        preview.writeBytes(byteArrayOf(1))
         manager.delete(SOUTH_GOA_ID)
+        assertFalse(preview.exists())
         assertTrue(db.packages().all().isEmpty())
         assertFalse(File(files.root, SOUTH_GOA_ID).exists())
         assertNull(manager.installedPackage(SOUTH_GOA_ID))

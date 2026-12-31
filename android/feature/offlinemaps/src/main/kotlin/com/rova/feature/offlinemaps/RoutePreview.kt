@@ -22,7 +22,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 import com.rova.core.brand.RovaBrandLockup
-import com.rova.core.designsystem.theme.RovaPalettes
 import com.rova.core.designsystem.theme.RovaTheme
 import com.rova.core.maps.*
 import com.rova.core.maps.offline.LocalPlace
@@ -53,7 +52,7 @@ class RouteSession(from: LocalPlace?, to: LocalPlace?, onFoot: Boolean = false) 
     }
 }
 
-private val paper @Composable get() = if (RovaTheme.colors.isDark) RovaTheme.colors.surface else RovaPalettes.BeachLight.background
+private val paper @Composable get() = if (RovaTheme.colors.isDark) RovaTheme.colors.surface else RovaTheme.colors.background
 
 @Composable
 fun OfflineMapSurface(pkg: InstalledPackage, state: ViewerState, controls: MapControls,
@@ -189,7 +188,7 @@ private fun BoxScope.RoutePanels(route: RouteSession, pkg: InstalledPackage, loc
                             .border(1.dp, c.primary.copy(.18f), CircleShape).clip(CircleShape).clickable { editing = i }
                             .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (i == 0) Icons.Outlined.MyLocation else Icons.Filled.Place, null, Modifier.size(17.dp),
-                                if (i == 0) c.primary else RovaPalettes.BeachLight.primaryStrong)
+                                if (i == 0) c.primary else c.primaryStrong)
                             Text(place?.name ?: "Your location", Modifier.padding(start = 14.dp), style = type.label,
                                 color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
@@ -249,7 +248,7 @@ private fun BoxScope.RoutePanels(route: RouteSession, pkg: InstalledPackage, loc
         var query by remember { mutableStateOf("") }
         Dialog({ editing = null }) {
             Column(Modifier.background(paper, RoundedCornerShape(22.dp)).padding(15.dp)) {
-                OutlinedTextField(query, { query = it }, label = { Text("Search downloaded places") }, singleLine = true)
+                com.rova.core.ui.RovaSearchPill("Search downloaded places", query = query, onQueryChange = { query = it })
                 fun choose(place: LocalPlace?) {
                     if (index == 0) route.origin = place else route.destination = place
                     editing = null

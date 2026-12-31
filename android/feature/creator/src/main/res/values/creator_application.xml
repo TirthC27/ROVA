@@ -1,0 +1,23 @@
+<resources>
+    <string name="creator_form_details">Details</string>
+    <string name="creator_form_personal">Personal details</string>
+    <string name="creator_form_social">Social profiles</string>
+    <string name="creator_form_social_title">Social profiles &amp; audience</string>
+    <string name="creator_form_review">Review</string>
+    <string name="creator_form_review_title">Review application</string>
+    <string name="creator_form_completed">Completed</string>
+    <string name="creator_form_current">Current step</string>
+    <string name="creator_form_upcoming">Upcoming</string>
+    <string name="creator_form_step">Step %1$d of 3</string>
+    <string name="creator_form_back">Back</string>
+    <string name="creator_form_continue">Continue</string>
+    <string name="creator_form_edit">Edit</string>
+    <string name="creator_form_edit_personal">Edit personal details</string>
+    <string name="creator_form_edit_social">Edit social profiles</string>
+    <string name="creator_form_required">%1$s (required)</string>
+    <string name="creator_form_name_error">Enter your full name using 2 to 120 characters.</string>
+    <string name="creator_form_email_error">Enter an email address like you@example.com.</string>
+    <string name="creator_form_instagram_error">Enter an Instagram username or a link to your profile.</string>
+    <string name="creator_form_x_error">Enter an X profile link or a username with up to 15 letters, numbers or underscores.</string>
+    <string name="creator_form_audience_error">Select your total follower range.</string>
+</resources>

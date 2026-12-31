@@ -59,6 +59,34 @@ class PhaseTwoInteractionTest {
         ui.runOnIdle { assertEquals(listOf(ReactionKind.SAME_EXPERIENCE, ReactionKind.HELPFUL), events) }
     }
 
+    @Test fun openPlaceUsesFootprintDestination() {
+        val item = CommunityFootprint("post", DestinationSummary("dest", "Cola Beach", null, null, null, null, null, null),
+            emptySet(), null, null, true, java.time.LocalDate.of(2026, 12, 12), 0, 0, emptySet())
+        var destination: String? = null
+        ui.activityRule.scenario.onActivity { activity ->
+            activity.setContentForPhaseTwo { DetailContent(item, true, {}) { destination = it } }
+        }
+        ui.onNodeWithText("Open place").performScrollTo().performClick()
+        ui.runOnIdle { assertEquals("dest", destination) }
+    }
+
+    @Test fun liveFootprintDraft() {
+        org.junit.Assume.assumeTrue(BuildConfig.APP_MODE == "DEMO" &&
+            androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("refine") == "true")
+        ui.activityRule.scenario.onActivity { activity ->
+            activity.setContentForPhaseTwo { LeaveFootprintScreen({}, {}) }
+        }
+        ui.waitUntil(20000) { ui.onAllNodesWithText("Preview").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("Peaceful").performScrollTo().performClick()
+        ui.onNode(hasSetTextAction()).performScrollTo().performClick().performTextInput("Waves at sunset")
+        ui.onNodeWithText("Post footprint").assertIsDisplayed().assertIsNotEnabled()
+        ui.onNodeWithText("Waves at sunset").assertExists()
+        ui.onNodeWithText("Add sticker").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Coffee cup").performClick()
+        ui.onNodeWithText("Use sticker").performClick()
+        ui.onNodeWithText("Post footprint").assertIsEnabled()
+    }
+
     @Test fun stickerReplacement() {
         var chosen: String? = null
         ui.activityRule.scenario.onActivity { activity ->

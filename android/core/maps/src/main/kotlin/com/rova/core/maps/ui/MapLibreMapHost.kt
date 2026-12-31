@@ -231,7 +231,18 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
         }
     }
 
+    /** Last GeoJSON string handed to each source of the current style, so unchanged data is not re-sent. */
+    private val sentGeoJson = HashMap<String, String>()
+
+    private fun Style.setGeoJsonIfChanged(sourceId: String, json: String) {
+        if (sentGeoJson[sourceId] == json) return
+        val source = getSourceAs<GeoJsonSource>(sourceId) ?: return
+        source.setGeoJson(FeatureCollection.fromJson(json))
+        sentGeoJson[sourceId] = json
+    }
+
     private fun addRovaLayers(style: Style) {
+        sentGeoJson.clear()
         style.addSource(GeoJsonSource(SRC_OUTLINE, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
         style.addSource(GeoJsonSource(SRC_HEAT, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
         style.addSource(GeoJsonSource(SRC_PINS, FeatureCollection.fromJson(MapGeoJson.EMPTY)))
@@ -311,12 +322,12 @@ class MapLibreMapHost(context: Context, setup: MapLibreSetup) : RovaMapHost {
                 val coords = data.route.joinToString(",") { "[" + it.longitude + "," + it.latitude + "]" }
                 """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[$coords]}}]}"""
             }
-            style.getSourceAs<GeoJsonSource>("rova-route")?.setGeoJson(FeatureCollection.fromJson(line))
+            style.setGeoJsonIfChanged("rova-route", line)
         }
-        style.getSourceAs<GeoJsonSource>(SRC_OUTLINE)?.setGeoJson(FeatureCollection.fromJson(data.outline))
-        style.getSourceAs<GeoJsonSource>(SRC_HEAT)?.setGeoJson(FeatureCollection.fromJson(data.heat))
-        style.getSourceAs<GeoJsonSource>(SRC_PINS)?.setGeoJson(FeatureCollection.fromJson(data.pins))
-        style.getSourceAs<GeoJsonSource>(SRC_USER)?.setGeoJson(FeatureCollection.fromJson(data.userLocation ?: MapGeoJson.EMPTY))
+        style.setGeoJsonIfChanged(SRC_OUTLINE, data.outline)
+        style.setGeoJsonIfChanged(SRC_HEAT, data.heat)
+        style.setGeoJsonIfChanged(SRC_PINS, data.pins)
+        style.setGeoJsonIfChanged(SRC_USER, data.userLocation ?: MapGeoJson.EMPTY)
     }
 
     // Point estimates stay local to each destination at every zoom. Separate layers keep

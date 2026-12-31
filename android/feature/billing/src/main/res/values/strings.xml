@@ -17,7 +17,7 @@
     <string name="subscription_plus_line">ROVA Plus</string>
     <string name="subscription_next_billing">Next billing date: %1$s</string>
     <string name="subscription_until">ROVA Plus until %1$s</string>
-    <string name="subscription_simulated">Simulated purchase. No payment was taken.</string>
+    <string name="subscription_simulated">Test purchase. No payment was taken.</string>
     <string name="subscription_manage">Manage subscription</string>
     <string name="subscription_billing_history">Billing history</string>
     <string name="subscription_free">You don\'t have ROVA Plus on this account.</string>

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.rova.core.common.result.DataResult
 import com.rova.core.common.result.RovaError
 import com.rova.core.common.ui.UiState
+import com.rova.core.data.repository.DestinationRepository
 import com.rova.core.entitlements.FeatureAccess
 import com.rova.core.model.BestTimeWindow
 import com.rova.core.model.CrowdForecast
@@ -13,6 +14,9 @@ import com.rova.core.model.PlusFeature
 import com.rova.core.model.PredictionDay
 import com.rova.core.navigation.PlusUpgradeRoute
 import com.rova.core.testing.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -120,5 +124,21 @@ class CrowdInsightsViewModelTest {
         destinations.details.remove("d1")
         val vm = vm()
         assertEquals(UiState.Error(RovaError.NotFound), vm.state.value.place)
+    }
+
+    @Test
+    fun `conditions that arrive before the place still win over the detail crowd`() = runTest {
+        val detail = CompletableDeferred<Unit>()
+        val late = object : DestinationRepository by destinations {
+            override fun observeDestination(id: String) = flow {
+                detail.await()
+                emit(DataResult.Success(destination("d1", "Cola Beach", timezone = "Asia/Kolkata")))
+            }
+        }
+        crowd.conditionsResult = DataResult.Success(mapOf("d1" to crowd(CrowdLevel.HIGH)))
+        val vm = CrowdInsightsViewModel(SavedStateHandle(mapOf("destinationId" to "d1")), late, crowd, gate)
+        detail.complete(Unit)
+        runCurrent()
+        assertEquals(CrowdLevel.HIGH, (vm.state.value.place as UiState.Content).data.crowd?.level)
     }
 }
