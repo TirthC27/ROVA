@@ -2,11 +2,11 @@
  "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
  "agent": "T",
  "totals": {
-  "records": 135,
-  "executed": 113,
-  "PASS": 73,
-  "FAIL": 40,
-  "BLOCKED": 16,
+  "records": 141,
+  "executed": 118,
+  "PASS": 75,
+  "FAIL": 43,
+  "BLOCKED": 17,
   "NOT EXECUTED": 6,
   "NOT APPLICABLE": 0
  },
@@ -107,6 +107,15 @@
    "PASS": 1,
    "FAIL": 0,
    "BLOCKED": 2,
+   "NOT EXECUTED": 0,
+   "NOT APPLICABLE": 0
+  },
+  "R": {
+   "records": 6,
+   "executed": 5,
+   "PASS": 2,
+   "FAIL": 3,
+   "BLOCKED": 1,
    "NOT EXECUTED": 0,
    "NOT APPLICABLE": 0
   }
@@ -2256,6 +2265,106 @@
    "actual": "9 checks ok (readyz mode, environment simulated, served contract hash, demo sign-in, demo location authorized, coordinate observations off, trip pass 0 and 2 days rejected, 14 days granted). The 10th check, the ranged map download, could not run: no map package was seeded because pmtiles is not installed, so the script exited 1. This is an environment limit, not a product result.",
    "status": "BLOCKED",
    "evidence": "TMP/T/smoke.log"
+  },
+  {
+   "agent": "R",
+   "testId": "TEST-6000",
+   "purpose": "Phase 5 targeted re-run of the existing repository tests behind the FINDING-1002 correction (Quiet Nearby lookup paths, 12-credit cap per origin per hour, zero credits for Explore, lists and map) and FINDING-5500 (referral converts only on a verified paid purchase)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/R/run_r.sh R -- bash -c 'cp \"$AUDIT_TMP/harness/R/test_agentr_probes.py\" tests/ && pytest -p no:cacheprovider -q -rfEs --junitxml=\"$AUDIT_TMP/R/pytest_junit.xml\" tests/besttime/test_service.py tests/test_sprint4_regressions.py tests/test_billing_creators.py tests/test_agentr_probes.py -k \"quiet_nearby or explore_and_map_browsing or referral or test_r0\"'",
+   "environment": "Kiro cloud sandbox; git archive export of 21b66d1 under /tmp/rova-audit/R; Python 3.12.13 virtualenv from backend/uv.lock; PostgreSQL 16 + PostGIS 3.4 (conda-forge); disposable database rova_audit_r on 127.0.0.1:55439, destroyed with /tmp when the call ended; Phase 0 env -i provider block (BestTime disabled, empty keys, dead base URL; no Play, FCM or S3 settings). run_r.sh only moves the scratch root to /tmp/rova-audit/R.",
+   "dependencies": [
+    "TMP/harness/R/run_r.sh",
+    "TMP/tools/audit_run.sh",
+    "backend/tests/besttime/test_service.py",
+    "backend/tests/test_sprint4_regressions.py",
+    "backend/tests/test_billing_creators.py"
+   ],
+   "testDataSource": "Repository test fixtures (synthetic destinations, FakeClient for BestTime, FakePlay for billing)",
+   "expected": "All selected repository tests pass",
+   "actual": "18 repository tests selected and 18 passed: 7 in tests/besttime/test_service.py (test_quiet_nearby_enrichment_is_bounded, _enrichment_cannot_exceed_founder_cap, _stops_at_the_first_quiet_alternative, _fetch_cache_spends_and_writes_nothing, _hourly_cap_per_origin, _runtime_credit_cap, _closed_typical_order_and_backoff), 10 in tests/test_sprint4_regressions.py (including test_launch_explore_and_map_browsing_consume_zero_credits, test_quiet_nearby_enrichment_stops_at_three_alternatives_and_twelve_credits, test_second_quiet_nearby_request_in_the_same_hour_is_cache_only), 1 in tests/test_billing_creators.py (test_referral_rules_points_and_reversal). The same pytest run also executed the three R probe functions behind TEST-6001 to TEST-6004: 21 passed, 71 deselected, 0 failed, 11.9 s. B's full-suite run TEST-1000 already passed these tests on this commit; this is the targeted re-run section 25 asks for.",
+   "status": "PASS",
+   "evidence": "TMP/R/run.log ('21 passed, 71 deselected in 11.90s'); TMP/R/pytest_junit.xml; TMP/R/r_probe_results.json"
+  },
+  {
+   "agent": "R",
+   "testId": "TEST-6001",
+   "purpose": "FINDING-1002 correction: which Quiet Nearby requests that Android sends reach the provider, and whether Explore, destination lists and the map stay cache-only",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/R/run_r.sh R -- bash -c 'cp \"$AUDIT_TMP/harness/R/test_agentr_probes.py\" tests/ && pytest -p no:cacheprovider -q -rfEs --junitxml=\"$AUDIT_TMP/R/pytest_junit.xml\" tests/besttime/test_service.py tests/test_sprint4_regressions.py tests/test_billing_creators.py tests/test_agentr_probes.py -k \"quiet_nearby or explore_and_map_browsing or referral or test_r0\"'  (probe test_r01_quiet_nearby_android_paths)",
+   "environment": "Kiro cloud sandbox; git archive export of 21b66d1 under /tmp/rova-audit/R; Python 3.12.13 virtualenv from backend/uv.lock; PostgreSQL 16 + PostGIS 3.4 (conda-forge); disposable database rova_audit_r on 127.0.0.1:55439, destroyed with /tmp when the call ended; Phase 0 env -i provider block (BestTime disabled, empty keys, dead base URL; no Play, FCM or S3 settings). run_r.sh only moves the scratch root to /tmp/rova-audit/R. BestTime enabled only inside the test process through the suite's fake fixture (FakeClient, no network).",
+   "dependencies": [
+    "TMP/harness/R/test_agentr_probes.py",
+    "tests.besttime.test_service fake fixture"
+   ],
+   "testDataSource": "Synthetic: 1 origin and 8 alternative destinations (TEST names) near the suite's GOA point; FakeClient forecast 'unavailable' so no alternative becomes verified",
+   "expected": "As the corrected FINDING-1002 states: destination_id + fetch=demand looks up the origin and up to 3 alternatives within 12 credits; a same-hour refresh adds nothing; lat/lon + fetch=demand (Android without a hero) looks nothing up; Explore, destination lists and bbox conditions make no provider call",
+   "actual": "Hero first load (destination_id, fetch=demand): 200, 4 forecast_new calls (origin + 3 alternatives), 8 credits reserved, availability unverified_only. Same-hour refresh: 0 new calls. No hero (lat/lon, fetch=demand): 200, 0 calls, 9 alternatives all 'unverified'. Explore, destinations (radius 5 km) and conditions?bbox: 200 each, 0 calls. The probe records observations and asserts only that the requests completed, so its pytest pass is not the status of this record.",
+   "status": "PASS",
+   "evidence": "TMP/R/run.log ('21 passed, 71 deselected in 11.90s'); TMP/R/pytest_junit.xml; TMP/R/r_probe_results.json key r01_quiet_nearby_android_paths"
+  },
+  {
+   "agent": "R",
+   "testId": "TEST-6002",
+   "purpose": "FINDING-3500 backend half (re-run): what distance_m means in the Quiet Nearby response to the Android hero request",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/R/run_r.sh R -- bash -c 'cp \"$AUDIT_TMP/harness/R/test_agentr_probes.py\" tests/ && pytest -p no:cacheprovider -q -rfEs --junitxml=\"$AUDIT_TMP/R/pytest_junit.xml\" tests/besttime/test_service.py tests/test_sprint4_regressions.py tests/test_billing_creators.py tests/test_agentr_probes.py -k \"quiet_nearby or explore_and_map_browsing or referral or test_r0\"'  (probe test_r01_quiet_nearby_android_paths, field hero_first_load.distance_m_equals_distance_from_origin_m)",
+   "environment": "Kiro cloud sandbox; git archive export of 21b66d1 under /tmp/rova-audit/R; Python 3.12.13 virtualenv from backend/uv.lock; PostgreSQL 16 + PostGIS 3.4 (conda-forge); disposable database rova_audit_r on 127.0.0.1:55439, destroyed with /tmp when the call ended; Phase 0 env -i provider block (BestTime disabled, empty keys, dead base URL; no Play, FCM or S3 settings). run_r.sh only moves the scratch root to /tmp/rova-audit/R.",
+   "dependencies": [
+    "TMP/harness/R/test_agentr_probes.py",
+    "TEST-3502",
+    "TEST-3512"
+   ],
+   "testDataSource": "Same synthetic data as TEST-6001",
+   "expected": "Correct product behaviour: a distance that Android shows without a reference ('X km') is measured from the user",
+   "actual": "For GET /quiet-nearby?destination_id=<hero>&fetch=demand, 8 of 8 alternatives had distance_m == distance_from_origin_m, i.e. measured from the hero. Android maps distance_m to distanceMeters and prints it as bare 'X km' (CrowdMappers.kt:181, QuietNearbyScreen.kt:518): static evidence; the Android half was run by G on the JVM (TEST-3508, TEST-3515), not here. The probe records observations and asserts only that the requests completed, so its pytest pass is not the status of this record.",
+   "status": "FAIL",
+   "evidence": "TMP/R/run.log ('21 passed, 71 deselected in 11.90s'); TMP/R/pytest_junit.xml; TMP/R/r_probe_results.json key r01_quiet_nearby_android_paths.hero_first_load"
+  },
+  {
+   "agent": "R",
+   "testId": "TEST-6003",
+   "purpose": "FINDING-5500: can a verified referral convert when Google Play is not configured (default live server)?",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/R/run_r.sh R -- bash -c 'cp \"$AUDIT_TMP/harness/R/test_agentr_probes.py\" tests/ && pytest -p no:cacheprovider -q -rfEs --junitxml=\"$AUDIT_TMP/R/pytest_junit.xml\" tests/besttime/test_service.py tests/test_sprint4_regressions.py tests/test_billing_creators.py tests/test_agentr_probes.py -k \"quiet_nearby or explore_and_map_browsing or referral or test_r0\"'  (probe test_r02_referral_conversion_without_play)",
+   "environment": "Kiro cloud sandbox; git archive export of 21b66d1 under /tmp/rova-audit/R; Python 3.12.13 virtualenv from backend/uv.lock; PostgreSQL 16 + PostGIS 3.4 (conda-forge); disposable database rova_audit_r on 127.0.0.1:55439, destroyed with /tmp when the call ended; Phase 0 env -i provider block (BestTime disabled, empty keys, dead base URL; no Play, FCM or S3 settings). run_r.sh only moves the scratch root to /tmp/rova-audit/R. Play client not installed (conftest resets set_play_client(None)); not demo mode.",
+   "dependencies": [
+    "TMP/harness/R/test_agentr_probes.py",
+    "tests.test_billing_creators helpers (_publish_terms, _approved_creator, verify)"
+   ],
+   "testDataSource": "Synthetic: one approved TEST creator (programme terms set in the disposable database), one referred TEST user, synthetic purchase token",
+   "expected": "Correct product behaviour: in the shipped live configuration a referred user's verified paid purchase converts the referral and credits the creator 10 points",
+   "actual": "Code applied: 201, attribution 'joined'. POST /api/v1/billing/verify: 503 billing_provider_not_configured. Creator referral stats joined 1, subscribed 0; points balance 0; attribution still 'joined'. The probe's plans check used a wrong path (404), so plan purchasability was not measured here; BLOCKERS B-02 documents it. The probe records observations and asserts only that the requests completed, so its pytest pass is not the status of this record.",
+   "status": "FAIL",
+   "evidence": "TMP/R/run.log ('21 passed, 71 deselected in 11.90s'); TMP/R/pytest_junit.xml; TMP/R/r_probe_results.json key r02_referral_conversion_without_play"
+  },
+  {
+   "agent": "R",
+   "testId": "TEST-6004",
+   "purpose": "FINDING-1503 / FINDING-508: can an editorial item be stored community-visible without claiming a verified visit, and does the API expose any provenance a client could label?",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/R/run_r.sh R -- bash -c 'cp \"$AUDIT_TMP/harness/R/test_agentr_probes.py\" tests/ && pytest -p no:cacheprovider -q -rfEs --junitxml=\"$AUDIT_TMP/R/pytest_junit.xml\" tests/besttime/test_service.py tests/test_sprint4_regressions.py tests/test_billing_creators.py tests/test_agentr_probes.py -k \"quiet_nearby or explore_and_map_browsing or referral or test_r0\"'  (probe test_r03_community_provenance)",
+   "environment": "Kiro cloud sandbox; git archive export of 21b66d1 under /tmp/rova-audit/R; Python 3.12.13 virtualenv from backend/uv.lock; PostgreSQL 16 + PostGIS 3.4 (conda-forge); disposable database rova_audit_r on 127.0.0.1:55439, destroyed with /tmp when the call ended; Phase 0 env -i provider block (BestTime disabled, empty keys, dead base URL; no Play, FCM or S3 settings). run_r.sh only moves the scratch root to /tmp/rova-audit/R.",
+   "dependencies": [
+    "TMP/harness/R/test_agentr_probes.py",
+    "TEST-1509"
+   ],
+   "testDataSource": "Synthetic: one TEST user and one TEST destination; app.openapi() of the snapshot",
+   "expected": "Seeding prerequisite met: an unverified editorial footprint can be community-visible, and CommunityFootprint / LocalAwarenessItem carry provenance",
+   "actual": "Insert of a community footprint with location_verified=false raised IntegrityError naming ck_footprints_community_requires_verified (0 rows stored). Generated OpenAPI: CommunityFootprint has 11 properties, LocalAwarenessItem 17, LocalAwarenessAuthor 1 (display_name); none contains 'provenance', 'source', 'editorial' or 'account_type'. The probe records observations and asserts only that the requests completed, so its pytest pass is not the status of this record.",
+   "status": "FAIL",
+   "evidence": "TMP/R/run.log ('21 passed, 71 deselected in 11.90s'); TMP/R/pytest_junit.xml; TMP/R/r_probe_results.json key r03_community_provenance"
+  },
+  {
+   "agent": "R",
+   "testId": "TEST-6005",
+   "purpose": "Android behaviour behind the round 1 revisions: FINDING-504 (card audience, no code entry), FINDING-508 and FINDING-1503 (labels), FINDING-3500 (distance rendering), FINDING-4516 (pending wishlist mutations deleted at logout or expiry)",
+   "command": "not run: sh ./gradlew testDebugUnitTest (and the UI checks in 11-testing/ANDROID_LOCAL_TEST_HANDOFF.md)",
+   "environment": "No Android SDK, emulator or device in this sandbox (ENVIRONMENT_CAPABILITIES.md section 1)",
+   "dependencies": [
+    "Android SDK (licence must be accepted by a person)",
+    "device or emulator"
+   ],
+   "testDataSource": "NONE",
+   "expected": "Android unit/UI tests for the revised findings run and report",
+   "actual": "Not run. The revisions rest on source reading at the audited commit.",
+   "status": "BLOCKED",
+   "evidence": "00-preflight/ENVIRONMENT_CAPABILITIES.md section 1; 11-testing/ANDROID_LOCAL_TEST_HANDOFF.md"
   }
  ]
 }

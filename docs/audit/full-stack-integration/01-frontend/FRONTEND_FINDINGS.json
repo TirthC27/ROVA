@@ -351,7 +351,7 @@
   },
   {
    "id": "FINDING-504",
-   "title": "Refer a Friend cannot be completed: no code for normal users and no way to enter a code",
+   "title": "Refer a Friend cannot be completed: the Explore card promises creator-only referral points to every user, and no screen lets a referred user enter a creator's code",
    "affectedFeature": [
     "FEAT-021",
     "FEAT-005",
@@ -371,7 +371,11 @@
     "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt",
     "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
     "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorScreens.kt",
-    "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt"
+    "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/feature/explore/src/main/res/values/strings.xml",
+    "ROVA_UI/KIRO_LOCAL.md",
+    "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md"
    ],
    "lineNumbers": [
     {
@@ -393,6 +397,36 @@
      "path": "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt",
      "start": 174,
      "end": 179
+    },
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+     "start": 296,
+     "end": 304
+    },
+    {
+     "path": "android/feature/explore/src/main/res/values/strings.xml",
+     "start": 13,
+     "end": 14
+    },
+    {
+     "path": "ROVA_UI/KIRO_LOCAL.md",
+     "start": 24,
+     "end": 24
+    },
+    {
+     "path": "ROVA_UI/KIRO_LOCAL.md",
+     "start": 50,
+     "end": 50
+    },
+    {
+     "path": "ROVA_UI/KIRO_LOCAL.md",
+     "start": 104,
+     "end": 104
+    },
+    {
+     "path": "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md",
+     "start": 22,
+     "end": 28
     }
    ],
    "symbol": [
@@ -400,25 +434,34 @@
     "CreatorProgramScreen",
     "CreatorRepository.applyReferralCode"
    ],
-   "expectedBehaviour": "Any user can share a referral code or link, a new user can redeem it, and the advertised points are credited.",
-   "observedBehaviour": "The Explore card 'Refer a Friend, 10 ROVA Points per verified referral' opens the Creator Program application, which requires a social handle. A referral code is shown only on the dashboard of approved creators. applyReferralCode has no caller, so no screen accepts a code.",
-   "rootCause": "The referral entry point was wired to the creator programme; the redemption UI was never built.",
-   "userImpact": "The advertised reward is unobtainable.",
+   "expectedBehaviour": "Approved scope: referral codes and referral points belong to approved creators (ROVA_UI/KIRO_LOCAL.md:24, :50; docs/CREATOR_PROGRAMME_TERMS_DRAFT.md:22, :26-27), and Explore shows the creator/referral entry 'where approved' (KIRO_LOCAL.md:104). So the Explore referral entry is shown to, or worded for, the audience that can use it, and a referred new user can enter a creator's code from the app (within the referral window, before any purchase) so that a later verified paid purchase credits the creator.",
+   "observedBehaviour": "The Explore card 'Refer a Friend' / '10 ROVA Points per verified referral.' is rendered for every user with no audience condition (ExploreScreen.kt:296-304; strings.xml:13-14) and opens the Creator Program application (ExploreFeatureEntry.kt:37), which requires a social handle. A referral code is shown only on the dashboard of approved creators, which is the approved creator-only model rather than a defect. applyReferralCode has no caller under android/feature (only PlusRepositories.kt:174-178, its interface and tests), so no screen accepts a code. The same journey has two further blocks recorded elsewhere: creator applications are refused until programme terms are published (FINDING-1024, B-17), and a referral converts only on a verified paid purchase, which the live build and the unconfigured backend cannot make (FINDING-507, FINDING-5500). Static analysis only.",
+   "rootCause": "The Explore entry point is neither limited to nor worded for the creator programme audience, and the code-entry UI for referred users was never built.",
+   "userImpact": "Every user is promised '10 ROVA Points per verified referral', which only approved creators can earn; tapping the card leads to a creator application. A referred user has nowhere to enter a creator's code, so no referral can be attributed from the app.",
    "technicalImpact": "POST /api/v1/creators/referrals is unused; the points catalogue's referral rule cannot be met from this app.",
    "dataIntegrityImpact": "NONE",
    "performanceImpact": "NONE",
    "infraCostImpact": "NONE",
-   "dependencies": [],
-   "recommendedResolution": "Product decision: build a user referral flow (share code, enter code at sign-up) or remove the card and the '10 per referral' copy until it exists.",
-   "alternativeResolution": "Rename the card to Creator Program and drop the points promise.",
+   "dependencies": [
+    "FINDING-2002",
+    "FINDING-2003",
+    "FINDING-1024",
+    "FINDING-507",
+    "FINDING-5500"
+   ],
+   "recommendedResolution": "Within the approved creator-only model: (1) add code entry for referred users (FINDING-2002: a setup step or a Settings/Plus dialog calling the existing POST /api/v1/creators/referrals, inside the referral window and before the first purchase); (2) show the Explore referral card only to the approved audience, or word it as a Creator Programme entry that promises no points to non-creators (FINDING-2003). Referrals also need published programme terms (FINDING-1024) and Play Billing (FINDING-507, FINDING-5500) before any can convert. K may merge this finding into FINDING-2002.",
+   "alternativeResolution": "Unapproved new scope, for the product owner only: a user-to-user referral flow (any user shares a code or link, a new user enters it at sign-up, points are credited). The approved scope makes referrals creator-only (ROVA_UI/KIRO_LOCAL.md:24, :50; docs/CREATOR_PROGRAMME_TERMS_DRAFT.md:22-28), so this would change the reward rules and needs explicit approval.",
    "recommendedOwner": "product-owner",
    "regressionTests": [
-    "End to end: share code, redeem with a second synthetic account, points appear"
+    "Android UI test: the Explore referral card is shown only to the approved audience, or its copy promises no points to non-creators",
+    "End to end (demo, terms published): a synthetic referred account enters an approved creator's code before its first purchase, the attribution is 'joined', and a verified paid demo purchase credits the creator 10 points once"
    ],
    "acceptanceCriteria": [
+    "No surface promises referral points to a user who cannot earn them",
+    "A referred user can enter a creator's code from the app within the referral window",
     "Every advertised reward has a reachable path, or the advertisement is removed"
    ],
-   "complexity": "L",
+   "complexity": "M",
    "blocksSeeding": false,
    "blocksIntegration": false,
    "blocksLaunch": true,
@@ -433,6 +476,59 @@
      "by": "A",
      "change": "created",
      "reason": "Phase 1 Android consumer audit"
+    },
+    {
+     "round": 1,
+     "by": "R (acting for A)",
+     "change": "Retitled to the card-audience and code-entry gap; user-to-user referral flow moved to alternativeResolution as unapproved scope; dependencies FINDING-2002, 2003, 1024, 507, 5500 added; complexity L -> M.",
+     "reason": "Phase 4 PARTIALLY ACCEPTED. Source re-checked: referral codes are a creator-only benefit by approved scope (ROVA_UI/KIRO_LOCAL.md:24, :50, :104; docs/CREATOR_PROGRAMME_TERMS_DRAFT.md:22, :26-27), so 'no code for normal users' is not a defect. Still true: the Explore card is shown to every user (ExploreScreen.kt:296-304, strings.xml:13-14) and opens the creator application (ExploreFeatureEntry.kt:37); applyReferralCode has no caller outside tests (PlusRepositories.kt:174-178). Complexity follows the new resolution (FINDING-2002 S plus FINDING-2003 S). FINDING-2003 is added because it is D's record of the card-audience half.",
+     "reviewerVerdict": "PARTIALLY ACCEPTED",
+     "reviewerRequired": "A: retitle to the code-entry and card-audience gap; move 'user-to-user referral flow' to alternativeResolution as unapproved new scope for the product owner; add dependencies FINDING-2002, FINDING-1024, FINDING-507, FINDING-5500; then K may merge it into FINDING-2002.",
+     "previous": {
+      "title": "Refer a Friend cannot be completed: no code for normal users and no way to enter a code",
+      "paths": [
+       "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt",
+       "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+       "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorScreens.kt",
+       "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt"
+      ],
+      "lineNumbers": [
+       {
+        "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt",
+        "start": 37,
+        "end": 37
+       },
+       {
+        "path": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+        "start": 77,
+        "end": 106
+       },
+       {
+        "path": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorScreens.kt",
+        "start": 368,
+        "end": 387
+       },
+       {
+        "path": "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt",
+        "start": 174,
+        "end": 179
+       }
+      ],
+      "expectedBehaviour": "Any user can share a referral code or link, a new user can redeem it, and the advertised points are credited.",
+      "observedBehaviour": "The Explore card 'Refer a Friend, 10 ROVA Points per verified referral' opens the Creator Program application, which requires a social handle. A referral code is shown only on the dashboard of approved creators. applyReferralCode has no caller, so no screen accepts a code.",
+      "rootCause": "The referral entry point was wired to the creator programme; the redemption UI was never built.",
+      "userImpact": "The advertised reward is unobtainable.",
+      "dependencies": [],
+      "recommendedResolution": "Product decision: build a user referral flow (share code, enter code at sign-up) or remove the card and the '10 per referral' copy until it exists.",
+      "alternativeResolution": "Rename the card to Creator Program and drop the points promise.",
+      "regressionTests": [
+       "End to end: share code, redeem with a second synthetic account, points appear"
+      ],
+      "acceptanceCriteria": [
+       "Every advertised reward has a reachable path, or the advertisement is removed"
+      ],
+      "complexity": "L"
+     }
     }
    ]
   },
@@ -687,7 +783,12 @@
    "paths": [
     "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt",
     "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt",
-    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt"
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt",
+    "android/feature/footprints/src/main/res/values/strings.xml",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessTipDialog.kt",
+    "android/feature/localawareness/src/main/res/values/strings.xml",
+    "backend/app/domains/engagement/models.py"
    ],
    "lineNumbers": [
     {
@@ -704,6 +805,31 @@
      "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
      "start": 478,
      "end": 480
+    },
+    {
+     "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt",
+     "start": 375,
+     "end": 377
+    },
+    {
+     "path": "android/feature/footprints/src/main/res/values/strings.xml",
+     "start": 18,
+     "end": 19
+    },
+    {
+     "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessTipDialog.kt",
+     "start": 222,
+     "end": 227
+    },
+    {
+     "path": "android/feature/localawareness/src/main/res/values/strings.xml",
+     "start": 26,
+     "end": 27
+    },
+    {
+     "path": "backend/app/domains/engagement/models.py",
+     "start": 69,
+     "end": 69
     }
    ],
    "symbol": [
@@ -712,7 +838,7 @@
     "LeaveFootprintViewModel.submit"
    ],
    "expectedBehaviour": "About 100 profiles with posts and images (spec section 4) have screens that display them.",
-   "observedBehaviour": "Community footprints are anonymous (no author fields, a fixed anonymous label). No route shows another user's profile. There are no posts with captions beyond a 100-character review, no multiple images, comments, likes or follows; reactions are 'same experience' and 'helpful'. Local Awareness tips show only an author display name. The app requires the author's current device fix to create either (footprints: accuracy 200 m or better).",
+   "observedBehaviour": "Community footprints are anonymous (no author fields, a fixed anonymous label). No route shows another user's profile. There are no posts with captions beyond a 100-character review, no multiple images, comments, likes or follows; reactions are 'same experience' and 'helpful'. Local Awareness tips show only an author display name. The app requires the author's current device fix to create either (footprints: accuracy 200 m or better). Labels: the footprint detail screen prints every community footprint as 'Anonymous traveller' and 'Visited <date>' (FootprintScreens.kt:376-377; strings.xml:18-19), and a tip shows 'Shared by <display name>' or 'ROVA traveller' (LocalAwarenessTipDialog.kt:222-227; strings.xml:26-27). A community-visible footprint must be location-verified (engagement/models.py:69), and neither CommunityFootprint nor LocalAwarenessItem carries a provenance field (TEST-6004).",
    "rootCause": "The implemented product is anonymous footprints plus local tips; a profile/post model was never built.",
    "userImpact": "Seeded profiles would be invisible; community surfaces can only show anonymous footprints and tips.",
    "technicalImpact": "The seeding workflow cannot use profiles as displayable content, and the public create APIs require a location fix.",
@@ -720,16 +846,22 @@
    "performanceImpact": "NONE",
    "infraCostImpact": "NONE",
    "dependencies": [
-    "Agent F seeding readiness"
+    "Agent F seeding readiness",
+    "FINDING-1503",
+    "06-data-readiness/SEEDING_BLOCKERS.md:21-22 (B0-4)",
+    "06-data-readiness/SEEDING_BLOCKERS.md:36 (Android label for editorial authors)",
+    "TEST-6004"
    ],
-   "recommendedResolution": "Product owner to choose what 'profiles and travel posts' means for launch: seed clearly labelled editorial footprints/tips within today's model, or approve a profile and post feature before seeding.",
+   "recommendedResolution": "Product owner to choose what 'profiles and travel posts' means for launch: (a) clearly labelled editorial footprints or tips. Today's model cannot label them: community footprints must be location-verified (FINDING-1503), the API has no provenance field, and Android shows every community footprint as 'Anonymous traveller' / 'Visited <date>' and every tip as a traveller's. Before any editorial item is shown it needs, at minimum, a provenance field in the API (B0-4, 06-data-readiness/SEEDING_BLOCKERS.md:21-22) and an Android label that replaces 'Anonymous traveller' / 'Visited' (and the tip author line) for non-traveller content (SEEDING_BLOCKERS.md:36). Or (b) approve a profile and post feature before seeding.",
    "alternativeResolution": "NONE",
    "recommendedOwner": "product-owner",
    "regressionTests": [
-    "Seeded sample content renders on the intended screens"
+    "Seeded sample content renders on the intended screens",
+    "Android UI test: an editorial footprint or tip shows the editorial label, not 'Anonymous traveller', 'Visited <date>' or 'ROVA traveller'"
    ],
    "acceptanceCriteria": [
-    "Every content type planned for seeding has a screen that renders it"
+    "Every content type planned for seeding has a screen that renders it",
+    "No editorial or demonstration item renders as 'Anonymous traveller' / 'Visited <date>' or as a traveller's tip"
    ],
    "complexity": "XL",
    "blocksSeeding": true,
@@ -746,6 +878,49 @@
      "by": "A",
      "change": "created",
      "reason": "Phase 1 Android consumer audit"
+    },
+    {
+     "round": 1,
+     "by": "R (acting for A)",
+     "change": "Option (a) rewritten: editorial footprints or tips need an API provenance field (B0-4) and an Android label replacing 'Anonymous traveller' / 'Visited' (and the tip author line) before any is shown; linked FINDING-1503 and SEEDING_BLOCKERS.md:21-22, :36; label evidence added.",
+     "reason": "Phase 4 PARTIALLY ACCEPTED. Source re-checked: community footprints must be location-verified (engagement/models.py:69; TEST-6004 re-ran the rejected insert); CommunityFootprint, LocalAwarenessItem and LocalAwarenessAuthor expose no provenance-like field (TEST-6004, generated OpenAPI); Android hard-codes 'Anonymous traveller' and 'Visited %1$s' (FootprintScreens.kt:376-377, footprints strings.xml:18-19) and shows tips as 'Shared by %1$s' or 'ROVA traveller' (LocalAwarenessTipDialog.kt:222-227, localawareness strings.xml:26-27).",
+     "reviewerVerdict": "PARTIALLY ACCEPTED",
+     "reviewerRequired": "A: rewrite option (a) to say editorial footprints or tips need, at minimum, a provenance field in the API (B0-4) and an Android label that replaces 'Anonymous traveller' / 'Visited' for non-traveller content, before any is shown. Link FINDING-1503 and 06-data-readiness/SEEDING_BLOCKERS.md:21-22, :36.",
+     "previous": {
+      "paths": [
+       "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt",
+       "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt",
+       "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt"
+      ],
+      "lineNumbers": [
+       {
+        "path": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt",
+        "start": 95,
+        "end": 108
+       },
+       {
+        "path": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt",
+        "start": 92,
+        "end": 92
+       },
+       {
+        "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+        "start": 478,
+        "end": 480
+       }
+      ],
+      "observedBehaviour": "Community footprints are anonymous (no author fields, a fixed anonymous label). No route shows another user's profile. There are no posts with captions beyond a 100-character review, no multiple images, comments, likes or follows; reactions are 'same experience' and 'helpful'. Local Awareness tips show only an author display name. The app requires the author's current device fix to create either (footprints: accuracy 200 m or better).",
+      "dependencies": [
+       "Agent F seeding readiness"
+      ],
+      "recommendedResolution": "Product owner to choose what 'profiles and travel posts' means for launch: seed clearly labelled editorial footprints/tips within today's model, or approve a profile and post feature before seeding.",
+      "regressionTests": [
+       "Seeded sample content renders on the intended screens"
+      ],
+      "acceptanceCriteria": [
+       "Every content type planned for seeding has a screen that renders it"
+      ]
+     }
     }
    ]
   },

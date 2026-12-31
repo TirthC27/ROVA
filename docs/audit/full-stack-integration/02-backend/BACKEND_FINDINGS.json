@@ -198,7 +198,11 @@
    "verificationStatus": "STATICALLY VERIFIED",
    "paths": [
     "backend/app/core/config.py",
-    "backend/app/domains/crowds/engine.py"
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/router.py",
+    "backend/app/domains/crowds/besttime/service.py",
+    "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt"
    ],
    "lineNumbers": [
     {
@@ -220,30 +224,85 @@
      "path": "backend/app/domains/crowds/engine.py",
      "start": 311,
      "end": 360
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 191,
+     "end": 201
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 234,
+     "end": 245
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 470,
+     "end": 505
+    },
+    {
+     "path": "backend/app/domains/crowds/besttime/service.py",
+     "start": 70,
+     "end": 70
+    },
+    {
+     "path": "backend/app/domains/crowds/besttime/service.py",
+     "start": 1058,
+     "end": 1079
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 137,
+     "end": 138
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+     "start": 96,
+     "end": 102
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 155,
+     "end": 155
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 179,
+     "end": 185
     }
    ],
    "symbol": [
     "Settings.besttime_enabled",
     "Settings.legacy_coordinate_observations_enabled",
     "Settings.presence_public_enabled",
-    "conditions_for"
+    "conditions_for",
+    "quiet_nearby",
+    "besttime.enrich",
+    "QUIET_NEARBY_CREDIT_CAP"
    ],
    "expectedBehaviour": "The launch proposition 'understand how crowded a destination is' has a configured data source with enough budget.",
-   "observedBehaviour": "The only producers of current readings are: BestTime (disabled by default, keys required, paid), authorized operator sources (none contracted, BLOCKERS B-12), and contributor aggregates (the coordinate route is disabled; venue presence never writes crowd_conditions and is not publicly shown). Lists only read caches, so BestTime data appears only after someone opens a destination. Default budget: 200 credits/month total, 1 credit per live check, 2 per new venue forecast.",
+   "observedBehaviour": "The only producers of current readings are: BestTime (disabled by default, keys required, paid), authorized operator sources (none contracted, BLOCKERS B-12), and contributor aggregates (the coordinate route is disabled; venue presence never writes crowd_conditions and is not publicly shown). Explore, destination lists and the map read only caches (engine.py:333-335; repository test test_launch_explore_and_map_browsing_consume_zero_credits re-run in TEST-6000; TEST-6001: 0 provider calls). BestTime is called only for single-destination demand: the crowd sheet and typical week with fetch=demand (crowds/router.py:191-201, :234-245), and GET /quiet-nearby with destination_id and fetch=demand, which is the Android hero path on first load and on every refresh and retry (QuietNearbyViewModel.kt:155, :180, :184; CrowdRepositories.kt:96-99). That request looks up the origin and up to 3 alternatives, at most 12 credits per origin per local hour (crowds/router.py:470-505; besttime/service.py:70, :1058-1079; config.py:137-138). TEST-6001 (fake provider, uncached origin, alternatives unverified): 4 forecast_new calls, 8 credits reserved; a refresh in the same hour made 0 calls. Without a hero, Android sends lat/lon (CrowdRepositories.kt:101-102) and no lookup happens, even with fetch=demand (TEST-6001: 0 calls, every alternative 'unverified'), so alternatives stay unverified even with BestTime enabled. Default budget: 200 credits/month total, 1 credit per live check, 2 per new venue forecast.",
    "rootCause": "Product and safety decisions (Sprint 2/3) left every producer off or budget-capped.",
-   "userImpact": "Users see 'unavailable' on nearly every destination; Quiet Nearby cannot say which places are quieter.",
+   "userImpact": "Users see 'unavailable' on nearly every destination; Quiet Nearby cannot say which places are quieter. Even with BestTime enabled, Quiet Nearby without a hero (the launch state, FINDING-3001) shows only unverified alternatives.",
    "technicalImpact": "Honest 'unavailable' states work, so this is a capability gap and not wrong data.",
    "dataIntegrityImpact": "NONE",
    "performanceImpact": "NONE",
-   "infraCostImpact": "Enabling BestTime at launch volume needs a larger paid budget; the 200-credit cap limits spend.",
+   "infraCostImpact": "Enabling BestTime at launch volume needs a larger paid budget; the 200-credit cap limits spend. The budget must cover Quiet Nearby hero lookups as well as destination opens: up to 12 credits per hero origin per local hour (FINDING-4000, FINDING-4001).",
    "dependencies": [
-    "DEP-1005"
+    "DEP-1005",
+    "FINDING-4000",
+    "FINDING-4001",
+    "FINDING-3001",
+    "TEST-6000",
+    "TEST-6001"
    ],
-   "recommendedResolution": "Product owner decides the launch crowd source and budget (BestTime keys and limits, or an authorized source) before launch; size the budget from expected venue views.",
+   "recommendedResolution": "Product owner decides the launch crowd source and budget (BestTime keys and limits, or an authorized source) before launch. Size a BestTime budget from expected destination opens (crowd sheet and typical week with fetch=demand) plus Quiet Nearby hero lookups (up to 12 credits per hero origin per local hour, refreshes in the same hour free; FINDING-4000, FINDING-4001). If a non-community hero fallback is adopted (FINDING-3001), every first Quiet Nearby open per origin and hour becomes a hero lookup, so include it in the sizing or load the fallback hero with fetch=cache until a budget is approved.",
    "alternativeResolution": "Launch with crowd features clearly labelled unavailable outside a small curated set.",
    "recommendedOwner": "product-owner",
    "regressionTests": [
-    "Staging run with a fake provider showing list/detail crowd states"
+    "Staging run with a fake provider showing list/detail crowd states",
+    "Existing: tests/besttime/test_service.py::test_quiet_nearby_enrichment_is_bounded and ::test_quiet_nearby_hourly_cap_per_origin",
+    "Existing: tests/test_sprint4_regressions.py::test_launch_explore_and_map_browsing_consume_zero_credits"
    ],
    "acceptanceCriteria": [
     "An approved source and budget exist",
@@ -264,6 +323,58 @@
      "by": "B",
      "change": "created",
      "reason": "Phase 1 backend audit"
+    },
+    {
+     "round": 1,
+     "by": "R (acting for B)",
+     "change": "Replaced the incorrect 'lists only read caches' sentence with the Quiet Nearby lookup paths; budget recommendation now includes Quiet Nearby hero lookups; linked FINDING-4000, 4001, 3001; added TEST-6000/6001.",
+     "reason": "Phase 4 PARTIALLY ACCEPTED. The reviewer's statement was confirmed in source (crowds/router.py:470-505) and at runtime with the fake provider (TEST-6001) and by re-running 10 existing repository Quiet Nearby/zero-credit tests (TEST-6000, all passed). The core claim (no producer of current readings in the default live configuration) is unchanged.",
+     "reviewerVerdict": "PARTIALLY ACCEPTED",
+     "reviewerRequired": "B: replace 'Lists only read caches, so BestTime data appears only after someone opens a destination' with: Explore, destination lists and the map read only caches; GET /quiet-nearby with destination_id and fetch=demand (the Android hero path, on first load and every refresh) looks up the origin and up to 3 alternatives, at most 12 credits per origin per local hour (crowds/router.py:470-505); without a hero Android sends lat/lon and no lookup happens, so alternatives stay unverified even with BestTime enabled. Size the budget recommendation to include Quiet Nearby hero lookups. Link FINDING-4000, FINDING-4001 and FINDING-3001.",
+     "previous": {
+      "paths": [
+       "backend/app/core/config.py",
+       "backend/app/domains/crowds/engine.py"
+      ],
+      "lineNumbers": [
+       {
+        "path": "backend/app/core/config.py",
+        "start": 79,
+        "end": 79
+       },
+       {
+        "path": "backend/app/core/config.py",
+        "start": 102,
+        "end": 102
+       },
+       {
+        "path": "backend/app/core/config.py",
+        "start": 107,
+        "end": 136
+       },
+       {
+        "path": "backend/app/domains/crowds/engine.py",
+        "start": 311,
+        "end": 360
+       }
+      ],
+      "symbol": [
+       "Settings.besttime_enabled",
+       "Settings.legacy_coordinate_observations_enabled",
+       "Settings.presence_public_enabled",
+       "conditions_for"
+      ],
+      "observedBehaviour": "The only producers of current readings are: BestTime (disabled by default, keys required, paid), authorized operator sources (none contracted, BLOCKERS B-12), and contributor aggregates (the coordinate route is disabled; venue presence never writes crowd_conditions and is not publicly shown). Lists only read caches, so BestTime data appears only after someone opens a destination. Default budget: 200 credits/month total, 1 credit per live check, 2 per new venue forecast.",
+      "userImpact": "Users see 'unavailable' on nearly every destination; Quiet Nearby cannot say which places are quieter.",
+      "infraCostImpact": "Enabling BestTime at launch volume needs a larger paid budget; the 200-credit cap limits spend.",
+      "dependencies": [
+       "DEP-1005"
+      ],
+      "recommendedResolution": "Product owner decides the launch crowd source and budget (BestTime keys and limits, or an authorized source) before launch; size the budget from expected venue views.",
+      "regressionTests": [
+       "Staging run with a fake provider showing list/detail crowd states"
+      ]
+     }
     }
    ]
   },
@@ -1965,7 +2076,9 @@
    "dataIntegrityImpact": "NONE",
    "performanceImpact": "NONE",
    "infraCostImpact": "NONE",
-   "dependencies": [],
+   "dependencies": [
+    "FINDING-5500"
+   ],
    "recommendedResolution": "Publish terms, or hide the referral entry until then; clarify audience (CC-12).",
    "alternativeResolution": "NONE",
    "recommendedOwner": "product-owner",
@@ -1990,6 +2103,17 @@
      "by": "B",
      "change": "created",
      "reason": "Phase 1 backend audit"
+    },
+    {
+     "round": 1,
+     "by": "R (acting for B)",
+     "change": "Added FINDING-5500 to dependencies (only change).",
+     "reason": "Required by the routed correction for FINDING-5500: the referral journey needs both published terms (this finding) and a verifiable paid purchase (FINDING-5500).",
+     "reviewerVerdict": "ACCEPTED",
+     "reviewerRequired": "NONE",
+     "previous": {
+      "dependencies": []
+     }
     }
    ]
   },
@@ -2361,6 +2485,188 @@
      "by": "B",
      "change": "created",
      "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-5500",
+   "title": "Verified referrals cannot convert in live: conversion requires a verified paid Play purchase, which the live build cannot make",
+   "affectedFeature": [
+    "FEAT-2009",
+    "FEAT-021",
+    "FEAT-2017",
+    "FEAT-019"
+   ],
+   "affectedJourney": [
+    "JOURNEY-2016",
+    "S17-16"
+   ],
+   "layer": [
+    "backend-service",
+    "android-logic",
+    "external-provider"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/creators/service.py",
+    "backend/app/domains/billing/service.py",
+    "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+    "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md",
+    "backend/app/domains/billing/google_play.py",
+    "backend/tests/test_billing_creators.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/creators/service.py",
+     "start": 170,
+     "end": 227
+    },
+    {
+     "path": "backend/app/domains/billing/service.py",
+     "start": 397,
+     "end": 398
+    },
+    {
+     "path": "backend/app/domains/billing/service.py",
+     "start": 428,
+     "end": 429
+    },
+    {
+     "path": "backend/app/domains/billing/google_play.py",
+     "start": 155,
+     "end": 170
+    },
+    {
+     "path": "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+     "start": 33,
+     "end": 59
+    },
+    {
+     "path": "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md",
+     "start": 26,
+     "end": 28
+    },
+    {
+     "path": "backend/tests/test_billing_creators.py",
+     "start": 368,
+     "end": 415
+    }
+   ],
+   "symbol": [
+    "attach_referral",
+    "on_purchase_paid",
+    "LiveUnconfiguredBillingChannel",
+    "get_play_client",
+    "verify_purchase",
+    "reconcile_token"
+   ],
+   "expectedBehaviour": "Per the approved creator rules (ROVA_UI/KIRO_LOCAL.md:50) a creator earns 10 points per verified referral, and creators progress towards the 2,500-subscriber reward.",
+   "observedBehaviour": "A referral attribution is created in status 'joined' when a referred user applies a code before any paid purchase (attach_referral, creators/service.py:170-201). It becomes 'converted' and awards REFERRAL_POINTS only in on_purchase_paid, called from billing/service.py:398 and :429 after a verified paid purchase (creators/service.py:204-224). The live flavour binds LiveUnconfiguredBillingChannel, which returns NotConfigured for every query and purchase (LiveBindingsModule.kt:33-57, FINDING-507), and backend Play verification is unconfigured (B-02, FINDING-1018). So even after the code-entry screen of FINDING-2002 is built and terms are published (FINDING-1024), no referral can convert, no referral points can be earned, and the 2,500 threshold cannot move. Phase 5 evidence: on_purchase_paid is called only from verify_purchase (billing/service.py:397-398) and reconcile_token (:428-429); no other code sets a referral to 'converted'. get_play_client raises 503 billing_provider_not_configured when the Play package name or service account is missing, and the simulated 'demo' provider is refused outside demo mode (google_play.py:155-170). TEST-6003 (default live server configuration, synthetic accounts, terms published in the test database): the referred user's code was accepted (201, attribution 'joined'); POST /api/v1/billing/verify returned 503 billing_provider_not_configured; the creator saw joined 1, subscribed 0, points 0; the attribution stayed 'joined'. TEST-6000 re-ran the repository test test_referral_rules_points_and_reversal (passed): a trial does not convert, the first verified paid purchase converts once (10 points) and a refund reverses it. The Android live binding (LiveBindingsModule.kt:33-59) is static evidence.",
+   "rootCause": "Referral conversion is defined as a paid conversion, and paid conversion depends on Google Play Billing, which is not integrated in live.",
+   "userImpact": "Creators see a referral dashboard and a '10 ROVA Points per verified referral' promise that stays at 0 at launch. This adds no new user-visible symptom beyond FINDING-2002 (P1); it is recorded so the roadmap does not treat the FINDING-2002 fix as sufficient.",
+   "technicalImpact": "Roadmap dependency: the referral journey needs three fixes to work: code entry (FINDING-2002), published programme terms (FINDING-1024, B-17) and Play Billing (FINDING-507, B-02).",
+   "dataIntegrityImpact": "NONE (attributions stay 'joined'; nothing is miscounted).",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-2002",
+    "FINDING-1024",
+    "FINDING-507",
+    "FINDING-1018",
+    "FINDING-504",
+    "TEST-6000",
+    "TEST-6003"
+   ],
+   "recommendedResolution": "Sequence the referral work after or together with Play Billing. Until then, either hide referral points from creator surfaces or state that points are credited when a referred user's paid subscription is verified. Do not change the conversion rule without a product decision.",
+   "alternativeResolution": "Product owner redefines a verified referral (for example a verified sign-up) for launch. This is a business-rule change with fraud implications; it needs explicit approval.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Existing: tests/test_billing_creators.py::test_referral_rules_points_and_reversal (an attribution stays 'joined' until a verified paid purchase, then converts once; a refund reverses it)",
+    "Android live: creator dashboard copy matches the billing state"
+   ],
+   "acceptanceCriteria": [
+    "The roadmap lists FINDING-507 as a prerequisite of FINDING-2002",
+    "No creator-facing copy promises points that cannot be earned in the shipped configuration"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "J",
+     "change": "created",
+     "reason": "Missed by A, B and D: their referral findings cover code issuance and entry but not the paid-conversion dependency."
+    },
+    {
+     "round": 1,
+     "by": "R (acting for B)",
+     "change": "Recorded in BACKEND_FINDINGS.json with J's ID. Kept separate from FINDING-1024. Confirmed against creators/service.py and billing/service.py and at runtime (TEST-6003, TEST-6000); confidence HIGH CONFIDENCE -> CONFIRMED, verification STATICALLY VERIFIED -> RUNTIME VERIFIED (backend; Android live binding static); line ranges corrected; added to FINDING-1024 dependencies.",
+     "reason": "Phase 4 MISSED finding routed to B. Kept separate from FINDING-1024 because the root cause and the fix differ: 1024 is code issuance (no creators until the B-17 terms are published), 5500 is conversion (a referral converts only in on_purchase_paid after a verified paid Play purchase, B-02). Fixing either leaves the other.",
+     "reviewerVerdict": "MISSED",
+     "reviewerRequired": "B: confirm against creators/service.py and billing/service.py, record it in BACKEND_FINDINGS.json (keep the ID) or state why it belongs in FINDING-1024, and add it to the dependencies of FINDING-1024.",
+     "previous": {
+      "confidence": "HIGH CONFIDENCE",
+      "verificationStatus": "STATICALLY VERIFIED",
+      "paths": [
+       "backend/app/domains/creators/service.py",
+       "backend/app/domains/billing/service.py",
+       "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+       "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md"
+      ],
+      "lineNumbers": [
+       {
+        "path": "backend/app/domains/creators/service.py",
+        "start": 170,
+        "end": 224
+       },
+       {
+        "path": "backend/app/domains/billing/service.py",
+        "start": 398,
+        "end": 398
+       },
+       {
+        "path": "backend/app/domains/billing/service.py",
+        "start": 429,
+        "end": 429
+       },
+       {
+        "path": "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+        "start": 33,
+        "end": 57
+       },
+       {
+        "path": "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md",
+        "start": 26,
+        "end": 28
+       }
+      ],
+      "symbol": [
+       "attach_referral",
+       "on_purchase_paid",
+       "LiveUnconfiguredBillingChannel"
+      ],
+      "observedBehaviour": "A referral attribution is created in status 'joined' when a referred user applies a code before any paid purchase (attach_referral, creators/service.py:170-201). It becomes 'converted' and awards REFERRAL_POINTS only in on_purchase_paid, called from billing/service.py:398 and :429 after a verified paid purchase (creators/service.py:204-224). The live flavour binds LiveUnconfiguredBillingChannel, which returns NotConfigured for every query and purchase (LiveBindingsModule.kt:33-57, FINDING-507), and backend Play verification is unconfigured (B-02, FINDING-1018). So even after the code-entry screen of FINDING-2002 is built and terms are published (FINDING-1024), no referral can convert, no referral points can be earned, and the 2,500 threshold cannot move. Static analysis only; not run.",
+      "dependencies": [
+       "FINDING-2002",
+       "FINDING-1024",
+       "FINDING-507",
+       "FINDING-1018",
+       "FINDING-504"
+      ],
+      "regressionTests": [
+       "Backend: an attribution stays 'joined' until a verified paid purchase, then converts once (existing creator tests)",
+       "Android live: creator dashboard copy matches the billing state"
+      ]
+     }
     }
    ]
   }

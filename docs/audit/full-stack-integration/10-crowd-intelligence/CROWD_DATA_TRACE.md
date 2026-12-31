@@ -102,7 +102,7 @@ Demo run (TEST-3512), conditions for all 301 active demo destinations (`fetch=ca
 | Paid calls | Anonymous `fetch=demand`; demand on every open and refresh | FINDING-1010, 524 | P2 |
 | Ranking | Venue-relative levels compared across venues | FINDING-1004 | P2 |
 | Ranking | Duplicate places as separate alternatives | **FINDING-3501** | P2 |
-| Contract to UI | Alternative distance from the hero shown as user distance | **FINDING-3500** | P2 |
+| Contract to UI | Alternative distance from the hero shown as user distance | **FINDING-3500** | P1 (P2 until Phase 5 round 1) |
 | Contract | Crowd invariants not in the contract | FINDING-2503 | P3 |
 | Contract | No photo attribution on alternatives | FINDING-2500 | P2 |
 | UI | Estimated unqualified on Quiet Nearby | FINDING-513 | P2 |

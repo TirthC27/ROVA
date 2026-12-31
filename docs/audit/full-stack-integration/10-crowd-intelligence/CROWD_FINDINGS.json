@@ -20,7 +20,7 @@
     "contract",
     "backend-api"
    ],
-   "severity": "P2",
+   "severity": "P1",
    "confidence": "CONFIRMED",
    "verificationStatus": "RUNTIME VERIFIED",
    "paths": [
@@ -88,9 +88,9 @@
     "quiet_nearby"
    ],
    "expectedBehaviour": "A distance on an alternative card either is the distance from the user, or says what it is measured from ('2.3 km from Agonda Beach'). The model comment on AlternativeItem.distanceMeters says 'from the user's permitted location, when the request carried one'.",
-   "observedBehaviour": "When Quiet Nearby has a hero, Android requests GET /quiet-nearby?destination_id=<hero>&fetch=... with no lat/lon (CrowdRepositories.kt:91-103). The server then uses the hero's point as the search origin, so distance_m equals distance_from_origin_m for every alternative. TEST-3502 (synthetic live fixtures): 10 of 10 alternatives had distance_m == distance_from_origin_m. TEST-3512 (55 demo origins, 542 alternatives): 0 exceptions. The Android mapper copies distance_m into DestinationSummary.distanceMeters (CrowdMappers.kt:181; TEST-3508/3515 decoded the same values on the JVM client stack), and AlternativeCard prints distanceMeters as a bare '%1$s km' before it ever reaches the existing 'km from <hero>' string (QuietNearbyScreen.kt:518-520). Demo run (TEST-3510, simulated Palolem fix 15.009,74.023; hero Agonda Beach 5.6 km away): Cola Beach shown '2.3 km' is 7.9 km from the user; Honeymoon Beach '2.7 km' is 3.2 km; Firefly beach '3.6 km' is 2.0 km. The hero line on the same screen shows the user's distance (5.6 km), so two different references appear with the same unlabelled format.",
+   "observedBehaviour": "When Quiet Nearby has a hero, Android requests GET /quiet-nearby?destination_id=<hero>&fetch=... with no lat/lon (CrowdRepositories.kt:91-103). The server then uses the hero's point as the search origin, so distance_m equals distance_from_origin_m for every alternative. TEST-3502 (synthetic live fixtures): 10 of 10 alternatives had distance_m == distance_from_origin_m. TEST-3512 (55 demo origins, 542 alternatives): 0 exceptions. The Android mapper copies distance_m into DestinationSummary.distanceMeters (CrowdMappers.kt:181; TEST-3508/3515 decoded the same values on the JVM client stack), and AlternativeCard prints distanceMeters as a bare '%1$s km' before it ever reaches the existing 'km from <hero>' string (QuietNearbyScreen.kt:518-520). Demo run (TEST-3510, simulated Palolem fix 15.009,74.023; hero Agonda Beach 5.6 km away): Cola Beach shown '2.3 km' is 7.9 km from the user; Honeymoon Beach '2.7 km' is 3.2 km; Firefly beach '3.6 km' is 2.0 km. The hero line on the same screen shows the user's distance (5.6 km), so two different references appear with the same unlabelled format. Phase 5 re-run (TEST-6002, fake provider, synthetic destinations): for GET /quiet-nearby with destination_id and fetch=demand, 8 of 8 alternatives had distance_m == distance_from_origin_m.",
    "rootCause": "The contract field distance_m means 'distance from the request origin'. The Android client sends the hero as the origin but treats distance_m as the distance from the user, and the 'from <reference>' path only runs when distance_m is null, which never happens for this request.",
-   "userImpact": "Quieter alternatives can look closer (or further) than they are. A user deciding whether to switch places on the strength of '2.3 km' may face a trip three times longer.",
+   "userImpact": "Quieter alternatives can look closer (or further) than they are. A user deciding whether to switch places on the strength of '2.3 km' may face a trip three times longer. This affects every Quiet Nearby view that has a hero, from any source; the non-community fallback hero recommended for FINDING-3001 would make it every view.",
    "technicalImpact": "Contract field semantics differ between server and client; the qn_distance_from string is dead for the hero path.",
    "dataIntegrityImpact": "NONE",
    "performanceImpact": "NONE",
@@ -101,9 +101,11 @@
     "TEST-3510",
     "TEST-3512",
     "TEST-3515",
-    "FINDING-1029"
+    "FINDING-1029",
+    "FINDING-3001",
+    "TEST-6002"
    ],
-   "recommendedResolution": "Android only, no contract change: when the request used destination_id, render distance_from_origin_m with the existing qn_distance_from string ('2.3 km from Agonda Beach') and do not map distance_m to distanceMeters; keep 'X km' for point (lat/lon) requests.",
+   "recommendedResolution": "Android only, no contract change: when the request used destination_id, render distance_from_origin_m with the existing qn_distance_from string ('2.3 km from Agonda Beach') and do not map distance_m to distanceMeters; keep 'X km' for point (lat/lon) requests. Ship this before, or together with, any FINDING-3001 hero fallback.",
    "alternativeResolution": "Additive contract change: let GET /quiet-nearby accept the rounded user lat/lon together with destination_id and return distance_m from the user and distance_from_origin_m from the hero.",
    "recommendedOwner": "android",
    "regressionTests": [
@@ -117,7 +119,7 @@
    "complexity": "S",
    "blocksSeeding": false,
    "blocksIntegration": false,
-   "blocksLaunch": false,
+   "blocksLaunch": true,
    "tags": {
     "crowd": true,
     "hiddenGems": false,
@@ -129,6 +131,29 @@
      "by": "G",
      "change": "created",
      "reason": "Phase 3 end-to-end trace of S17-06/S17-10 (runtime)"
+    },
+    {
+     "round": 1,
+     "by": "R (acting for G)",
+     "change": "Severity P2 -> P1; blocksLaunch false -> true; FINDING-3001 and TEST-6002 added to dependencies; userImpact and recommendedResolution state the hero-source dependency.",
+     "reason": "Phase 4 RECLASSIFIED. Spec section 23 lists incorrect destination information as P1, and section 20 asks whether a distant destination can appear nearby. G's reassessment of blocksLaunch: the defect appears on every Quiet Nearby view that has a hero, whatever the hero's source: organic Nearby Favourites (3 distinct savers) or the non-community fallback hero recommended for P1 FINDING-3001, which would make it universal. Without a hero, Android sends lat/lon and distances are from the user, so an empty launch database hides it only until a hero exists. The fix is Android-only and small, so launch should not ship with it. TEST-6002 re-ran the backend half: 8 of 8 alternatives had distance_m equal to distance_from_origin_m for the hero request.",
+     "reviewerVerdict": "RECLASSIFIED",
+     "reviewerRequired": "G: raise severity to P1 and reassess blocksLaunch. J recommends true, because any hero source, including the FINDING-3001 fallback, makes the defect universal. Add FINDING-3001 to dependencies.",
+     "previous": {
+      "severity": "P2",
+      "blocksLaunch": false,
+      "observedBehaviour": "When Quiet Nearby has a hero, Android requests GET /quiet-nearby?destination_id=<hero>&fetch=... with no lat/lon (CrowdRepositories.kt:91-103). The server then uses the hero's point as the search origin, so distance_m equals distance_from_origin_m for every alternative. TEST-3502 (synthetic live fixtures): 10 of 10 alternatives had distance_m == distance_from_origin_m. TEST-3512 (55 demo origins, 542 alternatives): 0 exceptions. The Android mapper copies distance_m into DestinationSummary.distanceMeters (CrowdMappers.kt:181; TEST-3508/3515 decoded the same values on the JVM client stack), and AlternativeCard prints distanceMeters as a bare '%1$s km' before it ever reaches the existing 'km from <hero>' string (QuietNearbyScreen.kt:518-520). Demo run (TEST-3510, simulated Palolem fix 15.009,74.023; hero Agonda Beach 5.6 km away): Cola Beach shown '2.3 km' is 7.9 km from the user; Honeymoon Beach '2.7 km' is 3.2 km; Firefly beach '3.6 km' is 2.0 km. The hero line on the same screen shows the user's distance (5.6 km), so two different references appear with the same unlabelled format.",
+      "userImpact": "Quieter alternatives can look closer (or further) than they are. A user deciding whether to switch places on the strength of '2.3 km' may face a trip three times longer.",
+      "dependencies": [
+       "TEST-3502",
+       "TEST-3508",
+       "TEST-3510",
+       "TEST-3512",
+       "TEST-3515",
+       "FINDING-1029"
+      ],
+      "recommendedResolution": "Android only, no contract change: when the request used destination_id, render distance_from_origin_m with the existing qn_distance_from string ('2.3 km from Agonda Beach') and do not map distance_m to distanceMeters; keep 'X km' for point (lat/lon) requests."
+     }
     }
    ]
   },

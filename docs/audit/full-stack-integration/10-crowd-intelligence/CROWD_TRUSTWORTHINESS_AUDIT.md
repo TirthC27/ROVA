@@ -7,7 +7,7 @@ Snapshot `21b66d1`. Report owner: Agent G. Contract-level evidence is Agent E's 
 **The crowd values the system can show are labelled honestly, but at the snapshot's default live configuration there are none to show.** No unknown, missing or expired value became "low", zero or "live" in any run. The trust problems are elsewhere:
 
 1. **Launch defect, P1:** no current crowd source is enabled by default (FINDING-1002). Without a product decision on BestTime keys and budget or an authorized source, the core proposition "understand how crowded a destination is" is unavailable, and Quiet Nearby can only list unverified places.
-2. **Launch defects, P2:** comparisons across venues on venue-relative scales (FINDING-1004), alternative distances measured from the hero but shown as the user's (**FINDING-3500**), duplicate places as alternatives (**FINDING-3501**), estimated values unqualified on Quiet Nearby (FINDING-513), expiry not re-checked while a screen stays open (FINDING-514), unchecked OpenStreetMap hours labelled verified (FINDING-1006, 1512).
+2. **Launch defects, P2:** comparisons across venues on venue-relative scales (FINDING-1004), alternative distances measured from the hero but shown as the user's (**FINDING-3500**, raised to P1 and launch-blocking in Phase 5 round 1), duplicate places as alternatives (**FINDING-3501**), estimated values unqualified on Quiet Nearby (FINDING-513), expiry not re-checked while a screen stays open (FINDING-514), unchecked OpenStreetMap hours labelled verified (FINDING-1006, 1512).
 3. **Product decisions:** Plus crowd predictions cannot be produced in live (FINDING-1003, 2001); onboarding and Quiet Nearby promise live, real-time insight (**FINDING-3503**).
 
 No crowd finding is P0. FINDING-1004 would become materially misleading (P0 class, as Agent B notes) once the contributor pipeline or a second ROVA source is switched on without fixing it.
@@ -68,7 +68,7 @@ New in this phase (in `CROWD_FINDINGS.json`):
 
 | ID | Severity | Title |
 |---|---|---|
-| FINDING-3500 | P2 | Quiet Nearby shows each alternative's distance from the hero as if it were the user's distance |
+| FINDING-3500 | P1 (P2 until Phase 5 round 1) | Quiet Nearby shows each alternative's distance from the hero as if it were the user's distance |
 | FINDING-3501 | P2 | Duplicate destination records offered as separate quieter alternatives |
 | FINDING-3503 | P3 | Onboarding and Quiet Nearby promise live, real-time crowd insight a default live deployment cannot supply |
 

@@ -59,7 +59,7 @@ Excluded as required: "Closed Temple" (provider closed), "Hours Closed Museum" (
 
 | ID | Severity | Problem | Evidence |
 |---|---|---|---|
-| **FINDING-3500** | P2 | With a hero, `distance_m` is measured from the hero, but the card prints it as "X km" like the user's distance. Demo: Cola Beach "2.3 km" is 7.9 km from the user; Firefly beach "3.6 km" is 2.0 km | TEST-3510, 3512, 3508, 3515 |
+| **FINDING-3500** | P1 (P2 until Phase 5 round 1) | With a hero, `distance_m` is measured from the hero, but the card prints it as "X km" like the user's distance. Demo: Cola Beach "2.3 km" is 7.9 km from the user; Firefly beach "3.6 km" is 2.0 km | TEST-3510, 3512, 3508, 3515 |
 | **FINDING-3501** | P2 | Duplicate rows for one place are ranked separately; two can fill two of the three cards | TEST-3502, 3512 |
 | FINDING-1004 | P2 | `verified_quieter` compares levels that are each relative to their own venue (contributor percentiles, authorized ratios). Only BestTime is kept out of comparisons | TEST-3502; B TEST-1016 |
 | FINDING-2500 | P2 | No photo attribution on alternatives, so Android fetches each destination: one Quiet Nearby load made 9 requests (synthetic) and 11 (demo) | TEST-3502, 3510 |

@@ -1,0 +1,100 @@
+{
+  "r01_quiet_nearby_android_paths": {
+    "hero_first_load": {
+      "alternatives": 8,
+      "availability": "unverified_only",
+      "distance_m_equals_distance_from_origin_m": 8,
+      "provider_calls": {
+        "forecast_new": 4
+      },
+      "reserved_credits": 8,
+      "status": 200
+    },
+    "hero_refresh_same_hour": {
+      "new_provider_calls": 0,
+      "reserved_credits": 8
+    },
+    "lists_and_map": {
+      "new_provider_calls": 0,
+      "statuses": {
+        "conditions_bbox": 200,
+        "destinations": 200,
+        "explore": 200
+      }
+    },
+    "no_hero_latlon_demand": {
+      "alternatives": 9,
+      "availability": "unverified_only",
+      "new_provider_calls": 0,
+      "status": 200,
+      "verification": [
+        "unverified"
+      ]
+    }
+  },
+  "r02_referral_conversion_without_play": {
+    "apply_code_status": 201,
+    "attribution_statuses": [
+      "joined"
+    ],
+    "plans_purchasable": [],
+    "plans_status": 404,
+    "plans_unavailable_reason": [],
+    "points_balance": 0,
+    "referral_stats": {
+      "joined": 1,
+      "subscribed": 0
+    },
+    "verify_code": "billing_provider_not_configured",
+    "verify_status": 503
+  },
+  "r03_community_provenance": {
+    "footprint_rows_after": 0,
+    "openapi_properties": {
+      "CommunityFootprint": [
+        "destination",
+        "experience_tags",
+        "helpful_count",
+        "id",
+        "my_reactions",
+        "photo_url",
+        "review",
+        "same_experience_count",
+        "sticker_id",
+        "verified",
+        "visited_on"
+      ],
+      "LocalAwarenessAuthor": [
+        "display_name"
+      ],
+      "LocalAwarenessItem": [
+        "author",
+        "body",
+        "category",
+        "category_label",
+        "created_at",
+        "destination_id",
+        "id",
+        "is_mine",
+        "location",
+        "location_label",
+        "location_verified",
+        "photo_url",
+        "place",
+        "sticker_id",
+        "title",
+        "valid_until",
+        "votes"
+      ]
+    },
+    "provenance_like_fields": {
+      "CommunityFootprint": [],
+      "LocalAwarenessAuthor": [],
+      "LocalAwarenessItem": []
+    },
+    "unverified_community_insert_error": {
+      "constraint_named": true,
+      "type": "IntegrityError"
+    }
+  }
+}

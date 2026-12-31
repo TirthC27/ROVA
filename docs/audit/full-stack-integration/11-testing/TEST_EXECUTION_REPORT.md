@@ -8,6 +8,8 @@ Snapshot `21b66d148f5c474e3d59be78e90ea65ceed542bf`. All records are in `TEST_RE
 |---|---|---|---|---|---|---|
 | 135 | 113 | 73 | 40 | 16 | 6 | 0 |
 
+These totals are Agent T's consolidation before Phase 5. Section 8 records the Phase 5 additions; `TEST_RESULTS.json` holds the updated totals (141 records).
+
 A record is not a test case. One record can cover a whole suite (TEST-1000 covers 545 selected backend tests; TEST-2500 covers 59 Android tests) or one probe. BLOCKED and NOT EXECUTED records are not passes.
 
 | Agent | Scope | Records | Executed | PASS | FAIL | BLOCKED | NOT EXECUTED |
@@ -122,3 +124,23 @@ TEST-1002 records the `perf` and `live` tests as not executed by Agent B. TEST-4
 ## 7. Limits
 
 No Android code ran on a device or emulator, and only `:core:model`, `:core:common` and `:core:network` were compiled. There is no evidence about rendering, navigation, frame timing, memory or process recreation. See `ANDROID_LOCAL_TEST_HANDOFF.md`.
+
+## 8. Revision: Phase 5 round 1 (Agent R)
+
+Agent R re-ran tests for the seven findings routed by the Phase 4 review and appended six records, TEST-6000 to TEST-6005, to `TEST_RESULTS.json` (agent `R`; source `.agents/tasks/rova-full-stack-audit/tests/R.json`). Totals and `byAgent` in the JSON were recomputed. The tables in section 1 are unchanged.
+
+| Records | Executed (PASS + FAIL) | PASS | FAIL | BLOCKED | NOT EXECUTED | NOT APPLICABLE |
+|---|---|---|---|---|---|---|
+| 141 | 118 | 75 | 43 | 17 | 6 | 0 |
+
+| Record | Status | What it covers | Finding |
+|---|---|---|---|
+| TEST-6000 | PASS | Targeted re-run of 18 existing repository tests (Quiet Nearby lookup paths and credit caps, zero credits for Explore, lists and map, referral conversion rule): 18 passed | FINDING-1002, FINDING-5500 |
+| TEST-6001 | PASS | Probe: the Android hero request makes 4 forecast calls (8 credits) and a same-hour refresh none; the no-hero lat/lon request with `fetch=demand` and the list/map reads make none | FINDING-1002 |
+| TEST-6002 | FAIL | Probe: for the hero request, 8 of 8 alternatives have `distance_m` equal to the distance from the hero | FINDING-3500 |
+| TEST-6003 | FAIL | Probe: with Play unconfigured, `POST /billing/verify` returns 503 `billing_provider_not_configured` and the referral stays `joined` with 0 points | FINDING-5500 |
+| TEST-6004 | FAIL | Probe: an unverified community footprint is rejected by `ck_footprints_community_requires_verified`; no provenance field in `CommunityFootprint`, `LocalAwarenessItem` or `LocalAwarenessAuthor` | FINDING-1503, FINDING-508 |
+| TEST-6005 | BLOCKED | Android behaviour behind FINDING-504, 508, 1503, 3500 and 4516: no Android SDK or device | |
+
+The PASS and FAIL meanings follow section 2: a FAIL reproduces a defect or gap. The three probe functions record observations and do not assert the defect, so pytest reported them as passed. One probe check (billing plans) used a wrong path and returned 404; it was not re-run, and no record relies on it. One harness call ran everything against the disposable `rova_audit_r` database (port 55439) with BestTime disabled in the environment and the suite's fake client inside the test process. No provider was called. J's four records (TEST-5500 to TEST-5503) remain in `.agents/tasks/rova-full-stack-audit/tests/J.json` and are not consolidated here.
+

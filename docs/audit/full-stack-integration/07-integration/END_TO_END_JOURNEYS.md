@@ -48,7 +48,7 @@ API restarts were done between writes and reads to prove persistence (journeys 1
 | 13 | Save and reopen | Works with defects | Server + Android network | Persistence verified across restart; more than 100 saves breaks the full sync | 1000, 516, 517 |
 | 14 | Community Footprints | Works with defects | Server + Android network | Chain works; feed empty at launch; no report control; My Footprints page 2 fails | 539, 3001, 1000, 1001 |
 | 15 | Community profile and post | Not present | Absence confirmed | No profiles or posts on either side | 508, 1015, 2008 |
-| 16 | Refer a Friend | **Broken** | Server only | Android has no code for normal users and no screen to enter one; the backend accepts codes | 504, 2002, 2003, 1024 |
+| 16 | Refer a Friend | **Broken** | Server only | Android has no screen to enter a creator's code, and the Explore card promises creator-only points to every user (codes are creator-only by approved scope; FINDING-504 corrected in Phase 5 round 1); the backend accepts codes; a referral converts only on a verified paid purchase, which live cannot make | 504, 2002, 2003, 1024, 5500 |
 | 17 | Edit profile | **Works** | Server only | Name only by design; persists across restart | 1015 |
 | 18 | Pull-to-refresh, valid cache | Works with defects | Server only | Always a full network round trip; Quiet Nearby refresh re-sends `fetch=demand` | 524, 522 |
 | 19 | Switching tabs | Not determined | Static only | Needs a device | TEST-3516 |

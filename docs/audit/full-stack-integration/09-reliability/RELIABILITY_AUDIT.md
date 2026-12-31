@@ -49,7 +49,7 @@ The other problems cluster in three mechanisms:
 | FINDING-4513 | P3 | Reliability | An abandoned idempotency key answers 409 for up to 48 h | RUNTIME VERIFIED (TEST-4508) | no |
 | FINDING-4514 | P3 | Auth | OkHttp connection-failure retry can replay `/auth/refresh` and `/me/delete` | STATICALLY VERIFIED (MEDIUM CONFIDENCE) | no |
 | FINDING-4515 | P3 | Privacy | Settings calls pseudonymous crowd contribution "anonymous" | STATICALLY VERIFIED | no |
-| FINDING-4516 | P3 | Reliability | Queued offline wishlist changes are deleted unsent on logout or expiry | STATICALLY VERIFIED | no |
+| FINDING-4516 | P2 (P3 until Phase 5 round 1) | Reliability | Queued offline wishlist changes are deleted unsent on logout or expiry | STATICALLY VERIFIED | no |
 
 **Counts.**
 
@@ -57,8 +57,8 @@ The other problems cluster in three mechanisms:
 |---|---|
 | P0 | 0 |
 | P1 | 1 |
-| P2 | 6 |
-| P3 | 10 |
+| P2 | 7 (6 before Phase 5 round 1) |
+| P3 | 9 (10 before Phase 5 round 1) |
 | Total | 17 |
 
 | Area | Count | Findings |
@@ -161,4 +161,4 @@ None blocks seeding or integration. None concerns Hidden Gems (notes in `TMP/hid
 2. **Auth recovery as one change set.** Android maps transient refresh failures to cache/anonymous service (FINDING-4502). The backend gives a short reuse grace for the previous refresh token (FINDING-1019), and the auth client disables transport retry (FINDING-4514). Rate-limit keys move to the token or subject (FINDING-4503, with FINDING-1011).
 3. **Safe retries.** Resend the identical body for footprints and tips (FINDING-4505). Make deletion confirmable (FINDING-4504). Expire abandoned idempotency keys (FINDING-4513).
 4. **Log hygiene.** Set `hide_parameters` and redact (FINDING-4506). Return 503 for DB outages (FINDING-4511).
-5. **P3 UX and cleanup.** FINDING-4507, 4508, 4509, 4510, 4512, 4516.
+5. **P3 UX and cleanup.** FINDING-4507, 4508, 4509, 4510, 4512, 4516 (4516 raised to P2 in Phase 5 round 1: silent loss of the user's offline wishlist changes).

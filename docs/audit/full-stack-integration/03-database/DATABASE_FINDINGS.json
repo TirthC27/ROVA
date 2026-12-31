@@ -341,18 +341,24 @@
    "infraCostImpact": "NONE",
    "dependencies": [
     "TEST-1509",
-    "TEST-1512"
+    "TEST-1512",
+    "FINDING-508",
+    "TEST-6004"
    ],
-   "recommendedResolution": "Decide the initial community content form. Minimum prerequisite: a content provenance column (user|editorial|demo) that permits non-verified editorial items to be community-visible with verified=false, and an explicit validity rule for editorial tips.",
+   "recommendedResolution": "Decide the initial community content form. Minimum prerequisite: a content provenance column (user|editorial|demo) that permits non-verified editorial items to be community-visible with verified=false, and an explicit validity rule for editorial tips. A column alone is not enough: before any editorial row is community-visible, expose provenance in CommunityFootprint and LocalAwarenessItem as additive fields (Android's RovaJson ignores unknown keys, so older clients still decode), and have Android render an editorial label instead of 'Anonymous traveller' / 'Visited <date>' on footprints and instead of 'Shared by <name>' / 'ROVA traveller' on tips (FINDING-508).",
    "alternativeResolution": "Populate only destination descriptions and licensed photos, and leave community feeds with honest empty states.",
    "recommendedOwner": "product-owner",
    "regressionTests": [
     "Editorial item visible with verified=false",
-    "User items still require verification."
+    "User items still require verification.",
+    "Contract test: provenance present in CommunityFootprint and LocalAwarenessItem; a payload with the new field decodes with the current Android DTOs",
+    "Android UI test: an editorial footprint or tip shows the editorial label"
    ],
    "acceptanceCriteria": [
     "No seeded row claims a verified visit.",
-    "Seeded content does not silently expire."
+    "Seeded content does not silently expire.",
+    "CommunityFootprint and LocalAwarenessItem expose provenance as additive fields; existing clients still decode them",
+    "Before any editorial row is community-visible, Android renders an editorial label instead of 'Anonymous traveller' / 'Visited' (and the tip author line) for every non-traveller item"
    ],
    "complexity": "M",
    "blocksSeeding": true,
@@ -369,6 +375,29 @@
      "by": "C",
      "change": "created",
      "reason": "Phase 1 database audit"
+    },
+    {
+     "round": 1,
+     "by": "R (acting for C)",
+     "change": "recommendedResolution and acceptanceCriteria extended: provenance exposed in CommunityFootprint and LocalAwarenessItem (additive) and an Android editorial label before any editorial row is community-visible; dependency FINDING-508 and TEST-6004 added.",
+     "reason": "Phase 4 PARTIALLY ACCEPTED. Re-run TEST-6004: the unverified community insert is still rejected by ck_footprints_community_requires_verified, and the generated OpenAPI schemas CommunityFootprint, LocalAwarenessItem and LocalAwarenessAuthor have no provenance-like property. A column alone would therefore not reach the client, and Android would still label editorial items as traveller content (FINDING-508).",
+     "reviewerVerdict": "PARTIALLY ACCEPTED",
+     "reviewerRequired": "C: add to recommendedResolution and acceptanceCriteria that provenance is exposed in CommunityFootprint and LocalAwarenessItem (additive) and that Android renders an editorial label instead of 'Anonymous traveller' / 'Visited', before any editorial row is community-visible. Add dependency on FINDING-508.",
+     "previous": {
+      "recommendedResolution": "Decide the initial community content form. Minimum prerequisite: a content provenance column (user|editorial|demo) that permits non-verified editorial items to be community-visible with verified=false, and an explicit validity rule for editorial tips.",
+      "acceptanceCriteria": [
+       "No seeded row claims a verified visit.",
+       "Seeded content does not silently expire."
+      ],
+      "regressionTests": [
+       "Editorial item visible with verified=false",
+       "User items still require verification."
+      ],
+      "dependencies": [
+       "TEST-1509",
+       "TEST-1512"
+      ]
+     }
     }
    ]
   },

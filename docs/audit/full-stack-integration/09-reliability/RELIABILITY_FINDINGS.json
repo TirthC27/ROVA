@@ -1484,13 +1484,15 @@
       "layer": [
         "android-data"
       ],
-      "severity": "P3",
+      "severity": "P2",
       "confidence": "HIGH CONFIDENCE",
       "verificationStatus": "STATICALLY VERIFIED",
       "paths": [
         "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
         "android/core/database/src/main/kotlin/com/rova/core/database/CacheDatabaseCleaner.kt",
-        "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt"
+        "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt",
+        "android/core/database/src/main/kotlin/com/rova/core/database/dao/WishlistDao.kt",
+        "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt"
       ],
       "lineNumbers": [
         {
@@ -1507,6 +1509,16 @@
           "path": "android/core/database/src/main/kotlin/com/rova/core/database/CacheDatabaseCleaner.kt",
           "start": 19,
           "end": 27
+        },
+        {
+          "path": "android/core/database/src/main/kotlin/com/rova/core/database/dao/WishlistDao.kt",
+          "start": 139,
+          "end": 154
+        },
+        {
+          "path": "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt",
+          "start": 177,
+          "end": 205
         }
       ],
       "symbol": [
@@ -1515,16 +1527,17 @@
         "RoomCacheDatabaseCleaner.clearAll"
       ],
       "expectedBehaviour": "Saves made offline are sent before logout, or the user is told that unsynced changes will be lost.",
-      "observedBehaviour": "logout() calls POST /auth/logout with a bounded wait and then always clears the session (DefaultSessionRepository.kt:160-175); the cleanup deletes pendingMutationDao rows (CacheDatabaseCleaner.kt:23) without a sync attempt. The same cleanup runs on SESSION_EXPIRED, including the FINDING-1019/FINDING-4514 sign-outs. No warning is shown.",
+      "observedBehaviour": "logout() calls POST /auth/logout with a bounded wait and then always clears the session (DefaultSessionRepository.kt:160-175); the cleanup deletes pendingMutationDao rows (CacheDatabaseCleaner.kt:23) without a sync attempt. The same cleanup runs on SESSION_EXPIRED, including the FINDING-1019/FINDING-4514 sign-outs. No warning is shown. The queue holds wishlist saves and removals (WishlistDao.recordAdd / recordRemove, WishlistDao.kt:139-154). clearAll also deletes the sync state (CacheDatabaseCleaner.kt:25), so the next sign-in runs a full sync that replaces the local list with the server copy (OfflineFirstWishlistRepository.kt:177-190, :205).",
       "rootCause": "Session-end cleanup does not flush or warn about pending mutations.",
-      "userImpact": "Destinations saved while offline disappear after logout or an unexpected sign-out.",
+      "userImpact": "Silent loss of the user's own changes. A user who saved or removed destinations while offline and then logs out, or is signed out by an expired or revoked session (FINDING-1019, FINDING-4514), loses those changes without any warning: places saved offline are missing from the wishlist after the next sign-in, and places removed offline reappear, because the server never received the change and the full sync rebuilds the list from the server copy. Likely for travellers who save places with poor connectivity.",
       "technicalImpact": "NONE",
       "dataIntegrityImpact": "Loss of user-intended wishlist changes.",
       "performanceImpact": "NONE",
       "infraCostImpact": "NONE",
       "dependencies": [
         "FINDING-1019",
-        "FINDING-4514"
+        "FINDING-4514",
+        "TEST-6005"
       ],
       "recommendedResolution": "On logout, attempt a bounded sync first and warn when pending mutations remain; on expiry, keep pending rows keyed to the account and replay after the same account signs in again.",
       "alternativeResolution": "NONE",
@@ -1550,6 +1563,45 @@
           "by": "I",
           "change": "created",
           "reason": "Phase 3 auth/privacy/reliability audit"
+        },
+        {
+          "round": 1,
+          "by": "R (acting for I)",
+          "change": "Severity P3 -> P2; userImpact records the user-visible loss (offline saves missing and offline removals reappearing after the next sign-in, with no warning); queued mutation types and full-sync evidence added.",
+          "reason": "Phase 4 RECLASSIFIED. Silent loss of changes the user made is data loss rather than cleanup, and FINDING-1019 / FINDING-4514 can trigger it without user action. Not P1: the loss is limited to unsynced wishlist changes and the user can redo them. Static only; the Android regression test cannot run here (TEST-6005 BLOCKED).",
+          "reviewerVerdict": "RECLASSIFIED",
+          "reviewerRequired": "I: raise severity to P2 and record the user-visible loss in userImpact.",
+          "previous": {
+            "severity": "P3",
+            "paths": [
+              "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+              "android/core/database/src/main/kotlin/com/rova/core/database/CacheDatabaseCleaner.kt",
+              "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt"
+            ],
+            "lineNumbers": [
+              {
+                "path": "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt",
+                "start": 160,
+                "end": 175
+              },
+              {
+                "path": "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+                "start": 42,
+                "end": 49
+              },
+              {
+                "path": "android/core/database/src/main/kotlin/com/rova/core/database/CacheDatabaseCleaner.kt",
+                "start": 19,
+                "end": 27
+              }
+            ],
+            "observedBehaviour": "logout() calls POST /auth/logout with a bounded wait and then always clears the session (DefaultSessionRepository.kt:160-175); the cleanup deletes pendingMutationDao rows (CacheDatabaseCleaner.kt:23) without a sync attempt. The same cleanup runs on SESSION_EXPIRED, including the FINDING-1019/FINDING-4514 sign-outs. No warning is shown.",
+            "userImpact": "Destinations saved while offline disappear after logout or an unexpected sign-out.",
+            "dependencies": [
+              "FINDING-1019",
+              "FINDING-4514"
+            ]
+          }
         }
       ]
     }
