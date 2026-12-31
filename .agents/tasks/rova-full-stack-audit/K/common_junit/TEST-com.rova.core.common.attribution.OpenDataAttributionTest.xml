@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rova.core.common.attribution.OpenDataAttributionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:27:35.912Z" hostname="ip-10-143-98-169.us-east-1.compute.internal" time="0.021">
+  <properties/>
+  <testcase name="server attribution_url is preferred for other sources, OSM always opens the copyright page" classname="com.rova.core.common.attribution.OpenDataAttributionTest" time="0.003"/>
+  <testcase name="OpenStreetMap provenance links to the OSM copyright page" classname="com.rova.core.common.attribution.OpenDataAttributionTest" time="0.003"/>
+  <testcase name="OpenStreetMap mentions are matched case-insensitively" classname="com.rova.core.common.attribution.OpenDataAttributionTest" time="0.0"/>
+  <testcase name="credit text falls back to the source name and does not repeat the licence" classname="com.rova.core.common.attribution.OpenDataAttributionTest" time="0.0"/>
+  <testcase name="licence notice and database URL come from the first attribution that has them" classname="com.rova.core.common.attribution.OpenDataAttributionTest" time="0.012"/>
+  <testcase name="open data URL is pending while the constant is empty" classname="com.rova.core.common.attribution.OpenDataAttributionTest" time="0.001"/>
+  <testcase name="other sources link to their licence, then their source page, http only" classname="com.rova.core.common.attribution.OpenDataAttributionTest" time="0.0"/>
+  <testcase name="distinct credits list OpenStreetMap once and keep the order" classname="com.rova.core.common.attribution.OpenDataAttributionTest" time="0.001"/>
+  <testcase name="OpenStreetMap credits always name the contributors" classname="com.rova.core.common.attribution.OpenDataAttributionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

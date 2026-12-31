@@ -83,10 +83,10 @@ VERDICTS = [
      "Condition: the owner decides which branches merge before Workflow 3 and confirms no required local work is missing. Findings against `main` may already be fixed on those branches.",
      "00-preflight/REPOSITORY_SNAPSHOT.md"),
     ("Audit completeness", "READY WITH CONDITIONS",
-     f"Phases 0 to 5 completed with every required deliverable present. All 32 P1 records then in the audit were checked against source by an independent reviewer, and the correction round ended APPROVED. "
+     f"Phases 0 to 6 completed with every required deliverable present. All 32 P1 records then in the audit were checked against source by an independent reviewer, and the correction round ended APPROVED. "
      f"{C['findings_independentlyReviewed']} of {C['findings_canonical']} canonical findings had independent review; the rest rest on their owners' evidence. "
      "Android was analysed statically only and no journey is verified end to end. Conditions: run the Android build, tests and device checks outside this sandbox; "
-     "the roadmap, handoffs and final consistency check are written by Agent K part 2 after this report.",
+     "The roadmap (`IMPLEMENTATION_ROADMAP.md`), the handoffs (`14-handoffs/`) and the artifact consistency check are done; the spec §31 completion criteria are assessed in `AUDIT_LIMITATIONS.md`.",
      "12-review/REVIEW_VERDICT.md, AUDIT_LIMITATIONS.md"),
     ("Database seeding readiness", "NOT READY",
      f"The catalogue baseline has 0 destination photos and no descriptions ({ids(3000)}). The schema has no profile fields, account type or post entity ({ids(1502)}), "
@@ -175,7 +175,7 @@ top = [
     ("DATABASE_SEEDING_READINESS.md", "What must happen before content can be loaded"),
     ("TEST_COVERAGE_SUMMARY.md", "Tests run, blocked and missing"),
     ("AUDIT_LIMITATIONS.md", "What this audit could not establish"),
-    ("IMPLEMENTATION_ROADMAP.md", "Dependency-ordered batches (written by Agent K part 2)"),
+    ("IMPLEMENTATION_ROADMAP.md", "Dependency-ordered batches"),
 ]
 sub_extra = [
     ("13-roadmap/IMPLEMENTATION_BATCHES.md", "Task list per batch"),
@@ -218,7 +218,7 @@ Hidden Gems is **UNDER DEVELOPMENT — INTENTIONALLY DEFERRED** (spec §31.1). I
 """ + "\n".join(f"- `{d}`: " + ", ".join(f"`{x}`" for x in files) for d, files in by_dir.items()) + f"""
 - `05-contracts/CONTRACT_TEST_FIXTURES/`: {len(fixtures)} files (see its `README.md`)
 
-Written by Agent K part 2 after this index:
+Roadmap and handoffs:
 
 {table(["File", "Contents"], [[f"`{a}`", b] for a, b in sub_extra])}
 
@@ -228,6 +228,10 @@ Working files (registry, phase status, test records, harnesses, count formulas) 
 
 Severity: P0 critical, P1 high, P2 medium, P3 low (spec §23). `MASTER_FINDINGS.json` is authoritative: {C['findings_canonical']} canonical findings, {C['findings_duplicatesMerged']} duplicates mapped to them, {C['findings_rejected']} rejected, {C['findings_unresolved']} unresolved. Phase reports may cite a duplicate ID or a pre-review severity; map it through the `duplicates` section.
 """
+CC_PATH = os.path.join(AUD, "../../../.agents/tasks/rova-full-stack-audit/CONSISTENCY_CHECK.json")
+CC = json.load(open(CC_PATH)) if os.path.exists(CC_PATH) else None
+if CC:
+    readme += "\n## Consistency checks\n\n" + "Scripted checks (spec §28), `.agents/tasks/rova-full-stack-audit/harness/K/consistency.py`. Results: `.agents/tasks/rova-full-stack-audit/CONSISTENCY_CHECK.json`.\n\n" + table(["Check", "Items passed", "Items failed", "Result"], [[c["name"], c["passed"], c["failed"], c["result"]] for c in CC["checks"]]) + f"\n\nAudit completion status (spec §31): **{CC['completion']['status']}**. Criteria and evidence: `AUDIT_LIMITATIONS.md`.\n"
 write("README.md", readme)
 
 # ------------------------------------------------------------------ EXECUTIVE SUMMARY
@@ -396,7 +400,7 @@ cov_rows = [
     ["Content readiness (fresh live DB)", "content dependencies present ÷ 20 (Hidden Gems curation excluded)", pct(C["contentPresentFresh"], C["contentLaunchDenominator"]), "Runtime and static"],
     ["Content readiness (catalogue restored)", "content dependencies present or derived ÷ 20", pct(C["contentAvailableAfterRestore"], C["contentLaunchDenominator"]), "Based on committed catalogue reports, not an inspected restore"],
     ["End-to-end verification", "launch §17 journeys verified end to end ÷ launch §17 journeys", pct(C["journeysFullyRuntimeVerified"], C["launchJourneys17"]), f"{C['launchJourneys17ServerAndNetwork']} of {C['launchJourneys17']} reached server plus Android network runtime; {C['launchJourneys17Works']} of {C['launchJourneys17']} have outcome WORKS at that depth"],
-    ["Automated test coverage", "launch features with at least one repository test module or file ÷ launch features", pct(C["launchFeaturesWithRepoTests"], C["launchFeatures"]), "Presence of tests, not coverage. Line or branch coverage was not measured. Android: 59 tests ran (core:network, plain JVM) of " + str(C["androidTestAnnotations"]) + " @Test annotations"],
+    ["Automated test coverage", "launch features with at least one repository test module or file ÷ launch features", pct(C["launchFeaturesWithRepoTests"], C["launchFeatures"]), "Presence of tests, not coverage. Line or branch coverage was not measured. Android: 73 tests ran (core:network and core:common, plain JVM) of " + str(C["androidTestAnnotations"]) + " @Test annotations"],
 ]
 lr = f"""# Launch readiness report
 
@@ -804,7 +808,7 @@ agents = [[k, v["records"], v["executed"], v["PASS"], v["FAIL"], v["BLOCKED"], v
 blocked = [t for t in TR["tests"] if t["status"] in ("BLOCKED", "NOT EXECUTED")]
 tests_md = f"""# Test coverage summary
 
-{HEAD} Records: `11-testing/TEST_RESULTS.json` (Agent T consolidation plus Phase 5 records, plus J's TEST-5500 to TEST-5503 added by K).
+{HEAD} Records: `11-testing/TEST_RESULTS.json` (Agent T consolidation plus Phase 5 records, plus J's TEST-5500 to TEST-5503 and K's TEST-6500).
 
 ## Totals
 
@@ -821,12 +825,13 @@ A record can cover a whole suite or a single probe. **PASS does not mean healthy
     ["Backend perf benchmark, 50,000 destinations (TEST-4012)", "passed (sandbox timings)"],
     ["ruff, OpenAPI export check, route docs check, alembic check and round trip on an empty database", "passed"],
     ["Android `core:network` tests on a plain JVM (TEST-2500)", "59 of 59 passed (not the Gradle task)"],
+    ["Android `core:common` tests on a plain JVM (TEST-6500)", "14 of 14 passed (not the Gradle task)"],
     ["CI dependency audit (TEST-5000)", "no known vulnerabilities (1 documented ignore)"],
     ["Demo HTTP smoke script (TEST-5002)", "BLOCKED: 9 of 10 checks ok; no `pmtiles`"],
     ["Android unit, lint, APK build, instrumented", "BLOCKED or NOT EXECUTED: no SDK or device"],
 ])}
 
-{C['androidTestAnnotations']} Android `@Test` annotations exist under `android/`'s app, core and feature test source sets; 59 ran. No line or branch coverage tool was run, so no percentage is claimed. Per-feature test presence is in `MASTER_FEATURE_MATRIX.md`: {C['launchFeaturesWithRepoTests']} of {C['launchFeatures']} launch features have at least one repository test module or file.
+{C['androidTestAnnotations']} Android `@Test` annotations exist under `android/`'s app, core and feature test source sets; 73 ran. No line or branch coverage tool was run, so no percentage is claimed. Per-feature test presence is in `MASTER_FEATURE_MATRIX.md`: {C['launchFeaturesWithRepoTests']} of {C['launchFeatures']} launch features have at least one repository test module or file.
 
 ## Blocked and not executed ({len(blocked)})
 
@@ -893,13 +898,17 @@ write("UNRESOLVED_DECISIONS.md", dec)
 # ------------------------------------------------------------------ LIMITATIONS
 kl = open(os.path.join(AUD, "00-preflight/KNOWN_LIMITATIONS.md")).read()
 orch = kl.split("## Orchestration")[1].split("\n## ")[0].strip()
+CC_STATUS = CC["completion"]["status"] if CC else "NOT YET ASSESSED"
+CC_TABLE = table(["§31 criterion", "Met", "Evidence"], [[c["criterion"], "yes" if c["met"] else "no", c["evidence"]] for c in CC["completion"]["criteria"]]) if CC else ""
 lim = f"""# Audit limitations
 
 {HEAD}
 
 ## Completion status (spec §31)
 
-The audit's required investigations ran and its P0/P1 findings were independently reviewed. Android builds, device behaviour and end-to-end runtime verification were **not possible** in this environment; they are recorded as BLOCKED, never as passes. The roadmap, handoffs and final consistency check are written by Agent K part 2 after this report.
+**{CC_STATUS}.** The audit's required investigations ran and its P0/P1 findings were independently reviewed. Android builds, device behaviour and end-to-end runtime verification were **not possible** in this environment; they are recorded as BLOCKED, never as passes. COMPLETE refers to the audit's §31 criteria. It does not mean ROVA is ready to launch or that any journey is verified.
+
+{CC_TABLE}
 
 ## Orchestration facts (from `00-preflight/KNOWN_LIMITATIONS.md`)
 

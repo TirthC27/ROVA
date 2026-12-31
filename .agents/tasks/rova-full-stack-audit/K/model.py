@@ -470,13 +470,17 @@ count("launchJourneys17Works", sum(j["outcome"] == "WORKS" for j in lj), "launch
 
 tests = load("11-testing/TEST_RESULTS.json")
 have = {t["testId"] for t in tests["tests"]}
-jt = load("tests/J.json", TMP)
-jt = jt if isinstance(jt, list) else jt["tests"]
-missing = [t for t in jt if t["testId"] not in have]
-if missing:
+added = False
+for agent in ("J", "K"):
+    jt = load(f"tests/{agent}.json", TMP)
+    jt = jt if isinstance(jt, list) else jt["tests"]
+    missing = [t for t in jt if t["testId"] not in have]
+    if not missing:
+        continue
+    added = True
     for t in missing:
         t = dict(t)
-        t["agent"] = "J"
+        t["agent"] = agent
         tests["tests"].append(t)
     c = collections.Counter(t["status"] for t in tests["tests"])
     tests["totals"] = {"records": len(tests["tests"]), "executed": c["PASS"] + c["FAIL"], "PASS": c["PASS"],
@@ -488,10 +492,11 @@ if missing:
         entry = {k_: 0 for k_ in sample}
         entry.update({"records": len(missing), "executed": jc["PASS"] + jc["FAIL"], "PASS": jc["PASS"],
                       "FAIL": jc["FAIL"], "BLOCKED": jc["BLOCKED"], "NOT EXECUTED": jc["NOT EXECUTED"]})
-        tests["byAgent"]["J"] = {k_: entry.get(k_, 0) for k_ in sample}
+        tests["byAgent"][agent] = {k_: entry.get(k_, 0) for k_ in sample}
+if added:
     dump(tests, os.path.join(AUD, "11-testing/TEST_RESULTS.json"))
 tc = collections.Counter(t["status"] for t in tests["tests"])
-count("testRecords", len(tests["tests"]), "len(tests) (includes J TEST-5500..5503, added by K)", "11-testing/TEST_RESULTS.json")
+count("testRecords", len(tests["tests"]), "len(tests) (includes J TEST-5500..5503 and K TEST-6500, added by K)", "11-testing/TEST_RESULTS.json")
 count("testsExecuted", tc["PASS"] + tc["FAIL"], "PASS + FAIL", "11-testing/TEST_RESULTS.json")
 for k_ in ("PASS", "FAIL", "BLOCKED", "NOT EXECUTED"):
     count("tests_" + k_.replace(" ", "_"), tc[k_], f"status == {k_}", "11-testing/TEST_RESULTS.json")

@@ -24,7 +24,7 @@ Evidence: `00-preflight/REPOSITORY_SNAPSHOT.md`.
 
 ### 2. Audit completeness: READY WITH CONDITIONS
 
-Phases 0 to 5 completed with every required deliverable present. All 32 P1 records then in the audit were checked against source by an independent reviewer, and the correction round ended APPROVED. 56 of 130 canonical findings had independent review; the rest rest on their owners' evidence. Android was analysed statically only and no journey is verified end to end. Conditions: run the Android build, tests and device checks outside this sandbox; the roadmap, handoffs and final consistency check are written by Agent K part 2 after this report.
+Phases 0 to 6 completed with every required deliverable present. All 32 P1 records then in the audit were checked against source by an independent reviewer, and the correction round ended APPROVED. 56 of 130 canonical findings had independent review; the rest rest on their owners' evidence. Android was analysed statically only and no journey is verified end to end. Conditions: run the Android build, tests and device checks outside this sandbox; The roadmap (`IMPLEMENTATION_ROADMAP.md`), the handoffs (`14-handoffs/`) and the artifact consistency check are done; the spec §31 completion criteria are assessed in `AUDIT_LIMITATIONS.md`.
 
 Evidence: `12-review/REVIEW_VERDICT.md, AUDIT_LIMITATIONS.md`.
 
@@ -81,8 +81,8 @@ Evidence: `P0_P1_LAUNCH_BLOCKERS.md`.
 | Runtime-verified journeys (end to end) | 0 | 34 of 45 partially runtime verified (server, or server plus Android network code) |
 | Statically verified journeys | 9 | code reading only |
 | Blocked journeys | 24 | all §17 journeys have their device steps BLOCKED (TEST-3516) |
-| Test records | 145 | a record can cover a whole suite or one probe |
-| Executed / passed / failed / blocked | 122 / 75 / 47 / 17 | 6 not executed |
+| Test records | 146 | a record can cover a whole suite or one probe |
+| Executed / passed / failed / blocked | 123 / 76 / 47 / 17 | 6 not executed |
 | P0 / P1 / P2 / P3 findings | 0 / 22 / 60 / 48 | after review and deduplication; 19 duplicates, 0 rejected |
 
 Each count's formula and source file is in `.agents/tasks/rova-full-stack-audit/K/COUNTS.json`.
@@ -98,7 +98,7 @@ Each count's formula and source file is in `.agents/tasks/rova-full-stack-audit/
 | Content readiness (fresh live DB) | content dependencies present ÷ 20 (Hidden Gems curation excluded) | 2 of 20 (10%) | Runtime and static |
 | Content readiness (catalogue restored) | content dependencies present or derived ÷ 20 | 5 of 20 (25%) | Based on committed catalogue reports, not an inspected restore |
 | End-to-end verification | launch §17 journeys verified end to end ÷ launch §17 journeys | 0 of 21 (0%) | 12 of 21 reached server plus Android network runtime; 2 of 21 have outcome WORKS at that depth |
-| Automated test coverage | launch features with at least one repository test module or file ÷ launch features | 34 of 35 (97%) | Presence of tests, not coverage. Line or branch coverage was not measured. Android: 59 tests ran (core:network, plain JVM) of 796 @Test annotations |
+| Automated test coverage | launch features with at least one repository test module or file ÷ launch features | 34 of 35 (97%) | Presence of tests, not coverage. Line or branch coverage was not measured. Android: 73 tests ran (core:network and core:common, plain JVM) of 796 @Test annotations |
 
 ## What would change the launch verdict
 

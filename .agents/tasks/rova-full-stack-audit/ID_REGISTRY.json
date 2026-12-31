@@ -7242,6 +7242,11 @@
       "name": "Repository HTTP smoke test of a demo backend (backend/scripts/smoke_demo_http.sh), which no earlier agent ran",
       "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/T.json",
       "issuedBy": "T"
+    },
+    {
+      "id": "TEST-6500",
+      "name": "Android :core:common unit tests on a plain JVM",
+      "issuedBy": "K"
     }
   ],
   "apparentDuplicates": [

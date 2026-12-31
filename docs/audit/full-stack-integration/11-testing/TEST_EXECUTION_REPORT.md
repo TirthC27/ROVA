@@ -147,4 +147,12 @@ The PASS and FAIL meanings follow section 2: a FAIL reproduces a defect or gap. 
 
 ## Phase 6 addition (Agent K)
 
-K appended the reviewer's TEST-5500 to TEST-5503 (4 FAIL, from `TMP/tests/J.json`) to `TEST_RESULTS.json`. The current totals are 145 records: 122 executed (75 PASS, 47 FAIL), 17 BLOCKED, 6 NOT EXECUTED.
+K appended the reviewer's TEST-5500 to TEST-5503 (4 FAIL, from `TMP/tests/J.json`) to `TEST_RESULTS.json`. That addition made 145 records: 122 executed (75 PASS, 47 FAIL), 17 BLOCKED, 6 NOT EXECUTED.
+
+## Phase 6 part 2 addition (Agent K)
+
+| Test | What | Result |
+|---|---|---|
+| TEST-6500 | Android `:core:common` unit tests, compiled on a plain JVM (not the Gradle/AGP task; `ConnectivityMonitor.kt` excluded) | 14 passed, 0 failed |
+
+The Android Gradle test tasks remain BLOCKED (TEST-500). The current totals in `TEST_RESULTS.json` are 146 records: 123 executed (76 PASS, 47 FAIL), 17 BLOCKED, 6 NOT EXECUTED.

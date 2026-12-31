@@ -25,7 +25,7 @@ Hidden Gems is **UNDER DEVELOPMENT — INTENTIONALLY DEFERRED** (spec §31.1). I
 | `DATABASE_SEEDING_READINESS.md` | What must happen before content can be loaded |
 | `TEST_COVERAGE_SUMMARY.md` | Tests run, blocked and missing |
 | `AUDIT_LIMITATIONS.md` | What this audit could not establish |
-| `IMPLEMENTATION_ROADMAP.md` | Dependency-ordered batches (written by Agent K part 2) |
+| `IMPLEMENTATION_ROADMAP.md` | Dependency-ordered batches |
 
 ## Directories
 
@@ -64,7 +64,7 @@ Hidden Gems is **UNDER DEVELOPMENT — INTENTIONALLY DEFERRED** (spec §31.1). I
 - `12-review/`: `DISPUTED_FINDINGS.json`, `INDEPENDENT_REVIEW.md`, `MISSED_FINDINGS.md`, `REVIEW_VERDICT.md`
 - `05-contracts/CONTRACT_TEST_FIXTURES/`: 23 files (see its `README.md`)
 
-Written by Agent K part 2 after this index:
+Roadmap and handoffs:
 
 | File | Contents |
 |---|---|
@@ -80,3 +80,26 @@ Working files (registry, phase status, test records, harnesses, count formulas) 
 ## Finding IDs
 
 Severity: P0 critical, P1 high, P2 medium, P3 low (spec §23). `MASTER_FINDINGS.json` is authoritative: 130 canonical findings, 19 duplicates mapped to them, 0 rejected, 0 unresolved. Phase reports may cite a duplicate ID or a pre-review severity; map it through the `duplicates` section.
+
+## Consistency checks
+
+Scripted checks (spec §28), `.agents/tasks/rova-full-stack-audit/harness/K/consistency.py`. Results: `.agents/tasks/rova-full-stack-audit/CONSISTENCY_CHECK.json`.
+
+| Check | Items passed | Items failed | Result |
+|---|---|---|---|
+| JSON syntax (every .json under AUD) | 47 | 0 | PASS |
+| FINDING IDs referenced in AUD exist in their canonical source | 149 | 0 | PASS |
+| FEAT IDs referenced in AUD exist in their canonical source | 41 | 0 | PASS |
+| SCREEN IDs referenced in AUD exist in their canonical source | 59 | 0 | PASS |
+| JOURNEY IDs referenced in AUD exist in their canonical source | 45 | 0 | PASS |
+| API IDs referenced in AUD exist in their canonical source | 118 | 0 | PASS |
+| DTO IDs referenced in AUD exist in their canonical source | 366 | 0 | PASS |
+| DB IDs referenced in AUD exist in their canonical source | 70 | 0 | PASS |
+| CONTRACT IDs referenced in AUD exist in their canonical source | 89 | 0 | PASS |
+| TEST IDs referenced in AUD exist in their canonical source | 146 | 0 | PASS |
+| Referenced .md and .json paths exist | 838 | 0 | PASS |
+| Deliverables of spec sections 9, 11-24, 28 and 29 exist | 108 | 0 | PASS |
+| Counts in EXECUTIVE_SUMMARY, LAUNCH_READINESS_REPORT and README reconcile | 70 | 0 | PASS |
+| Roadmap integrity (every finding once, no conflicts within a step) | 652 | 0 | PASS |
+
+Audit completion status (spec §31): **COMPLETE**. Criteria and evidence: `AUDIT_LIMITATIONS.md`.

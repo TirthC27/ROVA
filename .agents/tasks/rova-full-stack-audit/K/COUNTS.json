@@ -359,17 +359,17 @@
    "source": "INTEGRATION_TRACE_MATRIX.json"
   },
   "testRecords": {
-   "value": 145,
-   "formula": "len(tests) (includes J TEST-5500..5503, added by K)",
+   "value": 146,
+   "formula": "len(tests) (includes J TEST-5500..5503 and K TEST-6500, added by K)",
    "source": "11-testing/TEST_RESULTS.json"
   },
   "testsExecuted": {
-   "value": 122,
+   "value": 123,
    "formula": "PASS + FAIL",
    "source": "11-testing/TEST_RESULTS.json"
   },
   "tests_PASS": {
-   "value": 75,
+   "value": 76,
    "formula": "status == PASS",
    "source": "11-testing/TEST_RESULTS.json"
   },
