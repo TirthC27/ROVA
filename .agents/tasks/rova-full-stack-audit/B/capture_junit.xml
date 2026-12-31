@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="6.747" timestamp="2026-12-31T12:07:54.819064+00:00" hostname="ip-10-143-105-174.us-east-1.compute.internal"><testcase classname="tests.test_agentb_capture" name="test_capture" time="6.216" /></testsuite></testsuites>

@@ -1,0 +1,701 @@
+{
+ "agent": "C",
+ "issued": [
+  {
+   "id": "DB-1500",
+   "type": "DB",
+   "name": "public.audit_events",
+   "sourcePath": "backend/app/core/models.py"
+  },
+  {
+   "id": "DB-1501",
+   "type": "DB",
+   "name": "public.auth_identities",
+   "sourcePath": "backend/app/domains/users/models.py"
+  },
+  {
+   "id": "DB-1502",
+   "type": "DB",
+   "name": "public.auth_sessions",
+   "sourcePath": "backend/app/domains/users/models.py"
+  },
+  {
+   "id": "DB-1503",
+   "type": "DB",
+   "name": "public.besttime_balance_snapshots",
+   "sourcePath": "backend/app/domains/crowds/besttime/models.py"
+  },
+  {
+   "id": "DB-1504",
+   "type": "DB",
+   "name": "public.besttime_budget_alerts",
+   "sourcePath": "backend/app/domains/crowds/besttime/models.py"
+  },
+  {
+   "id": "DB-1505",
+   "type": "DB",
+   "name": "public.besttime_counters",
+   "sourcePath": "backend/app/domains/crowds/besttime/models.py"
+  },
+  {
+   "id": "DB-1506",
+   "type": "DB",
+   "name": "public.besttime_demand_daily",
+   "sourcePath": "backend/app/domains/crowds/besttime/models.py"
+  },
+  {
+   "id": "DB-1507",
+   "type": "DB",
+   "name": "public.besttime_inflight",
+   "sourcePath": "backend/app/domains/crowds/besttime/models.py"
+  },
+  {
+   "id": "DB-1508",
+   "type": "DB",
+   "name": "public.besttime_usage",
+   "sourcePath": "backend/app/domains/crowds/besttime/models.py"
+  },
+  {
+   "id": "DB-1509",
+   "type": "DB",
+   "name": "public.besttime_venue_mappings",
+   "sourcePath": "backend/app/domains/crowds/besttime/models.py"
+  },
+  {
+   "id": "DB-1510",
+   "type": "DB",
+   "name": "public.besttime_venues",
+   "sourcePath": "backend/app/domains/crowds/besttime/models.py"
+  },
+  {
+   "id": "DB-1511",
+   "type": "DB",
+   "name": "public.billing_events",
+   "sourcePath": "backend/app/domains/billing/models.py"
+  },
+  {
+   "id": "DB-1512",
+   "type": "DB",
+   "name": "public.creator_applications",
+   "sourcePath": "backend/app/domains/creators/models.py"
+  },
+  {
+   "id": "DB-1513",
+   "type": "DB",
+   "name": "public.creator_programme",
+   "sourcePath": "backend/app/domains/creators/models.py"
+  },
+  {
+   "id": "DB-1514",
+   "type": "DB",
+   "name": "public.creator_reward_eligibility",
+   "sourcePath": "backend/app/domains/creators/models.py"
+  },
+  {
+   "id": "DB-1515",
+   "type": "DB",
+   "name": "public.creators",
+   "sourcePath": "backend/app/domains/creators/models.py"
+  },
+  {
+   "id": "DB-1516",
+   "type": "DB",
+   "name": "public.crowd_aggregates",
+   "sourcePath": "backend/app/domains/crowds/models.py"
+  },
+  {
+   "id": "DB-1517",
+   "type": "DB",
+   "name": "public.crowd_alert_subscriptions",
+   "sourcePath": "backend/app/domains/crowds/models.py"
+  },
+  {
+   "id": "DB-1518",
+   "type": "DB",
+   "name": "public.crowd_conditions",
+   "sourcePath": "backend/app/domains/crowds/models.py"
+  },
+  {
+   "id": "DB-1519",
+   "type": "DB",
+   "name": "public.crowd_prediction_models",
+   "sourcePath": "backend/app/domains/crowds/models.py"
+  },
+  {
+   "id": "DB-1520",
+   "type": "DB",
+   "name": "public.crowd_predictions",
+   "sourcePath": "backend/app/domains/crowds/models.py"
+  },
+  {
+   "id": "DB-1521",
+   "type": "DB",
+   "name": "public.crowd_source_readings",
+   "sourcePath": "backend/app/domains/crowds/models.py"
+  },
+  {
+   "id": "DB-1522",
+   "type": "DB",
+   "name": "public.data_sources",
+   "sourcePath": "backend/app/core/models.py"
+  },
+  {
+   "id": "DB-1523",
+   "type": "DB",
+   "name": "public.deployment_marker",
+   "sourcePath": "backend/app/core/models.py"
+  },
+  {
+   "id": "DB-1524",
+   "type": "DB",
+   "name": "public.destination_categories",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1525",
+   "type": "DB",
+   "name": "public.destination_osm_refs",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1526",
+   "type": "DB",
+   "name": "public.destination_photos",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1527",
+   "type": "DB",
+   "name": "public.destinations",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1528",
+   "type": "DB",
+   "name": "public.entitlements",
+   "sourcePath": "backend/app/domains/billing/models.py"
+  },
+  {
+   "id": "DB-1529",
+   "type": "DB",
+   "name": "public.footprint_flags",
+   "sourcePath": "backend/app/domains/engagement/models.py"
+  },
+  {
+   "id": "DB-1530",
+   "type": "DB",
+   "name": "public.footprint_reactions",
+   "sourcePath": "backend/app/domains/engagement/models.py"
+  },
+  {
+   "id": "DB-1531",
+   "type": "DB",
+   "name": "public.footprints",
+   "sourcePath": "backend/app/domains/engagement/models.py"
+  },
+  {
+   "id": "DB-1532",
+   "type": "DB",
+   "name": "public.idempotency_keys",
+   "sourcePath": "backend/app/core/models.py"
+  },
+  {
+   "id": "DB-1533",
+   "type": "DB",
+   "name": "public.jobs",
+   "sourcePath": "backend/app/core/models.py"
+  },
+  {
+   "id": "DB-1534",
+   "type": "DB",
+   "name": "public.local_awareness_categories",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1535",
+   "type": "DB",
+   "name": "public.local_awareness_flags",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1536",
+   "type": "DB",
+   "name": "public.local_awareness_reports",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1537",
+   "type": "DB",
+   "name": "public.local_awareness_votes",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1538",
+   "type": "DB",
+   "name": "public.map_package_assets",
+   "sourcePath": "backend/app/domains/maps/models.py"
+  },
+  {
+   "id": "DB-1539",
+   "type": "DB",
+   "name": "public.map_packages",
+   "sourcePath": "backend/app/domains/maps/models.py"
+  },
+  {
+   "id": "DB-1540",
+   "type": "DB",
+   "name": "public.map_regions",
+   "sourcePath": "backend/app/domains/maps/models.py"
+  },
+  {
+   "id": "DB-1541",
+   "type": "DB",
+   "name": "public.media_uploads",
+   "sourcePath": "backend/app/core/models.py"
+  },
+  {
+   "id": "DB-1542",
+   "type": "DB",
+   "name": "public.notification_preferences",
+   "sourcePath": "backend/app/domains/notifications/models.py"
+  },
+  {
+   "id": "DB-1543",
+   "type": "DB",
+   "name": "public.notifications",
+   "sourcePath": "backend/app/domains/notifications/models.py"
+  },
+  {
+   "id": "DB-1544",
+   "type": "DB",
+   "name": "public.places",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1545",
+   "type": "DB",
+   "name": "public.plan_provider_products",
+   "sourcePath": "backend/app/domains/billing/models.py"
+  },
+  {
+   "id": "DB-1546",
+   "type": "DB",
+   "name": "public.plans",
+   "sourcePath": "backend/app/domains/billing/models.py"
+  },
+  {
+   "id": "DB-1547",
+   "type": "DB",
+   "name": "public.points_ledger",
+   "sourcePath": "backend/app/domains/creators/models.py"
+  },
+  {
+   "id": "DB-1548",
+   "type": "DB",
+   "name": "public.purchases",
+   "sourcePath": "backend/app/domains/billing/models.py"
+  },
+  {
+   "id": "DB-1549",
+   "type": "DB",
+   "name": "public.push_deliveries",
+   "sourcePath": "backend/app/domains/notifications/models.py"
+  },
+  {
+   "id": "DB-1550",
+   "type": "DB",
+   "name": "public.push_tokens",
+   "sourcePath": "backend/app/domains/notifications/models.py"
+  },
+  {
+   "id": "DB-1551",
+   "type": "DB",
+   "name": "public.referral_attributions",
+   "sourcePath": "backend/app/domains/creators/models.py"
+  },
+  {
+   "id": "DB-1552",
+   "type": "DB",
+   "name": "public.refresh_tokens",
+   "sourcePath": "backend/app/domains/users/models.py"
+  },
+  {
+   "id": "DB-1553",
+   "type": "DB",
+   "name": "public.reward_catalogue",
+   "sourcePath": "backend/migrations/versions (0006)"
+  },
+  {
+   "id": "DB-1554",
+   "type": "DB",
+   "name": "public.reward_events",
+   "sourcePath": "backend/migrations/versions (0006)"
+  },
+  {
+   "id": "DB-1555",
+   "type": "DB",
+   "name": "public.reward_orders",
+   "sourcePath": "backend/migrations/versions (0006)"
+  },
+  {
+   "id": "DB-1556",
+   "type": "DB",
+   "name": "public.service_api_keys",
+   "sourcePath": "backend/app/core/models.py"
+  },
+  {
+   "id": "DB-1557",
+   "type": "DB",
+   "name": "public.support_requests",
+   "sourcePath": "backend/app/domains/support/models.py"
+  },
+  {
+   "id": "DB-1558",
+   "type": "DB",
+   "name": "public.timezone_areas",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1559",
+   "type": "DB",
+   "name": "public.used_id_tokens",
+   "sourcePath": "backend/app/domains/users/models.py"
+  },
+  {
+   "id": "DB-1560",
+   "type": "DB",
+   "name": "public.user_consents",
+   "sourcePath": "backend/app/domains/users/models.py"
+  },
+  {
+   "id": "DB-1561",
+   "type": "DB",
+   "name": "public.user_preferences",
+   "sourcePath": "backend/app/domains/users/models.py"
+  },
+  {
+   "id": "DB-1562",
+   "type": "DB",
+   "name": "public.user_roles",
+   "sourcePath": "backend/app/domains/users/models.py"
+  },
+  {
+   "id": "DB-1563",
+   "type": "DB",
+   "name": "public.users",
+   "sourcePath": "backend/app/domains/users/models.py"
+  },
+  {
+   "id": "DB-1564",
+   "type": "DB",
+   "name": "public.venue_ingestion_runs",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "DB-1565",
+   "type": "DB",
+   "name": "public.wishlist_items",
+   "sourcePath": "backend/app/domains/engagement/models.py"
+  },
+  {
+   "id": "DB-1566",
+   "type": "DB",
+   "name": "sensitive.contributor_secret_epoch",
+   "sourcePath": "backend/app/domains/crowds/models.py"
+  },
+  {
+   "id": "DB-1567",
+   "type": "DB",
+   "name": "sensitive.crowd_observations",
+   "sourcePath": "backend/app/domains/crowds/models.py"
+  },
+  {
+   "id": "DB-1568",
+   "type": "DB",
+   "name": "sensitive.presence_events",
+   "sourcePath": "backend/app/domains/crowds/models.py"
+  },
+  {
+   "id": "DB-1569",
+   "type": "DB",
+   "name": "sensitive.venue_presence",
+   "sourcePath": "backend/app/domains/crowds/models.py"
+  },
+  {
+   "id": "FINDING-1500",
+   "type": "FINDING",
+   "name": "Listing or editing footprints returns HTTP 500 once a destination they reference is deactivated",
+   "sourcePath": "backend/app/domains/discovery/service.py"
+  },
+  {
+   "id": "FINDING-1501",
+   "type": "FINDING",
+   "name": "Photos stay publicly downloadable after their footprint or tip is deleted or sharing consent is revoked",
+   "sourcePath": "backend/app/domains/discovery/local_awareness.py"
+  },
+  {
+   "id": "FINDING-1502",
+   "type": "FINDING",
+   "name": "Schema cannot represent the intended initial profiles: no profile fields and no account-type marker",
+   "sourcePath": "backend/app/core/models.py"
+  },
+  {
+   "id": "FINDING-1503",
+   "type": "FINDING",
+   "name": "Community content model cannot hold editorial seed content without claiming verified visits",
+   "sourcePath": "backend/app/domains/discovery/local_awareness.py"
+  },
+  {
+   "id": "FINDING-1504",
+   "type": "FINDING",
+   "name": "No seed provenance key or live-safe seeding path for user-type content",
+   "sourcePath": "backend/app/core/mode.py"
+  },
+  {
+   "id": "FINDING-1505",
+   "type": "FINDING",
+   "name": "No managed storage or licence record for editorial images and user photos",
+   "sourcePath": "backend/app/core/models.py"
+  },
+  {
+   "id": "FINDING-1506",
+   "type": "FINDING",
+   "name": "Nearby Favourites, Discover and Quiet Nearby only consider the 200 nearest destinations",
+   "sourcePath": "backend/app/domains/crowds/quiet.py"
+  },
+  {
+   "id": "FINDING-1507",
+   "type": "FINDING",
+   "name": "Wikidata ingestion run after the OSM catalogue creates duplicate destinations",
+   "sourcePath": "backend/app/domains/discovery/ingestion.py"
+  },
+  {
+   "id": "FINDING-1508",
+   "type": "FINDING",
+   "name": "Deactivated or merged destinations leave saves, alerts and footprints on the dead row",
+   "sourcePath": "backend/app/domains/discovery/service.py"
+  },
+  {
+   "id": "FINDING-1509",
+   "type": "FINDING",
+   "name": "Account deletion keeps support messages with contact email, and cached response bodies for 48 hours",
+   "sourcePath": "backend/app/core/idempotency.py"
+  },
+  {
+   "id": "FINDING-1510",
+   "type": "FINDING",
+   "name": "Reaction and vote counters are not recomputed when the reacting account is deleted",
+   "sourcePath": "backend/app/domains/discovery/local_awareness.py"
+  },
+  {
+   "id": "FINDING-1511",
+   "type": "FINDING",
+   "name": "Repeated footprint or tip submissions without an Idempotency-Key create duplicate rows",
+   "sourcePath": "backend/app/domains/engagement/models.py"
+  },
+  {
+   "id": "FINDING-1512",
+   "type": "FINDING",
+   "name": "Opening hours parsed from OpenStreetMap are stored and served as 'verified'",
+   "sourcePath": "backend/app/domains/crowds/quiet.py"
+  },
+  {
+   "id": "FINDING-1513",
+   "type": "FINDING",
+   "name": "No retention for predictions, notifications, push deliveries, dead jobs, support rows or orphan media",
+   "sourcePath": "backend/app/domains/crowds/engine.py"
+  },
+  {
+   "id": "FINDING-1514",
+   "type": "FINDING",
+   "name": "Migration downgrade fails on a database with data although documentation says every downgrade works",
+   "sourcePath": "backend/migrations/versions/20261217_0002_integrity_and_reference_data.py"
+  },
+  {
+   "id": "FINDING-1515",
+   "type": "FINDING",
+   "name": "Out-of-range coordinates are silently coerced and no constraint checks coordinate validity",
+   "sourcePath": "backend/app/core/geo.py"
+  },
+  {
+   "id": "FINDING-1516",
+   "type": "FINDING",
+   "name": "A bbox wider than 180 degrees is accepted and returns an empty result",
+   "sourcePath": "backend/app/core/geo.py"
+  },
+  {
+   "id": "FINDING-1517",
+   "type": "FINDING",
+   "name": "Search ignores alternative and localised destination names",
+   "sourcePath": "backend/app/domains/discovery/service.py"
+  },
+  {
+   "id": "FINDING-1518",
+   "type": "FINDING",
+   "name": "A fresh database has no places, destinations, photos or timezone areas; load order constrains seeding",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "FINDING-1519",
+   "type": "FINDING",
+   "name": "Several foreign keys have no supporting index",
+   "sourcePath": "backend/app/domains/discovery/models.py"
+  },
+  {
+   "id": "FINDING-1520",
+   "type": "FINDING",
+   "name": "Database schema document omits the reward and BestTime tables",
+   "sourcePath": "docs/backend/DATABASE_SCHEMA.md"
+  },
+  {
+   "id": "FINDING-1521",
+   "type": "FINDING",
+   "name": "Support requests are stored but nothing delivers them or exposes them to an operator",
+   "sourcePath": "backend/app/domains/support/router.py"
+  },
+  {
+   "id": "TEST-1500",
+   "type": "TEST",
+   "name": "Fresh initialization from an empty database",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1501",
+   "type": "TEST",
+   "name": "ORM metadata matches migrated schema (alembic check)",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1502",
+   "type": "TEST",
+   "name": "Downgrade base then upgrade head on an empty database",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1503",
+   "type": "TEST",
+   "name": "Upgrade from 0003 and 0007 with rows (0004, 0008, 0010 data steps)",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1524",
+   "type": "TEST",
+   "name": "Downgrade base with one destination present",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1505",
+   "type": "TEST",
+   "name": "Idempotency-Key replay and wishlist idempotency/tombstone",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1506",
+   "type": "TEST",
+   "name": "Identical footprint posted twice without Idempotency-Key",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1507",
+   "type": "TEST",
+   "name": "Reads after a referenced destination is deactivated",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1508",
+   "type": "TEST",
+   "name": "Photo access after content delete and consent revocation",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1509",
+   "type": "TEST",
+   "name": "Account-deletion cascades for plain and creator accounts, and content constraints",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1510",
+   "type": "TEST",
+   "name": "Personal free text after account deletion",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1511",
+   "type": "TEST",
+   "name": "Counters after deleting the reacting account",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1512",
+   "type": "TEST",
+   "name": "Demo seed on a freshly migrated database and leak check",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1513",
+   "type": "TEST",
+   "name": "Favourite outside the 200 nearest destinations",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1514",
+   "type": "TEST",
+   "name": "Wikidata ingestion of a place already imported from OSM (mocked transport)",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1515",
+   "type": "TEST",
+   "name": "Coordinate order, API validation and out-of-range storage",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1517",
+   "type": "TEST",
+   "name": "Bounding boxes wider than 180 degrees",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1518",
+   "type": "TEST",
+   "name": "Search by alternative and localised name",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1519",
+   "type": "TEST",
+   "name": "Spatial index use by the app's nearby, bbox, geofence, tip and quiet queries",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1520",
+   "type": "TEST",
+   "name": "Trigram index usable for destination search predicate",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1516",
+   "type": "TEST",
+   "name": "Downgrade base of a demo-seeded database",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1521",
+   "type": "TEST",
+   "name": "Check constraints, defaults and indexes: ORM create_all versus migrations",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1522",
+   "type": "TEST",
+   "name": "Restore and verify the canonical venue catalogue baseline",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  },
+  {
+   "id": "TEST-1523",
+   "type": "TEST",
+   "name": "State of any configured, shared or production database",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json"
+  }
+ ]
+}

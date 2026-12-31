@@ -325,6 +325,120 @@
       "bottomNavTab": null,
       "preliminary": true,
       "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-2000",
+      "name": "Location permission and acquisition",
+      "sourcePath": "android/core/location/src/main/kotlin/com/rova/core/location/DeviceLocationProvider.kt:1",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2001",
+      "name": "Manual area selection",
+      "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt:139-148",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2002",
+      "name": "rova:// deep links",
+      "sourcePath": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt:25-54",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2003",
+      "name": "Session restoration, expiry and logout",
+      "sourcePath": "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt:98-240",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2004",
+      "name": "Account deletion and data export",
+      "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt:175-226",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2005",
+      "name": "Crowd alerts ('tell me when it becomes quiet')",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:335-391",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2006",
+      "name": "Push notification delivery",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt:172-181",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2007",
+      "name": "Crowd contribution: venue presence detection (opt-in, background)",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt:74-160",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2008",
+      "name": "Offline operation, cache reuse, pull-to-refresh, pagination",
+      "sourcePath": "android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt:25-82",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2009",
+      "name": "Referral attribution (referred user enters a creator code)",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt:174-178",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2014",
+      "name": "Terms and privacy policy access",
+      "sourcePath": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt:127-130",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2015",
+      "name": "Offline route preview and on-map navigation",
+      "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/RoutePreview.kt:44-262",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2016",
+      "name": "External maps and directions hand-off",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt:130-148",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2017",
+      "name": "Points wallet, ledger and reward redemption",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardCatalogue.kt:42-239",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2018",
+      "name": "Crowd predictions (Plus)",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt:168-205",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2010",
+      "name": "Community profiles, travel posts, post details, comments, follows",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/MASTER_FEATURE_INVENTORY.json",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2011",
+      "name": "Local Experiences",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/MASTER_FEATURE_INVENTORY.json",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2012",
+      "name": "Destination filters, sorting, search suggestions",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/MASTER_FEATURE_INVENTORY.json",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FEAT-2013",
+      "name": "Destination sharing",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/MASTER_FEATURE_INVENTORY.json",
+      "issuedBy": "D"
     }
   ],
   "SCREEN": [
@@ -943,15 +1057,4500 @@
       "preliminary": true,
       "issuedBy": "P0",
       "featureId": "FEAT-022"
+    },
+    {
+      "id": "SCREEN-500",
+      "name": "Post tip sheet",
+      "sourcePath": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipSheet.kt:37",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-501",
+      "name": "Report or delete tip dialogs",
+      "sourcePath": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessTipDialog.kt:270",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-502",
+      "name": "Reward catalogue and reward dialogs",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardCatalogue.kt:57",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-503",
+      "name": "Quiet-place alert dialog",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt:268",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-504",
+      "name": "Place information dialog",
+      "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:306",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-505",
+      "name": "Photo credit dialog",
+      "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:407",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-506",
+      "name": "Sticker picker",
+      "sourcePath": "android/core/ui/src/main/kotlin/com/rova/core/ui/Stickers.kt:95",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-507",
+      "name": "Offline route preview",
+      "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/RoutePreview.kt:1",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-508",
+      "name": "Venue visit disclosure",
+      "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt:211",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-509",
+      "name": "Delete account confirmation",
+      "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt:227",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-510",
+      "name": "Sign-in prompt",
+      "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:143",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-511",
+      "name": "Demo account picker",
+      "sourcePath": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt:157",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-512",
+      "name": "Footprint edit and delete dialogs",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt:564",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-513",
+      "name": "Community sharing consent",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt:484",
+      "issuedBy": "A"
+    },
+    {
+      "id": "SCREEN-514",
+      "name": "Delete offline package",
+      "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineMapsScreens.kt:248",
+      "issuedBy": "A"
     }
   ],
-  "JOURNEY": [],
-  "API": [],
-  "DTO": [],
-  "DB": [],
+  "JOURNEY": [
+    {
+      "id": "JOURNEY-2001",
+      "name": "First launch, location granted",
+      "s17": "S17-01",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2002",
+      "name": "First launch, location denied",
+      "s17": "S17-02",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2003",
+      "name": "Explore, scroll all sections",
+      "s17": "S17-03",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2004",
+      "name": "Hidden Gems, select destination",
+      "s17": "S17-04",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2005",
+      "name": "Local Experiences",
+      "s17": "S17-05",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2006",
+      "name": "Quiet Nearby",
+      "s17": "S17-06",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2007",
+      "name": "Destination with live crowd",
+      "s17": "S17-07",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2008",
+      "name": "Destination with estimated crowd",
+      "s17": "S17-08",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2009",
+      "name": "Destination without crowd",
+      "s17": "S17-09",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2010",
+      "name": "Quieter alternative",
+      "s17": "S17-10",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2011",
+      "name": "Search",
+      "s17": "S17-11",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2012",
+      "name": "Filters and changing locations",
+      "s17": "S17-12",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2013",
+      "name": "Save and reopen destination",
+      "s17": "S17-13",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2014",
+      "name": "Community Footprints",
+      "s17": "S17-14",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2015",
+      "name": "Community profile and post",
+      "s17": "S17-15",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2016",
+      "name": "Refer a Friend",
+      "s17": "S17-16",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2017",
+      "name": "Edit profile",
+      "s17": "S17-17",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2018",
+      "name": "Pull-to-refresh with valid cache",
+      "s17": "S17-18",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2019",
+      "name": "Switching bottom tabs repeatedly",
+      "s17": "S17-19",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2020",
+      "name": "Returning after backgrounding",
+      "s17": "S17-20",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2021",
+      "name": "Unreliable connectivity",
+      "s17": "S17-21",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2022",
+      "name": "Continuing after auth expires",
+      "s17": "S17-22",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2023",
+      "name": "Fresh unpopulated database",
+      "s17": "S17-23",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2024",
+      "name": "Representative populated fixtures",
+      "s17": "S17-24",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2025",
+      "name": "Sign in with Google",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2026",
+      "name": "Intro and setup",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2027",
+      "name": "Session restore on relaunch",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2028",
+      "name": "Sign out and switch account",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2029",
+      "name": "Export data and delete account",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2030",
+      "name": "Post, vote, flag and delete a Local Awareness tip",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2031",
+      "name": "Leave, edit and delete a footprint",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2032",
+      "name": "Points wallet and reward redemption",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2033",
+      "name": "Download an offline region, view it and preview a route",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2034",
+      "name": "Buy, restore and manage ROVA Plus",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2035",
+      "name": "Apply to Creator Programme and use dashboard",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2036",
+      "name": "Notifications, preferences and crowd alert",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2037",
+      "name": "Open a rova:// deep link",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2038",
+      "name": "Change theme or appearance, replay intro",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2039",
+      "name": "Contact support and open-data licences",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2040",
+      "name": "Change location area and return to device location",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2041",
+      "name": "Opt in to venue crowd contribution",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2042",
+      "name": "Navigate to a destination",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2043",
+      "name": "View destination on the crowd map",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2044",
+      "name": "Enter a referral code as a new user",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "JOURNEY-2045",
+      "name": "Report community content",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md",
+      "issuedBy": "D"
+    }
+  ],
+  "API": [
+    {
+      "id": "API-1000",
+      "name": "GET /api/v1/environment",
+      "sourcePath": "backend/app/domains/auth/demo.py:56",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1001",
+      "name": "POST /api/v1/auth/demo",
+      "sourcePath": "backend/app/domains/auth/demo.py:80",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1002",
+      "name": "POST /api/v1/auth/google",
+      "sourcePath": "backend/app/domains/auth/router.py:17",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1003",
+      "name": "POST /api/v1/auth/refresh",
+      "sourcePath": "backend/app/domains/auth/router.py:37",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1004",
+      "name": "POST /api/v1/auth/logout",
+      "sourcePath": "backend/app/domains/auth/router.py:51",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1005",
+      "name": "GET /api/v1/me",
+      "sourcePath": "backend/app/domains/users/router.py:32",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1006",
+      "name": "PATCH /api/v1/me",
+      "sourcePath": "backend/app/domains/users/router.py:39",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1007",
+      "name": "GET /api/v1/me/preferences",
+      "sourcePath": "backend/app/domains/users/router.py:59",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1008",
+      "name": "PATCH /api/v1/me/preferences",
+      "sourcePath": "backend/app/domains/users/router.py:66",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1009",
+      "name": "PUT /api/v1/me/consents/{purpose}",
+      "sourcePath": "backend/app/domains/users/router.py:83",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1010",
+      "name": "GET /api/v1/me/export",
+      "sourcePath": "backend/app/domains/users/router.py:105",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1011",
+      "name": "POST /api/v1/me/delete",
+      "sourcePath": "backend/app/domains/users/router.py:123",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1012",
+      "name": "GET /api/v1/me/location-authorization",
+      "sourcePath": "backend/app/domains/users/router.py:142",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1013",
+      "name": "PUT /api/v1/me/location-authorization",
+      "sourcePath": "backend/app/domains/users/router.py:153",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1014",
+      "name": "GET /api/v1/explore",
+      "sourcePath": "backend/app/domains/discovery/router.py:70",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1015",
+      "name": "GET /api/v1/explore/hidden-gems",
+      "sourcePath": "backend/app/domains/discovery/router.py:160",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1016",
+      "name": "GET /api/v1/destinations",
+      "sourcePath": "backend/app/domains/discovery/router.py:199",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1017",
+      "name": "GET /api/v1/geofences",
+      "sourcePath": "backend/app/domains/discovery/router.py:265",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1018",
+      "name": "GET /api/v1/destinations/{destination_id}/boundary",
+      "sourcePath": "backend/app/domains/discovery/router.py:312",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1019",
+      "name": "GET /api/v1/destinations/{destination_id}",
+      "sourcePath": "backend/app/domains/discovery/router.py:333",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1020",
+      "name": "GET /api/v1/search",
+      "sourcePath": "backend/app/domains/discovery/router.py:347",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1021",
+      "name": "GET /api/v1/local-awareness",
+      "sourcePath": "backend/app/domains/discovery/local_awareness.py:127",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1022",
+      "name": "POST /api/v1/local-awareness",
+      "sourcePath": "backend/app/domains/discovery/local_awareness.py:221",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1023",
+      "name": "PUT /api/v1/local-awareness/{report_id}/vote",
+      "sourcePath": "backend/app/domains/discovery/local_awareness.py:300",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1024",
+      "name": "DELETE /api/v1/local-awareness/{report_id}/vote",
+      "sourcePath": "backend/app/domains/discovery/local_awareness.py:322",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1025",
+      "name": "POST /api/v1/local-awareness/{report_id}/flags",
+      "sourcePath": "backend/app/domains/discovery/local_awareness.py:342",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1026",
+      "name": "DELETE /api/v1/local-awareness/{report_id}",
+      "sourcePath": "backend/app/domains/discovery/local_awareness.py:367",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1027",
+      "name": "POST /api/v1/crowds/observations",
+      "sourcePath": "backend/app/domains/crowds/router.py:68",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1028",
+      "name": "POST /api/v1/crowds/presence",
+      "sourcePath": "backend/app/domains/crowds/router.py:94",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1029",
+      "name": "GET /api/v1/crowds/presence",
+      "sourcePath": "backend/app/domains/crowds/router.py:116",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1030",
+      "name": "GET /api/v1/crowds/conditions",
+      "sourcePath": "backend/app/domains/crowds/router.py:138",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1031",
+      "name": "GET /api/v1/crowds/typical-week",
+      "sourcePath": "backend/app/domains/crowds/router.py:211",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1032",
+      "name": "GET /api/v1/crowds/heatmap",
+      "sourcePath": "backend/app/domains/crowds/router.py:255",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1033",
+      "name": "GET /api/v1/crowds/predictions",
+      "sourcePath": "backend/app/domains/crowds/router.py:346",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1034",
+      "name": "GET /api/v1/quiet-nearby",
+      "sourcePath": "backend/app/domains/crowds/router.py:426",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1035",
+      "name": "GET /api/v1/crowd-alerts",
+      "sourcePath": "backend/app/domains/crowds/router.py:545",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1036",
+      "name": "POST /api/v1/crowd-alerts",
+      "sourcePath": "backend/app/domains/crowds/router.py:574",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1037",
+      "name": "DELETE /api/v1/crowd-alerts/{alert_id}",
+      "sourcePath": "backend/app/domains/crowds/router.py:619",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1038",
+      "name": "POST /api/v1/ingest/crowd-readings",
+      "sourcePath": "backend/app/domains/crowds/router.py:632",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1039",
+      "name": "GET /api/v1/maps/regions",
+      "sourcePath": "backend/app/domains/maps/router.py:102",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1040",
+      "name": "GET /api/v1/maps/regions/{region_id}",
+      "sourcePath": "backend/app/domains/maps/router.py:141",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1041",
+      "name": "GET /api/v1/maps/regions/{region_id}/manifest",
+      "sourcePath": "backend/app/domains/maps/router.py:242",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1042",
+      "name": "GET /api/v1/maps/terrain/manifest",
+      "sourcePath": "backend/app/domains/maps/router.py:258",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1043",
+      "name": "GET /api/v1/maps/files/{token}",
+      "sourcePath": "backend/app/domains/maps/router.py:275",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1044",
+      "name": "GET /api/v1/wishlist",
+      "sourcePath": "backend/app/domains/engagement/router.py:72",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1045",
+      "name": "PUT /api/v1/wishlist/{destination_id}",
+      "sourcePath": "backend/app/domains/engagement/router.py:113",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1046",
+      "name": "DELETE /api/v1/wishlist/{destination_id}",
+      "sourcePath": "backend/app/domains/engagement/router.py:141",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1047",
+      "name": "POST /api/v1/footprints",
+      "sourcePath": "backend/app/domains/engagement/router.py:226",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1048",
+      "name": "GET /api/v1/footprints",
+      "sourcePath": "backend/app/domains/engagement/router.py:282",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1049",
+      "name": "PATCH /api/v1/footprints/{footprint_id}",
+      "sourcePath": "backend/app/domains/engagement/router.py:318",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1050",
+      "name": "DELETE /api/v1/footprints/{footprint_id}",
+      "sourcePath": "backend/app/domains/engagement/router.py:340",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1051",
+      "name": "GET /api/v1/footprints/community",
+      "sourcePath": "backend/app/domains/engagement/router.py:361",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1052",
+      "name": "GET /api/v1/footprints/community/summary",
+      "sourcePath": "backend/app/domains/engagement/router.py:456",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1053",
+      "name": "PUT /api/v1/footprints/{footprint_id}/reactions/{kind}",
+      "sourcePath": "backend/app/domains/engagement/router.py:538",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1054",
+      "name": "DELETE /api/v1/footprints/{footprint_id}/reactions/{kind}",
+      "sourcePath": "backend/app/domains/engagement/router.py:551",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1055",
+      "name": "POST /api/v1/footprints/{footprint_id}/flags",
+      "sourcePath": "backend/app/domains/engagement/router.py:566",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1056",
+      "name": "POST /api/v1/media",
+      "sourcePath": "backend/app/domains/media/router.py:43",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1057",
+      "name": "GET /api/v1/media/{media_id}",
+      "sourcePath": "backend/app/domains/media/router.py:74",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1058",
+      "name": "GET /api/v1/notifications",
+      "sourcePath": "backend/app/domains/notifications/router.py:68",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1059",
+      "name": "POST /api/v1/notifications/{notification_id}/read",
+      "sourcePath": "backend/app/domains/notifications/router.py:106",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1060",
+      "name": "POST /api/v1/notifications/read-all",
+      "sourcePath": "backend/app/domains/notifications/router.py:119",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1061",
+      "name": "GET /api/v1/notifications/preferences",
+      "sourcePath": "backend/app/domains/notifications/router.py:130",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1062",
+      "name": "PATCH /api/v1/notifications/preferences",
+      "sourcePath": "backend/app/domains/notifications/router.py:142",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1063",
+      "name": "PUT /api/v1/devices/push-token",
+      "sourcePath": "backend/app/domains/notifications/router.py:156",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1064",
+      "name": "DELETE /api/v1/devices/push-token",
+      "sourcePath": "backend/app/domains/notifications/router.py:178",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1065",
+      "name": "GET /api/v1/support/contact",
+      "sourcePath": "backend/app/domains/support/router.py:45",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1066",
+      "name": "POST /api/v1/support",
+      "sourcePath": "backend/app/domains/support/router.py:55",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1067",
+      "name": "GET /api/v1/plans",
+      "sourcePath": "backend/app/domains/billing/router.py:44",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1068",
+      "name": "GET /api/v1/entitlements",
+      "sourcePath": "backend/app/domains/billing/router.py:89",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1069",
+      "name": "GET /api/v1/entitlements/keys",
+      "sourcePath": "backend/app/domains/billing/router.py:100",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1070",
+      "name": "POST /api/v1/billing/verify",
+      "sourcePath": "backend/app/domains/billing/router.py:110",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1071",
+      "name": "POST /api/v1/billing/webhooks/{provider}",
+      "sourcePath": "backend/app/domains/billing/router.py:167",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1072",
+      "name": "GET /api/v1/creators/rewards/catalogue",
+      "sourcePath": "backend/app/domains/creators/catalogue.py:149",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1073",
+      "name": "POST /api/v1/creators/rewards/orders",
+      "sourcePath": "backend/app/domains/creators/catalogue.py:165",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1074",
+      "name": "GET /api/v1/creators/me",
+      "sourcePath": "backend/app/domains/creators/router.py:166",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1075",
+      "name": "POST /api/v1/creators/applications",
+      "sourcePath": "backend/app/domains/creators/router.py:191",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1076",
+      "name": "GET /api/v1/creators/applications",
+      "sourcePath": "backend/app/domains/creators/router.py:236",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1077",
+      "name": "POST /api/v1/creators/applications/{application_id}/withdraw",
+      "sourcePath": "backend/app/domains/creators/router.py:248",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1078",
+      "name": "POST /api/v1/creators/referrals",
+      "sourcePath": "backend/app/domains/creators/router.py:265",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1079",
+      "name": "GET /api/v1/creators/referrals",
+      "sourcePath": "backend/app/domains/creators/router.py:282",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1080",
+      "name": "GET /api/v1/creators/rewards",
+      "sourcePath": "backend/app/domains/creators/router.py:334",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1081",
+      "name": "GET /api/v1/internal/admin/rewards/orders/{order_id}/production",
+      "sourcePath": "backend/app/domains/creators/catalogue.py:264",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1082",
+      "name": "PATCH /api/v1/internal/admin/rewards/orders/{order_id}",
+      "sourcePath": "backend/app/domains/creators/catalogue.py:287",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1083",
+      "name": "GET /api/v1/internal/admin/creators/applications",
+      "sourcePath": "backend/app/domains/admin/router.py:75",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1084",
+      "name": "POST /api/v1/internal/admin/creators/applications/{application_id}/approve",
+      "sourcePath": "backend/app/domains/admin/router.py:98",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1085",
+      "name": "POST /api/v1/internal/admin/creators/applications/{application_id}/reject",
+      "sourcePath": "backend/app/domains/admin/router.py:111",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1086",
+      "name": "POST /api/v1/internal/admin/creators/{creator_id}/end",
+      "sourcePath": "backend/app/domains/admin/router.py:125",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1087",
+      "name": "PATCH /api/v1/internal/admin/creators/programme",
+      "sourcePath": "backend/app/domains/admin/router.py:144",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1088",
+      "name": "GET /api/v1/internal/admin/creators/rewards",
+      "sourcePath": "backend/app/domains/admin/router.py:168",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1089",
+      "name": "POST /api/v1/internal/admin/creators/rewards/{eligibility_id}/review",
+      "sourcePath": "backend/app/domains/admin/router.py:186",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1090",
+      "name": "GET /api/v1/internal/admin/abuse/referrals",
+      "sourcePath": "backend/app/domains/admin/router.py:216",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1091",
+      "name": "GET /api/v1/internal/admin/abuse/local-awareness",
+      "sourcePath": "backend/app/domains/admin/router.py:251",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1092",
+      "name": "POST /api/v1/internal/admin/abuse/local-awareness/{report_id}",
+      "sourcePath": "backend/app/domains/admin/router.py:265",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1093",
+      "name": "PATCH /api/v1/internal/admin/destinations/{destination_id}",
+      "sourcePath": "backend/app/domains/admin/router.py:293",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1094",
+      "name": "GET /api/v1/internal/admin/destinations/integrity",
+      "sourcePath": "backend/app/domains/admin/router.py:323",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1095",
+      "name": "GET /api/v1/internal/admin/providers",
+      "sourcePath": "backend/app/domains/admin/router.py:348",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1096",
+      "name": "POST /api/v1/internal/admin/billing/plan-products",
+      "sourcePath": "backend/app/domains/admin/router.py:375",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1097",
+      "name": "GET /api/v1/internal/admin/billing/reconciliation",
+      "sourcePath": "backend/app/domains/admin/router.py:407",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1098",
+      "name": "POST /api/v1/internal/admin/billing/reconcile",
+      "sourcePath": "backend/app/domains/admin/router.py:424",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1099",
+      "name": "POST /api/v1/internal/admin/entitlements/grant",
+      "sourcePath": "backend/app/domains/admin/router.py:440",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1100",
+      "name": "POST /api/v1/internal/admin/data-sources",
+      "sourcePath": "backend/app/domains/admin/router.py:487",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1101",
+      "name": "POST /api/v1/internal/admin/maps/regions",
+      "sourcePath": "backend/app/domains/admin/router.py:521",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1102",
+      "name": "POST /api/v1/internal/admin/maps/packages",
+      "sourcePath": "backend/app/domains/admin/router.py:594",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1103",
+      "name": "POST /api/v1/internal/admin/maps/packages/{package_id}/publish",
+      "sourcePath": "backend/app/domains/admin/router.py:658",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1104",
+      "name": "POST /api/v1/internal/admin/ingestion/wikidata",
+      "sourcePath": "backend/app/domains/admin/router.py:687",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1105",
+      "name": "GET /api/v1/internal/admin/media",
+      "sourcePath": "backend/app/domains/admin/router.py:721",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1106",
+      "name": "GET /api/v1/internal/admin/media/{media_id}/file",
+      "sourcePath": "backend/app/domains/admin/router.py:749",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1107",
+      "name": "POST /api/v1/internal/admin/media/{media_id}",
+      "sourcePath": "backend/app/domains/admin/router.py:765",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1108",
+      "name": "GET /api/v1/internal/admin/abuse/footprints",
+      "sourcePath": "backend/app/domains/admin/router.py:789",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1109",
+      "name": "POST /api/v1/internal/admin/abuse/footprints/{footprint_id}",
+      "sourcePath": "backend/app/domains/admin/router.py:803",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1110",
+      "name": "GET /api/v1/internal/admin/diagnostics",
+      "sourcePath": "backend/app/domains/admin/router.py:831",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1111",
+      "name": "GET /api/v1/internal/admin/besttime/usage",
+      "sourcePath": "backend/app/domains/admin/router.py:862",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1112",
+      "name": "POST /api/v1/internal/admin/besttime/reconcile",
+      "sourcePath": "backend/app/domains/admin/router.py:870",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1113",
+      "name": "GET /healthz",
+      "sourcePath": "backend/app/main.py:99",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1114",
+      "name": "GET /readyz",
+      "sourcePath": "backend/app/main.py:103",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1115",
+      "name": "GET/HEAD /api/v1/openapi.json",
+      "sourcePath": "backend/app/main.py:60",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1116",
+      "name": "GET/HEAD /docs",
+      "sourcePath": "backend/app/main.py:60",
+      "issuedBy": "B"
+    },
+    {
+      "id": "API-1117",
+      "name": "GET/HEAD /docs/oauth2-redirect",
+      "sourcePath": "backend/app/main.py:60",
+      "issuedBy": "B"
+    }
+  ],
+  "DTO": [
+    {
+      "id": "DTO-500",
+      "name": "AlertCreateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:166",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-501",
+      "name": "AlertSubscriptionDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:173",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-502",
+      "name": "ApplicationCreateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:145",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-503",
+      "name": "ApplicationDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:132",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-504",
+      "name": "AvailabilityStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:176",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-505",
+      "name": "BBoxDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:68",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-506",
+      "name": "BestTimeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:103",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-507",
+      "name": "BoundaryInfoDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:175",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-508",
+      "name": "CommunityFootprintDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:95",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-509",
+      "name": "CommunityFootprintPageDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:112",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-510",
+      "name": "CommunityPresenceDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:145",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-511",
+      "name": "CommunitySummaryDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:128",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-512",
+      "name": "ConditionsResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:9",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-513",
+      "name": "ConsentDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:103",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-514",
+      "name": "ConsentUpdateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:112",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-515",
+      "name": "ContactInfoDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:77",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-516",
+      "name": "CreatorMeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:180",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-517",
+      "name": "CreatorProfileDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:158",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-518",
+      "name": "CrowdConditionDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:146",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-519",
+      "name": "DataExportDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:120",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-520",
+      "name": "DeleteAccountRequestDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:129",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-521",
+      "name": "DeleteAccountResultDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:142",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-522",
+      "name": "DemoAccountInfoDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnvironmentMediaDtos.kt:27",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-523",
+      "name": "DemoSignInRequestDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnvironmentMediaDtos.kt:35",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-524",
+      "name": "DestinationBoundaryDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:191",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-525",
+      "name": "DestinationDetailDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:74",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-526",
+      "name": "DestinationPageDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:33",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-527",
+      "name": "DestinationSummaryDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:11",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-528",
+      "name": "DiscoveryAttributionDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:95",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-529",
+      "name": "EligibilityDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:236",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-530",
+      "name": "EntitlementOutDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:58",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-531",
+      "name": "EntitlementsResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:70",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-532",
+      "name": "EnvironmentInfoDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnvironmentMediaDtos.kt:15",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-533",
+      "name": "ErrorResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:23",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-534",
+      "name": "ExploreResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:116",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-535",
+      "name": "ExploreSectionDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:106",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-536",
+      "name": "FeaturesDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:50",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-537",
+      "name": "FieldErrorDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:32",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-538",
+      "name": "FlagRequestDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:104",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-539",
+      "name": "FootprintCreateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:63",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-540",
+      "name": "FootprintDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:33",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-541",
+      "name": "FootprintFlagRequestDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnvironmentMediaDtos.kt:56",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-542",
+      "name": "FootprintPageDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:52",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-543",
+      "name": "FootprintUpdateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:84",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-544",
+      "name": "FreshnessDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:85",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-545",
+      "name": "GeoPointDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:59",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-546",
+      "name": "GeofenceCellResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:81",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-547",
+      "name": "GeofenceVenueDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:91",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-548",
+      "name": "GoogleSignInRequestDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:11",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-549",
+      "name": "HeatCellDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:18",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-550",
+      "name": "HeatmapResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:28",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-551",
+      "name": "HttpValidationErrorDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:41",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-552",
+      "name": "JwkDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:88",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-553",
+      "name": "JwksDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:99",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-554",
+      "name": "LedgerEntryDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:225",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-555",
+      "name": "LocalAwarenessAuthorDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:19",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-556",
+      "name": "LocalAwarenessCategoryItemDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:12",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-557",
+      "name": "LocalAwarenessCreateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:76",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-558",
+      "name": "LocalAwarenessFeedDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:57",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-559",
+      "name": "LocalAwarenessItemDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:34",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-560",
+      "name": "LocalAwarenessVotesDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:25",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-561",
+      "name": "LocationAuthorizationDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:149",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-562",
+      "name": "LocationAuthorizationUpdateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:162",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-563",
+      "name": "ManifestAssetDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:61",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-564",
+      "name": "MapAttributionDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:112",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-565",
+      "name": "MapRegionDetailDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:37",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-566",
+      "name": "MapRegionDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:23",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-567",
+      "name": "MeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:57",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-568",
+      "name": "MeUpdateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:76",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-569",
+      "name": "MediaOutDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnvironmentMediaDtos.kt:42",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-570",
+      "name": "MoneyDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:77",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-571",
+      "name": "MonitoringCircleDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:105",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-572",
+      "name": "NavigationDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:64",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-573",
+      "name": "NotificationOutDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:12",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-574",
+      "name": "NotificationPageDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:26",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-575",
+      "name": "NotificationPrefsDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:34",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-576",
+      "name": "NotificationPrefsUpdateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:48",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-577",
+      "name": "OfflinePolicyDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:76",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-578",
+      "name": "OpeningHoursDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:52",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-579",
+      "name": "OsmObjectRefDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:165",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-580",
+      "name": "PackageManifestDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:85",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-581",
+      "name": "PackageSummaryDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:10",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-582",
+      "name": "PhotoDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:120",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-583",
+      "name": "PlaceRefDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:132",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-584",
+      "name": "PlanOutDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:20",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-585",
+      "name": "PlansResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:41",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-586",
+      "name": "PredictionResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:111",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-587",
+      "name": "PredictionWindowDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:94",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-588",
+      "name": "PreferencesDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:83",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-589",
+      "name": "PreferencesUpdateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:94",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-590",
+      "name": "PresenceEventInDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:124",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-591",
+      "name": "PresenceEventResultDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:135",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-592",
+      "name": "PresencePolicyDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:112",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-593",
+      "name": "ProgrammeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:168",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-594",
+      "name": "ProviderHeatCellDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:37",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-595",
+      "name": "ProviderProductDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:11",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-596",
+      "name": "PushTokenInDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:62",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-597",
+      "name": "QuietAlternativeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:137",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-598",
+      "name": "QuietNearbyResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:153",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-599",
+      "name": "QuietReasonDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:130",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-600",
+      "name": "ReactionCountsDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:137",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-601",
+      "name": "ReferralAppliedDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:196",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-602",
+      "name": "ReferralApplyDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:189",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-603",
+      "name": "ReferralItemDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:205",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-604",
+      "name": "ReferralStatsDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:213",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-605",
+      "name": "RefreshRequestDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:21",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-606",
+      "name": "RegionPageDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:53",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-607",
+      "name": "RewardCatalogueDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/RewardCatalogueDtos.kt:8",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-608",
+      "name": "RewardDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/RewardCatalogueDtos.kt:12",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-609",
+      "name": "RewardHistoryDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/RewardCatalogueDtos.kt:16",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-610",
+      "name": "RewardOrderDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/RewardCatalogueDtos.kt:21",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-611",
+      "name": "RewardsDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:246",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-612",
+      "name": "SearchResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:137",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-613",
+      "name": "SearchResultDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:127",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-614",
+      "name": "SignInResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:29",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-615",
+      "name": "SupportCreateDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:85",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-616",
+      "name": "SupportCreatedDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:98",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-617",
+      "name": "TagCountDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:120",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-618",
+      "name": "TerrainManifestResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:110",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-619",
+      "name": "TokenPairDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:43",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-620",
+      "name": "TypicalDayDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:67",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-621",
+      "name": "TypicalHourDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:80",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-622",
+      "name": "TypicalNowDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:166",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-623",
+      "name": "TypicalOpeningDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:87",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-624",
+      "name": "TypicalWeekResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:49",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-625",
+      "name": "ValidationErrorDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:47",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-626",
+      "name": "VenueInfoDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:147",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-627",
+      "name": "VerifyPurchaseRequestDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:106",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-628",
+      "name": "VerifyPurchaseResponseDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:122",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-629",
+      "name": "VoteRequestDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:97",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-630",
+      "name": "WeeklyHoursDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:43",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-631",
+      "name": "WishlistEntryDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:13",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-632",
+      "name": "WishlistPageDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:22",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-633",
+      "name": "AlertTriggerDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:68",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-634",
+      "name": "AppearanceDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:288",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-635",
+      "name": "ApplicationStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:356",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-636",
+      "name": "AssetRoleDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:244",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-637",
+      "name": "AudienceRangeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:375",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-638",
+      "name": "AuthorizationStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:455",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-639",
+      "name": "AvailabilityDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:259",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-640",
+      "name": "BoundaryDetailDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:534",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-641",
+      "name": "BoundaryQualityDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:208",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-642",
+      "name": "BoundaryTypeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:526",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-643",
+      "name": "CommunityPresenceReasonDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:59",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-644",
+      "name": "CommunityPresenceStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:52",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-645",
+      "name": "CommunitySortDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:201",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-646",
+      "name": "ConfidenceDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:28",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-647",
+      "name": "ConsentPurposeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:266",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-648",
+      "name": "ContributorBandDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:66",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-649",
+      "name": "CreatorApplicationStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:364",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-650",
+      "name": "CreatorStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:383",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-651",
+      "name": "CrowdBasisDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:50",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-652",
+      "name": "CrowdLevelDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:20",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-653",
+      "name": "CrowdSourceDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:35",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-654",
+      "name": "CrowdStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:12",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-655",
+      "name": "DemoAccountKeyDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:427",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-656",
+      "name": "DistanceUnitDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:295",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-657",
+      "name": "EligibilityStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:390",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-658",
+      "name": "EntitlementCheckDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:251",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-659",
+      "name": "EntitlementSourceDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:333",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-660",
+      "name": "EntitlementStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:340",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-661",
+      "name": "EnvironmentModeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:420",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-662",
+      "name": "ExperienceTagDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:178",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-663",
+      "name": "ExploreSectionKeyDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:115",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-664",
+      "name": "FlagReasonDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:170",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-665",
+      "name": "FootprintFlagReasonDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:448",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-666",
+      "name": "FootprintVisibilityDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:193",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-667",
+      "name": "HeatCellStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:60",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-668",
+      "name": "HiddenGemsAccessDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:129",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-669",
+      "name": "LedgerReasonDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:397",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-670",
+      "name": "LocalAwarenessCategoryDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:159",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-671",
+      "name": "LocationPurposeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:466",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-672",
+      "name": "MarketDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:326",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-673",
+      "name": "MediaPurposeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:434",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-674",
+      "name": "MediaStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:441",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-675",
+      "name": "NotificationTypeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:302",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-676",
+      "name": "OpeningHoursStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:152",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-677",
+      "name": "OsmRoleDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:550",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-678",
+      "name": "OsmTypeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:542",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-679",
+      "name": "PackageKindDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:215",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-680",
+      "name": "PaymentProviderDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:413",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-681",
+      "name": "PlanKindDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:319",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-682",
+      "name": "PredictionStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:75",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-683",
+      "name": "PresenceAccuracyBandDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:38",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-684",
+      "name": "PresenceBoundaryConfidenceDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:20",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-685",
+      "name": "PresenceBoundaryTypeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:13",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-686",
+      "name": "PresenceEventTypeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:31",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-687",
+      "name": "PresenceFreshnessDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:73",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-688",
+      "name": "PresenceResultStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:45",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-689",
+      "name": "PurchaseResultDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:348",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-690",
+      "name": "QuietAvailabilityDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:97",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-691",
+      "name": "QuietReasonCodeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:89",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-692",
+      "name": "QuietVerificationDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:82",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-693",
+      "name": "RankingBasisDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:122",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-694",
+      "name": "ReactionKindDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:186",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-695",
+      "name": "ReferralStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:405",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-696",
+      "name": "RewardCodeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/RewardCatalogueDtos.kt:25",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-697",
+      "name": "RoleDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:274",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-698",
+      "name": "SearchResultTypeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:145",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-699",
+      "name": "SearchTypeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:137",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-700",
+      "name": "SectionAvailabilityStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:104",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-701",
+      "name": "StickerDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:475",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-702",
+      "name": "SupportCategoryDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:310",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-703",
+      "name": "TierDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:223",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-704",
+      "name": "TileEncodingDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:237",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-705",
+      "name": "TileTypeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:230",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-706",
+      "name": "TravelThemeDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:281",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-707",
+      "name": "TypicalWeekStatusDto",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:43",
+      "issuedBy": "A"
+    },
+    {
+      "id": "DTO-1000",
+      "name": "AdminApplication",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1001",
+      "name": "AlertCreate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1002",
+      "name": "AlertSubscription",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1003",
+      "name": "Application",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1004",
+      "name": "ApplicationCreate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1005",
+      "name": "AssetIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1006",
+      "name": "Availability",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1007",
+      "name": "BBox",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1008",
+      "name": "BestTime",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1009",
+      "name": "Body_uploadPhoto",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1010",
+      "name": "BoundaryInfo",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1011",
+      "name": "Catalogue",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1012",
+      "name": "CommunityFootprint",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1013",
+      "name": "CommunityFootprintPage",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1014",
+      "name": "CommunityPresence",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1015",
+      "name": "CommunitySummary",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1016",
+      "name": "ConditionsResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1017",
+      "name": "Consent",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1018",
+      "name": "ConsentUpdate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1019",
+      "name": "ContactInfo",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1020",
+      "name": "CreatorMe",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1021",
+      "name": "CreatorProfile",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1022",
+      "name": "CrowdCondition",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1023",
+      "name": "DataExport",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1024",
+      "name": "Decision",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1025",
+      "name": "DeleteAccountRequest",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1026",
+      "name": "DeleteAccountResult",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1027",
+      "name": "DemoAccountInfo",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1028",
+      "name": "DemoSignInRequest",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1029",
+      "name": "DestinationAdminUpdate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1030",
+      "name": "DestinationBoundary",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1031",
+      "name": "DestinationDetail",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1032",
+      "name": "DestinationPage",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1033",
+      "name": "DestinationSummary",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1034",
+      "name": "Eligibility",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1035",
+      "name": "EndCreator",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1036",
+      "name": "EntitlementOut",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1037",
+      "name": "EntitlementsResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1038",
+      "name": "EnvironmentInfo",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1039",
+      "name": "ErrorResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1040",
+      "name": "ExploreResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1041",
+      "name": "ExploreSection",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1042",
+      "name": "Features",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1043",
+      "name": "FieldError",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1044",
+      "name": "FlagRequest",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1045",
+      "name": "Footprint",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1046",
+      "name": "FootprintCreate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1047",
+      "name": "FootprintFlagRequest",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1048",
+      "name": "FootprintPage",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1049",
+      "name": "FootprintUpdate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1050",
+      "name": "Freshness",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1051",
+      "name": "GeoPoint",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1052",
+      "name": "GeofenceCellResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1053",
+      "name": "GeofenceVenue",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1054",
+      "name": "GoogleSignInRequest",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1055",
+      "name": "GrantIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1056",
+      "name": "HTTPValidationError",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1057",
+      "name": "HeatCell",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1058",
+      "name": "HeatmapResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1059",
+      "name": "History",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1060",
+      "name": "IngestIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1061",
+      "name": "Item",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1062",
+      "name": "Jwk",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1063",
+      "name": "Jwks",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1064",
+      "name": "LedgerEntry",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1065",
+      "name": "LocalAwarenessAuthor",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1066",
+      "name": "LocalAwarenessCategory",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1067",
+      "name": "LocalAwarenessCreate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1068",
+      "name": "LocalAwarenessFeed",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1069",
+      "name": "LocalAwarenessItem",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1070",
+      "name": "LocalAwarenessVotes",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1071",
+      "name": "LocationAuthorization",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1072",
+      "name": "LocationAuthorizationUpdate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1073",
+      "name": "ManifestAsset",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1074",
+      "name": "MapRegion",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1075",
+      "name": "MapRegionDetail",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1076",
+      "name": "Me",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1077",
+      "name": "MeUpdate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1078",
+      "name": "MediaModeration",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1079",
+      "name": "MediaOut",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1080",
+      "name": "Moderate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1081",
+      "name": "Money",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1082",
+      "name": "MonitoringCircle",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1083",
+      "name": "Navigation",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1084",
+      "name": "NotificationOut",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1085",
+      "name": "NotificationPage",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1086",
+      "name": "NotificationPrefs",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1087",
+      "name": "NotificationPrefsUpdate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1088",
+      "name": "ObservationBatch",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1089",
+      "name": "ObservationIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1090",
+      "name": "ObservationResult",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1091",
+      "name": "OfflinePolicy",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1092",
+      "name": "Ok",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1093",
+      "name": "OpeningHours",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1094",
+      "name": "OsmObjectRef",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1095",
+      "name": "PackageIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1096",
+      "name": "PackageManifest",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1097",
+      "name": "PackageSummary",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1098",
+      "name": "Photo",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1099",
+      "name": "PlaceRef",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1100",
+      "name": "PlanOut",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1101",
+      "name": "PlanProductIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1102",
+      "name": "PlansResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1103",
+      "name": "PredictionResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1104",
+      "name": "PredictionWindow",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1105",
+      "name": "Preferences",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1106",
+      "name": "PreferencesUpdate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1107",
+      "name": "PresenceEventIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1108",
+      "name": "PresenceEventResult",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1109",
+      "name": "PresencePolicy",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1110",
+      "name": "Programme",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1111",
+      "name": "ProgrammeUpdate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1112",
+      "name": "ProviderHeatCell",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1113",
+      "name": "ProviderProduct",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1114",
+      "name": "PubSubMessage",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1115",
+      "name": "PubSubPush",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1116",
+      "name": "PushTokenIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1117",
+      "name": "QuietAlternative",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1118",
+      "name": "QuietNearbyResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1119",
+      "name": "QuietReason",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1120",
+      "name": "ReactionCounts",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1121",
+      "name": "ReferralApplied",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1122",
+      "name": "ReferralApply",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1123",
+      "name": "ReferralItem",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1124",
+      "name": "ReferralStats",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1125",
+      "name": "RefreshRequest",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1126",
+      "name": "RegionIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1127",
+      "name": "RegionPage",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1128",
+      "name": "RequestOrder",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1129",
+      "name": "RewardReview",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1130",
+      "name": "Rewards",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1131",
+      "name": "SearchResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1132",
+      "name": "SearchResult",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1133",
+      "name": "SignInResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1134",
+      "name": "SourceIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1135",
+      "name": "SourceReadingBatch",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1136",
+      "name": "SourceReadingIn",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1137",
+      "name": "SupportCreate",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1138",
+      "name": "SupportCreated",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1139",
+      "name": "TagCount",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1140",
+      "name": "TerrainManifestResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1141",
+      "name": "TokenPair",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1142",
+      "name": "TypicalDay",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1143",
+      "name": "TypicalHour",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1144",
+      "name": "TypicalNow",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1145",
+      "name": "TypicalOpening",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1146",
+      "name": "TypicalWeekResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1147",
+      "name": "Update",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1148",
+      "name": "ValidationError",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1149",
+      "name": "VenueInfo",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1150",
+      "name": "VerifyPurchaseRequest",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1151",
+      "name": "VerifyPurchaseResponse",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1152",
+      "name": "VoteRequest",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1153",
+      "name": "WeeklyHours",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1154",
+      "name": "WishlistEntry",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1155",
+      "name": "WishlistPage",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1156",
+      "name": "app__domains__discovery__schemas__Attribution",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DTO-1157",
+      "name": "app__domains__maps__schemas__Attribution",
+      "sourcePath": "contracts/openapi.yaml",
+      "issuedBy": "B"
+    }
+  ],
+  "DB": [
+    {
+      "id": "DB-1500",
+      "name": "public.audit_events",
+      "sourcePath": "backend/app/core/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1501",
+      "name": "public.auth_identities",
+      "sourcePath": "backend/app/domains/users/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1502",
+      "name": "public.auth_sessions",
+      "sourcePath": "backend/app/domains/users/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1503",
+      "name": "public.besttime_balance_snapshots",
+      "sourcePath": "backend/app/domains/crowds/besttime/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1504",
+      "name": "public.besttime_budget_alerts",
+      "sourcePath": "backend/app/domains/crowds/besttime/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1505",
+      "name": "public.besttime_counters",
+      "sourcePath": "backend/app/domains/crowds/besttime/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1506",
+      "name": "public.besttime_demand_daily",
+      "sourcePath": "backend/app/domains/crowds/besttime/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1507",
+      "name": "public.besttime_inflight",
+      "sourcePath": "backend/app/domains/crowds/besttime/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1508",
+      "name": "public.besttime_usage",
+      "sourcePath": "backend/app/domains/crowds/besttime/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1509",
+      "name": "public.besttime_venue_mappings",
+      "sourcePath": "backend/app/domains/crowds/besttime/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1510",
+      "name": "public.besttime_venues",
+      "sourcePath": "backend/app/domains/crowds/besttime/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1511",
+      "name": "public.billing_events",
+      "sourcePath": "backend/app/domains/billing/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1512",
+      "name": "public.creator_applications",
+      "sourcePath": "backend/app/domains/creators/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1513",
+      "name": "public.creator_programme",
+      "sourcePath": "backend/app/domains/creators/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1514",
+      "name": "public.creator_reward_eligibility",
+      "sourcePath": "backend/app/domains/creators/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1515",
+      "name": "public.creators",
+      "sourcePath": "backend/app/domains/creators/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1516",
+      "name": "public.crowd_aggregates",
+      "sourcePath": "backend/app/domains/crowds/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1517",
+      "name": "public.crowd_alert_subscriptions",
+      "sourcePath": "backend/app/domains/crowds/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1518",
+      "name": "public.crowd_conditions",
+      "sourcePath": "backend/app/domains/crowds/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1519",
+      "name": "public.crowd_prediction_models",
+      "sourcePath": "backend/app/domains/crowds/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1520",
+      "name": "public.crowd_predictions",
+      "sourcePath": "backend/app/domains/crowds/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1521",
+      "name": "public.crowd_source_readings",
+      "sourcePath": "backend/app/domains/crowds/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1522",
+      "name": "public.data_sources",
+      "sourcePath": "backend/app/core/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1523",
+      "name": "public.deployment_marker",
+      "sourcePath": "backend/app/core/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1524",
+      "name": "public.destination_categories",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1525",
+      "name": "public.destination_osm_refs",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1526",
+      "name": "public.destination_photos",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1527",
+      "name": "public.destinations",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1528",
+      "name": "public.entitlements",
+      "sourcePath": "backend/app/domains/billing/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1529",
+      "name": "public.footprint_flags",
+      "sourcePath": "backend/app/domains/engagement/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1530",
+      "name": "public.footprint_reactions",
+      "sourcePath": "backend/app/domains/engagement/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1531",
+      "name": "public.footprints",
+      "sourcePath": "backend/app/domains/engagement/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1532",
+      "name": "public.idempotency_keys",
+      "sourcePath": "backend/app/core/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1533",
+      "name": "public.jobs",
+      "sourcePath": "backend/app/core/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1534",
+      "name": "public.local_awareness_categories",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1535",
+      "name": "public.local_awareness_flags",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1536",
+      "name": "public.local_awareness_reports",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1537",
+      "name": "public.local_awareness_votes",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1538",
+      "name": "public.map_package_assets",
+      "sourcePath": "backend/app/domains/maps/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1539",
+      "name": "public.map_packages",
+      "sourcePath": "backend/app/domains/maps/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1540",
+      "name": "public.map_regions",
+      "sourcePath": "backend/app/domains/maps/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1541",
+      "name": "public.media_uploads",
+      "sourcePath": "backend/app/core/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1542",
+      "name": "public.notification_preferences",
+      "sourcePath": "backend/app/domains/notifications/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1543",
+      "name": "public.notifications",
+      "sourcePath": "backend/app/domains/notifications/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1544",
+      "name": "public.places",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1545",
+      "name": "public.plan_provider_products",
+      "sourcePath": "backend/app/domains/billing/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1546",
+      "name": "public.plans",
+      "sourcePath": "backend/app/domains/billing/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1547",
+      "name": "public.points_ledger",
+      "sourcePath": "backend/app/domains/creators/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1548",
+      "name": "public.purchases",
+      "sourcePath": "backend/app/domains/billing/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1549",
+      "name": "public.push_deliveries",
+      "sourcePath": "backend/app/domains/notifications/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1550",
+      "name": "public.push_tokens",
+      "sourcePath": "backend/app/domains/notifications/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1551",
+      "name": "public.referral_attributions",
+      "sourcePath": "backend/app/domains/creators/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1552",
+      "name": "public.refresh_tokens",
+      "sourcePath": "backend/app/domains/users/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1553",
+      "name": "public.reward_catalogue",
+      "sourcePath": "backend/migrations/versions (0006)",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1554",
+      "name": "public.reward_events",
+      "sourcePath": "backend/migrations/versions (0006)",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1555",
+      "name": "public.reward_orders",
+      "sourcePath": "backend/migrations/versions (0006)",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1556",
+      "name": "public.service_api_keys",
+      "sourcePath": "backend/app/core/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1557",
+      "name": "public.support_requests",
+      "sourcePath": "backend/app/domains/support/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1558",
+      "name": "public.timezone_areas",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1559",
+      "name": "public.used_id_tokens",
+      "sourcePath": "backend/app/domains/users/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1560",
+      "name": "public.user_consents",
+      "sourcePath": "backend/app/domains/users/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1561",
+      "name": "public.user_preferences",
+      "sourcePath": "backend/app/domains/users/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1562",
+      "name": "public.user_roles",
+      "sourcePath": "backend/app/domains/users/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1563",
+      "name": "public.users",
+      "sourcePath": "backend/app/domains/users/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1564",
+      "name": "public.venue_ingestion_runs",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1565",
+      "name": "public.wishlist_items",
+      "sourcePath": "backend/app/domains/engagement/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1566",
+      "name": "sensitive.contributor_secret_epoch",
+      "sourcePath": "backend/app/domains/crowds/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1567",
+      "name": "sensitive.crowd_observations",
+      "sourcePath": "backend/app/domains/crowds/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1568",
+      "name": "sensitive.presence_events",
+      "sourcePath": "backend/app/domains/crowds/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "DB-1569",
+      "name": "sensitive.venue_presence",
+      "sourcePath": "backend/app/domains/crowds/models.py",
+      "issuedBy": "C"
+    }
+  ],
   "CONTRACT": [],
-  "DEP": [],
-  "FINDING": [],
+  "DEP": [
+    {
+      "id": "DEP-1000",
+      "name": "PostgreSQL/PostGIS",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1001",
+      "name": "Google JWKS (sign-in)",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1002",
+      "name": "Google Play Developer API",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1003",
+      "name": "Google Pub/Sub RTDN",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1004",
+      "name": "Firebase Cloud Messaging",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1005",
+      "name": "BestTime",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1006",
+      "name": "S3-compatible object storage (R2)",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1007",
+      "name": "Local filesystem storage",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1008",
+      "name": "Redis (optional)",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1009",
+      "name": "Wikidata SPARQL",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1010",
+      "name": "Wikimedia Commons",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1011",
+      "name": "OSM Nominatim",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1012",
+      "name": "Geofabrik OSM extracts",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1013",
+      "name": "timezone-boundary-builder",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1014",
+      "name": "Protomaps builds + pmtiles CLI",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "DEP-1015",
+      "name": "Mapterhorn terrain",
+      "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md",
+      "issuedBy": "B"
+    }
+  ],
+  "FINDING": [
+    {
+      "id": "FINDING-500",
+      "name": "A manually chosen area can never be cleared, so device location is never used again",
+      "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt:143",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-501",
+      "name": "Discovery screens never ask for location permission; returning users on a new install are never asked",
+      "sourcePath": "android/feature/onboarding/src/main/kotlin/com/rova/feature/onboarding/IntroViewModel.kt:43",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-502",
+      "name": "Terms of Service and Privacy Policy cannot be opened anywhere in the app",
+      "sourcePath": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt:128",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-503",
+      "name": "Consents are recorded against a placeholder policy version 'pending-b13'",
+      "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt:231",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-504",
+      "name": "Refer a Friend cannot be completed: no code for normal users and no way to enter a code",
+      "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt:37",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-505",
+      "name": "Push notifications are not implemented, but the app requests permission and offers push and crowd alerts",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt:172",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-506",
+      "name": "ROVA Plus advertises 'Advanced 3D terrain' but Plus users are told it is unavailable",
+      "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt:143",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-507",
+      "name": "Live builds have no billing implementation, so ROVA Plus cannot be bought",
+      "sourcePath": "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt:44",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-508",
+      "name": "Android cannot show community profiles or travel posts that the seeding plan assumes",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:95",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-509",
+      "name": "Live build configuration is empty; without it no user can get past sign-in",
+      "sourcePath": "android/app/build.gradle.kts:102",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-510",
+      "name": "Explore shows no destinations; the server's 'discover' section is rendered nowhere",
+      "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt:157",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-511",
+      "name": "Quiet Nearby's hero depends only on nearby_favourites",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:215",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-512",
+      "name": "Uploaded photos fail to load for their owner while pending: images are fetched without a token",
+      "sourcePath": "android/app/src/main/kotlin/com/rova/app/RovaApplication.kt:39",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-513",
+      "name": "Estimated and predicted crowd values appear unqualified on the Quiet Nearby hero and cards",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt:77",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-514",
+      "name": "Crowd values can stay 'current' on screen after they expire or after backgrounding",
+      "sourcePath": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt:124",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-515",
+      "name": "Opening status can be shown from a days-old cached copy",
+      "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:429",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-516",
+      "name": "Saved places never show crowd level or distance",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt:282",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-517",
+      "name": "Saved places are not synced after sign-in until a list screen is opened",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/sync/DataSync.kt:50",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-518",
+      "name": "Account theme and appearance are uploaded but never read back",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt:95",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-519",
+      "name": "OS location-permission changes are never reported to the server",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt:129",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-521",
+      "name": "Community, Local Awareness and inbox lists cannot be refreshed while they stay open",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt:253",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-522",
+      "name": "Most screens wait for the network even when a valid cached copy exists, and identical requests are not shared",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt:55",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-523",
+      "name": "One Quiet Nearby load can issue about 13 requests",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:236",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-524",
+      "name": "Android asks for on-demand crowd lookups on routine screen opens",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:155",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-525",
+      "name": "Demo data is not labelled: the demo ribbon is never drawn and demo wording is stripped",
+      "sourcePath": "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt:65",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-526",
+      "name": "Deep links and notifications to a tip or community footprint fail unless it is already loaded",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt:117",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-527",
+      "name": "Destination hero downloads original-size photos",
+      "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationVisuals.kt:147",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-528",
+      "name": "Search accepts 100 characters but the server limit is 80",
+      "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt:154",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-529",
+      "name": "Search errors have no retry action",
+      "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchScreen.kt:82",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-530",
+      "name": "Several screens hard-code English strings",
+      "sourcePath": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt:108",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-531",
+      "name": "Inbox is reachable only from Profile and no unread indicator is shown",
+      "sourcePath": "android/core/ui/src/main/kotlin/com/rova/core/ui/MainTabHeader.kt:63",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-532",
+      "name": "Footprint and tip drafts are lost on process death",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt:373",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-533",
+      "name": "Photo upload rejects common phone photos and reports every failure the same way",
+      "sourcePath": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt:42",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-534",
+      "name": "Map discovery hides a failed nearby request",
+      "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt:106",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-535",
+      "name": "Destination retry sends the same request twice",
+      "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt:96",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-536",
+      "name": "The Explore hero requests a 50-item Hidden Gems page to show one card",
+      "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:149",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-537",
+      "name": "Crowd contribution opt-in is hidden in Settings; setup shows consent wording without a control",
+      "sourcePath": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt:168",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-538",
+      "name": "Photo-book pages ignore EXIF orientation",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt:138",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-539",
+      "name": "Community footprints cannot be reported from the app",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:435",
+      "issuedBy": "A"
+    },
+    {
+      "id": "FINDING-1000",
+      "name": "Cursor pagination returns HTTP 500 on page 2 for wishlist, my footprints, notifications and creator referrals",
+      "sourcePath": "backend/app/domains/creators/router.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1001",
+      "name": "GET /footprints fails permanently for a user once any visited destination is deactivated",
+      "sourcePath": "backend/app/domains/discovery/venues/upsert.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1002",
+      "name": "With default live configuration no destination has a current crowd reading",
+      "sourcePath": "backend/app/core/config.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1003",
+      "name": "Plus crowd predictions are sold as a feature but cannot be produced in live",
+      "sourcePath": "backend/app/domains/billing/service.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1004",
+      "name": "Quiet Nearby calls a place 'verified_quieter' by comparing levels that are relative to each venue's own history",
+      "sourcePath": "backend/app/domains/crowds/engine.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1005",
+      "name": "Crowd alerts are accepted but never fire from BestTime readings",
+      "sourcePath": "backend/app/domains/crowds/engine.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1006",
+      "name": "Opening hours imported from OpenStreetMap are published as 'verified'",
+      "sourcePath": "backend/app/domains/crowds/quiet.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1007",
+      "name": "Footprint location verification ignores the venue boundary polygon",
+      "sourcePath": "backend/app/domains/engagement/router.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1008",
+      "name": "Approved user photos stay publicly downloadable after the footprint or tip is deleted or sharing is revoked",
+      "sourcePath": "backend/app/domains/engagement/router.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1009",
+      "name": "Account data export omits reward orders (shipping addresses, book photos) and uploaded photos",
+      "sourcePath": "backend/app/domains/users/service.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1010",
+      "name": "Anonymous callers can trigger paid BestTime requests and use up the shared credit budget",
+      "sourcePath": "backend/app/domains/crowds/besttime/service.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1011",
+      "name": "Per-IP rate limits can be bypassed with a forged X-Forwarded-For header in the shipped container command",
+      "sourcePath": "backend/Dockerfile",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1012",
+      "name": "Search pagination repeats results and can never return the nearest match",
+      "sourcePath": "backend/app/domains/discovery/router.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1013",
+      "name": "Malformed cursors cause HTTP 500, and 500 responses drop the X-ROVA-Mode and X-Request-Id headers",
+      "sourcePath": "backend/app/core/errors.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1014",
+      "name": "Unknown references and explicit nulls produce HTTP 500 instead of a 4xx",
+      "sourcePath": "backend/app/domains/admin/router.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1015",
+      "name": "No backend model for contributor, editorial or demonstration profiles with travel posts",
+      "sourcePath": "backend/app/domains/engagement/models.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1016",
+      "name": "User photos are written to the API server's local disk even when object storage is configured",
+      "sourcePath": "backend/app/core/config.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1017",
+      "name": "Moderation, admin, support and ingestion have no operational path except direct SQL",
+      "sourcePath": "backend/app/core/config.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1018",
+      "name": "Production is not deployed or configured: sign-in, billing, push, secrets and disclosure version are open",
+      "sourcePath": "backend/app/core/config.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1019",
+      "name": "A retried token refresh after a lost response signs the user out",
+      "sourcePath": "backend/app/domains/auth/service.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1020",
+      "name": "OpenAPI error responses do not match the implementation",
+      "sourcePath": "backend/app/domains/auth/router.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1021",
+      "name": "Footprint review limit differs between create (100) and update (200)",
+      "sourcePath": "backend/app/domains/engagement/schemas.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1022",
+      "name": "Authorized source readings with a visitor count but no capacity are accepted and never published",
+      "sourcePath": "backend/app/domains/crowds/engine.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1023",
+      "name": "Free Local Awareness cap is applied before the category filter with no truncation signal",
+      "sourcePath": "backend/app/domains/discovery/local_awareness.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1024",
+      "name": "'Refer a Friend' has no working path in live: codes exist only for approved creators and applications are refused",
+      "sourcePath": "backend/app/domains/creators/router.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1025",
+      "name": "Local Experiences: the audit brief lists it as launch proposition, the approved repository spec excludes it",
+      "sourcePath": "ROVA_UI/KIRO_LOCAL.md",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1026",
+      "name": "Discovery API has no category list and search ignores alternative and local-language names",
+      "sourcePath": "backend/app/domains/discovery/router.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1027",
+      "name": "Some notification preferences have no producer and creator rejection sends no notification",
+      "sourcePath": "backend/app/domains/creators/service.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1028",
+      "name": "Wishlist returns saved entries with destination=null after a destination is deactivated",
+      "sourcePath": "backend/app/domains/engagement/router.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1029",
+      "name": "Destination distance fields do not mean distance from the user",
+      "sourcePath": "backend/app/domains/discovery/router.py",
+      "issuedBy": "B"
+    },
+    {
+      "id": "FINDING-1500",
+      "name": "Listing or editing footprints returns HTTP 500 once a destination they reference is deactivated",
+      "sourcePath": "backend/app/domains/discovery/service.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1501",
+      "name": "Photos stay publicly downloadable after their footprint or tip is deleted or sharing consent is revoked",
+      "sourcePath": "backend/app/domains/discovery/local_awareness.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1502",
+      "name": "Schema cannot represent the intended initial profiles: no profile fields and no account-type marker",
+      "sourcePath": "backend/app/core/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1503",
+      "name": "Community content model cannot hold editorial seed content without claiming verified visits",
+      "sourcePath": "backend/app/domains/discovery/local_awareness.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1504",
+      "name": "No seed provenance key or live-safe seeding path for user-type content",
+      "sourcePath": "backend/app/core/mode.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1505",
+      "name": "No managed storage or licence record for editorial images and user photos",
+      "sourcePath": "backend/app/core/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1506",
+      "name": "Nearby Favourites, Discover and Quiet Nearby only consider the 200 nearest destinations",
+      "sourcePath": "backend/app/domains/crowds/quiet.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1507",
+      "name": "Wikidata ingestion run after the OSM catalogue creates duplicate destinations",
+      "sourcePath": "backend/app/domains/discovery/ingestion.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1508",
+      "name": "Deactivated or merged destinations leave saves, alerts and footprints on the dead row",
+      "sourcePath": "backend/app/domains/discovery/service.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1509",
+      "name": "Account deletion keeps support messages with contact email, and cached response bodies for 48 hours",
+      "sourcePath": "backend/app/core/idempotency.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1510",
+      "name": "Reaction and vote counters are not recomputed when the reacting account is deleted",
+      "sourcePath": "backend/app/domains/discovery/local_awareness.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1511",
+      "name": "Repeated footprint or tip submissions without an Idempotency-Key create duplicate rows",
+      "sourcePath": "backend/app/domains/engagement/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1512",
+      "name": "Opening hours parsed from OpenStreetMap are stored and served as 'verified'",
+      "sourcePath": "backend/app/domains/crowds/quiet.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1513",
+      "name": "No retention for predictions, notifications, push deliveries, dead jobs, support rows or orphan media",
+      "sourcePath": "backend/app/domains/crowds/engine.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1514",
+      "name": "Migration downgrade fails on a database with data although documentation says every downgrade works",
+      "sourcePath": "backend/migrations/versions/20261217_0002_integrity_and_reference_data.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1515",
+      "name": "Out-of-range coordinates are silently coerced and no constraint checks coordinate validity",
+      "sourcePath": "backend/app/core/geo.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1516",
+      "name": "A bbox wider than 180 degrees is accepted and returns an empty result",
+      "sourcePath": "backend/app/core/geo.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1517",
+      "name": "Search ignores alternative and localised destination names",
+      "sourcePath": "backend/app/domains/discovery/service.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1518",
+      "name": "A fresh database has no places, destinations, photos or timezone areas; load order constrains seeding",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1519",
+      "name": "Several foreign keys have no supporting index",
+      "sourcePath": "backend/app/domains/discovery/models.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1520",
+      "name": "Database schema document omits the reward and BestTime tables",
+      "sourcePath": "docs/backend/DATABASE_SCHEMA.md",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-1521",
+      "name": "Support requests are stored but nothing delivers them or exposes them to an operator",
+      "sourcePath": "backend/app/domains/support/router.py",
+      "issuedBy": "C"
+    },
+    {
+      "id": "FINDING-2000",
+      "name": "ROVA Plus sells 'Advanced 3D terrain', which is not built",
+      "sourcePath": "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2001",
+      "name": "Plus crowd predictions cannot be delivered at launch but are sold as a benefit",
+      "sourcePath": "backend/app/domains/crowds/engine.py",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2002",
+      "name": "New users cannot enter a referral code, so verified referrals are impossible",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2003",
+      "name": "'Refer a Friend' opens a gated Creator Programme application",
+      "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2004",
+      "name": "A manual area cannot be cleared; the app never returns to device location",
+      "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2005",
+      "name": "Terms and Privacy are not openable anywhere in the app",
+      "sourcePath": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2006",
+      "name": "Community Footprints (public photos and text) have no report control",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2007",
+      "name": "Push notifications are offered but no device token is ever registered",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2008",
+      "name": "The planned 100 profiles and travel posts have no product surface",
+      "sourcePath": "backend/app/domains/engagement/schemas.py",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2009",
+      "name": "Launch brief lists Local Experiences, which the approved spec excludes",
+      "sourcePath": "ROVA_UI/KIRO_LOCAL.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2010",
+      "name": "Explore hides search and all entry cards when the area or feed is unavailable",
+      "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2011",
+      "name": "Quiet Nearby empty state is a dead end with no way to change area",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2012",
+      "name": "Location permission is not requested in context after setup",
+      "sourcePath": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2013",
+      "name": "Help topics are inert rows of raw server codes with no answers",
+      "sourcePath": "android/feature/support/src/main/kotlin/com/rova/feature/support/HelpSupportScreen.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2014",
+      "name": "Footprint and tip deep links resolve only from the local cache",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2015",
+      "name": "The launcher icon is a placeholder",
+      "sourcePath": "android/app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2016",
+      "name": "Development status says Explore renders server sections; it does not",
+      "sourcePath": "docs/DEVELOPMENT_STATUS.md",
+      "issuedBy": "D"
+    },
+    {
+      "id": "FINDING-2017",
+      "name": "No one can get past sign-in until Google OAuth client ids exist; there is no guest path",
+      "sourcePath": "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt",
+      "issuedBy": "D"
+    }
+  ],
   "TEST": [
     {
       "id": "TEST-001",
@@ -962,6 +5561,441 @@
       "id": "TEST-002",
       "name": "Harness keeps BestTime disabled",
       "issuedBy": "P0"
+    },
+    {
+      "id": "TEST-500",
+      "name": "Android unit and Roborazzi tests (792 @Test annotations under src/test)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/A.json",
+      "issuedBy": "A"
+    },
+    {
+      "id": "TEST-501",
+      "name": "Local debug APK build, demo and live",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/A.json",
+      "issuedBy": "A"
+    },
+    {
+      "id": "TEST-502",
+      "name": "Android lint, excluded-feature guard and contract pin Gradle tasks",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/A.json",
+      "issuedBy": "A"
+    },
+    {
+      "id": "TEST-503",
+      "name": "Android instrumented tests (13 annotations)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/A.json",
+      "issuedBy": "A"
+    },
+    {
+      "id": "TEST-504",
+      "name": "Pinned contract hash matches contracts/openapi.yaml (manual equivalent of the pin task, not the Gradle task)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/A.json",
+      "issuedBy": "A"
+    },
+    {
+      "id": "TEST-1000",
+      "name": "Existing backend unit and integration suite",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1001",
+      "name": "Catalogue validation tests (5 skipped inside TEST-1000)",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1002",
+      "name": "Deselected perf and live tests",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1003",
+      "name": "Lint",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1004",
+      "name": "Committed OpenAPI contract matches the app",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1005",
+      "name": "Route documentation matches the app",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1006",
+      "name": "Enumerate registered routes and generate OpenAPI",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1007",
+      "name": "Capture actual serialized responses for every application route",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1010",
+      "name": "Audit probe p01 wishlist page 2",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1011",
+      "name": "Audit probe p02 my footprints page 2",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1012",
+      "name": "Audit probe p03 notifications page 2",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1013",
+      "name": "Audit probe p04 creator referrals page 2",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1014",
+      "name": "Audit probe p05 rewards ledger page 2 (control)",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1015",
+      "name": "Audit probe p07 lists after destination deactivated",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1016",
+      "name": "Audit probe p09 cross-venue relative comparison",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1017",
+      "name": "Audit probe p10 malformed cursors (5 cases)",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1018",
+      "name": "Audit probe p11 search pagination",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1019",
+      "name": "Audit probe p14 tip with unknown destination_id",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1020",
+      "name": "Audit probe p15 data export completeness",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1021",
+      "name": "Audit probe p16 refresh token sent twice (documents behaviour)",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1022",
+      "name": "Audit probe p17 admin invalid input",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1023",
+      "name": "Audit probe p18 footprint inside venue polygon",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1024",
+      "name": "Audit probe p19 anonymous fetch=demand reaches provider (documents behaviour; fake provider)",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1025",
+      "name": "Audit probe p20 alert from provider_live reading",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1026",
+      "name": "Audit probe p21 legacy observation route default",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1027",
+      "name": "Audit probe p22 photo access after unshare and delete",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1028",
+      "name": "Audit probe p23 creator with referrals deletes account (control)",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1030",
+      "name": "Real external integrations (Google, Play, Pub/Sub, FCM, BestTime, S3/R2) and Redis rate-limit store",
+      "sourcePath": "TMP/tests/B.json",
+      "issuedBy": "B"
+    },
+    {
+      "id": "TEST-1500",
+      "name": "Fresh initialization from an empty database",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1501",
+      "name": "ORM metadata matches migrated schema (alembic check)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1502",
+      "name": "Downgrade base then upgrade head on an empty database",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1503",
+      "name": "Upgrade from 0003 and 0007 with rows (0004, 0008, 0010 data steps)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1524",
+      "name": "Downgrade base with one destination present",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1505",
+      "name": "Idempotency-Key replay and wishlist idempotency/tombstone",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1506",
+      "name": "Identical footprint posted twice without Idempotency-Key",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1507",
+      "name": "Reads after a referenced destination is deactivated",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1508",
+      "name": "Photo access after content delete and consent revocation",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1509",
+      "name": "Account-deletion cascades for plain and creator accounts, and content constraints",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1510",
+      "name": "Personal free text after account deletion",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1511",
+      "name": "Counters after deleting the reacting account",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1512",
+      "name": "Demo seed on a freshly migrated database and leak check",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1513",
+      "name": "Favourite outside the 200 nearest destinations",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1514",
+      "name": "Wikidata ingestion of a place already imported from OSM (mocked transport)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1515",
+      "name": "Coordinate order, API validation and out-of-range storage",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1517",
+      "name": "Bounding boxes wider than 180 degrees",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1518",
+      "name": "Search by alternative and localised name",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1519",
+      "name": "Spatial index use by the app's nearby, bbox, geofence, tip and quiet queries",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1520",
+      "name": "Trigram index usable for destination search predicate",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1516",
+      "name": "Downgrade base of a demo-seeded database",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1521",
+      "name": "Check constraints, defaults and indexes: ORM create_all versus migrations",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1522",
+      "name": "Restore and verify the canonical venue catalogue baseline",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    },
+    {
+      "id": "TEST-1523",
+      "name": "State of any configured, shared or production database",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/C.json",
+      "issuedBy": "C"
+    }
+  ],
+  "apparentDuplicates": [
+    {
+      "ids": [
+        "FEAT-2004",
+        "FEAT-017"
+      ],
+      "issuedBy": [
+        "D",
+        "P0"
+      ],
+      "kind": "overlap, not confirmed duplicate",
+      "note": "account deletion and data export sit inside settings and privacy",
+      "status": "for later reconciliation"
+    },
+    {
+      "ids": [
+        "FEAT-2005",
+        "FEAT-006"
+      ],
+      "issuedBy": [
+        "D",
+        "P0"
+      ],
+      "kind": "overlap, not confirmed duplicate",
+      "note": "crowd alerts may be counted within Quiet Nearby and crowd insights",
+      "status": "for later reconciliation"
+    },
+    {
+      "ids": [
+        "FEAT-2018",
+        "FEAT-006"
+      ],
+      "issuedBy": [
+        "D",
+        "P0"
+      ],
+      "kind": "overlap, not confirmed duplicate",
+      "note": "crowd predictions may be counted within crowd insights",
+      "status": "for later reconciliation"
+    },
+    {
+      "ids": [
+        "FEAT-2006",
+        "FEAT-016"
+      ],
+      "issuedBy": [
+        "D",
+        "P0"
+      ],
+      "kind": "overlap, not confirmed duplicate",
+      "note": "push delivery overlaps notifications",
+      "status": "for later reconciliation"
+    },
+    {
+      "ids": [
+        "FEAT-2009",
+        "FEAT-021"
+      ],
+      "issuedBy": [
+        "D",
+        "P0"
+      ],
+      "kind": "overlap, not confirmed duplicate",
+      "note": "referral attribution overlaps the creator programme",
+      "status": "for later reconciliation"
+    },
+    {
+      "ids": [
+        "FEAT-2015",
+        "FEAT-007"
+      ],
+      "issuedBy": [
+        "D",
+        "P0"
+      ],
+      "kind": "overlap, not confirmed duplicate",
+      "note": "offline route preview may be part of offline maps",
+      "status": "for later reconciliation"
+    },
+    {
+      "ids": [
+        "FEAT-2017",
+        "FEAT-010"
+      ],
+      "issuedBy": [
+        "D",
+        "P0"
+      ],
+      "kind": "overlap, not confirmed duplicate",
+      "note": "P0 named FEAT-010 \"Community Footprints and points\"; D issued points separately",
+      "status": "for later reconciliation"
     }
   ]
 }

@@ -1,0 +1,37 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_p20_besttime_live_reading_never_fires_alert _______________
+
+raw_client = <httpx.AsyncClient object at 0x7f8bbd5fc950>
+session = <sqlalchemy.ext.asyncio.session.AsyncSession object at 0x7f8bbbcdf5f0>
+
+    async def test_p20_besttime_live_reading_never_fires_alert(raw_client, session):
+        """A subscription for 'low' should fire when the destination's published condition is low, including a
+        provider_live condition (the only live source available with default live configuration)."""
+        from app.domains.crowds import engine
+    
+        u = await sign_in(raw_client, "p20")
+        await consent(raw_client, u, "crowd_alerts")
+        d = await f.destination(session, "Alert", *COLA)
+        r = await raw_client.post("/api/v1/crowd-alerts", headers=u["headers"],
+                                  json={"destination_id": str(d), "trigger_level": "low"})
+        assert r.status_code == 201, r.text
+        await f.raw(session, "insert into besttime_venues (venue_id, name, live_available, live_level, live_fetched_at, "
+                    "live_valid_until, live, forecast_status) values ('v_test','TEST',true,'low',now(),"
+                    "now()+interval '30 min', cast('{\"live_busyness\": 10}' as jsonb), 'ok')")
+        await f.raw(session, "insert into besttime_venue_mappings (destination_id, state, besttime_venue_id, attempts) "
+                    "values (:d,'matched','v_test',1)", d=d)
+        await session.commit()
+        cond = (await raw_client.get("/api/v1/crowds/conditions", params={"destination_id": str(d)})).json()["items"][0]
+        created = await engine.evaluate_alerts(session)
+        record("p20 alert from provider_live", published_status=cond["status"], level=cond["level"],
+               basis=cond["basis"], alerts_created=created)
+>       assert cond["level"] == "low" and created == 1
+E       AssertionError: assert ('low' == 'low'
+E         
+E           low and 0 == 1)
+
+tests/test_agentb_probes.py:344: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_agentb_probes.py::test_p20_besttime_live_reading_never_fires_alert
+1 failed, 1 passed, 19 deselected in 5.76s

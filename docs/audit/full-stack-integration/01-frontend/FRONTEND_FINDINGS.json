@@ -1,0 +1,3050 @@
+{
+ "agent": "A",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "findings": [
+  {
+   "id": "FINDING-500",
+   "title": "A manually chosen area can never be cleared, so device location is never used again",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-008",
+    "FEAT-009",
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-02",
+    "S17-12"
+   ],
+   "layer": [
+    "android-ui",
+    "android-data"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/preferences/DataStoreUserPreferencesRepository.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+     "start": 143,
+     "end": 143
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/preferences/DataStoreUserPreferencesRepository.kt",
+     "start": 50,
+     "end": 50
+    },
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+     "start": 111,
+     "end": 111
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+     "start": 42,
+     "end": 49
+    }
+   ],
+   "symbol": [
+    "SearchViewModel.onResultSelected",
+    "UserPreferencesRepository.setManualArea",
+    "DataCleanup.onSignedOut"
+   ],
+   "expectedBehaviour": "The user can switch from a chosen area back to their current location.",
+   "observedBehaviour": "The only writer of the saved area is the area search, which always writes a non-null area. No UI calls setManualArea(null). Explore, Quiet Nearby, Local Awareness, Community Footprints and Hidden Gems use device location only when the saved area is None. Sign-out keeps preferences, so the area also carries over to the next account on the device.",
+   "rootCause": "No 'use my current location' action exists on the area picker or any discovery header.",
+   "userImpact": "After one manual pick, 'nearby' content stays pinned to that area forever. Only account deletion or clearing app data restores location-aware results.",
+   "technicalImpact": "AreaSelection.DeviceLocation becomes unreachable after the first manual selection.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Add a 'Use current location' row to the area search (SearchPurpose.AREA) that calls setManualArea(null) and requests location permission if missing. Decide whether sign-out clears the saved area.",
+   "alternativeResolution": "Clear the saved area from a control next to the area label on Explore and Quiet Nearby.",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "ViewModel test: choose area, then 'current location', next load sends lat/lon",
+    "Sign out and in as another account: saved area handled as decided"
+   ],
+   "acceptanceCriteria": [
+    "A user can return to device-location results in at most two taps"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-501",
+   "title": "Discovery screens never ask for location permission; returning users on a new install are never asked",
+   "affectedFeature": [
+    "FEAT-004",
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-002"
+   ],
+   "affectedJourney": [
+    "S17-01",
+    "S17-02"
+   ],
+   "layer": [
+    "android-ui",
+    "android-logic"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/onboarding/src/main/kotlin/com/rova/feature/onboarding/IntroViewModel.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/onboarding/src/main/kotlin/com/rova/feature/onboarding/IntroViewModel.kt",
+     "start": 43,
+     "end": 45
+    },
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+     "start": 131,
+     "end": 142
+    },
+    {
+     "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt",
+     "start": 104,
+     "end": 104
+    }
+   ],
+   "symbol": [
+    "IntroViewModel.complete",
+    "NoAreaState"
+   ],
+   "expectedBehaviour": "A screen that needs location offers to grant it in context.",
+   "observedBehaviour": "Runtime location requests exist only on the setup permissions step, the offline viewer and venue detection. A returning user (onboarding_completed_at set) skips setup on a new device. Explore, Quiet Nearby and Footprints then show only 'Choose area'.",
+   "rootCause": "Setup completion is read from the account, permission state from the device.",
+   "userImpact": "Location-aware discovery silently degrades to manual search; choosing an area then triggers FINDING-500.",
+   "technicalImpact": "LocationFix.PermissionMissing is collapsed into 'area required'.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-500"
+   ],
+   "recommendedResolution": "Offer 'Allow location' beside 'Choose area' in the area-required states.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "ViewModel test: permission missing exposes a request action"
+   ],
+   "acceptanceCriteria": [
+    "A user without permission can grant it from Explore"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-502",
+   "title": "Terms of Service and Privacy Policy cannot be opened anywhere in the app",
+   "affectedFeature": [
+    "FEAT-003",
+    "FEAT-017"
+   ],
+   "affectedJourney": [
+    "S17-01"
+   ],
+   "layer": [
+    "android-ui"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsScreen.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt",
+     "start": 128,
+     "end": 129
+    },
+    {
+     "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsScreen.kt",
+     "start": 142,
+     "end": 151
+    }
+   ],
+   "symbol": [
+    "SignInContent",
+    "SettingsScreen"
+   ],
+   "expectedBehaviour": "Terms and Privacy labels open the documents, before sign-in and from Settings.",
+   "observedBehaviour": "The sign-in screen renders 'Terms' and 'Privacy' as plain Text with no click handler. Settings has no legal entries; the About section holds only Open data licences.",
+   "rootCause": "Legal links are not implemented in this snapshot. [not in snapshot: origin/android/initial] adds LegalLinks.kt (commit cab2a85).",
+   "userImpact": "Users consent and share location without being able to read the policy.",
+   "technicalImpact": "Store review requirement for a reachable privacy policy is unmet.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "Published policy URLs (product owner)",
+    "origin/android/initial"
+   ],
+   "recommendedResolution": "Publish the policy documents and link them from sign-in, Settings and every consent prompt. Review the unmerged android/initial commit instead of re-implementing it.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Compose UI test: tapping Terms and Privacy starts an ACTION_VIEW intent"
+   ],
+   "acceptanceCriteria": [
+    "Both documents open from sign-in and Settings"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-503",
+   "title": "Consents are recorded against a placeholder policy version 'pending-b13'",
+   "affectedFeature": [
+    "FEAT-004",
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-017"
+   ],
+   "affectedJourney": [
+    "S17-01",
+    "S17-14"
+   ],
+   "layer": [
+    "android-logic",
+    "contract",
+    "content"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+     "start": 231,
+     "end": 231
+    },
+    {
+     "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+     "start": 145,
+     "end": 145
+    },
+    {
+     "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+     "start": 29,
+     "end": 29
+    },
+    {
+     "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+     "start": 213,
+     "end": 213
+    },
+    {
+     "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+     "start": 59,
+     "end": 59
+    }
+   ],
+   "symbol": [
+    "PENDING_POLICY_VERSION",
+    "ProfileRepository.setConsent"
+   ],
+   "expectedBehaviour": "A consent record names the version of the text the user was shown.",
+   "observedBehaviour": "Community sharing, crowd alerts and push grants send policy_version='pending-b13'. No policy text or approved version exists in the app (BLOCKERS B-13).",
+   "rootCause": "Policy text and versioning were never supplied.",
+   "userImpact": "Users cannot know what they agreed to.",
+   "technicalImpact": "Stored consent cannot be tied to a disclosure and would need re-collection.",
+   "dataIntegrityImpact": "Consent records written now are not evidence of informed consent.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-502",
+    "B-13 policy text"
+   ],
+   "recommendedResolution": "Publish versioned consent text, have the server supply the required version (as location-authorization already does), and block grants until then.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Consent grant sends the server-supplied version"
+   ],
+   "acceptanceCriteria": [
+    "No 'pending-b13' value is sent by any build intended for users"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-504",
+   "title": "Refer a Friend cannot be completed: no code for normal users and no way to enter a code",
+   "affectedFeature": [
+    "FEAT-021",
+    "FEAT-005",
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-16"
+   ],
+   "layer": [
+    "android-ui",
+    "android-logic"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt",
+    "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+    "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorScreens.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt",
+     "start": 37,
+     "end": 37
+    },
+    {
+     "path": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+     "start": 77,
+     "end": 106
+    },
+    {
+     "path": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorScreens.kt",
+     "start": 368,
+     "end": 387
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt",
+     "start": 174,
+     "end": 179
+    }
+   ],
+   "symbol": [
+    "ExploreRouteScreen.onReferral",
+    "CreatorProgramScreen",
+    "CreatorRepository.applyReferralCode"
+   ],
+   "expectedBehaviour": "Any user can share a referral code or link, a new user can redeem it, and the advertised points are credited.",
+   "observedBehaviour": "The Explore card 'Refer a Friend, 10 ROVA Points per verified referral' opens the Creator Program application, which requires a social handle. A referral code is shown only on the dashboard of approved creators. applyReferralCode has no caller, so no screen accepts a code.",
+   "rootCause": "The referral entry point was wired to the creator programme; the redemption UI was never built.",
+   "userImpact": "The advertised reward is unobtainable.",
+   "technicalImpact": "POST /api/v1/creators/referrals is unused; the points catalogue's referral rule cannot be met from this app.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Product decision: build a user referral flow (share code, enter code at sign-up) or remove the card and the '10 per referral' copy until it exists.",
+   "alternativeResolution": "Rename the card to Creator Program and drop the points promise.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "End to end: share code, redeem with a second synthetic account, points appear"
+   ],
+   "acceptanceCriteria": [
+    "Every advertised reward has a reachable path, or the advertisement is removed"
+   ],
+   "complexity": "L",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-505",
+   "title": "Push notifications are not implemented, but the app requests permission and offers push and crowd alerts",
+   "affectedFeature": [
+    "FEAT-016",
+    "FEAT-006",
+    "FEAT-004"
+   ],
+   "affectedJourney": [
+    "S17-10",
+    "S17-20"
+   ],
+   "layer": [
+    "android-logic",
+    "android-data"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt",
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt",
+     "start": 172,
+     "end": 177
+    },
+    {
+     "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt",
+     "start": 106,
+     "end": 106
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 355,
+     "end": 362
+    },
+    {
+     "path": "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+     "start": 27,
+     "end": 40
+    }
+   ],
+   "symbol": [
+    "NotificationRepository.registerPushToken",
+    "QuietNearbyViewModel.toggleQuietAlert"
+   ],
+   "expectedBehaviour": "A user who enables 'tell me when it becomes quiet' or push is notified on the device.",
+   "observedBehaviour": "No FCM or other push SDK is in the Gradle version catalogue, and registerPushToken has no caller. Alerts and the push toggle are saved on the server; items appear only when the user opens the in-app inbox.",
+   "rootCause": "Push delivery was deferred; the UI that depends on it shipped.",
+   "userImpact": "Quiet-place alerts never arrive.",
+   "technicalImpact": "PUT/DELETE /api/v1/devices/push-token are unused.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Product decision: integrate FCM (token registration, channel, deep link handling) or hide alert and push controls for launch.",
+   "alternativeResolution": "Keep alerts and label them as in-app inbox only.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Token registered after sign-in and removed on logout",
+    "Alert notification opens the destination"
+   ],
+   "acceptanceCriteria": [
+    "No control promises delivery that cannot happen"
+   ],
+   "complexity": "L",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "UNKNOWN"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-506",
+   "title": "ROVA Plus advertises 'Advanced 3D terrain' but Plus users are told it is unavailable",
+   "affectedFeature": [
+    "FEAT-013",
+    "FEAT-019",
+    "FEAT-007"
+   ],
+   "affectedJourney": [
+    "S17-12"
+   ],
+   "layer": [
+    "android-ui",
+    "android-logic"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt",
+    "android/feature/plus/src/main/res/values/strings.xml"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt",
+     "start": 143,
+     "end": 143
+    },
+    {
+     "path": "android/feature/plus/src/main/res/values/strings.xml",
+     "start": 7,
+     "end": 7
+    }
+   ],
+   "symbol": [
+    "OfflineViewerScreen",
+    "PlusFeature.TERRAIN_3D"
+   ],
+   "expectedBehaviour": "A paid benefit works for entitled users.",
+   "observedBehaviour": "For FeatureAccess.Granted the 3D button shows '3D terrain is unavailable in this map renderer.' feature/terrain has a build file and no sources; TerrainRoute is never registered; the terrain manifest call has no caller.",
+   "rootCause": "3D terrain rendering was not built.",
+   "userImpact": "A customer would pay for a feature that does not exist.",
+   "technicalImpact": "Entitlement TERRAIN_3D has no implementation.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Remove 3D terrain from Plus copy and the 3D control until implemented.",
+   "alternativeResolution": "Implement terrain rendering (large, out of audit scope).",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Plus dialog lists only implemented features"
+   ],
+   "acceptanceCriteria": [
+    "No paid benefit shown that the build cannot deliver"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "UNKNOWN"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-507",
+   "title": "Live builds have no billing implementation, so ROVA Plus cannot be bought",
+   "affectedFeature": [
+    "FEAT-019",
+    "FEAT-020"
+   ],
+   "affectedJourney": [
+    "S17-10"
+   ],
+   "layer": [
+    "android-logic"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+     "start": 44,
+     "end": 57
+    }
+   ],
+   "symbol": [
+    "LiveUnconfiguredBillingChannel"
+   ],
+   "expectedBehaviour": "If Plus is sold at launch, a live build completes a Play purchase and verifies it.",
+   "observedBehaviour": "The live flavour always binds a channel that returns NotConfigured, regardless of rova.billing.channel. Only the demo flavour has a (simulated) channel.",
+   "rootCause": "Google Play Billing integration is pending (B-02).",
+   "userImpact": "Crowd forecasts and other Plus features are unreachable for every real user.",
+   "technicalImpact": "POST /api/v1/billing/verify is unreachable in live builds.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Product decision: ship Play Billing for launch, or hide Plus purchase entry points and decide which gated features become free.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Play Billing test-track purchase updates entitlements"
+   ],
+   "acceptanceCriteria": [
+    "Every visible purchase button can complete, or is hidden"
+   ],
+   "complexity": "L",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "UNKNOWN"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-508",
+   "title": "Android cannot show community profiles or travel posts that the seeding plan assumes",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-014"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-15",
+    "S17-23",
+    "S17-24"
+   ],
+   "layer": [
+    "android-ui",
+    "contract",
+    "content"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt",
+    "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt",
+     "start": 95,
+     "end": 108
+    },
+    {
+     "path": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt",
+     "start": 92,
+     "end": 92
+    },
+    {
+     "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+     "start": 478,
+     "end": 480
+    }
+   ],
+   "symbol": [
+    "CommunityFootprintDto",
+    "RovaRoute",
+    "LeaveFootprintViewModel.submit"
+   ],
+   "expectedBehaviour": "About 100 profiles with posts and images (spec section 4) have screens that display them.",
+   "observedBehaviour": "Community footprints are anonymous (no author fields, a fixed anonymous label). No route shows another user's profile. There are no posts with captions beyond a 100-character review, no multiple images, comments, likes or follows; reactions are 'same experience' and 'helpful'. Local Awareness tips show only an author display name. The app requires the author's current device fix to create either (footprints: accuracy 200 m or better).",
+   "rootCause": "The implemented product is anonymous footprints plus local tips; a profile/post model was never built.",
+   "userImpact": "Seeded profiles would be invisible; community surfaces can only show anonymous footprints and tips.",
+   "technicalImpact": "The seeding workflow cannot use profiles as displayable content, and the public create APIs require a location fix.",
+   "dataIntegrityImpact": "Seeding footprints through the public API would require fabricating device locations, which the spec forbids.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "Agent F seeding readiness"
+   ],
+   "recommendedResolution": "Product owner to choose what 'profiles and travel posts' means for launch: seed clearly labelled editorial footprints/tips within today's model, or approve a profile and post feature before seeding.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Seeded sample content renders on the intended screens"
+   ],
+   "acceptanceCriteria": [
+    "Every content type planned for seeding has a screen that renders it"
+   ],
+   "complexity": "XL",
+   "blocksSeeding": true,
+   "blocksIntegration": "UNKNOWN",
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "UNKNOWN"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-509",
+   "title": "Live build configuration is empty; without it no user can get past sign-in",
+   "affectedFeature": [
+    "FEAT-001",
+    "FEAT-003",
+    "FEAT-007",
+    "FEAT-018"
+   ],
+   "affectedJourney": [
+    "S17-01"
+   ],
+   "layer": [
+    "infrastructure",
+    "android-logic"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/app/build.gradle.kts",
+    "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt",
+    "android/feature/auth/src/main/kotlin/com/rova/feature/auth/CredentialManagerGoogleIdTokenProvider.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/app/build.gradle.kts",
+     "start": 102,
+     "end": 108
+    },
+    {
+     "path": "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt",
+     "start": 127,
+     "end": 132
+    },
+    {
+     "path": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/CredentialManagerGoogleIdTokenProvider.kt",
+     "start": 30,
+     "end": 30
+    }
+   ],
+   "symbol": [
+    "AppConfigModule",
+    "StartGate.decide"
+   ],
+   "expectedBehaviour": "A release build reaches a configured HTTPS API, Google sign-in, a map style and contact addresses.",
+   "observedBehaviour": "API base URL, Google web client ID, map style URL, billing, push and contact values default to empty. StartGate sends every signed-out user to sign-in and there is no guest mode, so a missing client ID makes the whole app unusable. The application ID 'com.rova.app' is marked interim (A-RELEASE-01).",
+   "rootCause": "Owner-supplied values are not yet provided.",
+   "userImpact": "The app cannot be used.",
+   "technicalImpact": "Each missing value yields an honest NotConfigured state.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "Google OAuth client",
+    "Production API host",
+    "Map tile provider decision",
+    "Final application ID"
+   ],
+   "recommendedResolution": "Supply the values through the documented configuration keys and add a release-build check that fails when required keys are empty. Product owner to confirm that sign-in is mandatory.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Release build check fails on empty required keys"
+   ],
+   "acceptanceCriteria": [
+    "A release build signs in and loads Explore against the production API"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": true,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-510",
+   "title": "Explore shows no destinations; the server's 'discover' section is rendered nowhere",
+   "affectedFeature": [
+    "FEAT-005"
+   ],
+   "affectedJourney": [
+    "S17-03",
+    "S17-23"
+   ],
+   "layer": [
+    "android-ui"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "docs/android/OWNER_UI.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+     "start": 157,
+     "end": 173
+    },
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+     "start": 188,
+     "end": 188
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 410,
+     "end": 411
+    },
+    {
+     "path": "docs/android/OWNER_UI.md",
+     "start": 7,
+     "end": 7
+    }
+   ],
+   "symbol": [
+    "ExploreContent",
+    "ExploreFeed.nearbyFavouriteItems"
+   ],
+   "expectedBehaviour": "Destination discovery reaches the user from the discovery tab, or the unused data is not produced.",
+   "observedBehaviour": "Explore renders a Hidden Gems hero and three entry cards. ExploreHome.sections and ExploreActions.onDestination are never used by the UI. Only Quiet Nearby renders nearby_favourites; the 'discover' section has no consumer. OWNER_UI.md records this as the owner's decision; A-INV-08 is still open.",
+   "rootCause": "No approved layout for the discover section.",
+   "userImpact": "A free user finds destinations only through search, Quiet Nearby and related items; the first tab shows none.",
+   "technicalImpact": "The server computes and sends a section that Android discards.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "Unused payload on every Explore request.",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Product owner to confirm Explore stays without destination cards, or approve a layout for 'discover'.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "If approved: Explore renders discover items and opens details"
+   ],
+   "acceptanceCriteria": [
+    "A recorded decision on where 'discover' destinations appear"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-511",
+   "title": "Quiet Nearby's hero depends only on nearby_favourites",
+   "affectedFeature": [
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-06",
+    "S17-23"
+   ],
+   "layer": [
+    "android-logic",
+    "content"
+   ],
+   "severity": "P2",
+   "confidence": "MEDIUM CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 215,
+     "end": 215
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 228,
+     "end": 229
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+     "start": 301,
+     "end": 301
+    }
+   ],
+   "symbol": [
+    "QuietNearbyViewModel.load"
+   ],
+   "expectedBehaviour": "The tab has a reference place on first use.",
+   "observedBehaviour": "hero is the first nearby_favourites item. When that section is empty the hero card, navigate, save and crowd insights controls are absent, even if other destinations exist in the area. Whether the section is empty without user activity is a server behaviour not verified here.",
+   "rootCause": "Interim hero source (A-INV-12).",
+   "userImpact": "A new market or fresh database can show an empty-looking tab.",
+   "technicalImpact": "Cold-start dependency on engagement data.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "Agent B/F: nearby_favourites ranking with no activity"
+   ],
+   "recommendedResolution": "Fall back to the discover section or the nearest destination when favourites are empty.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "ViewModel test: empty favourites with non-empty discover still yields a hero"
+   ],
+   "acceptanceCriteria": [
+    "Quiet Nearby shows a place wherever the catalogue has one"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-512",
+   "title": "Uploaded photos fail to load for their owner while pending: images are fetched without a token",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-009"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-05"
+   ],
+   "layer": [
+    "android-network",
+    "backend-api",
+    "contract"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/app/src/main/kotlin/com/rova/app/RovaApplication.kt",
+    "backend/app/domains/media/service.py",
+    "backend/app/domains/media/router.py",
+    "backend/app/core/config.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/app/src/main/kotlin/com/rova/app/RovaApplication.kt",
+     "start": 39,
+     "end": 43
+    },
+    {
+     "path": "backend/app/domains/media/service.py",
+     "start": 109,
+     "end": 115
+    },
+    {
+     "path": "backend/app/domains/media/router.py",
+     "start": 81,
+     "end": 88
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 189,
+     "end": 189
+    }
+   ],
+   "symbol": [
+    "RovaApplication.newImageLoader",
+    "media.service.photo_url"
+   ],
+   "expectedBehaviour": "The uploader sees their photo after posting.",
+   "observedBehaviour": "New uploads are pending_review by default. The server returns photo_url to the owner only and serves pending bytes only to an authenticated owner. Coil uses the token-free base client, so the request arrives anonymous and gets 404.",
+   "rootCause": "Image loading never authenticates; pending media requires authentication.",
+   "userImpact": "The user's own footprint or tip shows a broken or fallback image until a moderator approves it.",
+   "technicalImpact": "Every pending-photo render is a failed request.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Load media URLs of the API host through a Coil fetcher that uses the authenticated API client.",
+   "alternativeResolution": "Server issues short-lived signed URLs for pending media.",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Instrumented or MockWebServer test: media request carries the bearer for the API host only"
+   ],
+   "acceptanceCriteria": [
+    "Owner sees a pending photo; the token is never sent to other hosts"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": true,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-513",
+   "title": "Estimated and predicted crowd values appear unqualified on the Quiet Nearby hero and cards",
+   "affectedFeature": [
+    "FEAT-006",
+    "FEAT-015",
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-06",
+    "S17-08"
+   ],
+   "layer": [
+    "android-ui"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt",
+     "start": 77,
+     "end": 92
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt",
+     "start": 126,
+     "end": 149
+    },
+    {
+     "path": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+     "start": 122,
+     "end": 126
+    }
+   ],
+   "symbol": [
+    "HeroCrowdBadge",
+    "CompactCrowd",
+    "CrowdCondition.displayState"
+   ],
+   "expectedBehaviour": "An estimate or prediction is labelled as such wherever a level is shown, with its age.",
+   "observedBehaviour": "status=estimated and status=predicted map to the same 'Rova' display state. HeroCrowdBadge and CompactCrowd show only the level ('High'), with no estimate label or as-of time. CrowdBadge and the destination page do add the qualifier.",
+   "rootCause": "Qualifier logic is implemented per surface and missing on two.",
+   "userImpact": "An estimate reads like a current observation.",
+   "technicalImpact": "Inconsistent trust labelling between screens.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Render the classification qualifier (and as-of on the hero) from one shared composable.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Compose test: estimated condition shows the estimate label on hero and compact card"
+   ],
+   "acceptanceCriteria": [
+    "No surface shows a non-observed level without saying so"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-514",
+   "title": "Crowd values can stay 'current' on screen after they expire or after backgrounding",
+   "affectedFeature": [
+    "FEAT-006",
+    "FEAT-012",
+    "FEAT-015"
+   ],
+   "affectedJourney": [
+    "S17-07",
+    "S17-20"
+   ],
+   "layer": [
+    "android-ui",
+    "android-logic"
+   ],
+   "severity": "P2",
+   "confidence": "MEDIUM CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+     "start": 124,
+     "end": 124
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 154,
+     "end": 156
+    },
+    {
+     "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt",
+     "start": 158,
+     "end": 163
+    }
+   ],
+   "symbol": [
+    "CrowdCondition.displayState",
+    "QuietNearbyViewModel"
+   ],
+   "expectedBehaviour": "Expired values stop reading as current, and returning to the app revalidates them.",
+   "observedBehaviour": "Expiry is evaluated only when the composable recomposes. Quiet Nearby and destination detail have no timer or resume-driven refresh; only Map discovery polls (every 300 s). Also a condition with valid_until=null is treated as current indefinitely, including from the 7-day cache.",
+   "rootCause": "No lifecycle-aware revalidation.",
+   "userImpact": "A 'Live' or level label can persist past its validity.",
+   "technicalImpact": "Freshness relies on incidental recomposition.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "Server must always send valid_until for usable values (Agent E)"
+   ],
+   "recommendedResolution": "On ON_RESUME, revalidate visible crowd data with fetch=cache and schedule recomposition at the earliest valid_until.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Compose test with a controllable clock: label changes at valid_until"
+   ],
+   "acceptanceCriteria": [
+    "No current label is visible after valid_until"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-515",
+   "title": "Opening status can be shown from a days-old cached copy",
+   "affectedFeature": [
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-21"
+   ],
+   "layer": [
+    "android-ui",
+    "android-data"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+    "android/core/database/src/main/kotlin/com/rova/core/database/cache/CacheStore.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt",
+     "start": 429,
+     "end": 431
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+     "start": 122,
+     "end": 133
+    },
+    {
+     "path": "android/core/database/src/main/kotlin/com/rova/core/database/cache/CacheStore.kt",
+     "start": 60,
+     "end": 60
+    }
+   ],
+   "symbol": [
+    "HoursCard",
+    "NetworkDestinationRepository.observeDestination"
+   ],
+   "expectedBehaviour": "'Open now' is shown only while the server computation is current.",
+   "observedBehaviour": "openNow is a server-computed boolean stored with the detail DTO. The cached copy is emitted first and kept for up to 7 days; HoursCard prints 'Open now' or 'Closed now' in the place information dialog without checking freshness.",
+   "rootCause": "A time-dependent field is cached like static data.",
+   "userImpact": "A user can travel to a closed place.",
+   "technicalImpact": "Stale derived value.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Compute open state on device from weekly hours and timezone, or hide openNow when the copy is stale.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Stale cached detail does not render an open/closed claim"
+   ],
+   "acceptanceCriteria": [
+    "Open/closed text is never older than its validity"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-516",
+   "title": "Saved places never show crowd level or distance",
+   "affectedFeature": [
+    "FEAT-015",
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-13"
+   ],
+   "layer": [
+    "android-data",
+    "android-ui"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt",
+    "android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistViewModel.kt",
+    "android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistScreen.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt",
+     "start": 282,
+     "end": 306
+    },
+    {
+     "path": "android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistViewModel.kt",
+     "start": 49,
+     "end": 52
+    },
+    {
+     "path": "android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistScreen.kt",
+     "start": 277,
+     "end": 279
+    }
+   ],
+   "symbol": [
+    "toWishlistItem",
+    "WishlistViewModel"
+   ],
+   "expectedBehaviour": "Saved places show current crowd so the user can decide where to go.",
+   "observedBehaviour": "Rows are mapped with CrowdCondition.unavailable and distanceMeters=null. The repository comment says the screen loads conditions separately, but WishlistViewModel has no crowd repository, so the crowd chip and distance line never render.",
+   "rootCause": "The separate conditions load was never wired.",
+   "userImpact": "The core crowd proposition is absent from the saved list.",
+   "technicalImpact": "Dead UI branches.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Load GET /crowds/conditions (cache) for saved ids when the list is shown.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "ViewModel test: conditions are requested for saved ids and rendered"
+   ],
+   "acceptanceCriteria": [
+    "Saved places show crowd or an explicit unavailable state"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-517",
+   "title": "Saved places are not synced after sign-in until a list screen is opened",
+   "affectedFeature": [
+    "FEAT-015",
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-13",
+    "S17-22"
+   ],
+   "layer": [
+    "android-data"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/sync/DataSync.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/sync/SyncScheduling.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/sync/DataSync.kt",
+     "start": 50,
+     "end": 51
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt",
+     "start": 71,
+     "end": 75
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/sync/SyncScheduling.kt",
+     "start": 85,
+     "end": 88
+    }
+   ],
+   "symbol": [
+    "DataSync.start",
+    "DataSync.onSignedIn",
+    "SyncTriggers.start"
+   ],
+   "expectedBehaviour": "Sign-in restores saved places and every bookmark icon reflects them.",
+   "observedBehaviour": "DataSync.start() and onSignedIn() have no caller. The trigger starts lazily when a list observes the wishlist and runs once per process, so a later sign-in in the same process does not request a sync. The destination page observes only observeIsWishlisted.",
+   "rootCause": "Integration hooks documented in DataSync were not connected.",
+   "userImpact": "A saved place can show as unsaved after reinstall or account switch.",
+   "technicalImpact": "Room state diverges from the server until Profile or Wishlist calls sync().",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Call DataSync.start() from RovaApplication and onSignedIn() from the session hook.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "After sign-in a sync is enqueued"
+   ],
+   "acceptanceCriteria": [
+    "Bookmarks are correct on the first destination opened"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-518",
+   "title": "Account theme and appearance are uploaded but never read back",
+   "affectedFeature": [
+    "FEAT-017",
+    "FEAT-004"
+   ],
+   "affectedJourney": [
+    "S17-22"
+   ],
+   "layer": [
+    "android-data"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt",
+     "start": 95,
+     "end": 100
+    },
+    {
+     "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsViewModel.kt",
+     "start": 108,
+     "end": 111
+    }
+   ],
+   "symbol": [
+    "ProfileRepository.accountPreferences"
+   ],
+   "expectedBehaviour": "Preferences follow the account to a new install or second device.",
+   "observedBehaviour": "accountPreferences() (GET /me/preferences) has no caller, and Me.preferences is not applied to the local store.",
+   "rootCause": "Download direction not wired.",
+   "userImpact": "Theme resets to the default after reinstall.",
+   "technicalImpact": "One-way sync.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Apply Me.preferences to the local store after sign-in.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Sign-in applies the server theme"
+   ],
+   "acceptanceCriteria": [
+    "Theme restored on a new install"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-519",
+   "title": "OS location-permission changes are never reported to the server",
+   "affectedFeature": [
+    "FEAT-017",
+    "FEAT-004"
+   ],
+   "affectedJourney": [
+    "S17-02",
+    "S17-20"
+   ],
+   "layer": [
+    "android-logic"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt",
+    "contracts/openapi.yaml"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt",
+     "start": 129,
+     "end": 130
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt",
+     "start": 156,
+     "end": 163
+    },
+    {
+     "path": "contracts/openapi.yaml",
+     "start": 460,
+     "end": 463
+    }
+   ],
+   "symbol": [
+    "VenuePresenceController",
+    "ProfileRepository.setConsent"
+   ],
+   "expectedBehaviour": "The contract asks for PUT /me/location-authorization after the permission screen and whenever the OS permission changes; granted=false deletes retained presence records.",
+   "observedBehaviour": "The call is made only from consent toggles, venue authorization and pending withdrawals. Revoking permission in system settings stops device monitoring but sends nothing.",
+   "rootCause": "No permission-change reporter.",
+   "userImpact": "Data the user believes is withdrawn stays retained until server retention ends.",
+   "technicalImpact": "Server authorization state diverges from the device.",
+   "dataIntegrityImpact": "Retained observations are not deleted on OS revocation.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "On app resume compare OS permission with the server authorization and send granted=false when revoked.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Revoked permission triggers one granted=false call"
+   ],
+   "acceptanceCriteria": [
+    "Server state matches the OS permission after the next app start"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-521",
+   "title": "Community, Local Awareness and inbox lists cannot be refreshed while they stay open",
+   "affectedFeature": [
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-016"
+   ],
+   "affectedJourney": [
+    "S17-18",
+    "S17-20"
+   ],
+   "layer": [
+    "android-ui",
+    "android-logic"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessViewModel.kt",
+    "android/feature/notifications/src/main/kotlin/com/rova/feature/notifications/NotificationsViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+     "start": 253,
+     "end": 264
+    },
+    {
+     "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessViewModel.kt",
+     "start": 239,
+     "end": 250
+    },
+    {
+     "path": "android/feature/notifications/src/main/kotlin/com/rova/feature/notifications/NotificationsViewModel.kt",
+     "start": 61,
+     "end": 64
+    }
+   ],
+   "symbol": [
+    "CommunityFootprintsViewModel.syncFromRepository",
+    "LocalAwarenessViewModel.syncFromRepository"
+   ],
+   "expectedBehaviour": "Pull to refresh or resume fetches new items.",
+   "observedBehaviour": "Only Explore and Quiet Nearby have pull to refresh. Resume handlers on the community feeds re-read in-memory items without a request. Lists reload only when the screen is recreated, or the filter, sort or area changes.",
+   "rootCause": "No refresh path on these screens.",
+   "userImpact": "New posts do not appear.",
+   "technicalImpact": "Stale lists for the life of the ViewModel.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Add pull to refresh, and revalidate on resume when the freshness window has passed.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Refresh triggers one request and keeps content visible"
+   ],
+   "acceptanceCriteria": [
+    "Each feed can be refreshed by the user"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-522",
+   "title": "Most screens wait for the network even when a valid cached copy exists, and identical requests are not shared",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-009",
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-18",
+    "S17-19",
+    "S17-21"
+   ],
+   "layer": [
+    "android-data",
+    "android-network"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+     "start": 55,
+     "end": 74
+    },
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+     "start": 39,
+     "end": 46
+    },
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+     "start": 122,
+     "end": 122
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 202,
+     "end": 202
+    }
+   ],
+   "symbol": [
+    "CachedReads.read",
+    "ExploreViewModel.load",
+    "QuietNearbyViewModel.load"
+   ],
+   "expectedBehaviour": "Valid saved data renders immediately and is revalidated in the background.",
+   "observedBehaviour": "CachedReads returns the cache only after Offline, 429 or 5xx. There is no freshness check before calling, no in-flight de-duplication and no OkHttp cache. Explore and Quiet Nearby each call GET /explore for the same area. Destination detail, saved places and notifications are exceptions.",
+   "rootCause": "Read-through cache designed as an offline fallback.",
+   "userImpact": "Skeletons on every cold start and long waits on slow networks (15 s connect, 30 s read timeouts).",
+   "technicalImpact": "Repeated identical reads.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "Not measured. Time to content is bounded by the network on each new screen instance.",
+   "infraCostImpact": "Extra API and database load.",
+   "dependencies": [],
+   "recommendedResolution": "Emit the cached copy first when within stale_after (as observeDestination does) and share in-flight explore requests.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Cached explore renders before the network result",
+    "One /explore call per area within the freshness window"
+   ],
+   "acceptanceCriteria": [
+    "No skeleton when unexpired data is stored"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-523",
+   "title": "One Quiet Nearby load can issue about 13 requests",
+   "affectedFeature": [
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-06",
+    "S17-19"
+   ],
+   "layer": [
+    "android-logic",
+    "contract"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 236,
+     "end": 249
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 262,
+     "end": 279
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 400,
+     "end": 400
+    }
+   ],
+   "symbol": [
+    "QuietNearbyViewModel.load",
+    "QuietNearbyViewModel.withPhotos"
+   ],
+   "expectedBehaviour": "One or two requests deliver the tab.",
+   "observedBehaviour": "Worst case: 1 explore, 3 quiet-nearby (hero plus 2 carousel pages) and up to 9 destination detail reads (3 alternatives per page without a cached credited photo). Count derived from code, not measured.",
+   "rootCause": "quiet-nearby returns primary_photo_url without attribution (CC-20), so Android fetches each detail for a credit.",
+   "userImpact": "Photos pop in late on slow networks.",
+   "technicalImpact": "Request amplification.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "Extra round trips on the main tab; not measured.",
+   "infraCostImpact": "Extra server and database work per user.",
+   "dependencies": [
+    "[not in snapshot: origin/backend/perf-batch2] contract 0.13.0"
+   ],
+   "recommendedResolution": "Return the credited photo object on quiet alternatives (PR #14 adds primary_photo) and prefetch carousel pages only when swiped.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "contract",
+   "regressionTests": [
+    "Loading Quiet Nearby makes no destination-detail calls"
+   ],
+   "acceptanceCriteria": [
+    "At most one request per visible page"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-524",
+   "title": "Android asks for on-demand crowd lookups on routine screen opens",
+   "affectedFeature": [
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-06",
+    "S17-07",
+    "S17-19"
+   ],
+   "layer": [
+    "android-logic"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 155,
+     "end": 155
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 183,
+     "end": 185
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt",
+     "start": 148,
+     "end": 148
+    }
+   ],
+   "symbol": [
+    "QuietNearbyViewModel",
+    "CrowdInsightsViewModel.loadCrowd"
+   ],
+   "expectedBehaviour": "Client triggers of paid provider lookups are deliberate and bounded.",
+   "observedBehaviour": "fetch=demand is sent on the first Quiet Nearby load of each ViewModel (again after process death), on every pull-to-refresh and retry, and on every opening of Crowd insights. The client has no cooldown or check of the value's age. Whether a demand request spends provider credits is decided by the server.",
+   "rootCause": "Cost control is left entirely to the backend.",
+   "userImpact": "NONE directly.",
+   "technicalImpact": "Demand traffic scales with screen opens.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Potential BestTime credit consumption; amount UNVERIFIED (Agents B and H).",
+   "dependencies": [
+    "Server-side budget, dedup and freshness checks"
+   ],
+   "recommendedResolution": "Send demand only when the held value is expired or missing, and verify server guards.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Reopening insights within valid_until sends fetch=cache"
+   ],
+   "acceptanceCriteria": [
+    "No demand call while a valid value is held"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-525",
+   "title": "Demo data is not labelled: the demo ribbon is never drawn and demo wording is stripped",
+   "affectedFeature": [
+    "FEAT-001",
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-24"
+   ],
+   "layer": [
+    "android-ui"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt",
+    "android/app/src/main/kotlin/com/rova/app/ui/RovaAppShell.kt",
+    "android/core/designsystem/src/main/kotlin/com/rova/core/designsystem/DisplayCopy.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt",
+     "start": 65,
+     "end": 67
+    },
+    {
+     "path": "android/app/src/main/kotlin/com/rova/app/ui/RovaAppShell.kt",
+     "start": 80,
+     "end": 84
+    },
+    {
+     "path": "android/core/designsystem/src/main/kotlin/com/rova/core/designsystem/DisplayCopy.kt",
+     "start": 12,
+     "end": 18
+    }
+   ],
+   "symbol": [
+    "AppShellViewModel.showDemoRibbon",
+    "RovaAppShell",
+    "privateDisplayCopy"
+   ],
+   "expectedBehaviour": "Synthetic content is identifiable whenever the server reports simulated_data.",
+   "observedBehaviour": "showDemoRibbon is computed but no composable collects it; RovaDemoRibbon is used only by the component catalogue. Demo builds also remove ' (demo)' and 'simulated' wording, and basis=simulated crowd values carry no label.",
+   "rootCause": "Labels removed to match mock-ups.",
+   "userImpact": "Testers or viewers can take synthetic places, footprints and crowd levels as real.",
+   "technicalImpact": "A live build pointed at a demo backend would also show no label.",
+   "dataIntegrityImpact": "Risk of synthetic content being presented as genuine (spec section 4).",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Render the ribbon whenever simulated_data is true.",
+   "alternativeResolution": "Product owner records that unlabelled demo builds are acceptable and never shared.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Shell test: ribbon visible when simulated_data=true"
+   ],
+   "acceptanceCriteria": [
+    "Live builds show a label for simulated data"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-526",
+   "title": "Deep links and notifications to a tip or community footprint fail unless it is already loaded",
+   "affectedFeature": [
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-016"
+   ],
+   "affectedJourney": [
+    "S17-05",
+    "S17-15",
+    "S17-20"
+   ],
+   "layer": [
+    "android-data",
+    "contract",
+    "backend-api"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt",
+    "android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt",
+     "start": 117,
+     "end": 125
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt",
+     "start": 217,
+     "end": 223
+    },
+    {
+     "path": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt",
+     "start": 48,
+     "end": 49
+    }
+   ],
+   "symbol": [
+    "LocalAwarenessRepository.tip",
+    "FootprintRepository.communityFootprint",
+    "DeepLinks.parse"
+   ],
+   "expectedBehaviour": "A valid link opens the item.",
+   "observedBehaviour": "The contract has no GET by id for tips or community footprints (CC-21, CC-22). The repositories search the in-memory index and cached first pages, then return NotFound.",
+   "rootCause": "Missing read endpoints.",
+   "userImpact": "'Not found' for content that exists.",
+   "technicalImpact": "Client workaround cannot cover cold starts.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Add GET by id for both resources in a new contract version.",
+   "alternativeResolution": "Do not emit these deep links.",
+   "recommendedOwner": "contract",
+   "regressionTests": [
+    "Cold-start deep link renders the item"
+   ],
+   "acceptanceCriteria": [
+    "Every allowed deep link resolves or explains removal"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": true,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-527",
+   "title": "Destination hero downloads original-size photos",
+   "affectedFeature": [
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-07"
+   ],
+   "layer": [
+    "android-ui",
+    "android-network"
+   ],
+   "severity": "P3",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationVisuals.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationVisuals.kt",
+     "start": 147,
+     "end": 147
+    }
+   ],
+   "symbol": [
+    "PlacePhoto"
+   ],
+   "expectedBehaviour": "A screen-sized image is downloaded.",
+   "observedBehaviour": "With highQuality=true the hero pager loads photo.url and uses thumbnail_url only on error. Original file sizes are not measured here.",
+   "rootCause": "Sharpness preference.",
+   "userImpact": "Slow, data-heavy hero images on mobile networks.",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "Unmeasured; depends on source image size.",
+   "infraCostImpact": "Bandwidth if ROVA serves the originals.",
+   "dependencies": [],
+   "recommendedResolution": "Request a width-bounded rendition from the server or provider.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Hero request size stays within an agreed budget"
+   ],
+   "acceptanceCriteria": [
+    "A screen-sized image is downloaded."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-528",
+   "title": "Search accepts 100 characters but the server limit is 80",
+   "affectedFeature": [
+    "FEAT-008"
+   ],
+   "affectedJourney": [
+    "S17-11"
+   ],
+   "layer": [
+    "android-logic",
+    "contract"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+    "contracts/openapi.yaml"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+     "start": 154,
+     "end": 154
+    },
+    {
+     "path": "contracts/openapi.yaml",
+     "start": 986,
+     "end": 993
+    }
+   ],
+   "symbol": [
+    "SearchViewModel.MAX_QUERY"
+   ],
+   "expectedBehaviour": "Client limit matches the contract (2 to 80).",
+   "observedBehaviour": "Queries of 81 to 100 characters are sent and receive 422.",
+   "rootCause": "Constant differs from contract.",
+   "userImpact": "Error state for long input.",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Set MAX_QUERY to 80.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "81st character is not accepted"
+   ],
+   "acceptanceCriteria": [
+    "Client limit matches the contract (2 to 80)."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-529",
+   "title": "Search errors have no retry action",
+   "affectedFeature": [
+    "FEAT-008"
+   ],
+   "affectedJourney": [
+    "S17-11",
+    "S17-21"
+   ],
+   "layer": [
+    "android-ui"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchScreen.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchScreen.kt",
+     "start": 82,
+     "end": 85
+    }
+   ],
+   "symbol": [
+    "SearchScreen"
+   ],
+   "expectedBehaviour": "A failed or offline search can be retried.",
+   "observedBehaviour": "UiStateContent is called without onRetry, and the query flow ignores an unchanged query, so the user must edit the text.",
+   "rootCause": "Handler not passed.",
+   "userImpact": "Dead-end error state.",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Add retry to SearchViewModel and pass it.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Retry re-sends the same query"
+   ],
+   "acceptanceCriteria": [
+    "A failed or offline search can be retried."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-530",
+   "title": "Several screens hard-code English strings",
+   "affectedFeature": [
+    "FEAT-007",
+    "FEAT-009",
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-14"
+   ],
+   "layer": [
+    "android-ui"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt",
+    "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+     "start": 108,
+     "end": 108
+    },
+    {
+     "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt",
+     "start": 85,
+     "end": 85
+    },
+    {
+     "path": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt",
+     "start": 143,
+     "end": 143
+    }
+   ],
+   "symbol": [
+    "ContributionMedia",
+    "RewardViewModel",
+    "OfflineViewer"
+   ],
+   "expectedBehaviour": "User-facing text comes from resources.",
+   "observedBehaviour": "Upload, rewards and offline viewer text is written in code.",
+   "rootCause": "Shortcut.",
+   "userImpact": "Cannot be localised or reviewed centrally.",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Move to string resources.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Lint hard-coded text check passes"
+   ],
+   "acceptanceCriteria": [
+    "User-facing text comes from resources."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-531",
+   "title": "Inbox is reachable only from Profile and no unread indicator is shown",
+   "affectedFeature": [
+    "FEAT-016"
+   ],
+   "affectedJourney": [
+    "S17-20"
+   ],
+   "layer": [
+    "android-ui"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/ui/src/main/kotlin/com/rova/core/ui/MainTabHeader.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/MainTabHeader.kt",
+     "start": 63,
+     "end": 76
+    },
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+     "start": 85,
+     "end": 85
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt",
+     "start": 100,
+     "end": 102
+    }
+   ],
+   "symbol": [
+    "MainTabHeader",
+    "NotificationRepository.observeUnreadCount"
+   ],
+   "expectedBehaviour": "Unread notifications are discoverable.",
+   "observedBehaviour": "Tab headers have no bell; onNotifications callbacks are unused; observeUnreadCount has no UI caller. A notification without a valid deep link shows 'link unavailable'.",
+   "rootCause": "Header design dropped the bell.",
+   "userImpact": "Alerts go unnoticed, more so without push (FINDING-505).",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Product decision on a header bell or profile badge.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Badge reflects unread count"
+   ],
+   "acceptanceCriteria": [
+    "Unread notifications are discoverable."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-532",
+   "title": "Footprint and tip drafts are lost on process death",
+   "affectedFeature": [
+    "FEAT-009",
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-20"
+   ],
+   "layer": [
+    "android-logic"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+     "start": 373,
+     "end": 386
+    },
+    {
+     "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+     "start": 71,
+     "end": 80
+    }
+   ],
+   "symbol": [
+    "LeaveFootprintViewModel",
+    "PostTipViewModel"
+   ],
+   "expectedBehaviour": "Typed text and an uploaded photo survive process recreation.",
+   "observedBehaviour": "Draft state, idempotency key and photo_upload_id live only in memory; other forms use SavedStateHandle.",
+   "rootCause": "SavedStateHandle not used.",
+   "userImpact": "Retyping and re-uploading; orphaned uploads.",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Persist the draft in SavedStateHandle.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Recreation test keeps the draft"
+   ],
+   "acceptanceCriteria": [
+    "Typed text and an uploaded photo survive process recreation."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-533",
+   "title": "Photo upload rejects common phone photos and reports every failure the same way",
+   "affectedFeature": [
+    "FEAT-009",
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-14"
+   ],
+   "layer": [
+    "android-logic",
+    "android-network"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+     "start": 42,
+     "end": 65
+    }
+   ],
+   "symbol": [
+    "ContributionUpload.upload"
+   ],
+   "expectedBehaviour": "Large or HEIC photos are converted on device, and errors state the reason.",
+   "observedBehaviour": "HEIC and files over 10 MB are rejected; raw bytes are uploaded without resize; 401, 413, 415 and 429 all show the same message. The server re-encodes to JPEG and writes no EXIF.",
+   "rootCause": "Upload bypasses safeApiCall.",
+   "userImpact": "Uploads fail without a usable explanation.",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Downscale and re-encode on device and map error codes.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "A 20 MB HEIC photo uploads"
+   ],
+   "acceptanceCriteria": [
+    "Large or HEIC photos are converted on device, and errors state the reason."
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-534",
+   "title": "Map discovery hides a failed nearby request",
+   "affectedFeature": [
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-21"
+   ],
+   "layer": [
+    "android-logic"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt",
+     "start": 106,
+     "end": 106
+    }
+   ],
+   "symbol": [
+    "MapDiscoveryViewModel.load"
+   ],
+   "expectedBehaviour": "A failed load is shown and can be retried.",
+   "observedBehaviour": "A failure becomes an empty list; only the focused place is pinned, with no message.",
+   "rootCause": "Result collapsed with orEmpty().",
+   "userImpact": "Looks like there is nothing nearby.",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Keep the error in state and offer retry.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Offline map discovery shows an offline notice"
+   ],
+   "acceptanceCriteria": [
+    "A failed load is shown and can be retried."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-535",
+   "title": "Destination retry sends the same request twice",
+   "affectedFeature": [
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-21"
+   ],
+   "layer": [
+    "android-logic"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt",
+     "start": 96,
+     "end": 100
+    }
+   ],
+   "symbol": [
+    "DestinationViewModel.retry"
+   ],
+   "expectedBehaviour": "One request per retry.",
+   "observedBehaviour": "retry() restarts observeDestination, which refreshes, and also calls refresh().",
+   "rootCause": "Redundant call.",
+   "userImpact": "NONE visible.",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Remove the extra refresh.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Retry issues one GET"
+   ],
+   "acceptanceCriteria": [
+    "One request per retry."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-536",
+   "title": "The Explore hero requests a 50-item Hidden Gems page to show one card",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-011"
+   ],
+   "affectedJourney": [
+    "S17-03"
+   ],
+   "layer": [
+    "android-data"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+     "start": 149,
+     "end": 162
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+     "start": 199,
+     "end": 199
+    }
+   ],
+   "symbol": [
+    "ExploreViewModel.loadFeatured"
+   ],
+   "expectedBehaviour": "The hero asks only for what it shows.",
+   "observedBehaviour": "For Plus users each Explore load also calls /explore/hidden-gems with limit=50 and shows the first item.",
+   "rootCause": "Shared repository method fixes the page size.",
+   "userImpact": "NONE visible.",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "Larger payload than needed; not measured.",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Pass a small limit for the hero.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Hero request uses a small limit"
+   ],
+   "acceptanceCriteria": [
+    "The hero asks only for what it shows."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": true,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-537",
+   "title": "Crowd contribution opt-in is hidden in Settings; setup shows consent wording without a control",
+   "affectedFeature": [
+    "FEAT-004",
+    "FEAT-017",
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-01",
+    "S17-08"
+   ],
+   "layer": [
+    "android-ui"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt",
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt",
+     "start": 168,
+     "end": 168
+    },
+    {
+     "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+     "start": 91,
+     "end": 93
+    },
+    {
+     "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt",
+     "start": 109,
+     "end": 114
+    }
+   ],
+   "symbol": [
+    "SetupPermissionsContent",
+    "SetupPermissionsViewModel.setCrowdContribution",
+    "PrivacyScreen"
+   ],
+   "expectedBehaviour": "If launch crowd data relies on contributors, the user can find and make the choice.",
+   "observedBehaviour": "Setup says 'With your consent, location data helps estimate crowds' but offers no consent control (setCrowdContribution is uncalled). The only opt-in is Settings > Privacy > Venue visit detection, shown only when the server has a disclosure version.",
+   "rootCause": "Consent control removed from setup.",
+   "userImpact": "Unclear whether consent was given.",
+   "technicalImpact": "Contributor-based crowd data will be sparse.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Product owner to choose: offer the opt-in (with full disclosure) in setup, or remove the sentence.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Setup state matches server authorization"
+   ],
+   "acceptanceCriteria": [
+    "Consent wording always comes with a choice"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-538",
+   "title": "Photo-book pages ignore EXIF orientation",
+   "affectedFeature": [
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-14"
+   ],
+   "layer": [
+    "android-logic"
+   ],
+   "severity": "P3",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt",
+     "start": 138,
+     "end": 154
+    }
+   ],
+   "symbol": [
+    "RewardViewModel.jpeg"
+   ],
+   "expectedBehaviour": "Printed pages keep the photo's orientation.",
+   "observedBehaviour": "BitmapFactory decode followed by JPEG compress drops the orientation tag without rotating the pixels.",
+   "rootCause": "Orientation not applied.",
+   "userImpact": "Sideways pages in a physical reward.",
+   "technicalImpact": "Minor; no contract break.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Decode with ImageDecoder, which applies orientation.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "A rotated source photo is uploaded upright"
+   ],
+   "acceptanceCriteria": [
+    "Printed pages keep the photo's orientation."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-539",
+   "title": "Community footprints cannot be reported from the app",
+   "affectedFeature": [
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-15"
+   ],
+   "layer": [
+    "android-ui"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/repository/Repositories.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+     "start": 435,
+     "end": 438
+    },
+    {
+     "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+     "start": 291,
+     "end": 320
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/repository/Repositories.kt",
+     "start": 185,
+     "end": 214
+    }
+   ],
+   "symbol": [
+    "FootprintsService.flagFootprint",
+    "FootprintRepository"
+   ],
+   "expectedBehaviour": "Users can report inappropriate community photos and reviews, as they can for Local Awareness tips.",
+   "observedBehaviour": "POST /api/v1/footprints/{footprint_id}/flags is declared in Retrofit but FootprintRepository has no flag method and no screen offers a report action.",
+   "rootCause": "Reporting was built for Local Awareness only.",
+   "userImpact": "Offensive or private photos stay visible with no in-app recourse.",
+   "technicalImpact": "Server moderation receives no reports; app stores require in-app reporting for user-generated content.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Add a report action to the community footprint detail using the existing endpoint.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "ViewModel test: flag sends reason; success and failure notices"
+   ],
+   "acceptanceCriteria": [
+    "Every user-generated item shown to others can be reported"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "A",
+     "change": "created",
+     "reason": "Phase 1 Android consumer audit"
+    }
+   ]
+  }
+ ]
+}

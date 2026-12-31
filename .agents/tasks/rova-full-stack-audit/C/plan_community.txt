@@ -1,0 +1,29 @@
+ 0.240 ms  plan:
+	Query Text: SELECT footprints.id, footprints.user_id, footprints.destination_id, footprints.visited_at, footprints.location_verified, footprints.visibility, footprints.experience_tags, footprints.review, footprints.sticker_id, footprints.photo_upload_id, footprints.flag_count, footprints.moderation_status, footprints.same_experience_count, footprints.helpful_count, footprints.created_at, footprints.updated_at 
+	FROM footprints JOIN destinations ON destinations.id = footprints.destination_id 
+	WHERE footprints.visibility = $1::VARCHAR AND footprints.moderation_status = $2::VARCHAR AND destinations.status = $3::VARCHAR AND ST_DWithin(destinations.location, geography(ST_SetSRID(ST_MakePoint($4::FLOAT, $5::FLOAT), $6::INTEGER)), $7::INTEGER) ORDER BY footprints.created_at DESC, footprints.id DESC 
+	 LIMIT $8::INTEGER OFFSET $9::INTEGER
+	Query Parameters: $1 = 'community', $2 = 'visible', $3 = 'active', $4 = '74.02', $5 = '15.01', $6 = '4326', $7 = '25000', $8 = '21', $9 = '0'
+	Limit  (cost=915.35..915.35 rows=1 width=285) (actual rows=8 loops=1)
+	  ->  Sort  (cost=915.35..915.35 rows=1 width=285) (actual rows=8 loops=1)
+	        Sort Key: footprints.created_at DESC, footprints.id DESC
+	        Sort Method: quicksort  Memory: 27kB
+	        ->  Nested Loop  (cost=0.30..915.34 rows=1 width=285) (actual rows=8 loops=1)
+	              ->  Seq Scan on footprints  (cost=0.00..3.78 rows=47 width=285) (actual rows=47 loops=1)
+	                    Filter: (((visibility)::text = 'community'::text) AND ((moderation_status)::text = 'visible'::text))
+	                    Rows Removed by Filter: 5
+	              ->  Memoize  (cost=0.30..20.22 rows=1 width=16) (actual rows=0 loops=47)
+	                    Cache Key: footprints.destination_id
+	                    Cache Mode: logical
+	                    Hits: 0  Misses: 47  Evictions: 0  Overflows: 0  Memory Usage: 5kB
+	                    ->  Index Scan using pk_destinations on destinations  (cost=0.29..20.21 rows=1 width=16) (actual rows=0 loops=47)
+	                          Index Cond: (id = footprints.destination_id)
+	                          Filter: (((status)::text = 'active'::text) AND st_dwithin(location, '0101000020E6100000E17A14AE4781524085EB51B81E052E40'::geography, '25000'::double precision, true))
+	                          Rows Removed by Filter: 1
+2026-12-31 12:05:05.190 UTC [1116] 
+-----
+ 0.013 ms  plan:
+	Query Text: SELECT destination_categories.code, destination_categories.label, destination_categories.theme, destination_categories.similarity_group 
+	FROM destination_categories
+	Seq Scan on destination_categories  (cost=0.00..1.41 rows=41 width=37) (actual rows=41 loops=1)
+2026-12-31 12:05:05.191 UTC [1116] 

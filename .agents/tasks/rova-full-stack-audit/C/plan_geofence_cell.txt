@@ -1,0 +1,73 @@
+ 0.462 ms  plan:
+	Query Text: 
+	    SELECT md5(coalesce(string_agg(d.id::text || ':' || d.xmin::text, ',' ORDER BY d.id), ''))
+	           || coalesce((SELECT s.xmin::text FROM data_sources s WHERE s.key = $1), '')
+	    FROM destinations d
+	    WHERE ST_Intersects(d.location, ST_MakeEnvelope($2, $3, $4, $5, 4326)::geography)
+	
+	Query Parameters: $1 = 'osm-destinations', $2 = '73.999', $3 = '14.999', $4 = '74.101', $5 = '15.100999999999999'
+	Aggregate  (cost=611.45..611.47 rows=1 width=32) (actual rows=1 loops=1)
+	  InitPlan 1 (returns $0)
+	    ->  Seq Scan on data_sources s  (cost=0.00..1.07 rows=1 width=32) (actual rows=1 loops=1)
+	          Filter: ((key)::text = 'osm-destinations'::text)
+	          Rows Removed by Filter: 4
+	  ->  Sort  (cost=608.86..609.05 rows=76 width=20) (actual rows=43 loops=1)
+	        Sort Key: d.id
+	        Sort Method: quicksort  Memory: 27kB
+	        ->  Bitmap Heap Scan on destinations d  (cost=4.58..606.49 rows=76 width=20) (actual rows=43 loops=1)
+	              Filter: st_intersects(location, '0103000020E610000001000000050000000E2DB29DEF7F5240736891ED7CFF2D400E2DB29DEF7F5240C0CAA145B6332E405839B4C876865240C0CAA145B6332E405839B4C876865240736891ED7CFF2D400E2DB29DEF7F5240736891ED7CFF2D40'::geography)
+	              Rows Removed by Filter: 6
+	              Heap Blocks: exact=47
+	              ->  Bitmap Index Scan on idx_destinations_location  (cost=0.00..4.56 rows=38 width=0) (actual rows=49 loops=1)
+	                    Index Cond: (location && '0103000020E610000001000000050000000E2DB29DEF7F5240736891ED7CFF2D400E2DB29DEF7F5240C0CAA145B6332E405839B4C876865240C0CAA145B6332E405839B4C876865240736891ED7CFF2D400E2DB29DEF7F5240736891ED7CFF2D40'::geography)
+2026-12-31 12:05:04.821 UTC [1116] 
+-----
+ 0.081 ms  plan:
+	Query Text: 
+	    WITH candidates AS MATERIALIZED (
+	        SELECT d.id, d.category, d.boundary_type, d.boundary_confidence, left(md5(ST_AsBinary(d.boundary)), 16) AS boundary_version,
+	               ST_Y(d.location::geometry) AS lat, ST_X(d.location::geometry) AS lon,
+	               d.boundary::geometry AS g, ST_Centroid(d.boundary::geometry) AS c, 
+	    greatest(100, ceil((SELECT max(ST_Distance(h.c, dp.geom::geography))
+	                        FROM (SELECT ST_Centroid(d.boundary::geometry)::geography AS c,
+	                                     ST_ConvexHull(d.boundary::geometry) AS hull OFFSET 0) AS h,
+	                             ST_DumpPoints(h.hull) AS dp)) + 50)
+	 AS radius_m
+	        FROM destinations d
+	        WHERE ST_Intersects(d.location,
+	                            ST_MakeEnvelope($1, $2, $3, $4, 4326)::geography)
+	          AND floor((ST_Y(d.location::geometry) + 90) * 10) = $5
+	          AND floor((ST_X(d.location::geometry) + 180) * 10) = $6
+	          AND 
+	    d.status = 'active' AND d.crowd_contribution_eligible
+	    AND (d.boundary_type = 'mapped' AND d.boundary_confidence IN ('high', 'medium')
+	         OR d.boundary_type = 'associated' AND d.boundary_confidence = 'medium' AND CAST($7 AS boolean))
+	    AND ST_IsValid(d.boundary::geometry)
+	    AND d.category <> ALL(CAST($8 AS text[]))
+	    AND d.id <> ALL(CAST($9 AS uuid[]))
+	
+	    ), page AS (
+	        SELECT * FROM candidates WHERE radius_m <= $10 ORDER BY id LIMIT $11
+	    )
+	    SELECT p.id, p.category, p.boundary_type, p.boundary_confidence, p.boundary_version, p.lat, p.lon,
+	           ST_Y(p.c) AS center_lat, ST_X(p.c) AS center_lon, p.radius_m,
+	           -- The intersection keeps a simplified outline from ever covering ground outside the stored one.
+	           ST_AsGeoJSON(CASE WHEN s.g IS NOT NULL AND NOT ST_IsEmpty(s.g) AND ST_NPoints(s.g) < ST_NPoints(p.g)
+	                             THEN s.g ELSE p.g END, 6) AS geometry
+	    FROM page p
+	    LEFT JOIN LATERAL (
+	        SELECT ST_Multi(ST_CollectionExtract(
+	                   ST_Intersection(ST_SimplifyPreserveTopology(p.g, $12), p.g), 3)) AS g
+	        WHERE ST_NPoints(p.g) > 64
+	    ) s ON true
+	    ORDER BY p.id
+	
+	Query Parameters: $1 = '73.999', $2 = '14.999', $3 = '74.101', $4 = '15.100999999999999', $5 = '1050', $6 = '2540', $7 = 'f', $8 = '{}', $9 = '{}', $10 = '2500', $11 = '1001', $12 = '4.4915558749550845e-05'
+	Nested Loop Left Join  (cost=13634.45..13635.62 rows=1 width=278) (actual rows=0 loops=1)
+	  Join Filter: (st_npoints(candidates.g) > 64)
+	  CTE candidates
+	    ->  Bitmap Heap Scan on destinations d  (cost=4.56..13634.42 rows=1 width=180) (actual rows=0 loops=1)
+	          Filter: (crowd_contribution_eligible AND ((boundary_confidence)::text = ANY ('{high,medium}'::text[])) AND ((status)::text = 'active'::text) AND ((boundary_type)::text = 'mapped'::text) AND (floor(((st_y((location)::geometry) + '90'::double precision) * '10'::double precision)) = '1050'::double precision) AND (floor(((st_x((location)::geometry) + '180'::double precision) * '10'::double precision)) = '2540'::double precision) AND st_intersects(location, '0103000020E610000001000000050000000E2DB29DEF7F5240736891ED7CFF2D400E2DB29DEF7F5240C0CAA145B6332E405839B4C876865240C0CAA145B6332E405839B4C876865240736891ED7CFF2D400E2DB29DEF7F5240736891ED7CFF2D40'::geography) AND st_isvalid((boundary)::geometry))
+	          Rows Removed by Filter: 49
+	          Heap Blocks: exact=47
+	          ->  Bitmap 

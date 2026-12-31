@@ -1,0 +1,4006 @@
+{
+ "agent": "A",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "method": "Static parse of Services.kt and dto/*.kt plus hand-traced consumer annotations. Nothing was compiled or run (no Android SDK).",
+ "global": {
+  "baseUrl": {
+   "config": "AppConfig.apiBaseUrl: live = rova.api.baseUrl.{debug|staging|release}; demo = rova.api.baseUrl.demo (default http://127.0.0.1:8000)",
+   "resolution": "ApiBaseUrl.resolve: host root only; optional /api/v1 suffix removed; https required unless DEBUG; unset -> every call returns NotConfigured('api') without I/O",
+   "sources": [
+    "android/app/src/main/kotlin/com/rova/app/di/AppConfigModule.kt:31",
+    "android/core/network/src/main/kotlin/com/rova/core/network/ApiBaseUrl.kt:23"
+   ]
+  },
+  "standardHeaders": [
+   "User-Agent",
+   "X-Request-ID",
+   "Idempotency-Key (@Idempotent operations only; reused on retry)",
+   "Authorization: Bearer (API client, when a token exists, including public endpoints)"
+  ],
+  "timeouts": {
+   "connectSeconds": 15,
+   "readSeconds": 30,
+   "writeSeconds": 30,
+   "callSeconds": 60
+  },
+  "httpCache": "none: OkHttp clients are built without .cache(); no ETag handling except the geofence-cell if-none-match header",
+  "redirects": "disabled",
+  "serialization": {
+   "library": "kotlinx.serialization (Json) via Retrofit converter; RovaJson.instance",
+   "config": {
+    "ignoreUnknownKeys": true,
+    "explicitNulls": true,
+    "encodeDefaults": false,
+    "coerceInputValues": false,
+    "isLenient": false,
+    "allowSpecialFloatingPointValues": false
+   },
+   "naming": "explicit @SerialName snake_case on DTO properties (a few single-word properties use the Kotlin name, which equals the wire name). No naming strategy. Snake/camel differences are mapped, not defects.",
+   "consequence": "A response property without a Kotlin default is REQUIRED: if the server omits it (even when nullable) decoding fails and the whole call returns RovaError.Unknown.",
+   "source": "android/core/network/src/main/kotlin/com/rova/core/network/RovaJson.kt:19"
+  },
+  "errorContract": {
+   "bodies": [
+    "ErrorResponse{code,message,request_id,field_errors?}",
+    "FastAPI {detail:[{loc,msg,type}]}"
+   ],
+   "mapping": {
+    "IOException": "Offline",
+    "400/409/422": "Validation",
+    "401 invalid_id_token|id_token_expired|id_token_replayed": "Forbidden",
+    "other 401": "SessionExpired (after one refresh)",
+    "403": "Forbidden(code)",
+    "404": "NotFound",
+    "429": "RateLimited(Retry-After)",
+    "503 *_not_configured": "NotConfigured",
+    "other": "Server(status)",
+    "undecodable body": "Unknown"
+   },
+   "source": "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt:56"
+  },
+  "cacheFallback": "CachedReads is network-first: a cached copy is returned only after Offline, 429 or 5xx (marked stale). 403/404 delete the cached copy. Retention 7 days. Exceptions that show cache first: GET /destinations/{id} (observeDestination), wishlist and notification tables, profile observe, crowd-alert list.",
+  "units": {
+   "distance": "metres (distance_m, radius_m); UI shows km",
+   "coordinates": "WGS84 lat/lon named fields; bbox = min_lon,min_lat,max_lon,max_lat; device coordinates rounded to 3 dp for discovery queries only",
+   "timestamps": "ISO 8601 parsed with Instant/OffsetDateTime; unparseable optional values become null",
+   "openingHoursDay": "0 = Monday",
+   "money": "amount_minor integer + ISO 4217"
+  }
+ },
+ "summary": {
+  "retrofitOperations": 78,
+  "reachedByProductionUiOrBackground": 65,
+  "declaredButNotReached": [
+   "DELETE /api/v1/devices/push-token",
+   "GET /api/v1/creators/applications",
+   "GET /api/v1/crowds/heatmap",
+   "GET /api/v1/crowds/typical-week",
+   "GET /api/v1/destinations/{destination_id}/boundary",
+   "GET /api/v1/footprints/community/summary",
+   "GET /api/v1/maps/files/{token}",
+   "GET /api/v1/maps/terrain/manifest",
+   "GET /api/v1/me/preferences",
+   "GET /api/v1/media/{media_id}",
+   "POST /api/v1/creators/referrals",
+   "POST /api/v1/footprints/{footprint_id}/flags",
+   "PUT /api/v1/devices/push-token"
+  ]
+ },
+ "apiRequirements": [
+  {
+   "key": "POST /api/v1/auth/google",
+   "method": "POST",
+   "path": "/api/v1/auth/google",
+   "operation": "signInWithGoogle",
+   "service": "AuthService",
+   "httpClient": "auth/public (no bearer token, no refresh)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "GoogleSignInRequestDto",
+   "multipartParts": [],
+   "responseType": "SignInResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 115
+   },
+   "consumer": "DefaultSessionRepository.signInWithGoogle",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-003"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "401 token codes -> 'rejected'; 503 google_sign_in_not_configured -> NOT_CONFIGURED",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "GoogleSignInRequestDto"
+   ],
+   "responseDtos": [
+    "SignInResponseDto",
+    "MeDto",
+    "RoleDto",
+    "PreferencesDto",
+    "ConsentDto",
+    "LocationAuthorizationDto",
+    "TravelThemeDto",
+    "AppearanceDto",
+    "DistanceUnitDto",
+    "ConsentPurposeDto",
+    "AuthorizationStatusDto",
+    "LocationPurposeDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/auth/refresh",
+   "method": "POST",
+   "path": "/api/v1/auth/refresh",
+   "operation": "refreshSession",
+   "service": "AuthService",
+   "httpClient": "auth/public (no bearer token, no refresh)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "RefreshRequestDto",
+   "multipartParts": [],
+   "responseType": "TokenPairDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 118
+   },
+   "consumer": "DefaultSessionRepository.rotate (single flight)",
+   "uiReached": true,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "60 s before access expiry, or on 401 token_expired",
+   "pagination": "none",
+   "clientErrorHandling": "401/403/400/422 end the session; other failures keep it",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "RefreshRequestDto"
+   ],
+   "responseDtos": [
+    "TokenPairDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/auth/demo",
+   "method": "POST",
+   "path": "/api/v1/auth/demo",
+   "operation": "signInDemo",
+   "service": "AuthService",
+   "httpClient": "auth/public (no bearer token, no refresh)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "DemoSignInRequestDto",
+   "multipartParts": [],
+   "responseType": "SignInResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 122
+   },
+   "consumer": "DefaultSessionRepository.signInWithDemoAccount (demo flavour only)",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-003"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "DemoSignInRequestDto",
+    "DemoAccountKeyDto"
+   ],
+   "responseDtos": [
+    "SignInResponseDto",
+    "MeDto",
+    "RoleDto",
+    "PreferencesDto",
+    "ConsentDto",
+    "LocationAuthorizationDto",
+    "TravelThemeDto",
+    "AppearanceDto",
+    "DistanceUnitDto",
+    "ConsentPurposeDto",
+    "AuthorizationStatusDto",
+    "LocationPurposeDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/environment",
+   "method": "GET",
+   "path": "/api/v1/environment",
+   "operation": "getEnvironment",
+   "service": "EnvironmentService",
+   "httpClient": "auth/public (no bearer token, no refresh)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "EnvironmentInfoDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 128
+   },
+   "consumer": "NetworkEnvironmentRepository.refresh, ServerDemoAccountDirectory (demo)",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-001"
+   ],
+   "cacheExpectation": "in memory only",
+   "refreshTrigger": "app shell start",
+   "pagination": "none",
+   "clientErrorHandling": "ignored by the shell",
+   "imageRequirements": "none",
+   "notes": "simulated_data is collected into showDemoRibbon but no ribbon is rendered",
+   "requestDtos": [],
+   "responseDtos": [
+    "EnvironmentInfoDto",
+    "EnvironmentModeDto",
+    "DemoAccountInfoDto",
+    "DemoAccountKeyDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/media",
+   "method": "POST",
+   "path": "/api/v1/media",
+   "operation": "uploadPhoto",
+   "service": "MediaService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": true,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [
+    {
+     "name": "file",
+     "type": "MultipartBody.Part"
+    },
+    {
+     "name": "purpose",
+     "kotlinName": "purpose",
+     "type": "RequestBody",
+     "optional": false
+    }
+   ],
+   "responseType": "MediaOutDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 135
+   },
+   "consumer": "ContributionUpload.upload",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-015",
+    "SCREEN-500"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "bypasses safeApiCall: any failure shows one generic 'Upload failed' text",
+   "imageRequirements": "JPEG/PNG/WebP <= 10 MB, raw bytes (no client resize or metadata strip)",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "MediaOutDto",
+    "MediaPurposeDto",
+    "MediaStatusDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/media/{media_id}",
+   "method": "GET",
+   "path": "/api/v1/media/{media_id}",
+   "operation": "getPhoto",
+   "service": "MediaService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "media_id",
+     "kotlinName": "mediaId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "ResponseBody",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 141
+   },
+   "consumer": "declared only; images are loaded by Coil from photo_url",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "Coil sends no bearer token",
+   "requestDtos": [],
+   "responseDtos": []
+  },
+  {
+   "key": "POST /api/v1/auth/logout",
+   "method": "POST",
+   "path": "/api/v1/auth/logout",
+   "operation": "logout",
+   "service": "SessionService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 147
+   },
+   "consumer": "DefaultSessionRepository.logout",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-026",
+    "SCREEN-032"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "ignored; local session is cleared regardless (10 s limit)",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": []
+  },
+  {
+   "key": "GET /api/v1/me/location-authorization",
+   "method": "GET",
+   "path": "/api/v1/me/location-authorization",
+   "operation": "getLocationAuthorization",
+   "service": "ProfileService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "com.rova.core.network.dto.LocationAuthorizationDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 152
+   },
+   "consumer": "VenuePresenceController.setup / PresenceEngine authorization",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-033"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "Privacy screen open; presence engine runs",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "LocationAuthorizationDto",
+    "AuthorizationStatusDto",
+    "LocationPurposeDto"
+   ]
+  },
+  {
+   "key": "PUT /api/v1/me/location-authorization",
+   "method": "PUT",
+   "path": "/api/v1/me/location-authorization",
+   "operation": "setLocationAuthorization",
+   "service": "ProfileService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [
+    {
+     "name": "Authorization",
+     "kotlinName": "authorization",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "requestBody": "com.rova.core.network.dto.LocationAuthorizationUpdateDto",
+   "multipartParts": [],
+   "responseType": "com.rova.core.network.dto.LocationAuthorizationDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 155
+   },
+   "consumer": "ProfileRepository.setConsent(LOCATION_CONTRIBUTION), ConsentWithdrawals, VenuePresenceController.authorize",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-033",
+    "SCREEN-508"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "user consent change only",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "never called on an OS location-permission change",
+   "requestDtos": [
+    "LocationAuthorizationUpdateDto"
+   ],
+   "responseDtos": [
+    "LocationAuthorizationDto",
+    "AuthorizationStatusDto",
+    "LocationPurposeDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/me",
+   "method": "GET",
+   "path": "/api/v1/me",
+   "operation": "getMe",
+   "service": "ProfileService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "MeDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 163
+   },
+   "consumer": "NetworkProfileRepository.refreshProfile",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-001",
+    "SCREEN-026",
+    "SCREEN-033",
+    "SCREEN-003"
+   ],
+   "cacheExpectation": "profile/me (read-through + observed)",
+   "refreshTrigger": "start gate, profile, privacy, post-tip",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "MeDto",
+    "RoleDto",
+    "PreferencesDto",
+    "ConsentDto",
+    "LocationAuthorizationDto",
+    "TravelThemeDto",
+    "AppearanceDto",
+    "DistanceUnitDto",
+    "ConsentPurposeDto",
+    "AuthorizationStatusDto",
+    "LocationPurposeDto"
+   ]
+  },
+  {
+   "key": "PATCH /api/v1/me",
+   "method": "PATCH",
+   "path": "/api/v1/me",
+   "operation": "updateMe",
+   "service": "ProfileService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "MeUpdateDto",
+   "multipartParts": [],
+   "responseType": "MeDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 166
+   },
+   "consumer": "updateDisplayName / completeOnboarding",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-004",
+    "SCREEN-027",
+    "SCREEN-006"
+   ],
+   "cacheExpectation": "result replaces profile/me",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "MeUpdateDto"
+   ],
+   "responseDtos": [
+    "MeDto",
+    "RoleDto",
+    "PreferencesDto",
+    "ConsentDto",
+    "LocationAuthorizationDto",
+    "TravelThemeDto",
+    "AppearanceDto",
+    "DistanceUnitDto",
+    "ConsentPurposeDto",
+    "AuthorizationStatusDto",
+    "LocationPurposeDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/me/preferences",
+   "method": "GET",
+   "path": "/api/v1/me/preferences",
+   "operation": "getPreferences",
+   "service": "ProfileService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "PreferencesDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 169
+   },
+   "consumer": "ProfileRepository.accountPreferences",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "no caller: server theme/appearance is never applied",
+   "requestDtos": [],
+   "responseDtos": [
+    "PreferencesDto",
+    "TravelThemeDto",
+    "AppearanceDto",
+    "DistanceUnitDto"
+   ]
+  },
+  {
+   "key": "PATCH /api/v1/me/preferences",
+   "method": "PATCH",
+   "path": "/api/v1/me/preferences",
+   "operation": "updatePreferences",
+   "service": "ProfileService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "PreferencesUpdateDto",
+   "multipartParts": [],
+   "responseType": "PreferencesDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 172
+   },
+   "consumer": "ProfileRepository.syncPreferences",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-032"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "theme/appearance change in Settings",
+   "pagination": "none",
+   "clientErrorHandling": "ignored (5 s limit)",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "PreferencesUpdateDto",
+    "TravelThemeDto",
+    "AppearanceDto",
+    "DistanceUnitDto"
+   ],
+   "responseDtos": [
+    "PreferencesDto",
+    "TravelThemeDto",
+    "AppearanceDto",
+    "DistanceUnitDto"
+   ]
+  },
+  {
+   "key": "PUT /api/v1/me/consents/{purpose}",
+   "method": "PUT",
+   "path": "/api/v1/me/consents/{purpose}",
+   "operation": "setConsent",
+   "service": "ProfileService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "purpose",
+     "kotlinName": "purpose",
+     "type": "ConsentPurposeDto",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "ConsentUpdateDto",
+   "multipartParts": [],
+   "responseType": "MeDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 175
+   },
+   "consumer": "ProfileRepository.setConsent",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-033",
+    "SCREEN-500",
+    "SCREEN-015"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "policy_version is the placeholder 'pending-b13' on grant",
+   "requestDtos": [
+    "ConsentUpdateDto"
+   ],
+   "responseDtos": [
+    "MeDto",
+    "RoleDto",
+    "PreferencesDto",
+    "ConsentDto",
+    "LocationAuthorizationDto",
+    "TravelThemeDto",
+    "AppearanceDto",
+    "DistanceUnitDto",
+    "ConsentPurposeDto",
+    "AuthorizationStatusDto",
+    "LocationPurposeDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/me/export",
+   "method": "GET",
+   "path": "/api/v1/me/export",
+   "operation": "exportMyData",
+   "service": "ProfileService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "DataExportDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 178
+   },
+   "consumer": "ProfileRepository.exportData",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-033"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "shared as a file through an Android share intent",
+   "requestDtos": [],
+   "responseDtos": [
+    "DataExportDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/me/delete",
+   "method": "POST",
+   "path": "/api/v1/me/delete",
+   "operation": "deleteAccount",
+   "service": "ProfileService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "DeleteAccountRequestDto",
+   "multipartParts": [],
+   "responseType": "DeleteAccountResultDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 181
+   },
+   "consumer": "ProfileRepository.deleteAccount",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-033",
+    "SCREEN-509"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "OFFLINE or DELETE_FAILED message",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "DeleteAccountRequestDto"
+   ],
+   "responseDtos": [
+    "DeleteAccountResultDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/explore",
+   "method": "GET",
+   "path": "/api/v1/explore",
+   "operation": "getExplore",
+   "service": "ExploreService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "lat",
+     "kotlinName": "lat",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "lon",
+     "kotlinName": "lon",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "place_id",
+     "kotlinName": "placeId",
+     "type": "String?",
+     "optional": true
+    },
+    {
+     "name": "radius_m",
+     "kotlinName": "radiusM",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "ExploreResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 187
+   },
+   "consumer": "NetworkExploreRepository.explore (ExploreViewModel and QuietNearbyViewModel call it separately)",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-007",
+    "SCREEN-008"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx); key explore/{place|device}; origin and distances stripped for device",
+   "refreshTrigger": "VM creation, area change, pull to refresh",
+   "pagination": "none",
+   "clientErrorHandling": "location_required -> area prompt",
+   "imageRequirements": "primary_photo thumbnail/url with attribution",
+   "notes": "Explore renders only place_id/place name from the response; section items are rendered only on Quiet Nearby (nearby_favourites). 'discover' items are never rendered. lat/lon/place_id sent; radius_m and limit never sent",
+   "requestDtos": [],
+   "responseDtos": [
+    "ExploreResponseDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "ExploreSectionDto",
+    "HiddenGemsAccessDto",
+    "FreshnessDto",
+    "DiscoveryAttributionDto",
+    "ExploreSectionKeyDto",
+    "RankingBasisDto",
+    "AvailabilityStatusDto",
+    "DestinationSummaryDto",
+    "SectionAvailabilityStatusDto",
+    "BoundaryTypeDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/explore/hidden-gems",
+   "method": "GET",
+   "path": "/api/v1/explore/hidden-gems",
+   "operation": "getHiddenGems",
+   "service": "ExploreService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "lat",
+     "kotlinName": "lat",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "lon",
+     "kotlinName": "lon",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "radius_m",
+     "kotlinName": "radiusM",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "DestinationPageDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 197
+   },
+   "consumer": "NetworkHiddenGemsRepository.hiddenGems (Explore hero + Hidden Gems stack)",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-007",
+    "SCREEN-017"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx); first page per area",
+   "refreshTrigger": "Explore load (Plus users), Hidden Gems open",
+   "pagination": "cursor; next page when <= 2 cards remain",
+   "clientErrorHandling": "403 plus_required locks and drops cache",
+   "imageRequirements": "credited photo required",
+   "notes": "FEAT-011 deferred; limit=50 requested even for the single hero card",
+   "requestDtos": [],
+   "responseDtos": [
+    "DestinationPageDto",
+    "DestinationSummaryDto",
+    "FreshnessDto",
+    "DiscoveryAttributionDto",
+    "BoundaryTypeDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/destinations",
+   "method": "GET",
+   "path": "/api/v1/destinations",
+   "operation": "listDestinations",
+   "service": "ExploreService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "lat",
+     "kotlinName": "lat",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "lon",
+     "kotlinName": "lon",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "radius_m",
+     "kotlinName": "radiusM",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "category",
+     "kotlinName": "category",
+     "type": "List<String>?",
+     "optional": true
+    },
+    {
+     "name": "bbox",
+     "kotlinName": "bbox",
+     "type": "String?",
+     "optional": true
+    },
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "DestinationPageDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 210
+   },
+   "consumer": "DestinationRepository.nearby (MapDiscovery 12 km, LeaveFootprint 2 km)",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-020",
+    "SCREEN-015"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "first page only (limit 50)",
+   "clientErrorHandling": "MapDiscovery ignores failures",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "DestinationPageDto",
+    "DestinationSummaryDto",
+    "FreshnessDto",
+    "DiscoveryAttributionDto",
+    "BoundaryTypeDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/destinations/{destination_id}/boundary",
+   "method": "GET",
+   "path": "/api/v1/destinations/{destination_id}/boundary",
+   "operation": "getDestinationBoundary",
+   "service": "ExploreService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [
+    {
+     "name": "detail",
+     "kotlinName": "detail",
+     "type": "BoundaryDetailDto?",
+     "optional": true
+    },
+    {
+     "name": "tolerance_m",
+     "kotlinName": "toleranceM",
+     "type": "Double?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "DestinationBoundaryDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 225
+   },
+   "consumer": "declared only",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "DestinationBoundaryDto",
+    "BoundaryInfoDto",
+    "BoundaryDetailDto",
+    "DiscoveryAttributionDto",
+    "BoundaryTypeDto",
+    "ConfidenceDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/destinations/{destination_id}",
+   "method": "GET",
+   "path": "/api/v1/destinations/{destination_id}",
+   "operation": "getDestination",
+   "service": "ExploreService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "DestinationDetailDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 232
+   },
+   "consumer": "DestinationRepository.observeDestination/refresh, HiddenGemsRepository.hiddenGem",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-018",
+    "SCREEN-008",
+    "SCREEN-019",
+    "SCREEN-020",
+    "SCREEN-015"
+   ],
+   "cacheExpectation": "destination/{id}; observeDestination emits the cached copy first; .first() callers do not refresh when cached",
+   "refreshTrigger": "screen open; Quiet Nearby photo enrichment",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "photos[] with attribution; hero pager loads photo.url (original), cards use thumbnail_url",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "DestinationDetailDto",
+    "BoundaryTypeDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "DiscoveryAttributionDto",
+    "OpeningHoursDto",
+    "DestinationSummaryDto",
+    "NavigationDto",
+    "VenueInfoDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto",
+    "OpeningHoursStatusDto",
+    "WeeklyHoursDto",
+    "OsmObjectRefDto",
+    "BoundaryInfoDto",
+    "OsmTypeDto",
+    "OsmRoleDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/search",
+   "method": "GET",
+   "path": "/api/v1/search",
+   "operation": "search",
+   "service": "ExploreService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "q",
+     "kotlinName": "q",
+     "type": "String",
+     "optional": false
+    },
+    {
+     "name": "lat",
+     "kotlinName": "lat",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "lon",
+     "kotlinName": "lon",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "type",
+     "kotlinName": "type",
+     "type": "SearchTypeDto?",
+     "optional": true
+    },
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "SearchResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 236
+   },
+   "consumer": "NetworkSearchRepository.search",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-010"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx); first page, hashed query key",
+   "refreshTrigger": "300 ms debounce, >= 2 chars",
+   "pagination": "cursor; auto load more",
+   "clientErrorHandling": "no retry control",
+   "imageRequirements": "none",
+   "notes": "q capped at 100 chars client side; lat/lon never sent",
+   "requestDtos": [],
+   "responseDtos": [
+    "SearchResponseDto",
+    "SearchResultDto",
+    "DiscoveryAttributionDto",
+    "SearchResultTypeDto",
+    "PlaceRefDto",
+    "DestinationSummaryDto",
+    "GeoPointDto",
+    "BoundaryTypeDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/local-awareness",
+   "method": "GET",
+   "path": "/api/v1/local-awareness",
+   "operation": "getLocalAwareness",
+   "service": "LocalAwarenessService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "place_id",
+     "kotlinName": "placeId",
+     "type": "String?",
+     "optional": true
+    },
+    {
+     "name": "lat",
+     "kotlinName": "lat",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "lon",
+     "kotlinName": "lon",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "radius_m",
+     "kotlinName": "radiusM",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "category",
+     "kotlinName": "category",
+     "type": "List<String>?",
+     "optional": true
+    },
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "LocalAwarenessFeedDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 248
+   },
+   "consumer": "NetworkLocalAwarenessRepository.feed",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-011"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx); per area+category",
+   "refreshTrigger": "VM creation, category change, retry (no pull to refresh)",
+   "pagination": "cursor (limit 50)",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "photo_url, sticker_id",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "LocalAwarenessFeedDto",
+    "LocalAwarenessCategoryItemDto",
+    "LocalAwarenessItemDto",
+    "FreshnessDto",
+    "LocalAwarenessCategoryDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "LocalAwarenessAuthorDto",
+    "LocalAwarenessVotesDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/local-awareness",
+   "method": "POST",
+   "path": "/api/v1/local-awareness",
+   "operation": "createLocalAwarenessReport",
+   "service": "LocalAwarenessService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": true,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [
+    {
+     "name": "Idempotency-Key",
+     "kotlinName": "idempotencyKey",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "requestBody": "LocalAwarenessCreateDto",
+   "multipartParts": [],
+   "responseType": "LocalAwarenessItemDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 260
+   },
+   "consumer": "LocalAwarenessRepository.post",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-500"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "consent_required, location_not_verified, 429, offline",
+   "imageRequirements": "none",
+   "notes": "Idempotency-Key; subject lat/lon = author's current fix; accuracy <= 500 m",
+   "requestDtos": [
+    "LocalAwarenessCreateDto",
+    "LocalAwarenessCategoryDto",
+    "StickerDto"
+   ],
+   "responseDtos": [
+    "LocalAwarenessItemDto",
+    "LocalAwarenessCategoryDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "LocalAwarenessAuthorDto",
+    "LocalAwarenessVotesDto"
+   ]
+  },
+  {
+   "key": "PUT /api/v1/local-awareness/{report_id}/vote",
+   "method": "PUT",
+   "path": "/api/v1/local-awareness/{report_id}/vote",
+   "operation": "voteLocalAwareness",
+   "service": "LocalAwarenessService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "report_id",
+     "kotlinName": "reportId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "VoteRequestDto",
+   "multipartParts": [],
+   "responseType": "LocalAwarenessVotesDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 266
+   },
+   "consumer": "vote",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-011",
+    "SCREEN-012"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "optimistic with rollback",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "VoteRequestDto"
+   ],
+   "responseDtos": [
+    "LocalAwarenessVotesDto"
+   ]
+  },
+  {
+   "key": "DELETE /api/v1/local-awareness/{report_id}/vote",
+   "method": "DELETE",
+   "path": "/api/v1/local-awareness/{report_id}/vote",
+   "operation": "unvoteLocalAwareness",
+   "service": "LocalAwarenessService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "report_id",
+     "kotlinName": "reportId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "LocalAwarenessVotesDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 272
+   },
+   "consumer": "removeVote",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-011",
+    "SCREEN-012"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "optimistic with rollback",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "LocalAwarenessVotesDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/local-awareness/{report_id}/flags",
+   "method": "POST",
+   "path": "/api/v1/local-awareness/{report_id}/flags",
+   "operation": "flagLocalAwareness",
+   "service": "LocalAwarenessService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "report_id",
+     "kotlinName": "reportId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "FlagRequestDto",
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 275
+   },
+   "consumer": "flag",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-012"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "FlagRequestDto",
+    "FlagReasonDto"
+   ],
+   "responseDtos": []
+  },
+  {
+   "key": "DELETE /api/v1/local-awareness/{report_id}",
+   "method": "DELETE",
+   "path": "/api/v1/local-awareness/{report_id}",
+   "operation": "deleteLocalAwarenessReport",
+   "service": "LocalAwarenessService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "report_id",
+     "kotlinName": "reportId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 278
+   },
+   "consumer": "delete",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-012"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": []
+  },
+  {
+   "key": "GET /api/v1/geofences",
+   "method": "GET",
+   "path": "/api/v1/geofences",
+   "operation": "getGeofenceCell",
+   "service": "GeofenceService",
+   "httpClient": "auth/public (no bearer token, no refresh)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "cell",
+     "kotlinName": "cell",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "headerParams": [
+    {
+     "name": "if-none-match",
+     "kotlinName": "ifNoneMatch",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "GeofenceCellResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 284
+   },
+   "consumer": "PresenceEngine boundary download",
+   "uiReached": true,
+   "screens": [],
+   "cacheExpectation": "on-device cell files with ETag (if-none-match)",
+   "refreshTrigger": "presence jobs (opt-in only)",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "GeofenceCellResponseDto",
+    "GeofenceVenueDto",
+    "PresencePolicyDto",
+    "DiscoveryAttributionDto",
+    "GeoPointDto",
+    "PresenceBoundaryTypeDto",
+    "PresenceBoundaryConfidenceDto",
+    "MonitoringCircleDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/crowds/presence",
+   "method": "POST",
+   "path": "/api/v1/crowds/presence",
+   "operation": "submitPresenceEvent",
+   "service": "CrowdService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "PresenceEventInDto",
+   "multipartParts": [],
+   "responseType": "PresenceEventResultDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 293
+   },
+   "consumer": "PresenceEngine.runUpload",
+   "uiReached": true,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "WorkManager (opt-in only)",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "PresenceEventInDto",
+    "PresenceEventTypeDto",
+    "PresenceAccuracyBandDto"
+   ],
+   "responseDtos": [
+    "PresenceEventResultDto",
+    "PresenceResultStatusDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/crowds/presence",
+   "method": "GET",
+   "path": "/api/v1/crowds/presence",
+   "operation": "getCommunityPresence",
+   "service": "CrowdService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "CommunityPresenceDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 296
+   },
+   "consumer": "CrowdRepository.communityPresence",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-019"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "silently hidden",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "CommunityPresenceDto",
+    "CommunityPresenceStatusDto",
+    "CommunityPresenceReasonDto",
+    "ContributorBandDto",
+    "PresenceFreshnessDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/crowds/conditions",
+   "method": "GET",
+   "path": "/api/v1/crowds/conditions",
+   "operation": "getCrowdConditions",
+   "service": "CrowdService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationIds",
+     "type": "List<String>?",
+     "optional": true
+    },
+    {
+     "name": "bbox",
+     "kotlinName": "bbox",
+     "type": "String?",
+     "optional": true
+    },
+    {
+     "name": "fetch",
+     "kotlinName": "fetch",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "ConditionsResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 300
+   },
+   "consumer": "CrowdRepository.conditions (Crowd Insights, Map discovery) and requestCondition (fetch=demand)",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-019",
+    "SCREEN-020"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "sheet open (cache then demand); Map discovery every 300 s while STARTED (server default cache)",
+   "pagination": "none",
+   "clientErrorHandling": "silently keeps previous value",
+   "imageRequirements": "none",
+   "notes": "<=100 destination_id per call; bbox variant (conditionsIn) has no caller",
+   "requestDtos": [],
+   "responseDtos": [
+    "ConditionsResponseDto",
+    "CrowdConditionDto",
+    "FreshnessDto",
+    "DiscoveryAttributionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/crowds/typical-week",
+   "method": "GET",
+   "path": "/api/v1/crowds/typical-week",
+   "operation": "getTypicalWeek",
+   "service": "CrowdService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationId",
+     "type": "String",
+     "optional": false
+    },
+    {
+     "name": "fetch",
+     "kotlinName": "fetch",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "TypicalWeekResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 308
+   },
+   "consumer": "declared only",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "typical weekly pattern is never displayed",
+   "requestDtos": [],
+   "responseDtos": [
+    "TypicalWeekResponseDto",
+    "TypicalWeekStatusDto",
+    "TypicalDayDto",
+    "DiscoveryAttributionDto",
+    "TypicalHourDto",
+    "TypicalOpeningDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/crowds/heatmap",
+   "method": "GET",
+   "path": "/api/v1/crowds/heatmap",
+   "operation": "getCrowdHeatmap",
+   "service": "CrowdService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "bbox",
+     "kotlinName": "bbox",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "HeatmapResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 314
+   },
+   "consumer": "CrowdRepository.heatmap (no caller)",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "HeatmapResponseDto",
+    "HeatCellDto",
+    "FreshnessDto",
+    "ProviderHeatCellDto",
+    "DiscoveryAttributionDto",
+    "GeoPointDto",
+    "CrowdLevelDto",
+    "HeatCellStatusDto",
+    "ConfidenceDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/crowds/predictions",
+   "method": "GET",
+   "path": "/api/v1/crowds/predictions",
+   "operation": "getCrowdPredictions",
+   "service": "CrowdService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationId",
+     "type": "String",
+     "optional": false
+    },
+    {
+     "name": "day",
+     "kotlinName": "day",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "PredictionResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 318
+   },
+   "consumer": "CrowdRepository.forecast",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-019"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "403 plus_required -> locked; unavailable reason shown",
+   "imageRequirements": "none",
+   "notes": "Plus only; client gate and server check",
+   "requestDtos": [],
+   "responseDtos": [
+    "PredictionResponseDto",
+    "PredictionStatusDto",
+    "PredictionWindowDto",
+    "BestTimeDto",
+    "CrowdLevelDto",
+    "ConfidenceDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/quiet-nearby",
+   "method": "GET",
+   "path": "/api/v1/quiet-nearby",
+   "operation": "getQuietNearby",
+   "service": "CrowdService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationId",
+     "type": "String?",
+     "optional": true
+    },
+    {
+     "name": "lat",
+     "kotlinName": "lat",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "lon",
+     "kotlinName": "lon",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "radius_m",
+     "kotlinName": "radiusM",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "fetch",
+     "kotlinName": "fetch",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "QuietNearbyResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 324
+   },
+   "consumer": "CrowdRepository.quietNearby",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-008"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "first load, pull and retry use fetch=demand; area change and carousel pages use fetch=cache",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "primary_photo_url has no attribution, so the app fetches destination detail to get a credited photo",
+   "notes": "up to 3 calls per load (hero + 2 carousel pages)",
+   "requestDtos": [],
+   "responseDtos": [
+    "QuietNearbyResponseDto",
+    "GeoPointDto",
+    "CrowdConditionDto",
+    "QuietAlternativeDto",
+    "QuietAvailabilityDto",
+    "FreshnessDto",
+    "DiscoveryAttributionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto",
+    "QuietVerificationDto",
+    "QuietReasonDto",
+    "QuietReasonCodeDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/crowd-alerts",
+   "method": "GET",
+   "path": "/api/v1/crowd-alerts",
+   "operation": "listCrowdAlerts",
+   "service": "CrowdService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "List<AlertSubscriptionDto>",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 335
+   },
+   "consumer": "CrowdRepository.observeAlertSubscriptions",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-008",
+    "SCREEN-031"
+   ],
+   "cacheExpectation": "crowd-alerts/list (cache first)",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "AlertSubscriptionDto",
+    "AlertTriggerDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/crowd-alerts",
+   "method": "POST",
+   "path": "/api/v1/crowd-alerts",
+   "operation": "createCrowdAlert",
+   "service": "CrowdService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "AlertCreateDto",
+   "multipartParts": [],
+   "responseType": "AlertSubscriptionDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 339
+   },
+   "consumer": "subscribeAlert(LOW)",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-008",
+    "SCREEN-503"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "consent_required banner",
+   "imageRequirements": "none",
+   "notes": "no push delivery exists on Android",
+   "requestDtos": [
+    "AlertCreateDto",
+    "AlertTriggerDto"
+   ],
+   "responseDtos": [
+    "AlertSubscriptionDto",
+    "AlertTriggerDto"
+   ]
+  },
+  {
+   "key": "DELETE /api/v1/crowd-alerts/{alert_id}",
+   "method": "DELETE",
+   "path": "/api/v1/crowd-alerts/{alert_id}",
+   "operation": "deleteCrowdAlert",
+   "service": "CrowdService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "alert_id",
+     "kotlinName": "alertId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 342
+   },
+   "consumer": "unsubscribeAlert",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-008",
+    "SCREEN-031",
+    "SCREEN-503"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": []
+  },
+  {
+   "key": "GET /api/v1/maps/regions",
+   "method": "GET",
+   "path": "/api/v1/maps/regions",
+   "operation": "listMapRegions",
+   "service": "MapsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "q",
+     "kotlinName": "q",
+     "type": "String?",
+     "optional": true
+    },
+    {
+     "name": "bbox",
+     "kotlinName": "bbox",
+     "type": "String?",
+     "optional": true
+    },
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "RegionPageDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 348
+   },
+   "consumer": "MapRegionRepository.regions",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-021"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+   "refreshTrigger": "300 ms debounce",
+   "pagination": "first page only",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "RegionPageDto",
+    "MapRegionDto",
+    "BBoxDto",
+    "BoundaryQualityDto",
+    "PackageSummaryDto",
+    "PackageKindDto",
+    "TierDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/maps/regions/{region_id}",
+   "method": "GET",
+   "path": "/api/v1/maps/regions/{region_id}",
+   "operation": "getMapRegion",
+   "service": "MapsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "region_id",
+     "kotlinName": "regionId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "MapRegionDetailDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 356
+   },
+   "consumer": "MapRegionRepository.region",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-022",
+    "SCREEN-020"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "MapRegionDetailDto",
+    "BBoxDto",
+    "BoundaryQualityDto",
+    "PackageSummaryDto",
+    "PackageKindDto",
+    "TierDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/maps/regions/{region_id}/manifest",
+   "method": "GET",
+   "path": "/api/v1/maps/regions/{region_id}/manifest",
+   "operation": "getMapRegionManifest",
+   "service": "MapsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "region_id",
+     "kotlinName": "regionId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "PackageManifestDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 359
+   },
+   "consumer": "ApiOfflineManifestSource.fetchManifest",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-022",
+    "SCREEN-009"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "signed URLs; never cached",
+   "requestDtos": [],
+   "responseDtos": [
+    "PackageManifestDto",
+    "MapRegionDto",
+    "PackageKindDto",
+    "TileTypeDto",
+    "TileEncodingDto",
+    "TierDto",
+    "MapAttributionDto",
+    "ManifestAssetDto",
+    "OfflinePolicyDto",
+    "BBoxDto",
+    "BoundaryQualityDto",
+    "PackageSummaryDto",
+    "AssetRoleDto",
+    "EntitlementCheckDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/maps/terrain/manifest",
+   "method": "GET",
+   "path": "/api/v1/maps/terrain/manifest",
+   "operation": "getTerrainManifest",
+   "service": "MapsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "region_id",
+     "kotlinName": "regionId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "TerrainManifestResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 363
+   },
+   "consumer": "MapRegionRepository.terrainManifest (no caller)",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "3D terrain not implemented",
+   "requestDtos": [],
+   "responseDtos": [
+    "TerrainManifestResponseDto",
+    "AvailabilityDto",
+    "PackageManifestDto",
+    "MapRegionDto",
+    "PackageKindDto",
+    "TileTypeDto",
+    "TileEncodingDto",
+    "TierDto",
+    "MapAttributionDto",
+    "ManifestAssetDto",
+    "OfflinePolicyDto",
+    "BBoxDto",
+    "BoundaryQualityDto",
+    "PackageSummaryDto",
+    "AssetRoleDto",
+    "EntitlementCheckDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/maps/files/{token}",
+   "method": "GET",
+   "path": "/api/v1/maps/files/{token}",
+   "operation": "downloadMapFile",
+   "service": "MapsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "token",
+     "kotlinName": "token",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [
+    {
+     "name": "Range",
+     "kotlinName": "range",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "ResponseBody",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 372
+   },
+   "consumer": "declared only; downloader requests asset.url directly",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": []
+  },
+  {
+   "key": "GET /api/v1/wishlist",
+   "method": "GET",
+   "path": "/api/v1/wishlist",
+   "operation": "getWishlist",
+   "service": "WishlistService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "since",
+     "kotlinName": "since",
+     "type": "String?",
+     "optional": true
+    },
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "WishlistPageDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 381
+   },
+   "consumer": "OfflineFirstWishlistRepository.sync",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-029",
+    "SCREEN-026"
+   ],
+   "cacheExpectation": "Room wishlist_items + sync_token",
+   "refreshTrigger": "wishlist/profile open, local change, connectivity regained",
+   "pagination": "cursor, up to 50 pages",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "WishlistPageDto",
+    "WishlistEntryDto",
+    "DestinationSummaryDto",
+    "BoundaryTypeDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "DiscoveryAttributionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "PUT /api/v1/wishlist/{destination_id}",
+   "method": "PUT",
+   "path": "/api/v1/wishlist/{destination_id}",
+   "operation": "saveToWishlist",
+   "service": "WishlistService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "WishlistEntryDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 389
+   },
+   "consumer": "replay of queued save",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-018",
+    "SCREEN-008",
+    "SCREEN-017"
+   ],
+   "cacheExpectation": "optimistic Room write + pending_mutations",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "WishlistEntryDto",
+    "DestinationSummaryDto",
+    "BoundaryTypeDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "DiscoveryAttributionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "DELETE /api/v1/wishlist/{destination_id}",
+   "method": "DELETE",
+   "path": "/api/v1/wishlist/{destination_id}",
+   "operation": "removeFromWishlist",
+   "service": "WishlistService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 393
+   },
+   "consumer": "replay of queued remove",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-029",
+    "SCREEN-018",
+    "SCREEN-008",
+    "SCREEN-017"
+   ],
+   "cacheExpectation": "optimistic Room write + pending_mutations",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": []
+  },
+  {
+   "key": "POST /api/v1/footprints",
+   "method": "POST",
+   "path": "/api/v1/footprints",
+   "operation": "createFootprint",
+   "service": "FootprintsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": true,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [
+    {
+     "name": "Idempotency-Key",
+     "kotlinName": "idempotencyKey",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "requestBody": "FootprintCreateDto",
+   "multipartParts": [],
+   "responseType": "FootprintDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 399
+   },
+   "consumer": "FootprintRepository.create",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-015"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "consent_required, validation, offline",
+   "imageRequirements": "none",
+   "notes": "Idempotency-Key; current fix with accuracy <= 200 m required; client also requires a photo or sticker",
+   "requestDtos": [
+    "FootprintCreateDto",
+    "ExperienceTagDto",
+    "StickerDto"
+   ],
+   "responseDtos": [
+    "FootprintDto",
+    "DestinationSummaryDto",
+    "FootprintVisibilityDto",
+    "ExperienceTagDto",
+    "BoundaryTypeDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "DiscoveryAttributionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/footprints",
+   "method": "GET",
+   "path": "/api/v1/footprints",
+   "operation": "listMyFootprints",
+   "service": "FootprintsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "FootprintPageDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 405
+   },
+   "consumer": "FootprintRepository.mine",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-028",
+    "SCREEN-026"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "cursor (limit 100); Profile shows a count only when there is no next page",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "FootprintPageDto",
+    "FootprintDto",
+    "DestinationSummaryDto",
+    "FootprintVisibilityDto",
+    "ExperienceTagDto",
+    "BoundaryTypeDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "DiscoveryAttributionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "PATCH /api/v1/footprints/{footprint_id}",
+   "method": "PATCH",
+   "path": "/api/v1/footprints/{footprint_id}",
+   "operation": "updateFootprint",
+   "service": "FootprintsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "footprint_id",
+     "kotlinName": "footprintId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "FootprintUpdateDto",
+   "multipartParts": [],
+   "responseType": "FootprintDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 411
+   },
+   "consumer": "update",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-028"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "FootprintUpdateDto",
+    "ExperienceTagDto"
+   ],
+   "responseDtos": [
+    "FootprintDto",
+    "DestinationSummaryDto",
+    "FootprintVisibilityDto",
+    "ExperienceTagDto",
+    "BoundaryTypeDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "DiscoveryAttributionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "DELETE /api/v1/footprints/{footprint_id}",
+   "method": "DELETE",
+   "path": "/api/v1/footprints/{footprint_id}",
+   "operation": "deleteFootprint",
+   "service": "FootprintsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "footprint_id",
+     "kotlinName": "footprintId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 417
+   },
+   "consumer": "delete",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-028"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": []
+  },
+  {
+   "key": "GET /api/v1/footprints/community",
+   "method": "GET",
+   "path": "/api/v1/footprints/community",
+   "operation": "getCommunityFootprints",
+   "service": "FootprintsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "lat",
+     "kotlinName": "lat",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "lon",
+     "kotlinName": "lon",
+     "type": "Double?",
+     "optional": true
+    },
+    {
+     "name": "place_id",
+     "kotlinName": "placeId",
+     "type": "String?",
+     "optional": true
+    },
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationId",
+     "type": "String?",
+     "optional": true
+    },
+    {
+     "name": "radius_m",
+     "kotlinName": "radiusM",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "sort",
+     "kotlinName": "sort",
+     "type": "CommunitySortDto?",
+     "optional": true
+    },
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "CommunityFootprintPageDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 420
+   },
+   "consumer": "community",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-013"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+   "refreshTrigger": "VM creation, area or sort change (no pull to refresh)",
+   "pagination": "cursor (limit 100)",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "photo_url, sticker_id, destination.primary_photo fallback",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "CommunityFootprintPageDto",
+    "CommunityFootprintDto",
+    "FreshnessDto",
+    "DestinationSummaryDto",
+    "ExperienceTagDto",
+    "ReactionKindDto",
+    "BoundaryTypeDto",
+    "GeoPointDto",
+    "PlaceRefDto",
+    "PhotoDto",
+    "CrowdConditionDto",
+    "DiscoveryAttributionDto",
+    "CrowdStatusDto",
+    "CrowdLevelDto",
+    "CrowdBasisDto",
+    "ConfidenceDto",
+    "CrowdSourceDto",
+    "TypicalNowDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/footprints/community/summary",
+   "method": "GET",
+   "path": "/api/v1/footprints/community/summary",
+   "operation": "getCommunityFootprintSummary",
+   "service": "FootprintsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "destination_id",
+     "kotlinName": "destinationId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "CommunitySummaryDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 432
+   },
+   "consumer": "communitySummary (no caller)",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "CommunitySummaryDto",
+    "TagCountDto",
+    "ExperienceTagDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/footprints/{footprint_id}/flags",
+   "method": "POST",
+   "path": "/api/v1/footprints/{footprint_id}/flags",
+   "operation": "flagFootprint",
+   "service": "FootprintsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "footprint_id",
+     "kotlinName": "footprintId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "FootprintFlagRequestDto",
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 435
+   },
+   "consumer": "declared only",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "community footprints cannot be reported from the app",
+   "requestDtos": [
+    "FootprintFlagRequestDto",
+    "FootprintFlagReasonDto"
+   ],
+   "responseDtos": []
+  },
+  {
+   "key": "PUT /api/v1/footprints/{footprint_id}/reactions/{kind}",
+   "method": "PUT",
+   "path": "/api/v1/footprints/{footprint_id}/reactions/{kind}",
+   "operation": "addFootprintReaction",
+   "service": "FootprintsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "footprint_id",
+     "kotlinName": "footprintId",
+     "type": "String",
+     "optional": false
+    },
+    {
+     "name": "kind",
+     "kotlinName": "kind",
+     "type": "ReactionKindDto",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "ReactionCountsDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 441
+   },
+   "consumer": "react",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-013",
+    "SCREEN-014"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "optimistic with rollback",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "ReactionCountsDto",
+    "ReactionKindDto"
+   ]
+  },
+  {
+   "key": "DELETE /api/v1/footprints/{footprint_id}/reactions/{kind}",
+   "method": "DELETE",
+   "path": "/api/v1/footprints/{footprint_id}/reactions/{kind}",
+   "operation": "removeFootprintReaction",
+   "service": "FootprintsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "footprint_id",
+     "kotlinName": "footprintId",
+     "type": "String",
+     "optional": false
+    },
+    {
+     "name": "kind",
+     "kotlinName": "kind",
+     "type": "ReactionKindDto",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "ReactionCountsDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 447
+   },
+   "consumer": "removeReaction",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-013",
+    "SCREEN-014"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "optimistic with rollback",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "ReactionCountsDto",
+    "ReactionKindDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/notifications",
+   "method": "GET",
+   "path": "/api/v1/notifications",
+   "operation": "listNotifications",
+   "service": "NotificationsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "unread_only",
+     "kotlinName": "unreadOnly",
+     "type": "Boolean?",
+     "optional": true
+    },
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "NotificationPageDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 455
+   },
+   "consumer": "CachedNotificationRepository.inbox",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-030"
+   ],
+   "cacheExpectation": "Room notifications (first page offline, 90 days)",
+   "refreshTrigger": "screen open, retry",
+   "pagination": "cursor (limit 100)",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "data values must be JSON primitives; deep_link must match rova:// allow list",
+   "requestDtos": [],
+   "responseDtos": [
+    "NotificationPageDto",
+    "NotificationOutDto",
+    "NotificationTypeDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/notifications/{notification_id}/read",
+   "method": "POST",
+   "path": "/api/v1/notifications/{notification_id}/read",
+   "operation": "markNotificationRead",
+   "service": "NotificationsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "notification_id",
+     "kotlinName": "notificationId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 462
+   },
+   "consumer": "markRead",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-030"
+   ],
+   "cacheExpectation": "queued locally on transient failure",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": []
+  },
+  {
+   "key": "POST /api/v1/notifications/read-all",
+   "method": "POST",
+   "path": "/api/v1/notifications/read-all",
+   "operation": "markAllNotificationsRead",
+   "service": "NotificationsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 465
+   },
+   "consumer": "markAllRead",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-030"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": []
+  },
+  {
+   "key": "GET /api/v1/notifications/preferences",
+   "method": "GET",
+   "path": "/api/v1/notifications/preferences",
+   "operation": "getNotificationPreferences",
+   "service": "NotificationsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "NotificationPrefsDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 468
+   },
+   "consumer": "preferences",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-031"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "NotificationPrefsDto"
+   ]
+  },
+  {
+   "key": "PATCH /api/v1/notifications/preferences",
+   "method": "PATCH",
+   "path": "/api/v1/notifications/preferences",
+   "operation": "updateNotificationPreferences",
+   "service": "NotificationsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "NotificationPrefsUpdateDto",
+   "multipartParts": [],
+   "responseType": "NotificationPrefsDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 471
+   },
+   "consumer": "updatePreferences",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-031"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "optimistic with rollback",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "NotificationPrefsUpdateDto"
+   ],
+   "responseDtos": [
+    "NotificationPrefsDto"
+   ]
+  },
+  {
+   "key": "PUT /api/v1/devices/push-token",
+   "method": "PUT",
+   "path": "/api/v1/devices/push-token",
+   "operation": "registerPushToken",
+   "service": "NotificationsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "PushTokenInDto",
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 475
+   },
+   "consumer": "registerPushToken (no caller)",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "no FCM SDK in the build",
+   "requestDtos": [
+    "PushTokenInDto"
+   ],
+   "responseDtos": []
+  },
+  {
+   "key": "DELETE /api/v1/devices/push-token",
+   "method": "DELETE",
+   "path": "/api/v1/devices/push-token",
+   "operation": "unregisterPushToken",
+   "service": "NotificationsService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "PushTokenInDto",
+   "multipartParts": [],
+   "responseType": "Unit",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 478
+   },
+   "consumer": "unregisterPushToken (no caller)",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [
+    "PushTokenInDto"
+   ],
+   "responseDtos": []
+  },
+  {
+   "key": "GET /api/v1/support/contact",
+   "method": "GET",
+   "path": "/api/v1/support/contact",
+   "operation": "getSupportContact",
+   "service": "SupportService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "ContactInfoDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 483
+   },
+   "consumer": "NetworkSupportRepository.contact",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-035"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "help_topics are rendered as non-interactive rows",
+   "requestDtos": [],
+   "responseDtos": [
+    "ContactInfoDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/support",
+   "method": "POST",
+   "path": "/api/v1/support",
+   "operation": "createSupportRequest",
+   "service": "SupportService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": true,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [
+    {
+     "name": "Idempotency-Key",
+     "kotlinName": "idempotencyKey",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "requestBody": "SupportCreateDto",
+   "multipartParts": [],
+   "responseType": "SupportCreatedDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 487
+   },
+   "consumer": "submit",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-035"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "offline / rate limited / failed",
+   "imageRequirements": "none",
+   "notes": "Idempotency-Key",
+   "requestDtos": [
+    "SupportCreateDto",
+    "SupportCategoryDto"
+   ],
+   "responseDtos": [
+    "SupportCreatedDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/plans",
+   "method": "GET",
+   "path": "/api/v1/plans",
+   "operation": "listPlans",
+   "service": "BillingService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "market",
+     "kotlinName": "market",
+     "type": "MarketDto?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "PlansResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 496
+   },
+   "consumer": "NetworkPlansRepository",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-036",
+    "SCREEN-037",
+    "SCREEN-038",
+    "SCREEN-039"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "PlansResponseDto",
+    "MarketDto",
+    "PlanOutDto",
+    "PlanKindDto",
+    "MoneyDto",
+    "ProviderProductDto",
+    "PaymentProviderDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/entitlements",
+   "method": "GET",
+   "path": "/api/v1/entitlements",
+   "operation": "getEntitlements",
+   "service": "BillingService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "EntitlementsResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 499
+   },
+   "consumer": "DefaultPlusGate.refresh",
+   "uiReached": true,
+   "screens": [],
+   "cacheExpectation": "EntitlementsCache + signed offline proof",
+   "refreshTrigger": "sign-in, app foreground, expiry",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "EntitlementsResponseDto",
+    "TierDto",
+    "FeaturesDto",
+    "EntitlementOutDto",
+    "EntitlementSourceDto",
+    "EntitlementStatusDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/entitlements/keys",
+   "method": "GET",
+   "path": "/api/v1/entitlements/keys",
+   "operation": "getEntitlementKeys",
+   "service": "BillingService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "JwksDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 503
+   },
+   "consumer": "DefaultPlusGate.keysFor",
+   "uiReached": true,
+   "screens": [],
+   "cacheExpectation": "24 h",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "JwksDto",
+    "JwkDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/billing/verify",
+   "method": "POST",
+   "path": "/api/v1/billing/verify",
+   "operation": "verifyPurchase",
+   "service": "BillingService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": true,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [
+    {
+     "name": "Idempotency-Key",
+     "kotlinName": "idempotencyKey",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "requestBody": "VerifyPurchaseRequestDto",
+   "multipartParts": [],
+   "responseType": "VerifyPurchaseResponseDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 508
+   },
+   "consumer": "PurchaseCoordinator",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-037",
+    "SCREEN-038"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "Idempotency-Key; unreachable in live builds (billing channel NONE)",
+   "requestDtos": [
+    "VerifyPurchaseRequestDto",
+    "PaymentProviderDto",
+    "PlanKindDto"
+   ],
+   "responseDtos": [
+    "VerifyPurchaseResponseDto",
+    "PurchaseResultDto",
+    "EntitlementsResponseDto",
+    "TierDto",
+    "FeaturesDto",
+    "EntitlementOutDto",
+    "EntitlementSourceDto",
+    "EntitlementStatusDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/creators/rewards/catalogue",
+   "method": "GET",
+   "path": "/api/v1/creators/rewards/catalogue",
+   "operation": "getRewardCatalogue",
+   "service": "CreatorService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "com.rova.core.network.dto.RewardCatalogueDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 516
+   },
+   "consumer": "RewardViewModel.load",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-016",
+    "SCREEN-502"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "401/409/422/413 custom English text",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "RewardCatalogueDto",
+    "RewardDto",
+    "RewardHistoryDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/creators/rewards/orders",
+   "method": "POST",
+   "path": "/api/v1/creators/rewards/orders",
+   "operation": "redeemReward",
+   "service": "CreatorService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": true,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [
+    {
+     "name": "Idempotency-Key",
+     "kotlinName": "key",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "requestBody": "com.rova.core.network.dto.RewardOrderDto",
+   "multipartParts": [],
+   "responseType": "com.rova.core.network.dto.RewardCatalogueDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 520
+   },
+   "consumer": "RewardViewModel.submit",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-502"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "retry with same key after unknown outcome",
+   "imageRequirements": "book pages: base64 JPEG <= 1800 px, total <= 16 MB",
+   "notes": "",
+   "requestDtos": [
+    "RewardOrderDto",
+    "RewardCodeDto"
+   ],
+   "responseDtos": [
+    "RewardCatalogueDto",
+    "RewardDto",
+    "RewardHistoryDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/creators/me",
+   "method": "GET",
+   "path": "/api/v1/creators/me",
+   "operation": "getCreatorMe",
+   "service": "CreatorService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "CreatorMeDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 526
+   },
+   "consumer": "NetworkCreatorRepository.overview",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-040",
+    "SCREEN-041",
+    "SCREEN-042"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+   "refreshTrigger": "screen open and resume",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "CreatorMeDto",
+    "CreatorApplicationStatusDto",
+    "ApplicationDto",
+    "CreatorProfileDto",
+    "ProgrammeDto",
+    "ApplicationStatusDto",
+    "AudienceRangeDto",
+    "CreatorStatusDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/creators/applications",
+   "method": "POST",
+   "path": "/api/v1/creators/applications",
+   "operation": "submitCreatorApplication",
+   "service": "CreatorService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": true,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [
+    {
+     "name": "Idempotency-Key",
+     "kotlinName": "idempotencyKey",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "requestBody": "ApplicationCreateDto",
+   "multipartParts": [],
+   "responseType": "ApplicationDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 530
+   },
+   "consumer": "apply",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-041"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "Idempotency-Key",
+   "requestDtos": [
+    "ApplicationCreateDto",
+    "AudienceRangeDto"
+   ],
+   "responseDtos": [
+    "ApplicationDto",
+    "ApplicationStatusDto",
+    "AudienceRangeDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/creators/applications",
+   "method": "GET",
+   "path": "/api/v1/creators/applications",
+   "operation": "listMyCreatorApplications",
+   "service": "CreatorService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "List<ApplicationDto>",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 536
+   },
+   "consumer": "applications (no UI caller)",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "ApplicationDto",
+    "ApplicationStatusDto",
+    "AudienceRangeDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/creators/applications/{application_id}/withdraw",
+   "method": "POST",
+   "path": "/api/v1/creators/applications/{application_id}/withdraw",
+   "operation": "withdrawCreatorApplication",
+   "service": "CreatorService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [
+    {
+     "name": "application_id",
+     "kotlinName": "applicationId",
+     "type": "String",
+     "optional": false
+    }
+   ],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "ApplicationDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 539
+   },
+   "consumer": "withdraw",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-040"
+   ],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "ApplicationDto",
+    "ApplicationStatusDto",
+    "AudienceRangeDto"
+   ]
+  },
+  {
+   "key": "POST /api/v1/creators/referrals",
+   "method": "POST",
+   "path": "/api/v1/creators/referrals",
+   "operation": "applyReferralCode",
+   "service": "CreatorService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [],
+   "headerParams": [],
+   "requestBody": "ReferralApplyDto",
+   "multipartParts": [],
+   "responseType": "ReferralAppliedDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 542
+   },
+   "consumer": "applyReferralCode (no caller)",
+   "uiReached": false,
+   "screens": [],
+   "cacheExpectation": "network only; not cached",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "no screen lets a new user enter a referral code",
+   "requestDtos": [
+    "ReferralApplyDto"
+   ],
+   "responseDtos": [
+    "ReferralAppliedDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/creators/referrals",
+   "method": "GET",
+   "path": "/api/v1/creators/referrals",
+   "operation": "getMyReferrals",
+   "service": "CreatorService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "ReferralStatsDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 545
+   },
+   "consumer": "referrals (dashboard)",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-042"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "none",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "ReferralStatsDto",
+    "ReferralItemDto",
+    "ReferralStatusDto"
+   ]
+  },
+  {
+   "key": "GET /api/v1/creators/rewards",
+   "method": "GET",
+   "path": "/api/v1/creators/rewards",
+   "operation": "getRewards",
+   "service": "CreatorService",
+   "httpClient": "api (bearer when signed in, single-flight refresh on 401)",
+   "multipart": false,
+   "idempotencyKey": false,
+   "pathParams": [],
+   "queryParams": [
+    {
+     "name": "limit",
+     "kotlinName": "limit",
+     "type": "Int?",
+     "optional": true
+    },
+    {
+     "name": "cursor",
+     "kotlinName": "cursor",
+     "type": "String?",
+     "optional": true
+    }
+   ],
+   "headerParams": [],
+   "requestBody": null,
+   "multipartParts": [],
+   "responseType": "RewardsDto",
+   "source": {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "line": 551
+   },
+   "consumer": "wallet / rewards",
+   "uiReached": true,
+   "screens": [
+    "SCREEN-016",
+    "SCREEN-013",
+    "SCREEN-042"
+   ],
+   "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+   "refreshTrigger": "on screen load or user action",
+   "pagination": "cursor (limit 100)",
+   "clientErrorHandling": "safeApiCall mapping",
+   "imageRequirements": "none",
+   "notes": "",
+   "requestDtos": [],
+   "responseDtos": [
+    "RewardsDto",
+    "LedgerEntryDto",
+    "EligibilityDto",
+    "LedgerReasonDto",
+    "EligibilityStatusDto"
+   ]
+  }
+ ],
+ "nonRetrofitRequests": [
+  {
+   "key": "GET {photo.url | photo.thumbnail_url | photo_url | primary_photo_url}",
+   "consumer": "Coil ImageLoader (RovaApplication.newImageLoader) on the base OkHttp client",
+   "auth": "none: the bearer token is never sent",
+   "uiReached": true,
+   "expects": "absolute http(s) URL fetchable anonymously; relative URLs are not resolved",
+   "source": "android/app/src/main/kotlin/com/rova/app/RovaApplication.kt:39"
+  },
+  {
+   "key": "GET {manifest.assets[].url}",
+   "consumer": "PackageDownloader (:core:maps) on the base client; Range resume; sha256 verified",
+   "auth": "none (signed URL)",
+   "uiReached": true,
+   "expects": "signed URL with url_expires_at, size_bytes, sha256",
+   "source": "android/core/maps/src/main/kotlin/com/rova/core/maps/offline/PackageDownloader.kt:1"
+  },
+  {
+   "key": "GET {rova.maps.styleUrl}",
+   "consumer": "MapLibre",
+   "auth": "key inside the configured URL",
+   "uiReached": true,
+   "expects": "MapLibre style JSON; unset -> 'not configured' unless an offline package covers the point",
+   "source": "android/core/maps/src/main/kotlin/com/rova/core/maps/style/MapStyleResolver.kt:1"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+ 0.083 ms  plan:
+	Query Text: SELECT local_awareness_reports.id, local_awareness_reports.author_user_id, local_awareness_reports.category, local_awareness_reports.place_id, local_awareness_reports.destination_id, local_awareness_reports.location_label, ST_AsBinary(local_awareness_reports.location) AS location, local_awareness_reports.title, local_awareness_reports.body, local_awareness_reports.sticker_id, local_awareness_reports.photo_upload_id, local_awareness_reports.location_verified, local_awareness_reports.status, local_awareness_reports.upvotes, local_awareness_reports.downvotes, local_awareness_reports.flag_count, local_awareness_reports.valid_until, local_awareness_reports.created_at, local_awareness_reports.updated_at, ST_Y(geometry(local_awareness_reports.location)) AS "ST_Y_1", ST_X(geometry(local_awareness_reports.location)) AS "ST_X_1", users.display_name 
+	FROM local_awareness_reports JOIN users ON users.id = local_awareness_reports.author_user_id 
+	WHERE local_awareness_reports.status = $1::VARCHAR AND local_awareness_reports.valid_until > $2::TIMESTAMP WITH TIME ZONE AND ST_DWithin(local_awareness_reports.location, geography(ST_SetSRID(ST_MakePoint($3::FLOAT, $4::FLOAT), $5::INTEGER)), $6::INTEGER) AND local_awareness_reports.id IN (SELECT local_awareness_reports.id 
+	FROM local_awareness_reports JOIN users ON users.id = local_awareness_reports.author_user_id 
+	WHERE local_awareness_reports.status = $1::VARCHAR AND local_awareness_reports.valid_until > $2::TIMESTAMP WITH TIME ZONE AND ST_DWithin(local_awareness_reports.location, geography(ST_SetSRID(ST_MakePoint($3::FLOAT, $4::FLOAT), $5::INTEGER)), $6::INTEGER) ORDER BY local_awareness_reports.created_at DESC, local_awareness_reports.id DESC 
+	 LIMIT $7::INTEGER) ORDER BY local_awareness_reports.created_at DESC, local_awareness_reports.id DESC 
+	 LIMIT $8::INTEGER
+	Query Parameters: $1 = 'published', $2 = '2026-12-31 12:05:05.499948+00', $3 = '74.02', $4 = '15.01', $5 = '4326', $6 = '25000', $7 = '5', $8 = '21'
+	Limit  (cost=115.03..115.18 rows=1 width=427) (actual rows=4 loops=1)
+	  ->  Result  (cost=115.03..115.18 rows=1 width=427) (actual rows=4 loops=1)
+	        ->  Sort  (cost=115.03..115.04 rows=1 width=427) (actual rows=4 loops=1)
+	              Sort Key: local_awareness_reports.created_at DESC, local_awareness_reports.id DESC
+	              Sort Method: quicksort  Memory: 27kB
+	              ->  Nested Loop  (cost=71.50..115.02 rows=1 width=427) (actual rows=4 loops=1)
+	                    Join Filter: (local_awareness_reports.author_user_id = users.id)
+	                    Rows Removed by Join Filter: 226
+	                    ->  Nested Loop  (cost=71.50..112.55 rows=1 width=391) (actual rows=4 loops=1)
+	                          ->  HashAggregate  (cost=71.36..71.37 rows=1 width=16) (actual rows=4 loops=1)
+	                                Group Key: local_awareness_reports_1.id
+	                                Batches: 1  Memory Usage: 24kB
+	                                ->  Limit  (cost=71.34..71.35 rows=1 width=24) (actual rows=4 loops=1)
+	                                      ->  Sort  (cost=71.34..71.35 rows=1 width=24) (actual rows=4 loops=1)
+	                                            Sort Key: local_awareness_reports_1.created_at DESC, local_awareness_reports_1.id DESC
+	                                            Sort Method: quicksort  Memory: 25kB
+	                                            ->  Nested Loop  (cost=4.30..71.33 rows=1 width=24) (actu

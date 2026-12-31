@@ -1,0 +1,98 @@
+"""Hand-traced consumer notes per operation (audit agent A). Writes api_annotations.json and semantics.json."""
+import json
+NC = "network only; not cached"
+A = {}
+def a(key, consumer, ui, screens, cache=NC, refresh="on screen load or user action", paging="none", errors="safeApiCall mapping", images="none", notes=""):
+    A[key] = {"consumer": consumer, "uiReached": ui, "screens": screens, "cacheExpectation": cache,
+              "refreshTrigger": refresh, "pagination": paging, "clientErrorHandling": errors,
+              "imageRequirements": images, "notes": notes}
+F = "read-through DTO cache (network first, cached copy on Offline/429/5xx)"
+a("POST /api/v1/auth/google","DefaultSessionRepository.signInWithGoogle",True,["SCREEN-003"],errors="401 token codes -> 'rejected'; 503 google_sign_in_not_configured -> NOT_CONFIGURED")
+a("POST /api/v1/auth/refresh","DefaultSessionRepository.rotate (single flight)",True,[],refresh="60 s before access expiry, or on 401 token_expired",errors="401/403/400/422 end the session; other failures keep it")
+a("POST /api/v1/auth/demo","DefaultSessionRepository.signInWithDemoAccount (demo flavour only)",True,["SCREEN-003"])
+a("GET /api/v1/environment","NetworkEnvironmentRepository.refresh, ServerDemoAccountDirectory (demo)",True,["SCREEN-001"],cache="in memory only",refresh="app shell start",errors="ignored by the shell",notes="simulated_data is collected into showDemoRibbon but no ribbon is rendered")
+a("POST /api/v1/media","ContributionUpload.upload",True,["SCREEN-015","SCREEN-500"],errors="bypasses safeApiCall: any failure shows one generic 'Upload failed' text",images="JPEG/PNG/WebP <= 10 MB, raw bytes (no client resize or metadata strip)")
+a("GET /api/v1/media/{media_id}","declared only; images are loaded by Coil from photo_url",False,[],notes="Coil sends no bearer token")
+a("POST /api/v1/auth/logout","DefaultSessionRepository.logout",True,["SCREEN-026","SCREEN-032"],errors="ignored; local session is cleared regardless (10 s limit)")
+a("GET /api/v1/me/location-authorization","VenuePresenceController.setup / PresenceEngine authorization",True,["SCREEN-033"],refresh="Privacy screen open; presence engine runs")
+a("PUT /api/v1/me/location-authorization","ProfileRepository.setConsent(LOCATION_CONTRIBUTION), ConsentWithdrawals, VenuePresenceController.authorize",True,["SCREEN-033","SCREEN-508"],refresh="user consent change only",notes="never called on an OS location-permission change")
+a("GET /api/v1/me","NetworkProfileRepository.refreshProfile",True,["SCREEN-001","SCREEN-026","SCREEN-033","SCREEN-003"],cache="profile/me (read-through + observed)",refresh="start gate, profile, privacy, post-tip")
+a("PATCH /api/v1/me","updateDisplayName / completeOnboarding",True,["SCREEN-004","SCREEN-027","SCREEN-006"],cache="result replaces profile/me")
+a("GET /api/v1/me/preferences","ProfileRepository.accountPreferences",False,[],notes="no caller: server theme/appearance is never applied")
+a("PATCH /api/v1/me/preferences","ProfileRepository.syncPreferences",True,["SCREEN-032"],refresh="theme/appearance change in Settings",errors="ignored (5 s limit)")
+a("PUT /api/v1/me/consents/{purpose}","ProfileRepository.setConsent",True,["SCREEN-033","SCREEN-500","SCREEN-015"],notes="policy_version is the placeholder 'pending-b13' on grant")
+a("GET /api/v1/me/export","ProfileRepository.exportData",True,["SCREEN-033"],notes="shared as a file through an Android share intent")
+a("POST /api/v1/me/delete","ProfileRepository.deleteAccount",True,["SCREEN-033","SCREEN-509"],errors="OFFLINE or DELETE_FAILED message")
+a("GET /api/v1/explore","NetworkExploreRepository.explore (ExploreViewModel and QuietNearbyViewModel call it separately)",True,["SCREEN-007","SCREEN-008"],cache=F+"; key explore/{place|device}; origin and distances stripped for device",refresh="VM creation, area change, pull to refresh",errors="location_required -> area prompt",images="primary_photo thumbnail/url with attribution",notes="Explore renders only place_id/place name from the response; section items are rendered only on Quiet Nearby (nearby_favourites). 'discover' items are never rendered. lat/lon/place_id sent; radius_m and limit never sent")
+a("GET /api/v1/explore/hidden-gems","NetworkHiddenGemsRepository.hiddenGems (Explore hero + Hidden Gems stack)",True,["SCREEN-007","SCREEN-017"],cache=F+"; first page per area",refresh="Explore load (Plus users), Hidden Gems open",paging="cursor; next page when <= 2 cards remain",errors="403 plus_required locks and drops cache",images="credited photo required",notes="FEAT-011 deferred; limit=50 requested even for the single hero card")
+a("GET /api/v1/destinations","DestinationRepository.nearby (MapDiscovery 12 km, LeaveFootprint 2 km)",True,["SCREEN-020","SCREEN-015"],paging="first page only (limit 50)",errors="MapDiscovery ignores failures")
+a("GET /api/v1/destinations/{destination_id}/boundary","declared only",False,[])
+a("GET /api/v1/destinations/{destination_id}","DestinationRepository.observeDestination/refresh, HiddenGemsRepository.hiddenGem",True,["SCREEN-018","SCREEN-008","SCREEN-019","SCREEN-020","SCREEN-015"],cache="destination/{id}; observeDestination emits the cached copy first; .first() callers do not refresh when cached",refresh="screen open; Quiet Nearby photo enrichment",images="photos[] with attribution; hero pager loads photo.url (original), cards use thumbnail_url")
+a("GET /api/v1/search","NetworkSearchRepository.search",True,["SCREEN-010"],cache=F+"; first page, hashed query key",refresh="300 ms debounce, >= 2 chars",paging="cursor; auto load more",errors="no retry control",notes="q capped at 100 chars client side; lat/lon never sent")
+a("GET /api/v1/local-awareness","NetworkLocalAwarenessRepository.feed",True,["SCREEN-011"],cache=F+"; per area+category",refresh="VM creation, category change, retry (no pull to refresh)",paging="cursor (limit 50)",images="photo_url, sticker_id")
+a("POST /api/v1/local-awareness","LocalAwarenessRepository.post",True,["SCREEN-500"],errors="consent_required, location_not_verified, 429, offline",notes="Idempotency-Key; subject lat/lon = author's current fix; accuracy <= 500 m")
+a("PUT /api/v1/local-awareness/{report_id}/vote","vote",True,["SCREEN-011","SCREEN-012"],errors="optimistic with rollback")
+a("DELETE /api/v1/local-awareness/{report_id}/vote","removeVote",True,["SCREEN-011","SCREEN-012"],errors="optimistic with rollback")
+a("POST /api/v1/local-awareness/{report_id}/flags","flag",True,["SCREEN-012"])
+a("DELETE /api/v1/local-awareness/{report_id}","delete",True,["SCREEN-012"])
+a("GET /api/v1/geofences","PresenceEngine boundary download",True,[],cache="on-device cell files with ETag (if-none-match)",refresh="presence jobs (opt-in only)")
+a("POST /api/v1/crowds/presence","PresenceEngine.runUpload",True,[],refresh="WorkManager (opt-in only)")
+a("GET /api/v1/crowds/presence","CrowdRepository.communityPresence",True,["SCREEN-019"],errors="silently hidden")
+a("GET /api/v1/crowds/conditions","CrowdRepository.conditions (Crowd Insights, Map discovery) and requestCondition (fetch=demand)",True,["SCREEN-019","SCREEN-020"],refresh="sheet open (cache then demand); Map discovery every 300 s while STARTED (server default cache)",errors="silently keeps previous value",notes="<=100 destination_id per call; bbox variant (conditionsIn) has no caller")
+a("GET /api/v1/crowds/typical-week","declared only",False,[],notes="typical weekly pattern is never displayed")
+a("GET /api/v1/crowds/heatmap","CrowdRepository.heatmap (no caller)",False,[])
+a("GET /api/v1/crowds/predictions","CrowdRepository.forecast",True,["SCREEN-019"],errors="403 plus_required -> locked; unavailable reason shown",notes="Plus only; client gate and server check")
+a("GET /api/v1/quiet-nearby","CrowdRepository.quietNearby",True,["SCREEN-008"],refresh="first load, pull and retry use fetch=demand; area change and carousel pages use fetch=cache",images="primary_photo_url has no attribution, so the app fetches destination detail to get a credited photo",notes="up to 3 calls per load (hero + 2 carousel pages)")
+a("GET /api/v1/crowd-alerts","CrowdRepository.observeAlertSubscriptions",True,["SCREEN-008","SCREEN-031"],cache="crowd-alerts/list (cache first)")
+a("POST /api/v1/crowd-alerts","subscribeAlert(LOW)",True,["SCREEN-008","SCREEN-503"],errors="consent_required banner",notes="no push delivery exists on Android")
+a("DELETE /api/v1/crowd-alerts/{alert_id}","unsubscribeAlert",True,["SCREEN-008","SCREEN-031","SCREEN-503"])
+a("GET /api/v1/maps/regions","MapRegionRepository.regions",True,["SCREEN-021"],cache=F,refresh="300 ms debounce",paging="first page only")
+a("GET /api/v1/maps/regions/{region_id}","MapRegionRepository.region",True,["SCREEN-022","SCREEN-020"],cache=F)
+a("GET /api/v1/maps/regions/{region_id}/manifest","ApiOfflineManifestSource.fetchManifest",True,["SCREEN-022","SCREEN-009"],notes="signed URLs; never cached")
+a("GET /api/v1/maps/terrain/manifest","MapRegionRepository.terrainManifest (no caller)",False,[],notes="3D terrain not implemented")
+a("GET /api/v1/maps/files/{token}","declared only; downloader requests asset.url directly",False,[])
+a("GET /api/v1/wishlist","OfflineFirstWishlistRepository.sync",True,["SCREEN-029","SCREEN-026"],cache="Room wishlist_items + sync_token",refresh="wishlist/profile open, local change, connectivity regained",paging="cursor, up to 50 pages")
+a("PUT /api/v1/wishlist/{destination_id}","replay of queued save",True,["SCREEN-018","SCREEN-008","SCREEN-017"],cache="optimistic Room write + pending_mutations")
+a("DELETE /api/v1/wishlist/{destination_id}","replay of queued remove",True,["SCREEN-029","SCREEN-018","SCREEN-008","SCREEN-017"],cache="optimistic Room write + pending_mutations")
+a("POST /api/v1/footprints","FootprintRepository.create",True,["SCREEN-015"],errors="consent_required, validation, offline",notes="Idempotency-Key; current fix with accuracy <= 200 m required; client also requires a photo or sticker")
+a("GET /api/v1/footprints","FootprintRepository.mine",True,["SCREEN-028","SCREEN-026"],cache=F,paging="cursor (limit 100); Profile shows a count only when there is no next page")
+a("PATCH /api/v1/footprints/{footprint_id}","update",True,["SCREEN-028"])
+a("DELETE /api/v1/footprints/{footprint_id}","delete",True,["SCREEN-028"])
+a("GET /api/v1/footprints/community","community",True,["SCREEN-013"],cache=F,refresh="VM creation, area or sort change (no pull to refresh)",paging="cursor (limit 100)",images="photo_url, sticker_id, destination.primary_photo fallback")
+a("GET /api/v1/footprints/community/summary","communitySummary (no caller)",False,[])
+a("POST /api/v1/footprints/{footprint_id}/flags","declared only",False,[],notes="community footprints cannot be reported from the app")
+a("PUT /api/v1/footprints/{footprint_id}/reactions/{kind}","react",True,["SCREEN-013","SCREEN-014"],errors="optimistic with rollback")
+a("DELETE /api/v1/footprints/{footprint_id}/reactions/{kind}","removeReaction",True,["SCREEN-013","SCREEN-014"],errors="optimistic with rollback")
+a("GET /api/v1/notifications","CachedNotificationRepository.inbox",True,["SCREEN-030"],cache="Room notifications (first page offline, 90 days)",refresh="screen open, retry",paging="cursor (limit 100)",notes="data values must be JSON primitives; deep_link must match rova:// allow list")
+a("POST /api/v1/notifications/{notification_id}/read","markRead",True,["SCREEN-030"],cache="queued locally on transient failure")
+a("POST /api/v1/notifications/read-all","markAllRead",True,["SCREEN-030"])
+a("GET /api/v1/notifications/preferences","preferences",True,["SCREEN-031"],cache=F)
+a("PATCH /api/v1/notifications/preferences","updatePreferences",True,["SCREEN-031"],errors="optimistic with rollback")
+a("PUT /api/v1/devices/push-token","registerPushToken (no caller)",False,[],notes="no FCM SDK in the build")
+a("DELETE /api/v1/devices/push-token","unregisterPushToken (no caller)",False,[])
+a("GET /api/v1/support/contact","NetworkSupportRepository.contact",True,["SCREEN-035"],cache=F,notes="help_topics are rendered as non-interactive rows")
+a("POST /api/v1/support","submit",True,["SCREEN-035"],errors="offline / rate limited / failed",notes="Idempotency-Key")
+a("GET /api/v1/plans","NetworkPlansRepository",True,["SCREEN-036","SCREEN-037","SCREEN-038","SCREEN-039"],cache=F)
+a("GET /api/v1/entitlements","DefaultPlusGate.refresh",True,[],cache="EntitlementsCache + signed offline proof",refresh="sign-in, app foreground, expiry")
+a("GET /api/v1/entitlements/keys","DefaultPlusGate.keysFor",True,[],cache="24 h")
+a("POST /api/v1/billing/verify","PurchaseCoordinator",True,["SCREEN-037","SCREEN-038"],notes="Idempotency-Key; unreachable in live builds (billing channel NONE)")
+a("GET /api/v1/creators/rewards/catalogue","RewardViewModel.load",True,["SCREEN-016","SCREEN-502"],errors="401/409/422/413 custom English text")
+a("POST /api/v1/creators/rewards/orders","RewardViewModel.submit",True,["SCREEN-502"],errors="retry with same key after unknown outcome",images="book pages: base64 JPEG <= 1800 px, total <= 16 MB")
+a("GET /api/v1/creators/me","NetworkCreatorRepository.overview",True,["SCREEN-040","SCREEN-041","SCREEN-042"],cache=F,refresh="screen open and resume")
+a("POST /api/v1/creators/applications","apply",True,["SCREEN-041"],notes="Idempotency-Key")
+a("GET /api/v1/creators/applications","applications (no UI caller)",False,[])
+a("POST /api/v1/creators/applications/{application_id}/withdraw","withdraw",True,["SCREEN-040"])
+a("POST /api/v1/creators/referrals","applyReferralCode (no caller)",False,[],notes="no screen lets a new user enter a referral code")
+a("GET /api/v1/creators/referrals","referrals (dashboard)",True,["SCREEN-042"],cache=F)
+a("GET /api/v1/creators/rewards","wallet / rewards",True,["SCREEN-016","SCREEN-013","SCREEN-042"],cache=F,paging="cursor (limit 100)")
+json.dump(A, open("api_annotations.json","w"), indent=1)
+S = {
+ "crowd": ["null crowd object -> UNAVAILABLE (not_provided), never low", "unknown status/level -> UNAVAILABLE/UNKNOWN", "value is current only while valid_until is null or in the future and level is known (core/model/Crowd.kt:120)", "basis=provider_live -> 'Live'; other current values -> ROVA value", "typical block is used only when status=unavailable and its valid_until is in the future", "occupancy percentage is never computed"],
+ "freshness": ["freshness.as_of -> asOf; freshness.stale_after -> validUntil; generated_at + max_age_seconds is the fallback cache horizon", "stale content shows a banner with the as-of time"],
+ "lists": ["cursor is opaque; blank next_cursor ends the list", "items with an unknown enum the app cannot show are dropped (search type, alert trigger, heat cell level)"],
+ "location": ["AreaSelection.None sends no request", "manual area sends place_id where supported, else the area centre", "device coordinates rounded to 3 dp for discovery; unrounded for footprint, tip and presence verification"],
+ "media": ["photo_url / primary_photo_url / Photo.url are passed to Coil unchanged and fetched without a token", "a destination photo is displayed only with attribution on Quiet Nearby and Hidden Gems"],
+ "openingHours": ["used only when status=verified; day 0 = Monday"],
+ "errors": ["see API_REQUIREMENTS.json global.errorContract"],
+}
+json.dump(S, open("semantics.json","w"), indent=1)

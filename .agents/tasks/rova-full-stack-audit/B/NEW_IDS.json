@@ -1,0 +1,2105 @@
+{
+ "agent": "B",
+ "issued": [
+  {
+   "id": "API-1000",
+   "type": "API",
+   "name": "GET /api/v1/environment",
+   "sourcePath": "backend/app/domains/auth/demo.py:56"
+  },
+  {
+   "id": "API-1001",
+   "type": "API",
+   "name": "POST /api/v1/auth/demo",
+   "sourcePath": "backend/app/domains/auth/demo.py:80"
+  },
+  {
+   "id": "API-1002",
+   "type": "API",
+   "name": "POST /api/v1/auth/google",
+   "sourcePath": "backend/app/domains/auth/router.py:17"
+  },
+  {
+   "id": "API-1003",
+   "type": "API",
+   "name": "POST /api/v1/auth/refresh",
+   "sourcePath": "backend/app/domains/auth/router.py:37"
+  },
+  {
+   "id": "API-1004",
+   "type": "API",
+   "name": "POST /api/v1/auth/logout",
+   "sourcePath": "backend/app/domains/auth/router.py:51"
+  },
+  {
+   "id": "API-1005",
+   "type": "API",
+   "name": "GET /api/v1/me",
+   "sourcePath": "backend/app/domains/users/router.py:32"
+  },
+  {
+   "id": "API-1006",
+   "type": "API",
+   "name": "PATCH /api/v1/me",
+   "sourcePath": "backend/app/domains/users/router.py:39"
+  },
+  {
+   "id": "API-1007",
+   "type": "API",
+   "name": "GET /api/v1/me/preferences",
+   "sourcePath": "backend/app/domains/users/router.py:59"
+  },
+  {
+   "id": "API-1008",
+   "type": "API",
+   "name": "PATCH /api/v1/me/preferences",
+   "sourcePath": "backend/app/domains/users/router.py:66"
+  },
+  {
+   "id": "API-1009",
+   "type": "API",
+   "name": "PUT /api/v1/me/consents/{purpose}",
+   "sourcePath": "backend/app/domains/users/router.py:83"
+  },
+  {
+   "id": "API-1010",
+   "type": "API",
+   "name": "GET /api/v1/me/export",
+   "sourcePath": "backend/app/domains/users/router.py:105"
+  },
+  {
+   "id": "API-1011",
+   "type": "API",
+   "name": "POST /api/v1/me/delete",
+   "sourcePath": "backend/app/domains/users/router.py:123"
+  },
+  {
+   "id": "API-1012",
+   "type": "API",
+   "name": "GET /api/v1/me/location-authorization",
+   "sourcePath": "backend/app/domains/users/router.py:142"
+  },
+  {
+   "id": "API-1013",
+   "type": "API",
+   "name": "PUT /api/v1/me/location-authorization",
+   "sourcePath": "backend/app/domains/users/router.py:153"
+  },
+  {
+   "id": "API-1014",
+   "type": "API",
+   "name": "GET /api/v1/explore",
+   "sourcePath": "backend/app/domains/discovery/router.py:70"
+  },
+  {
+   "id": "API-1015",
+   "type": "API",
+   "name": "GET /api/v1/explore/hidden-gems",
+   "sourcePath": "backend/app/domains/discovery/router.py:160"
+  },
+  {
+   "id": "API-1016",
+   "type": "API",
+   "name": "GET /api/v1/destinations",
+   "sourcePath": "backend/app/domains/discovery/router.py:199"
+  },
+  {
+   "id": "API-1017",
+   "type": "API",
+   "name": "GET /api/v1/geofences",
+   "sourcePath": "backend/app/domains/discovery/router.py:265"
+  },
+  {
+   "id": "API-1018",
+   "type": "API",
+   "name": "GET /api/v1/destinations/{destination_id}/boundary",
+   "sourcePath": "backend/app/domains/discovery/router.py:312"
+  },
+  {
+   "id": "API-1019",
+   "type": "API",
+   "name": "GET /api/v1/destinations/{destination_id}",
+   "sourcePath": "backend/app/domains/discovery/router.py:333"
+  },
+  {
+   "id": "API-1020",
+   "type": "API",
+   "name": "GET /api/v1/search",
+   "sourcePath": "backend/app/domains/discovery/router.py:347"
+  },
+  {
+   "id": "API-1021",
+   "type": "API",
+   "name": "GET /api/v1/local-awareness",
+   "sourcePath": "backend/app/domains/discovery/local_awareness.py:127"
+  },
+  {
+   "id": "API-1022",
+   "type": "API",
+   "name": "POST /api/v1/local-awareness",
+   "sourcePath": "backend/app/domains/discovery/local_awareness.py:221"
+  },
+  {
+   "id": "API-1023",
+   "type": "API",
+   "name": "PUT /api/v1/local-awareness/{report_id}/vote",
+   "sourcePath": "backend/app/domains/discovery/local_awareness.py:300"
+  },
+  {
+   "id": "API-1024",
+   "type": "API",
+   "name": "DELETE /api/v1/local-awareness/{report_id}/vote",
+   "sourcePath": "backend/app/domains/discovery/local_awareness.py:322"
+  },
+  {
+   "id": "API-1025",
+   "type": "API",
+   "name": "POST /api/v1/local-awareness/{report_id}/flags",
+   "sourcePath": "backend/app/domains/discovery/local_awareness.py:342"
+  },
+  {
+   "id": "API-1026",
+   "type": "API",
+   "name": "DELETE /api/v1/local-awareness/{report_id}",
+   "sourcePath": "backend/app/domains/discovery/local_awareness.py:367"
+  },
+  {
+   "id": "API-1027",
+   "type": "API",
+   "name": "POST /api/v1/crowds/observations",
+   "sourcePath": "backend/app/domains/crowds/router.py:68"
+  },
+  {
+   "id": "API-1028",
+   "type": "API",
+   "name": "POST /api/v1/crowds/presence",
+   "sourcePath": "backend/app/domains/crowds/router.py:94"
+  },
+  {
+   "id": "API-1029",
+   "type": "API",
+   "name": "GET /api/v1/crowds/presence",
+   "sourcePath": "backend/app/domains/crowds/router.py:116"
+  },
+  {
+   "id": "API-1030",
+   "type": "API",
+   "name": "GET /api/v1/crowds/conditions",
+   "sourcePath": "backend/app/domains/crowds/router.py:138"
+  },
+  {
+   "id": "API-1031",
+   "type": "API",
+   "name": "GET /api/v1/crowds/typical-week",
+   "sourcePath": "backend/app/domains/crowds/router.py:211"
+  },
+  {
+   "id": "API-1032",
+   "type": "API",
+   "name": "GET /api/v1/crowds/heatmap",
+   "sourcePath": "backend/app/domains/crowds/router.py:255"
+  },
+  {
+   "id": "API-1033",
+   "type": "API",
+   "name": "GET /api/v1/crowds/predictions",
+   "sourcePath": "backend/app/domains/crowds/router.py:346"
+  },
+  {
+   "id": "API-1034",
+   "type": "API",
+   "name": "GET /api/v1/quiet-nearby",
+   "sourcePath": "backend/app/domains/crowds/router.py:426"
+  },
+  {
+   "id": "API-1035",
+   "type": "API",
+   "name": "GET /api/v1/crowd-alerts",
+   "sourcePath": "backend/app/domains/crowds/router.py:545"
+  },
+  {
+   "id": "API-1036",
+   "type": "API",
+   "name": "POST /api/v1/crowd-alerts",
+   "sourcePath": "backend/app/domains/crowds/router.py:574"
+  },
+  {
+   "id": "API-1037",
+   "type": "API",
+   "name": "DELETE /api/v1/crowd-alerts/{alert_id}",
+   "sourcePath": "backend/app/domains/crowds/router.py:619"
+  },
+  {
+   "id": "API-1038",
+   "type": "API",
+   "name": "POST /api/v1/ingest/crowd-readings",
+   "sourcePath": "backend/app/domains/crowds/router.py:632"
+  },
+  {
+   "id": "API-1039",
+   "type": "API",
+   "name": "GET /api/v1/maps/regions",
+   "sourcePath": "backend/app/domains/maps/router.py:102"
+  },
+  {
+   "id": "API-1040",
+   "type": "API",
+   "name": "GET /api/v1/maps/regions/{region_id}",
+   "sourcePath": "backend/app/domains/maps/router.py:141"
+  },
+  {
+   "id": "API-1041",
+   "type": "API",
+   "name": "GET /api/v1/maps/regions/{region_id}/manifest",
+   "sourcePath": "backend/app/domains/maps/router.py:242"
+  },
+  {
+   "id": "API-1042",
+   "type": "API",
+   "name": "GET /api/v1/maps/terrain/manifest",
+   "sourcePath": "backend/app/domains/maps/router.py:258"
+  },
+  {
+   "id": "API-1043",
+   "type": "API",
+   "name": "GET /api/v1/maps/files/{token}",
+   "sourcePath": "backend/app/domains/maps/router.py:275"
+  },
+  {
+   "id": "API-1044",
+   "type": "API",
+   "name": "GET /api/v1/wishlist",
+   "sourcePath": "backend/app/domains/engagement/router.py:72"
+  },
+  {
+   "id": "API-1045",
+   "type": "API",
+   "name": "PUT /api/v1/wishlist/{destination_id}",
+   "sourcePath": "backend/app/domains/engagement/router.py:113"
+  },
+  {
+   "id": "API-1046",
+   "type": "API",
+   "name": "DELETE /api/v1/wishlist/{destination_id}",
+   "sourcePath": "backend/app/domains/engagement/router.py:141"
+  },
+  {
+   "id": "API-1047",
+   "type": "API",
+   "name": "POST /api/v1/footprints",
+   "sourcePath": "backend/app/domains/engagement/router.py:226"
+  },
+  {
+   "id": "API-1048",
+   "type": "API",
+   "name": "GET /api/v1/footprints",
+   "sourcePath": "backend/app/domains/engagement/router.py:282"
+  },
+  {
+   "id": "API-1049",
+   "type": "API",
+   "name": "PATCH /api/v1/footprints/{footprint_id}",
+   "sourcePath": "backend/app/domains/engagement/router.py:318"
+  },
+  {
+   "id": "API-1050",
+   "type": "API",
+   "name": "DELETE /api/v1/footprints/{footprint_id}",
+   "sourcePath": "backend/app/domains/engagement/router.py:340"
+  },
+  {
+   "id": "API-1051",
+   "type": "API",
+   "name": "GET /api/v1/footprints/community",
+   "sourcePath": "backend/app/domains/engagement/router.py:361"
+  },
+  {
+   "id": "API-1052",
+   "type": "API",
+   "name": "GET /api/v1/footprints/community/summary",
+   "sourcePath": "backend/app/domains/engagement/router.py:456"
+  },
+  {
+   "id": "API-1053",
+   "type": "API",
+   "name": "PUT /api/v1/footprints/{footprint_id}/reactions/{kind}",
+   "sourcePath": "backend/app/domains/engagement/router.py:538"
+  },
+  {
+   "id": "API-1054",
+   "type": "API",
+   "name": "DELETE /api/v1/footprints/{footprint_id}/reactions/{kind}",
+   "sourcePath": "backend/app/domains/engagement/router.py:551"
+  },
+  {
+   "id": "API-1055",
+   "type": "API",
+   "name": "POST /api/v1/footprints/{footprint_id}/flags",
+   "sourcePath": "backend/app/domains/engagement/router.py:566"
+  },
+  {
+   "id": "API-1056",
+   "type": "API",
+   "name": "POST /api/v1/media",
+   "sourcePath": "backend/app/domains/media/router.py:43"
+  },
+  {
+   "id": "API-1057",
+   "type": "API",
+   "name": "GET /api/v1/media/{media_id}",
+   "sourcePath": "backend/app/domains/media/router.py:74"
+  },
+  {
+   "id": "API-1058",
+   "type": "API",
+   "name": "GET /api/v1/notifications",
+   "sourcePath": "backend/app/domains/notifications/router.py:68"
+  },
+  {
+   "id": "API-1059",
+   "type": "API",
+   "name": "POST /api/v1/notifications/{notification_id}/read",
+   "sourcePath": "backend/app/domains/notifications/router.py:106"
+  },
+  {
+   "id": "API-1060",
+   "type": "API",
+   "name": "POST /api/v1/notifications/read-all",
+   "sourcePath": "backend/app/domains/notifications/router.py:119"
+  },
+  {
+   "id": "API-1061",
+   "type": "API",
+   "name": "GET /api/v1/notifications/preferences",
+   "sourcePath": "backend/app/domains/notifications/router.py:130"
+  },
+  {
+   "id": "API-1062",
+   "type": "API",
+   "name": "PATCH /api/v1/notifications/preferences",
+   "sourcePath": "backend/app/domains/notifications/router.py:142"
+  },
+  {
+   "id": "API-1063",
+   "type": "API",
+   "name": "PUT /api/v1/devices/push-token",
+   "sourcePath": "backend/app/domains/notifications/router.py:156"
+  },
+  {
+   "id": "API-1064",
+   "type": "API",
+   "name": "DELETE /api/v1/devices/push-token",
+   "sourcePath": "backend/app/domains/notifications/router.py:178"
+  },
+  {
+   "id": "API-1065",
+   "type": "API",
+   "name": "GET /api/v1/support/contact",
+   "sourcePath": "backend/app/domains/support/router.py:45"
+  },
+  {
+   "id": "API-1066",
+   "type": "API",
+   "name": "POST /api/v1/support",
+   "sourcePath": "backend/app/domains/support/router.py:55"
+  },
+  {
+   "id": "API-1067",
+   "type": "API",
+   "name": "GET /api/v1/plans",
+   "sourcePath": "backend/app/domains/billing/router.py:44"
+  },
+  {
+   "id": "API-1068",
+   "type": "API",
+   "name": "GET /api/v1/entitlements",
+   "sourcePath": "backend/app/domains/billing/router.py:89"
+  },
+  {
+   "id": "API-1069",
+   "type": "API",
+   "name": "GET /api/v1/entitlements/keys",
+   "sourcePath": "backend/app/domains/billing/router.py:100"
+  },
+  {
+   "id": "API-1070",
+   "type": "API",
+   "name": "POST /api/v1/billing/verify",
+   "sourcePath": "backend/app/domains/billing/router.py:110"
+  },
+  {
+   "id": "API-1071",
+   "type": "API",
+   "name": "POST /api/v1/billing/webhooks/{provider}",
+   "sourcePath": "backend/app/domains/billing/router.py:167"
+  },
+  {
+   "id": "API-1072",
+   "type": "API",
+   "name": "GET /api/v1/creators/rewards/catalogue",
+   "sourcePath": "backend/app/domains/creators/catalogue.py:149"
+  },
+  {
+   "id": "API-1073",
+   "type": "API",
+   "name": "POST /api/v1/creators/rewards/orders",
+   "sourcePath": "backend/app/domains/creators/catalogue.py:165"
+  },
+  {
+   "id": "API-1074",
+   "type": "API",
+   "name": "GET /api/v1/creators/me",
+   "sourcePath": "backend/app/domains/creators/router.py:166"
+  },
+  {
+   "id": "API-1075",
+   "type": "API",
+   "name": "POST /api/v1/creators/applications",
+   "sourcePath": "backend/app/domains/creators/router.py:191"
+  },
+  {
+   "id": "API-1076",
+   "type": "API",
+   "name": "GET /api/v1/creators/applications",
+   "sourcePath": "backend/app/domains/creators/router.py:236"
+  },
+  {
+   "id": "API-1077",
+   "type": "API",
+   "name": "POST /api/v1/creators/applications/{application_id}/withdraw",
+   "sourcePath": "backend/app/domains/creators/router.py:248"
+  },
+  {
+   "id": "API-1078",
+   "type": "API",
+   "name": "POST /api/v1/creators/referrals",
+   "sourcePath": "backend/app/domains/creators/router.py:265"
+  },
+  {
+   "id": "API-1079",
+   "type": "API",
+   "name": "GET /api/v1/creators/referrals",
+   "sourcePath": "backend/app/domains/creators/router.py:282"
+  },
+  {
+   "id": "API-1080",
+   "type": "API",
+   "name": "GET /api/v1/creators/rewards",
+   "sourcePath": "backend/app/domains/creators/router.py:334"
+  },
+  {
+   "id": "API-1081",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/rewards/orders/{order_id}/production",
+   "sourcePath": "backend/app/domains/creators/catalogue.py:264"
+  },
+  {
+   "id": "API-1082",
+   "type": "API",
+   "name": "PATCH /api/v1/internal/admin/rewards/orders/{order_id}",
+   "sourcePath": "backend/app/domains/creators/catalogue.py:287"
+  },
+  {
+   "id": "API-1083",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/creators/applications",
+   "sourcePath": "backend/app/domains/admin/router.py:75"
+  },
+  {
+   "id": "API-1084",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/creators/applications/{application_id}/approve",
+   "sourcePath": "backend/app/domains/admin/router.py:98"
+  },
+  {
+   "id": "API-1085",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/creators/applications/{application_id}/reject",
+   "sourcePath": "backend/app/domains/admin/router.py:111"
+  },
+  {
+   "id": "API-1086",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/creators/{creator_id}/end",
+   "sourcePath": "backend/app/domains/admin/router.py:125"
+  },
+  {
+   "id": "API-1087",
+   "type": "API",
+   "name": "PATCH /api/v1/internal/admin/creators/programme",
+   "sourcePath": "backend/app/domains/admin/router.py:144"
+  },
+  {
+   "id": "API-1088",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/creators/rewards",
+   "sourcePath": "backend/app/domains/admin/router.py:168"
+  },
+  {
+   "id": "API-1089",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/creators/rewards/{eligibility_id}/review",
+   "sourcePath": "backend/app/domains/admin/router.py:186"
+  },
+  {
+   "id": "API-1090",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/abuse/referrals",
+   "sourcePath": "backend/app/domains/admin/router.py:216"
+  },
+  {
+   "id": "API-1091",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/abuse/local-awareness",
+   "sourcePath": "backend/app/domains/admin/router.py:251"
+  },
+  {
+   "id": "API-1092",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/abuse/local-awareness/{report_id}",
+   "sourcePath": "backend/app/domains/admin/router.py:265"
+  },
+  {
+   "id": "API-1093",
+   "type": "API",
+   "name": "PATCH /api/v1/internal/admin/destinations/{destination_id}",
+   "sourcePath": "backend/app/domains/admin/router.py:293"
+  },
+  {
+   "id": "API-1094",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/destinations/integrity",
+   "sourcePath": "backend/app/domains/admin/router.py:323"
+  },
+  {
+   "id": "API-1095",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/providers",
+   "sourcePath": "backend/app/domains/admin/router.py:348"
+  },
+  {
+   "id": "API-1096",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/billing/plan-products",
+   "sourcePath": "backend/app/domains/admin/router.py:375"
+  },
+  {
+   "id": "API-1097",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/billing/reconciliation",
+   "sourcePath": "backend/app/domains/admin/router.py:407"
+  },
+  {
+   "id": "API-1098",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/billing/reconcile",
+   "sourcePath": "backend/app/domains/admin/router.py:424"
+  },
+  {
+   "id": "API-1099",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/entitlements/grant",
+   "sourcePath": "backend/app/domains/admin/router.py:440"
+  },
+  {
+   "id": "API-1100",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/data-sources",
+   "sourcePath": "backend/app/domains/admin/router.py:487"
+  },
+  {
+   "id": "API-1101",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/maps/regions",
+   "sourcePath": "backend/app/domains/admin/router.py:521"
+  },
+  {
+   "id": "API-1102",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/maps/packages",
+   "sourcePath": "backend/app/domains/admin/router.py:594"
+  },
+  {
+   "id": "API-1103",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/maps/packages/{package_id}/publish",
+   "sourcePath": "backend/app/domains/admin/router.py:658"
+  },
+  {
+   "id": "API-1104",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/ingestion/wikidata",
+   "sourcePath": "backend/app/domains/admin/router.py:687"
+  },
+  {
+   "id": "API-1105",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/media",
+   "sourcePath": "backend/app/domains/admin/router.py:721"
+  },
+  {
+   "id": "API-1106",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/media/{media_id}/file",
+   "sourcePath": "backend/app/domains/admin/router.py:749"
+  },
+  {
+   "id": "API-1107",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/media/{media_id}",
+   "sourcePath": "backend/app/domains/admin/router.py:765"
+  },
+  {
+   "id": "API-1108",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/abuse/footprints",
+   "sourcePath": "backend/app/domains/admin/router.py:789"
+  },
+  {
+   "id": "API-1109",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/abuse/footprints/{footprint_id}",
+   "sourcePath": "backend/app/domains/admin/router.py:803"
+  },
+  {
+   "id": "API-1110",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/diagnostics",
+   "sourcePath": "backend/app/domains/admin/router.py:831"
+  },
+  {
+   "id": "API-1111",
+   "type": "API",
+   "name": "GET /api/v1/internal/admin/besttime/usage",
+   "sourcePath": "backend/app/domains/admin/router.py:862"
+  },
+  {
+   "id": "API-1112",
+   "type": "API",
+   "name": "POST /api/v1/internal/admin/besttime/reconcile",
+   "sourcePath": "backend/app/domains/admin/router.py:870"
+  },
+  {
+   "id": "API-1113",
+   "type": "API",
+   "name": "GET /healthz",
+   "sourcePath": "backend/app/main.py:99"
+  },
+  {
+   "id": "API-1114",
+   "type": "API",
+   "name": "GET /readyz",
+   "sourcePath": "backend/app/main.py:103"
+  },
+  {
+   "id": "API-1115",
+   "type": "API",
+   "name": "GET/HEAD /api/v1/openapi.json",
+   "sourcePath": "backend/app/main.py:60"
+  },
+  {
+   "id": "API-1116",
+   "type": "API",
+   "name": "GET/HEAD /docs",
+   "sourcePath": "backend/app/main.py:60"
+  },
+  {
+   "id": "API-1117",
+   "type": "API",
+   "name": "GET/HEAD /docs/oauth2-redirect",
+   "sourcePath": "backend/app/main.py:60"
+  },
+  {
+   "id": "DTO-1000",
+   "type": "DTO",
+   "name": "AdminApplication",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1001",
+   "type": "DTO",
+   "name": "AlertCreate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1002",
+   "type": "DTO",
+   "name": "AlertSubscription",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1003",
+   "type": "DTO",
+   "name": "Application",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1004",
+   "type": "DTO",
+   "name": "ApplicationCreate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1005",
+   "type": "DTO",
+   "name": "AssetIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1006",
+   "type": "DTO",
+   "name": "Availability",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1007",
+   "type": "DTO",
+   "name": "BBox",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1008",
+   "type": "DTO",
+   "name": "BestTime",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1009",
+   "type": "DTO",
+   "name": "Body_uploadPhoto",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1010",
+   "type": "DTO",
+   "name": "BoundaryInfo",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1011",
+   "type": "DTO",
+   "name": "Catalogue",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1012",
+   "type": "DTO",
+   "name": "CommunityFootprint",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1013",
+   "type": "DTO",
+   "name": "CommunityFootprintPage",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1014",
+   "type": "DTO",
+   "name": "CommunityPresence",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1015",
+   "type": "DTO",
+   "name": "CommunitySummary",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1016",
+   "type": "DTO",
+   "name": "ConditionsResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1017",
+   "type": "DTO",
+   "name": "Consent",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1018",
+   "type": "DTO",
+   "name": "ConsentUpdate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1019",
+   "type": "DTO",
+   "name": "ContactInfo",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1020",
+   "type": "DTO",
+   "name": "CreatorMe",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1021",
+   "type": "DTO",
+   "name": "CreatorProfile",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1022",
+   "type": "DTO",
+   "name": "CrowdCondition",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1023",
+   "type": "DTO",
+   "name": "DataExport",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1024",
+   "type": "DTO",
+   "name": "Decision",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1025",
+   "type": "DTO",
+   "name": "DeleteAccountRequest",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1026",
+   "type": "DTO",
+   "name": "DeleteAccountResult",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1027",
+   "type": "DTO",
+   "name": "DemoAccountInfo",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1028",
+   "type": "DTO",
+   "name": "DemoSignInRequest",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1029",
+   "type": "DTO",
+   "name": "DestinationAdminUpdate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1030",
+   "type": "DTO",
+   "name": "DestinationBoundary",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1031",
+   "type": "DTO",
+   "name": "DestinationDetail",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1032",
+   "type": "DTO",
+   "name": "DestinationPage",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1033",
+   "type": "DTO",
+   "name": "DestinationSummary",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1034",
+   "type": "DTO",
+   "name": "Eligibility",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1035",
+   "type": "DTO",
+   "name": "EndCreator",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1036",
+   "type": "DTO",
+   "name": "EntitlementOut",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1037",
+   "type": "DTO",
+   "name": "EntitlementsResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1038",
+   "type": "DTO",
+   "name": "EnvironmentInfo",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1039",
+   "type": "DTO",
+   "name": "ErrorResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1040",
+   "type": "DTO",
+   "name": "ExploreResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1041",
+   "type": "DTO",
+   "name": "ExploreSection",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1042",
+   "type": "DTO",
+   "name": "Features",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1043",
+   "type": "DTO",
+   "name": "FieldError",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1044",
+   "type": "DTO",
+   "name": "FlagRequest",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1045",
+   "type": "DTO",
+   "name": "Footprint",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1046",
+   "type": "DTO",
+   "name": "FootprintCreate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1047",
+   "type": "DTO",
+   "name": "FootprintFlagRequest",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1048",
+   "type": "DTO",
+   "name": "FootprintPage",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1049",
+   "type": "DTO",
+   "name": "FootprintUpdate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1050",
+   "type": "DTO",
+   "name": "Freshness",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1051",
+   "type": "DTO",
+   "name": "GeoPoint",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1052",
+   "type": "DTO",
+   "name": "GeofenceCellResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1053",
+   "type": "DTO",
+   "name": "GeofenceVenue",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1054",
+   "type": "DTO",
+   "name": "GoogleSignInRequest",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1055",
+   "type": "DTO",
+   "name": "GrantIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1056",
+   "type": "DTO",
+   "name": "HTTPValidationError",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1057",
+   "type": "DTO",
+   "name": "HeatCell",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1058",
+   "type": "DTO",
+   "name": "HeatmapResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1059",
+   "type": "DTO",
+   "name": "History",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1060",
+   "type": "DTO",
+   "name": "IngestIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1061",
+   "type": "DTO",
+   "name": "Item",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1062",
+   "type": "DTO",
+   "name": "Jwk",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1063",
+   "type": "DTO",
+   "name": "Jwks",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1064",
+   "type": "DTO",
+   "name": "LedgerEntry",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1065",
+   "type": "DTO",
+   "name": "LocalAwarenessAuthor",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1066",
+   "type": "DTO",
+   "name": "LocalAwarenessCategory",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1067",
+   "type": "DTO",
+   "name": "LocalAwarenessCreate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1068",
+   "type": "DTO",
+   "name": "LocalAwarenessFeed",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1069",
+   "type": "DTO",
+   "name": "LocalAwarenessItem",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1070",
+   "type": "DTO",
+   "name": "LocalAwarenessVotes",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1071",
+   "type": "DTO",
+   "name": "LocationAuthorization",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1072",
+   "type": "DTO",
+   "name": "LocationAuthorizationUpdate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1073",
+   "type": "DTO",
+   "name": "ManifestAsset",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1074",
+   "type": "DTO",
+   "name": "MapRegion",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1075",
+   "type": "DTO",
+   "name": "MapRegionDetail",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1076",
+   "type": "DTO",
+   "name": "Me",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1077",
+   "type": "DTO",
+   "name": "MeUpdate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1078",
+   "type": "DTO",
+   "name": "MediaModeration",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1079",
+   "type": "DTO",
+   "name": "MediaOut",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1080",
+   "type": "DTO",
+   "name": "Moderate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1081",
+   "type": "DTO",
+   "name": "Money",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1082",
+   "type": "DTO",
+   "name": "MonitoringCircle",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1083",
+   "type": "DTO",
+   "name": "Navigation",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1084",
+   "type": "DTO",
+   "name": "NotificationOut",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1085",
+   "type": "DTO",
+   "name": "NotificationPage",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1086",
+   "type": "DTO",
+   "name": "NotificationPrefs",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1087",
+   "type": "DTO",
+   "name": "NotificationPrefsUpdate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1088",
+   "type": "DTO",
+   "name": "ObservationBatch",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1089",
+   "type": "DTO",
+   "name": "ObservationIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1090",
+   "type": "DTO",
+   "name": "ObservationResult",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1091",
+   "type": "DTO",
+   "name": "OfflinePolicy",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1092",
+   "type": "DTO",
+   "name": "Ok",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1093",
+   "type": "DTO",
+   "name": "OpeningHours",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1094",
+   "type": "DTO",
+   "name": "OsmObjectRef",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1095",
+   "type": "DTO",
+   "name": "PackageIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1096",
+   "type": "DTO",
+   "name": "PackageManifest",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1097",
+   "type": "DTO",
+   "name": "PackageSummary",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1098",
+   "type": "DTO",
+   "name": "Photo",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1099",
+   "type": "DTO",
+   "name": "PlaceRef",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1100",
+   "type": "DTO",
+   "name": "PlanOut",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1101",
+   "type": "DTO",
+   "name": "PlanProductIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1102",
+   "type": "DTO",
+   "name": "PlansResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1103",
+   "type": "DTO",
+   "name": "PredictionResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1104",
+   "type": "DTO",
+   "name": "PredictionWindow",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1105",
+   "type": "DTO",
+   "name": "Preferences",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1106",
+   "type": "DTO",
+   "name": "PreferencesUpdate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1107",
+   "type": "DTO",
+   "name": "PresenceEventIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1108",
+   "type": "DTO",
+   "name": "PresenceEventResult",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1109",
+   "type": "DTO",
+   "name": "PresencePolicy",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1110",
+   "type": "DTO",
+   "name": "Programme",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1111",
+   "type": "DTO",
+   "name": "ProgrammeUpdate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1112",
+   "type": "DTO",
+   "name": "ProviderHeatCell",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1113",
+   "type": "DTO",
+   "name": "ProviderProduct",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1114",
+   "type": "DTO",
+   "name": "PubSubMessage",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1115",
+   "type": "DTO",
+   "name": "PubSubPush",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1116",
+   "type": "DTO",
+   "name": "PushTokenIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1117",
+   "type": "DTO",
+   "name": "QuietAlternative",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1118",
+   "type": "DTO",
+   "name": "QuietNearbyResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1119",
+   "type": "DTO",
+   "name": "QuietReason",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1120",
+   "type": "DTO",
+   "name": "ReactionCounts",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1121",
+   "type": "DTO",
+   "name": "ReferralApplied",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1122",
+   "type": "DTO",
+   "name": "ReferralApply",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1123",
+   "type": "DTO",
+   "name": "ReferralItem",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1124",
+   "type": "DTO",
+   "name": "ReferralStats",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1125",
+   "type": "DTO",
+   "name": "RefreshRequest",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1126",
+   "type": "DTO",
+   "name": "RegionIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1127",
+   "type": "DTO",
+   "name": "RegionPage",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1128",
+   "type": "DTO",
+   "name": "RequestOrder",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1129",
+   "type": "DTO",
+   "name": "RewardReview",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1130",
+   "type": "DTO",
+   "name": "Rewards",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1131",
+   "type": "DTO",
+   "name": "SearchResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1132",
+   "type": "DTO",
+   "name": "SearchResult",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1133",
+   "type": "DTO",
+   "name": "SignInResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1134",
+   "type": "DTO",
+   "name": "SourceIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1135",
+   "type": "DTO",
+   "name": "SourceReadingBatch",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1136",
+   "type": "DTO",
+   "name": "SourceReadingIn",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1137",
+   "type": "DTO",
+   "name": "SupportCreate",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1138",
+   "type": "DTO",
+   "name": "SupportCreated",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1139",
+   "type": "DTO",
+   "name": "TagCount",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1140",
+   "type": "DTO",
+   "name": "TerrainManifestResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1141",
+   "type": "DTO",
+   "name": "TokenPair",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1142",
+   "type": "DTO",
+   "name": "TypicalDay",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1143",
+   "type": "DTO",
+   "name": "TypicalHour",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1144",
+   "type": "DTO",
+   "name": "TypicalNow",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1145",
+   "type": "DTO",
+   "name": "TypicalOpening",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1146",
+   "type": "DTO",
+   "name": "TypicalWeekResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1147",
+   "type": "DTO",
+   "name": "Update",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1148",
+   "type": "DTO",
+   "name": "ValidationError",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1149",
+   "type": "DTO",
+   "name": "VenueInfo",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1150",
+   "type": "DTO",
+   "name": "VerifyPurchaseRequest",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1151",
+   "type": "DTO",
+   "name": "VerifyPurchaseResponse",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1152",
+   "type": "DTO",
+   "name": "VoteRequest",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1153",
+   "type": "DTO",
+   "name": "WeeklyHours",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1154",
+   "type": "DTO",
+   "name": "WishlistEntry",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1155",
+   "type": "DTO",
+   "name": "WishlistPage",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1156",
+   "type": "DTO",
+   "name": "app__domains__discovery__schemas__Attribution",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DTO-1157",
+   "type": "DTO",
+   "name": "app__domains__maps__schemas__Attribution",
+   "sourcePath": "contracts/openapi.yaml"
+  },
+  {
+   "id": "DEP-1000",
+   "type": "DEP",
+   "name": "PostgreSQL/PostGIS",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1001",
+   "type": "DEP",
+   "name": "Google JWKS (sign-in)",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1002",
+   "type": "DEP",
+   "name": "Google Play Developer API",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1003",
+   "type": "DEP",
+   "name": "Google Pub/Sub RTDN",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1004",
+   "type": "DEP",
+   "name": "Firebase Cloud Messaging",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1005",
+   "type": "DEP",
+   "name": "BestTime",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1006",
+   "type": "DEP",
+   "name": "S3-compatible object storage (R2)",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1007",
+   "type": "DEP",
+   "name": "Local filesystem storage",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1008",
+   "type": "DEP",
+   "name": "Redis (optional)",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1009",
+   "type": "DEP",
+   "name": "Wikidata SPARQL",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1010",
+   "type": "DEP",
+   "name": "Wikimedia Commons",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1011",
+   "type": "DEP",
+   "name": "OSM Nominatim",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1012",
+   "type": "DEP",
+   "name": "Geofabrik OSM extracts",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1013",
+   "type": "DEP",
+   "name": "timezone-boundary-builder",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1014",
+   "type": "DEP",
+   "name": "Protomaps builds + pmtiles CLI",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "DEP-1015",
+   "type": "DEP",
+   "name": "Mapterhorn terrain",
+   "sourcePath": "docs/audit/full-stack-integration/02-backend/EXTERNAL_DEPENDENCIES.md"
+  },
+  {
+   "id": "FINDING-1000",
+   "type": "FINDING",
+   "name": "Cursor pagination returns HTTP 500 on page 2 for wishlist, my footprints, notifications and creator referrals",
+   "sourcePath": "backend/app/domains/creators/router.py"
+  },
+  {
+   "id": "FINDING-1001",
+   "type": "FINDING",
+   "name": "GET /footprints fails permanently for a user once any visited destination is deactivated",
+   "sourcePath": "backend/app/domains/discovery/venues/upsert.py"
+  },
+  {
+   "id": "FINDING-1002",
+   "type": "FINDING",
+   "name": "With default live configuration no destination has a current crowd reading",
+   "sourcePath": "backend/app/core/config.py"
+  },
+  {
+   "id": "FINDING-1003",
+   "type": "FINDING",
+   "name": "Plus crowd predictions are sold as a feature but cannot be produced in live",
+   "sourcePath": "backend/app/domains/billing/service.py"
+  },
+  {
+   "id": "FINDING-1004",
+   "type": "FINDING",
+   "name": "Quiet Nearby calls a place 'verified_quieter' by comparing levels that are relative to each venue's own history",
+   "sourcePath": "backend/app/domains/crowds/engine.py"
+  },
+  {
+   "id": "FINDING-1005",
+   "type": "FINDING",
+   "name": "Crowd alerts are accepted but never fire from BestTime readings",
+   "sourcePath": "backend/app/domains/crowds/engine.py"
+  },
+  {
+   "id": "FINDING-1006",
+   "type": "FINDING",
+   "name": "Opening hours imported from OpenStreetMap are published as 'verified'",
+   "sourcePath": "backend/app/domains/crowds/quiet.py"
+  },
+  {
+   "id": "FINDING-1007",
+   "type": "FINDING",
+   "name": "Footprint location verification ignores the venue boundary polygon",
+   "sourcePath": "backend/app/domains/engagement/router.py"
+  },
+  {
+   "id": "FINDING-1008",
+   "type": "FINDING",
+   "name": "Approved user photos stay publicly downloadable after the footprint or tip is deleted or sharing is revoked",
+   "sourcePath": "backend/app/domains/engagement/router.py"
+  },
+  {
+   "id": "FINDING-1009",
+   "type": "FINDING",
+   "name": "Account data export omits reward orders (shipping addresses, book photos) and uploaded photos",
+   "sourcePath": "backend/app/domains/users/service.py"
+  },
+  {
+   "id": "FINDING-1010",
+   "type": "FINDING",
+   "name": "Anonymous callers can trigger paid BestTime requests and use up the shared credit budget",
+   "sourcePath": "backend/app/domains/crowds/besttime/service.py"
+  },
+  {
+   "id": "FINDING-1011",
+   "type": "FINDING",
+   "name": "Per-IP rate limits can be bypassed with a forged X-Forwarded-For header in the shipped container command",
+   "sourcePath": "backend/Dockerfile"
+  },
+  {
+   "id": "FINDING-1012",
+   "type": "FINDING",
+   "name": "Search pagination repeats results and can never return the nearest match",
+   "sourcePath": "backend/app/domains/discovery/router.py"
+  },
+  {
+   "id": "FINDING-1013",
+   "type": "FINDING",
+   "name": "Malformed cursors cause HTTP 500, and 500 responses drop the X-ROVA-Mode and X-Request-Id headers",
+   "sourcePath": "backend/app/core/errors.py"
+  },
+  {
+   "id": "FINDING-1014",
+   "type": "FINDING",
+   "name": "Unknown references and explicit nulls produce HTTP 500 instead of a 4xx",
+   "sourcePath": "backend/app/domains/admin/router.py"
+  },
+  {
+   "id": "FINDING-1015",
+   "type": "FINDING",
+   "name": "No backend model for contributor, editorial or demonstration profiles with travel posts",
+   "sourcePath": "backend/app/domains/engagement/models.py"
+  },
+  {
+   "id": "FINDING-1016",
+   "type": "FINDING",
+   "name": "User photos are written to the API server's local disk even when object storage is configured",
+   "sourcePath": "backend/app/core/config.py"
+  },
+  {
+   "id": "FINDING-1017",
+   "type": "FINDING",
+   "name": "Moderation, admin, support and ingestion have no operational path except direct SQL",
+   "sourcePath": "backend/app/core/config.py"
+  },
+  {
+   "id": "FINDING-1018",
+   "type": "FINDING",
+   "name": "Production is not deployed or configured: sign-in, billing, push, secrets and disclosure version are open",
+   "sourcePath": "backend/app/core/config.py"
+  },
+  {
+   "id": "FINDING-1019",
+   "type": "FINDING",
+   "name": "A retried token refresh after a lost response signs the user out",
+   "sourcePath": "backend/app/domains/auth/service.py"
+  },
+  {
+   "id": "FINDING-1020",
+   "type": "FINDING",
+   "name": "OpenAPI error responses do not match the implementation",
+   "sourcePath": "backend/app/domains/auth/router.py"
+  },
+  {
+   "id": "FINDING-1021",
+   "type": "FINDING",
+   "name": "Footprint review limit differs between create (100) and update (200)",
+   "sourcePath": "backend/app/domains/engagement/schemas.py"
+  },
+  {
+   "id": "FINDING-1022",
+   "type": "FINDING",
+   "name": "Authorized source readings with a visitor count but no capacity are accepted and never published",
+   "sourcePath": "backend/app/domains/crowds/engine.py"
+  },
+  {
+   "id": "FINDING-1023",
+   "type": "FINDING",
+   "name": "Free Local Awareness cap is applied before the category filter with no truncation signal",
+   "sourcePath": "backend/app/domains/discovery/local_awareness.py"
+  },
+  {
+   "id": "FINDING-1024",
+   "type": "FINDING",
+   "name": "'Refer a Friend' has no working path in live: codes exist only for approved creators and applications are refused",
+   "sourcePath": "backend/app/domains/creators/router.py"
+  },
+  {
+   "id": "FINDING-1025",
+   "type": "FINDING",
+   "name": "Local Experiences: the audit brief lists it as launch proposition, the approved repository spec excludes it",
+   "sourcePath": "ROVA_UI/KIRO_LOCAL.md"
+  },
+  {
+   "id": "FINDING-1026",
+   "type": "FINDING",
+   "name": "Discovery API has no category list and search ignores alternative and local-language names",
+   "sourcePath": "backend/app/domains/discovery/router.py"
+  },
+  {
+   "id": "FINDING-1027",
+   "type": "FINDING",
+   "name": "Some notification preferences have no producer and creator rejection sends no notification",
+   "sourcePath": "backend/app/domains/creators/service.py"
+  },
+  {
+   "id": "FINDING-1028",
+   "type": "FINDING",
+   "name": "Wishlist returns saved entries with destination=null after a destination is deactivated",
+   "sourcePath": "backend/app/domains/engagement/router.py"
+  },
+  {
+   "id": "FINDING-1029",
+   "type": "FINDING",
+   "name": "Destination distance fields do not mean distance from the user",
+   "sourcePath": "backend/app/domains/discovery/router.py"
+  },
+  {
+   "id": "TEST-1000",
+   "type": "TEST",
+   "name": "Existing backend unit and integration suite",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1001",
+   "type": "TEST",
+   "name": "Catalogue validation tests (5 skipped inside TEST-1000)",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1002",
+   "type": "TEST",
+   "name": "Deselected perf and live tests",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1003",
+   "type": "TEST",
+   "name": "Lint",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1004",
+   "type": "TEST",
+   "name": "Committed OpenAPI contract matches the app",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1005",
+   "type": "TEST",
+   "name": "Route documentation matches the app",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1006",
+   "type": "TEST",
+   "name": "Enumerate registered routes and generate OpenAPI",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1007",
+   "type": "TEST",
+   "name": "Capture actual serialized responses for every application route",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1010",
+   "type": "TEST",
+   "name": "Audit probe p01 wishlist page 2",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1011",
+   "type": "TEST",
+   "name": "Audit probe p02 my footprints page 2",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1012",
+   "type": "TEST",
+   "name": "Audit probe p03 notifications page 2",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1013",
+   "type": "TEST",
+   "name": "Audit probe p04 creator referrals page 2",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1014",
+   "type": "TEST",
+   "name": "Audit probe p05 rewards ledger page 2 (control)",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1015",
+   "type": "TEST",
+   "name": "Audit probe p07 lists after destination deactivated",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1016",
+   "type": "TEST",
+   "name": "Audit probe p09 cross-venue relative comparison",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1017",
+   "type": "TEST",
+   "name": "Audit probe p10 malformed cursors (5 cases)",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1018",
+   "type": "TEST",
+   "name": "Audit probe p11 search pagination",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1019",
+   "type": "TEST",
+   "name": "Audit probe p14 tip with unknown destination_id",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1020",
+   "type": "TEST",
+   "name": "Audit probe p15 data export completeness",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1021",
+   "type": "TEST",
+   "name": "Audit probe p16 refresh token sent twice (documents behaviour)",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1022",
+   "type": "TEST",
+   "name": "Audit probe p17 admin invalid input",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1023",
+   "type": "TEST",
+   "name": "Audit probe p18 footprint inside venue polygon",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1024",
+   "type": "TEST",
+   "name": "Audit probe p19 anonymous fetch=demand reaches provider (documents behaviour; fake provider)",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1025",
+   "type": "TEST",
+   "name": "Audit probe p20 alert from provider_live reading",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1026",
+   "type": "TEST",
+   "name": "Audit probe p21 legacy observation route default",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1027",
+   "type": "TEST",
+   "name": "Audit probe p22 photo access after unshare and delete",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1028",
+   "type": "TEST",
+   "name": "Audit probe p23 creator with referrals deletes account (control)",
+   "sourcePath": "TMP/tests/B.json"
+  },
+  {
+   "id": "TEST-1030",
+   "type": "TEST",
+   "name": "Real external integrations (Google, Play, Pub/Sub, FCM, BestTime, S3/R2) and Redis rate-limit store",
+   "sourcePath": "TMP/tests/B.json"
+  }
+ ]
+}

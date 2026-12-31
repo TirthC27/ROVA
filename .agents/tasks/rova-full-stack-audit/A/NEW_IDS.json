@@ -1,0 +1,1607 @@
+{
+ "agent": "A",
+ "issued": [
+  {
+   "id": "DTO-500",
+   "type": "DTO",
+   "name": "AlertCreateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:166"
+  },
+  {
+   "id": "DTO-501",
+   "type": "DTO",
+   "name": "AlertSubscriptionDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:173"
+  },
+  {
+   "id": "DTO-502",
+   "type": "DTO",
+   "name": "ApplicationCreateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:145"
+  },
+  {
+   "id": "DTO-503",
+   "type": "DTO",
+   "name": "ApplicationDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:132"
+  },
+  {
+   "id": "DTO-504",
+   "type": "DTO",
+   "name": "AvailabilityStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:176"
+  },
+  {
+   "id": "DTO-505",
+   "type": "DTO",
+   "name": "BBoxDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:68"
+  },
+  {
+   "id": "DTO-506",
+   "type": "DTO",
+   "name": "BestTimeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:103"
+  },
+  {
+   "id": "DTO-507",
+   "type": "DTO",
+   "name": "BoundaryInfoDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:175"
+  },
+  {
+   "id": "DTO-508",
+   "type": "DTO",
+   "name": "CommunityFootprintDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:95"
+  },
+  {
+   "id": "DTO-509",
+   "type": "DTO",
+   "name": "CommunityFootprintPageDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:112"
+  },
+  {
+   "id": "DTO-510",
+   "type": "DTO",
+   "name": "CommunityPresenceDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:145"
+  },
+  {
+   "id": "DTO-511",
+   "type": "DTO",
+   "name": "CommunitySummaryDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:128"
+  },
+  {
+   "id": "DTO-512",
+   "type": "DTO",
+   "name": "ConditionsResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:9"
+  },
+  {
+   "id": "DTO-513",
+   "type": "DTO",
+   "name": "ConsentDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:103"
+  },
+  {
+   "id": "DTO-514",
+   "type": "DTO",
+   "name": "ConsentUpdateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:112"
+  },
+  {
+   "id": "DTO-515",
+   "type": "DTO",
+   "name": "ContactInfoDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:77"
+  },
+  {
+   "id": "DTO-516",
+   "type": "DTO",
+   "name": "CreatorMeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:180"
+  },
+  {
+   "id": "DTO-517",
+   "type": "DTO",
+   "name": "CreatorProfileDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:158"
+  },
+  {
+   "id": "DTO-518",
+   "type": "DTO",
+   "name": "CrowdConditionDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:146"
+  },
+  {
+   "id": "DTO-519",
+   "type": "DTO",
+   "name": "DataExportDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:120"
+  },
+  {
+   "id": "DTO-520",
+   "type": "DTO",
+   "name": "DeleteAccountRequestDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:129"
+  },
+  {
+   "id": "DTO-521",
+   "type": "DTO",
+   "name": "DeleteAccountResultDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:142"
+  },
+  {
+   "id": "DTO-522",
+   "type": "DTO",
+   "name": "DemoAccountInfoDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnvironmentMediaDtos.kt:27"
+  },
+  {
+   "id": "DTO-523",
+   "type": "DTO",
+   "name": "DemoSignInRequestDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnvironmentMediaDtos.kt:35"
+  },
+  {
+   "id": "DTO-524",
+   "type": "DTO",
+   "name": "DestinationBoundaryDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:191"
+  },
+  {
+   "id": "DTO-525",
+   "type": "DTO",
+   "name": "DestinationDetailDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:74"
+  },
+  {
+   "id": "DTO-526",
+   "type": "DTO",
+   "name": "DestinationPageDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:33"
+  },
+  {
+   "id": "DTO-527",
+   "type": "DTO",
+   "name": "DestinationSummaryDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:11"
+  },
+  {
+   "id": "DTO-528",
+   "type": "DTO",
+   "name": "DiscoveryAttributionDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:95"
+  },
+  {
+   "id": "DTO-529",
+   "type": "DTO",
+   "name": "EligibilityDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:236"
+  },
+  {
+   "id": "DTO-530",
+   "type": "DTO",
+   "name": "EntitlementOutDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:58"
+  },
+  {
+   "id": "DTO-531",
+   "type": "DTO",
+   "name": "EntitlementsResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:70"
+  },
+  {
+   "id": "DTO-532",
+   "type": "DTO",
+   "name": "EnvironmentInfoDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnvironmentMediaDtos.kt:15"
+  },
+  {
+   "id": "DTO-533",
+   "type": "DTO",
+   "name": "ErrorResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:23"
+  },
+  {
+   "id": "DTO-534",
+   "type": "DTO",
+   "name": "ExploreResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:116"
+  },
+  {
+   "id": "DTO-535",
+   "type": "DTO",
+   "name": "ExploreSectionDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:106"
+  },
+  {
+   "id": "DTO-536",
+   "type": "DTO",
+   "name": "FeaturesDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:50"
+  },
+  {
+   "id": "DTO-537",
+   "type": "DTO",
+   "name": "FieldErrorDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:32"
+  },
+  {
+   "id": "DTO-538",
+   "type": "DTO",
+   "name": "FlagRequestDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:104"
+  },
+  {
+   "id": "DTO-539",
+   "type": "DTO",
+   "name": "FootprintCreateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:63"
+  },
+  {
+   "id": "DTO-540",
+   "type": "DTO",
+   "name": "FootprintDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:33"
+  },
+  {
+   "id": "DTO-541",
+   "type": "DTO",
+   "name": "FootprintFlagRequestDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnvironmentMediaDtos.kt:56"
+  },
+  {
+   "id": "DTO-542",
+   "type": "DTO",
+   "name": "FootprintPageDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:52"
+  },
+  {
+   "id": "DTO-543",
+   "type": "DTO",
+   "name": "FootprintUpdateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:84"
+  },
+  {
+   "id": "DTO-544",
+   "type": "DTO",
+   "name": "FreshnessDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:85"
+  },
+  {
+   "id": "DTO-545",
+   "type": "DTO",
+   "name": "GeoPointDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:59"
+  },
+  {
+   "id": "DTO-546",
+   "type": "DTO",
+   "name": "GeofenceCellResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:81"
+  },
+  {
+   "id": "DTO-547",
+   "type": "DTO",
+   "name": "GeofenceVenueDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:91"
+  },
+  {
+   "id": "DTO-548",
+   "type": "DTO",
+   "name": "GoogleSignInRequestDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:11"
+  },
+  {
+   "id": "DTO-549",
+   "type": "DTO",
+   "name": "HeatCellDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:18"
+  },
+  {
+   "id": "DTO-550",
+   "type": "DTO",
+   "name": "HeatmapResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:28"
+  },
+  {
+   "id": "DTO-551",
+   "type": "DTO",
+   "name": "HttpValidationErrorDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:41"
+  },
+  {
+   "id": "DTO-552",
+   "type": "DTO",
+   "name": "JwkDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:88"
+  },
+  {
+   "id": "DTO-553",
+   "type": "DTO",
+   "name": "JwksDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:99"
+  },
+  {
+   "id": "DTO-554",
+   "type": "DTO",
+   "name": "LedgerEntryDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:225"
+  },
+  {
+   "id": "DTO-555",
+   "type": "DTO",
+   "name": "LocalAwarenessAuthorDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:19"
+  },
+  {
+   "id": "DTO-556",
+   "type": "DTO",
+   "name": "LocalAwarenessCategoryItemDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:12"
+  },
+  {
+   "id": "DTO-557",
+   "type": "DTO",
+   "name": "LocalAwarenessCreateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:76"
+  },
+  {
+   "id": "DTO-558",
+   "type": "DTO",
+   "name": "LocalAwarenessFeedDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:57"
+  },
+  {
+   "id": "DTO-559",
+   "type": "DTO",
+   "name": "LocalAwarenessItemDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:34"
+  },
+  {
+   "id": "DTO-560",
+   "type": "DTO",
+   "name": "LocalAwarenessVotesDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:25"
+  },
+  {
+   "id": "DTO-561",
+   "type": "DTO",
+   "name": "LocationAuthorizationDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:149"
+  },
+  {
+   "id": "DTO-562",
+   "type": "DTO",
+   "name": "LocationAuthorizationUpdateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:162"
+  },
+  {
+   "id": "DTO-563",
+   "type": "DTO",
+   "name": "ManifestAssetDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:61"
+  },
+  {
+   "id": "DTO-564",
+   "type": "DTO",
+   "name": "MapAttributionDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:112"
+  },
+  {
+   "id": "DTO-565",
+   "type": "DTO",
+   "name": "MapRegionDetailDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:37"
+  },
+  {
+   "id": "DTO-566",
+   "type": "DTO",
+   "name": "MapRegionDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:23"
+  },
+  {
+   "id": "DTO-567",
+   "type": "DTO",
+   "name": "MeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:57"
+  },
+  {
+   "id": "DTO-568",
+   "type": "DTO",
+   "name": "MeUpdateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:76"
+  },
+  {
+   "id": "DTO-569",
+   "type": "DTO",
+   "name": "MediaOutDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnvironmentMediaDtos.kt:42"
+  },
+  {
+   "id": "DTO-570",
+   "type": "DTO",
+   "name": "MoneyDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:77"
+  },
+  {
+   "id": "DTO-571",
+   "type": "DTO",
+   "name": "MonitoringCircleDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:105"
+  },
+  {
+   "id": "DTO-572",
+   "type": "DTO",
+   "name": "NavigationDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:64"
+  },
+  {
+   "id": "DTO-573",
+   "type": "DTO",
+   "name": "NotificationOutDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:12"
+  },
+  {
+   "id": "DTO-574",
+   "type": "DTO",
+   "name": "NotificationPageDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:26"
+  },
+  {
+   "id": "DTO-575",
+   "type": "DTO",
+   "name": "NotificationPrefsDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:34"
+  },
+  {
+   "id": "DTO-576",
+   "type": "DTO",
+   "name": "NotificationPrefsUpdateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:48"
+  },
+  {
+   "id": "DTO-577",
+   "type": "DTO",
+   "name": "OfflinePolicyDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:76"
+  },
+  {
+   "id": "DTO-578",
+   "type": "DTO",
+   "name": "OpeningHoursDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:52"
+  },
+  {
+   "id": "DTO-579",
+   "type": "DTO",
+   "name": "OsmObjectRefDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:165"
+  },
+  {
+   "id": "DTO-580",
+   "type": "DTO",
+   "name": "PackageManifestDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:85"
+  },
+  {
+   "id": "DTO-581",
+   "type": "DTO",
+   "name": "PackageSummaryDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:10"
+  },
+  {
+   "id": "DTO-582",
+   "type": "DTO",
+   "name": "PhotoDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:120"
+  },
+  {
+   "id": "DTO-583",
+   "type": "DTO",
+   "name": "PlaceRefDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:132"
+  },
+  {
+   "id": "DTO-584",
+   "type": "DTO",
+   "name": "PlanOutDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:20"
+  },
+  {
+   "id": "DTO-585",
+   "type": "DTO",
+   "name": "PlansResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:41"
+  },
+  {
+   "id": "DTO-586",
+   "type": "DTO",
+   "name": "PredictionResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:111"
+  },
+  {
+   "id": "DTO-587",
+   "type": "DTO",
+   "name": "PredictionWindowDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:94"
+  },
+  {
+   "id": "DTO-588",
+   "type": "DTO",
+   "name": "PreferencesDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:83"
+  },
+  {
+   "id": "DTO-589",
+   "type": "DTO",
+   "name": "PreferencesUpdateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:94"
+  },
+  {
+   "id": "DTO-590",
+   "type": "DTO",
+   "name": "PresenceEventInDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:124"
+  },
+  {
+   "id": "DTO-591",
+   "type": "DTO",
+   "name": "PresenceEventResultDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:135"
+  },
+  {
+   "id": "DTO-592",
+   "type": "DTO",
+   "name": "PresencePolicyDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:112"
+  },
+  {
+   "id": "DTO-593",
+   "type": "DTO",
+   "name": "ProgrammeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:168"
+  },
+  {
+   "id": "DTO-594",
+   "type": "DTO",
+   "name": "ProviderHeatCellDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:37"
+  },
+  {
+   "id": "DTO-595",
+   "type": "DTO",
+   "name": "ProviderProductDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:11"
+  },
+  {
+   "id": "DTO-596",
+   "type": "DTO",
+   "name": "PushTokenInDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:62"
+  },
+  {
+   "id": "DTO-597",
+   "type": "DTO",
+   "name": "QuietAlternativeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:137"
+  },
+  {
+   "id": "DTO-598",
+   "type": "DTO",
+   "name": "QuietNearbyResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:153"
+  },
+  {
+   "id": "DTO-599",
+   "type": "DTO",
+   "name": "QuietReasonDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:130"
+  },
+  {
+   "id": "DTO-600",
+   "type": "DTO",
+   "name": "ReactionCountsDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:137"
+  },
+  {
+   "id": "DTO-601",
+   "type": "DTO",
+   "name": "ReferralAppliedDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:196"
+  },
+  {
+   "id": "DTO-602",
+   "type": "DTO",
+   "name": "ReferralApplyDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:189"
+  },
+  {
+   "id": "DTO-603",
+   "type": "DTO",
+   "name": "ReferralItemDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:205"
+  },
+  {
+   "id": "DTO-604",
+   "type": "DTO",
+   "name": "ReferralStatsDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:213"
+  },
+  {
+   "id": "DTO-605",
+   "type": "DTO",
+   "name": "RefreshRequestDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:21"
+  },
+  {
+   "id": "DTO-606",
+   "type": "DTO",
+   "name": "RegionPageDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:53"
+  },
+  {
+   "id": "DTO-607",
+   "type": "DTO",
+   "name": "RewardCatalogueDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/RewardCatalogueDtos.kt:8"
+  },
+  {
+   "id": "DTO-608",
+   "type": "DTO",
+   "name": "RewardDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/RewardCatalogueDtos.kt:12"
+  },
+  {
+   "id": "DTO-609",
+   "type": "DTO",
+   "name": "RewardHistoryDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/RewardCatalogueDtos.kt:16"
+  },
+  {
+   "id": "DTO-610",
+   "type": "DTO",
+   "name": "RewardOrderDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/RewardCatalogueDtos.kt:21"
+  },
+  {
+   "id": "DTO-611",
+   "type": "DTO",
+   "name": "RewardsDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:246"
+  },
+  {
+   "id": "DTO-612",
+   "type": "DTO",
+   "name": "SearchResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:137"
+  },
+  {
+   "id": "DTO-613",
+   "type": "DTO",
+   "name": "SearchResultDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:127"
+  },
+  {
+   "id": "DTO-614",
+   "type": "DTO",
+   "name": "SignInResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:29"
+  },
+  {
+   "id": "DTO-615",
+   "type": "DTO",
+   "name": "SupportCreateDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:85"
+  },
+  {
+   "id": "DTO-616",
+   "type": "DTO",
+   "name": "SupportCreatedDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/NotificationDtos.kt:98"
+  },
+  {
+   "id": "DTO-617",
+   "type": "DTO",
+   "name": "TagCountDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:120"
+  },
+  {
+   "id": "DTO-618",
+   "type": "DTO",
+   "name": "TerrainManifestResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/MapDtos.kt:110"
+  },
+  {
+   "id": "DTO-619",
+   "type": "DTO",
+   "name": "TokenPairDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/AccountDtos.kt:43"
+  },
+  {
+   "id": "DTO-620",
+   "type": "DTO",
+   "name": "TypicalDayDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:67"
+  },
+  {
+   "id": "DTO-621",
+   "type": "DTO",
+   "name": "TypicalHourDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:80"
+  },
+  {
+   "id": "DTO-622",
+   "type": "DTO",
+   "name": "TypicalNowDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:166"
+  },
+  {
+   "id": "DTO-623",
+   "type": "DTO",
+   "name": "TypicalOpeningDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:87"
+  },
+  {
+   "id": "DTO-624",
+   "type": "DTO",
+   "name": "TypicalWeekResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt:49"
+  },
+  {
+   "id": "DTO-625",
+   "type": "DTO",
+   "name": "ValidationErrorDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CommonDtos.kt:47"
+  },
+  {
+   "id": "DTO-626",
+   "type": "DTO",
+   "name": "VenueInfoDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:147"
+  },
+  {
+   "id": "DTO-627",
+   "type": "DTO",
+   "name": "VerifyPurchaseRequestDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:106"
+  },
+  {
+   "id": "DTO-628",
+   "type": "DTO",
+   "name": "VerifyPurchaseResponseDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/BillingCreatorDtos.kt:122"
+  },
+  {
+   "id": "DTO-629",
+   "type": "DTO",
+   "name": "VoteRequestDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/LocalAwarenessDtos.kt:97"
+  },
+  {
+   "id": "DTO-630",
+   "type": "DTO",
+   "name": "WeeklyHoursDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/DiscoveryDtos.kt:43"
+  },
+  {
+   "id": "DTO-631",
+   "type": "DTO",
+   "name": "WishlistEntryDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:13"
+  },
+  {
+   "id": "DTO-632",
+   "type": "DTO",
+   "name": "WishlistPageDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:22"
+  },
+  {
+   "id": "DTO-633",
+   "type": "DTO",
+   "name": "AlertTriggerDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:68"
+  },
+  {
+   "id": "DTO-634",
+   "type": "DTO",
+   "name": "AppearanceDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:288"
+  },
+  {
+   "id": "DTO-635",
+   "type": "DTO",
+   "name": "ApplicationStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:356"
+  },
+  {
+   "id": "DTO-636",
+   "type": "DTO",
+   "name": "AssetRoleDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:244"
+  },
+  {
+   "id": "DTO-637",
+   "type": "DTO",
+   "name": "AudienceRangeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:375"
+  },
+  {
+   "id": "DTO-638",
+   "type": "DTO",
+   "name": "AuthorizationStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:455"
+  },
+  {
+   "id": "DTO-639",
+   "type": "DTO",
+   "name": "AvailabilityDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:259"
+  },
+  {
+   "id": "DTO-640",
+   "type": "DTO",
+   "name": "BoundaryDetailDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:534"
+  },
+  {
+   "id": "DTO-641",
+   "type": "DTO",
+   "name": "BoundaryQualityDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:208"
+  },
+  {
+   "id": "DTO-642",
+   "type": "DTO",
+   "name": "BoundaryTypeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:526"
+  },
+  {
+   "id": "DTO-643",
+   "type": "DTO",
+   "name": "CommunityPresenceReasonDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:59"
+  },
+  {
+   "id": "DTO-644",
+   "type": "DTO",
+   "name": "CommunityPresenceStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:52"
+  },
+  {
+   "id": "DTO-645",
+   "type": "DTO",
+   "name": "CommunitySortDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:201"
+  },
+  {
+   "id": "DTO-646",
+   "type": "DTO",
+   "name": "ConfidenceDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:28"
+  },
+  {
+   "id": "DTO-647",
+   "type": "DTO",
+   "name": "ConsentPurposeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:266"
+  },
+  {
+   "id": "DTO-648",
+   "type": "DTO",
+   "name": "ContributorBandDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:66"
+  },
+  {
+   "id": "DTO-649",
+   "type": "DTO",
+   "name": "CreatorApplicationStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:364"
+  },
+  {
+   "id": "DTO-650",
+   "type": "DTO",
+   "name": "CreatorStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:383"
+  },
+  {
+   "id": "DTO-651",
+   "type": "DTO",
+   "name": "CrowdBasisDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:50"
+  },
+  {
+   "id": "DTO-652",
+   "type": "DTO",
+   "name": "CrowdLevelDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:20"
+  },
+  {
+   "id": "DTO-653",
+   "type": "DTO",
+   "name": "CrowdSourceDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:35"
+  },
+  {
+   "id": "DTO-654",
+   "type": "DTO",
+   "name": "CrowdStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:12"
+  },
+  {
+   "id": "DTO-655",
+   "type": "DTO",
+   "name": "DemoAccountKeyDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:427"
+  },
+  {
+   "id": "DTO-656",
+   "type": "DTO",
+   "name": "DistanceUnitDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:295"
+  },
+  {
+   "id": "DTO-657",
+   "type": "DTO",
+   "name": "EligibilityStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:390"
+  },
+  {
+   "id": "DTO-658",
+   "type": "DTO",
+   "name": "EntitlementCheckDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:251"
+  },
+  {
+   "id": "DTO-659",
+   "type": "DTO",
+   "name": "EntitlementSourceDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:333"
+  },
+  {
+   "id": "DTO-660",
+   "type": "DTO",
+   "name": "EntitlementStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:340"
+  },
+  {
+   "id": "DTO-661",
+   "type": "DTO",
+   "name": "EnvironmentModeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:420"
+  },
+  {
+   "id": "DTO-662",
+   "type": "DTO",
+   "name": "ExperienceTagDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:178"
+  },
+  {
+   "id": "DTO-663",
+   "type": "DTO",
+   "name": "ExploreSectionKeyDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:115"
+  },
+  {
+   "id": "DTO-664",
+   "type": "DTO",
+   "name": "FlagReasonDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:170"
+  },
+  {
+   "id": "DTO-665",
+   "type": "DTO",
+   "name": "FootprintFlagReasonDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:448"
+  },
+  {
+   "id": "DTO-666",
+   "type": "DTO",
+   "name": "FootprintVisibilityDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:193"
+  },
+  {
+   "id": "DTO-667",
+   "type": "DTO",
+   "name": "HeatCellStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:60"
+  },
+  {
+   "id": "DTO-668",
+   "type": "DTO",
+   "name": "HiddenGemsAccessDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:129"
+  },
+  {
+   "id": "DTO-669",
+   "type": "DTO",
+   "name": "LedgerReasonDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:397"
+  },
+  {
+   "id": "DTO-670",
+   "type": "DTO",
+   "name": "LocalAwarenessCategoryDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:159"
+  },
+  {
+   "id": "DTO-671",
+   "type": "DTO",
+   "name": "LocationPurposeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:466"
+  },
+  {
+   "id": "DTO-672",
+   "type": "DTO",
+   "name": "MarketDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:326"
+  },
+  {
+   "id": "DTO-673",
+   "type": "DTO",
+   "name": "MediaPurposeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:434"
+  },
+  {
+   "id": "DTO-674",
+   "type": "DTO",
+   "name": "MediaStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:441"
+  },
+  {
+   "id": "DTO-675",
+   "type": "DTO",
+   "name": "NotificationTypeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:302"
+  },
+  {
+   "id": "DTO-676",
+   "type": "DTO",
+   "name": "OpeningHoursStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:152"
+  },
+  {
+   "id": "DTO-677",
+   "type": "DTO",
+   "name": "OsmRoleDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:550"
+  },
+  {
+   "id": "DTO-678",
+   "type": "DTO",
+   "name": "OsmTypeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:542"
+  },
+  {
+   "id": "DTO-679",
+   "type": "DTO",
+   "name": "PackageKindDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:215"
+  },
+  {
+   "id": "DTO-680",
+   "type": "DTO",
+   "name": "PaymentProviderDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:413"
+  },
+  {
+   "id": "DTO-681",
+   "type": "DTO",
+   "name": "PlanKindDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:319"
+  },
+  {
+   "id": "DTO-682",
+   "type": "DTO",
+   "name": "PredictionStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:75"
+  },
+  {
+   "id": "DTO-683",
+   "type": "DTO",
+   "name": "PresenceAccuracyBandDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:38"
+  },
+  {
+   "id": "DTO-684",
+   "type": "DTO",
+   "name": "PresenceBoundaryConfidenceDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:20"
+  },
+  {
+   "id": "DTO-685",
+   "type": "DTO",
+   "name": "PresenceBoundaryTypeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:13"
+  },
+  {
+   "id": "DTO-686",
+   "type": "DTO",
+   "name": "PresenceEventTypeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:31"
+  },
+  {
+   "id": "DTO-687",
+   "type": "DTO",
+   "name": "PresenceFreshnessDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:73"
+  },
+  {
+   "id": "DTO-688",
+   "type": "DTO",
+   "name": "PresenceResultStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt:45"
+  },
+  {
+   "id": "DTO-689",
+   "type": "DTO",
+   "name": "PurchaseResultDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:348"
+  },
+  {
+   "id": "DTO-690",
+   "type": "DTO",
+   "name": "QuietAvailabilityDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:97"
+  },
+  {
+   "id": "DTO-691",
+   "type": "DTO",
+   "name": "QuietReasonCodeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:89"
+  },
+  {
+   "id": "DTO-692",
+   "type": "DTO",
+   "name": "QuietVerificationDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:82"
+  },
+  {
+   "id": "DTO-693",
+   "type": "DTO",
+   "name": "RankingBasisDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:122"
+  },
+  {
+   "id": "DTO-694",
+   "type": "DTO",
+   "name": "ReactionKindDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:186"
+  },
+  {
+   "id": "DTO-695",
+   "type": "DTO",
+   "name": "ReferralStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:405"
+  },
+  {
+   "id": "DTO-696",
+   "type": "DTO",
+   "name": "RewardCodeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/RewardCatalogueDtos.kt:25"
+  },
+  {
+   "id": "DTO-697",
+   "type": "DTO",
+   "name": "RoleDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:274"
+  },
+  {
+   "id": "DTO-698",
+   "type": "DTO",
+   "name": "SearchResultTypeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:145"
+  },
+  {
+   "id": "DTO-699",
+   "type": "DTO",
+   "name": "SearchTypeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:137"
+  },
+  {
+   "id": "DTO-700",
+   "type": "DTO",
+   "name": "SectionAvailabilityStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:104"
+  },
+  {
+   "id": "DTO-701",
+   "type": "DTO",
+   "name": "StickerDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:475"
+  },
+  {
+   "id": "DTO-702",
+   "type": "DTO",
+   "name": "SupportCategoryDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:310"
+  },
+  {
+   "id": "DTO-703",
+   "type": "DTO",
+   "name": "TierDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:223"
+  },
+  {
+   "id": "DTO-704",
+   "type": "DTO",
+   "name": "TileEncodingDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:237"
+  },
+  {
+   "id": "DTO-705",
+   "type": "DTO",
+   "name": "TileTypeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:230"
+  },
+  {
+   "id": "DTO-706",
+   "type": "DTO",
+   "name": "TravelThemeDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:281"
+  },
+  {
+   "id": "DTO-707",
+   "type": "DTO",
+   "name": "TypicalWeekStatusDto",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EnumDtos.kt:43"
+  },
+  {
+   "id": "SCREEN-500",
+   "type": "SCREEN",
+   "name": "Post tip sheet",
+   "sourcePath": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipSheet.kt:37"
+  },
+  {
+   "id": "SCREEN-501",
+   "type": "SCREEN",
+   "name": "Report or delete tip dialogs",
+   "sourcePath": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessTipDialog.kt:270"
+  },
+  {
+   "id": "SCREEN-502",
+   "type": "SCREEN",
+   "name": "Reward catalogue and reward dialogs",
+   "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardCatalogue.kt:57"
+  },
+  {
+   "id": "SCREEN-503",
+   "type": "SCREEN",
+   "name": "Quiet-place alert dialog",
+   "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt:268"
+  },
+  {
+   "id": "SCREEN-504",
+   "type": "SCREEN",
+   "name": "Place information dialog",
+   "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:306"
+  },
+  {
+   "id": "SCREEN-505",
+   "type": "SCREEN",
+   "name": "Photo credit dialog",
+   "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:407"
+  },
+  {
+   "id": "SCREEN-506",
+   "type": "SCREEN",
+   "name": "Sticker picker",
+   "sourcePath": "android/core/ui/src/main/kotlin/com/rova/core/ui/Stickers.kt:95"
+  },
+  {
+   "id": "SCREEN-507",
+   "type": "SCREEN",
+   "name": "Offline route preview",
+   "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/RoutePreview.kt:1"
+  },
+  {
+   "id": "SCREEN-508",
+   "type": "SCREEN",
+   "name": "Venue visit disclosure",
+   "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt:211"
+  },
+  {
+   "id": "SCREEN-509",
+   "type": "SCREEN",
+   "name": "Delete account confirmation",
+   "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt:227"
+  },
+  {
+   "id": "SCREEN-510",
+   "type": "SCREEN",
+   "name": "Sign-in prompt",
+   "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:143"
+  },
+  {
+   "id": "SCREEN-511",
+   "type": "SCREEN",
+   "name": "Demo account picker",
+   "sourcePath": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt:157"
+  },
+  {
+   "id": "SCREEN-512",
+   "type": "SCREEN",
+   "name": "Footprint edit and delete dialogs",
+   "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt:564"
+  },
+  {
+   "id": "SCREEN-513",
+   "type": "SCREEN",
+   "name": "Community sharing consent",
+   "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt:484"
+  },
+  {
+   "id": "SCREEN-514",
+   "type": "SCREEN",
+   "name": "Delete offline package",
+   "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineMapsScreens.kt:248"
+  },
+  {
+   "id": "FINDING-500",
+   "type": "FINDING",
+   "name": "A manually chosen area can never be cleared, so device location is never used again",
+   "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt:143"
+  },
+  {
+   "id": "FINDING-501",
+   "type": "FINDING",
+   "name": "Discovery screens never ask for location permission; returning users on a new install are never asked",
+   "sourcePath": "android/feature/onboarding/src/main/kotlin/com/rova/feature/onboarding/IntroViewModel.kt:43"
+  },
+  {
+   "id": "FINDING-502",
+   "type": "FINDING",
+   "name": "Terms of Service and Privacy Policy cannot be opened anywhere in the app",
+   "sourcePath": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt:128"
+  },
+  {
+   "id": "FINDING-503",
+   "type": "FINDING",
+   "name": "Consents are recorded against a placeholder policy version 'pending-b13'",
+   "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt:231"
+  },
+  {
+   "id": "FINDING-504",
+   "type": "FINDING",
+   "name": "Refer a Friend cannot be completed: no code for normal users and no way to enter a code",
+   "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt:37"
+  },
+  {
+   "id": "FINDING-505",
+   "type": "FINDING",
+   "name": "Push notifications are not implemented, but the app requests permission and offers push and crowd alerts",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt:172"
+  },
+  {
+   "id": "FINDING-506",
+   "type": "FINDING",
+   "name": "ROVA Plus advertises 'Advanced 3D terrain' but Plus users are told it is unavailable",
+   "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt:143"
+  },
+  {
+   "id": "FINDING-507",
+   "type": "FINDING",
+   "name": "Live builds have no billing implementation, so ROVA Plus cannot be bought",
+   "sourcePath": "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt:44"
+  },
+  {
+   "id": "FINDING-508",
+   "type": "FINDING",
+   "name": "Android cannot show community profiles or travel posts that the seeding plan assumes",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:95"
+  },
+  {
+   "id": "FINDING-509",
+   "type": "FINDING",
+   "name": "Live build configuration is empty; without it no user can get past sign-in",
+   "sourcePath": "android/app/build.gradle.kts:102"
+  },
+  {
+   "id": "FINDING-510",
+   "type": "FINDING",
+   "name": "Explore shows no destinations; the server's 'discover' section is rendered nowhere",
+   "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt:157"
+  },
+  {
+   "id": "FINDING-511",
+   "type": "FINDING",
+   "name": "Quiet Nearby's hero depends only on nearby_favourites",
+   "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:215"
+  },
+  {
+   "id": "FINDING-512",
+   "type": "FINDING",
+   "name": "Uploaded photos fail to load for their owner while pending: images are fetched without a token",
+   "sourcePath": "android/app/src/main/kotlin/com/rova/app/RovaApplication.kt:39"
+  },
+  {
+   "id": "FINDING-513",
+   "type": "FINDING",
+   "name": "Estimated and predicted crowd values appear unqualified on the Quiet Nearby hero and cards",
+   "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt:77"
+  },
+  {
+   "id": "FINDING-514",
+   "type": "FINDING",
+   "name": "Crowd values can stay 'current' on screen after they expire or after backgrounding",
+   "sourcePath": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt:124"
+  },
+  {
+   "id": "FINDING-515",
+   "type": "FINDING",
+   "name": "Opening status can be shown from a days-old cached copy",
+   "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:429"
+  },
+  {
+   "id": "FINDING-516",
+   "type": "FINDING",
+   "name": "Saved places never show crowd level or distance",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt:282"
+  },
+  {
+   "id": "FINDING-517",
+   "type": "FINDING",
+   "name": "Saved places are not synced after sign-in until a list screen is opened",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/sync/DataSync.kt:50"
+  },
+  {
+   "id": "FINDING-518",
+   "type": "FINDING",
+   "name": "Account theme and appearance are uploaded but never read back",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt:95"
+  },
+  {
+   "id": "FINDING-519",
+   "type": "FINDING",
+   "name": "OS location-permission changes are never reported to the server",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt:129"
+  },
+  {
+   "id": "FINDING-521",
+   "type": "FINDING",
+   "name": "Community, Local Awareness and inbox lists cannot be refreshed while they stay open",
+   "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt:253"
+  },
+  {
+   "id": "FINDING-522",
+   "type": "FINDING",
+   "name": "Most screens wait for the network even when a valid cached copy exists, and identical requests are not shared",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt:55"
+  },
+  {
+   "id": "FINDING-523",
+   "type": "FINDING",
+   "name": "One Quiet Nearby load can issue about 13 requests",
+   "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:236"
+  },
+  {
+   "id": "FINDING-524",
+   "type": "FINDING",
+   "name": "Android asks for on-demand crowd lookups on routine screen opens",
+   "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:155"
+  },
+  {
+   "id": "FINDING-525",
+   "type": "FINDING",
+   "name": "Demo data is not labelled: the demo ribbon is never drawn and demo wording is stripped",
+   "sourcePath": "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt:65"
+  },
+  {
+   "id": "FINDING-526",
+   "type": "FINDING",
+   "name": "Deep links and notifications to a tip or community footprint fail unless it is already loaded",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt:117"
+  },
+  {
+   "id": "FINDING-527",
+   "type": "FINDING",
+   "name": "Destination hero downloads original-size photos",
+   "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationVisuals.kt:147"
+  },
+  {
+   "id": "FINDING-528",
+   "type": "FINDING",
+   "name": "Search accepts 100 characters but the server limit is 80",
+   "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt:154"
+  },
+  {
+   "id": "FINDING-529",
+   "type": "FINDING",
+   "name": "Search errors have no retry action",
+   "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchScreen.kt:82"
+  },
+  {
+   "id": "FINDING-530",
+   "type": "FINDING",
+   "name": "Several screens hard-code English strings",
+   "sourcePath": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt:108"
+  },
+  {
+   "id": "FINDING-531",
+   "type": "FINDING",
+   "name": "Inbox is reachable only from Profile and no unread indicator is shown",
+   "sourcePath": "android/core/ui/src/main/kotlin/com/rova/core/ui/MainTabHeader.kt:63"
+  },
+  {
+   "id": "FINDING-532",
+   "type": "FINDING",
+   "name": "Footprint and tip drafts are lost on process death",
+   "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt:373"
+  },
+  {
+   "id": "FINDING-533",
+   "type": "FINDING",
+   "name": "Photo upload rejects common phone photos and reports every failure the same way",
+   "sourcePath": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt:42"
+  },
+  {
+   "id": "FINDING-534",
+   "type": "FINDING",
+   "name": "Map discovery hides a failed nearby request",
+   "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt:106"
+  },
+  {
+   "id": "FINDING-535",
+   "type": "FINDING",
+   "name": "Destination retry sends the same request twice",
+   "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt:96"
+  },
+  {
+   "id": "FINDING-536",
+   "type": "FINDING",
+   "name": "The Explore hero requests a 50-item Hidden Gems page to show one card",
+   "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:149"
+  },
+  {
+   "id": "FINDING-537",
+   "type": "FINDING",
+   "name": "Crowd contribution opt-in is hidden in Settings; setup shows consent wording without a control",
+   "sourcePath": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt:168"
+  },
+  {
+   "id": "FINDING-538",
+   "type": "FINDING",
+   "name": "Photo-book pages ignore EXIF orientation",
+   "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt:138"
+  },
+  {
+   "id": "FINDING-539",
+   "type": "FINDING",
+   "name": "Community footprints cannot be reported from the app",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:435"
+  },
+  {
+   "id": "TEST-500",
+   "type": "TEST",
+   "name": "Android unit and Roborazzi tests (792 @Test annotations under src/test)",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/A.json"
+  },
+  {
+   "id": "TEST-501",
+   "type": "TEST",
+   "name": "Local debug APK build, demo and live",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/A.json"
+  },
+  {
+   "id": "TEST-502",
+   "type": "TEST",
+   "name": "Android lint, excluded-feature guard and contract pin Gradle tasks",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/A.json"
+  },
+  {
+   "id": "TEST-503",
+   "type": "TEST",
+   "name": "Android instrumented tests (13 annotations)",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/A.json"
+  },
+  {
+   "id": "TEST-504",
+   "type": "TEST",
+   "name": "Pinned contract hash matches contracts/openapi.yaml (manual equivalent of the pin task, not the Gradle task)",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/A.json"
+  }
+ ]
+}

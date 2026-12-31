@@ -1,0 +1,2010 @@
+{
+  "agent": "D",
+  "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+  "verification": "Static source reading only. Nothing was built or run.",
+  "counts": {
+    "featuresPresentInCode": 37,
+    "byPresence": {
+      "PRESENT": 30,
+      "PARTIAL": 5,
+      "DECLARED_ONLY": 2
+    },
+    "launchScope": 35,
+    "deferred": 1,
+    "debugNotApplicable": 1,
+    "notPresentRecorded": 4,
+    "futureAmbitionsNotCounted": 8,
+    "journeys": 45,
+    "declaredRoutesWithoutDestination": 3,
+    "registeredScreensWithoutInboundNavigation": 0,
+    "findingsBySeverity": {
+      "P0": 0,
+      "P1": 9,
+      "P2": 6,
+      "P3": 3
+    }
+  },
+  "features": [
+    {
+      "id": "FEAT-001",
+      "name": "Start gate, splash and app shell",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-001"
+      ],
+      "entryPoints": [
+        "App launcher",
+        "rova:// intent"
+      ],
+      "userActions": [
+        "Wait on splash",
+        "Switch bottom tabs"
+      ],
+      "expectedOutcome": "User lands on sign-in, intro, setup or Explore according to persisted state.",
+      "requiredData": [
+        "Stored session",
+        "onboarding flags",
+        "cached or fresh profile"
+      ],
+      "backendCapability": [
+        "GET /me",
+        "GET /environment"
+      ],
+      "persistence": "DataStore onboarding flags; encrypted session",
+      "dependencies": [
+        "FEAT-2003"
+      ],
+      "failureConditions": [
+        "Profile fetch slower than 2 s",
+        "session rejected"
+      ],
+      "expectedRecovery": "Decides from local flags; expired session returns to sign-in with a message.",
+      "notes": "Bottom bar shows on the three tab roots only; global offline banner.",
+      "evidence": [
+        "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt:88-142",
+        "android/app/src/main/kotlin/com/rova/app/ui/RovaAppShell.kt:79-164"
+      ],
+      "relatedFindings": [
+        "FINDING-2015",
+        "FINDING-2017"
+      ]
+    },
+    {
+      "id": "FEAT-002",
+      "name": "Onboarding intro (3 pages)",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-002"
+      ],
+      "entryPoints": [
+        "After first sign-in",
+        "Settings > Replay intro"
+      ],
+      "userActions": [
+        "Swipe or Next",
+        "Skip"
+      ],
+      "expectedOutcome": "Intro marked complete; continues to setup or Explore.",
+      "requiredData": [
+        "Bundled copy and art"
+      ],
+      "backendCapability": [],
+      "persistence": "DataStore introCompleted",
+      "dependencies": [],
+      "failureConditions": [
+        "None identified"
+      ],
+      "expectedRecovery": "n/a",
+      "notes": "Page 2 copy promotes Hidden Gems, which is deferred (see TMP/hidden-gems/D.md).",
+      "evidence": [
+        "android/feature/onboarding/src/main/kotlin/com/rova/feature/onboarding/IntroScreen.kt:54-133",
+        "android/feature/onboarding/src/main/kotlin/com/rova/feature/onboarding/IntroViewModel.kt:36-47"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-003",
+      "name": "Registration and login (Google only)",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-003"
+      ],
+      "entryPoints": [
+        "Start gate when signed out",
+        "Sign-in prompts",
+        "Session expiry"
+      ],
+      "userActions": [
+        "Continue with Google",
+        "Demo account (demo build only)"
+      ],
+      "expectedOutcome": "Account created on first Google sign-in; session stored.",
+      "requiredData": [
+        "Google ID token"
+      ],
+      "backendCapability": [
+        "POST /auth/google",
+        "POST /auth/demo (demo)"
+      ],
+      "persistence": "Encrypted tokens; server user row",
+      "dependencies": [
+        "Owner OAuth client ids (B-01, A-AUTH-01, both OPEN)"
+      ],
+      "failureConditions": [
+        "Not configured",
+        "no Google account",
+        "offline",
+        "server error"
+      ],
+      "expectedRecovery": "Message on the sign-in screen; retry by tapping again.",
+      "notes": "No guest mode, email or phone sign-in (by approved spec). Terms and Privacy labels are inert (FINDING-2005).",
+      "evidence": [
+        "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt:81-200",
+        "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInViewModel.kt:68-122"
+      ],
+      "relatedFindings": [
+        "FINDING-2005",
+        "FINDING-2017"
+      ]
+    },
+    {
+      "id": "FEAT-004",
+      "name": "Account setup (name, theme, permissions)",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-004",
+        "SCREEN-005",
+        "SCREEN-006"
+      ],
+      "entryPoints": [
+        "After intro when setup incomplete"
+      ],
+      "userActions": [
+        "Edit name",
+        "Pick Beach/Mountain theme",
+        "Allow location",
+        "Allow notifications",
+        "Not now"
+      ],
+      "expectedOutcome": "Name and theme synced; permissions asked; onboarding completed.",
+      "requiredData": [
+        "Profile name"
+      ],
+      "backendCapability": [
+        "PATCH /me",
+        "PATCH /me/preferences",
+        "POST onboarding completion via profile repository"
+      ],
+      "persistence": "Server profile and DataStore flags",
+      "dependencies": [
+        "Android permission dialogs"
+      ],
+      "failureConditions": [
+        "Offline",
+        "name rejected",
+        "permission denied"
+      ],
+      "expectedRecovery": "Theme/onboarding sync is best effort; denial still completes setup.",
+      "notes": "The only automatic location-permission request in the discovery flows (FINDING-2012).",
+      "evidence": [
+        "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupNameViewModel.kt:93-130",
+        "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt:87-177",
+        "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt:73-122"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-005",
+      "name": "Explore tab",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-007"
+      ],
+      "entryPoints": [
+        "Default tab after sign-in"
+      ],
+      "userActions": [
+        "Change area",
+        "Search",
+        "Open Hidden Gems hero",
+        "Open Local Awareness",
+        "Open Community Footprints",
+        "Open Refer a Friend",
+        "Pull to refresh",
+        "Open Profile avatar"
+      ],
+      "expectedOutcome": "Entry hub. By owner rule it shows no destination lists (docs/android/OWNER_UI.md:7).",
+      "requiredData": [
+        "Area (device fix or manual)",
+        "GET /explore place"
+      ],
+      "backendCapability": [
+        "GET /explore",
+        "GET /explore/hidden-gems (Plus)"
+      ],
+      "persistence": "Cached per area",
+      "dependencies": [
+        "FEAT-2000",
+        "FEAT-2001",
+        "FEAT-019"
+      ],
+      "failureConditions": [
+        "No area",
+        "offline without cache",
+        "server error"
+      ],
+      "expectedRecovery": "Choose-area or retry view replaces the whole page (FINDING-2010).",
+      "notes": "GET /explore sections are fetched and not rendered on this screen (only place id/name are used).",
+      "evidence": [
+        "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt:104-307",
+        "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:104-161"
+      ],
+      "relatedFindings": [
+        "FINDING-2003",
+        "FINDING-2004",
+        "FINDING-2010",
+        "FINDING-2012",
+        "FINDING-2016"
+      ]
+    },
+    {
+      "id": "FEAT-006",
+      "name": "Quiet Nearby, quieter alternatives and crowd insights",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-008",
+        "SCREEN-019"
+      ],
+      "entryPoints": [
+        "Bottom tab",
+        "rova://quiet-nearby"
+      ],
+      "userActions": [
+        "Change area",
+        "Swipe hero carousel",
+        "Open destination",
+        "Save/unsave",
+        "Open alert dialog",
+        "Open crowd insights",
+        "Navigate in external maps",
+        "Open alternative",
+        "View crowd map",
+        "Open favourite",
+        "Pull to refresh"
+      ],
+      "expectedOutcome": "Shows a popular place, its current crowd, quieter or unverified alternatives and nearby favourites.",
+      "requiredData": [
+        "Nearby favourites",
+        "crowd conditions",
+        "credited photos",
+        "distance"
+      ],
+      "backendCapability": [
+        "GET /explore",
+        "GET /quiet-nearby",
+        "GET /destinations/{id}",
+        "GET /crowds/conditions",
+        "GET /crowds/predictions",
+        "crowd-alerts CRUD"
+      ],
+      "persistence": "Cached reads; wishlist queue",
+      "dependencies": [
+        "External crowd provider or contributor data",
+        "destination catalogue with photos"
+      ],
+      "failureConditions": [
+        "No area",
+        "no favourites in area",
+        "crowd unavailable",
+        "offline"
+      ],
+      "expectedRecovery": "Unverified/unavailable states shown; empty state has no action (FINDING-2011).",
+      "notes": "Hero is the first nearby favourite with a credited photo.",
+      "evidence": [
+        "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:188-303",
+        "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt:128-420",
+        "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt:90-200"
+      ],
+      "relatedFindings": [
+        "FINDING-2004",
+        "FINDING-2011",
+        "FINDING-2012"
+      ]
+    },
+    {
+      "id": "FEAT-007",
+      "name": "Offline maps (search region, download, view, storage)",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-009",
+        "SCREEN-021",
+        "SCREEN-022",
+        "SCREEN-023",
+        "SCREEN-024"
+      ],
+      "entryPoints": [
+        "Bottom tab",
+        "Settings > Storage",
+        "rova://maps/regions/{id}"
+      ],
+      "userActions": [
+        "Search region",
+        "Download",
+        "Pause/resume/cancel/retry",
+        "Update",
+        "Delete",
+        "Open viewer",
+        "Search local places",
+        "Zoom/north/locate"
+      ],
+      "expectedOutcome": "Region usable without network after download.",
+      "requiredData": [
+        "Published region packages and manifests"
+      ],
+      "backendCapability": [
+        "GET /maps/regions",
+        "GET /maps/regions/{id}",
+        "GET /maps/regions/{id}/manifest",
+        "GET /maps/files/{token}"
+      ],
+      "persistence": "Package files and offline-maps database",
+      "dependencies": [
+        "Published packages per launch region (B-07, B-10)",
+        "sign-in for download"
+      ],
+      "failureConditions": [
+        "Low storage",
+        "interrupted download",
+        "manifest failure",
+        "signed out"
+      ],
+      "expectedRecovery": "Notice with retry; verified bytes kept.",
+      "notes": "OfflineRegionRoute(null) (select on map) is not built and sends the user to search.",
+      "evidence": [
+        "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineMapsFeatureEntry.kt:24-53",
+        "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineMapsViewModels.kt:80-290",
+        "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt:57-156"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-008",
+      "name": "Destination search",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-010"
+      ],
+      "entryPoints": [
+        "Explore search icon",
+        "Area pickers (purpose=area)"
+      ],
+      "userActions": [
+        "Type query (min 2 chars, 300 ms debounce)",
+        "Select result",
+        "Load more"
+      ],
+      "expectedOutcome": "Opens destination, or sets manual area.",
+      "requiredData": [
+        "Destination and place index"
+      ],
+      "backendCapability": [
+        "GET /search"
+      ],
+      "persistence": "First page cached",
+      "dependencies": [
+        "catalogue"
+      ],
+      "failureConditions": [
+        "No results",
+        "offline",
+        "error"
+      ],
+      "expectedRecovery": "Empty/error view; retry on load-more.",
+      "notes": "No suggestions, filters or sorting. Area picker has no 'use my location' option (FINDING-2004).",
+      "evidence": [
+        "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt:80-163",
+        "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchScreen.kt:52-132"
+      ],
+      "relatedFindings": [
+        "FINDING-2010"
+      ]
+    },
+    {
+      "id": "FEAT-009",
+      "name": "Local Awareness (community tips)",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-011",
+        "SCREEN-012"
+      ],
+      "entryPoints": [
+        "Explore card",
+        "rova://local-awareness/{id}"
+      ],
+      "userActions": [
+        "Filter by category",
+        "Change area",
+        "Open tip",
+        "Vote",
+        "Post tip",
+        "Flag",
+        "Delete own tip",
+        "Load more"
+      ],
+      "expectedOutcome": "Recent community tips for the area (transport, expenses, food).",
+      "requiredData": [
+        "Tips for the area"
+      ],
+      "backendCapability": [
+        "GET/POST /local-awareness",
+        "PUT/DELETE vote",
+        "POST flags",
+        "DELETE tip"
+      ],
+      "persistence": "Server rows; cached feed",
+      "dependencies": [
+        "community_sharing consent",
+        "location fix within 5 km to post"
+      ],
+      "failureConditions": [
+        "No area",
+        "empty area",
+        "offline"
+      ],
+      "expectedRecovery": "Choose area / clear filter / retry.",
+      "notes": "No source-backed editorial content; the feed depends on users.",
+      "evidence": [
+        "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessViewModel.kt:101-280",
+        "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt:55-200"
+      ],
+      "relatedFindings": [
+        "FINDING-2004",
+        "FINDING-2009",
+        "FINDING-2010",
+        "FINDING-2014"
+      ]
+    },
+    {
+      "id": "FEAT-010",
+      "name": "Community Footprints and My Footprints",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-013",
+        "SCREEN-014",
+        "SCREEN-015",
+        "SCREEN-028"
+      ],
+      "entryPoints": [
+        "Explore card",
+        "Destination > Leave a footprint",
+        "Profile > My Footprints",
+        "rova://footprints/{id}"
+      ],
+      "userActions": [
+        "Sort nearby/recent/discoveries",
+        "Open footprint",
+        "Same experience / Helpful",
+        "Leave footprint (tags, review, sticker or photo, share)",
+        "Edit",
+        "Delete"
+      ],
+      "expectedOutcome": "Anonymous footprints shared per area; own footprints managed.",
+      "requiredData": [
+        "Shared footprints",
+        "destinations within reach"
+      ],
+      "backendCapability": [
+        "GET /footprints/community",
+        "POST/GET/PATCH/DELETE /footprints",
+        "reactions",
+        "POST /media"
+      ],
+      "persistence": "Server rows; cached pages",
+      "dependencies": [
+        "community_sharing consent",
+        "location fix",
+        "photo moderation"
+      ],
+      "failureConditions": [
+        "No area",
+        "empty feed",
+        "unverified location",
+        "upload failure"
+      ],
+      "expectedRecovery": "Saved private without points when unverified; retry upload.",
+      "notes": "No report control for community footprints (FINDING-2006). Submit stays disabled until a sticker or photo is chosen.",
+      "evidence": [
+        "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt:173-595",
+        "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt:125-620"
+      ],
+      "relatedFindings": [
+        "FINDING-2004",
+        "FINDING-2006",
+        "FINDING-2008",
+        "FINDING-2010",
+        "FINDING-2014"
+      ]
+    },
+    {
+      "id": "FEAT-011",
+      "name": "Hidden Gems",
+      "presence": "PRESENT",
+      "launchScope": "DEFERRED",
+      "reachable": "YES (Plus)",
+      "screens": [
+        "SCREEN-017"
+      ],
+      "entryPoints": [
+        "Explore hero"
+      ],
+      "userActions": [
+        "Swipe skip/save/unsave",
+        "Open destination"
+      ],
+      "expectedOutcome": "UNDER DEVELOPMENT — INTENTIONALLY DEFERRED (spec 31.1).",
+      "requiredData": [
+        "Hidden gem destinations"
+      ],
+      "backendCapability": [
+        "GET /explore/hidden-gems"
+      ],
+      "persistence": "Wishlist",
+      "dependencies": [
+        "FEAT-019"
+      ],
+      "failureConditions": [
+        "Locked",
+        "offline"
+      ],
+      "expectedRecovery": "Upgrade prompt.",
+      "notes": "Incompleteness is not a defect. See TMP/hidden-gems/D.md.",
+      "evidence": [
+        "android/feature/hiddengems/src/main/kotlin/com/rova/feature/hiddengems/HiddenGemsViewModel.kt:98-259",
+        "android/feature/hiddengems/src/main/kotlin/com/rova/feature/hiddengems/HiddenGemsScreen.kt:113-415"
+      ],
+      "relatedFindings": [],
+      "hiddenGemsStatus": "UNDER DEVELOPMENT — INTENTIONALLY DEFERRED"
+    },
+    {
+      "id": "FEAT-012",
+      "name": "Destination details and crowd map",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-018",
+        "SCREEN-020"
+      ],
+      "entryPoints": [
+        "Search",
+        "Quiet Nearby",
+        "Wishlist",
+        "Footprints",
+        "rova://destinations/{id}"
+      ],
+      "userActions": [
+        "Save/unsave",
+        "View photo credit",
+        "Navigate",
+        "View on map",
+        "Crowd insights",
+        "Leave footprint",
+        "Place information and hours",
+        "Open related"
+      ],
+      "expectedOutcome": "Photos, name, region, crowd now, map preview, description, attribution, related places.",
+      "requiredData": [
+        "Destination detail",
+        "photos",
+        "crowd",
+        "opening hours",
+        "navigation URI"
+      ],
+      "backendCapability": [
+        "GET /destinations/{id}",
+        "GET /destinations",
+        "GET /crowds/conditions"
+      ],
+      "persistence": "Cached detail; wishlist",
+      "dependencies": [
+        "catalogue",
+        "map style URL or offline package for maps"
+      ],
+      "failureConditions": [
+        "Not found",
+        "offline",
+        "missing photo",
+        "no map style"
+      ],
+      "expectedRecovery": "Cached copy or error with retry.",
+      "notes": "Opening hours appear only inside the Place information dialog and only when verified.",
+      "evidence": [
+        "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:89-458",
+        "android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt:80-279"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-013",
+      "name": "Advanced 3D terrain (Plus)",
+      "presence": "DECLARED_ONLY",
+      "launchScope": "LAUNCH",
+      "reachable": "NO",
+      "screens": [
+        "SCREEN-025"
+      ],
+      "entryPoints": [
+        "Offline viewer terrain button"
+      ],
+      "userActions": [
+        "Tap terrain button"
+      ],
+      "expectedOutcome": "3D terrain view for entitled users (ROVA_UI/KIRO_LOCAL.md).",
+      "requiredData": [
+        "Terrain packages"
+      ],
+      "backendCapability": [
+        "GET /maps/terrain/manifest"
+      ],
+      "persistence": "Terrain packages",
+      "dependencies": [
+        "renderer (A-MAP-07)",
+        "terrain data (B-11)"
+      ],
+      "failureConditions": [
+        "Renderer missing"
+      ],
+      "expectedRecovery": "Toast: '3D terrain is unavailable in this map renderer.'",
+      "notes": "android/feature/terrain holds only build.gradle.kts; TerrainRoute has no destination (FINDING-2000).",
+      "evidence": [
+        "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:88",
+        "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt:140-146",
+        "android/feature/terrain/build.gradle.kts:1"
+      ],
+      "relatedFindings": [
+        "FINDING-2000"
+      ]
+    },
+    {
+      "id": "FEAT-014",
+      "name": "Profile and Edit profile",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-026",
+        "SCREEN-027"
+      ],
+      "entryPoints": [
+        "Avatar on main tabs"
+      ],
+      "userActions": [
+        "Edit display name",
+        "Open My Footprints, Wishlist, Notifications, Settings, Help",
+        "Open Plus",
+        "Sign out"
+      ],
+      "expectedOutcome": "Own profile with counts and menu.",
+      "requiredData": [
+        "Profile",
+        "footprint count",
+        "saved count"
+      ],
+      "backendCapability": [
+        "GET/PATCH /me",
+        "GET /footprints"
+      ],
+      "persistence": "Server profile; cache",
+      "dependencies": [
+        "FEAT-003"
+      ],
+      "failureConditions": [
+        "Offline",
+        "expired session"
+      ],
+      "expectedRecovery": "Cached profile; sign in again.",
+      "notes": "No profile photo or bio; initials avatar. Footprint count shown only when one page holds all.",
+      "evidence": [
+        "android/feature/profile/src/main/kotlin/com/rova/feature/profile/ProfileScreen.kt:71-255",
+        "android/feature/profile/src/main/kotlin/com/rova/feature/profile/ProfileViewModel.kt:55-121"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-015",
+      "name": "Saved destinations (Wishlist)",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-029"
+      ],
+      "entryPoints": [
+        "Profile",
+        "bookmarks on Quiet Nearby and destination"
+      ],
+      "userActions": [
+        "Save",
+        "Remove with undo",
+        "Local search",
+        "Open destination",
+        "Explore (empty state)"
+      ],
+      "expectedOutcome": "Saved places available offline and synced.",
+      "requiredData": [
+        "Wishlist rows"
+      ],
+      "backendCapability": [
+        "GET /wishlist",
+        "PUT/DELETE /wishlist/{destination_id}"
+      ],
+      "persistence": "Room with pending mutations; server",
+      "dependencies": [
+        "sign-in"
+      ],
+      "failureConditions": [
+        "Offline",
+        "sync failure"
+      ],
+      "expectedRecovery": "Queued and synced later; rollback with message.",
+      "notes": "Empty-state 'Explore' button goes to Explore, which lists no destinations.",
+      "evidence": [
+        "android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistScreen.kt:81-277",
+        "android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistViewModel.kt:58-110"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-016",
+      "name": "Notifications inbox and preferences",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-030",
+        "SCREEN-031"
+      ],
+      "entryPoints": [
+        "Profile",
+        "Settings",
+        "rova://notifications"
+      ],
+      "userActions": [
+        "Open item (marks read, follows deep link)",
+        "Mark all read",
+        "Load more",
+        "Toggle preferences",
+        "Remove crowd alert"
+      ],
+      "expectedOutcome": "Server notifications listed and configurable.",
+      "requiredData": [
+        "Notification rows",
+        "preferences"
+      ],
+      "backendCapability": [
+        "GET /notifications",
+        "read endpoints",
+        "GET/PATCH /notifications/preferences"
+      ],
+      "persistence": "Room cache; server",
+      "dependencies": [
+        "workers creating notifications"
+      ],
+      "failureConditions": [
+        "Offline",
+        "permission denied"
+      ],
+      "expectedRecovery": "Cached inbox; banner to system settings.",
+      "notes": "Entry only via Profile/Settings (owner rule: no bell). Server creates crowd_alert and creator notifications only.",
+      "evidence": [
+        "android/feature/notifications/src/main/kotlin/com/rova/feature/notifications/NotificationsViewModel.kt:61-160",
+        "android/feature/notifications/src/main/kotlin/com/rova/feature/notifications/NotificationPreferencesScreen.kt:71-186"
+      ],
+      "relatedFindings": [
+        "FINDING-2007"
+      ]
+    },
+    {
+      "id": "FEAT-017",
+      "name": "Settings and privacy controls",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-032",
+        "SCREEN-033",
+        "SCREEN-034"
+      ],
+      "entryPoints": [
+        "Profile"
+      ],
+      "userActions": [
+        "Theme/appearance",
+        "Notification prefs",
+        "Location (system settings)",
+        "Privacy consents",
+        "Storage",
+        "Replay intro",
+        "Manage subscription",
+        "Delete account",
+        "Sign out",
+        "Open data licences"
+      ],
+      "expectedOutcome": "Preferences applied and persisted.",
+      "requiredData": [
+        "Profile consents"
+      ],
+      "backendCapability": [
+        "PATCH /me/preferences",
+        "PUT /me/consents/{purpose}"
+      ],
+      "persistence": "DataStore; server",
+      "dependencies": [],
+      "failureConditions": [
+        "Offline consent change"
+      ],
+      "expectedRecovery": "Consent changes need network; message shown.",
+      "notes": "No privacy policy or terms row (FINDING-2005). Demo-only controls (simulated location, reset) exist in the demo flavour.",
+      "evidence": [
+        "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsScreen.kt:88-160",
+        "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt:82-226"
+      ],
+      "relatedFindings": [
+        "FINDING-2005"
+      ]
+    },
+    {
+      "id": "FEAT-018",
+      "name": "Help and support",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-035"
+      ],
+      "entryPoints": [
+        "Profile"
+      ],
+      "userActions": [
+        "Search topics",
+        "Email support",
+        "Email travel agency contact",
+        "Submit request form"
+      ],
+      "expectedOutcome": "User finds help or sends a request.",
+      "requiredData": [
+        "Support emails",
+        "help topics"
+      ],
+      "backendCapability": [
+        "GET /support/contact",
+        "POST /support"
+      ],
+      "persistence": "Server support request",
+      "dependencies": [
+        "Owner emails (B-06 OPEN)"
+      ],
+      "failureConditions": [
+        "Offline",
+        "emails not configured"
+      ],
+      "expectedRecovery": "Form still works; retry.",
+      "notes": "Topics are inert rows of raw codes with no answers (FINDING-2013).",
+      "evidence": [
+        "android/feature/support/src/main/kotlin/com/rova/feature/support/HelpSupportScreen.kt:80-285"
+      ],
+      "relatedFindings": [
+        "FINDING-2013"
+      ]
+    },
+    {
+      "id": "FEAT-019",
+      "name": "ROVA Plus upgrade, plans and Trip Pass",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-036",
+        "SCREEN-037",
+        "SCREEN-038"
+      ],
+      "entryPoints": [
+        "Hidden Gems hero",
+        "crowd insights lock",
+        "terrain button",
+        "Profile banner",
+        "Settings",
+        "rova://plus"
+      ],
+      "userActions": [
+        "See plans",
+        "Buy monthly",
+        "Choose Trip Pass days",
+        "Restore"
+      ],
+      "expectedOutcome": "Purchase verified server-side; entitlement granted.",
+      "requiredData": [
+        "Plans",
+        "entitlements"
+      ],
+      "backendCapability": [
+        "GET /plans",
+        "GET /entitlements",
+        "POST /billing/verify"
+      ],
+      "persistence": "Server entitlements; offline proof cache",
+      "dependencies": [
+        "Play products (B-02, A-BILL-01 OPEN)",
+        "billing.channel build config (default none)"
+      ],
+      "failureConditions": [
+        "Store not configured",
+        "cancel",
+        "pending",
+        "verify failure"
+      ],
+      "expectedRecovery": "Status dialogs; retry; restore.",
+      "notes": "Advertised benefits are unavailable at launch (FINDING-2000, FINDING-2001).",
+      "evidence": [
+        "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusDialogs.kt:181-460",
+        "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt:36-328"
+      ],
+      "relatedFindings": [
+        "FINDING-2000",
+        "FINDING-2001"
+      ]
+    },
+    {
+      "id": "FEAT-020",
+      "name": "Subscription management",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES (Plus users)",
+      "screens": [
+        "SCREEN-039"
+      ],
+      "entryPoints": [
+        "Settings > Manage subscription"
+      ],
+      "userActions": [
+        "View status",
+        "Open store management",
+        "See plans"
+      ],
+      "expectedOutcome": "Current entitlement shown with store link.",
+      "requiredData": [
+        "entitlements",
+        "plans"
+      ],
+      "backendCapability": [
+        "GET /entitlements",
+        "GET /plans"
+      ],
+      "persistence": "Server",
+      "dependencies": [
+        "FEAT-019"
+      ],
+      "failureConditions": [
+        "Offline",
+        "expired"
+      ],
+      "expectedRecovery": "Retry; sign in.",
+      "notes": "",
+      "evidence": [
+        "android/feature/billing/src/main/kotlin/com/rova/feature/billing/SubscriptionSheet.kt:87-183"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-021",
+      "name": "Creator Programme",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-040",
+        "SCREEN-041",
+        "SCREEN-042"
+      ],
+      "entryPoints": [
+        "Explore 'Refer a Friend' card",
+        "rova://creator"
+      ],
+      "userActions": [
+        "Apply",
+        "Withdraw",
+        "View dashboard",
+        "Copy/share referral code",
+        "Open terms"
+      ],
+      "expectedOutcome": "Approved creators get Plus and a referral code.",
+      "requiredData": [
+        "Programme, application, referral stats"
+      ],
+      "backendCapability": [
+        "/creators/me",
+        "/creators/applications",
+        "GET /creators/referrals"
+      ],
+      "persistence": "Server",
+      "dependencies": [
+        "published terms (B-17)",
+        "admin approval"
+      ],
+      "failureConditions": [
+        "Terms unpublished",
+        "programme full",
+        "rejected",
+        "suspended"
+      ],
+      "expectedRecovery": "Status text.",
+      "notes": "Application is disabled until terms are published (FINDING-2003).",
+      "evidence": [
+        "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorScreens.kt:103-407"
+      ],
+      "relatedFindings": [
+        "FINDING-2002",
+        "FINDING-2003"
+      ]
+    },
+    {
+      "id": "FEAT-022",
+      "name": "Debug-only tools",
+      "presence": "DECLARED_ONLY",
+      "launchScope": "NOT_APPLICABLE",
+      "reachable": "NO",
+      "screens": [
+        "SCREEN-043",
+        "SCREEN-044"
+      ],
+      "entryPoints": [],
+      "userActions": [],
+      "expectedOutcome": "Debug catalogue and diagnostics.",
+      "requiredData": [],
+      "backendCapability": [],
+      "persistence": "",
+      "dependencies": [],
+      "failureConditions": [],
+      "expectedRecovery": "n/a",
+      "notes": "Routes declared, no destination registered.",
+      "evidence": [
+        "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:135-137"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-2000",
+      "name": "Location permission and acquisition",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-006"
+      ],
+      "entryPoints": [
+        "Setup step",
+        "offline viewer locate",
+        "Settings > Location access",
+        "venue detection opt-in"
+      ],
+      "userActions": [
+        "Allow/deny",
+        "Open system settings"
+      ],
+      "expectedOutcome": "Device fix drives nearby content when permitted.",
+      "requiredData": [
+        "Fused/platform fix"
+      ],
+      "backendCapability": [],
+      "persistence": "Device coordinates never persisted",
+      "dependencies": [
+        "Android permission",
+        "GPS/network provider"
+      ],
+      "failureConditions": [
+        "Denied",
+        "services off",
+        "no fix",
+        "approximate only"
+      ],
+      "expectedRecovery": "Choose an area manually.",
+      "notes": "No just-in-time request on Explore or Quiet Nearby (FINDING-2012).",
+      "evidence": [
+        "android/core/location/src/main/kotlin/com/rova/core/location/DeviceLocationProvider.kt:1",
+        "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt:104"
+      ],
+      "relatedFindings": [
+        "FINDING-2012"
+      ]
+    },
+    {
+      "id": "FEAT-2001",
+      "name": "Manual area selection",
+      "presence": "PARTIAL",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-010"
+      ],
+      "entryPoints": [
+        "Explore place icon",
+        "Quiet Nearby search pill",
+        "Local Awareness",
+        "Community Footprints"
+      ],
+      "userActions": [
+        "Search a place",
+        "Select"
+      ],
+      "expectedOutcome": "Chosen area drives discovery until changed.",
+      "requiredData": [
+        "place index"
+      ],
+      "backendCapability": [
+        "GET /search?type=place"
+      ],
+      "persistence": "DataStore lastManualArea",
+      "dependencies": [],
+      "failureConditions": [
+        "No matches",
+        "offline"
+      ],
+      "expectedRecovery": "Retry.",
+      "notes": "Cannot be cleared back to device location (FINDING-2004).",
+      "evidence": [
+        "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt:139-148"
+      ],
+      "relatedFindings": [
+        "FINDING-2004",
+        "FINDING-2011"
+      ]
+    },
+    {
+      "id": "FEAT-2002",
+      "name": "rova:// deep links",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [],
+      "entryPoints": [
+        "Android VIEW intent",
+        "notification inbox item"
+      ],
+      "userActions": [
+        "Open link"
+      ],
+      "expectedOutcome": "Allow-listed link opens its screen after the gate.",
+      "requiredData": [],
+      "backendCapability": [
+        "server deep_link values"
+      ],
+      "persistence": "",
+      "dependencies": [
+        "FEAT-001"
+      ],
+      "failureConditions": [
+        "Unknown link ignored",
+        "uncached tip/footprint not found"
+      ],
+      "expectedRecovery": "Stays on current screen.",
+      "notes": "No https App Links or referral links (A-LINK-01).",
+      "evidence": [
+        "android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt:25-54"
+      ],
+      "relatedFindings": [
+        "FINDING-2014"
+      ]
+    },
+    {
+      "id": "FEAT-2003",
+      "name": "Session restoration, expiry and logout",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-001",
+        "SCREEN-003"
+      ],
+      "entryPoints": [
+        "App launch",
+        "Profile/Settings > Sign out"
+      ],
+      "userActions": [
+        "Sign out"
+      ],
+      "expectedOutcome": "Session restored silently; expiry and logout return to sign-in.",
+      "requiredData": [
+        "refresh token"
+      ],
+      "backendCapability": [
+        "POST /auth/refresh",
+        "POST /auth/logout"
+      ],
+      "persistence": "Encrypted tokens; cache cleared on logout",
+      "dependencies": [],
+      "failureConditions": [
+        "Offline",
+        "revoked token"
+      ],
+      "expectedRecovery": "Offline keeps session; revoked shows message.",
+      "notes": "Logout keeps theme, onboarding flags, manual area and offline packages on the device.",
+      "evidence": [
+        "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt:98-240",
+        "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt:46-67"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-2004",
+      "name": "Account deletion and data export",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-033"
+      ],
+      "entryPoints": [
+        "Settings > Delete account",
+        "Settings > Privacy"
+      ],
+      "userActions": [
+        "Export",
+        "Share export",
+        "Delete with confirmation"
+      ],
+      "expectedOutcome": "JSON export shared; account deleted and local data cleared.",
+      "requiredData": [
+        "account data"
+      ],
+      "backendCapability": [
+        "GET /me/export",
+        "POST /me/delete"
+      ],
+      "persistence": "Server deletion",
+      "dependencies": [],
+      "failureConditions": [
+        "Offline",
+        "server error"
+      ],
+      "expectedRecovery": "Message; retry.",
+      "notes": "",
+      "evidence": [
+        "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt:175-226"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-2005",
+      "name": "Crowd alerts ('tell me when it becomes quiet')",
+      "presence": "PARTIAL",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-008",
+        "SCREEN-031"
+      ],
+      "entryPoints": [
+        "Quiet Nearby crowd badge",
+        "Notification preferences"
+      ],
+      "userActions": [
+        "Subscribe",
+        "Unsubscribe"
+      ],
+      "expectedOutcome": "User is notified when a saved place becomes quiet.",
+      "requiredData": [
+        "current crowd evidence"
+      ],
+      "backendCapability": [
+        "crowd-alerts CRUD",
+        "crowd_alerts worker"
+      ],
+      "persistence": "Server subscription",
+      "dependencies": [
+        "crowd_alerts consent",
+        "push delivery (FEAT-2006)"
+      ],
+      "failureConditions": [
+        "Consent missing",
+        "no evidence"
+      ],
+      "expectedRecovery": "Message directs to Settings.",
+      "notes": "Delivery is inbox only (FINDING-2007).",
+      "evidence": [
+        "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:335-391"
+      ],
+      "relatedFindings": [
+        "FINDING-2007"
+      ]
+    },
+    {
+      "id": "FEAT-2006",
+      "name": "Push notification delivery",
+      "presence": "PARTIAL",
+      "launchScope": "LAUNCH",
+      "reachable": "NO",
+      "screens": [],
+      "entryPoints": [
+        "Setup notification permission",
+        "Push toggle"
+      ],
+      "userActions": [
+        "Enable push"
+      ],
+      "expectedOutcome": "Device receives push notifications.",
+      "requiredData": [
+        "FCM token"
+      ],
+      "backendCapability": [
+        "PUT/DELETE /devices/push-token"
+      ],
+      "persistence": "Server token",
+      "dependencies": [
+        "Firebase project (B-04, A-PUSH-01 OPEN)"
+      ],
+      "failureConditions": [
+        "No FCM SDK"
+      ],
+      "expectedRecovery": "None.",
+      "notes": "Backend and repository methods exist; no token is ever registered (FINDING-2007).",
+      "evidence": [
+        "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt:172-181"
+      ],
+      "relatedFindings": [
+        "FINDING-2007"
+      ]
+    },
+    {
+      "id": "FEAT-2007",
+      "name": "Crowd contribution: venue presence detection (opt-in, background)",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-033"
+      ],
+      "entryPoints": [
+        "Settings > Privacy > venue detection"
+      ],
+      "userActions": [
+        "Accept disclosure",
+        "Grant fine and background location",
+        "Withdraw"
+      ],
+      "expectedOutcome": "Anonymous presence observations improve crowd estimates.",
+      "requiredData": [
+        "geofences"
+      ],
+      "backendCapability": [
+        "PUT /me/location-authorization",
+        "GET /geofences",
+        "POST /crowds/presence"
+      ],
+      "persistence": "PresenceStore; server",
+      "dependencies": [
+        "adult declaration",
+        "Play background-location approval (B-36)",
+        "legal review (B-29, B-38)"
+      ],
+      "failureConditions": [
+        "Permission denied",
+        "offline withdrawal"
+      ],
+      "expectedRecovery": "Withdrawal queued and sent on next sign-in.",
+      "notes": "Public community reporting stays disabled server-side (S4-B3).",
+      "evidence": [
+        "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt:74-160"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-2008",
+      "name": "Offline operation, cache reuse, pull-to-refresh, pagination",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [],
+      "entryPoints": [
+        "Any screen"
+      ],
+      "userActions": [
+        "Pull to refresh (Explore, Quiet Nearby)",
+        "Load more"
+      ],
+      "expectedOutcome": "Cached content stays visible with an offline or stale banner.",
+      "requiredData": [
+        "cached documents"
+      ],
+      "backendCapability": [
+        "cursor pagination"
+      ],
+      "persistence": "Room cache; pending mutations",
+      "dependencies": [],
+      "failureConditions": [
+        "No cache"
+      ],
+      "expectedRecovery": "Offline view with retry.",
+      "notes": "Pull to refresh exists only on Explore and Quiet Nearby.",
+      "evidence": [
+        "android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt:25-82",
+        "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt:1"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-2009",
+      "name": "Referral attribution (referred user enters a creator code)",
+      "presence": "PARTIAL",
+      "launchScope": "LAUNCH",
+      "reachable": "NO",
+      "screens": [],
+      "entryPoints": [],
+      "userActions": [
+        "Enter code"
+      ],
+      "expectedOutcome": "New user is attributed to the creator; creator earns 10 points on conversion.",
+      "requiredData": [
+        "referral code"
+      ],
+      "backendCapability": [
+        "POST /creators/referrals"
+      ],
+      "persistence": "Server attribution",
+      "dependencies": [
+        "sign-up window"
+      ],
+      "failureConditions": [
+        "invalid, late or self referral"
+      ],
+      "expectedRecovery": "None.",
+      "notes": "Repository method exists; no screen calls it (FINDING-2002).",
+      "evidence": [
+        "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt:174-178"
+      ],
+      "relatedFindings": [
+        "FINDING-2002"
+      ]
+    },
+    {
+      "id": "FEAT-2014",
+      "name": "Terms and privacy policy access",
+      "presence": "PARTIAL",
+      "launchScope": "LAUNCH",
+      "reachable": "NO",
+      "screens": [
+        "SCREEN-003",
+        "SCREEN-032"
+      ],
+      "entryPoints": [
+        "Sign-in labels"
+      ],
+      "userActions": [
+        "Tap Terms / Privacy"
+      ],
+      "expectedOutcome": "Legal documents open.",
+      "requiredData": [
+        "published URLs (B-13, A-INV-01 OPEN)"
+      ],
+      "backendCapability": [],
+      "persistence": "",
+      "dependencies": [],
+      "failureConditions": [
+        "No URLs"
+      ],
+      "expectedRecovery": "None.",
+      "notes": "Labels are plain text (FINDING-2005).",
+      "evidence": [
+        "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt:127-130"
+      ],
+      "relatedFindings": [
+        "FINDING-2005"
+      ]
+    },
+    {
+      "id": "FEAT-2015",
+      "name": "Offline route preview and on-map navigation",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-023"
+      ],
+      "entryPoints": [
+        "Offline viewer > Directions"
+      ],
+      "userActions": [
+        "Pick origin/destination",
+        "Swap",
+        "Walk/drive",
+        "Start/End navigation",
+        "Toggle layers"
+      ],
+      "expectedOutcome": "Route drawn from the package street graph; GPS position shown, no turn guidance.",
+      "requiredData": [
+        "routes.tsv in package"
+      ],
+      "backendCapability": [
+        "manifest routing asset"
+      ],
+      "persistence": "Package files",
+      "dependencies": [
+        "FEAT-007"
+      ],
+      "failureConditions": [
+        "No graph",
+        "outside coverage",
+        "no GPS"
+      ],
+      "expectedRecovery": "Status text.",
+      "notes": "Limitation is stated on screen.",
+      "evidence": [
+        "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/RoutePreview.kt:44-262"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-2016",
+      "name": "External maps and directions hand-off",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-008",
+        "SCREEN-018"
+      ],
+      "entryPoints": [
+        "Navigate button"
+      ],
+      "userActions": [
+        "Navigate"
+      ],
+      "expectedOutcome": "Installed maps app opens at the destination.",
+      "requiredData": [
+        "coordinates / geo URI"
+      ],
+      "backendCapability": [
+        "navigation.geo_uri"
+      ],
+      "persistence": "",
+      "dependencies": [],
+      "failureConditions": [
+        "No maps app"
+      ],
+      "expectedRecovery": "Quiet Nearby falls back to a web chooser; destination screen shows a message.",
+      "notes": "",
+      "evidence": [
+        "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt:130-148",
+        "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:130-137"
+      ],
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-2017",
+      "name": "Points wallet, ledger and reward redemption",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-016"
+      ],
+      "entryPoints": [
+        "Community Footprints rewards card"
+      ],
+      "userActions": [
+        "View balance",
+        "History",
+        "Ledger",
+        "Redeem Plus month",
+        "Order bag/book/hotel"
+      ],
+      "expectedOutcome": "Points redeemed for rewards.",
+      "requiredData": [
+        "catalogue",
+        "balance"
+      ],
+      "backendCapability": [
+        "GET /creators/rewards/catalogue",
+        "POST /creators/rewards/orders"
+      ],
+      "persistence": "Server ledger and orders",
+      "dependencies": [
+        "admin fulfilment"
+      ],
+      "failureConditions": [
+        "insufficient points",
+        "unavailable",
+        "interrupted order"
+      ],
+      "expectedRecovery": "Retry same request key.",
+      "notes": "Only the Plus month is enabled by the seed migration; bag, book and hotel show Unavailable (stock 0, disabled).",
+      "evidence": [
+        "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardCatalogue.kt:42-239",
+        "backend/migrations/versions/20261221_0006_rewards.py:21-25"
+      ],
+      "relatedFindings": [
+        "FINDING-2002"
+      ]
+    },
+    {
+      "id": "FEAT-2018",
+      "name": "Crowd predictions (Plus)",
+      "presence": "PRESENT",
+      "launchScope": "LAUNCH",
+      "reachable": "YES",
+      "screens": [
+        "SCREEN-019"
+      ],
+      "entryPoints": [
+        "Crowd insights sheet"
+      ],
+      "userActions": [
+        "Choose day"
+      ],
+      "expectedOutcome": "Forecast windows for the destination.",
+      "requiredData": [
+        "6+ weeks of validated contributor history"
+      ],
+      "backendCapability": [
+        "GET /crowds/predictions"
+      ],
+      "persistence": "crowd_predictions models",
+      "dependencies": [
+        "FEAT-2007 data volume"
+      ],
+      "failureConditions": [
+        "insufficient_history"
+      ],
+      "expectedRecovery": "Unavailable reason shown.",
+      "notes": "Unavailable until a model validates (FINDING-2001).",
+      "evidence": [
+        "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt:168-205",
+        "backend/app/domains/crowds/engine.py:363-426"
+      ],
+      "relatedFindings": [
+        "FINDING-2001"
+      ]
+    }
+  ],
+  "notPresentOrExcluded": [
+    {
+      "id": "FEAT-2010",
+      "name": "Community profiles, travel posts, post details, comments, follows",
+      "presence": "NOT_PRESENT",
+      "launchScope": "UNKNOWN",
+      "evidence": "Footprints are anonymous (backend/app/domains/engagement/schemas.py:72-86); no profile, post, comment or follow route or screen. Not in the approved scope table (ROVA_UI/KIRO_LOCAL.md:11-26). The seeding plan assumes about 100 profiles with posts.",
+      "relatedFindings": [
+        "FINDING-2008"
+      ]
+    },
+    {
+      "id": "FEAT-2011",
+      "name": "Local Experiences",
+      "presence": "NOT_PRESENT",
+      "launchScope": "EXCLUDED",
+      "evidence": "Explicitly excluded (ROVA_UI/KIRO_LOCAL.md:31, docs/android/EXCLUDED_FEATURES_CHECKLIST.md); replaced by Local Awareness.",
+      "relatedFindings": [
+        "FINDING-2009"
+      ]
+    },
+    {
+      "id": "FEAT-2012",
+      "name": "Destination filters, sorting, search suggestions",
+      "presence": "NOT_PRESENT",
+      "launchScope": "UNKNOWN",
+      "evidence": "Search has a query box and load-more only; the only filters are Local Awareness category and Community Footprints sort. Not required by the approved scope.",
+      "relatedFindings": []
+    },
+    {
+      "id": "FEAT-2013",
+      "name": "Destination sharing",
+      "presence": "NOT_PRESENT",
+      "launchScope": "UNKNOWN",
+      "evidence": "ACTION_SEND is used only for the creator referral code and data export. Not required by the approved scope.",
+      "relatedFindings": []
+    }
+  ],
+  "futureAmbitions": [
+    "AI itineraries",
+    "Travel package bookings",
+    "Intelligent visitor redistribution",
+    "Dynamic itinerary adjustments",
+    "Travel intent confirmation",
+    "Location-based feasibility",
+    "Advanced demand prediction",
+    "Intelligent geofencing for redistribution"
+  ],
+  "section14Coverage": {
+    "app launch": "FEAT-001",
+    "onboarding": "FEAT-002/FEAT-004",
+    "registration": "FEAT-003",
+    "login": "FEAT-003",
+    "auth restoration": "FEAT-2003",
+    "logout": "FEAT-2003",
+    "location permission": "FEAT-2000",
+    "location acquisition": "FEAT-2000",
+    "manual location selection": "FEAT-2001",
+    "Explore feed": "FEAT-005",
+    "Hidden Gems": "FEAT-011 (deferred)",
+    "Local Experiences": "FEAT-2011 (excluded, not present)",
+    "Quiet Nearby": "FEAT-006",
+    "search": "FEAT-008",
+    "search suggestions": "FEAT-2012 (not present)",
+    "filters": "FEAT-2012 (not present; category filter in FEAT-009)",
+    "sorting": "FEAT-2012 (not present; footprint sort in FEAT-010)",
+    "destination details": "FEAT-012",
+    "destination photos": "FEAT-012",
+    "crowd indicators": "FEAT-006/FEAT-012",
+    "live crowd": "FEAT-006/FEAT-012",
+    "estimated crowd": "FEAT-006/FEAT-012",
+    "quiet alternatives": "FEAT-006",
+    "distance": "FEAT-006",
+    "opening hours": "FEAT-012",
+    "maps/directions": "FEAT-2016/FEAT-2015/FEAT-012",
+    "saved destinations": "FEAT-015",
+    "sharing": "FEAT-2013 (destination sharing not present)",
+    "Community Footprints": "FEAT-010",
+    "community profiles": "FEAT-2010 (not present)",
+    "travel posts": "FEAT-2010 (not present)",
+    "post details": "FEAT-010 (footprint detail only)",
+    "media interactions": "FEAT-010 (photo upload, reactions)",
+    "likes/comments/follows": "FEAT-010 reactions only; comments/follows not present",
+    "Refer a Friend": "FEAT-021/FEAT-2009",
+    "user profile": "FEAT-014",
+    "profile editing": "FEAT-014",
+    "settings": "FEAT-017",
+    "notifications": "FEAT-016/FEAT-2006",
+    "account deletion": "FEAT-2004",
+    "pull-to-refresh": "FEAT-2008",
+    "pagination": "FEAT-2008",
+    "bottom nav transitions": "FEAT-001",
+    "background/foreground restoration": "FEAT-001/FEAT-2003",
+    "offline operation": "FEAT-2008/FEAT-007"
+  },
+  "journeys": [
+    {
+      "id": "JOURNEY-2001",
+      "name": "First launch, location granted",
+      "s17": "S17-01"
+    },
+    {
+      "id": "JOURNEY-2002",
+      "name": "First launch, location denied",
+      "s17": "S17-02"
+    },
+    {
+      "id": "JOURNEY-2003",
+      "name": "Explore, scroll all sections",
+      "s17": "S17-03"
+    },
+    {
+      "id": "JOURNEY-2004",
+      "name": "Hidden Gems, select destination",
+      "s17": "S17-04"
+    },
+    {
+      "id": "JOURNEY-2005",
+      "name": "Local Experiences",
+      "s17": "S17-05"
+    },
+    {
+      "id": "JOURNEY-2006",
+      "name": "Quiet Nearby",
+      "s17": "S17-06"
+    },
+    {
+      "id": "JOURNEY-2007",
+      "name": "Destination with live crowd",
+      "s17": "S17-07"
+    },
+    {
+      "id": "JOURNEY-2008",
+      "name": "Destination with estimated crowd",
+      "s17": "S17-08"
+    },
+    {
+      "id": "JOURNEY-2009",
+      "name": "Destination without crowd",
+      "s17": "S17-09"
+    },
+    {
+      "id": "JOURNEY-2010",
+      "name": "Quieter alternative",
+      "s17": "S17-10"
+    },
+    {
+      "id": "JOURNEY-2011",
+      "name": "Search",
+      "s17": "S17-11"
+    },
+    {
+      "id": "JOURNEY-2012",
+      "name": "Filters and changing locations",
+      "s17": "S17-12"
+    },
+    {
+      "id": "JOURNEY-2013",
+      "name": "Save and reopen destination",
+      "s17": "S17-13"
+    },
+    {
+      "id": "JOURNEY-2014",
+      "name": "Community Footprints",
+      "s17": "S17-14"
+    },
+    {
+      "id": "JOURNEY-2015",
+      "name": "Community profile and post",
+      "s17": "S17-15"
+    },
+    {
+      "id": "JOURNEY-2016",
+      "name": "Refer a Friend",
+      "s17": "S17-16"
+    },
+    {
+      "id": "JOURNEY-2017",
+      "name": "Edit profile",
+      "s17": "S17-17"
+    },
+    {
+      "id": "JOURNEY-2018",
+      "name": "Pull-to-refresh with valid cache",
+      "s17": "S17-18"
+    },
+    {
+      "id": "JOURNEY-2019",
+      "name": "Switching bottom tabs repeatedly",
+      "s17": "S17-19"
+    },
+    {
+      "id": "JOURNEY-2020",
+      "name": "Returning after backgrounding",
+      "s17": "S17-20"
+    },
+    {
+      "id": "JOURNEY-2021",
+      "name": "Unreliable connectivity",
+      "s17": "S17-21"
+    },
+    {
+      "id": "JOURNEY-2022",
+      "name": "Continuing after auth expires",
+      "s17": "S17-22"
+    },
+    {
+      "id": "JOURNEY-2023",
+      "name": "Fresh unpopulated database",
+      "s17": "S17-23"
+    },
+    {
+      "id": "JOURNEY-2024",
+      "name": "Representative populated fixtures",
+      "s17": "S17-24"
+    },
+    {
+      "id": "JOURNEY-2025",
+      "name": "Sign in with Google",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2026",
+      "name": "Intro and setup",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2027",
+      "name": "Session restore on relaunch",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2028",
+      "name": "Sign out and switch account",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2029",
+      "name": "Export data and delete account",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2030",
+      "name": "Post, vote, flag and delete a Local Awareness tip",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2031",
+      "name": "Leave, edit and delete a footprint",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2032",
+      "name": "Points wallet and reward redemption",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2033",
+      "name": "Download an offline region, view it and preview a route",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2034",
+      "name": "Buy, restore and manage ROVA Plus",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2035",
+      "name": "Apply to Creator Programme and use dashboard",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2036",
+      "name": "Notifications, preferences and crowd alert",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2037",
+      "name": "Open a rova:// deep link",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2038",
+      "name": "Change theme or appearance, replay intro",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2039",
+      "name": "Contact support and open-data licences",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2040",
+      "name": "Change location area and return to device location",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2041",
+      "name": "Opt in to venue crowd contribution",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2042",
+      "name": "Navigate to a destination",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2043",
+      "name": "View destination on the crowd map",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2044",
+      "name": "Enter a referral code as a new user",
+      "s17": null
+    },
+    {
+      "id": "JOURNEY-2045",
+      "name": "Report community content",
+      "s17": null
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+destinations|303|115|5|0
+with_photo|76
+same_name_within_500m|4
+la_reports_expiring_within_30d|13|13
+timezone_areas|0

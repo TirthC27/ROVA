@@ -1,0 +1,33 @@
+up rc=0
+--- default planner
+                                                                      QUERY PLAN                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1407.11..1407.12 rows=6 width=20)
+   ->  Sort  (cost=1407.11..1407.12 rows=6 width=20)
+         Sort Key: (similarity(lower((name)::text), 'palolem'::text)) DESC, id
+         ->  Seq Scan on destinations  (cost=0.00..1407.03 rows=6 width=20)
+               Filter: (((status)::text = 'active'::text) AND ((lower((name)::text) % 'palolem'::text) OR (lower((name)::text) ~~ 'palolem%'::text)))
+(5 rows)
+
+--- enable_seqscan=off
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1432.33..1432.35 rows=6 width=20)
+   ->  Sort  (cost=1432.33..1432.35 rows=6 width=20)
+         Sort Key: (similarity(lower((name)::text), 'palolem'::text)) DESC, id
+         ->  Bitmap Heap Scan on destinations  (cost=1409.72..1432.26 rows=6 width=20)
+               Recheck Cond: ((lower((name)::text) % 'palolem'::text) OR (lower((name)::text) ~~ 'palolem%'::text))
+               Filter: ((status)::text = 'active'::text)
+               ->  BitmapOr  (cost=1409.72..1409.72 rows=6 width=0)
+                     ->  Bitmap Index Scan on ix_destinations_name_trgm  (cost=0.00..711.34 rows=3 width=0)
+                           Index Cond: (lower((name)::text) % 'palolem'::text)
+                     ->  Bitmap Index Scan on ix_destinations_name_trgm  (cost=0.00..698.38 rows=3 width=0)
+                           Index Cond: (lower((name)::text) ~~ 'palolem%'::text)
+(11 rows)
+
+                                              pg_get_indexdef                                               
+------------------------------------------------------------------------------------------------------------
+ CREATE INDEX ix_destinations_name_trgm ON public.destinations USING gin (lower((name)::text) gin_trgm_ops)
+(1 row)
+
+drop rc=0

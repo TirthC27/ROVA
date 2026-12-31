@@ -1,0 +1,33 @@
+{
+ "crowd": [
+  "null crowd object -> UNAVAILABLE (not_provided), never low",
+  "unknown status/level -> UNAVAILABLE/UNKNOWN",
+  "value is current only while valid_until is null or in the future and level is known (core/model/Crowd.kt:120)",
+  "basis=provider_live -> 'Live'; other current values -> ROVA value",
+  "typical block is used only when status=unavailable and its valid_until is in the future",
+  "occupancy percentage is never computed"
+ ],
+ "freshness": [
+  "freshness.as_of -> asOf; freshness.stale_after -> validUntil; generated_at + max_age_seconds is the fallback cache horizon",
+  "stale content shows a banner with the as-of time"
+ ],
+ "lists": [
+  "cursor is opaque; blank next_cursor ends the list",
+  "items with an unknown enum the app cannot show are dropped (search type, alert trigger, heat cell level)"
+ ],
+ "location": [
+  "AreaSelection.None sends no request",
+  "manual area sends place_id where supported, else the area centre",
+  "device coordinates rounded to 3 dp for discovery; unrounded for footprint, tip and presence verification"
+ ],
+ "media": [
+  "photo_url / primary_photo_url / Photo.url are passed to Coil unchanged and fetched without a token",
+  "a destination photo is displayed only with attribution on Quiet Nearby and Hidden Gems"
+ ],
+ "openingHours": [
+  "used only when status=verified; day 0 = Monday"
+ ],
+ "errors": [
+  "see API_REQUIREMENTS.json global.errorContract"
+ ]
+}

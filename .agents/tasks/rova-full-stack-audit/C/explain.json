@@ -1,0 +1,102 @@
+{
+ "rowCounts": {
+  "destinations": 30303,
+  "footprints": 52,
+  "local_awareness_reports": 13,
+  "places": 4
+ },
+ "calls": [
+  {
+   "call": "explore",
+   "path": "/api/v1/explore",
+   "status": 200,
+   "statements": 20,
+   "geoOrSearchStatements": 3,
+   "scanNodesInThoseStatements": [
+    "Bitmap Index Scan on idx_destinations_location",
+    "Seq Scan on destination_categories"
+   ]
+  },
+  {
+   "call": "destinations_radius",
+   "path": "/api/v1/destinations",
+   "status": 200,
+   "statements": 9,
+   "geoOrSearchStatements": 2,
+   "scanNodesInThoseStatements": [
+    "Bitmap Index Scan on idx_destinations_location",
+    "Seq Scan on destination_categories"
+   ]
+  },
+  {
+   "call": "destinations_bbox",
+   "path": "/api/v1/destinations",
+   "status": 200,
+   "statements": 6,
+   "geoOrSearchStatements": 2,
+   "scanNodesInThoseStatements": [
+    "Bitmap Index Scan on idx_destinations_location",
+    "Seq Scan on destination_categories"
+   ]
+  },
+  {
+   "call": "search",
+   "path": "/api/v1/search",
+   "status": 200,
+   "statements": 9,
+   "geoOrSearchStatements": 3,
+   "scanNodesInThoseStatements": [
+    "Seq Scan on destination_categories",
+    "Seq Scan on destinations",
+    "Seq Scan on places"
+   ]
+  },
+  {
+   "call": "geofence_cell",
+   "path": "/api/v1/geofences",
+   "status": 200,
+   "statements": 6,
+   "geoOrSearchStatements": 2,
+   "scanNodesInThoseStatements": [
+    "Bitmap Index Scan on idx_destinations_location",
+    "Seq Scan on data_sources"
+   ]
+  },
+  {
+   "call": "community",
+   "path": "/api/v1/footprints/community",
+   "status": 200,
+   "statements": 8,
+   "geoOrSearchStatements": 2,
+   "scanNodesInThoseStatements": [
+    "Index Scan using pk_destinations on destinations",
+    "Seq Scan on destination_categories",
+    "Seq Scan on footprints"
+   ]
+  },
+  {
+   "call": "local_awareness",
+   "path": "/api/v1/local-awareness",
+   "status": 200,
+   "statements": 5,
+   "geoOrSearchStatements": 1,
+   "scanNodesInThoseStatements": [
+    "Bitmap Index Scan on idx_local_awareness_reports_location",
+    "Index Scan using pk_local_awareness_reports on local_awareness_reports",
+    "Seq Scan on users"
+   ]
+  },
+  {
+   "call": "quiet_nearby",
+   "path": "/api/v1/quiet-nearby",
+   "status": 200,
+   "statements": 7,
+   "geoOrSearchStatements": 2,
+   "scanNodesInThoseStatements": [
+    "Bitmap Index Scan on idx_destinations_location",
+    "Seq Scan on destination_categories"
+   ]
+  }
+ ],
+ "observationMatchPlan": "Limit  (cost=380040.56..380040.56 rows=1 width=24)\n  ->  Sort  (cost=380040.56..380040.57 rows=3 width=24)\n        Sort Key: (st_distance(location, '0101000020E6100000E17A14AE4781524085EB51B81E052E40'::geography, true))\n        ->  Seq Scan on destinations  (cost=0.00..380040.54 rows=3 width=24)\n              Filter: (((status)::text = 'active'::text) AND st_dwithin(location, '0101000020E6100000E17A14AE4781524085EB51B81E052E40'::geography, (geofence_radius_m)::double precision, true))"
+}
