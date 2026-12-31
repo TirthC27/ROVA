@@ -1,0 +1,1779 @@
+[
+    {
+        "operation": "signInWithGoogle",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/auth/google",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"id_token\":\"AUDIT_ID_TOKEN\"}"
+    },
+    {
+        "operation": "refreshSession",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/auth/refresh",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"refresh_token\":\"AUDIT_REFRESH_TOKEN\"}"
+    },
+    {
+        "operation": "signInDemo",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/auth/demo",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"account\":\"traveller\"}"
+    },
+    {
+        "operation": "getEnvironment",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/environment",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "uploadPhoto",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/media",
+        "query": "",
+        "contentType": "multipart/form-data; boundary=230a2132-984c-4090-8bda-88cce5854f06",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyBase64": "LS0yMzBhMjEzMi05ODRjLTQwOTAtOGJkYS04OGNjZTU4NTRmMDYNCkNvbnRlbnQtRGlzcG9zaXRpb246IGZvcm0tZGF0YTsgbmFtZT0iZmlsZSI7IGZpbGVuYW1lPSJwaG90byINCkNvbnRlbnQtVHlwZTogaW1hZ2UvcG5nDQoNColQTkcNChoKAAAADUlIRFIAAABkAAAAZAgCAAAA/4ACAwAAADRJREFUeF7twQENAAAAwqD3T20ON6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4MdZQAAR8sG2oAAAAASUVORK5CYIINCi0tMjMwYTIxMzItOTg0Yy00MDkwLThiZGEtODhjY2U1ODU0ZjA2DQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9InB1cnBvc2UiDQpDb250ZW50LVRyYW5zZmVyLUVuY29kaW5nOiBiaW5hcnkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD11dGYtOA0KDQpmb290cHJpbnQNCi0tMjMwYTIxMzItOTg0Yy00MDkwLThiZGEtODhjY2U1ODU0ZjA2LS0NCg=="
+    },
+    {
+        "operation": "getPhoto",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/media/00000000-0000-4000-8000-0000000000ac",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getLocationAuthorization",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/me/location-authorization",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "setLocationAuthorization",
+        "note": "app setup/privacy flow version",
+        "method": "PUT",
+        "path": "/api/v1/me/location-authorization",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"granted\":true,\"disclosure_version\":\"pending-b13\"}"
+    },
+    {
+        "operation": "setLocationAuthorization",
+        "note": "venue presence flow (server required version)",
+        "method": "PUT",
+        "path": "/api/v1/me/location-authorization",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"granted\":true,\"disclosure_version\":\"AUDIT_REQUIRED_DISCLOSURE\",\"age_18_or_over\":true}"
+    },
+    {
+        "operation": "getMe",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/me",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "updateMe",
+        "note": "",
+        "method": "PATCH",
+        "path": "/api/v1/me",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"display_name\":\"Asha K\",\"onboarding_completed\":true}"
+    },
+    {
+        "operation": "getPreferences",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/me/preferences",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "updatePreferences",
+        "note": "",
+        "method": "PATCH",
+        "path": "/api/v1/me/preferences",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"travel_theme\":\"beach\"}"
+    },
+    {
+        "operation": "updatePreferences",
+        "note": "explicit null clears travel_theme",
+        "method": "PATCH",
+        "path": "/api/v1/me/preferences",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"travel_theme\":null}"
+    },
+    {
+        "operation": "setConsent",
+        "note": "",
+        "method": "PUT",
+        "path": "/api/v1/me/consents/community_sharing",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"granted\":true,\"policy_version\":\"pending-b13\"}"
+    },
+    {
+        "operation": "exportMyData",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/me/export",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getExplore",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/explore",
+        "query": "lat=15.047&lon=73.975",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getExplore",
+        "note": "manual area",
+        "method": "GET",
+        "path": "/api/v1/explore",
+        "query": "place_id=00000000-0000-4000-8000-0000000000a1",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getHiddenGems",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/explore/hidden-gems",
+        "query": "lat=15.047&lon=73.975&limit=20",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "listDestinations",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/destinations",
+        "query": "lat=15.047&lon=73.975&radius_m=15000&category=beach&category=park&limit=20",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "listDestinations",
+        "note": "viewport bbox",
+        "method": "GET",
+        "path": "/api/v1/destinations",
+        "query": "bbox=73.9%2C15%2C74.1%2C15.1&limit=50",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getDestinationBoundary",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/destinations/00000000-0000-4000-8000-0000000000d4/boundary",
+        "query": "detail=simplified",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getDestination",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/destinations/00000000-0000-4000-8000-0000000000d1",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "search",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/search",
+        "query": "q=cola&lat=15.047&lon=73.975&type=all&limit=20",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getLocalAwareness",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/local-awareness",
+        "query": "place_id=00000000-0000-4000-8000-0000000000a1&category=food&category=transport&limit=20",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "createLocalAwarenessReport",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/local-awareness",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": true,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "Idempotency-Key",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"category\":\"food\",\"title\":\"TEST tip\",\"body\":\"TEST body\",\"location_label\":\"Cola\",\"lat\":15.0469,\"lon\":73.975,\"current_lat\":15.0469,\"current_lon\":73.975,\"current_accuracy_m\":20.0,\"destination_id\":\"00000000-0000-4000-8000-0000000000d1\",\"sticker_id\":\"coffee\",\"photo_upload_id\":\"00000000-0000-4000-8000-0000000000ad\"}"
+    },
+    {
+        "operation": "voteLocalAwareness",
+        "note": "",
+        "method": "PUT",
+        "path": "/api/v1/local-awareness/00000000-0000-4000-8000-0000000000b1/vote",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"value\":1}"
+    },
+    {
+        "operation": "unvoteLocalAwareness",
+        "note": "",
+        "method": "DELETE",
+        "path": "/api/v1/local-awareness/00000000-0000-4000-8000-0000000000b1/vote",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "flagLocalAwareness",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/local-awareness/00000000-0000-4000-8000-0000000000b1/flags",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"reason\":\"spam\"}"
+    },
+    {
+        "operation": "deleteLocalAwarenessReport",
+        "note": "",
+        "method": "DELETE",
+        "path": "/api/v1/local-awareness/00000000-0000-4000-8000-0000000000b1",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getGeofenceCell",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/geofences",
+        "query": "cell=AUDIT_CELL",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "submitPresenceEvent",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/crowds/presence",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"venue_id\":\"00000000-0000-4000-8000-0000000000d4\",\"event_id\":\"00000000-0000-4000-8000-0000000000ae\",\"boundary_version\":\"AUDIT_BOUNDARY_V\",\"event_type\":\"confirmed_presence\",\"observation_window\":\"2026-12-31T20:55:00Z\",\"accuracy_band\":\"high\"}"
+    },
+    {
+        "operation": "getCommunityPresence",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/crowds/presence",
+        "query": "destination_id=00000000-0000-4000-8000-0000000000d4",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getCrowdConditions",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/crowds/conditions",
+        "query": "destination_id=00000000-0000-4000-8000-0000000000d1&destination_id=00000000-0000-4000-8000-0000000000d2&fetch=cache",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getCrowdConditions",
+        "note": "single destination on demand",
+        "method": "GET",
+        "path": "/api/v1/crowds/conditions",
+        "query": "destination_id=00000000-0000-4000-8000-0000000000d1&fetch=demand",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getTypicalWeek",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/crowds/typical-week",
+        "query": "destination_id=00000000-0000-4000-8000-0000000000d4&fetch=cache",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getCrowdHeatmap",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/crowds/heatmap",
+        "query": "bbox=73.9%2C15%2C74.1%2C15.1",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getCrowdPredictions",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/crowds/predictions",
+        "query": "destination_id=00000000-0000-4000-8000-0000000000d1&day=tomorrow",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getQuietNearby",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/quiet-nearby",
+        "query": "destination_id=00000000-0000-4000-8000-0000000000d1&limit=10&fetch=cache",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getQuietNearby",
+        "note": "point",
+        "method": "GET",
+        "path": "/api/v1/quiet-nearby",
+        "query": "lat=15.047&lon=73.975&radius_m=15000",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "listCrowdAlerts",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/crowd-alerts",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "createCrowdAlert",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/crowd-alerts",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"destination_id\":\"00000000-0000-4000-8000-0000000000d1\",\"trigger_level\":\"high\"}"
+    },
+    {
+        "operation": "deleteCrowdAlert",
+        "note": "",
+        "method": "DELETE",
+        "path": "/api/v1/crowd-alerts/00000000-0000-4000-8000-0000000000c1",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "listMapRegions",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/maps/regions",
+        "query": "q=goa&limit=20",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getMapRegion",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/maps/regions/00000000-0000-4000-8000-0000000000ab",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getMapRegionManifest",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/maps/regions/00000000-0000-4000-8000-0000000000ab/manifest",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getTerrainManifest",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/maps/terrain/manifest",
+        "query": "region_id=00000000-0000-4000-8000-0000000000ab",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "downloadMapFile",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/maps/files/AUDIT_TOKEN",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Authorization",
+            "Connection",
+            "Host",
+            "Range",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getWishlist",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/wishlist",
+        "query": "limit=100",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getWishlist",
+        "note": "since sync",
+        "method": "GET",
+        "path": "/api/v1/wishlist",
+        "query": "since=2020-01-01T00%3A00%3A00Z",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "saveToWishlist",
+        "note": "",
+        "method": "PUT",
+        "path": "/api/v1/wishlist/00000000-0000-4000-8000-0000000000d2",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "removeFromWishlist",
+        "note": "",
+        "method": "DELETE",
+        "path": "/api/v1/wishlist/00000000-0000-4000-8000-0000000000d2",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "createFootprint",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/footprints",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": true,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "Idempotency-Key",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"destination_id\":\"00000000-0000-4000-8000-0000000000d1\",\"current_lat\":15.0469,\"current_lon\":73.975,\"accuracy_m\":12.5,\"observed_at\":\"2026-12-31T20:57:49Z\",\"experience_tags\":[\"peaceful\"],\"review\":\"TEST review\",\"share_with_community\":true,\"sticker_id\":\"beach\",\"photo_upload_id\":\"00000000-0000-4000-8000-0000000000ac\"}"
+    },
+    {
+        "operation": "listMyFootprints",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/footprints",
+        "query": "limit=50",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "updateFootprint",
+        "note": "",
+        "method": "PATCH",
+        "path": "/api/v1/footprints/00000000-0000-4000-8000-0000000000e1",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"review\":null}"
+    },
+    {
+        "operation": "getCommunityFootprints",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/footprints/community",
+        "query": "lat=15.047&lon=73.975&sort=recent&limit=20",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getCommunityFootprintSummary",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/footprints/community/summary",
+        "query": "destination_id=00000000-0000-4000-8000-0000000000d1",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "addFootprintReaction",
+        "note": "",
+        "method": "PUT",
+        "path": "/api/v1/footprints/00000000-0000-4000-8000-0000000000e1/reactions/same_experience",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "removeFootprintReaction",
+        "note": "",
+        "method": "DELETE",
+        "path": "/api/v1/footprints/00000000-0000-4000-8000-0000000000e1/reactions/same_experience",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "flagFootprint",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/footprints/00000000-0000-4000-8000-0000000000e1/flags",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"reason\":\"spam\"}"
+    },
+    {
+        "operation": "deleteFootprint",
+        "note": "",
+        "method": "DELETE",
+        "path": "/api/v1/footprints/00000000-0000-4000-8000-0000000000e2",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "listNotifications",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/notifications",
+        "query": "unread_only=false&limit=50",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "markNotificationRead",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/notifications/00000000-0000-4000-8000-0000000000f1/read",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "markAllNotificationsRead",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/notifications/read-all",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getNotificationPreferences",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/notifications/preferences",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "updateNotificationPreferences",
+        "note": "",
+        "method": "PATCH",
+        "path": "/api/v1/notifications/preferences",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"crowd_alerts\":true,\"quiet_hours_start\":\"22:00\",\"timezone\":\"Asia/Kolkata\"}"
+    },
+    {
+        "operation": "registerPushToken",
+        "note": "",
+        "method": "PUT",
+        "path": "/api/v1/devices/push-token",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"token\":\"tttttttttttttttttttttttttttttttttttttttt\"}"
+    },
+    {
+        "operation": "unregisterPushToken",
+        "note": "",
+        "method": "DELETE",
+        "path": "/api/v1/devices/push-token",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"token\":\"tttttttttttttttttttttttttttttttttttttttt\"}"
+    },
+    {
+        "operation": "getSupportContact",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/support/contact",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "createSupportRequest",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/support",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": true,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "Idempotency-Key",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"category\":\"account\",\"subject\":\"TEST subject\",\"message\":\"TEST message body\",\"app_version\":\"0.1.0\"}"
+    },
+    {
+        "operation": "listPlans",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/plans",
+        "query": "market=IN",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getEntitlements",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/entitlements",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getEntitlementKeys",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/entitlements/keys",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "verifyPurchase",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/billing/verify",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": true,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "Idempotency-Key",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"provider\":\"google_play\",\"kind\":\"subscription\",\"product_id\":\"rova_plus_monthly\",\"purchase_token\":\"AUDIT_PURCHASE_TOKEN\"}"
+    },
+    {
+        "operation": "getRewardCatalogue",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/creators/rewards/catalogue",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "redeemReward",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/creators/rewards/orders",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": true,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "Idempotency-Key",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"code\":\"plus\",\"price\":1000,\"conditions\":\"AUDIT_CONDITIONS\"}"
+    },
+    {
+        "operation": "getCreatorMe",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/creators/me",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "submitCreatorApplication",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/creators/applications",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": true,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "Idempotency-Key",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"full_name\":\"Other Person\",\"contact_email\":\"applicant@example.invalid\",\"instagram_handle\":\"@other\",\"audience_range\":\"under_1k\",\"accepted_terms_version\":\"v1\"}"
+    },
+    {
+        "operation": "listMyCreatorApplications",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/creators/applications",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "withdrawCreatorApplication",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/creators/applications/00000000-0000-4000-8000-0000000000aa/withdraw",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "submitCreatorApplication",
+        "note": "C: production mapper, both handles",
+        "method": "POST",
+        "path": "/api/v1/creators/applications",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": true,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "Idempotency-Key",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"full_name\":\"Other Person\",\"contact_email\":\"applicant@example.invalid\",\"instagram_handle\":\"@trail.goa\",\"x_handle\":\"@trail_goa\",\"audience_range\":\"under_1k\",\"accepted_terms_version\":\"v1\"}"
+    },
+    {
+        "operation": "submitCreatorApplication",
+        "note": "C: production mapper, blank X handle",
+        "method": "POST",
+        "path": "/api/v1/creators/applications",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": true,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "Idempotency-Key",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"full_name\":\"Other Person\",\"contact_email\":\"applicant@example.invalid\",\"instagram_handle\":\"@trail.goa\",\"audience_range\":\"under_1k\",\"accepted_terms_version\":\"v1\"}"
+    },
+    {
+        "operation": "submitCreatorApplication",
+        "note": "C: production mapper, both handles blank",
+        "method": "POST",
+        "path": "/api/v1/creators/applications",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": true,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "Idempotency-Key",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"full_name\":\"Other Person\",\"contact_email\":\"applicant@example.invalid\",\"audience_range\":\"under_1k\",\"accepted_terms_version\":\"v1\"}"
+    },
+    {
+        "operation": "applyReferralCode",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/creators/referrals",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"code\":\"AUDIT_REFERRAL_CODE\"}"
+    },
+    {
+        "operation": "getMyReferrals",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/creators/referrals",
+        "query": "limit=50",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "getRewards",
+        "note": "",
+        "method": "GET",
+        "path": "/api/v1/creators/rewards",
+        "query": "limit=50",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "logout",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/auth/logout",
+        "query": "",
+        "contentType": "",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ]
+    },
+    {
+        "operation": "deleteAccount",
+        "note": "",
+        "method": "POST",
+        "path": "/api/v1/me/delete",
+        "query": "",
+        "contentType": "application/json; charset=utf-8",
+        "hasAuthorization": true,
+        "idempotencyKey": false,
+        "headerNames": [
+            "Accept",
+            "Accept-Encoding",
+            "Authorization",
+            "Connection",
+            "Content-Length",
+            "Content-Type",
+            "Host",
+            "User-Agent",
+            "X-Request-ID"
+        ],
+        "bodyText": "{\"confirm\":\"DELETE\"}"
+    }
+]

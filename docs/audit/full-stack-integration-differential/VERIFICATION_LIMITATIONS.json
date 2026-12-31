@@ -1,0 +1,50 @@
+{
+ "reviewVerdict": "APPROVED",
+ "unresolvedReviewerDisputes": [],
+ "limitations": [
+  "No Android SDK: no Gradle build, unit, instrumentation, lint or device run. All Android conclusions are static or plain-JVM.",
+  "The owner-reported Android build PASS and 1,001 unit tests (0 failures, 8 skipped; excluding :app) are external evidence and were not reproduced. Android unit tests do not prove integration.",
+  "The plain-JVM harness compiles only :core:model, :core:common and :core:network. core:data and feature code on merged trees was never compiled.",
+  "No end-to-end journey was run through the Android app against any backend (0 of 21).",
+  "No deployed environment. Production configuration, sign-in, billing and push were not exercised.",
+  "No paid provider call: BestTime latency and budget behaviour are unmeasured. Redis-backed rate limiting was not exercised.",
+  "The canonical catalogue dump is in a private repository: real catalogue, photo and description counts were not re-measured.",
+  "No seeding, demo seed run or map package build. Migration duration at production scale was not measured.",
+  "gh is not authenticated: PR state comes from git ancestry, and PR descriptions and CI results were not read.",
+  "Legal pages were checked on the public website; their sources are not on main. No brand-gate run for FINDING-2015.",
+  "Creator referrals page 2 on the stack was not executed by investigation C (covered by B and F probes).",
+  "The revalidation step re-checked 36 findings itself; the others rest on the investigations' evidence.",
+  "Line numbers refer to 63bcb0e unless a ref is named. Refs were read on 2027-01-01; later pushes are not covered."
+ ],
+ "stashDefinition": "Addendum 1: the owner's 'local backend stash' is the backend of origin/snapshot/rova-pre-integration-audit b9abaf9 (historical, not authoritative). It was inspected, so no conclusion depends on unavailable code.",
+ "conclusionsThatWouldDifferUnderB9abaf9": [
+  {
+   "id": "FINDING-1003",
+   "note": "b9abaf9's backend has no legacy_coordinate_observations_enabled setting (probe p21 errored with KeyError); prediction behaviour there may differ (B)."
+  },
+  {
+   "id": "FINDING-1005",
+   "note": "b9abaf9's backend has no BestTime module (probe p20 errored: relation besttime_venues does not exist), so the finding would not apply there (B)."
+  },
+  {
+   "id": "FINDING-1007",
+   "note": "b9abaf9's backend has no destination boundary column (probe p18 errored), so the finding would not apply there (B)."
+  },
+  {
+   "id": "FINDING-1010",
+   "note": "b9abaf9's backend has no BestTime integration (module app.domains.crowds.besttime absent), so the finding would not apply there (B)."
+  },
+  {
+   "id": "FINDING-1501",
+   "note": "Under b9abaf9's backend (carries cab2a85 media.discard/remove_file) deletion and photo detachment would be fixed but consent revocation would not: PARTIALLY RESOLVED there (B probe p22 on b9abaf9)."
+  },
+  {
+   "id": "FINDING-7003",
+   "note": "Under b9abaf9's backend (both handles required, platform-specific patterns, contract 0.4.0) the Android form would match the server and this finding would not exist; that backend is historical and not authoritative (Addendum 1)."
+  },
+  {
+   "id": "FINDING-7008",
+   "note": "b9abaf9's backend uses per-platform patterns, so cross-platform links would be rejected there (F); historical only."
+  }
+ ]
+}

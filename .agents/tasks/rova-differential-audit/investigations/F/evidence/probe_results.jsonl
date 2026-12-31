@@ -1,0 +1,82 @@
+{"ref": "main", "probe": "pagination /api/v1/wishlist", "page1": 200, "page2": 500, "page2_code": "internal_error"}
+{"ref": "main", "probe": "pagination /api/v1/footprints", "page1": 200, "page2": 500, "page2_code": "internal_error"}
+{"ref": "main", "probe": "pagination /api/v1/notifications", "page1": 200, "page2": 500, "page2_code": "internal_error"}
+{"ref": "main", "probe": "pagination /api/v1/creators/referrals", "page1": 200, "page2": 500, "page2_code": "internal_error"}
+{"ref": "main", "probe": "pagination /api/v1/creators/rewards", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "main", "probe": "p07 deactivated destination", "footprints_status": 500, "footprints_code": "internal_error"}
+{"ref": "main", "probe": "p10 malformed cursor /api/v1/footprints/community", "cursor": "eyJvIjoiYWIifQ", "status": 500, "code": "internal_error", "has_mode_header": false, "has_request_id_header": false}
+{"ref": "main", "probe": "p10 malformed cursor /api/v1/footprints", "cursor": "eyJ4IjoxfQ", "status": 500, "code": "internal_error", "has_mode_header": false, "has_request_id_header": false}
+{"ref": "main", "probe": "p10 malformed cursor /api/v1/creators/referrals", "cursor": "eyJ4IjoxfQ", "status": 500, "code": "internal_error", "has_mode_header": false, "has_request_id_header": false}
+{"ref": "main", "probe": "p22 photo visibility", "pending_anonymous": 404, "pending_owner": 200, "anonymous_after_revoke": 200, "anonymous_after_delete": 200}
+{"ref": "main", "probe": "p23 creator delete", "status": 200, "creator_application_rows_left": 0}
+{"ref": "main", "probe": "f01 application handles", "case": "instagram_only", "status": 201, "code": null, "stored_instagram": "synthetic.travels", "stored_x": null}
+{"ref": "main", "probe": "f01 application handles", "case": "x_only", "status": 201, "code": null, "stored_instagram": null, "stored_x": "synthetic_x"}
+{"ref": "main", "probe": "f01 application handles", "case": "both", "status": 201, "code": null, "stored_instagram": "synthetic.travels", "stored_x": "synthetic_x"}
+{"ref": "main", "probe": "f01 application handles", "case": "neither", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "main", "probe": "f01 application handles", "case": "both_null", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "main", "probe": "f01 application handles", "case": "both_blank", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "main", "probe": "f02 terms unpublished", "status": 503, "code": "creator_terms_not_published", "programme": {"capacity": 100, "active_creators": 0, "is_full": false, "terms_version": null, "terms_url": null, "trip_threshold": 2500}}
+{"ref": "main", "probe": "f03 points non-creator", "footprint_status": 201, "visibility": "community", "location_verified": true, "rewards_status": 200, "points_balance": 0, "is_creator": false}
+{"ref": "main", "probe": "f04 community anonymity and flag", "feed_status": 200, "items": 1, "item_keys": ["destination", "experience_tags", "helpful_count", "id", "my_reactions", "photo_url", "review", "same_experience_count", "sticker_id", "verified", "visited_on"], "author_name_in_feed": false, "author_id_in_feed": false, "flag_status": 204, "flag_code": null, "flag_anonymous_status": 401}
+{"ref": "main", "probe": "f05 review limits", "create_101": 422, "update_150": 200}
+{"ref": "main", "probe": "f06 duplicates without key", "first": 201, "second": 201, "rows": 2}
+{"ref": "main", "probe": "f07 export creator application", "export_status": 200, "export_keys": ["creator_applications", "crowd_alerts", "entitlements", "footprints", "local_awareness_reports", "notification_preferences", "notifications", "points_ledger", "profile", "purchases", "support_requests", "wishlist"], "application_fields": ["audience_range", "id", "instagram_handle", "status", "submitted_at", "x_handle"], "contact_email_in_export": false, "full_name_in_export": false}
+{"ref": "main", "probe": "f08 referral anonymity", "apply_status": 201, "list_status": 200, "item_keys": ["attributed_at", "converted_at", "status"], "referred_id_in_listing": false, "referred_name_in_listing": false}
+{"ref": "main", "probe": "f09 community summary", "status": 200, "keys": ["destination_id", "footprint_count", "suppressed", "tags"]}
+{"ref": "pr11", "probe": "pagination /api/v1/wishlist", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "pr11", "probe": "pagination /api/v1/footprints", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "pr11", "probe": "pagination /api/v1/notifications", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "pr11", "probe": "pagination /api/v1/creators/referrals", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "pr11", "probe": "pagination /api/v1/creators/rewards", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "pr11", "probe": "p07 deactivated destination", "footprints_status": 500, "footprints_code": "internal_error"}
+{"ref": "pr11", "probe": "p10 malformed cursor /api/v1/footprints/community", "cursor": "eyJvIjoiYWIifQ", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"ref": "pr11", "probe": "p10 malformed cursor /api/v1/footprints", "cursor": "eyJ4IjoxfQ", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"ref": "pr11", "probe": "p10 malformed cursor /api/v1/creators/referrals", "cursor": "eyJ4IjoxfQ", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"ref": "pr11", "probe": "p22 photo visibility", "pending_anonymous": 404, "pending_owner": 200, "anonymous_after_revoke": 200, "anonymous_after_delete": 200}
+{"ref": "pr11", "probe": "p23 creator delete", "status": 200, "creator_application_rows_left": 0}
+{"ref": "pr11", "probe": "f01 application handles", "case": "instagram_only", "status": 201, "code": null, "stored_instagram": "synthetic.travels", "stored_x": null}
+{"ref": "pr11", "probe": "f01 application handles", "case": "x_only", "status": 201, "code": null, "stored_instagram": null, "stored_x": "synthetic_x"}
+{"ref": "pr11", "probe": "f01 application handles", "case": "both", "status": 201, "code": null, "stored_instagram": "synthetic.travels", "stored_x": "synthetic_x"}
+{"ref": "pr11", "probe": "f01 application handles", "case": "neither", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "pr11", "probe": "f01 application handles", "case": "both_null", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "pr11", "probe": "f01 application handles", "case": "both_blank", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "pr11", "probe": "f02 terms unpublished", "status": 503, "code": "creator_terms_not_published", "programme": {"capacity": 100, "active_creators": 0, "is_full": false, "terms_version": null, "terms_url": null, "trip_threshold": 2500}}
+{"ref": "pr11", "probe": "f03 points non-creator", "footprint_status": 201, "visibility": "community", "location_verified": true, "rewards_status": 200, "points_balance": 0, "is_creator": false}
+{"ref": "pr11", "probe": "f04 community anonymity and flag", "feed_status": 200, "items": 1, "item_keys": ["destination", "experience_tags", "helpful_count", "id", "my_reactions", "photo_url", "review", "same_experience_count", "sticker_id", "verified", "visited_on"], "author_name_in_feed": false, "author_id_in_feed": false, "flag_status": 204, "flag_code": null, "flag_anonymous_status": 401}
+{"ref": "pr11", "probe": "f05 review limits", "create_101": 422, "update_150": 200}
+{"ref": "pr11", "probe": "f06 duplicates without key", "first": 201, "second": 201, "rows": 2}
+{"ref": "pr11", "probe": "f07 export creator application", "export_status": 200, "export_keys": ["creator_applications", "crowd_alerts", "entitlements", "footprints", "local_awareness_reports", "notification_preferences", "notifications", "points_ledger", "profile", "purchases", "support_requests", "wishlist"], "application_fields": ["audience_range", "id", "instagram_handle", "status", "submitted_at", "x_handle"], "contact_email_in_export": false, "full_name_in_export": false}
+{"ref": "pr11", "probe": "f08 referral anonymity", "apply_status": 201, "list_status": 200, "item_keys": ["attributed_at", "converted_at", "status"], "referred_id_in_listing": false, "referred_name_in_listing": false}
+{"ref": "pr11", "probe": "f09 community summary", "status": 200, "keys": ["destination_id", "footprint_count", "suppressed", "tags"]}
+{"ref": "pr15", "probe": "pagination /api/v1/wishlist", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "pr15", "probe": "pagination /api/v1/footprints", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "pr15", "probe": "pagination /api/v1/notifications", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "pr15", "probe": "pagination /api/v1/creators/referrals", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "pr15", "probe": "pagination /api/v1/creators/rewards", "page1": 200, "page2": 200, "page2_code": null}
+{"ref": "pr15", "probe": "p07 deactivated destination", "footprints_status": 500, "footprints_code": "internal_error"}
+{"ref": "pr15", "probe": "p10 malformed cursor /api/v1/footprints/community", "cursor": "eyJvIjoiYWIifQ", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"ref": "pr15", "probe": "p10 malformed cursor /api/v1/footprints", "cursor": "eyJ4IjoxfQ", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"ref": "pr15", "probe": "p10 malformed cursor /api/v1/creators/referrals", "cursor": "eyJ4IjoxfQ", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"ref": "pr15", "probe": "p22 photo visibility", "pending_anonymous": 404, "pending_owner": 200, "anonymous_after_revoke": 200, "anonymous_after_delete": 200}
+{"ref": "pr15", "probe": "p23 creator delete", "status": 200, "creator_application_rows_left": 0}
+{"ref": "pr15", "probe": "f01 application handles", "case": "instagram_only", "status": 201, "code": null, "stored_instagram": "synthetic.travels", "stored_x": null}
+{"ref": "pr15", "probe": "f01 application handles", "case": "x_only", "status": 201, "code": null, "stored_instagram": null, "stored_x": "synthetic_x"}
+{"ref": "pr15", "probe": "f01 application handles", "case": "both", "status": 201, "code": null, "stored_instagram": "synthetic.travels", "stored_x": "synthetic_x"}
+{"ref": "pr15", "probe": "f01 application handles", "case": "neither", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "pr15", "probe": "f01 application handles", "case": "both_null", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "pr15", "probe": "f01 application handles", "case": "both_blank", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "pr15", "probe": "f02 terms unpublished", "status": 503, "code": "creator_terms_not_published", "programme": {"capacity": 100, "active_creators": 0, "is_full": false, "terms_version": null, "terms_url": null, "trip_threshold": 2500}}
+{"ref": "pr15", "probe": "f03 points non-creator", "footprint_status": 201, "visibility": "community", "location_verified": true, "rewards_status": 200, "points_balance": 0, "is_creator": false}
+{"ref": "pr15", "probe": "f04 community anonymity and flag", "feed_status": 200, "items": 1, "item_keys": ["destination", "experience_tags", "helpful_count", "id", "my_reactions", "photo_url", "review", "same_experience_count", "sticker_id", "verified", "visited_on"], "author_name_in_feed": false, "author_id_in_feed": false, "flag_status": 204, "flag_code": null, "flag_anonymous_status": 401}
+{"ref": "pr15", "probe": "f05 review limits", "create_101": 422, "update_150": 200}
+{"ref": "pr15", "probe": "f06 duplicates without key", "first": 201, "second": 201, "rows": 2}
+{"ref": "pr15", "probe": "f07 export creator application", "export_status": 200, "export_keys": ["creator_applications", "crowd_alerts", "entitlements", "footprints", "local_awareness_reports", "notification_preferences", "notifications", "points_ledger", "profile", "purchases", "support_requests", "wishlist"], "application_fields": ["audience_range", "id", "instagram_handle", "status", "submitted_at", "x_handle"], "contact_email_in_export": false, "full_name_in_export": false}
+{"ref": "pr15", "probe": "f08 referral anonymity", "apply_status": 201, "list_status": 200, "item_keys": ["attributed_at", "converted_at", "status"], "referred_id_in_listing": false, "referred_name_in_listing": false}
+{"ref": "pr15", "probe": "f09 community summary", "status": 200, "keys": ["destination_id", "footprint_count", "suppressed", "tags"]}
+{"ref": "snapshot", "probe": "f01 application handles", "case": "instagram_only", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "snapshot", "probe": "f01 application handles", "case": "x_only", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "snapshot", "probe": "f01 application handles", "case": "both", "status": 201, "code": null, "stored_instagram": "synthetic.travels", "stored_x": "synthetic_x"}
+{"ref": "snapshot", "probe": "f01 application handles", "case": "neither", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "snapshot", "probe": "f01 application handles", "case": "both_null", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "snapshot", "probe": "f01 application handles", "case": "both_blank", "status": 422, "code": "validation_failed", "stored_instagram": null, "stored_x": null}
+{"ref": "snapshot", "probe": "f02 terms unpublished", "status": 503, "code": "creator_terms_not_published", "programme": {"capacity": 100, "active_creators": 0, "is_full": false, "terms_version": null, "terms_url": null, "trip_threshold": 2500}}

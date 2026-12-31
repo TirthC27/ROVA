@@ -1,0 +1,146 @@
+[
+ {
+  "id": "NEW-D-001",
+  "title": "Migration 0016 SQL function and its Python twin round .5 busyness values differently",
+  "affectedFeature": [
+   "FEAT-006",
+   "FEAT-012"
+  ],
+  "affectedJourney": [],
+  "layer": [
+   "database",
+   "backend-service"
+  ],
+  "severity": "P3",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "RUNTIME VERIFIED",
+  "paths": [
+   "backend/migrations/versions/20261229_0016_besttime_week_hours.py",
+   "backend/app/domains/crowds/besttime/read.py",
+   "backend/tests/besttime/test_week_hours.py",
+   "backend/app/domains/crowds/besttime/client.py"
+  ],
+  "lineNumbers": [
+   {
+    "path": "backend/migrations/versions/20261229_0016_besttime_week_hours.py",
+    "start": 39,
+    "end": 39
+   },
+   {
+    "path": "backend/app/domains/crowds/besttime/read.py",
+    "start": 72,
+    "end": 93
+   },
+   {
+    "path": "backend/tests/besttime/test_week_hours.py",
+    "start": 36,
+    "end": 36
+   },
+   {
+    "path": "backend/app/domains/crowds/besttime/client.py",
+    "start": 219,
+    "end": 219
+   }
+  ],
+  "symbol": [
+   "besttime_week_hours(jsonb)",
+   "read.week_hours_from_json"
+  ],
+  "expectedBehaviour": "The read.py docstring says the Python function is the twin of the SQL function and that a test keeps them identical, so both should give the same 168 cells for every stored week.",
+  "observedBehaviour": "On refs a3d7320 (#14) and 68cbe70 (#15), with a synthetic week whose hour values are 0.5, 1.5, 2.5 and 3.5, the trigger stored [1, 2, 3, 4] and week_hours_from_json returned [0, 2, 2, 4]. The cells differed at indices 0, 2, 24, 26, 48 and 50 (TEST-D-006). The twin test covers 12.6, but no value ending in .5.",
+  "rootCause": "PostgreSQL round(numeric) rounds half away from zero. Python round() rounds half to even.",
+  "userImpact": "None today. The BestTime parser accepts only integers from 0 to 100 (client.py:219, _int), so stored weeks never contain fractions. The difference would only matter if a future writer stored fractional values: an object built in memory would then report a different typical busyness from one read from the database.",
+  "technicalImpact": "The SQL and Python implementations are less equivalent than their documentation claims, and the twin test cannot detect the gap.",
+  "dataIntegrityImpact": "NONE (current writers store integers only)",
+  "performanceImpact": "NONE",
+  "infraCostImpact": "NONE",
+  "dependencies": [
+   "PR #14 (migration 0016)",
+   "PR #15 (edits 0016)"
+  ],
+  "recommendedResolution": "Pick one rounding rule. For example, use floor(x + 0.5) in Python, or document that only integers are accepted. Add a .5 case to test_week_hours.py.",
+  "alternativeResolution": "Reject non-integer cells in both implementations, returning NULL as for strings.",
+  "recommendedOwner": "backend",
+  "regressionTests": [
+   "test_week_hours: cells 0.5, 1.5, 2.5 give identical SQL and Python output"
+  ],
+  "acceptanceCriteria": [
+   "besttime_week_hours(w) equals week_hours_from_json(w) for weeks containing .5 values"
+  ],
+  "complexity": "S",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "baselineApplicability": {
+   "A_main": "not present (no migration 0016)",
+   "B_stack_68cbe70": "present"
+  }
+ },
+ {
+  "id": "NEW-D-002",
+  "title": "Migration 0016 as shipped in PR #14 cannot be re-run after an interrupted backfill; PR #15 fixes it by editing the same revision",
+  "affectedFeature": [
+   "FEAT-006"
+  ],
+  "affectedJourney": [],
+  "layer": [
+   "database",
+   "infrastructure"
+  ],
+  "severity": "P3",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "RUNTIME VERIFIED",
+  "paths": [
+   "backend/migrations/versions/20261229_0016_besttime_week_hours.py"
+  ],
+  "lineNumbers": [
+   {
+    "path": "backend/migrations/versions/20261229_0016_besttime_week_hours.py",
+    "start": 76,
+    "end": 95,
+    "ref": "a3d7320 (#14)"
+   },
+   {
+    "path": "backend/migrations/versions/20261229_0016_besttime_week_hours.py",
+    "start": 76,
+    "end": 98,
+    "ref": "68cbe70 (#15)"
+   }
+  ],
+  "symbol": [
+   "upgrade",
+   "downgrade",
+   "BACKFILL"
+  ],
+  "expectedBehaviour": "The migration's backfill runs in an autocommit block after the DDL has committed, so an interruption leaves the DDL applied while alembic_version still says 0015. Re-running the upgrade should then resume the backfill.",
+  "observedBehaviour": "With #14's file (a3d7320), after 'alembic upgrade head', 'alembic stamp 0015' and 'alembic upgrade 0016', the upgrade failed with DuplicateFunctionError: function \"besttime_week_hours\" already exists with same argument types. The database stayed at 0015 (TEST-D-006, TEST-D-007). With #15's file (68cbe70), the same sequence passed with rc 0 and all rows backfilled. #15 achieves this by editing revision 0016 in place (CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS, DROP TRIGGER IF EXISTS).",
+  "rootCause": "#14 used CREATE FUNCTION, ADD COLUMN and CREATE TRIGGER without guards, even though its own docstring describes a backfill that commits separately from the DDL. #15 changed an already published revision instead of adding a new one.",
+  "userImpact": "None for users. An operator who deploys #14 on its own and is interrupted during the backfill gets a failed upgrade and has to repair it manually (drop the objects or stamp 0016 and re-run the backfill).",
+  "technicalImpact": "A database migrated with #14's 0016 is not touched again when #15's version is deployed, because the revision is already stamped. The schema result is the same, so this has no runtime effect.",
+  "dataIntegrityImpact": "NONE",
+  "performanceImpact": "NONE",
+  "infraCostImpact": "NONE",
+  "dependencies": [
+   "PR #14",
+   "PR #15",
+   "merge sequence"
+  ],
+  "recommendedResolution": "Merge and deploy #14 and #15 together, or at least never run #14's 0016 on a non-empty production database before #15 is merged.",
+  "alternativeResolution": "Move the guards into #14's commit before merging, so that revision 0016 never changes after it is merged.",
+  "recommendedOwner": "backend",
+  "regressionTests": [
+   "Migration test: stamp 0015 after a completed 0016, then upgrade 0016 again: rc 0"
+  ],
+  "acceptanceCriteria": [
+   "The 0016 that is merged to main is re-runnable"
+  ],
+  "complexity": "S",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "baselineApplicability": {
+   "A_main": "not present",
+   "B_stack_68cbe70": "already fixed at the stack head; the risk exists only if #14 is deployed alone"
+  }
+ }
+]

@@ -1,0 +1,23 @@
+{"probe": "pagination /api/v1/wishlist", "page1": 200, "page2": 200, "page2_code": null}
+{"probe": "pagination /api/v1/footprints", "page1": 200, "page2": 200, "page2_code": null}
+{"probe": "pagination /api/v1/notifications", "page1": 200, "page2": 200, "page2_code": null}
+{"probe": "pagination /api/v1/creators/referrals", "page1": 200, "page2": 200, "page2_code": null}
+{"probe": "pagination /api/v1/creators/rewards", "page1": 200, "page2": 200, "page2_code": null}
+{"probe": "p07 deactivated destination", "footprints_status": 500, "footprints_body": {"code": "internal_error", "message": "An unexpected error occurred.", "request_id": "b77f0bcc45674d8cac82376e27a4e5da", "field_errors": null}, "wishlist_status": 200, "wishlist_items": [{"destination_id": "943e4007-b84f-41ae-8bf2-45ed28d1602f", "saved": true, "updated_at": "2026-12-31T21:32:16.353165Z", "destination": null}]}
+{"probe": "p09 cross-venue relative comparison", "verification": "verified_quieter", "reasons": [{"code": "less_crowded", "text": "Low crowd now vs moderate at your selected place"}, {"code": "nearby", "text": "1.3 km away"}], "availability": "available"}
+{"probe": "p10 malformed cursor /api/v1/search", "cursor": "eyJ4IjoxfQ", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"probe": "p10 malformed cursor /api/v1/search", "cursor": "eyJvIjotNX0", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"probe": "p10 malformed cursor /api/v1/destinations", "cursor": "eyJkIjoiYWJjIiwiaWQiOiJ4In0", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"probe": "p10 malformed cursor /api/v1/footprints/community", "cursor": "eyJvIjoiYWIifQ", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"probe": "p10 malformed cursor /api/v1/wishlist", "cursor": "eyJ4IjoxfQ", "status": 400, "code": "invalid_cursor", "has_mode_header": true, "has_request_id_header": true}
+{"probe": "p11 search pagination", "returned": 5, "unique": 4, "total": 5, "nearest_returned": false, "sequence": [["Palolem Bay", 0.9667], ["Palolem Bay", 0.9667], ["Palolem Bay", 0.9667], ["Palolem Bay", 0.9667], ["Palolem Bay", 0.9667]]}
+{"probe": "p14 unknown destination_id", "status": 500, "code": "internal_error"}
+{"probe": "p15 export keys", "keys": ["creator_applications", "crowd_alerts", "entitlements", "footprints", "local_awareness_reports", "notification_preferences", "notifications", "points_ledger", "profile", "purchases", "support_requests", "wishlist"]}
+{"probe": "p16 refresh retry", "first": 200, "retry": 401, "retry_code": "refresh_token_reused", "new_access_after_retry": 401, "new_access_code": "session_revoked"}
+{"probe": "p17 admin input", "null_patch": 500, "unknown_user_grant": 500}
+{"probe": "p18 footprint inside polygon", "status": 201, "location_verified": false}
+{"probe": "p19 anonymous demand fetch", "status": 200, "fake_provider_calls": []}
+{"probe": "p20 alert from provider_live", "published_status": "estimated", "level": "low", "basis": "provider_live", "alerts_created": 0}
+{"probe": "p21 legacy observations default", "default": false}
+{"probe": "p22 photo visibility", "anonymous_after_revoke": 200, "anonymous_after_delete": 200, "cache": "public, max-age=86400"}
+{"probe": "p23 creator delete", "status": 200}

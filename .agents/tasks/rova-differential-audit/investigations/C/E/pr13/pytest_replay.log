@@ -1,0 +1,91 @@
+replayed 88
+200 ACCEPTED signInWithGoogle   
+200 ACCEPTED refreshSession   
+404 BUSINESS_RULE_OR_STATE signInDemo  demo_mode_disabled 
+200 ACCEPTED getEnvironment   
+201 ACCEPTED uploadPhoto   
+200 ACCEPTED getPhoto   
+200 ACCEPTED getLocationAuthorization   
+422 BUSINESS_RULE_OR_STATE setLocationAuthorization app setup/privacy flow version disclosure_version_outdated 
+200 ACCEPTED setLocationAuthorization venue presence flow (server required version)  
+200 ACCEPTED getMe   
+200 ACCEPTED updateMe   
+200 ACCEPTED getPreferences   
+200 ACCEPTED updatePreferences   
+200 ACCEPTED updatePreferences explicit null clears travel_theme  
+200 ACCEPTED setConsent   
+200 ACCEPTED exportMyData   
+200 ACCEPTED getExplore   
+200 ACCEPTED getExplore manual area  
+200 ACCEPTED getHiddenGems   
+200 ACCEPTED listDestinations   
+200 ACCEPTED listDestinations viewport bbox  
+200 ACCEPTED getDestinationBoundary   
+200 ACCEPTED getDestination   
+200 ACCEPTED search   
+200 ACCEPTED getLocalAwareness   
+201 ACCEPTED createLocalAwarenessReport   
+200 ACCEPTED voteLocalAwareness   
+200 ACCEPTED unvoteLocalAwareness   
+204 ACCEPTED flagLocalAwareness   
+204 ACCEPTED deleteLocalAwarenessReport   
+200 ACCEPTED getGeofenceCell   
+200 ACCEPTED submitPresenceEvent   
+200 ACCEPTED getCommunityPresence   
+200 ACCEPTED getCrowdConditions   
+200 ACCEPTED getCrowdConditions single destination on demand  
+200 ACCEPTED getTypicalWeek   
+200 ACCEPTED getCrowdHeatmap   
+200 ACCEPTED getCrowdPredictions   
+200 ACCEPTED getQuietNearby   
+200 ACCEPTED getQuietNearby point  
+200 ACCEPTED listCrowdAlerts   
+201 ACCEPTED createCrowdAlert   
+204 ACCEPTED deleteCrowdAlert   
+200 ACCEPTED listMapRegions   
+200 ACCEPTED getMapRegion   
+200 ACCEPTED getMapRegionManifest   
+200 ACCEPTED getTerrainManifest   
+206 ACCEPTED downloadMapFile   
+200 ACCEPTED getWishlist   
+200 ACCEPTED getWishlist since sync  
+200 ACCEPTED saveToWishlist   
+204 ACCEPTED removeFromWishlist   
+201 ACCEPTED createFootprint   
+200 ACCEPTED listMyFootprints   
+200 ACCEPTED updateFootprint   
+200 ACCEPTED getCommunityFootprints   
+200 ACCEPTED getCommunityFootprintSummary   
+200 ACCEPTED addFootprintReaction   
+200 ACCEPTED removeFootprintReaction   
+204 ACCEPTED flagFootprint   
+204 ACCEPTED deleteFootprint   
+200 ACCEPTED listNotifications   
+204 ACCEPTED markNotificationRead   
+204 ACCEPTED markAllNotificationsRead   
+200 ACCEPTED getNotificationPreferences   
+200 ACCEPTED updateNotificationPreferences   
+204 ACCEPTED registerPushToken   
+204 ACCEPTED unregisterPushToken   
+200 ACCEPTED getSupportContact   
+201 ACCEPTED createSupportRequest   
+200 ACCEPTED listPlans   
+200 ACCEPTED getEntitlements   
+200 ACCEPTED getEntitlementKeys   
+200 ACCEPTED verifyPurchase   
+200 ACCEPTED getRewardCatalogue   
+200 ACCEPTED redeemReward   
+200 ACCEPTED getCreatorMe   
+201 ACCEPTED submitCreatorApplication   
+200 ACCEPTED listMyCreatorApplications   
+200 ACCEPTED withdrawCreatorApplication   
+201 ACCEPTED submitCreatorApplication C: production mapper, both handles  
+409 BUSINESS_RULE_OR_STATE submitCreatorApplication C: production mapper, blank X handle application_exists 
+422 REQUEST_SCHEMA_REJECTED submitCreatorApplication C: production mapper, both handles blank validation_failed [{"field": "request", "code": "value_error", "message": "Value error, At least one social profile is required."}]
+422 BUSINESS_RULE_OR_STATE applyReferralCode  already_subscribed 
+403 BUSINESS_RULE_OR_STATE getMyReferrals  not_a_creator 
+200 ACCEPTED getRewards   
+204 ACCEPTED logout   
+200 ACCEPTED deleteAccount   
+.
+1 passed in 9.76s

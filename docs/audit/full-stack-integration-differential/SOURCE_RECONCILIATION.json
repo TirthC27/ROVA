@@ -1,0 +1,60 @@
+{
+ "originMain": "63bcb0e525d6ff1c9c148ea19a058875fc01ead7",
+ "mainParents": [
+  "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+  "930211105564307c1bc9c953f22076c7e9d96aa0"
+ ],
+ "pullRequests": [
+  {
+   "pr": 11,
+   "branch": "fix/sprint4-5-validation-defects",
+   "sha": "01591766666ec505863aa6c17e4ec2107327f310",
+   "merged": false,
+   "contract": "0.12.0",
+   "minSdk": 26
+  },
+  {
+   "pr": 12,
+   "branch": "docs/backend-architecture-audit",
+   "sha": "00106ad21929d070528bd3a50ec598d6e41bb971",
+   "merged": false,
+   "contract": null,
+   "minSdk": null
+  },
+  {
+   "pr": 13,
+   "branch": "backend/p0-connection-lifecycle",
+   "sha": "2d9e6a3be0fac2ec48547545c4093f94f31e2847",
+   "merged": false,
+   "contract": "0.12.0",
+   "minSdk": 26
+  },
+  {
+   "pr": 14,
+   "branch": "backend/perf-batch2",
+   "sha": "a3d73203371a510a58e9de069fb4e3c9dd10beea",
+   "merged": false,
+   "contract": "0.13.0",
+   "minSdk": 26
+  },
+  {
+   "pr": 15,
+   "branch": "backend/perf-batch3",
+   "sha": "68cbe7066c9447a27caf8f0f661b6d67c69d3500",
+   "merged": false,
+   "contract": "0.14.0",
+   "minSdk": 26
+  }
+ ],
+ "snapshot": {
+  "sha": "b9abaf998bfbf47975dfe195301a2f554248bf9d",
+  "contract": "0.4.0",
+  "minSdk": 33
+ },
+ "contractOnMain": {
+  "version": "0.11.0",
+  "matchesAndroidPin": true
+ },
+ "minSdkOnMain": 33,
+ "source": ".agents/tasks/rova-differential-audit/setup/SOURCE_STATE.md"
+}

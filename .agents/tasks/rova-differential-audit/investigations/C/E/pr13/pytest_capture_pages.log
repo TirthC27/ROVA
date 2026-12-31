@@ -1,0 +1,11 @@
+captured 144 errors 0
+.{"documentedVersion": "0.12.0", "generatedVersion": "0.12.0", "differences": []}
+{'operation': 'getWishlist', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'listMyFootprints', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'listNotifications', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'getCommunityFootprints', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'getLocalAwareness', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'listDestinations', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'search', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+.
+2 passed in 12.54s

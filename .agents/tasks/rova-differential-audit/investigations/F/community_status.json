@@ -1,0 +1,342 @@
+{
+ "investigation": "F",
+ "refs": {
+  "android_main": "63bcb0e",
+  "baseline_a_backend": "63bcb0e (0.11.0)",
+  "baseline_b_backend": "68cbe70 (0.14.0, #11->#13->#14->#15)",
+  "historical": "b9abaf9 (owner local backend, contract labelled 0.4.0, not authoritative)"
+ },
+ "note": "Android was not built or run (no Android SDK). Android statuses are static. Backend runtime statuses come from scratch probes on disposable PostgreSQL 16.10/PostGIS 3.4 with synthetic fixtures.",
+ "capabilities": [
+  {
+   "capability": "Creator Programme overview (GET /creators/me)",
+   "feature_ids": [
+    "FEAT-021"
+   ],
+   "android_ui": "PRESENT AND WIRED (CreatorScreens.kt, CreatorViewModels.kt overview())",
+   "backend_endpoint": "main (unchanged on #11..#15)",
+   "contract": "0.11.0..0.14.0: getCreatorMe; CreatorMeDto matches",
+   "privacy_permissions": "CurrentUser; returns only the caller's own application and creator row",
+   "end_to_end_status": "IMPLEMENTED BUT UNVERIFIED (Android not executed)",
+   "runtime": "backend: f02 200 programme block on main/#11/#15",
+   "findings": [
+    "FINDING-1024"
+   ],
+   "baseline_a": "IMPLEMENTED BUT UNVERIFIED",
+   "baseline_b": "IMPLEMENTED BUT UNVERIFIED"
+  },
+  {
+   "capability": "Creator application submit with social handles (POST /creators/applications)",
+   "feature_ids": [
+    "FEAT-021"
+   ],
+   "android_ui": "PRESENT AND WIRED (new multi-stage form: CreatorApplication.kt, CreatorApplicationFields.kt, CreatorApplicationReview.kt). Form requires BOTH Instagram and X (CreatorViewModels.kt:131-151; strings.xml:48 'Both profiles are required').",
+   "backend_endpoint": "main, #11, #13, #14, #15: both handles optional, at least one required (_one_social). b9abaf9 (historical): both required with platform-specific patterns.",
+   "contract": "0.11.0..0.14.0: instagram_handle and x_handle anyOf string|null, not required; ApplicationCreateDto (String? = null) and mapper (blank -> null, 5f7bb2b) conform. b9abaf9 contract: both required.",
+   "privacy_permissions": "CurrentUser + Idempotency-Key; handles, full_name, contact_email stored in creator_applications (CASCADE on account deletion, p23 0 rows left); export returns the handles but not full_name/contact_email (NEW-F-002); DTO toString redacts.",
+   "end_to_end_status": "BLOCKED BY CONFIGURATION in live: every submission returns 503 creator_terms_not_published until the owner publishes terms (runtime f02, all refs). With terms published: backend accepts IG-only, X-only and both (201); Android only lets users send both (NEW-F-001). Every value the Android form accepts is accepted by the backend on main/#11/#15 (handle corpus: 0 Android-accepted values rejected after trim).",
+   "runtime": "f01, f02, handle corpus (26 values x 2 fields) on main/#11/#15/b9abaf9",
+   "findings": [
+    "FINDING-1024",
+    "NEW-F-001",
+    "NEW-F-002",
+    "NEW-F-003"
+   ],
+   "baseline_a": "PARTIALLY INTEGRATED",
+   "baseline_b": "PARTIALLY INTEGRATED"
+  },
+  {
+   "capability": "List / withdraw my applications",
+   "feature_ids": [
+    "FEAT-021"
+   ],
+   "android_ui": "Withdraw wired (CreatorProgramViewModel.withdraw); list (applications()) has no feature caller, latest application comes from /creators/me",
+   "backend_endpoint": "main (unchanged on stack)",
+   "contract": "0.11.0..0.14.0",
+   "privacy_permissions": "owner-only (404 for others' ids)",
+   "end_to_end_status": "IMPLEMENTED BUT UNVERIFIED",
+   "runtime": "not executed",
+   "findings": [],
+   "baseline_a": "IMPLEMENTED BUT UNVERIFIED",
+   "baseline_b": "IMPLEMENTED BUT UNVERIFIED"
+  },
+  {
+   "capability": "Creator dashboard: referral statistics (GET /creators/referrals) and rewards (GET /creators/rewards)",
+   "feature_ids": [
+    "FEAT-021",
+    "FEAT-2017"
+   ],
+   "android_ui": "PRESENT AND WIRED (CreatorViewModels.dashboard(); share code via ACTION_SEND, CreatorScreens.kt:245)",
+   "backend_endpoint": "main; page-2 fix in #11",
+   "contract": "0.11.0..0.14.0 (invalid_cursor 400 undeclared)",
+   "privacy_permissions": "Referred users never identified: items carry only status/attributed_at/converted_at (runtime f08)",
+   "end_to_end_status": "Baseline A: BROKEN beyond page 1 (referrals page 2 = 500). Baseline B: page 2 = 200.",
+   "runtime": "p04, p05, f08",
+   "findings": [
+    "FINDING-1000",
+    "FINDING-1013"
+   ],
+   "baseline_a": "BROKEN INTEGRATION",
+   "baseline_b": "IMPLEMENTED BUT UNVERIFIED"
+  },
+  {
+   "capability": "Referral code entry by a new user (POST /creators/referrals)",
+   "feature_ids": [
+    "FEAT-2009"
+   ],
+   "android_ui": "MISSING (repository method only; no screen, no sign-in field, no deep link)",
+   "backend_endpoint": "main (unchanged on stack)",
+   "contract": "0.11.0..0.14.0",
+   "privacy_permissions": "CurrentUser; per-user 5/day limit",
+   "end_to_end_status": "FRONTEND MISSING",
+   "runtime": "f08 201 on main/#11/#15",
+   "findings": [
+    "FINDING-2002",
+    "FINDING-2504",
+    "FINDING-2003"
+   ],
+   "baseline_a": "FRONTEND MISSING",
+   "baseline_b": "FRONTEND MISSING"
+  },
+  {
+   "capability": "Referral conversion and creator points",
+   "feature_ids": [
+    "FEAT-2009",
+    "FEAT-2017"
+   ],
+   "android_ui": "Copy promises points to all users (Explore cards, '1 FP per footprint')",
+   "backend_endpoint": "main: points only for active creators; conversion needs verified Play purchase",
+   "contract": "0.11.0..0.14.0",
+   "privacy_permissions": "n/a",
+   "end_to_end_status": "EXTERNAL DEPENDENCY BLOCKED (live billing unconfigured) and misleading copy",
+   "runtime": "f03: non-creator footprint earns 0 points",
+   "findings": [
+    "FINDING-5500",
+    "FINDING-5502"
+   ],
+   "baseline_a": "BROKEN INTEGRATION",
+   "baseline_b": "BROKEN INTEGRATION"
+  },
+  {
+   "capability": "Reward catalogue and redemption (photo book)",
+   "feature_ids": [
+    "FEAT-2017"
+   ],
+   "android_ui": "PRESENT AND WIRED (RewardViewModel calls the API service directly, no repository)",
+   "backend_endpoint": "main",
+   "contract": "0.11.0..0.14.0 (422 declared as HTTPValidationError, FINDING-1020)",
+   "privacy_permissions": "shipping address in reward orders, absent from export (FINDING-1009, outside F)",
+   "end_to_end_status": "IMPLEMENTED BUT UNVERIFIED",
+   "runtime": "existing suite tests/test_reward_catalogue.py passed on main/#11/#15",
+   "findings": [
+    "FINDING-538",
+    "FINDING-530"
+   ],
+   "baseline_a": "IMPLEMENTED BUT UNVERIFIED",
+   "baseline_b": "IMPLEMENTED BUT UNVERIFIED"
+  },
+  {
+   "capability": "Community Footprints feed (GET /footprints/community) and detail",
+   "feature_ids": [
+    "FEAT-010"
+   ],
+   "android_ui": "PRESENT AND WIRED (FootprintScreens.kt, new FootprintPostcard.kt); detail only for already-loaded items",
+   "backend_endpoint": "main; malformed-cursor 400 in #11",
+   "contract": "0.11.0..0.14.0; no GET by id",
+   "privacy_permissions": "Anonymous: no author name or id in feed (runtime f04); optional sign-in declared only from 0.12.0 (#11)",
+   "end_to_end_status": "IMPLEMENTED BUT UNVERIFIED; empty for first users (FINDING-3001); deep links fail when not loaded (FINDING-526)",
+   "runtime": "f04",
+   "findings": [
+    "FINDING-508",
+    "FINDING-526",
+    "FINDING-3001",
+    "FINDING-521",
+    "FINDING-522",
+    "FINDING-2507",
+    "FINDING-3502"
+   ],
+   "baseline_a": "PARTIALLY INTEGRATED",
+   "baseline_b": "PARTIALLY INTEGRATED"
+  },
+  {
+   "capability": "My footprints: create, list, edit, delete",
+   "feature_ids": [
+    "FEAT-010",
+    "FEAT-014"
+   ],
+   "android_ui": "PRESENT AND WIRED (LeaveFootprintViewModel, Profile mine())",
+   "backend_endpoint": "main; page-2 fix in #11",
+   "contract": "0.11.0..0.14.0; review limit 100 create / 200 update",
+   "privacy_permissions": "device fix sent once, not stored; community_sharing consent required to share (pending-b13 version)",
+   "end_to_end_status": "Baseline A: BROKEN beyond page 1 and after any visited destination is deactivated. Baseline B: pagination fixed, deactivation still 500.",
+   "runtime": "p02, p07, f05, f06",
+   "findings": [
+    "FINDING-1000",
+    "FINDING-1001",
+    "FINDING-1007",
+    "FINDING-1021",
+    "FINDING-1511",
+    "FINDING-4505",
+    "FINDING-4513",
+    "FINDING-532",
+    "FINDING-4509",
+    "FINDING-503"
+   ],
+   "baseline_a": "BROKEN INTEGRATION",
+   "baseline_b": "BROKEN INTEGRATION"
+  },
+  {
+   "capability": "Footprint reactions (same experience / helpful)",
+   "feature_ids": [
+    "FEAT-010"
+   ],
+   "android_ui": "PRESENT AND WIRED (FootprintScreens.kt, FootprintViewModels.kt)",
+   "backend_endpoint": "main",
+   "contract": "0.11.0..0.14.0",
+   "privacy_permissions": "CurrentUser; counters not recomputed on account deletion (FINDING-1510)",
+   "end_to_end_status": "IMPLEMENTED BUT UNVERIFIED",
+   "runtime": "existing suite test_engagement passed",
+   "findings": [
+    "FINDING-1510"
+   ],
+   "baseline_a": "IMPLEMENTED BUT UNVERIFIED",
+   "baseline_b": "IMPLEMENTED BUT UNVERIFIED"
+  },
+  {
+   "capability": "Report (flag) a community footprint",
+   "feature_ids": [
+    "FEAT-010"
+   ],
+   "android_ui": "MISSING (Retrofit method only)",
+   "backend_endpoint": "main (204 signed-in, 401 anonymous)",
+   "contract": "0.11.0..0.14.0",
+   "privacy_permissions": "CurrentUser; 'inappropriate_photo' hides the photo",
+   "end_to_end_status": "FRONTEND MISSING",
+   "runtime": "f04",
+   "findings": [
+    "FINDING-539",
+    "FINDING-1017"
+   ],
+   "baseline_a": "FRONTEND MISSING",
+   "baseline_b": "FRONTEND MISSING"
+  },
+  {
+   "capability": "Community experience summary (GET /footprints/community/summary)",
+   "feature_ids": [
+    "FEAT-010"
+   ],
+   "android_ui": "NOT CONSUMED (repository method only, no feature caller)",
+   "backend_endpoint": "main (200, suppressed below cohort)",
+   "contract": "0.11.0..0.14.0",
+   "privacy_permissions": "k-anonymity: suppressed below community_min_cohort=3",
+   "end_to_end_status": "BACKEND ONLY",
+   "runtime": "f09",
+   "findings": [
+    "FINDING-3001"
+   ],
+   "baseline_a": "FRONTEND MISSING",
+   "baseline_b": "FRONTEND MISSING"
+  },
+  {
+   "capability": "Local Awareness tips: feed, post, vote, flag, delete",
+   "feature_ids": [
+    "FEAT-009"
+   ],
+   "android_ui": "PRESENT AND WIRED (PostTipSheet.kt changed on main)",
+   "backend_endpoint": "main",
+   "contract": "0.11.0..0.14.0",
+   "privacy_permissions": "author display name shown; unknown destination gives 500 with SQL parameters in log (FINDING-1014, FINDING-4506)",
+   "end_to_end_status": "PARTIALLY INTEGRATED",
+   "runtime": "not re-run by F",
+   "findings": [
+    "FINDING-1014",
+    "FINDING-1023",
+    "FINDING-4506",
+    "FINDING-521",
+    "FINDING-526"
+   ],
+   "baseline_a": "PARTIALLY INTEGRATED",
+   "baseline_b": "PARTIALLY INTEGRATED"
+  },
+  {
+   "capability": "Contribution photos (upload, owner preview, public display, removal)",
+   "feature_ids": [
+    "FEAT-009",
+    "FEAT-010"
+   ],
+   "android_ui": "PRESENT AND WIRED; footprint crop pipeline new on main; owner-only photos fetched with the token (OwnerMediaFetcherFactory)",
+   "backend_endpoint": "main (unchanged on stack); photo-deletion fix cab2a85 reverted on main by 9302111",
+   "contract": "0.11.0..0.14.0",
+   "privacy_permissions": "Approved photos stay public after the footprint is deleted or sharing consent is revoked (runtime p22); local disk storage only",
+   "end_to_end_status": "PARTIALLY INTEGRATED; privacy defect FINDING-1501 open on both baselines",
+   "runtime": "p22",
+   "findings": [
+    "FINDING-512",
+    "FINDING-1501",
+    "FINDING-1016",
+    "FINDING-1505",
+    "FINDING-2502",
+    "FINDING-533",
+    "FINDING-530"
+   ],
+   "baseline_a": "PARTIALLY INTEGRATED",
+   "baseline_b": "PARTIALLY INTEGRATED"
+  },
+  {
+   "capability": "Community profiles, travel posts, comments, follows",
+   "feature_ids": [
+    "FEAT-2010"
+   ],
+   "android_ui": "MISSING",
+   "backend_endpoint": "MISSING on main and all PRs",
+   "contract": "absent from 0.11.0..0.14.0",
+   "privacy_permissions": "n/a",
+   "end_to_end_status": "NOT IMPLEMENTED (no evidence it is launch scope)",
+   "runtime": "n/a",
+   "findings": [
+    "FINDING-508",
+    "FINDING-1502",
+    "FINDING-1503"
+   ],
+   "baseline_a": "BACKEND MISSING",
+   "baseline_b": "BACKEND MISSING"
+  },
+  {
+   "capability": "Community/creator notifications",
+   "feature_ids": [
+    "FEAT-016",
+    "FEAT-021"
+   ],
+   "android_ui": "Inbox present (Profile only)",
+   "backend_endpoint": "main: approval and reward notifications only",
+   "contract": "0.11.0..0.14.0",
+   "privacy_permissions": "community_activity preference has no producer",
+   "end_to_end_status": "PARTIALLY INTEGRATED",
+   "runtime": "p03 page-2 500 on main, 200 on #11/#15",
+   "findings": [
+    "FINDING-1027",
+    "FINDING-1000"
+   ],
+   "baseline_a": "BROKEN INTEGRATION",
+   "baseline_b": "PARTIALLY INTEGRATED"
+  },
+  {
+   "capability": "Moderation of community content and creator applications",
+   "feature_ids": [
+    "FEAT-010",
+    "FEAT-021"
+   ],
+   "android_ui": "n/a (no admin UI)",
+   "backend_endpoint": "internal admin API only (main); #14 adds metrics/BestTime holds, nothing for moderation",
+   "contract": "admin routes not in the public contract",
+   "privacy_permissions": "reviewer/admin role created only by demo seed or SQL",
+   "end_to_end_status": "NO OPERATIONAL PATH",
+   "runtime": "admin approval exercised by existing suite test_billing_creators",
+   "findings": [
+    "FINDING-1017"
+   ],
+   "baseline_a": "PARTIALLY INTEGRATED",
+   "baseline_b": "PARTIALLY INTEGRATED"
+  }
+ ]
+}

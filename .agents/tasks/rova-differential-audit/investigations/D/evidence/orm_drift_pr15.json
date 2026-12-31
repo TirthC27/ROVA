@@ -1,0 +1,34 @@
+{
+ "ormTables": 68,
+ "constraints": [
+  {
+   "object": "public.footprints:ck_footprints_moderation",
+   "migrations": "CHECK (((moderation_status)::text = ANY (ARRAY[('visible'::character varying)::text, ('hidden_pending_review'::character varying)::text, ('removed'::character varying)::text])))",
+   "orm": "CHECK (((moderation_status)::text = ANY ((ARRAY['visible'::character varying, 'hidden_pending_review'::character varying, 'removed'::character varying])::text[])))"
+  },
+  {
+   "object": "public.local_awareness_reports:ck_local_awareness_reports_status",
+   "migrations": "CHECK (((status)::text = ANY (ARRAY[('published'::character varying)::text, ('hidden_pending_review'::character varying)::text, ('removed'::character varying)::text])))",
+   "orm": "CHECK (((status)::text = ANY ((ARRAY['published'::character varying, 'hidden_pending_review'::character varying, 'removed'::character varying])::text[])))"
+  }
+ ],
+ "columnDefaultsNullability": [
+  {
+   "object": "public.besttime_balance_snapshots:id",
+   "migrations": "(None, 'NO')",
+   "orm": "(\"nextval('besttime_balance_snapshots_id_seq'::regclass)\", 'NO')"
+  },
+  {
+   "object": "public.besttime_budget_alerts:id",
+   "migrations": "(None, 'NO')",
+   "orm": "(\"nextval('besttime_budget_alerts_id_seq'::regclass)\", 'NO')"
+  },
+  {
+   "object": "public.besttime_usage:id",
+   "migrations": "(None, 'NO')",
+   "orm": "(\"nextval('besttime_usage_id_seq'::regclass)\", 'NO')"
+  }
+ ],
+ "indexesOnlyInMigrations": [],
+ "indexesOnlyInOrm": []
+}

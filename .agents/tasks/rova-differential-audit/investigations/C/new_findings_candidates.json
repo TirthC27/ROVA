@@ -1,0 +1,272 @@
+[
+ {
+  "id": "NEW-C-001",
+  "title": "With a 0.12.0+ backend (#11-#15), presence events the 63bcb0e app sends after a location withdrawal and re-grant are answered 'stale' and silently dropped",
+  "affectedFeature": [
+   "FEAT-2007"
+  ],
+  "affectedJourney": [
+   "Venue presence contribution after the user withdraws and re-grants location authorization (no baseline journey ID covers it)"
+  ],
+  "layer": [
+   "contract",
+   "android-data",
+   "backend-service"
+  ],
+  "severity": "P2",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "RUNTIME VERIFIED",
+  "paths": [
+   "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceEngine.kt",
+   "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt",
+   "backend/app/domains/crowds/presence.py",
+   "backend/app/domains/users/location.py",
+   "contracts/openapi.yaml"
+  ],
+  "lineNumbers": [
+   {
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceEngine.kt",
+    "start": 685,
+    "end": 695,
+    "ref": "63bcb0e"
+   },
+   {
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceEngine.kt",
+    "start": 735,
+    "end": 742,
+    "ref": "63bcb0e"
+   },
+   {
+    "path": "backend/app/domains/crowds/presence.py",
+    "start": 82,
+    "end": 86,
+    "ref": "0159176"
+   },
+   {
+    "path": "backend/app/domains/users/location.py",
+    "start": 246,
+    "end": 252,
+    "ref": "0159176"
+   }
+  ],
+  "symbol": [
+   "QueuedEvent.toDto",
+   "PresenceEventInDto",
+   "record_presence (obsolete check)",
+   "set_authorization (generation + 1 on withdrawal)"
+  ],
+  "expectedBehaviour": "A presence event observed under the account's current authorization counts, whatever the account's withdrawal history.",
+  "observedBehaviour": "P-CG probe, same requests on every ref: an account that never withdrew -> 'accepted' on main and #11-#15. An account that withdrew and granted again (consent_generation 2 on #11+) -> event without consent_generation, exactly as PresenceEngine.toDto builds it: 'accepted' on main, 'stale' on #11, #13, #14, #15. The same event with consent_generation=2 -> 'accepted' on #11+, but 422 extra_forbidden on main. The 63bcb0e app removes every 2xx result from its queue (PresenceEngine.kt:686-695) and has no consent_generation field, so these events are lost without any signal.",
+  "rootCause": "0.12.0 treats an omitted consent_generation as 1 (presence.py:84). Android support (c1483b4) exists only on the PR #11 branch, not on main.",
+  "userImpact": "None visible; the user believes they contribute.",
+  "technicalImpact": "Crowd contribution from every re-granting account stops on a 0.12.0+ backend until the app sends consent_generation.",
+  "dataIntegrityImpact": "Under-counting of venue presence; no wrong data is written (the server discards, which is privacy-safe).",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "PR #11 backend (DEF-04)",
+   "Android commit c1483b4 (PR #11 branch)",
+   "NEW-C-002"
+  ],
+  "recommendedResolution": "Ship the Android consent_generation support (c1483b4: DTO fields, queue stamping, drop on a newer generation) together with, or before, any backend at 0.12.0+. The merge-tree result main+#11 already contains it textually; build and run the Android unit tests on that combination.",
+  "alternativeResolution": "Backend: treat an omitted consent_generation as the current generation for a deprecation window, then require it. This weakens the withdrawal guarantee for events queued before the withdrawal.",
+  "recommendedOwner": "android + backend (merge sequencing)",
+  "regressionTests": [
+   "Contract test: withdraw, re-grant, event without the field -> stale (0.12.0 rule), event with the current generation -> accepted",
+   "Android unit test: the queued event carries the generation it was observed under"
+  ],
+  "acceptanceCriteria": [
+   "On the integrated build, a re-granting account's events are 'accepted'",
+   "Events made before a withdrawal are 'stale'"
+  ],
+  "complexity": "S",
+  "blocksSeeding": false,
+  "blocksIntegration": true,
+  "blocksLaunch": false,
+  "baseline": "B only (main backend 0.11.0 accepts the events)",
+  "evidence": [
+   "E/main/drift_probes.json P-CG",
+   "E/pr11/drift_probes.json P-CG",
+   "E/pr13/drift_probes.json P-CG",
+   "E/pr14/drift_probes.json P-CG",
+   "E/pr15/drift_probes.json P-CG"
+  ],
+  "stash_dependent": false
+ },
+ {
+  "id": "NEW-C-002",
+  "title": "PRs #14 and #15 carry contracts 0.13.0/0.14.0 but keep CONTRACT_PIN at 0.12.0 and no QuietAlternative.primary_photo DTO, so merging them makes the Android contract gate fail",
+  "affectedFeature": [
+   "FEAT-006"
+  ],
+  "affectedJourney": [],
+  "layer": [
+   "contract",
+   "android-network",
+   "test"
+  ],
+  "severity": "P2",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "AUTOMATED TEST VERIFIED",
+  "paths": [
+   "android/contract/CONTRACT_PIN",
+   "contracts/openapi.yaml",
+   "contracts/openapi.sha256",
+   "android/core/network/src/test/kotlin/com/rova/core/network/contract/ContractConformanceTest.kt",
+   "android/core/network/build.gradle.kts",
+   "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt"
+  ],
+  "lineNumbers": [
+   {
+    "path": "android/contract/CONTRACT_PIN",
+    "start": 4,
+    "end": 6,
+    "ref": "a3d7320 and 68cbe70"
+   },
+   {
+    "path": "android/core/network/build.gradle.kts",
+    "start": 35,
+    "end": 46,
+    "ref": "63bcb0e"
+   },
+   {
+    "path": "android/core/network/src/test/kotlin/com/rova/core/network/contract/ContractConformanceTest.kt",
+    "start": 31,
+    "end": 36,
+    "ref": "63bcb0e"
+   }
+  ],
+  "symbol": [
+   "CONTRACT_PIN",
+   "verifyContractPin",
+   "ContractConformanceTest.pinnedContractIsCanonical060",
+   "ContractConformanceTest.requestAndResponseDtosMatchTheirSchemas",
+   "QuietAlternativeDto"
+  ],
+  "expectedBehaviour": "After each step of the backend merge sequence the Android contract gate (verifyContractPin + ContractConformanceTest) passes, or the step brings the matching Android pin and DTO change.",
+  "observedBehaviour": "`git merge-tree --write-tree` of main with #11, #13, #14 and #15 reports no textual conflicts. On the merged trees: pin 0.12.0 (4a1a37e3...) vs contract 0.12.0 for #11/#13 (match; repo contract tests 59/59 pass in the JVM harness); pin 0.12.0 vs contract 0.13.0 (a12f1bb1...) for #14 and 0.14.0 (a7aabd87...) for #15. The JVM harness run on the main+#14 and main+#15 trees fails 2 repository tests: pinnedContractIsCanonical060 (expected 0.12.0, was 0.13.0/0.14.0) and requestAndResponseDtosMatchTheirSchemas ('QuietAlternative.primary_photo: schema property missing from DTO'). verifyContractPin, a dependency of every :core:network test task, compares the pin's sha256 with the contract (statically mismatching; the Gradle task itself was not run: no Android SDK).",
+  "rootCause": "The #14/#15 contract bumps were not accompanied by the Android pin and DTO update; the branches' own CONTRACT_PIN still says 0.12.0.",
+  "userImpact": "None directly; the Android build or CI fails after merging #14 or #15.",
+  "technicalImpact": "Blocks the Android build/test gate on the integrated branch; forces an unplanned Android change in the middle of the backend merge sequence.",
+  "dataIntegrityImpact": "None.",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "FINDING-2500",
+   "NEW-C-001"
+  ],
+  "recommendedResolution": "Pair the #14 and #15 merges with an Android change: re-pin CONTRACT_PIN to 0.14.0 (a7aabd87...), add QuietAlternativeDto.primary_photo (nullable Photo) and map it, and update the expected version in ContractConformanceTest.",
+  "alternativeResolution": "Merge only #11 and #13 (0.12.0, pin consistent) until the Android 0.14.0 change is ready.",
+  "recommendedOwner": "android (with backend merge owner)",
+  "regressionTests": [
+   "verifyContractPin and ContractConformanceTest on the integrated branch",
+   "ResponseDecodingTest with a 0.14.0 quiet-nearby sample including primary_photo"
+  ],
+  "acceptanceCriteria": [
+   "`gradlew :core:network:test` passes on main + #15",
+   "Quiet Nearby shows the credited primary_photo without a detail read"
+  ],
+  "complexity": "S",
+  "blocksSeeding": false,
+  "blocksIntegration": true,
+  "blocksLaunch": false,
+  "baseline": "B (merge sequence)",
+  "evidence": [
+   "E/merge_tree/main_vs_pr11.txt .. main_vs_pr15.txt",
+   "E/kotlin_out_merged_main_pr11/junit",
+   "E/kotlin_out_merged_main_pr14/junit",
+   "E/kotlin_out_merged_main_pr15/junit",
+   "E/kotlin_gradle_merged_main_pr15.log",
+   "E/recount/merged_trees_summary.json"
+  ],
+  "stash_dependent": false
+ },
+ {
+  "id": "NEW-C-003",
+  "title": "The 63bcb0e creator application form requires both an Instagram and an X handle, while contract 0.11.0 (and 0.12.0-0.14.0) requires at least one",
+  "affectedFeature": [
+   "FEAT-021"
+  ],
+  "affectedJourney": [
+   "JOURNEY-2035"
+  ],
+  "layer": [
+   "android-ui",
+   "contract"
+  ],
+  "severity": "P3",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "AUTOMATED TEST VERIFIED",
+  "paths": [
+   "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+   "android/core/model/src/main/kotlin/com/rova/core/model/Plus.kt",
+   "android/core/network/src/main/kotlin/com/rova/core/network/mapper/BillingCreatorMappers.kt",
+   "backend/app/domains/creators/router.py"
+  ],
+  "lineNumbers": [
+   {
+    "path": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+    "start": 131,
+    "end": 141,
+    "ref": "63bcb0e"
+   },
+   {
+    "path": "android/core/model/src/main/kotlin/com/rova/core/model/Plus.kt",
+    "start": 129,
+    "end": 140,
+    "ref": "63bcb0e"
+   },
+   {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/BillingCreatorMappers.kt",
+    "start": 284,
+    "end": 291,
+    "ref": "63bcb0e"
+   },
+   {
+    "path": "backend/app/domains/creators/router.py",
+    "start": 40,
+    "end": 63,
+    "ref": "63bcb0e"
+   }
+  ],
+  "symbol": [
+   "CreatorApplicationForm.errors (SOCIAL_REQUIRED)",
+   "CreatorApplicationDraft",
+   "CreatorApplicationDraft.toDto",
+   "ApplicationCreate._one_social"
+  ],
+  "expectedBehaviour": "The app accepts what the contract accepts: at least one of instagram_handle / x_handle (ApplicationCreate._one_social).",
+  "observedBehaviour": "CreatorApplicationForm.errors adds SOCIAL_REQUIRED when either handle is empty (line 138), so an applicant with only one profile cannot submit. The wire DTO is unchanged since 21b66d1 (optional, nullable; 5f7bb2b restored it) and the production mapper drops blank handles. Replay through the production mapper: both handles -> 201; blank X handle -> request accepted by schema (409 application_exists for the second application); both blank -> 422 'At least one social profile is required'. Android's X pattern (15 chars, no '.') is a strict subset of the backend pattern, so every value Android accepts is accepted by the server.",
+  "rootCause": "The UI refresh kept the 'both profiles' rule of an unpublished local backend edit (the b9abaf9 backend's 0.4.0 contract makes both handles required); the merged contract 0.11.0 does not.",
+  "userImpact": "Creators with only one of the two profiles cannot apply.",
+  "technicalImpact": "Client rule diverges from the contract; no wire incompatibility.",
+  "dataIntegrityImpact": "None.",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "Product decision: one profile or both"
+  ],
+  "recommendedResolution": "Product owner decides. If one profile is enough, drop SOCIAL_REQUIRED's 'both' condition (keep 'at least one'). If both are required, change the backend and contract in a new version (as b9abaf9 did) and keep the form.",
+  "alternativeResolution": "Keep the form and document the stricter client rule as intentional.",
+  "recommendedOwner": "product-owner, then android or backend",
+  "regressionTests": [
+   "CreatorApplicationForm unit test for a single handle",
+   "Contract test for ApplicationCreate with one handle"
+  ],
+  "acceptanceCriteria": [
+   "The form rule and the contract rule are the same, and documented"
+  ],
+  "complexity": "XS",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "baseline": "A and B (ApplicationCreate unchanged on #11-#15)",
+  "evidence": [
+   "E/main/request_replay.json submitCreatorApplication 'C: production mapper, ...'",
+   "E/pr15/request_replay.json",
+   "E/snapshot_b9abaf9_contract_vs_android.json (ApplicationCreate.required includes both handles)"
+  ],
+  "stash_dependent": false,
+  "b9abaf9_backend": "Conclusion differs: with b9abaf9's backend (both handles required) the form rule would match the server."
+ }
+]

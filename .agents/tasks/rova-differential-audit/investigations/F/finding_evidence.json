@@ -1,0 +1,1162 @@
+[
+ {
+  "finding_id": "FINDING-500",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+    "lines": "143",
+    "command": "grep -rn 'setManualArea(' android/feature android/core android/app",
+    "result": "only writer is SearchViewModel.kt:143 setManualArea(area) with a non-null area; no setManualArea(null) caller"
+   },
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 63bcb0e -- .../DataCleanup.kt",
+    "result": "adds deviceAreaMemo.clear() on sign-out; preferences (manual area) still kept"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Android-only; backend baseline irrelevant. Touches Community Footprints and Local Awareness area selection."
+ },
+ {
+  "finding_id": "FINDING-503",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt; android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt; android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt; android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+    "lines": "59; 213; 231; 29",
+    "command": "grep -rn 'pending-b13' android/feature android/core",
+    "result": "PENDING_POLICY_VERSION = \"pending-b13\" still defined in all four files"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Community sharing consent still recorded against the placeholder version on both baselines. Owner content decision (BLOCKERS B-13)."
+ },
+ {
+  "finding_id": "FINDING-508",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/engagement/router.py; GET /api/v1/footprints/community",
+    "lines": "n/a",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'f04'",
+    "result": "{\"main\":[{\"feed_status\":200,\"items\":1,\"author_name_in_feed\":false,\"author_id_in_feed\":false,\"flag_status\":204,\"flag_code\":null,\"flag_anonymous_status\":401}],\"pr11\":[{\"feed_status\":200,\"items\":1,\"author_name_in_feed\":false,\"author_id_in_feed\":false,\"flag_status\":204,\"flag_code\":null,\"flag_anonymous_status\":401}],\"pr15\":[{\"feed_status\":200,\"items\":1,\"author_name_in_feed\":false,\"author_id_in_feed\":false,\"flag_status\":204,\"flag_code\":null,\"flag_anonymous_status\":401}]}"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/res/values/strings.xml",
+    "lines": "18-19",
+    "command": "grep -n anonymous strings.xml",
+    "result": "fp_anonymous 'Anonymous traveller', fp_visited_on unchanged"
+   },
+   {
+    "ref": "63bcb0e, 68cbe70",
+    "path": "contracts/openapi.yaml",
+    "lines": "n/a",
+    "command": "grep -n '^  /api/v1/' contracts/openapi.yaml (main, 0159176, a3d7320, 68cbe70)",
+    "result": "no profile, post, comment or follow paths in 0.11.0..0.14.0"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Community footprints are anonymous by design (feed items have no author fields; runtime f04). No community profiles, posts, comments or follows exist in Android, backend or any contract up to 0.14.0. This is a product/seeding-plan mismatch, not a regression."
+ },
+ {
+  "finding_id": "FINDING-539",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "lines": "434",
+    "command": "map Services.kt methods to core/data callers (grep 'service.<method>(' core/data/src/main)",
+    "result": "flagFootprint has no repository caller; FootprintRepository (Repositories.kt:211-249, methods community..wallet) has no flag method"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature, android/app",
+    "lines": "n/a",
+    "command": "git grep -l flagFootprint 63bcb0e -- 'android/feature/*.kt' 'android/app/src/main/*.kt'",
+    "result": "no matches"
+   },
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/engagement/router.py flag_footprint",
+    "lines": "567-580",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'f04'",
+    "result": "{\"main\":[{\"feed_status\":200,\"items\":1,\"author_name_in_feed\":false,\"author_id_in_feed\":false,\"flag_status\":204,\"flag_code\":null,\"flag_anonymous_status\":401}],\"pr11\":[{\"feed_status\":200,\"items\":1,\"author_name_in_feed\":false,\"author_id_in_feed\":false,\"flag_status\":204,\"flag_code\":null,\"flag_anonymous_status\":401}],\"pr15\":[{\"feed_status\":200,\"items\":1,\"author_name_in_feed\":false,\"author_id_in_feed\":false,\"flag_status\":204,\"flag_code\":null,\"flag_anonymous_status\":401}]}"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Backend capability works on main, #11 and #15 (POST /footprints/{id}/flags = 204 signed-in, 401 anonymous). Android UI and repository wiring are missing on main."
+ },
+ {
+  "finding_id": "FINDING-1000",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "ALREADY RESOLVED",
+  "resolution_location": "PR #11",
+  "evidence": [
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/engagement/router.py; notifications/router.py; creators/router.py",
+    "lines": "85-94; 292-298; 80-86; 313-318",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'pagination'",
+    "result": "{\"main\":[{\"page1\":200,\"page2\":500,\"page2_code\":\"internal_error\"},{\"page1\":200,\"page2\":500,\"page2_code\":\"internal_error\"},{\"page1\":200,\"page2\":500,\"page2_code\":\"internal_error\"},{\"page1\":200,\"page2\":500,\"page2_code\":\"internal_error\"},{\"page1\":200,\"page2\":200,\"page2_code\":null}],\"pr11\":[{\"page1\":200,\"page2\":200,\"page2_code\":null},{\"page1\":200,\"page2\":200,\"page2_code\":null},{\"page1\":200,\"page2\":200,\"page2_code\":null},{\"page1\":200,\"page2\":200,\"page2_code\":null},{\"page1\":200,\"page2\":200,\"page2_code\":null}],\"pr15\":[{\"page1\":200,\"page2\":200,\"page2_code\":null},{\"page1\":200,\"page2\":200,\"page2_code\":null},{\"page1\":200,\"page2\":200,\"page2_code\":null},{\"page1\":200,\"page2\":200,\"page2_code\":null},{\"page1\":200,\"page2\":200,\"page2_code\":null}]}"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/core/schemas.py, backend/app/domains/engagement/router.py, backend/app/domains/notifications/router.py, backend/app/domains/creators/router.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/core/schemas.py backend/app/domains/engagement/router.py backend/app/domains/notifications/router.py backend/app/domains/creators/router.py",
+    "result": "#11 adds cursor_time/cursor_uuid/cursor_int (core/schemas.py) and uses them in get_wishlist, my_footprints, list_notifications, referrals, rewards, community"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Runtime: page 2 = 500 internal_error on main for wishlist, my footprints, notifications and creator referrals; 200 on #11 and on #15. Rewards (integer cursor) 200 everywhere."
+ },
+ {
+  "finding_id": "FINDING-1001",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "166-182 (_footprint_out, destination=sums[r.destination_id])",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'p07'",
+    "result": "{\"main\":[{\"footprints_status\":500,\"footprints_code\":\"internal_error\"}],\"pr11\":[{\"footprints_status\":500,\"footprints_code\":\"internal_error\"}],\"pr15\":[{\"footprints_status\":500,\"footprints_code\":\"internal_error\"}]}"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/domains/engagement/router.py",
+    "result": "only cursor parsing and OPTIONAL_AUTH_OPENAPI changes; _summaries/_footprint_out unchanged"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "GET /footprints = 500 after the visited destination is set inactive, on main, #11 and #15."
+ },
+ {
+  "finding_id": "FINDING-1501",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/media/service.py; media/router.py",
+    "lines": "109-115; 81-89",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'p22'",
+    "result": "{\"main\":[{\"pending_anonymous\":404,\"pending_owner\":200,\"anonymous_after_revoke\":200,\"anonymous_after_delete\":200}],\"pr11\":[{\"pending_anonymous\":404,\"pending_owner\":200,\"anonymous_after_revoke\":200,\"anonymous_after_delete\":200}],\"pr15\":[{\"pending_anonymous\":404,\"pending_owner\":200,\"anonymous_after_revoke\":200,\"anonymous_after_delete\":200}]}"
+   },
+   {
+    "ref": "cab2a85, 9302111",
+    "path": "backend/app/domains/media/service.py; engagement/router.py; discovery/local_awareness.py",
+    "lines": "n/a",
+    "command": "git show cab2a85 -- backend; git show --stat 9302111",
+    "result": "cab2a85 added media.discard/remove_file on footprint/tip delete and photo detach; 9302111 restored backend/ from main and dropped those 3 files' changes. cab2a85 is an ancestor of main but its backend hunks are reverted on main; no PR (#11..#15) contains an equivalent"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Runtime: anonymous GET /media/{id} = 200 after consent revocation and after footprint deletion on main, #11 and #15. The reverted cab2a85 fix covered delete/detach only, not consent revocation."
+ },
+ {
+  "finding_id": "FINDING-1502",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- backend contracts",
+    "result": "empty output: backend/ and contracts/ on main are byte-identical to the baseline snapshot, so baseline backend line numbers still apply on main"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/domains/users/models.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/domains/users/models.py",
+    "result": "only UserConsent.generation added (#11); User has no handle/bio/avatar/account-type columns"
+   },
+   {
+    "ref": "b9abaf9",
+    "path": "backend/app/demo/seed.py",
+    "lines": "n/a",
+    "command": "git diff 18f170a b9abaf9 -- backend/app/demo/seed.py",
+    "result": "relabels demo accounts only; no schema change"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Unchanged on every ref. Note: creator applications store instagram_handle/x_handle, but those are private application data, not public profile fields."
+ },
+ {
+  "finding_id": "FINDING-1503",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- backend contracts",
+    "result": "empty output: backend/ and contracts/ on main are byte-identical to the baseline snapshot, so baseline backend line numbers still apply on main"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/domains/engagement/models.py, backend/app/domains/discovery/models.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/domains/engagement/models.py backend/app/domains/discovery/models.py",
+    "result": "engagement/models.py unchanged; discovery/models.py change in #15 is the destination name GiST index only"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Static. Community footprints still require location_verified for community visibility."
+ },
+ {
+  "finding_id": "FINDING-2002",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature, android/app",
+    "lines": "n/a",
+    "command": "git grep -l -e '.applyReferralCode(' 63bcb0e -- 'android/feature/*.kt' 'android/app/src/main/*.kt'",
+    "result": "no matches; only core/data PlusRepositories.kt:174 implements it"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt",
+    "lines": "20-49",
+    "command": "grep -n -i referr DeepLinks.kt",
+    "result": "no referral deep link (rova://creator opens the dashboard)"
+   },
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/creators/router.py apply_referral",
+    "lines": "265-279",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'f08'",
+    "result": "{\"main\":[{\"apply_status\":201,\"list_status\":200,\"referred_id_in_listing\":false,\"referred_name_in_listing\":false}],\"pr11\":[{\"apply_status\":201,\"list_status\":200,\"referred_id_in_listing\":false,\"referred_name_in_listing\":false}],\"pr15\":[{\"apply_status\":201,\"list_status\":200,\"referred_id_in_listing\":false,\"referred_name_in_listing\":false}]}"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Backend applyReferralCode works (201) on main, #11 and #15; Android has no entry point. Creators can share their code (CreatorScreens.kt:245 ACTION_SEND) but recipients cannot enter it."
+ },
+ {
+  "finding_id": "FINDING-3001",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "lines": "177",
+    "command": "git grep -n community_min_cohort 68cbe70 -- backend/app/core/config.py",
+    "result": "community_min_cohort: int = 3 (unchanged)"
+   },
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/engagement/router.py community_summary",
+    "lines": "463",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'f09'",
+    "result": "{\"main\":[{\"status\":200,\"keys\":[\"destination_id\",\"footprint_count\",\"suppressed\",\"tags\"]}],\"pr11\":[{\"status\":200,\"keys\":[\"destination_id\",\"footprint_count\",\"suppressed\",\"tags\"]}],\"pr15\":[{\"status\":200,\"keys\":[\"destination_id\",\"footprint_count\",\"suppressed\",\"tags\"]}]}"
+   },
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 63bcb0e -- QuietNearbyViewModel.kt",
+    "result": "hero still chosen from nearby favourites (code moved, same rule)"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Cold-start community signals are unchanged; seeding still cannot fill them truthfully."
+ },
+ {
+  "finding_id": "FINDING-512",
+  "proposed_classification": "REQUIRES RUNTIME VERIFICATION",
+  "proposed_classification_baseline_a": "REQUIRES RUNTIME VERIFICATION",
+  "proposed_classification_baseline_b": "REQUIRES RUNTIME VERIFICATION",
+  "resolution_location": "main",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/src/main/kotlin/com/rova/app/RovaApplication.kt",
+    "lines": "40-41",
+    "command": "git diff 21b66d1 63bcb0e -- RovaApplication.kt",
+    "result": "Coil now registers OwnerMediaFetcherFactory and OwnerMediaKeyer"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+    "lines": "219-260",
+    "command": "read file",
+    "result": "FootprintPhotoModel routes /api/v1/media/{uuid} URLs through authenticated MediaService.getPhoto when signed in, memory cache keyed per account, disk cache disabled, falls back to the plain URL on error"
+   },
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/media/router.py get_photo",
+    "lines": "81-89",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'p22'",
+    "result": "{\"main\":[{\"pending_anonymous\":404,\"pending_owner\":200,\"anonymous_after_revoke\":200,\"anonymous_after_delete\":200}],\"pr11\":[{\"pending_anonymous\":404,\"pending_owner\":200,\"anonymous_after_revoke\":200,\"anonymous_after_delete\":200}],\"pr15\":[{\"pending_anonymous\":404,\"pending_owner\":200,\"anonymous_after_revoke\":200,\"anonymous_after_delete\":200}]}"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Backend behaviour confirmed at runtime (pending photo: anonymous 404, owner 200) on main, #11, #15. The Android fix exists on main but was not executed (no Android SDK/device); matchEntire requires the URL path to be exactly /api/v1/media/{uuid}, which holds only if ROVA_API_BASE_URL has no path prefix (FINDING-2502)."
+ },
+ {
+  "finding_id": "FINDING-521",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt, android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessViewModel.kt",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessViewModel.kt",
+    "result": "file unchanged between 21b66d1 and 63bcb0e (empty diff); baseline line references still apply"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature",
+    "lines": "n/a",
+    "command": "grep -rln 'PullCarrier|PullToRefreshBox|pullToRefresh' android/feature android/core",
+    "result": "only ExploreScreen.kt, QuietNearbyScreen.kt, PullCarrier.kt"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Android-only."
+ },
+ {
+  "finding_id": "FINDING-522",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "proposed_classification_baseline_a": "PARTIALLY RESOLVED",
+  "proposed_classification_baseline_b": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt; android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+    "lines": "111-113; 66-84",
+    "command": "grep -rln 'RefreshPolicy.IfStale' android",
+    "result": "cache-first stream (RefreshPolicy.IfStale) used only by Explore and Quiet Nearby; CommunityRepositories.kt has no RefreshPolicy/stream use"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Community, Local Awareness and creator screens still read network-first. Performance aspects belong to Investigation E; this entry covers the community screens only."
+ },
+ {
+  "finding_id": "FINDING-526",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt, android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt",
+    "result": "file unchanged between 21b66d1 and 63bcb0e (empty diff); baseline line references still apply"
+   },
+   {
+    "ref": "63bcb0e, 0159176, a3d7320, 68cbe70",
+    "path": "contracts/openapi.yaml",
+    "lines": "n/a",
+    "command": "grep -n -E '^  /api/v1/(footprints|local-awareness)' contracts/openapi.yaml",
+    "result": "no GET by id for a tip or community footprint in 0.11.0..0.14.0 (/local-awareness/{report_id} and /footprints/{footprint_id} carry no GET)"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1007",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- backend contracts",
+    "result": "empty output: backend/ and contracts/ on main are byte-identical to the baseline snapshot, so baseline backend line numbers still apply on main"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/domains/engagement/router.py",
+    "result": "create_footprint verification unchanged (no boundary polygon use)"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Static on this pass; baseline runtime TEST-1023 was not re-run."
+ },
+ {
+  "finding_id": "FINDING-1016",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/media/service.py",
+    "lines": "62-90",
+    "command": "git show 68cbe70:backend/app/domains/media/service.py | grep -n store_upload/local_path",
+    "result": "store_upload still writes local_path(key); media/service.py unchanged across the stack"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1017",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/domains/admin/router.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/domains/admin/router.py",
+    "result": "#14 adds /internal/admin/metrics and BestTime hold endpoints only; no moderation UI or reviewer provisioning"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Photos, flags and creator applications still need the admin API; no Android or web moderation tool."
+ },
+ {
+  "finding_id": "FINDING-1024",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/creators/router.py apply",
+    "lines": "206-210",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'f02'",
+    "result": "{\"main\":[{\"status\":503,\"code\":\"creator_terms_not_published\",\"programme\":{\"capacity\":100,\"active_creators\":0,\"is_full\":false,\"terms_version\":null,\"terms_url\":null,\"trip_threshold\":2500}}],\"pr11\":[{\"status\":503,\"code\":\"creator_terms_not_published\",\"programme\":{\"capacity\":100,\"active_creators\":0,\"is_full\":false,\"terms_version\":null,\"terms_url\":null,\"trip_threshold\":2500}}],\"pr15\":[{\"status\":503,\"code\":\"creator_terms_not_published\",\"programme\":{\"capacity\":100,\"active_creators\":0,\"is_full\":false,\"terms_version\":null,\"terms_url\":null,\"trip_threshold\":2500}}]}"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Runtime: with the default programme row (terms_version NULL) POST /creators/applications = 503 creator_terms_not_published on main, #11, #15 and b9abaf9. Depends on an owner action (publishing terms), not code."
+ },
+ {
+  "finding_id": "FINDING-1504",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- backend contracts",
+    "result": "empty output: backend/ and contracts/ on main are byte-identical to the baseline snapshot, so baseline backend line numbers still apply on main"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/demo/seed.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/demo/seed.py",
+    "result": "unchanged across #11..#15"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1505",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- backend contracts",
+    "result": "empty output: backend/ and contracts/ on main are byte-identical to the baseline snapshot, so baseline backend line numbers still apply on main"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/core/models.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/core/models.py",
+    "result": "#13 adds TriggerCounter only; MediaUpload unchanged"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1508",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "166-182",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'p07'",
+    "result": "{\"main\":[{\"footprints_status\":500,\"footprints_code\":\"internal_error\"}],\"pr11\":[{\"footprints_status\":500,\"footprints_code\":\"internal_error\"}],\"pr15\":[{\"footprints_status\":500,\"footprints_code\":\"internal_error\"}]}"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/domains/discovery/venues/upsert.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/domains/discovery/venues/upsert.py",
+    "result": "no repointing of wishlist/footprints/tips added"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "p07 shows the user-visible effect on footprints."
+ },
+ {
+  "finding_id": "FINDING-2003",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt; ExploreScreen.kt; android/feature/explore/src/main/res/values/strings.xml",
+    "lines": "37; 333-341; 13-14",
+    "command": "grep -n onReferral/explore_referral",
+    "result": "'Refer a Friend' card still navigates to CreatorProgramRoute; body '10 ROVA Points per verified referral.'"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-2010",
+  "proposed_classification": "INSUFFICIENT EVIDENCE",
+  "proposed_classification_baseline_a": "INSUFFICIENT EVIDENCE",
+  "proposed_classification_baseline_b": "INSUFFICIENT EVIDENCE",
+  "resolution_location": "n/a",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "lines": "127-130; 228",
+    "command": "grep -n NoAreaState/ExploreContent/onSearch",
+    "result": "NoAreaState still shown when areaRequired; search IconButton is inside ExploreContent (line 228)"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "ExploreScreen was rewritten on main; the screen behaviour is Investigation A's scope. Static reading suggests the defect persists; not confirmed here."
+ },
+ {
+  "finding_id": "FINDING-2502",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "lines": "27",
+    "command": "git grep -n api_base_url 68cbe70 -- backend/app/core/config.py",
+    "result": "api_base_url default http://localhost:8000 unchanged"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-3002",
+  "proposed_classification": "INSUFFICIENT EVIDENCE",
+  "proposed_classification_baseline_a": "INSUFFICIENT EVIDENCE",
+  "proposed_classification_baseline_b": "INSUFFICIENT EVIDENCE",
+  "resolution_location": "n/a",
+  "evidence": [
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "docs/DEVELOPMENT_STATUS.md, docs/INFRASTRUCTURE_COST_POLICY.md",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- docs/DEVELOPMENT_STATUS.md docs/INFRASTRUCTURE_COST_POLICY.md",
+    "result": "touched by the PR stack (per finding_touch_map.json); contents not reviewed by F"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Content/launch-geography finding; owned by Investigation D. Listed because it gates community content density."
+ },
+ {
+  "finding_id": "FINDING-3502",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/router.py",
+    "lines": "67-69",
+    "command": "git show 68cbe70:backend/app/domains/discovery/router.py | grep -n place_center",
+    "result": "_resolve_origin still resolves a place to service.place_center (a point)"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Static. Affects which community footprints and tips are shown for a chosen area."
+ },
+ {
+  "finding_id": "FINDING-4505",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt, android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "result": "file unchanged between 21b66d1 and 63bcb0e (empty diff); baseline line references still apply"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/core/idempotency.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/core/idempotency.py",
+    "result": "#14 only commits a read transaction before the key row; request hash still covers the full body"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-4506",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/middleware.py",
+    "lines": "19-43",
+    "command": "git show 68cbe70:backend/app/core/middleware.py | grep -n REDACT/exc",
+    "result": "REDACT_KEYS still defined but not applied; data['exc'] = formatException(record.exc_info)"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-5500",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/app/src/live",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- android/app/src/live",
+    "result": "empty: LiveBindingsModule unchanged"
+   },
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- backend contracts",
+    "result": "empty output: backend/ and contracts/ on main are byte-identical to the baseline snapshot, so baseline backend line numbers still apply on main"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-5502",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/engagement/router.py _maybe_award",
+    "lines": "199-205",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'f03'",
+    "result": "{\"main\":[{\"footprint_status\":201,\"visibility\":\"community\",\"location_verified\":true,\"rewards_status\":200,\"points_balance\":0,\"is_creator\":false}],\"pr11\":[{\"footprint_status\":201,\"visibility\":\"community\",\"location_verified\":true,\"rewards_status\":200,\"points_balance\":0,\"is_creator\":false}],\"pr15\":[{\"footprint_status\":201,\"visibility\":\"community\",\"location_verified\":true,\"rewards_status\":200,\"points_balance\":0,\"is_creator\":false}]}"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/explore/src/main/res/values/strings.xml; android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt",
+    "lines": "12; 236, 286-303",
+    "command": "grep -n explore_footprints_body / FootprintRewardsCard",
+    "result": "'Earn 1 ROVA Point per approved Footprint.' and hard-coded '1 FP per footprint' still shown to every user"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Runtime: an ordinary user's verified community footprint earns 0 points on main, #11, #15."
+ },
+ {
+  "finding_id": "FINDING-530",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt; android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt",
+    "lines": "61-78, 189-214; 296-303",
+    "command": "read files",
+    "result": "new hard-coded English: upload error messages, 'Add sticker', 'Uploading…', 'Sign in', 'Loading…', 'Unavailable', '1 FP per footprint'"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "The UI refresh added more hard-coded strings."
+ },
+ {
+  "finding_id": "FINDING-532",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt, android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "result": "file unchanged between 21b66d1 and 63bcb0e (empty diff); baseline line references still apply"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Only the footprint crop URI survives (rememberSaveable in ContributionMedia.kt); the draft does not."
+ },
+ {
+  "finding_id": "FINDING-533",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "proposed_classification_baseline_a": "PARTIALLY RESOLVED",
+  "proposed_classification_baseline_b": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt; android/core/ui/src/main/kotlin/com/rova/core/ui/FootprintCrop.kt",
+    "lines": "61-78; 94-117",
+    "command": "git diff 21b66d1 63bcb0e -- ContributionMedia.kt; read file",
+    "result": "footprint photos: confirmed crop re-encoded as JPEG (height 320..1080) and distinct messages for 401/403, 413, 415/422, 429; tip photos (upload()): still only jpeg/png/webp up to 10 MB, raw bytes, one generic failure message"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Not executed (no Android SDK)."
+ },
+ {
+  "finding_id": "FINDING-538",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt",
+    "result": "file unchanged between 21b66d1 and 63bcb0e (empty diff); baseline line references still apply"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1013",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "PARTIALLY RESOLVED",
+  "resolution_location": "PR #11",
+  "evidence": [
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/core/schemas.py; backend/app/core/errors.py",
+    "lines": "n/a",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'p10'",
+    "result": "{\"main\":[{\"cursor\":\"eyJvIjoiYWIifQ\",\"status\":500,\"code\":\"internal_error\",\"has_mode_header\":false,\"has_request_id_header\":false},{\"cursor\":\"eyJ4IjoxfQ\",\"status\":500,\"code\":\"internal_error\",\"has_mode_header\":false,\"has_request_id_header\":false},{\"cursor\":\"eyJ4IjoxfQ\",\"status\":500,\"code\":\"internal_error\",\"has_mode_header\":false,\"has_request_id_header\":false}],\"pr11\":[{\"cursor\":\"eyJvIjoiYWIifQ\",\"status\":400,\"code\":\"invalid_cursor\",\"has_mode_header\":true,\"has_request_id_header\":true},{\"cursor\":\"eyJ4IjoxfQ\",\"status\":400,\"code\":\"invalid_cursor\",\"has_mode_header\":true,\"has_request_id_header\":true},{\"cursor\":\"eyJ4IjoxfQ\",\"status\":400,\"code\":\"invalid_cursor\",\"has_mode_header\":true,\"has_request_id_header\":true}],\"pr15\":[{\"cursor\":\"eyJvIjoiYWIifQ\",\"status\":400,\"code\":\"invalid_cursor\",\"has_mode_header\":true,\"has_request_id_header\":true},{\"cursor\":\"eyJ4IjoxfQ\",\"status\":400,\"code\":\"invalid_cursor\",\"has_mode_header\":true,\"has_request_id_header\":true},{\"cursor\":\"eyJ4IjoxfQ\",\"status\":400,\"code\":\"invalid_cursor\",\"has_mode_header\":true,\"has_request_id_header\":true}]}"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/middleware.py",
+    "lines": "65-94",
+    "command": "git show 68cbe70:backend/app/core/middleware.py",
+    "result": "headers are added in send_wrapper only; an unhandled exception answered by Starlette's outer error middleware still bypasses it (static)"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Runtime: malformed cursors give 500 without X-ROVA-Mode/X-Request-Id on main; 400 invalid_cursor with both headers on #11 and #15. The 500-path header loss remains (static, e.g. p07 500)."
+ },
+ {
+  "finding_id": "FINDING-1014",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/domains/discovery/local_awareness.py",
+    "result": "#11 adds OPTIONAL_AUTH_OPENAPI to the feed only; create() unchanged"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Static on this pass."
+ },
+ {
+  "finding_id": "FINDING-1020",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e, 68cbe70",
+    "path": "contracts/openapi.yaml",
+    "lines": "n/a",
+    "command": "grep -c invalid_cursor / HTTPValidationError",
+    "result": "invalid_cursor 0 mentions and HTTPValidationError 8 references on both 0.11.0 and 0.14.0"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "#11 makes 400 invalid_cursor real but the contract still does not declare it."
+ },
+ {
+  "finding_id": "FINDING-1021",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/engagement/schemas.py",
+    "lines": "38; 47",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'f05'",
+    "result": "{\"main\":[{\"create_101\":422,\"update_150\":200}],\"pr11\":[{\"create_101\":422,\"update_150\":200}],\"pr15\":[{\"create_101\":422,\"update_150\":200}]}"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Runtime: create review 101 chars = 422, update review 150 chars = 200 on main, #11, #15."
+ },
+ {
+  "finding_id": "FINDING-1023",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/domains/discovery/local_awareness.py",
+    "result": "feed cap logic unchanged"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Static."
+ },
+ {
+  "finding_id": "FINDING-1025",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- backend contracts",
+    "result": "empty output: backend/ and contracts/ on main are byte-identical to the baseline snapshot, so baseline backend line numbers still apply on main"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Scope discrepancy between the audit brief and the approved repository spec; product decision."
+ },
+ {
+  "finding_id": "FINDING-1027",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/creators/service.py",
+    "lines": "118-148",
+    "command": "git show 68cbe70:backend/app/domains/creators/service.py | grep create_notification",
+    "result": "approve() calls create_notification; reject() does not; no producer for community_activity/subscription_updates"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1510",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- backend contracts",
+    "result": "empty output: backend/ and contracts/ on main are byte-identical to the baseline snapshot, so baseline backend line numbers still apply on main"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/domains/users/service.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/domains/users/service.py",
+    "result": "unchanged"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Static."
+ },
+ {
+  "finding_id": "FINDING-1511",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "main, pr11, pr15 (main=63bcb0e, pr11=0159176 (#11), pr15=68cbe70 (#15 tip = #11+#13+#14+#15), snapshot=b9abaf9)",
+    "path": "backend/app/domains/engagement/router.py create_footprint",
+    "lines": "234-279",
+    "command": "bash scratch/F/harness/f_run.sh main=63bcb0e pr11=0159176 / pr15=68cbe70 snapshot=b9abaf9 (pytest tests/test_agentf_probes.py on exported tree, PostgreSQL 16.10 + PostGIS 3.4, port 55446) -- probe 'f06'",
+    "result": "{\"main\":[{\"first\":201,\"second\":201,\"rows\":2}],\"pr11\":[{\"first\":201,\"second\":201,\"rows\":2}],\"pr15\":[{\"first\":201,\"second\":201,\"rows\":2}]}"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Runtime: two identical POST /footprints without Idempotency-Key create 2 rows on main, #11, #15."
+ },
+ {
+  "finding_id": "FINDING-1520",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "PARTIALLY RESOLVED",
+  "resolution_location": "PR #14/#15 (docs)",
+  "evidence": [
+   {
+    "ref": "63bcb0e, 68cbe70",
+    "path": "docs/backend/DATABASE_SCHEMA.md",
+    "lines": "158 (68cbe70)",
+    "command": "grep -n -E 'reward_catalogue|reward_orders|reward_events|besttime_'",
+    "result": "main: 0 matches; 68cbe70: 1 match (besttime_venues.week_hours only); reward tables still undocumented"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-2504",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+    "result": "file unchanged between 21b66d1 and 63bcb0e (empty diff); baseline line references still apply"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "invalid_referral_code still maps to NotFound; matters only once a referral entry exists (FINDING-2002)."
+ },
+ {
+  "finding_id": "FINDING-2507",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "ALREADY RESOLVED",
+  "resolution_location": "PR #11",
+  "evidence": [
+   {
+    "ref": "63bcb0e, 68cbe70",
+    "path": "contracts/openapi.yaml",
+    "lines": "506",
+    "command": "awk getExplore security block",
+    "result": "0.11.0: security [BearerAuth] only; 0.14.0: [BearerAuth] plus {} (optional)"
+   },
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/core/deps.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/core/deps.py",
+    "result": "#11 adds OPTIONAL_AUTH_OPENAPI to getCommunityFootprints, getLocalAwareness, getPhoto and others"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-4508",
+  "proposed_classification": "INSUFFICIENT EVIDENCE",
+  "proposed_classification_baseline_a": "INSUFFICIENT EVIDENCE",
+  "proposed_classification_baseline_b": "INSUFFICIENT EVIDENCE",
+  "resolution_location": "n/a",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt; QuietNearbyViewModel.kt",
+    "lines": "194, 256, 268; 235, 250",
+    "command": "grep areaRequired",
+    "result": "non-Available results still appear to map to areaRequired; Explore/Quiet Nearby were reworked (DeviceAreaMemo)"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Discovery-screen behaviour is Investigation A's scope; LocalAwarenessViewModel is unchanged (baseline lines 124-126 apply)."
+ },
+ {
+  "finding_id": "FINDING-4509",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt; PostTipViewModel.kt; strings.xml",
+    "lines": "478, 516; 159, 220; fp 52, la 68",
+    "command": "grep MAX_ACCURACY_M / low_accuracy strings",
+    "result": "200 m / 500 m limits unchanged; messages still end 'Try again in a moment.' with no approximate-grant case"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-4513",
+  "proposed_classification": "STILL VALID",
+  "proposed_classification_baseline_a": "STILL VALID",
+  "proposed_classification_baseline_b": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "21b66d1..68cbe70 (#11..#15)",
+    "path": "backend/app/core/idempotency.py, backend/app/workers/tasks.py",
+    "lines": "n/a",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/core/idempotency.py backend/app/workers/tasks.py",
+    "result": "in-progress (status_code NULL) handling and 48-hour cleanup unchanged"
+   },
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "lines": "n/a",
+    "command": "git diff --stat 21b66d1 63bcb0e -- android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "result": "file unchanged between 21b66d1 and 63bcb0e (empty diff); baseline line references still apply"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Static."
+ }
+]

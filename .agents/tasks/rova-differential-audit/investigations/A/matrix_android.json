@@ -1,0 +1,1828 @@
+{
+ "investigation": "A",
+ "snapshot": "63bcb0e525d6ff1c9c148ea19a058875fc01ead7",
+ "baselineB_backend": "68cbe7066c9447a27caf8f0f661b6d67c69d3500",
+ "columns": [
+  "androidUiStatus",
+  "androidBusinessLogicStatus",
+  "androidApiClientStatus",
+  "errorHandlingSupport",
+  "cacheCompatibility",
+  "authSupport"
+ ],
+ "legend": "componentStatus values as in the baseline matrix legend",
+ "coverage_frontend_implementation": {
+  "formula": "launch features (launchScope == LAUNCH, Hidden Gems FEAT-011 is DEFERRED so excluded) whose androidUiStatus == IMPLEMENTED and androidBusinessLogicStatus == IMPLEMENTED and androidApiClientStatus in {IMPLEMENTED, NOT_APPLICABLE}, divided by launch features with androidUiStatus != NOT_APPLICABLE. Applied to the baseline matrix this formula reproduces the published 7 of 35.",
+  "baseline_21b66d1": {
+   "numerator": 7,
+   "denominator": 35,
+   "ids": [
+    "FEAT-002",
+    "FEAT-007",
+    "FEAT-014",
+    "FEAT-2007",
+    "FEAT-2015",
+    "FEAT-2016",
+    "FEAT-2018"
+   ],
+   "percent": 20
+  },
+  "baselineA": {
+   "numerator": 8,
+   "denominator": 35,
+   "ids": [
+    "FEAT-002",
+    "FEAT-007",
+    "FEAT-014",
+    "FEAT-2007",
+    "FEAT-2014",
+    "FEAT-2015",
+    "FEAT-2016",
+    "FEAT-2018"
+   ],
+   "percent": 23
+  },
+  "baselineB": {
+   "numerator": 7,
+   "denominator": 35,
+   "ids": [
+    "FEAT-002",
+    "FEAT-007",
+    "FEAT-014",
+    "FEAT-2014",
+    "FEAT-2015",
+    "FEAT-2016",
+    "FEAT-2018"
+   ],
+   "percent": 20
+  },
+  "limits": "Static only. PARTIAL counts as not complete. Backend, database, content and contract columns are owned by B, D and C and are not re-derived here."
+ },
+ "features": [
+  {
+   "id": "FEAT-001",
+   "name": "Start gate, splash and app shell",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Shell: wave navigation bar, TabReveal, no nav transitions, start-route race fix. Demo ribbon still not drawn (525), icon placeholder (2015) with a new live-release brand gate.",
+   "relatedFindingIds": [
+    "FINDING-2015",
+    "FINDING-2506",
+    "FINDING-509",
+    "FINDING-525",
+    "NEW-A-002",
+    "NEW-A-005"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-002",
+   "name": "Onboarding intro (3 pages)",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Onboarding body copy no longer claims live crowd insight (3503 partially resolved).",
+   "relatedFindingIds": [
+    "FINDING-3503",
+    "FINDING-501"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-003",
+   "name": "Registration and login (Google only)",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Sign-in Terms/Privacy now open the website (502 resolved). Still PARTIAL: no Terms acceptance or 18+ confirmation (NEW-A-003).",
+   "relatedFindingIds": [
+    "FINDING-1011",
+    "FINDING-1018",
+    "FINDING-1019",
+    "FINDING-1020",
+    "FINDING-4503",
+    "FINDING-4507",
+    "FINDING-502",
+    "FINDING-509",
+    "NEW-A-003"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-004",
+   "name": "Account setup (name, theme, permissions)",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Setup always asks POST_NOTIFICATIONS after minSdk 33 (505); crowd consent control still absent (537); 'pending-b13' (503).",
+   "relatedFindingIds": [
+    "FINDING-1018",
+    "FINDING-1502",
+    "FINDING-2501",
+    "FINDING-501",
+    "FINDING-503",
+    "FINDING-505",
+    "FINDING-518",
+    "FINDING-519",
+    "FINDING-537"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-005",
+   "name": "Explore tab",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [
+    "cacheCompatibility"
+   ],
+   "androidEvidence": "Explore: cache-first stream (RefreshPolicy), device-area memo, onStart revalidation, pull and reconnect refresh, saved-at pill. Still no server sections (510) and entry points hidden in no-area/error states (2010).",
+   "relatedFindingIds": [
+    "FINDING-1002",
+    "FINDING-1025",
+    "FINDING-1506",
+    "FINDING-1507",
+    "FINDING-1515",
+    "FINDING-1518",
+    "FINDING-2002",
+    "FINDING-2003",
+    "FINDING-2010",
+    "FINDING-2016",
+    "FINDING-2503",
+    "FINDING-2507",
+    "FINDING-3000",
+    "FINDING-3001",
+    "FINDING-3002",
+    "FINDING-3502",
+    "FINDING-4502",
+    "FINDING-4508",
+    "FINDING-4511",
+    "FINDING-4512",
+    "FINDING-500",
+    "FINDING-501",
+    "FINDING-510",
+    "FINDING-522",
+    "FINDING-536",
+    "FINDING-5502"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-006",
+   "name": "Quiet Nearby, quieter alternatives and crowd insights",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Quiet Nearby postcard/photo-window UI, up to 10 alternatives, cached photo reuse with at most 3 concurrent lookups, on-screen crowd expiry, source labels. Distance still bare (3500), no age label (513), no resume revalidation (514), empty dead end (2011).",
+   "relatedFindingIds": [
+    "FINDING-1002",
+    "FINDING-1003",
+    "FINDING-1004",
+    "FINDING-1005",
+    "FINDING-1006",
+    "FINDING-1010",
+    "FINDING-1011",
+    "FINDING-1017",
+    "FINDING-1022",
+    "FINDING-1506",
+    "FINDING-1508",
+    "FINDING-1513",
+    "FINDING-1520",
+    "FINDING-2011",
+    "FINDING-2500",
+    "FINDING-2503",
+    "FINDING-2507",
+    "FINDING-3000",
+    "FINDING-3001",
+    "FINDING-3002",
+    "FINDING-3500",
+    "FINDING-3501",
+    "FINDING-3502",
+    "FINDING-3503",
+    "FINDING-4000",
+    "FINDING-4001",
+    "FINDING-4002",
+    "FINDING-4003",
+    "FINDING-4502",
+    "FINDING-4508",
+    "FINDING-4512",
+    "FINDING-500",
+    "FINDING-501",
+    "FINDING-505",
+    "FINDING-513",
+    "FINDING-514",
+    "FINDING-516",
+    "FINDING-522",
+    "FINDING-523",
+    "FINDING-524",
+    "FINDING-525",
+    "FINDING-537"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-007",
+   "name": "Offline maps (search region, download, view, storage)",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Offline package thumbnails (MapPreviewSnapshots) and lazy MapLibre init; status unchanged.",
+   "relatedFindingIds": [
+    "FINDING-1518",
+    "FINDING-2502",
+    "FINDING-3002",
+    "FINDING-3003",
+    "FINDING-506",
+    "FINDING-509",
+    "FINDING-530"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-008",
+   "name": "Destination search",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Search field restyled only; 528 and 529 unchanged.",
+   "relatedFindingIds": [
+    "FINDING-1012",
+    "FINDING-1013",
+    "FINDING-1026",
+    "FINDING-1507",
+    "FINDING-1518",
+    "FINDING-2010",
+    "FINDING-500",
+    "FINDING-528",
+    "FINDING-529"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-009",
+   "name": "Local Awareness (community tips)",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Refresh on reconnect added; tip photos still unauthenticated for owner (512); tip upload rules unchanged (533).",
+   "relatedFindingIds": [
+    "FINDING-1014",
+    "FINDING-1016",
+    "FINDING-1017",
+    "FINDING-1023",
+    "FINDING-1025",
+    "FINDING-1501",
+    "FINDING-1503",
+    "FINDING-1504",
+    "FINDING-1505",
+    "FINDING-1510",
+    "FINDING-1511",
+    "FINDING-2010",
+    "FINDING-2502",
+    "FINDING-2507",
+    "FINDING-3002",
+    "FINDING-3502",
+    "FINDING-4505",
+    "FINDING-4506",
+    "FINDING-4508",
+    "FINDING-4509",
+    "FINDING-4513",
+    "FINDING-500",
+    "FINDING-503",
+    "FINDING-512",
+    "FINDING-521",
+    "FINDING-522",
+    "FINDING-526",
+    "FINDING-530",
+    "FINDING-532",
+    "FINDING-533",
+    "NEW-A-002"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-010",
+   "name": "Community Footprints and My Footprints",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Footprint crop/upload flow (EXIF, 1080 px, specific errors), postcard card, owner-only photos through the authenticated API, Remove/Replace photo (backend fix dropped, NEW-A-004). Community classification belongs to F.",
+   "relatedFindingIds": [
+    "FINDING-1000",
+    "FINDING-1001",
+    "FINDING-1007",
+    "FINDING-1013",
+    "FINDING-1016",
+    "FINDING-1017",
+    "FINDING-1020",
+    "FINDING-1021",
+    "FINDING-1501",
+    "FINDING-1502",
+    "FINDING-1503",
+    "FINDING-1504",
+    "FINDING-1505",
+    "FINDING-1508",
+    "FINDING-1510",
+    "FINDING-1511",
+    "FINDING-2002",
+    "FINDING-2010",
+    "FINDING-2502",
+    "FINDING-2504",
+    "FINDING-2507",
+    "FINDING-3001",
+    "FINDING-3002",
+    "FINDING-3502",
+    "FINDING-4505",
+    "FINDING-4506",
+    "FINDING-4509",
+    "FINDING-4513",
+    "FINDING-500",
+    "FINDING-503",
+    "FINDING-508",
+    "FINDING-512",
+    "FINDING-521",
+    "FINDING-522",
+    "FINDING-526",
+    "FINDING-530",
+    "FINDING-532",
+    "FINDING-533",
+    "FINDING-538",
+    "FINDING-539",
+    "FINDING-5502",
+    "NEW-A-002",
+    "NEW-A-004"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-011",
+   "name": "Hidden Gems",
+   "launchScope": "DEFERRED",
+   "baseline_21b66d1": {
+    "androidUiStatus": "DEFERRED",
+    "androidBusinessLogicStatus": "DEFERRED",
+    "androidApiClientStatus": "DEFERRED",
+    "errorHandlingSupport": "DEFERRED",
+    "cacheCompatibility": "DEFERRED",
+    "authSupport": "DEFERRED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "DEFERRED",
+    "androidBusinessLogicStatus": "DEFERRED",
+    "androidApiClientStatus": "DEFERRED",
+    "errorHandlingSupport": "DEFERRED",
+    "cacheCompatibility": "DEFERRED",
+    "authSupport": "DEFERRED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "DEFERRED",
+    "androidBusinessLogicStatus": "DEFERRED",
+    "androidApiClientStatus": "DEFERRED",
+    "errorHandlingSupport": "DEFERRED",
+    "cacheCompatibility": "DEFERRED",
+    "authSupport": "DEFERRED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "UNDER DEVELOPMENT - INTENTIONALLY DEFERRED. Only a one-line change in HiddenGemsScreen.kt.",
+   "relatedFindingIds": [
+    "FINDING-536"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": "UNDER DEVELOPMENT - INTENTIONALLY DEFERRED"
+  },
+  {
+   "id": "FEAT-012",
+   "name": "Destination details and crowd map",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Destination: onStart crowd re-evaluation with expiry timer; openNow still unguarded (515); stale banner removed (NEW-A-001).",
+   "relatedFindingIds": [
+    "FINDING-1002",
+    "FINDING-1006",
+    "FINDING-1013",
+    "FINDING-1014",
+    "FINDING-1026",
+    "FINDING-1029",
+    "FINDING-1505",
+    "FINDING-1507",
+    "FINDING-1515",
+    "FINDING-1516",
+    "FINDING-1518",
+    "FINDING-2503",
+    "FINDING-2507",
+    "FINDING-3000",
+    "FINDING-3001",
+    "FINDING-3002",
+    "FINDING-3501",
+    "FINDING-4001",
+    "FINDING-4002",
+    "FINDING-4003",
+    "FINDING-4502",
+    "FINDING-4512",
+    "FINDING-513",
+    "FINDING-514",
+    "FINDING-515",
+    "FINDING-517",
+    "FINDING-527",
+    "FINDING-534",
+    "FINDING-535",
+    "NEW-A-001"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-013",
+   "name": "Advanced 3D terrain (Plus)",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Unchanged: 3D unavailable.",
+   "relatedFindingIds": [
+    "FINDING-3003",
+    "FINDING-506",
+    "FINDING-5501"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-014",
+   "name": "Profile and Edit profile",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-1001",
+    "FINDING-1502",
+    "FINDING-1504",
+    "FINDING-508"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-015",
+   "name": "Saved destinations (Wishlist)",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Search field restyled only.",
+   "relatedFindingIds": [
+    "FINDING-1000",
+    "FINDING-1013",
+    "FINDING-1508",
+    "FINDING-3000",
+    "FINDING-4506",
+    "FINDING-4516",
+    "FINDING-513",
+    "FINDING-514",
+    "FINDING-516",
+    "FINDING-517"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-016",
+   "name": "Notifications inbox and preferences",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Unchanged; push prompt now always shown in setup.",
+   "relatedFindingIds": [
+    "FINDING-1000",
+    "FINDING-1005",
+    "FINDING-1018",
+    "FINDING-1027",
+    "FINDING-1513",
+    "FINDING-4506",
+    "FINDING-505",
+    "FINDING-521",
+    "FINDING-526",
+    "FINDING-531"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-017",
+   "name": "Settings and privacy controls",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Settings: Legal section (Terms, Privacy, Refunds, Community guidelines, Contact).",
+   "relatedFindingIds": [
+    "FINDING-1009",
+    "FINDING-1501",
+    "FINDING-1509",
+    "FINDING-1510",
+    "FINDING-1519",
+    "FINDING-4500",
+    "FINDING-4504",
+    "FINDING-4510",
+    "FINDING-4515",
+    "FINDING-502",
+    "FINDING-503",
+    "FINDING-518",
+    "FINDING-519",
+    "FINDING-537"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-018",
+   "name": "Help and support",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Help search restyled; topics still inert (2013).",
+   "relatedFindingIds": [
+    "FINDING-1011",
+    "FINDING-1017",
+    "FINDING-1509",
+    "FINDING-1513",
+    "FINDING-1521",
+    "FINDING-2013",
+    "FINDING-2507",
+    "FINDING-4513",
+    "FINDING-509"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-019",
+   "name": "ROVA Plus upgrade, plans and Trip Pass",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Pre-purchase disclosure and refund-policy link added; live billing still unconfigured (507).",
+   "relatedFindingIds": [
+    "FINDING-1003",
+    "FINDING-1018",
+    "FINDING-2507",
+    "FINDING-4513",
+    "FINDING-506",
+    "FINDING-507",
+    "FINDING-5500",
+    "FINDING-5501"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-020",
+   "name": "Subscription management",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-1014",
+    "FINDING-4504",
+    "FINDING-507",
+    "FINDING-5501"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-021",
+   "name": "Creator Programme",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Creator Programme landing art (paper-cut landscape, programme story) and a staged application (personal, social, review). Form now requires BOTH Instagram and X handles while the DTO sends blanks as null per 0.11.0 (5f7bb2b); classification belongs to F.",
+   "relatedFindingIds": [
+    "FINDING-1000",
+    "FINDING-1024",
+    "FINDING-1027",
+    "FINDING-1520",
+    "FINDING-2002",
+    "FINDING-2003",
+    "FINDING-5500",
+    "FINDING-5502"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-022",
+   "name": "Debug-only tools",
+   "launchScope": "NOT_APPLICABLE",
+   "baseline_21b66d1": {
+    "androidUiStatus": "NOT_APPLICABLE",
+    "androidBusinessLogicStatus": "NOT_APPLICABLE",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "NOT_APPLICABLE",
+    "androidBusinessLogicStatus": "NOT_APPLICABLE",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "NOT_APPLICABLE",
+    "androidBusinessLogicStatus": "NOT_APPLICABLE",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Adds DebugStrictMode (debug only) and the demoPerf build type (demo only, debug-signed).",
+   "relatedFindingIds": [],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2000",
+   "name": "Location permission and acquisition",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-4500",
+    "FINDING-4501",
+    "FINDING-4508",
+    "FINDING-4509",
+    "FINDING-501"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2001",
+   "name": "Manual area selection",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "BROKEN",
+    "androidBusinessLogicStatus": "BROKEN",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "BROKEN",
+    "androidBusinessLogicStatus": "BROKEN",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "BROKEN",
+    "androidBusinessLogicStatus": "BROKEN",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-2011",
+    "FINDING-3502",
+    "FINDING-4508",
+    "FINDING-500"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2002",
+   "name": "rova:// deep links",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-526"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2003",
+   "name": "Session restoration, expiry and logout",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "PARTIAL"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "PARTIAL"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "PARTIAL"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Owner-only image memory cache cleared on session end (OwnerMediaCleanup); refresh-failure handling unchanged (4502).",
+   "relatedFindingIds": [
+    "FINDING-2504",
+    "FINDING-4502",
+    "FINDING-4503",
+    "FINDING-4507",
+    "FINDING-4511",
+    "FINDING-4514",
+    "FINDING-4516"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2004",
+   "name": "Account deletion and data export",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-4504",
+    "FINDING-4510",
+    "FINDING-4514"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2005",
+   "name": "Crowd alerts ('tell me when it becomes quiet')",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-505"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2006",
+   "name": "Push notification delivery",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-505"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2007",
+   "name": "Crowd contribution: venue presence detection (opt-in, background)",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "Baseline A unchanged. Baseline B needs consent_generation (NEW-A-006): Android API client PARTIAL on B.",
+   "relatedFindingIds": [
+    "FINDING-2501",
+    "FINDING-4500",
+    "FINDING-4501",
+    "FINDING-4515",
+    "NEW-A-006"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2008",
+   "name": "Offline operation, cache reuse, pull-to-refresh, pagination",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "PARTIAL",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "RefreshPolicy/CachedReads.stream/Sourced, reconnect refresh on 4 screens, Explore saved-at; generic stale banner removed (NEW-A-001); cache fallback error set unchanged (4512).",
+   "relatedFindingIds": [
+    "FINDING-4502",
+    "FINDING-4511",
+    "FINDING-4512",
+    "FINDING-4516",
+    "FINDING-521",
+    "NEW-A-001"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2009",
+   "name": "Referral attribution (referred user enters a creator code)",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "PARTIAL",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-2002",
+    "FINDING-2504",
+    "FINDING-5500"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2010",
+   "name": "Community profiles, travel posts, post details, comments, follows",
+   "launchScope": "UNKNOWN",
+   "baseline_21b66d1": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-508"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2011",
+   "name": "Local Experiences",
+   "launchScope": "EXCLUDED",
+   "baseline_21b66d1": {
+    "androidUiStatus": "NOT_APPLICABLE",
+    "androidBusinessLogicStatus": "NOT_APPLICABLE",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "NOT_APPLICABLE",
+    "androidBusinessLogicStatus": "NOT_APPLICABLE",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "NOT_APPLICABLE",
+    "androidBusinessLogicStatus": "NOT_APPLICABLE",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-1025"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2012",
+   "name": "Destination filters, sorting, search suggestions",
+   "launchScope": "UNKNOWN",
+   "baseline_21b66d1": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "MISSING",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2013",
+   "name": "Destination sharing",
+   "launchScope": "UNKNOWN",
+   "baseline_21b66d1": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "MISSING",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2014",
+   "name": "Terms and privacy policy access",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "MISSING",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "NOT_APPLICABLE",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "changedVsBaseline": [
+    "androidBusinessLogicStatus",
+    "androidUiStatus"
+   ],
+   "androidEvidence": "Terms, Privacy, Refunds, Community guidelines and Contact open https://its-rova.app (pages served on 2027-01-01). Page sources not in the repo. Terms acceptance absent (NEW-A-003).",
+   "relatedFindingIds": [
+    "FINDING-502",
+    "NEW-A-003"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2015",
+   "name": "Offline route preview and on-map navigation",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2016",
+   "name": "External maps and directions hand-off",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "NOT_APPLICABLE",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "NOT_APPLICABLE"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2017",
+   "name": "Points wallet, ledger and reward redemption",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "PARTIAL",
+    "androidBusinessLogicStatus": "PARTIAL",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "PARTIAL",
+    "cacheCompatibility": "IMPLEMENTED",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-2002",
+    "FINDING-5500",
+    "FINDING-5502"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  },
+  {
+   "id": "FEAT-2018",
+   "name": "Crowd predictions (Plus)",
+   "launchScope": "LAUNCH",
+   "baseline_21b66d1": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineA_63bcb0e": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "baselineB_android_main_plus_68cbe70": {
+    "androidUiStatus": "IMPLEMENTED",
+    "androidBusinessLogicStatus": "IMPLEMENTED",
+    "androidApiClientStatus": "IMPLEMENTED",
+    "errorHandlingSupport": "IMPLEMENTED",
+    "cacheCompatibility": "NOT_APPLICABLE",
+    "authSupport": "IMPLEMENTED"
+   },
+   "changedVsBaseline": [],
+   "androidEvidence": "No Android change affecting this feature's status found 21b66d1..63bcb0e.",
+   "relatedFindingIds": [
+    "FINDING-1003",
+    "FINDING-5501"
+   ],
+   "runtimeVerificationStatus": "NOT TESTED on Android (no SDK/device); static analysis of 63bcb0e",
+   "hiddenGemsException": null
+  }
+ ]
+}

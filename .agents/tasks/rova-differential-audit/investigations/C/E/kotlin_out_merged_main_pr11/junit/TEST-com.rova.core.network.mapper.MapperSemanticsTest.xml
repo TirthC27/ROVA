@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rova.core.network.mapper.MapperSemanticsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-31T20:58:44.860Z" hostname="ip-10-143-120-250.us-east-1.compute.internal" time="0.005">
+  <properties/>
+  <testcase name="crowdLevelsAreRelativeAndPercentagesAreNeverInvented" classname="com.rova.core.network.mapper.MapperSemanticsTest" time="0.001"/>
+  <testcase name="locationIsNeverAssumedAndDiscoveryCoordinatesAreCoarsened" classname="com.rova.core.network.mapper.MapperSemanticsTest" time="0.001"/>
+  <testcase name="missingCrowdDataIsUnavailableNeverLow" classname="com.rova.core.network.mapper.MapperSemanticsTest" time="0.0"/>
+  <testcase name="unverifiedAlternativesNeverClaimToBeQuieter" classname="com.rova.core.network.mapper.MapperSemanticsTest" time="0.0"/>
+  <testcase name="wishlistTombstonesAreKept" classname="com.rova.core.network.mapper.MapperSemanticsTest" time="0.0"/>
+  <testcase name="conditionsForRequestedIdsWithoutDataAreUnavailable" classname="com.rova.core.network.mapper.MapperSemanticsTest" time="0.001"/>
+  <testcase name="patchRequestsOmitUnsetFieldsAndSendExplicitNulls" classname="com.rova.core.network.mapper.MapperSemanticsTest" time="0.0"/>
+  <testcase name="entitlementsComeOnlyFromTheServerTier" classname="com.rova.core.network.mapper.MapperSemanticsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

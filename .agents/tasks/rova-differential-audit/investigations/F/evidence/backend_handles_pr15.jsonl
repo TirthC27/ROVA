@@ -1,0 +1,52 @@
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "@asha.travels", "accepted": true, "normalised": "asha.travels"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "asha", "accepted": true, "normalised": "asha"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "asha_r", "accepted": true, "normalised": "asha_r"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "Asha.Travels", "accepted": true, "normalised": "asha.travels"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "https://instagram.com/asha", "accepted": true, "normalised": "asha"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "https://www.instagram.com/asha/", "accepted": true, "normalised": "asha"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "instagram.com/asha", "accepted": false, "error": "string_pattern_mismatch", "loc": ["instagram_handle"]}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "http://instagram.com/asha", "accepted": false, "error": "string_pattern_mismatch", "loc": ["instagram_handle"]}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "https://instagram.com/asha?igsh=abc", "accepted": false, "error": "string_pattern_mismatch", "loc": ["instagram_handle"]}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "https://x.com/asha_r", "accepted": true, "normalised": "asha_r"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "https://twitter.com/asha_r/", "accepted": true, "normalised": "asha_r"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "https://www.x.com/asha_r", "accepted": true, "normalised": "asha_r"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "https://x.com/asha.r", "accepted": true, "normalised": "asha.r"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "@a..b", "accepted": true, "normalised": "a..b"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": ".asha", "accepted": true, "normalised": ".asha"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "asha.", "accepted": true, "normalised": "asha."}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "accepted": true, "normalised": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "accepted": false, "error": "string_pattern_mismatch", "loc": ["instagram_handle"]}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "abcdefghijklmno", "accepted": true, "normalised": "abcdefghijklmno"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "abcdefghijklmnop", "accepted": true, "normalised": "abcdefghijklmnop"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "asha-r", "accepted": false, "error": "string_pattern_mismatch", "loc": ["instagram_handle"]}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": " @asha ", "accepted": false, "error": "string_pattern_mismatch", "loc": ["instagram_handle"]}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "", "accepted": false, "error": "string_pattern_mismatch", "loc": ["instagram_handle"]}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "@", "accepted": false, "error": "string_pattern_mismatch", "loc": ["instagram_handle"]}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "https://instagram.com/x.com", "accepted": true, "normalised": "x.com"}
+{"side": "backend", "ref": "pr15", "field": "instagram_handle", "value": "https://www.instagram.com/asha_r", "accepted": true, "normalised": "asha_r"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "@asha.travels", "accepted": true, "normalised": "asha.travels"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "asha", "accepted": true, "normalised": "asha"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "asha_r", "accepted": true, "normalised": "asha_r"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "Asha.Travels", "accepted": true, "normalised": "asha.travels"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "https://instagram.com/asha", "accepted": true, "normalised": "asha"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "https://www.instagram.com/asha/", "accepted": true, "normalised": "asha"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "instagram.com/asha", "accepted": false, "error": "string_pattern_mismatch", "loc": ["x_handle"]}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "http://instagram.com/asha", "accepted": false, "error": "string_pattern_mismatch", "loc": ["x_handle"]}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "https://instagram.com/asha?igsh=abc", "accepted": false, "error": "string_pattern_mismatch", "loc": ["x_handle"]}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "https://x.com/asha_r", "accepted": true, "normalised": "asha_r"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "https://twitter.com/asha_r/", "accepted": true, "normalised": "asha_r"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "https://www.x.com/asha_r", "accepted": true, "normalised": "asha_r"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "https://x.com/asha.r", "accepted": true, "normalised": "asha.r"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "@a..b", "accepted": true, "normalised": "a..b"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": ".asha", "accepted": true, "normalised": ".asha"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "asha.", "accepted": true, "normalised": "asha."}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "accepted": true, "normalised": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "accepted": false, "error": "string_pattern_mismatch", "loc": ["x_handle"]}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "abcdefghijklmno", "accepted": true, "normalised": "abcdefghijklmno"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "abcdefghijklmnop", "accepted": true, "normalised": "abcdefghijklmnop"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "asha-r", "accepted": false, "error": "string_pattern_mismatch", "loc": ["x_handle"]}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": " @asha ", "accepted": false, "error": "string_pattern_mismatch", "loc": ["x_handle"]}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "", "accepted": false, "error": "string_pattern_mismatch", "loc": ["x_handle"]}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "@", "accepted": false, "error": "string_pattern_mismatch", "loc": ["x_handle"]}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "https://instagram.com/x.com", "accepted": true, "normalised": "x.com"}
+{"side": "backend", "ref": "pr15", "field": "x_handle", "value": "https://www.instagram.com/asha_r", "accepted": true, "normalised": "asha_r"}

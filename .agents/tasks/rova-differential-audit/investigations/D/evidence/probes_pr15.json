@@ -1,0 +1,171 @@
+[
+ {
+  "probe": "duplicate_footprint_without_idempotency_key",
+  "status": 201,
+  "rows": 2
+ },
+ {
+  "probe": "duplicate_footprint_with_idempotency_key",
+  "statuses": [
+   201,
+   201
+  ],
+  "rows": 1,
+  "replayed": "true"
+ },
+ {
+  "probe": "wishlist_double_save",
+  "rows": 1
+ },
+ {
+  "probe": "wishlist_tombstone_and_resave",
+  "tombstones_after_delete": 1,
+  "live_after_resave": 1
+ },
+ {
+  "probe": "inactive_destination_reads",
+  "deactivate_status": 200,
+  "list_before": 200,
+  "list_footprints_after": 500,
+  "patch_footprint_after": 500,
+  "wishlist_after": 200,
+  "wishlist_entry_destination": [
+   [
+    true,
+    true
+   ]
+  ],
+  "export_after": 200
+ },
+ {
+  "probe": "media_after_footprint_delete",
+  "anon_get_before": 200,
+  "anon_get_after": 200,
+  "media_rows": 1,
+  "status": "approved"
+ },
+ {
+  "probe": "media_after_consent_revocation",
+  "la_create": 201,
+  "community_footprints_left": 0,
+  "la_status": [
+   [
+    "removed"
+   ]
+  ],
+  "anon_get_footprint_photo": 200,
+  "anon_get_tip_photo": 200
+ },
+ {
+  "probe": "account_delete_plain_user",
+  "status": 200,
+  "body": "{\"deleted\":true,\"subscription_notice\":null}",
+  "user_rows": 0,
+  "file_left": false,
+  "helpful_count": 1,
+  "reaction_rows": 0,
+  "la_upvotes": 1,
+  "vote_rows": 0,
+  "support_rows_with_email": 0,
+  "idempotency_rows_scoped_to_user": 0,
+  "audit_rows_with_user_id": 1
+ },
+ {
+  "probe": "account_delete_creator",
+  "status": 200,
+  "body": "{\"deleted\":true,\"subscription_notice\":null}",
+  "append_only_without_guc": "rejected RV000: DELETE on points_ledger is not allowed (append-only)",
+  "leftovers": {
+   "creators": 0,
+   "creator_applications": 0,
+   "referral_attributions": 0,
+   "points_ledger": 0,
+   "reward_orders": 0,
+   "reward_events": 0
+  },
+  "referred_user_kept": 1
+ },
+ {
+  "probe": "constraint_community_footprint_requires_verified_visit",
+  "result": "rejected 23514: new row for relation \"footprints\" violates check constraint \"ck_footprints_community_requires_verified\""
+ },
+ {
+  "probe": "constraint_media_purpose_avatar",
+  "result": "rejected 23514: new row for relation \"media_uploads\" violates check constraint \"ck_media_uploads_purpose\""
+ },
+ {
+  "probe": "constraint_auth_provider_editorial",
+  "result": "rejected 23514: new row for relation \"auth_identities\" violates check constraint \"ck_auth_identities_provider\""
+ },
+ {
+  "probe": "user_without_identity_allowed",
+  "result": "accepted"
+ },
+ {
+  "probe": "coords_order",
+  "st_x_st_y": [
+   [
+    74.02,
+    15.01
+   ]
+  ]
+ },
+ {
+  "probe": "coords_out_of_range_insert",
+  "result": "accepted",
+  "stored": [
+   [
+    "POINT(15 6)"
+   ]
+  ]
+ },
+ {
+  "probe": "coords_swapped_in_range_insert",
+  "result": "accepted"
+ },
+ {
+  "probe": "api_rejects_invalid_coordinates",
+  "lat91": 422,
+  "nan": 422
+ },
+ {
+  "probe": "bbox_normal",
+  "bbox": "74.0,15.0,74.1,15.1",
+  "status": 200,
+  "items": 2,
+  "expected_contains_d1": true
+ },
+ {
+  "probe": "bbox_width_200_deg",
+  "bbox": "-100,15.0,100,15.02",
+  "status": 200,
+  "items": 0,
+  "expected_contains_d1": true
+ },
+ {
+  "probe": "bbox_width_360_deg",
+  "bbox": "-180,15.0,180,15.01",
+  "status": 200,
+  "items": 0,
+  "expected_contains_d1": true
+ },
+ {
+  "probe": "wikidata_ingest_after_osm_same_place",
+  "rows_with_same_name_and_point": 2
+ },
+ {
+  "probe": "explore_favourite_beyond_200_nearest",
+  "status": 200,
+  "favourites": [],
+  "availability": {
+   "status": "unavailable",
+   "reason": "insufficient_community_signal"
+  },
+  "favourite_distance_m": 4979.6514055
+ },
+ {
+  "probe": "search_alt_and_localized_names",
+  "alt_hits": 0,
+  "localized_hits": 0
+ }
+]

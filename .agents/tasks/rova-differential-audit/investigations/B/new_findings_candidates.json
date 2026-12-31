@@ -1,0 +1,209 @@
+[
+ {
+  "id": "NEW-B-001",
+  "title": "Merging PR #14 or #15 into main leaves Android contract checks failing: pin still 0.12.0 and QuietAlternativeDto lacks primary_photo",
+  "affectedFeature": [
+   "FEAT-009 Quiet Nearby (contract conformance)",
+   "Android build and unit tests"
+  ],
+  "affectedJourney": [
+   "Release engineering: merge of the backend stack with android/ui-refresh"
+  ],
+  "layer": [
+   "contract",
+   "android-data",
+   "test"
+  ],
+  "severity": "P2",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "AUTOMATED TEST VERIFIED",
+  "paths": [
+   "android/contract/CONTRACT_PIN",
+   "contracts/openapi.yaml",
+   "android/core/network/src/test/kotlin/com/rova/core/network/contract/ContractConformanceTest.kt",
+   "android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/VerifyContractPinTask.kt",
+   "android/core/network/build.gradle.kts",
+   "docs/backend/PR_STACK_REVIEW_2026-12-30.md"
+  ],
+  "lineNumbers": [
+   {
+    "path": "android/contract/CONTRACT_PIN",
+    "start": 5,
+    "end": 6,
+    "ref": "68cbe70 and merged tree 30e4a3c9"
+   },
+   {
+    "path": "android/core/network/src/test/kotlin/com/rova/core/network/contract/ContractConformanceTest.kt",
+    "start": 32,
+    "end": 33,
+    "ref": "merged tree 30e4a3c9 (from #11: assertEquals(\"0.12.0\", contract.version)); requestAndResponseDtosMatchTheirSchemas at line 91"
+   },
+   {
+    "path": "android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/VerifyContractPinTask.kt",
+    "start": 55,
+    "end": 73,
+    "ref": "63bcb0e"
+   },
+   {
+    "path": "android/core/network/build.gradle.kts",
+    "start": 35,
+    "end": 47,
+    "ref": "63bcb0e (check and every Test task depend on verifyContractPin)"
+   },
+   {
+    "path": "docs/backend/PR_STACK_REVIEW_2026-12-30.md",
+    "start": 17,
+    "end": 26,
+    "ref": "68cbe70"
+   }
+  ],
+  "symbol": [
+   "VerifyContractPinTask.verify",
+   "ContractConformanceTest.pinnedContractIsCanonical060",
+   "ContractConformanceTest.requestAndResponseDtosMatchTheirSchemas",
+   "QuietAlternativeDto"
+  ],
+  "expectedBehaviour": "After the stack is merged, the Android build's contract pin check and contract unit tests pass, or the merge plan lists every Android change needed to make them pass.",
+  "observedBehaviour": "#14 (0.13.0) and #15 (0.14.0) change contracts/openapi.yaml but keep CONTRACT_PIN at 0.12.0/4a1a37e3. git merge-tree of main with #14 or #15 is textually clean, and the merged tree pins 0.12.0 against contract 0.14.0 (sha a7aabd87). The baseline Kotlin harness, run on Android sources of the merged trees (main+#14 tree 99684dba, main+#15 tree 30e4a3c9), fails 2 of 62 tests: ContractConformanceTest.pinnedContractIsCanonical060 (expected 0.12.0, was 0.13.0/0.14.0) and requestAndResponseDtosMatchTheirSchemas ('QuietAlternative.primary_photo: schema property missing from DTO'). main+#11 (tree 117da944): 62 tests, 0 failures. verifyContractPin (a dependency of every core:network Test task and of check) would also fail; it was not executed (needs the Android Gradle build, no SDK) but its comparison logic is deterministic. The stack's own plan (PR_STACK_REVIEW \u00a71) mentions only a one-file pin update, not the DTO field.",
+  "rootCause": "Backend PRs bump the published contract without the Android re-pin, and Android's conformance test requires every schema property to exist in the DTO, so an additive field still needs an Android change.",
+  "userImpact": "None at runtime (Android decodes 0.14.0 responses: 144 captures, identical outcomes to 0.11.0). Developers cannot build or test Android after merging #14/#15 until the pin, test assertion and DTO are updated.",
+  "technicalImpact": "Android check/test tasks fail on the integrated tree; blocks the Android lane's CI-equivalent verification of Baseline B.",
+  "dataIntegrityImpact": "NONE",
+  "performanceImpact": "NONE",
+  "infraCostImpact": "NONE",
+  "dependencies": [
+   "FINDING-2500 (Quiet Nearby alternatives without photo attribution; #14 adds primary_photo on the backend)"
+  ],
+  "recommendedResolution": "Merge #14 and #15 together and, in the same change, re-pin android/contract/CONTRACT_PIN to 0.14.0 (a7aabd87...), update ContractConformanceTest's version assertion, and add `@SerialName(\"primary_photo\") val primaryPhoto: PhotoDto? = null` to QuietAlternativeDto (optionally consume it to resolve FINDING-2500).",
+  "alternativeResolution": "Merge only #11 and #13 first (contract 0.12.0, Android-consistent), and hold #14/#15 until the Android re-pin change is ready.",
+  "recommendedOwner": "android",
+  "regressionTests": [
+   "./gradlew :core:network:verifyContractPin :core:network:testDebugUnitTest on the merged tree",
+   "ContractConformanceTest passes with contract 0.14.0"
+  ],
+  "acceptanceCriteria": [
+   "verifyContractPin passes on the integrated tree",
+   "ContractConformanceTest 0 failures with 0.14.0"
+  ],
+  "complexity": "S",
+  "blocksSeeding": false,
+  "blocksIntegration": true,
+  "blocksLaunch": false,
+  "tags": {
+   "crowd": false,
+   "hiddenGems": false,
+   "launchScope": "LAUNCH",
+   "baseline": "B"
+  },
+  "revisionHistory": [
+   {
+    "round": 0,
+    "by": "B (differential)",
+    "change": "created",
+    "reason": "Investigation B merge analysis and harness run"
+   }
+  ]
+ },
+ {
+  "id": "NEW-B-002",
+  "title": "With backend 0.12.0+ and an Android build from main, presence events after a location withdrawal and re-grant are silently answered 'stale' and never count",
+  "affectedFeature": [
+   "Venue presence / crowd contribution"
+  ],
+  "affectedJourney": [
+   "Withdraw crowd contribution, grant again, visit a venue"
+  ],
+  "layer": [
+   "contract",
+   "android-data",
+   "backend-service"
+  ],
+  "severity": "P3",
+  "confidence": "HIGH CONFIDENCE",
+  "verificationStatus": "STATICALLY VERIFIED",
+  "paths": [
+   "backend/app/domains/crowds/presence.py",
+   "backend/app/domains/users/location.py",
+   "backend/migrations/versions/20261229_0014_consent_generation.py",
+   "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt",
+   "docs/validation/SPRINT4_5_DEFECT_RESOLUTION_REPORT.md"
+  ],
+  "lineNumbers": [
+   {
+    "path": "backend/app/domains/crowds/presence.py",
+    "start": 82,
+    "end": 86,
+    "ref": "0159176 (obsolete = (event.consent_generation or 1) != authorization.consent_generation)"
+   },
+   {
+    "path": "backend/app/domains/users/location.py",
+    "start": 247,
+    "end": 253,
+    "ref": "0159176 (generation + 1 on withdrawal)"
+   },
+   {
+    "path": "backend/migrations/versions/20261229_0014_consent_generation.py",
+    "start": 15,
+    "end": 16,
+    "ref": "0159176 (withdrawn accounts start at generation 2)"
+   },
+   {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt",
+    "start": 124,
+    "end": 131,
+    "ref": "63bcb0e (PresenceEventInDto has no consent_generation)"
+   },
+   {
+    "path": "docs/validation/SPRINT4_5_DEFECT_RESOLUTION_REPORT.md",
+    "start": 38,
+    "end": 38,
+    "ref": "0159176 (DEF-04 limitation)"
+   }
+  ],
+  "symbol": [
+   "presence.ingest",
+   "location.set_authorization",
+   "PresenceEventInDto"
+  ],
+  "expectedBehaviour": "Every Android build that talks to the deployed backend stamps presence events with the consent generation, or the backend tells the client it must.",
+  "observedBehaviour": "#11 makes the server treat an omitted consent_generation as 1 and answer 200 'stale' (not counted) when it differs from the account's generation, which moves on every withdrawal; migration 0014 sets generation 2 for accounts withdrawn at migration time. Android on main (63bcb0e) has no consent_generation anywhere (git grep: 0 hits); the Android support is in #11 commit c1483b4 (auto-merges cleanly into main). So Baseline B as defined (Android main + backend 68cbe70) silently drops contributions of every account that ever withdrew. The #11 report lists this as a DEF-04 limitation ('deploy the server before the app'). Not exercised at runtime by B.",
+  "rootCause": "The compatibility rule (omitted = 1) only works for clients that never withdrew; the Android half of the change lives on the backend PR branch, not on main.",
+  "userImpact": "Users who withdrew and re-granted contribution see no error, but their visits never count toward crowd data.",
+  "technicalImpact": "Silent loss of opted-in contribution data under Baseline B if the Android build lacks c1483b4.",
+  "dataIntegrityImpact": "LOW: contributions discarded, nothing corrupted",
+  "performanceImpact": "NONE",
+  "infraCostImpact": "NONE",
+  "dependencies": [
+   "NEW-B-001 (merge sequence)",
+   "FINDING-4500"
+  ],
+  "recommendedResolution": "Ship the #11 Android presence changes (c1483b4) in the same integration as backend 0.12.0+, and release the app build before or with the backend, as the stack review requires.",
+  "alternativeResolution": "Backend: answer a distinct result (e.g. 'consent_generation_required') for omitted generations on accounts with generation > 1 so clients can detect it.",
+  "recommendedOwner": "android",
+  "regressionTests": [
+   "Android presence test: withdraw, re-grant, event carries the new generation and is 'recorded'",
+   "Backend: omitted generation on a generation-2 account is answered as documented"
+  ],
+  "acceptanceCriteria": [
+   "No presence event from the integrated Android build is answered 'stale' solely because consent_generation is missing"
+  ],
+  "complexity": "S",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "tags": {
+   "crowd": true,
+   "hiddenGems": false,
+   "launchScope": "LAUNCH",
+   "baseline": "B"
+  },
+  "revisionHistory": [
+   {
+    "round": 0,
+    "by": "B (differential)",
+    "change": "created",
+    "reason": "Investigation B contract 0.12.0 review"
+   }
+  ]
+ }
+]

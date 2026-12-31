@@ -1,0 +1,377 @@
+{
+ "basis": "Capabilities absent from the backend on the stated baseline, derived from the reconciliation matrix.",
+ "missingOnBothBaselines": [
+  {
+   "capability": "Terms acceptance and 18+ confirmation with a stored record",
+   "findingIds": [
+    "FINDING-7000"
+   ],
+   "status": {
+    "A": {
+     "FINDING-7000": "NEW"
+    },
+    "B": {
+     "FINDING-7000": "NEW"
+    }
+   },
+   "note": "Needs a legal/product decision first."
+  },
+  {
+   "capability": "Profile fields and an account-type marker (editorial, creator, traveller)",
+   "findingIds": [
+    "FINDING-1502"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1502": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1502": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Community profiles, travel posts, comments, follows",
+   "findingIds": [
+    "FINDING-508"
+   ],
+   "status": {
+    "A": {
+     "FINDING-508": "STILL VALID"
+    },
+    "B": {
+     "FINDING-508": "STILL VALID"
+    }
+   },
+   "note": "No route or table on any ref. Not confirmed as launch scope."
+  },
+  {
+   "capability": "Editorial content that does not claim a verified visit, plus seed provenance and a live-safe seed command",
+   "findingIds": [
+    "FINDING-1503",
+    "FINDING-1504"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1503": "STILL VALID",
+     "FINDING-1504": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1503": "STILL VALID",
+     "FINDING-1504": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Managed media storage and licence records",
+   "findingIds": [
+    "FINDING-1016",
+    "FINDING-1505"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1016": "STILL VALID",
+     "FINDING-1505": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1016": "STILL VALID",
+     "FINDING-1505": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Removal of photos from public access on delete and consent revocation",
+   "findingIds": [
+    "FINDING-1501"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1501": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1501": "STILL VALID"
+    }
+   },
+   "note": "cab2a85 covers deletion only and was removed from main by 9302111."
+  },
+  {
+   "capability": "Read one tip or community footprint by ID",
+   "findingIds": [
+    "FINDING-526"
+   ],
+   "status": {
+    "A": {
+     "FINDING-526": "STILL VALID"
+    },
+    "B": {
+     "FINDING-526": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Moderation, admin and support operations",
+   "findingIds": [
+    "FINDING-1017",
+    "FINDING-1521"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1017": "STILL VALID",
+     "FINDING-1521": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1017": "STILL VALID",
+     "FINDING-1521": "STILL VALID"
+    }
+   },
+   "note": "The stack adds only BestTime holds and metrics admin routes."
+  },
+  {
+   "capability": "A current crowd reading source and prediction training data under default live configuration",
+   "findingIds": [
+    "FINDING-1002",
+    "FINDING-1003"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1002": "STILL VALID",
+     "FINDING-1003": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1002": "STILL VALID",
+     "FINDING-1003": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Crowd alerts that fire from BestTime readings",
+   "findingIds": [
+    "FINDING-1005"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1005": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1005": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Destination photo and description enrichment that does not duplicate OSM venues",
+   "findingIds": [
+    "FINDING-3000",
+    "FINDING-1507"
+   ],
+   "status": {
+    "A": {
+     "FINDING-3000": "STILL VALID",
+     "FINDING-1507": "STILL VALID"
+    },
+    "B": {
+     "FINDING-3000": "STILL VALID",
+     "FINDING-1507": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Producers for all offered notification preferences",
+   "findingIds": [
+    "FINDING-1027"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1027": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1027": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Category list and alternative-name search",
+   "findingIds": [
+    "FINDING-1026"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1026": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1026": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Search of a chosen area by its boundary",
+   "findingIds": [
+    "FINDING-3502"
+   ],
+   "status": {
+    "A": {
+     "FINDING-3502": "STILL VALID"
+    },
+    "B": {
+     "FINDING-3502": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Complete account export and deletion",
+   "findingIds": [
+    "FINDING-1009",
+    "FINDING-1509"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1009": "STILL VALID",
+     "FINDING-1509": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1009": "STILL VALID",
+     "FINDING-1509": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Data retention jobs",
+   "findingIds": [
+    "FINDING-1513"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1513": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1513": "STILL VALID"
+    }
+   },
+   "note": ""
+  }
+ ],
+ "missingOnMainButPresentOnStack": [
+  {
+   "capability": "Cursor parsing for page 2 of four lists",
+   "findingIds": [
+    "FINDING-1000"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1000": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1000": "ALREADY RESOLVED"
+    }
+   },
+   "note": "",
+   "availableFrom": "PR #11"
+  },
+  {
+   "capability": "Sign-in required for paid crowd demand",
+   "findingIds": [
+    "FINDING-1010"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1010": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1010": "ALREADY RESOLVED"
+    }
+   },
+   "note": "",
+   "availableFrom": "PR #11"
+  },
+  {
+   "capability": "Trusted-proxy handling of X-Forwarded-For",
+   "findingIds": [
+    "FINDING-1011"
+   ],
+   "status": {
+    "A": {
+     "FINDING-1011": "STILL VALID"
+    },
+    "B": {
+     "FINDING-1011": "ALREADY RESOLVED"
+    }
+   },
+   "note": "",
+   "availableFrom": "PR #11"
+  },
+  {
+   "capability": "Log redaction of SQL parameters",
+   "findingIds": [
+    "FINDING-4506"
+   ],
+   "status": {
+    "A": {
+     "FINDING-4506": "STILL VALID"
+    },
+    "B": {
+     "FINDING-4506": "ALREADY RESOLVED"
+    }
+   },
+   "note": "",
+   "availableFrom": "PR #11"
+  },
+  {
+   "capability": "503 database_unavailable with Retry-After",
+   "findingIds": [
+    "FINDING-4511"
+   ],
+   "status": {
+    "A": {
+     "FINDING-4511": "STILL VALID"
+    },
+    "B": {
+     "FINDING-4511": "ALREADY RESOLVED"
+    }
+   },
+   "note": "",
+   "availableFrom": "PR #11"
+  },
+  {
+   "capability": "Optional sign-in declared in the contract",
+   "findingIds": [
+    "FINDING-2507"
+   ],
+   "status": {
+    "A": {
+     "FINDING-2507": "STILL VALID"
+    },
+    "B": {
+     "FINDING-2507": "ALREADY RESOLVED"
+    }
+   },
+   "note": "",
+   "availableFrom": "PR #11"
+  },
+  {
+   "capability": "Credited photo on Quiet Nearby alternatives (also needs Android)",
+   "findingIds": [
+    "FINDING-2500"
+   ],
+   "status": {
+    "A": {
+     "FINDING-2500": "STILL VALID"
+    },
+    "B": {
+     "FINDING-2500": "REQUIRES COMBINED IMPLEMENTATION"
+    }
+   },
+   "note": "",
+   "availableFrom": "PR #14"
+  }
+ ]
+}

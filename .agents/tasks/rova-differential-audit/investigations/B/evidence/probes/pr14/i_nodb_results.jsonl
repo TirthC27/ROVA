@@ -1,0 +1,4 @@
+{"probe": "n1 database unavailable", "me": [503, "database_unavailable"], "me_has_request_id_header": true, "me_has_mode_header": true, "me_retry_after": "5", "destination_anonymous": [503, "database_unavailable"], "explore_anonymous": [503, "database_unavailable"], "readyz": [503, {"status": "not_ready"}], "healthz": 200, "environment": 200, "log_records": 3, "log_mentions_db_host_port": 0, "log_mentions_db_name": 0, "log_mentions_bearer_token": 0}
+{"probe": "n2 identity provider unreachable", "status": 503, "code": "identity_provider_unavailable", "message": "Google sign-in is temporarily unavailable.", "elapsed_s": 0.07}
+{"probe": "n3 google sign-in not configured", "status": 503, "code": "google_sign_in_not_configured"}
+{"probe": "n4 signing key missing", "with_token": [503, "session_signing_not_configured"], "without_token": [401, "unauthorized"]}

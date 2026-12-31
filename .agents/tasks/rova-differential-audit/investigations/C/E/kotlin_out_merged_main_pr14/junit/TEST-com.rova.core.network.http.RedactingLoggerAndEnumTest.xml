@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rova.core.network.http.RedactingLoggerAndEnumTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T20:59:22.791Z" hostname="ip-10-143-120-250.us-east-1.compute.internal" time="0.056">
+  <properties/>
+  <testcase name="debugLogNeverContainsTokensCoordinatesOrEmails" classname="com.rova.core.network.http.RedactingLoggerAndEnumTest" time="0.054"/>
+  <testcase name="signedDownloadTokensAreRedactedFromPaths" classname="com.rova.core.network.http.RedactingLoggerAndEnumTest" time="0.001"/>
+  <testcase name="unknownEnumValuesDecodeToUnknownAndAreNeverSent" classname="com.rova.core.network.http.RedactingLoggerAndEnumTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

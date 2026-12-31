@@ -1,0 +1,82 @@
+{
+ "formula": "totalOpen = remainingBaseline (130 - ALREADY RESOLVED) + new findings applicable to the integration baseline",
+ "counts": {
+  "original": {
+   "total": 130,
+   "bySeverity": {
+    "P0": 0,
+    "P1": 22,
+    "P2": 60,
+    "P3": 48
+   }
+  },
+  "A": {
+   "byClassification": {
+    "STILL VALID": 120,
+    "ALREADY RESOLVED": 1,
+    "PARTIALLY RESOLVED": 9,
+    "OUTDATED SNAPSHOT": 0,
+    "SUPERSEDED": 0,
+    "REQUIRES RUNTIME VERIFICATION": 0,
+    "REQUIRES COMBINED IMPLEMENTATION": 0,
+    "INSUFFICIENT EVIDENCE": 0
+   },
+   "resolved": 1,
+   "remainingBaseline": 129,
+   "remainingBaselineBySeverity": {
+    "P0": 0,
+    "P1": 21,
+    "P2": 60,
+    "P3": 48
+   },
+   "new": 7,
+   "newBySeverity": {
+    "P0": 0,
+    "P1": 1,
+    "P2": 3,
+    "P3": 3
+   },
+   "totalOpen": 136,
+   "totalOpenBySeverity": {
+    "P0": 0,
+    "P1": 22,
+    "P2": 63,
+    "P3": 51
+   }
+  },
+  "B": {
+   "byClassification": {
+    "STILL VALID": 109,
+    "ALREADY RESOLVED": 7,
+    "PARTIALLY RESOLVED": 12,
+    "OUTDATED SNAPSHOT": 0,
+    "SUPERSEDED": 0,
+    "REQUIRES RUNTIME VERIFICATION": 0,
+    "REQUIRES COMBINED IMPLEMENTATION": 2,
+    "INSUFFICIENT EVIDENCE": 0
+   },
+   "resolved": 7,
+   "remainingBaseline": 123,
+   "remainingBaselineBySeverity": {
+    "P0": 0,
+    "P1": 20,
+    "P2": 57,
+    "P3": 46
+   },
+   "new": 11,
+   "newBySeverity": {
+    "P0": 0,
+    "P1": 1,
+    "P2": 5,
+    "P3": 5
+   },
+   "totalOpen": 134,
+   "totalOpenBySeverity": {
+    "P0": 0,
+    "P1": 21,
+    "P2": 62,
+    "P3": 51
+   }
+  }
+ }
+}

@@ -1,0 +1,414 @@
+{
+ "workflow": "ROVA_FULL_STACK_DIFFERENTIAL_AUDIT",
+ "step": "revalidation (round 0; round 1 corrections)",
+ "generated": "2027-01-01",
+ "count": 16,
+ "investigationDisagreementsOnClassification": [
+  "FINDING-512",
+  "FINDING-2010",
+  "FINDING-3002",
+  "FINDING-4503",
+  "FINDING-4506",
+  "FINDING-4508"
+ ],
+ "reviewerFindings": [
+  {
+   "review_round": 1,
+   "review": ".agents/tasks/rova-differential-audit/review/review-round-1.md",
+   "id": "R1-01",
+   "item": "FINDING-1501",
+   "severity": "blocking",
+   "disposition": "FIXED",
+   "reviewer_position": "The evidence entry merged from NEW-A-004 said 'cab2a85 not an ancestor of main or any stack head'; git merge-base --is-ancestor cab2a85 63bcb0e succeeds (also 9302111, b9abaf9), and it contradicts investigation F's entry.",
+   "revalidation_position": "Agreed. Re-ran git merge-base --is-ancestor cab2a85 against 63bcb0e, 9302111, b9abaf9 (ancestor) and 0159176, 2d9e6a3, a3d7320, 68cbe70, 21b66d1 (not an ancestor), git show --stat 9302111 (removes media/service.py -27, engagement/router.py, discovery/local_awareness.py) and the 'async def discard' count (0 on 63bcb0e, 9302111 and the four stack heads; 1 on cab2a85, 6a19585, 18f170a, b9abaf9).",
+   "change": "Evidence result corrected in the matrix and in reval_data.py; resolution_location (matrix, LAUNCH_BLOCKERS_REVALIDATION.json/.md) and the rationale reworded to say the partial fix sits in commits already in main's history whose backend hunks 9302111 removed, so remediation restores those hunks rather than merging cab2a85.",
+   "unchanged": "classification STILL VALID on both baselines, severity P1, STILL BLOCKING on both baselines, stash_dependent true"
+  },
+  {
+   "review_round": 1,
+   "review": ".agents/tasks/rova-differential-audit/review/review-round-1.md",
+   "id": "N1",
+   "item": "FINDING-1002, FINDING-1003",
+   "severity": "non-blocking note",
+   "disposition": "FINDING-1002 ADOPTED; FINDING-1003 KEPT (both positions recorded)",
+   "reviewer_position": "FINDING-1002's generic stash note is not true for b9abaf9 (no BestTime module there, no legacy flag on POST /crowds/observations, Android main sends no coordinate observations); FINDING-1003's stash_dependent true is cautious rather than necessary, and over-marking hides nothing.",
+   "revalidation_position": "FINDING-1002: agreed and verified (b9abaf9: 0 backend paths named besttime, 0 'besttime_' matches; crowds/router.py:57-73 and engine.py:59-64; no submitCrowdObservations operation in android/ production code on 63bcb0e); stash_note replaced, stash_dependent stays false. FINDING-1003: kept true. The finding's cited mechanism (predictions gated by legacy_coordinate_observations_enabled) does not exist on b9abaf9, B's probe p21 could not run there (KeyError), so prediction behaviour under the stash is unmeasured; the user-visible outcome is probably the same because Android main sends no observations, but that is inference, not a measurement.",
+   "change": "FINDING-1002 stash_note only.",
+   "unchanged": "FINDING-1003 entry; stash_dependent_ids and all counts"
+  },
+  {
+   "review_round": 1,
+   "review": ".agents/tasks/rova-differential-audit/review/review-round-1.md",
+   "id": "N2",
+   "item": "FINDING-7000",
+   "severity": "non-blocking note",
+   "disposition": "ADOPTED",
+   "reviewer_position": "The published-Terms quotes can also be cited from cab2a85:rova-landing/content/legal/terms.md lines 70 and 76 (v2.0).",
+   "revalidation_position": "Verified: line 70 is section 2.1 (18 and over), line 76 is section 2.4 (acceptance and record of the accepted version); the file header says version 2.0, and the file is absent on 63bcb0e because 9302111 removed rova-landing/.",
+   "change": "Citation appended to FINDING-7000 observedBehaviour in NEW_FINDINGS.json, with a round-1 revisionHistory entry.",
+   "unchanged": "severity P1, blocksLaunch true, stash_dependent false"
+  }
+ ],
+ "conclusions": [
+  {
+   "id": "DC-01",
+   "subject": "FINDING-512 classification",
+   "type": "investigations disagree",
+   "positions": [
+    {
+     "by": "investigation A",
+     "position": "PARTIALLY RESOLVED (main): footprint photos authenticated; tip photos still load the bare URL."
+    },
+    {
+     "by": "investigation C",
+     "position": "ALREADY RESOLVED (main): OwnerMediaFetcherFactory plus authenticated getPhoto 200."
+    },
+    {
+     "by": "investigation F",
+     "position": "REQUIRES RUNTIME VERIFICATION: fix present but not executed."
+    }
+   ],
+   "investigation_values": {
+    "A": {
+     "baseline_a": "PARTIALLY RESOLVED",
+     "baseline_b": "PARTIALLY RESOLVED"
+    },
+    "C": {
+     "baseline_a": "ALREADY RESOLVED",
+     "baseline_b": "ALREADY RESOLVED"
+    },
+    "F": {
+     "baseline_a": "REQUIRES RUNTIME VERIFICATION",
+     "baseline_b": "REQUIRES RUNTIME VERIFICATION"
+    }
+   },
+   "resolution": "PARTIALLY RESOLVED (main) on both baselines.",
+   "counter_evidence": "ContributionCards.kt:141/187/201 on 63bcb0e passes local = true for tip cards, so AsyncImage receives the raw URL; LocalAwarenessTipDialog.kt:199 does the same; the backend returns photo_url to the owner for pending tip media (local_awareness.py:106, media/service.py:109-113). C's evidence covers footprints only. F's runtime concern applies to device rendering, which is a limit, not a reason to withhold the static classification the baseline used for the defect.",
+   "affects_launch_or_seeding": "No (P2; baseline blocksIntegration true remains for the tip half)."
+  },
+  {
+   "id": "DC-02",
+   "subject": "FINDING-2010 classification",
+   "type": "investigations disagree",
+   "positions": [
+    {
+     "by": "investigation A",
+     "position": "STILL VALID: search and area controls still inside ExploreContent."
+    },
+    {
+     "by": "investigation F",
+     "position": "INSUFFICIENT EVIDENCE: Explore behaviour is A's scope; static reading suggests the defect persists; not confirmed by F."
+    }
+   ],
+   "investigation_values": {
+    "A": {
+     "baseline_a": "STILL VALID",
+     "baseline_b": "STILL VALID"
+    },
+    "F": {
+     "baseline_a": "INSUFFICIENT EVIDENCE",
+     "baseline_b": "INSUFFICIENT EVIDENCE"
+    }
+   },
+   "resolution": "STILL VALID on both baselines (owner investigation A's evidence).",
+   "counter_evidence": "F's entry is a scope hand-off and contains no contrary observation.",
+   "affects_launch_or_seeding": "No."
+  },
+  {
+   "id": "DC-03",
+   "subject": "FINDING-3002 classification",
+   "type": "investigations disagree",
+   "positions": [
+    {
+     "by": "investigation D",
+     "position": "STILL VALID: only 'the first market is India' on main and 68cbe70."
+    },
+    {
+     "by": "investigation F",
+     "position": "INSUFFICIENT EVIDENCE: the stack touched the docs; contents not reviewed by F."
+    }
+   ],
+   "investigation_values": {
+    "D": {
+     "baseline_a": "STILL VALID",
+     "baseline_b": "STILL VALID"
+    },
+    "F": {
+     "baseline_a": "INSUFFICIENT EVIDENCE",
+     "baseline_b": "INSUFFICIENT EVIDENCE"
+    }
+   },
+   "resolution": "STILL VALID on both baselines.",
+   "counter_evidence": "D's git grep ran on 68cbe70, which contains every stack change to those docs.",
+   "affects_launch_or_seeding": "Blocks seeding scope sizing (unchanged from baseline)."
+  },
+  {
+   "id": "DC-04",
+   "subject": "FINDING-4508 classification",
+   "type": "investigations disagree",
+   "positions": [
+    {
+     "by": "investigation A",
+     "position": "STILL VALID: deviceArea() maps every non-Available fix to null in three ViewModels."
+    },
+    {
+     "by": "investigation F",
+     "position": "INSUFFICIENT EVIDENCE: discovery screens are A's scope."
+    }
+   ],
+   "investigation_values": {
+    "A": {
+     "baseline_a": "STILL VALID",
+     "baseline_b": "STILL VALID"
+    },
+    "F": {
+     "baseline_a": "INSUFFICIENT EVIDENCE",
+     "baseline_b": "INSUFFICIENT EVIDENCE"
+    }
+   },
+   "resolution": "STILL VALID on both baselines.",
+   "counter_evidence": "F's entry is a scope hand-off and agrees that results 'still appear to map to areaRequired'.",
+   "affects_launch_or_seeding": "No."
+  },
+  {
+   "id": "DC-05",
+   "subject": "FINDING-4503 Baseline B classification",
+   "type": "investigations disagree",
+   "positions": [
+    {
+     "by": "investigation B",
+     "position": "STILL VALID on B: probe i11 identical on #11-#15; limits keyed only by IP."
+    },
+    {
+     "by": "investigation E",
+     "position": "PARTIALLY RESOLVED on B (PR #11): the forged X-Forwarded-For route no longer chooses the bucket."
+    }
+   ],
+   "investigation_values": {
+    "B": {
+     "baseline_a": "STILL VALID",
+     "baseline_b": "STILL VALID"
+    },
+    "E": {
+     "baseline_a": "STILL VALID",
+     "baseline_b": "PARTIALLY RESOLVED"
+    }
+   },
+   "resolution": "STILL VALID on both baselines.",
+   "counter_evidence": "The acceptance criterion ('A valid refresh succeeds while the same IP has produced 60 invalid refreshes') fails at runtime on #15 in both B's and E's runs. The forged-header route is tracked by FINDING-1011, classified ALREADY RESOLVED on Baseline B, so counting it again here would double-credit one fix. If the reviewer prefers E's reading, the only change is 4503 B: STILL VALID -> PARTIALLY RESOLVED (counts B: STILL VALID -1, PARTIALLY RESOLVED +1).",
+   "affects_launch_or_seeding": "No (P2)."
+  },
+  {
+   "id": "DC-06",
+   "subject": "FINDING-4506 Baseline B classification",
+   "type": "investigations disagree",
+   "positions": [
+    {
+     "by": "investigation B",
+     "position": "ALREADY RESOLVED on B (PR #11): runtime probe i10 shows no SQL parameters or user data in the 500 log on #11-#15; hide_parameters=True."
+    },
+    {
+     "by": "investigation F",
+     "position": "STILL VALID on B: JsonFormatter.REDACT_KEYS still defined but not applied; full traceback logged (static)."
+    }
+   ],
+   "investigation_values": {
+    "B": {
+     "baseline_a": "STILL VALID",
+     "baseline_b": "ALREADY RESOLVED"
+    },
+    "F": {
+     "baseline_a": "STILL VALID",
+     "baseline_b": "STILL VALID"
+    }
+   },
+   "resolution": "ALREADY RESOLVED on Baseline B (PR #11); STILL VALID on Baseline A.",
+   "counter_evidence": "The acceptance criterion ('No user free text, user id or coordinate appears in error logs for the TEST-4509 request') was checked at runtime by B and passes on #11-#15; this step confirmed hide_parameters=True in core/db.py on 0159176 and 68cbe70. F's observation is the secondary clean-up item of the recommended resolution and shows no leaked value.",
+   "affects_launch_or_seeding": "No (P2)."
+  },
+  {
+   "id": "DC-07",
+   "subject": "FINDING-526 stash_dependent flag",
+   "type": "evidence contested",
+   "positions": [
+    {
+     "by": "investigation A",
+     "position": "stash_dependent true: b9abaf9's backend was not checked for the tip/footprint GET-by-id route."
+    },
+    {
+     "by": "investigations C and F",
+     "position": "stash_dependent false."
+    }
+   ],
+   "resolution": "stash_dependent false.",
+   "counter_evidence": "This step read b9abaf9's contracts/openapi.yaml: /api/v1/local-awareness/{report_id} has DELETE only and /api/v1/footprints/{footprint_id} PATCH and DELETE only, the same as main and 68cbe70.",
+   "affects_launch_or_seeding": "No."
+  },
+  {
+   "id": "DC-08",
+   "subject": "FINDING-1520 Baseline B resolution location",
+   "type": "investigations differ in detail",
+   "positions": [
+    {
+     "by": "investigation D",
+     "position": "PARTIALLY RESOLVED, PR #14."
+    },
+    {
+     "by": "investigation F",
+     "position": "PARTIALLY RESOLVED, 'PR #14/#15 (docs)'."
+    }
+   ],
+   "resolution": "PARTIALLY RESOLVED in PR #14 (a3d7320); #15 only moves the row.",
+   "counter_evidence": "git show of DATABASE_SCHEMA.md: 0 matches on main and #11; trigger_counters only on #13; besttime_venues.week_hours first on a3d7320 (line 157), line 158 on 68cbe70. Both investigations classify the finding PARTIALLY RESOLVED on B; note that only one of the 11 tables appears, through one column.",
+   "affects_launch_or_seeding": "No (P3 docs)."
+  },
+  {
+   "id": "DC-09",
+   "subject": "Expected merge conflicts between the PR stack and main / android/ui-refresh",
+   "type": "orchestrator expectation contradicted by evidence",
+   "positions": [
+    {
+     "by": "SOURCE_RECONCILIATION.md (orchestrator)",
+     "position": "Combining the stack with main will conflict in android/ (contract pin, DTOs); the stack carries minSdk 26."
+    },
+    {
+     "by": "investigations B, C, D",
+     "position": "git merge-tree --write-tree of main with #11, #13, #14 and #15 reports 0 conflicted files; minSdk 33 survives the 3-way merge; the problems are semantic (pin 0.12.0 vs contract 0.14.0, primary_photo missing in the DTO, consent_generation)."
+    }
+   ],
+   "resolution": "Zero textual conflicts; semantic breaks recorded as FINDING-7004 and FINDING-7005.",
+   "counter_evidence": "Re-run in this step: git merge-tree --write-tree --name-only 63bcb0e 68cbe70 exits 0 and prints only the tree id (revalidation/work/merge_tree_main_vs_68cbe70.txt).",
+   "affects_launch_or_seeding": "Affects the recommended merge sequence (integration), not launch directly."
+  },
+  {
+   "id": "DC-10",
+   "subject": "Number of conflicted files when merging b9abaf9 into main",
+   "type": "count correction",
+   "positions": [
+    {
+     "by": "investigation B (merge_sequence_evidence.md table and REPORT.md)",
+     "position": "20 conflicted files."
+    },
+    {
+     "by": "investigation B raw output (evidence/merge_tree_outputs.txt) and this step's re-run",
+     "position": "21 conflicted files (19 android/, backend/app/domains/crowds/router.py, contracts/openapi.sha256)."
+    }
+   ],
+   "resolution": "21 conflicted files.",
+   "counter_evidence": "git merge-tree --write-tree --name-only 63bcb0e b9abaf9 exits 1 with 21 CONFLICT lines and 21 distinct paths (revalidation/work/merge_tree_main_vs_b9abaf9.txt).",
+   "affects_launch_or_seeding": "No; b9abaf9 is historical and must not be merged."
+  },
+  {
+   "id": "DC-11",
+   "subject": "NEW-A-004 (cab2a85 photo-deletion fix dropped) as a separate P1 launch blocker",
+   "type": "deduplication",
+   "positions": [
+    {
+     "by": "investigation A",
+     "position": "New P1 finding with blocksLaunch true, dependent on FINDING-1501."
+    },
+    {
+     "by": "revalidation",
+     "position": "Same user-visible defect and same fix as FINDING-1501 (P1, blocksLaunch true, STILL VALID on both baselines); a second blocker would double-count one defect."
+    }
+   ],
+   "resolution": "Merged into FINDING-1501; the dropped-fix history, the new 'Remove photo' path and the published Terms section 13.6 are recorded in its evidence and rationale.",
+   "counter_evidence": "FINDING-1501's recommended resolution already covers detachment ('serve approved media publicly only while a visible community item references it'). B, D and F also cite the dropped cab2a85 fix under FINDING-1501.",
+   "affects_launch_or_seeding": "Launch blocker count: unchanged by the merge (FINDING-1501 already blocks)."
+  },
+  {
+   "id": "DC-12",
+   "subject": "NEW-F-002 (export omits creator application name and email) as a new finding",
+   "type": "deduplication",
+   "positions": [
+    {
+     "by": "investigation F",
+     "position": "New P3 finding, related to FINDING-1009."
+    },
+    {
+     "by": "revalidation",
+     "position": "Same root cause (export allow-list) and acceptance criterion as FINDING-1009."
+    }
+   ],
+   "resolution": "Merged into FINDING-1009 as evidence.",
+   "counter_evidence": "FINDING-1009 acceptance criterion: 'Export lists all user-linked data'.",
+   "affects_launch_or_seeding": "No."
+  },
+  {
+   "id": "DC-13",
+   "subject": "Severity of the consent_generation defect (FINDING-7004)",
+   "type": "severity differs between candidates",
+   "positions": [
+    {
+     "by": "investigation A (NEW-A-006)",
+     "position": "P2"
+    },
+    {
+     "by": "investigation B (NEW-B-002)",
+     "position": "P3"
+    },
+    {
+     "by": "investigation C (NEW-C-001)",
+     "position": "P2, runtime verified (P-CG probe)"
+    }
+   ],
+   "resolution": "P2, Baseline B only, blocksIntegration true.",
+   "counter_evidence": "Contributions of every account that ever withdrew are silently discarded (data loss of crowd contributions, no user signal), which fits P2 'recoverable but material' rather than P3 cleanup.",
+   "affects_launch_or_seeding": "No; affects the merge and release order."
+  },
+  {
+   "id": "DC-14",
+   "subject": "Severity of the creator-handle rule (FINDING-7003)",
+   "type": "severity differs between candidates",
+   "positions": [
+    {
+     "by": "investigation C (NEW-C-003)",
+     "position": "P3"
+    },
+    {
+     "by": "investigation F (NEW-F-001)",
+     "position": "P2"
+    }
+   ],
+   "resolution": "P2.",
+   "counter_evidence": "Applicants with only one of the two platforms cannot apply at all although the server accepts them; that makes part of a launch feature unavailable for a user group, more than a minor inconsistency. Product decision still decides the intended rule.",
+   "affects_launch_or_seeding": "No."
+  },
+  {
+   "id": "DC-15",
+   "subject": "Availability of PostgreSQL/PostGIS for runtime checks",
+   "type": "environment record corrected",
+   "positions": [
+    {
+     "by": "setup/SOURCE_STATE.md",
+     "position": "PostgreSQL and PostGIS absent; database runtime checks blocked."
+    },
+    {
+     "by": "investigations B, C, D, E, F",
+     "position": "PostgreSQL 16.10 + PostGIS 3.4 provisioned per run through micromamba (baseline runner pattern), used with synthetic fixtures and dropped afterwards."
+    }
+   ],
+   "resolution": "Database runtime checks were possible and were run; SOURCE_STATE's statement applied only to the system PATH.",
+   "counter_evidence": "Investigation testing records list per-run clusters on ports 55442-55446 and their deletion.",
+   "affects_launch_or_seeding": "No."
+  },
+  {
+   "id": "DC-16",
+   "subject": "Owner-reported Android facts",
+   "type": "external evidence vs repository counts",
+   "positions": [
+    {
+     "by": "owner (Addendum 1)",
+     "position": "minSdk 33 across all 39 modules; 1,001 unit tests, 0 failures, 8 skipped (excluding :app); Android build PASS."
+    },
+    {
+     "by": "repository (this step and A)",
+     "position": "android/settings.gradle.kts includes 38 Gradle modules plus the build-logic included build (39 if counted); RovaSdk.MIN = 33 is applied by the convention plugins; 967 @Test annotations in unit source sets (952 excluding :app)."
+    }
+   ],
+   "resolution": "No contradiction: 38 modules + build-logic = 39; executed test counts can exceed annotation counts when modules run per variant. Build PASS and 1,001 tests remain external evidence; not reproduced (no Android SDK).",
+   "counter_evidence": "n/a",
+   "affects_launch_or_seeding": "No; Android unit tests do not prove integration in any case."
+  }
+ ]
+}

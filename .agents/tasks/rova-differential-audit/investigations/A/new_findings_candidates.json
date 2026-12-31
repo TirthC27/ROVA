@@ -1,0 +1,444 @@
+[
+ {
+  "id": "NEW-A-001",
+  "title": "The shared stale-data banner was removed, so stale cached content shows no age on most screens",
+  "affectedFeature": [
+   "FEAT-2008",
+   "FEAT-012",
+   "FEAT-009",
+   "FEAT-010",
+   "FEAT-015",
+   "FEAT-016",
+   "FEAT-014"
+  ],
+  "affectedJourney": [
+   "S17-21"
+  ],
+  "layer": [
+   "android-ui"
+  ],
+  "severity": "P2",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "STATICALLY VERIFIED",
+  "paths": [
+   "android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt",
+   "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+   "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt"
+  ],
+  "lineNumbers": [
+   {
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt",
+    "start": 17,
+    "end": 42
+   },
+   {
+    "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "start": 185,
+    "end": 194
+   }
+  ],
+  "symbol": [
+   "UiStateContent",
+   "staleText (deleted)",
+   "ExploreUiState.savedAt"
+  ],
+  "expectedBehaviour": "Content whose server validity has passed is shown with an age or 'may be out of date' notice (baseline behaviour: RovaStatusBanner STALE with 'Last updated %1$s. May be out of date.').",
+  "observedBehaviour": "Commit 0bd07ed removed the isStale branch and staleText from UiStateContent; Content now renders without any banner, stale or not. The strings rova_ui_stale and rova_ui_stale_as_of remain but are unused. UiStateContent has 17 production callers (destination, local awareness, footprints, notifications, profile, search, settings/privacy, creator, plus, billing, offline maps, Quiet Nearby, Hidden Gems, explore). Only Explore replaced it with its own 'saved at' pill (ExploreUiState.savedAt).",
+  "rootCause": "UI refresh moved freshness reporting 'in context' for Explore but deleted the generic fallback for every other screen.",
+  "userImpact": "A days-old cached destination detail (opening status, description) or feed reads as current. Crowd levels are not affected: they have their own expiry logic.",
+  "technicalImpact": "Freshness.isStale is computed but no longer surfaced outside Explore.",
+  "dataIntegrityImpact": "None (display only).",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "FINDING-515",
+   "FINDING-4512"
+  ],
+  "recommendedResolution": "Restore a stale notice in UiStateContent (opt-out per screen, as freshnessBanner does for the offline banner) or add an in-context age line to each screen that shows cached data.",
+  "alternativeResolution": "Product decision that only Explore shows data age; then document it and drop the unused strings.",
+  "recommendedOwner": "android",
+  "regressionTests": [
+   "UiStateContent renders a stale notice for Content with freshness.validUntil in the past unless opted out",
+   "Destination detail from a 2-day-old cache shows its age"
+  ],
+  "acceptanceCriteria": [
+   "No screen shows content past its server validity without an age or stale label"
+  ],
+  "complexity": "S",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "evidence": "git diff 21b66d1 63bcb0e -- android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt; git log 21b66d1..63bcb0e -- <same> -> 0bd07ed; grep -rln 'UiStateContent(' android/feature android/core | grep -v /test/ (17 callers)"
+ },
+ {
+  "id": "NEW-A-002",
+  "title": "Community cards strip '(demo)' and '(simulated)' from author names in every build",
+  "affectedFeature": [
+   "FEAT-009",
+   "FEAT-010",
+   "FEAT-001"
+  ],
+  "affectedJourney": [
+   "S17-24"
+  ],
+  "layer": [
+   "android-ui",
+   "content"
+  ],
+  "severity": "P2",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "STATICALLY VERIFIED",
+  "paths": [
+   "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionCards.kt",
+   "backend/app/demo/seed.py"
+  ],
+  "lineNumbers": [
+   {
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionCards.kt",
+    "start": 156,
+    "end": 158
+   },
+   {
+    "path": "backend/app/demo/seed.py",
+    "start": 114,
+    "end": 118
+   },
+   {
+    "path": "backend/app/demo/seed.py",
+    "start": 298,
+    "end": 298
+   }
+  ],
+  "symbol": [
+   "Attribution",
+   "ContributionCard"
+  ],
+  "expectedBehaviour": "Synthetic or demonstration authors stay identifiable (master spec section 4: do not present synthetic users as genuine travellers; FINDING-525 expected behaviour).",
+  "observedBehaviour": "Attribution replaces Regex('(?i)\\s*\\((demo|simulated)\\)') with '' before showing the name and initials. This is unconditional, unlike privateDisplayCopy, which only runs in private preview. The backend demo seed names synthetic travellers 'Traveller NNN (demo)', 'Asha (demo)' and so on, so the app shows them as ordinary names.",
+  "rootCause": "Visual clean-up in 0bd07ed applied to production code instead of the private-preview path.",
+  "userImpact": "Demo or seeded demonstration authors look like real travellers on tips and community footprints.",
+  "technicalImpact": "Any seeding plan that labels demonstration profiles through the display name is silently defeated on Android.",
+  "dataIntegrityImpact": "Misrepresents content provenance to users.",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "FINDING-525",
+   "FINDING-1502",
+   "FINDING-1504"
+  ],
+  "recommendedResolution": "Remove the unconditional strip, or limit it to LocalPrivatePreview, and label demonstration authors from an explicit server field rather than a name suffix.",
+  "alternativeResolution": "Keep the strip but render a 'Demo' badge from simulated_data / an account-type marker.",
+  "recommendedOwner": "android",
+  "regressionTests": [
+   "Attribution keeps '(demo)' or shows a demo badge for a demo author"
+  ],
+  "acceptanceCriteria": [
+   "Synthetic and demonstration authors are identifiable on every community card"
+  ],
+  "complexity": "S",
+  "blocksSeeding": "UNKNOWN",
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "evidence": "grep -n Regex android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionCards.kt; git log -S'(demo|simulated)' 21b66d1..63bcb0e -- <same> -> 0bd07ed; grep -rn '(demo)' backend/app/demo/seed.py"
+ },
+ {
+  "id": "NEW-A-003",
+  "title": "Published Terms require recorded Terms acceptance and an 18+ confirmation at account creation; the app and API have neither",
+  "affectedFeature": [
+   "FEAT-003",
+   "FEAT-2014",
+   "FEAT-004"
+  ],
+  "affectedJourney": [
+   "S17-01"
+  ],
+  "layer": [
+   "android-ui",
+   "backend-api",
+   "contract",
+   "docs"
+  ],
+  "severity": "P1",
+  "confidence": "HIGH CONFIDENCE",
+  "verificationStatus": "STATICALLY VERIFIED",
+  "paths": [
+   "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt",
+   "android/core/model/src/main/kotlin/com/rova/core/model/Account.kt",
+   "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt"
+  ],
+  "lineNumbers": [
+   {
+    "path": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt",
+    "start": 113,
+    "end": 150
+   },
+   {
+    "path": "android/core/model/src/main/kotlin/com/rova/core/model/Account.kt",
+    "start": 64,
+    "end": 77
+   },
+   {
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt",
+    "start": 134,
+    "end": 134
+   }
+  ],
+  "symbol": [
+   "SignInContent",
+   "ConsentPurpose"
+  ],
+  "expectedBehaviour": "Terms 2.1 (https://its-rova.app/terms, effective 31 Dec 2026) section 2.1: 'You must be 18 or older to create a ROVA account.' Section 2.4: 'When you create an account in the app, we will ask you to accept these Terms and confirm that you are 18 or older, by an action you take yourself ... We keep a record of the version you accepted and when.'",
+  "observedBehaviour": "Sign-in shows 'Continue with Google' with passive Terms and Privacy links; no acceptance step, no age confirmation and no Terms version is sent. ConsentPurpose has LOCATION_CONTRIBUTION, COMMUNITY_SHARING, CROWD_ALERTS and PUSH_NOTIFICATIONS only. The only 18+ declaration (age_18_or_over) is sent when venue presence is authorized, not at account creation. On the backend the only age field, age_18_or_over (backend/app/domains/users/schemas.py:80), belongs to LocationAuthorizationUpdate; no Terms-version field exists in users or auth schemas (grep on main).",
+  "rootCause": "Legal documents were revised and published (cab2a85, website) without the matching account-creation flow and record.",
+  "userImpact": "Users create accounts without the acceptance and age confirmation that the published Terms say they give.",
+  "technicalImpact": "No server record of accepted Terms version or age confirmation exists to rely on.",
+  "dataIntegrityImpact": "Missing legal record per account.",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "FINDING-502",
+   "FINDING-503",
+   "FINDING-1018"
+  ],
+  "recommendedResolution": "Product/legal decision first. Then add an explicit accept-and-confirm-18+ step before or after Google sign-in, send the published Terms version, and store it server-side (new consent purpose or account field, contract change).",
+  "alternativeResolution": "Change the published Terms wording to match a passive sign-in notice, if legal review allows.",
+  "recommendedOwner": "product-owner",
+  "regressionTests": [
+   "New account cannot finish setup without accepting the current Terms version and confirming 18+",
+   "Accepted version and time are returned by GET /me"
+  ],
+  "acceptanceCriteria": [
+   "Every account has a recorded Terms version and 18+ confirmation, or the published Terms no longer promise them"
+  ],
+  "complexity": "M",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": true,
+  "evidence": "web_fetch https://its-rova.app/terms (sections 2.1, 2.4, version history 2.1); grep -rn 'terms_version\\|accepted_terms\\|age_18' android --include=*.kt (creator application and venue presence only); sed -n 64,77p Account.kt"
+ },
+ {
+  "id": "NEW-A-004",
+  "title": "The photo-deletion fix of cab2a85 was dropped from main by 9302111 while the published policies and the new Android 'Remove photo' control rely on it",
+  "affectedFeature": [
+   "FEAT-010",
+   "FEAT-009",
+   "FEAT-017"
+  ],
+  "affectedJourney": [
+   "S17-14",
+   "S17-15"
+  ],
+  "layer": [
+   "backend-service",
+   "docs",
+   "android-ui"
+  ],
+  "severity": "P1",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "STATICALLY VERIFIED",
+  "paths": [
+   "backend/app/domains/media/service.py",
+   "backend/app/domains/engagement/router.py",
+   "backend/app/domains/discovery/local_awareness.py",
+   "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt"
+  ],
+  "lineNumbers": [
+   {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 319,
+    "end": 322
+   },
+   {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 347,
+    "end": 355
+   },
+   {
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "start": 370,
+    "end": 376
+   },
+   {
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+    "start": 209,
+    "end": 212
+   }
+  ],
+  "symbol": [
+   "media.discard (absent)",
+   "media.remove_file (absent)",
+   "delete_footprint",
+   "update_footprint",
+   "local_awareness.remove"
+  ],
+  "expectedBehaviour": "Published Terms 2.1 section 13.6: 'Deleting a footprint or tip, or removing the photo from a footprint, deletes the photo from our servers.' Delete account 1.1 section 7 says the same for deleting a footprint or tip.",
+  "observedBehaviour": "cab2a85 added media.discard/remove_file and called them from delete_footprint, update_footprint (photo replaced or detached) and local_awareness.remove. 9302111 restored backend/ from origin/main and dropped those hunks; main 63bcb0e has no discard() (count 0) and the routes delete only the row. None of PR #11, #13, #14 or #15 contains cab2a85 or discard(); only the superseded snapshot b9abaf9 does. Main's Android now offers 'Replace photo' and 'Remove photo' on footprints (ContributionMedia), which exercises the uncovered path.",
+  "rootCause": "Keeping android/ui-refresh Android-only removed a backend privacy fix that had been committed on the same lineage, with no follow-up backend branch.",
+  "userImpact": "A user who deletes a post or removes its photo believes the photo is gone; it stays stored and, if approved, reachable by URL (FINDING-1501).",
+  "technicalImpact": "Orphaned media files and rows; published policy contradicts behaviour on Baseline A and Baseline B.",
+  "dataIntegrityImpact": "Personal data retained contrary to the published policy.",
+  "performanceImpact": "None.",
+  "infraCostImpact": "Unbounded orphan photo storage (see FINDING-1513).",
+  "dependencies": [
+   "FINDING-1501",
+   "FINDING-1513",
+   "FINDING-1016"
+  ],
+  "recommendedResolution": "Re-apply the three backend hunks of cab2a85 on a backend branch (rebased onto the intended stack) with tests, before launch; until then align the published text.",
+  "alternativeResolution": "Implement the same behaviour inside the planned media retention job (FINDING-1513) and change the policy wording to the job's timing.",
+  "recommendedOwner": "backend",
+  "regressionTests": [
+   "DELETE /footprints/{id} marks its photo removed and deletes the file after commit",
+   "PATCH photo_upload_id to another id or null discards the previous photo unless shared",
+   "DELETE /local-awareness/{id} discards its photo"
+  ],
+  "acceptanceCriteria": [
+   "After deleting a post or detaching its photo, GET /media/{id} returns 404 and the file is gone"
+  ],
+  "complexity": "S",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": true,
+  "evidence": "git show cab2a85 --stat; git show 9302111 --stat; for r in 0159176 2d9e6a3 a3d7320 68cbe70 b9abaf9 63bcb0e: git merge-base --is-ancestor cab2a85 $r and git show $r:backend/app/domains/media/service.py | grep -c 'async def discard' -> only b9abaf9 has 1; web_fetch https://its-rova.app/terms (13.6), /delete-account (section 7)"
+ },
+ {
+  "id": "NEW-A-005",
+  "title": "minSdk 33 is undocumented on main: ADR and setup docs still say 26, and code cites performance docs that exist only on the snapshot branch",
+  "affectedFeature": [
+   "FEAT-001"
+  ],
+  "affectedJourney": [],
+  "layer": [
+   "docs"
+  ],
+  "severity": "P3",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "STATICALLY VERIFIED",
+  "paths": [
+   "docs/ARCHITECTURE_DECISIONS.md",
+   "docs/android/ENVIRONMENT_SETUP.md",
+   "docs/android/LANE_BRIEF.md",
+   "android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/RovaBuild.kt",
+   "android/app/build.gradle.kts"
+  ],
+  "lineNumbers": [
+   {
+    "path": "docs/ARCHITECTURE_DECISIONS.md",
+    "start": 119,
+    "end": 122
+   },
+   {
+    "path": "docs/android/ENVIRONMENT_SETUP.md",
+    "start": 26,
+    "end": 26
+   },
+   {
+    "path": "docs/android/LANE_BRIEF.md",
+    "start": 36,
+    "end": 36
+   },
+   {
+    "path": "android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/RovaBuild.kt",
+    "start": 17,
+    "end": 22
+   },
+   {
+    "path": "android/app/build.gradle.kts",
+    "start": 175,
+    "end": 177
+   }
+  ],
+  "symbol": [
+   "ADR-A003",
+   "RovaSdk.MIN"
+  ],
+  "expectedBehaviour": "The approved minSdk decision and the performance roadmap the code refers to are in the main repository.",
+  "observedBehaviour": "RovaSdk.MIN = 33 on main, and RovaBuild.kt cites docs/android/performance/MINSDK33_ADR_AMENDMENT.md; app/build.gradle.kts, AndroidComposeConventionPlugin.kt, feature/explore/build.gradle.kts and ExploreScreen.kt cite ROADMAP.md items. docs/android/performance/ (9 files) and docs/android/DISPLAY_SCALING.md exist only on b9abaf9. ADR-A003 is titled 'minSdk 26', ENVIRONMENT_SETUP.md:26 and LANE_BRIEF.md:36 say 26, and docs/validation/SPRINT4_5_INTEGRATED_VALIDATION_REPORT.md:445 records minSdk 26 APKs.",
+  "rootCause": "The minSdk change and perf batches were merged without their documentation (it stayed on the superseded snapshot branch).",
+  "userImpact": "None directly. Devices below Android 13 can no longer install the app; the docs do not say so.",
+  "technicalImpact": "Dangling references; reviewers cannot see the minSdk rationale or perf roadmap from main. The PR stack (#11-#15) still carries minSdk 26 and will conflict in RovaBuild.kt.",
+  "dataIntegrityImpact": "None.",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "FINDING-2505"
+  ],
+  "recommendedResolution": "Bring the 10 docs from b9abaf9 to main (docs-only change) and amend ADR-A003, ENVIRONMENT_SETUP.md and LANE_BRIEF.md to minSdk 33.",
+  "alternativeResolution": "Remove the references from code comments and record the decision in ADR-A003 only.",
+  "recommendedOwner": "android",
+  "regressionTests": [
+   "Docs link check: every docs/ path cited in android/ exists"
+  ],
+  "acceptanceCriteria": [
+   "No android/ comment cites a missing docs file; ADR-A003 states minSdk 33"
+  ],
+  "complexity": "XS",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "evidence": "git diff --name-status 63bcb0e b9abaf9 -- docs | grep '^A' (10 files); grep -rn 'minSdk' docs; grep -rln 'docs/android/performance\\|ROADMAP P' android (5 files)"
+ },
+ {
+  "id": "NEW-A-006",
+  "title": "Baseline B: Android main does not send consent_generation, so after any withdrawal and re-grant its venue-presence events are answered 'stale' by the 0.12.0+ backend",
+  "affectedFeature": [
+   "FEAT-2007"
+  ],
+  "affectedJourney": [],
+  "layer": [
+   "android-data",
+   "contract"
+  ],
+  "severity": "P2",
+  "confidence": "HIGH CONFIDENCE",
+  "verificationStatus": "STATICALLY VERIFIED",
+  "paths": [
+   "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt",
+   "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt",
+   "backend/app/domains/crowds/schemas.py"
+  ],
+  "lineNumbers": [
+   {
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt",
+    "start": 124,
+    "end": 124
+   },
+   {
+    "path": "backend/app/domains/crowds/schemas.py",
+    "start": 112,
+    "end": 118
+   }
+  ],
+  "symbol": [
+   "PresenceEventInDto",
+   "consent_generation"
+  ],
+  "expectedBehaviour": "On the intended backend (68cbe70, contract 0.14.0; field since 0.12.0) each presence event carries the consent_generation read when it was observed; 'Omitted counts as 1, so an account that has ever withdrawn must send it.'",
+  "observedBehaviour": "grep finds no consent_generation/consentGeneration in android/ on main. PR #11 adds it on the Android side (PresenceDtos.kt, PresenceEngine.kt, VenuePresence.kt, ConsentWithdrawals.kt and tests; 14 android files) but those changes are based on pre-ui-refresh Android and are not on main. If backend 68cbe70 is deployed with Android main, a user who withdrew venue detection once and re-enabled it has generation >= 2; events without the field count as 1 and are answered 200 'stale' (final, never retried), so their presence is silently ignored.",
+  "rootCause": "The backend stack carries Android changes on a different Android base; Android main never received them.",
+  "userImpact": "Re-consented users contribute nothing to crowd estimates, with no error shown. Feature is also gated by FINDING-1018 in live.",
+  "technicalImpact": "Required Android migration item for Baseline B; merge conflict expected in presence files.",
+  "dataIntegrityImpact": "Lost (not corrupted) contributions.",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "FINDING-4501",
+   "FINDING-1018"
+  ],
+  "recommendedResolution": "Port PR #11's Android presence changes onto main (or android/ui-refresh lineage) before or together with the backend stack; contract owner (C) to confirm the full 0.11.0 -> 0.14.0 field list.",
+  "alternativeResolution": "Backend treats an omitted consent_generation as current (weakens the withdrawal guarantee; product/privacy decision).",
+  "recommendedOwner": "android",
+  "regressionTests": [
+   "PresenceEventInDto encodes consent_generation from the authorization read at observation time",
+   "After withdraw + re-grant, a queued old event is dropped and new events carry the new generation"
+  ],
+  "acceptanceCriteria": [
+   "Against backend 68cbe70, presence events after a re-grant are 'accepted'"
+  ],
+  "complexity": "M",
+  "blocksSeeding": false,
+  "blocksIntegration": true,
+  "blocksLaunch": false,
+  "evidence": "grep -rn 'consent_generation\\|consentGeneration' android --include=*.kt (none on main); git show 68cbe70:backend/app/domains/crowds/schemas.py | grep -n -A6 consent_generation; git diff --stat 21b66d1 0159176 -- android (14 files)"
+ }
+]

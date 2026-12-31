@@ -1,0 +1,39 @@
+# Probe outcome matrix (B and I baseline probes; B probes assert EXPECTED behaviour, so FAIL = defect present; I probes named doc_ assert current behaviour)
+
+| probe | main | pr11 | pr13 | pr14 | pr15 | snap |
+|---|---|---|---|---|---|---|
+| test_p01_wishlist_second_page | FAIL | PASS | PASS | PASS | PASS | FAIL |
+| test_p02_my_footprints_second_page | FAIL | PASS | PASS | PASS | PASS | FAIL |
+| test_p03_notifications_second_page | FAIL | PASS | PASS | PASS | PASS | FAIL |
+| test_p04_creator_referrals_second_page | FAIL | PASS | PASS | PASS | PASS | FAIL |
+| test_p05_rewards_ledger_second_page_control | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_p07_footprints_list_after_destination_deactivated | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
+| test_p09_quiet_nearby_cross_venue_relative_levels | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
+| test_p10_malformed_cursor_is_400[/api/v1/search-params0-False] | FAIL | PASS | PASS | PASS | PASS | FAIL |
+| test_p10_malformed_cursor_is_400[/api/v1/search-params1-False] | FAIL | PASS | PASS | PASS | PASS | FAIL |
+| test_p10_malformed_cursor_is_400[/api/v1/destinations-params2-False] | FAIL | PASS | PASS | PASS | PASS | FAIL |
+| test_p10_malformed_cursor_is_400[/api/v1/footprints/community-params3-False] | FAIL | PASS | PASS | PASS | PASS | FAIL |
+| test_p10_malformed_cursor_is_400[/api/v1/wishlist-params4-True] | FAIL | PASS | PASS | PASS | PASS | FAIL |
+| test_p11_search_pagination_no_duplicates | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
+| test_p14_local_awareness_unknown_destination | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
+| test_p15_export_contains_all_personal_data | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
+| test_p16_refresh_retry_after_lost_response | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_p17_admin_explicit_null_is_4xx | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
+| test_p18_footprint_inside_boundary_is_verified | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
+| test_p19_demand_fetch_is_anonymous | PASS | FAIL | FAIL | FAIL | FAIL | FAIL |
+| test_p20_besttime_live_reading_never_fires_alert | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
+| test_p21_predictions_without_legacy_observations | PASS | PASS | PASS | PASS | PASS | FAIL |
+| test_p22_photo_not_public_after_footprint_deleted_or_unshared | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
+| test_p23_creator_with_referrals_can_delete_account | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i01_access_token_failure_codes | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i02_doc_public_endpoint_with_expired_token | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i03_suspended_account | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i04_logout_revokes_session_and_push_token | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i05_cross_user_access_is_denied | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i06_uploaded_photo_has_no_exif_or_gps | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i07_account_deletion_and_retry_after_lost_response | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i08_doc_idempotent_retry_with_new_fix | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i09_doc_in_progress_idempotency_key | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i10_doc_unhandled_error_log_content | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i11_doc_refresh_rate_limit_shared_per_ip | PASS | PASS | PASS | PASS | PASS | PASS |
+| test_i12_malformed_requests | PASS | PASS | PASS | PASS | PASS | PASS |

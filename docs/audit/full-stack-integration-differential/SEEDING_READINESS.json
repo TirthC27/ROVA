@@ -1,0 +1,125 @@
+{
+ "verdict": {
+  "A": "NOT READY",
+  "B": "NOT READY"
+ },
+ "target": "about 100 profiles",
+ "seeded": false,
+ "requirements": [
+  {
+   "requirement": "Profile fields (handle, bio, avatar, interests, home region)",
+   "state": "Absent: users has id, display_name, status, market, onboarding_completed_at",
+   "findingIds": [
+    "FINDING-1502"
+   ]
+  },
+  {
+   "requirement": "Account type for editorial or creator profiles",
+   "state": "Absent: auth provider limited to google and demo",
+   "findingIds": [
+    "FINDING-1502"
+   ]
+  },
+  {
+   "requirement": "Profile photo",
+   "state": "Absent: media purpose limited to footprint and local_awareness",
+   "findingIds": [
+    "FINDING-1502",
+    "FINDING-1505"
+   ]
+  },
+  {
+   "requirement": "Creator profiles",
+   "state": "Application needs contact details, terms version and a handle; 503 until creator terms are published",
+   "findingIds": [
+    "FINDING-1024"
+   ]
+  },
+  {
+   "requirement": "Posts and community content",
+   "state": "No post entity; footprints must be location-verified; tips expire after 30 days",
+   "findingIds": [
+    "FINDING-1503",
+    "FINDING-508"
+   ]
+  },
+  {
+   "requirement": "Provenance and idempotent seeding",
+   "state": "Absent: only the demo seed, which truncates and refuses live",
+   "findingIds": [
+    "FINDING-1504",
+    "FINDING-1511"
+   ]
+  },
+  {
+   "requirement": "Media storage and licensing",
+   "state": "Local disk only; no licence columns",
+   "findingIds": [
+    "FINDING-1016",
+    "FINDING-1505"
+   ]
+  },
+  {
+   "requirement": "Catalogue prerequisite",
+   "state": "Fresh database has 0 destinations, places, data sources, users, timezone areas",
+   "findingIds": [
+    "FINDING-1518",
+    "FINDING-3000"
+   ]
+  },
+  {
+   "requirement": "Venue ingestion and updates",
+   "state": "Pipeline tests pass; OSM hours published as verified; deactivation orphans saves and footprints",
+   "findingIds": [
+    "FINDING-1006",
+    "FINDING-1508",
+    "FINDING-1001"
+   ]
+  },
+  {
+   "requirement": "Destination photos and descriptions",
+   "state": "Only the disabled Wikidata job writes them, and it duplicates OSM venues",
+   "findingIds": [
+    "FINDING-3000",
+    "FINDING-1507",
+    "FINDING-3501"
+   ]
+  },
+  {
+   "requirement": "Community-signal surfaces",
+   "state": "Need 3 distinct real users per place; cannot be seeded truthfully",
+   "findingIds": [
+    "FINDING-3001",
+    "FINDING-1506"
+   ]
+  },
+  {
+   "requirement": "Launch geography",
+   "state": "Not defined",
+   "findingIds": [
+    "FINDING-3002"
+   ]
+  },
+  {
+   "requirement": "Consent and policy version",
+   "state": "Android still sends 'pending-b13'",
+   "findingIds": [
+    "FINDING-503"
+   ]
+  }
+ ],
+ "contentReadiness": {
+  "freshDatabase": "2 of 20",
+  "catalogueRestored": "5 of 20",
+  "formula": "content dependencies present / 20 (DEP-3000..3020 without DEP-3017); see COVERAGE_RECALCULATION.json"
+ },
+ "migrationDependencies": [
+  "main head is 0013",
+  "#11 adds 0014 (user_consents.generation)",
+  "#13 adds 0015 (trigger_counters)",
+  "#14 adds 0016 (besttime_venues.week_hours)",
+  "#15 adds 0017 (trigram index) and edits 0016; deploy 0016 and 0017 together (FINDING-7010)",
+  "b9abaf9 stops at 0007 on an older chain: do not merge",
+  "downgrade below 0002 fails on a populated database on main and #15 (FINDING-1514)"
+ ]
+}

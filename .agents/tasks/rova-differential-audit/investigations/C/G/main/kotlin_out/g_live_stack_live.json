@@ -1,0 +1,409 @@
+{
+    "S17-22.expiredTokenThenRetry": {
+        "result": "Success",
+        "refreshCalls": 1,
+        "revocations": 0
+    },
+    "S17-22.followUpCall": {
+        "result": "Success",
+        "refreshCalls": 1
+    },
+    "S17-06.explore": {
+        "result": "Success",
+        "sections": [
+            "NEARBY_FAVOURITES:2:AVAILABLE",
+            "DISCOVER:13:AVAILABLE"
+        ],
+        "nearbyFavouriteNames": [
+            "TEST AuditG Obs Beach",
+            "TEST AuditG Est Beach"
+        ],
+        "heroDistanceMeters": "11.1"
+    },
+    "S17-10.quietNearbyDomain": {
+        "result": "Success",
+        "availability": "AVAILABLE",
+        "originCrowd": {
+            "classification": "OBSERVED",
+            "level": "MODERATE",
+            "basis": "AUTHORIZED_SOURCE",
+            "source": "ROVA",
+            "reason": "",
+            "displayNow": "Rova(level=MODERATE)",
+            "displayAfterValidUntil": "Unavailable"
+        },
+        "alternatives": [
+            {
+                "name": "TEST AuditG Unknown Hours Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "455.0",
+                "domainDistanceFromOriginMeters": "455.0",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "NEARBY",
+                    "SIMILAR_CATEGORY"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "TEST AuditG Twin Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "478.7",
+                "domainDistanceFromOriginMeters": "478.7",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "NEARBY",
+                    "SIMILAR_CATEGORY"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "TEST AuditG Twin Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "479.3",
+                "domainDistanceFromOriginMeters": "479.3",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "NEARBY",
+                    "SIMILAR_CATEGORY"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "TEST AuditG Est Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "1278.7",
+                "domainDistanceFromOriginMeters": "1278.7",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "NEARBY",
+                    "SIMILAR_CATEGORY"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "TEST AuditG No Timezone Fort",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "515.2",
+                "domainDistanceFromOriginMeters": "515.2",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "NEARBY"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "TEST AuditG Hours Open Fort",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "551.2",
+                "domainDistanceFromOriginMeters": "551.2",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "NEARBY",
+                    "OPEN_NOW"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "TEST AuditG BT Live Waterfall",
+                "verification": "VERIFIED_LOW",
+                "domainDistanceMeters": "2168.5",
+                "domainDistanceFromOriginMeters": "2168.5",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "NEARBY"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "PROVIDER_LIVE",
+                    "source": "BESTTIME",
+                    "reason": "",
+                    "displayNow": "Live(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "TEST AuditG NoData Viewpoint",
+                "verification": "UNVERIFIED",
+                "domainDistanceMeters": "146.6",
+                "domainDistanceFromOriginMeters": "146.6",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "UNVERIFIED_CROWD",
+                    "NEARBY"
+                ],
+                "crowd": {
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "no_recent_data",
+                    "displayNow": "Unavailable",
+                    "displayAfterValidUntil": "n/a"
+                }
+            },
+            {
+                "name": "TEST AuditG Stale Fort",
+                "verification": "UNVERIFIED",
+                "domainDistanceMeters": "857.1",
+                "domainDistanceFromOriginMeters": "857.1",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "UNVERIFIED_CROWD",
+                    "NEARBY"
+                ],
+                "crowd": {
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "stale",
+                    "displayNow": "Unavailable",
+                    "displayAfterValidUntil": "n/a"
+                }
+            },
+            {
+                "name": "TEST AuditG Gem Falls",
+                "verification": "UNVERIFIED",
+                "domainDistanceMeters": "3022.3",
+                "domainDistanceFromOriginMeters": "3022.3",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "UNVERIFIED_CROWD",
+                    "NEARBY"
+                ],
+                "crowd": {
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "no_recent_data",
+                    "displayNow": "Unavailable",
+                    "displayAfterValidUntil": "n/a"
+                }
+            }
+        ]
+    },
+    "S17-07-09.destinationDetail": {
+        "obs": {
+            "result": "Success",
+            "crowd": {
+                "classification": "OBSERVED",
+                "level": "MODERATE",
+                "basis": "AUTHORIZED_SOURCE",
+                "source": "ROVA",
+                "reason": "",
+                "displayNow": "Rova(level=MODERATE)",
+                "displayAfterValidUntil": "Unavailable"
+            },
+            "openingHoursVerified": true,
+            "openNow": "true",
+            "isWishlisted": false,
+            "photos": 1
+        },
+        "btlive": {
+            "result": "Success",
+            "crowd": {
+                "classification": "ESTIMATED",
+                "level": "LOW",
+                "basis": "PROVIDER_LIVE",
+                "source": "BESTTIME",
+                "reason": "",
+                "displayNow": "Live(level=LOW)",
+                "displayAfterValidUntil": "Unavailable"
+            },
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": false,
+            "photos": 0
+        },
+        "est": {
+            "result": "Success",
+            "crowd": {
+                "classification": "ESTIMATED",
+                "level": "LOW",
+                "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                "source": "ROVA",
+                "reason": "",
+                "displayNow": "Rova(level=LOW)",
+                "displayAfterValidUntil": "Unavailable"
+            },
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": false,
+            "photos": 1
+        },
+        "typ": {
+            "result": "Success",
+            "crowd": {
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "BESTTIME",
+                "reason": "no_recent_data",
+                "displayNow": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                "displayAfterValidUntil": "n/a"
+            },
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": false,
+            "photos": 0
+        },
+        "stale": {
+            "result": "Success",
+            "crowd": {
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "stale",
+                "displayNow": "Unavailable",
+                "displayAfterValidUntil": "n/a"
+            },
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": false,
+            "photos": 0
+        },
+        "btclosed": {
+            "result": "Success",
+            "crowd": {
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "BESTTIME",
+                "reason": "closed",
+                "displayNow": "Closed",
+                "displayAfterValidUntil": "Unavailable"
+            },
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": false,
+            "photos": 0
+        },
+        "none": {
+            "result": "Success",
+            "crowd": {
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "no_recent_data",
+                "displayNow": "Unavailable",
+                "displayAfterValidUntil": "n/a"
+            },
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": false,
+            "photos": 0
+        },
+        "hopen": {
+            "result": "Success",
+            "crowd": {
+                "classification": "ESTIMATED",
+                "level": "LOW",
+                "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                "source": "ROVA",
+                "reason": "",
+                "displayNow": "Rova(level=LOW)",
+                "displayAfterValidUntil": "Unavailable"
+            },
+            "openingHoursVerified": true,
+            "openNow": "true",
+            "isWishlisted": false,
+            "photos": 0
+        },
+        "notz": {
+            "result": "Success",
+            "crowd": {
+                "classification": "ESTIMATED",
+                "level": "LOW",
+                "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                "source": "ROVA",
+                "reason": "",
+                "displayNow": "Rova(level=LOW)",
+                "displayAfterValidUntil": "Unavailable"
+            },
+            "openingHoursVerified": true,
+            "openNow": "null",
+            "isWishlisted": false,
+            "photos": 0
+        }
+    },
+    "S17-11.search": {
+        "result": "Success",
+        "raw": 8,
+        "mapped": 8,
+        "nextCursor": false
+    },
+    "S17-13.wishlistPage": {
+        "result": "Success",
+        "changes": 0,
+        "nextCursor": false
+    },
+    "S17-14.community": {
+        "result": "Success",
+        "items": 1
+    },
+    "S17-21.connectionRefused": "Failure(Offline: Offline)",
+    "S17-21.apiNotConfigured": "Failure(NotConfigured: NotConfigured(what=api))",
+    "S17-22.invalidToken": {
+        "result": "Failure(SessionExpired: SessionExpired)",
+        "revocations": 1
+    }
+}

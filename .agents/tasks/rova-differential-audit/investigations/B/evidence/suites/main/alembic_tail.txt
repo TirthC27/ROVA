@@ -1,0 +1,5 @@
+/projects/sandbox/ROVA/.worktrees/differential-audit/.agents/tasks/rova-differential-audit/scratch/B/env/lib/python3.12/site-packages/alembic/ddl/postgresql.py:385: UserWarning: Expression #1 'lower(name) gin_trgm_ops' in index 'ix_map_regions_name_trgm' detected to include an operator clause. Expression compare cannot proceed. Please move the operator clause to the ``postgresql_ops`` dict to enable proper compare of the index expressions: https://docs.sqlalchemy.org/en/latest/dialects/postgresql.html#operator-classes
+  util.warn(
+/projects/sandbox/ROVA/.worktrees/differential-audit/.agents/tasks/rova-differential-audit/scratch/B/env/lib/python3.12/site-packages/alembic/ddl/postgresql.py:385: UserWarning: Expression #1 'lower(name) gin_trgm_ops' in index 'ix_places_name_trgm' detected to include an operator clause. Expression compare cannot proceed. Please move the operator clause to the ``postgresql_ops`` dict to enable proper compare of the index expressions: https://docs.sqlalchemy.org/en/latest/dialects/postgresql.html#operator-classes
+  util.warn(
+No new upgrade operations detected.

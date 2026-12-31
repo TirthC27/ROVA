@@ -1,0 +1,1199 @@
+[
+ {
+  "finding_id": "FINDING-2500",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/kotlin_out/decode_results_main.json",
+    "lines": "GET /api/v1/quiet-nearby",
+    "command": "bash investigations/C/harness/E/run_kotlin.sh",
+    "result": "3 quiet-nearby responses decoded and mapped; 5 alternatives, 1 with primary_photo_url, 0 with a credited photo after mapping"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt",
+    "lines": "137-149",
+    "command": "read",
+    "result": "QuietAlternativeDto carries primary_photo_url only (no primary_photo)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "304-312, 357-368",
+    "command": "read",
+    "result": "withPhotos still looks up a credited photo per alternative: cachedPhoto, else a destination detail read (MAX_PHOTO_LOOKUPS = 3, line 477)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/backend_captures.json",
+    "lines": "GET /api/v1/quiet-nearby",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "5 of 5 alternatives carry the 0.13.0 primary_photo key; 1 is a Photo with author and CC BY-SA attribution"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/kotlin_out/decode_results_pr15.json",
+    "lines": "GET /api/v1/quiet-nearby",
+    "command": "bash investigations/C/harness/E/run_kotlin.sh",
+    "result": "same 63bcb0e DTOs: decoded and mapped, 0 alternatives with a credited photo (primary_photo ignored)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Backend main is byte-identical to 21b66d1 and still sends a bare primary_photo_url. The 63bcb0e app mitigates the fan-out (cache-first photo, per-place lookup shared across pages) but still needs a detail read for an uncached alternative.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "REQUIRES COMBINED IMPLEMENTATION",
+   "resolution_location": "PR #14 (backend part only)",
+   "notes": "#14 adds QuietAlternative.primary_photo (Photo with attribution). The 63bcb0e DTO has no such field, so Android still hides the photo or fetches the detail. Needs an Android DTO and mapper change."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "b9abaf9 crowds/schemas.py:106 has primary_photo_url only (static)"
+  }
+ },
+ {
+  "finding_id": "FINDING-2501",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/request_replay.json",
+    "lines": "setLocationAuthorization 'app setup/privacy flow version'",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_replay.py",
+    "result": "Android-encoded {granted:true, disclosure_version:'pending-b13'} -> 422 disclosure_version_outdated"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+    "lines": "29, 91-98",
+    "command": "grep -rn setCrowdContribution android/feature",
+    "result": "PENDING_POLICY_VERSION = 'pending-b13'; setCrowdContribution still has no caller"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/request_replay.json",
+    "lines": "setLocationAuthorization",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_replay.py",
+    "result": "422 disclosure_version_outdated"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged on main; the path is still uncalled. Depends on owner decisions (consent and disclosure texts and versions).",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Same on #15."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated"
+  }
+ },
+ {
+  "finding_id": "FINDING-2502",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts deploy validation  (exit 0: byte-identical)",
+    "result": "exit 0: backend, contracts, deploy and validation on main are byte-identical to the baseline snapshot 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/core/config.py",
+    "lines": "27",
+    "command": "grep -n api_base_url backend/app/core/config.py",
+    "result": "api_base_url: str = 'http://localhost:8000'; no other reference in config.py (no live-mode validation)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "lines": "27",
+    "command": "grep -n api_base_url (diffaudit-c-pr15)",
+    "result": "same default, no validation"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/backend_captures.json",
+    "lines": "MediaOut.url, Footprint.photo_url",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "photo URLs are absolute and built from the configured base (http://test/... in the test configuration)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Production configuration is not visible; the default and the missing validation are unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Unchanged on #11-#15."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "b9abaf9 config.py:26 has the same default (static)"
+  }
+ },
+ {
+  "finding_id": "FINDING-2503",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts deploy validation  (exit 0: byte-identical)",
+    "result": "exit 0: backend, contracts, deploy and validation on main are byte-identical to the baseline snapshot 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/openapi_generated.json",
+    "lines": "components.schemas.CrowdCondition.description",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "98-character description; no statement of the valid_until/status invariants"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/recount/contract_chain_diff.json",
+    "lines": "schemaChanges",
+    "command": "python3 investigations/C/harness/E/gen/recount.py",
+    "result": "0.11.0 -> 0.14.0 changes LocationAuthorization, PresenceEventIn, PresenceEventResult, QuietAlternative only; CrowdCondition unchanged"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "lines": "81-82, 131-147",
+    "command": "read",
+    "result": "new currentLevelAt() treats a null valid_until as not current, but displayState() still treats it as current"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Contract documentation gap unchanged; the Android half is discussed under FINDING-514.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Unchanged on #15."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-2504",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+    "lines": "107-131",
+    "command": "git diff --stat 21b66d1 63bcb0e -- .../call/SafeApiCall.kt (no output: unchanged)",
+    "result": "errorFrom maps every 404 to NotFound and every non-sign-in 401 to SessionExpired"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "E/kotlin_out/decode_results_main.json",
+    "lines": "POST /api/v1/creators/referrals (404)",
+    "command": "bash investigations/C/harness/E/run_kotlin.sh",
+    "result": "404 invalid_referral_code -> NotFound (code dropped); 415 unsupported_media_type -> Server(415, code kept)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/kotlin_out/decode_results_pr15.json",
+    "lines": "POST /api/v1/creators/referrals (404)",
+    "command": "bash investigations/C/harness/E/run_kotlin.sh",
+    "result": "same mapping"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "account_suspended was not captured; its mapping follows the unchanged 401 rule (static).",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "PR stack adds 503 database_unavailable / service_busy; Android maps them to Server(503) with the code kept (static, errorFrom)."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-2505",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "docs/android/CONTRACT_COORDINATION.md",
+    "lines": "9-11",
+    "command": "git diff --stat 21b66d1 63bcb0e -- docs/android/CONTRACT_COORDINATION.md docs/android/API_CONSUMPTION.md (no output)",
+    "result": "still states 0.7.0 / 1bbf1742...; API_CONSUMPTION.md:5 and :52 still state 0.7.0 / 5746842f... and 75 operations"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/contract/CONTRACT_PIN",
+    "lines": "4-6",
+    "command": "read",
+    "result": "pin 0.11.0, sha256 1c0c4f33...a668aa"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "docs/android/CONTRACT_COORDINATION.md",
+    "lines": "10",
+    "command": "git show 68cbe70:docs/android/CONTRACT_COORDINATION.md",
+    "result": "0.7.0 on #11 and #15 and in the merge-tree result main+#15"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Documentation drift only.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Unchanged."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-2506",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/EnvironmentMediaMappers.kt",
+    "lines": "31",
+    "command": "grep -rn 'contractVersion|contract_version' android --include=*.kt (non-test)",
+    "result": "3 hits: DTO, mapper and model field; no comparison; X-ROVA-Mode not read in :core:network main sources"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/pages_and_contract.json",
+    "lines": "contract",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "the #15 backend serves 0.14.0 to an app pinned to 0.11.0; nothing detects it"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "More relevant under B: the server is three minor versions ahead (0.14.0) of the app pin and the app cannot tell."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-2507",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/openapi_generated.json",
+    "lines": "paths.*.security",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "0 operations declare the anonymous alternative {}"
+   },
+   {
+    "ref": "0159176",
+    "path": "E/pr11/openapi_generated.json",
+    "lines": "paths.*.security",
+    "command": "bash investigations/C/harness/audit_run.sh pr11 -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "10 operations declare [{BearerAuth: []}, {}] (commit eade6e5 'declare optional sign-in on the 10 optional-auth operations'); same on #13, #14, #15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/pages_and_contract.json",
+    "lines": "contract.differences",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "generated schema equals contracts/openapi.yaml 0.14.0 (0 differences)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Documentation only; runtime behaviour (OptionalUser) unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "ALREADY RESOLVED",
+   "resolution_location": "PR #11",
+   "notes": "Resolved in the contract from 0.12.0 on."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-503",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "lines": "59, 455",
+    "command": "grep -rn 'pending-b13|PENDING_POLICY_VERSION' android --include=*.kt",
+    "result": "constant 'pending-b13' still used by footprints, PostTipViewModel.kt:120/213, PrivacyViewModel.kt:145/231, SetupPermissionsViewModel.kt:29/96"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/request_replay.json",
+    "lines": "setConsent",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_replay.py",
+    "result": "Android-encoded {granted:true, policy_version:'pending-b13'} -> 200 (accepted)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/request_replay.json",
+    "lines": "setConsent",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_replay.py",
+    "result": "200 (accepted)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Owner decision (published consent text and versions, BLOCKERS B-13) still open. Depends on owner decisions (consent and disclosure texts and versions).",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Same on #15."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-508",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/recount/android_descriptors_21b66d1_vs_63bcb0e.json",
+    "lines": "classes",
+    "command": "python3 investigations/C/harness/E/gen/recount.py",
+    "result": "compiled Android descriptors identical to 21b66d1 (CommunityFootprint has no author or profile fields)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/recount/contract_chain_diff.json",
+    "lines": "0.11.0(main)->0.14.0(pr15)",
+    "command": "python3 investigations/C/harness/E/gen/recount.py",
+    "result": "operations added: 3 internal admin routes only; no profile, post, comment or follow operation or schema"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Contract-level check only. Whether the new Android screens present community content differently is for Investigation F.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "No backend or contract support added on the PR stack."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-512",
+  "proposed_classification": "ALREADY RESOLVED",
+  "resolution_location": "main",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/src/main/kotlin/com/rova/app/RovaApplication.kt",
+    "lines": "35-44",
+    "command": "git diff 21b66d1 63bcb0e -- .../RovaApplication.kt",
+    "result": "Coil now registers OwnerMediaFetcherFactory and OwnerMediaKeyer (added by 0bd07ed, UI refresh)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+    "lines": "219-256",
+    "command": "read",
+    "result": "FootprintPhotoModel routes /api/v1/media/{id} URLs of a signed-in user through MediaService.getPhoto (bearer token, API host only, memory cache per account, no disk cache); used by ContributionCards.kt:141, FootprintPostcard.kt:100/140, FootprintScreens.kt:625"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/request_replay.json",
+    "lines": "getPhoto",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_replay.py",
+    "result": "authenticated GET /api/v1/media/{id} of the owner's pending upload -> 200"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/request_replay.json",
+    "lines": "getPhoto",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_replay.py",
+    "result": "200"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Statically verified plus the backend half of the request; Coil rendering on a device was not run (no Android SDK).",
+  "baseline_A": {
+   "classification": "ALREADY RESOLVED",
+   "resolution_location": "main"
+  },
+  "baseline_B": {
+   "classification": "ALREADY RESOLVED",
+   "resolution_location": "main",
+   "notes": "Backend media routes accept the same authenticated request on #15."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-523",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "304-333, 357-368, 477",
+    "command": "read",
+    "result": "every carousel page is still prefetched (first.carousel().drop(1) -> quietNearby per page) and an uncached alternative still costs one detail read (at most 3 in flight); lookups are now shared per place and cachedPhoto avoids repeat reads"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/recount/field_records_pr15.json",
+    "lines": "QuietAlternative.primary_photo",
+    "command": "python3 investigations/C/harness/E/gen/recount.py",
+    "result": "BACKEND_ONLY_FIELD: ignored by the 63bcb0e DTOs"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Worst case on a cold cache is unchanged (count derived from code, not measured). Investigations A/E own the request-count measurement.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "REQUIRES COMBINED IMPLEMENTATION",
+   "resolution_location": "PR #14 (backend part only)",
+   "notes": "The detail fan-out disappears only once Android maps primary_photo."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-526",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/openapi_generated.json",
+    "lines": "paths",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "no GET /local-awareness/{id} and no GET /footprints/community/{id} (only /footprints/community/summary)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/openapi_generated.json",
+    "lines": "paths",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "none on 0.14.0 either"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Android community repositories unchanged since 21b66d1 (not in the 21b66d1..63bcb0e diff).",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "No route added on the stack."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-528",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+    "lines": "105, 154",
+    "command": "grep -n MAX_QUERY",
+    "result": "MAX_QUERY = 100"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/drift_probes.json",
+    "lines": "P-528",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "q of 80 chars -> 200; 81 chars -> 422 validation_failed (q string_too_long)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/drift_probes.json",
+    "lines": "P-528",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "same: 80 -> 200, 81 -> 422"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Unchanged."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-1019",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/drift_probes.json",
+    "lines": "P-1019",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "same refresh token twice: 200, then 401 refresh_token_reused; the first successor access token then gets 401 session_revoked"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/drift_probes.json",
+    "lines": "P-1019",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "identical results; backend/app/domains/auth/service.py unchanged on #11-#15"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Documented single-use rotation; no grace window on any ref.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Unchanged."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-1020",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/openapi_generated.json",
+    "lines": "responses",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "6 operations declare HTTPValidationError (auth/demo, auth/google, auth/refresh, creators/rewards/orders, 2 admin reward routes); GET /wishlist, /search, /notifications declare no 400"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/openapi_generated.json",
+    "lines": "responses",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "same 6 operations; still no 400 declared"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/drift_probes.json",
+    "lines": "P-1013",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "the #11+ backend now answers 400 invalid_cursor on 5 list routes, which the contract does not declare"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Still valid; the undeclared 400 invalid_cursor is now returned on more routes."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-1021",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts deploy validation  (exit 0: byte-identical)",
+    "result": "exit 0: backend, contracts, deploy and validation on main are byte-identical to the baseline snapshot 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/engagement/schemas.py",
+    "lines": "38, 47",
+    "command": "read",
+    "result": "FootprintCreate.review max_length=100; FootprintUpdate.review max_length=200"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/engagement/schemas.py",
+    "lines": "38, 47",
+    "command": "git diff --quiet 63bcb0e 68cbe70 -- backend/app/domains/engagement/schemas.py (exit 0)",
+    "result": "unchanged"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Unchanged."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-1023",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "lines": "147-148, 179",
+    "command": "read",
+    "result": "five-entry free cap before filtering; no truncation flag"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/openapi_generated.json",
+    "lines": "components.schemas.LocalAwarenessFeed",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "properties: categories, coverage, freshness, items, next_cursor"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/openapi_generated.json",
+    "lines": "components.schemas.LocalAwarenessFeed",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "same properties; local_awareness.py differs from main only by the OPTIONAL_AUTH_OPENAPI declaration"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Unchanged."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-1029",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/backend_captures.json",
+    "lines": "GET /api/v1/destinations/{destination_id}",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "distance_m null on detail; related[].distance_m 1278.7 (measured from the viewed destination)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/backend_captures.json",
+    "lines": "GET /api/v1/destinations/{destination_id}",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "same; the operation still takes only destination_id"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Unchanged."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-3500",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/backend_captures.json",
+    "lines": "GET /api/v1/quiet-nearby (destination_id only)",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "5 of 5 alternatives: distance_m == distance_from_origin_m (lat/lon request: 0 of 5)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+    "lines": "96-99",
+    "command": "read",
+    "result": "with a hero the app sends destination_id and no lat/lon"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+    "lines": "452-455, 578",
+    "command": "read",
+    "result": "NearbyTile shows (distanceMeters ?: distanceFromReferenceMeters) as 'X km' (qn_distance_km); qn_distance_from ('X km from <place>') has no caller"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/backend_captures.json",
+    "lines": "GET /api/v1/quiet-nearby",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "5 of 5 alternatives: distance_m == distance_from_origin_m"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "The UI refresh rewrote the Quiet Nearby cards but kept the misleading distance.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "quiet.py changed on #14/#15; the distance semantics did not."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-3502",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts deploy validation  (exit 0: byte-identical)",
+    "result": "exit 0: backend, contracts, deploy and validation on main are byte-identical to the baseline snapshot 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/discovery/router.py",
+    "lines": "57-66",
+    "command": "read",
+    "result": "_resolve_origin uses service.place_center (point plus radius)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/router.py",
+    "lines": "67-69",
+    "command": "git diff 63bcb0e 68cbe70 -- backend/app/domains/discovery | grep -i covers (no hit)",
+    "result": "same place_center origin; no boundary filter added"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Static on both refs; the baseline runtime case (TEST-3510) was not re-run.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Static."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-4500",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+    "lines": "115-130",
+    "command": "read",
+    "result": "acceptVenueDisclosure sends the server's required version"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/res/values/strings.xml",
+    "lines": "101",
+    "command": "git diff 21b66d1 63bcb0e -- .../settings/.../strings.xml",
+    "result": "privacy_venue_disclosure text unchanged (bundled); only legal-link strings were added"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/recount/contract_chain_diff.json",
+    "lines": "LocationAuthorization",
+    "command": "python3 investigations/C/harness/E/gen/recount.py",
+    "result": "0.12.0 adds consent_generation only; still no text or text hash"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged. Depends on owner decisions (consent and disclosure texts and versions).",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Unchanged."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-1000",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/pages_and_contract.json",
+    "lines": "pages",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "page 2 with the unchanged next_cursor: wishlist 500, my footprints 500, notifications 500 (PostgreSQL: operator does not exist: timestamp with time zone > character varying)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "85-91, 292-297",
+    "command": "read",
+    "result": "the raw cursor string c['t'] is compared with timestamptz columns; notifications/router.py:80-85 and creators/router.py:305-311 the same"
+   },
+   {
+    "ref": "0159176",
+    "path": "E/pr11/pages_and_contract.json",
+    "lines": "pages",
+    "command": "bash investigations/C/harness/audit_run.sh pr11 -- pytest -p no:cacheprovider -q -s tests/test_agente_capture.py tests/test_agente_pages.py",
+    "result": "page 2 = 200 on all 7 paged lists; same on #13, #14, #15"
+   },
+   {
+    "ref": "0159176",
+    "path": "backend/app/core/schemas.py",
+    "lines": "98-140",
+    "command": "git diff 63bcb0e 0159176 -- backend/app/core/schemas.py",
+    "result": "cursor_time/cursor_uuid/cursor_int helpers; creators/router.py:316 uses cursor_time (referrals: static only)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Runtime re-verified for 3 of the 4 lists; creator referrals by code reading (replay user is not a creator).",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "ALREADY RESOLVED",
+   "resolution_location": "PR #11",
+   "notes": "Fixed by #11 (runtime for wishlist, my footprints, notifications; static for referrals)."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-1001",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/drift_probes.json",
+    "lines": "P-1001",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "footprint created, destination set inactive (admin PATCH 200): GET /footprints 200 -> 500 internal_error; GET /wishlist stays 200"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "62-66, 182",
+    "command": "read",
+    "result": "_summaries returns active destinations only; sums[r.destination_id] raises KeyError"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/drift_probes.json",
+    "lines": "P-1001",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "same: 500 after deactivation (also on #11, #13, #14)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Not fixed on any PR."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "b9abaf9 engagement/router.py:182 has the same sums[r.destination_id] lookup (static)"
+  }
+ },
+ {
+  "finding_id": "FINDING-1012",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/drift_probes.json",
+    "lines": "P-1012",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "5 datasets of 5 matches, limit 2: 3 of 5 trials returned duplicates or missed a match; nearest not first in 1 of 5"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/drift_probes.json",
+    "lines": "P-1012",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "4 of 5 trials with duplicates or a missing match; nearest first in 5 of 5 (KNN/GIN plan of #15)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Result varies with UUID tie order, so 5 fresh datasets were used per ref.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Still valid on #15 (ordering improved, pagination still repeats rows)."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-1013",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/drift_probes.json",
+    "lines": "P-1013",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "base64 JSON cursor with wrong keys: /search, /footprints/community, /wishlist, /notifications 500 without X-ROVA-Mode and X-Request-Id; /destinations 400 invalid_cursor; negative search offset 200"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/drift_probes.json",
+    "lines": "P-1013",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "all 5 routes and the negative offset -> 400 invalid_cursor with both headers"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/drift_probes.json",
+    "lines": "P-1001, P-1014",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "the 500 responses on #15 still carry neither X-ROVA-Mode nor X-Request-Id"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "PARTIALLY RESOLVED",
+   "resolution_location": "PR #11",
+   "notes": "Cursor validation fixed by #11; the missing headers on 500 responses remain."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-1014",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "E/main/drift_probes.json",
+    "lines": "P-1014",
+    "command": "bash investigations/C/harness/audit_run.sh main -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "POST /local-awareness with unknown destination_id 500; admin PATCH {is_hidden_gem:null} 500; grant for unknown user_id 500"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "E/pr15/drift_probes.json",
+    "lines": "P-1014",
+    "command": "bash investigations/C/harness/audit_run.sh pr15 -- pytest -p no:cacheprovider -q -s tests/test_c_drift_probes.py",
+    "result": "same three 500s (also on #11, #13, #14)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Unchanged.",
+  "baseline_A": {
+   "classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "baseline_B": {
+   "classification": "STILL VALID",
+   "resolution_location": "none",
+   "notes": "Not fixed on any PR."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ },
+ {
+  "finding_id": "FINDING-514",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "lines": "75-82",
+    "command": "git diff 21b66d1 63bcb0e -- .../Crowd.kt",
+    "result": "new currentLevelAt(now): a null valid_until is never current; used by DestinationViewModel.kt:53, MapDiscoveryScreen.kt:93, CrowdViews.kt:61/134"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "lines": "131-147",
+    "command": "read",
+    "result": "displayState() still treats a usable level with null valid_until as current; it is used by DestinationScreen.kt:258/356/383, MapDiscoveryScreen.kt:344, CrowdFacts.kt:34, QuietNearbyViewModel.kt:84/555, WishlistScreen.kt:271"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "E/kotlin_out/decode_results_main.json",
+    "lines": "crowd displayState",
+    "command": "bash investigations/C/harness/E/run_kotlin.sh",
+    "result": "every captured usable condition carries valid_until (backend invariant)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Scope of C: the null-valid_until half only. The expiry-on-resume half (no timer after backgrounding) belongs to Investigation A and was not assessed here.",
+  "baseline_A": {
+   "classification": "PARTIALLY RESOLVED",
+   "resolution_location": "main"
+  },
+  "baseline_B": {
+   "classification": "PARTIALLY RESOLVED",
+   "resolution_location": "main",
+   "notes": "Android-only; the backend on #15 still sends valid_until with every usable condition (decode_results_pr15.json)."
+  },
+  "b9abaf9_backend": {
+   "conclusion_would_differ": false,
+   "check": "not evaluated at runtime; b9abaf9's backend is historical only (addendum 1)"
+  }
+ }
+]

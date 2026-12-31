@@ -1,0 +1,629 @@
+{
+ "workflow": "ROVA_FULL_STACK_DIFFERENTIAL_AUDIT",
+ "step": "revalidation (round 0; round 1 corrections)",
+ "generated": "2027-01-01",
+ "revisionHistory": [
+  {
+   "round": 1,
+   "review": ".agents/tasks/rova-differential-audit/review/review-round-1.md",
+   "items": [
+    "FINDING-1501"
+   ],
+   "changes": [
+    "FINDING-1501: resolution_location and rationale reworded (review R1-01): the partial fix sits in commits already in main's history whose backend hunks 9302111 removed"
+   ],
+   "unchanged": "all blocker statuses, classifications and counts"
+  }
+ ],
+ "source": "docs/audit/full-stack-integration/P0_P1_LAUNCH_BLOCKERS.md ('Blocks launch' table, 17 findings) and MASTER_FINDINGS.json blocksLaunch",
+ "summary": {
+  "baselineBlockers": 17,
+  "baselineA": {
+   "stillBlocking": 16,
+   "resolved": 1,
+   "resolvedIds": [
+    "FINDING-502"
+   ],
+   "newBlockers": 1,
+   "currentTotal": 17
+  },
+  "baselineB": {
+   "stillBlocking": 15,
+   "resolved": 2,
+   "resolvedIds": [
+    "FINDING-502",
+    "FINDING-1000"
+   ],
+   "newBlockers": 1,
+   "currentTotal": 16
+  },
+  "newBlockerIds": [
+   "FINDING-7000"
+  ],
+  "conditionalBaseline": 6,
+  "conditionalStillOpen": {
+   "baselineA": 6,
+   "baselineB": 6
+  },
+  "P0": 0,
+  "stashDependentBlockers": [
+   "FINDING-1003",
+   "FINDING-1501"
+  ],
+  "notes": "Blocker status follows the finding classification: ALREADY RESOLVED -> RESOLVED; every other class -> STILL BLOCKING. FINDING-502 is resolved at the static level (no device tap test). No P0 exists in the baseline or among new findings."
+ },
+ "blockers": [
+  {
+   "finding_id": "FINDING-500",
+   "title": "A manually chosen area can never be cleared, so device location is never used again",
+   "baseline_severity": "P1",
+   "recommended_owner": "android",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "STATIC",
+   "rationale": "STILL VALID on both baselines. SearchViewModel.kt:143 is still the only production caller of setManualArea and always passes a non-null area; no 'use current location' action exists. DataCleanup.onSignedOut now also clears DeviceAreaMemo but still keeps the saved area. The backend PR stack touches no file involved. A and F agree.",
+   "remaining_work": "Android: 'Use current location' action that clears the saved area; decide whether sign-out clears it."
+  },
+  {
+   "finding_id": "FINDING-502",
+   "title": "Terms of Service and Privacy Policy cannot be opened anywhere in the app",
+   "baseline_severity": "P1",
+   "recommended_owner": "product-owner",
+   "baseline_a": {
+    "classification": "ALREADY RESOLVED",
+    "blocker_status": "RESOLVED",
+    "current_severity": "NONE"
+   },
+   "baseline_b": {
+    "classification": "ALREADY RESOLVED",
+    "blocker_status": "RESOLVED",
+    "current_severity": "NONE"
+   },
+   "resolution_location": "main (Android: cab2a85 legal links, carried into 63bcb0e by 9302111)",
+   "stash_dependent": false,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "ALREADY RESOLVED on main (cab2a85, carried into 63bcb0e by 9302111); the same Android code applies to Baseline B. Sign-in (SignInScreen.kt:137-139) and a Settings Legal section (SettingsScreen.kt:152-158) open https://its-rova.app pages, which meets the acceptance criterion 'Both documents open from sign-in and Settings' at the static level the baseline used. The pages were reachable on 2027-01-01 (A TEST-A-05; re-fetched here). Limits: no device tap test; the page sources (rova-landing/) are not in the repository; consent prompts still have no links; the missing Terms acceptance record is filed separately as FINDING-7000.",
+   "remaining_work": "None for the finding. Residual: keep the hosted legal page sources under version control (rova-landing/ is not on main); consent prompts have no links; Terms acceptance is FINDING-7000."
+  },
+  {
+   "finding_id": "FINDING-503",
+   "title": "Consents are recorded against a placeholder policy version 'pending-b13'",
+   "baseline_severity": "P1",
+   "recommended_owner": "product-owner",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "STILL VALID on both baselines. 'pending-b13' is still used in 4 production files (PrivacyViewModel, SetupPermissionsViewModel, PostTipViewModel, FootprintViewModels). C replayed the requests and the server accepts the placeholder (200) on main and #11-#15. Publishing website policies did not change the version the app records. A, C, D and F agree.",
+   "remaining_work": "Product owner: publish versioned consent text; app and server use the published version instead of 'pending-b13'."
+  },
+  {
+   "finding_id": "FINDING-506",
+   "title": "ROVA Plus advertises 'Advanced 3D terrain' but Plus users are told it is unavailable",
+   "baseline_severity": "P1",
+   "recommended_owner": "product-owner",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "STATIC",
+   "rationale": "STILL VALID on both baselines. PLUS_FEATURES still lists TERRAIN_3D (PlusViewModels.kt:36) and strings.xml:7 still sells 'Advanced 3D terrain'.",
+   "remaining_work": "Product owner: remove 3D terrain from Plus copy and control until implemented."
+  },
+  {
+   "finding_id": "FINDING-509",
+   "title": "Live build configuration is empty; without it no user can get past sign-in",
+   "baseline_severity": "P1",
+   "recommended_owner": "product-owner",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "STATIC",
+   "rationale": "STILL VALID on both baselines. Live configuration is still read from Gradle properties, ROVA_* environment variables or a local file and defaults to empty (app/build.gradle.kts:23-29, 111-117); no values are committed. The new live-release brand gate (see FINDING-2015) adds a second release-time failure while placeholders exist.",
+   "remaining_work": "Supply live configuration values and add a release-build check."
+  },
+  {
+   "finding_id": "FINDING-539",
+   "title": "Community footprints cannot be reported from the app",
+   "baseline_severity": "P1",
+   "recommended_owner": "android",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "STILL VALID on both baselines. Services.kt:434-435 declares flagFootprint and the backend route exists on every ref, but no production Android code calls it.",
+   "remaining_work": "Android: report action on community footprint detail calling the existing flags endpoint."
+  },
+  {
+   "finding_id": "FINDING-1000",
+   "title": "Cursor pagination returns HTTP 500 on page 2 for wishlist, my footprints, notifications and creator referrals",
+   "baseline_severity": "P1",
+   "recommended_owner": "backend",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "ALREADY RESOLVED",
+    "blocker_status": "RESOLVED",
+    "current_severity": "NONE"
+   },
+   "resolution_location": "PR #11 (0159176, fix/sprint4-5-validation-defects; not merged into main; inherited by #13, #14, #15)",
+   "stash_dependent": false,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "Baseline A STILL VALID: main's backend is byte-identical to 21b66d1 and still compares the raw cursor string with timestamp columns in all four handlers; B and C reproduced page 2 = 500 at runtime. Baseline B ALREADY RESOLVED by PR #11: cursor_time/cursor_uuid (core/schemas.py:102-125) parse the cursor in all four handlers, and page 2 = 200 on #11, #13, #14 and #15 (B probes p01-p04, C replay). No commit message names this fix; the touch-map lead was confirmed by code and probes.",
+   "remaining_work": "Baseline A: merge PR #11 (or port its cursor helpers). Baseline B: none."
+  },
+  {
+   "finding_id": "FINDING-1001",
+   "title": "GET /footprints fails permanently for a user once any visited destination is deactivated",
+   "baseline_severity": "P1",
+   "recommended_owner": "backend",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "STILL VALID on both baselines. _footprint_out indexes sums[r.destination_id] (engagement/router.py:182), and _summaries is built from discovery.base_query(), which keeps only active destinations (discovery/service.py:134 on main, :139 on #15). B probe p07 and C probe P-1001 return 500 on main and every stack head.",
+   "remaining_work": "Backend: return footprint destinations regardless of status; re-point on merge. Not on any PR."
+  },
+  {
+   "finding_id": "FINDING-1002",
+   "title": "With default live configuration no destination has a current crowd reading",
+   "baseline_severity": "P1",
+   "recommended_owner": "product-owner",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "STILL VALID on both baselines. besttime_enabled defaults to False on main (config.py:107) and #15 (config.py:125), and no other current-reading source is configured. In Baseline B anonymous demand is served from cache only (PR #11), which removes the only current-reading path for signed-out users. Needs the product owner's crowd source and budget decision.",
+   "remaining_work": "Product owner: launch crowd source and budget decision."
+  },
+  {
+   "finding_id": "FINDING-1003",
+   "title": "Plus crowd predictions are sold as a feature but cannot be produced in live",
+   "baseline_severity": "P1",
+   "recommended_owner": "product-owner",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": true,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "STILL VALID on both baselines. B probe p21 shows predictions still depend on the disabled legacy observation setting (legacy_coordinate_observations_enabled False at config.py:79 on main, :97 on #15); entitlements and copy are unchanged. Stash-dependent: b9abaf9's backend has no such setting.",
+   "remaining_work": "Product owner: remove predictions from Plus or approve a history source."
+  },
+  {
+   "finding_id": "FINDING-1018",
+   "title": "Production is not deployed or configured: sign-in, billing, push, secrets and disclosure version are open",
+   "baseline_severity": "P1",
+   "recommended_owner": "product-owner",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "STATIC",
+   "rationale": "STILL VALID on both baselines. docs/BLOCKERS.md is identical on main and all four stack heads, and no deployment or production configuration exists in the repository. The stack adds settings (FORWARDED_ALLOW_IPS, database timeouts, BestTime caps) that also need production values.",
+   "remaining_work": "Owner: deploy and configure production (sign-in, billing, push, secrets, disclosure version, FORWARDED_ALLOW_IPS)."
+  },
+  {
+   "finding_id": "FINDING-1501",
+   "title": "Photos stay publicly downloadable after their footprint or tip is deleted or sharing consent is revoked",
+   "baseline_severity": "P1",
+   "recommended_owner": "backend",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none on main or any PR. A partial fix covering deletion and detachment, not revocation, sits in commits already in main's history (cab2a85, and its descendants 6a19585 and 18f170a; also carried by the historical snapshot b9abaf9), but 9302111 removed its backend hunks; it has to be restored on main or a PR by reverting those hunks of 9302111 or cherry-picking cab2a85's backend hunks (merging cab2a85 would change nothing). None of #11-#15 contains it",
+   "stash_dependent": true,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "STILL VALID on both baselines. B probe p22 returns 200 for the photo after footprint deletion and after consent revocation on main and #11-#15. The cab2a85 photo-deletion fix (media.discard/remove_file) is absent from main and every stack head ('async def discard' is found only on cab2a85, its descendants 6a19585 and 18f170a, and b9abaf9). cab2a85 is in main's history, but 9302111 removed its backend hunks when it restored backend/ from main. Main's Android now offers 'Remove photo' and 'Replace photo' on footprints (ContributionMedia.kt:190-212), which detaches photos through PATCH without discarding them, and the published Terms section 13.6 promise deletion. Candidate NEW-A-004 is merged into this finding (DISPUTED_CONCLUSIONS DC-11). Stash-dependent: under b9abaf9's backend deletion would be fixed but revocation would not.",
+   "remaining_work": "Backend: re-apply the cab2a85 discard hunks onto the stack and extend them to consent revocation; not on main or any PR."
+  },
+  {
+   "finding_id": "FINDING-2002",
+   "title": "New users cannot enter a referral code, so verified referrals are impossible",
+   "baseline_severity": "P1",
+   "recommended_owner": "android",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "STILL VALID on both baselines. applyReferralCode exists in the repository layer (PlusRepositories.kt:174-177) but no feature or app code calls it, and no route for code entry was added (Routes.kt identical to 21b66d1).",
+   "remaining_work": "Android: referral-code entry calling the existing repository method; needs FINDING-1024 terms and FINDING-507 billing to convert."
+  },
+  {
+   "finding_id": "FINDING-3000",
+   "title": "The launch destination catalogue has no photos and no descriptions; the only enrichment path is disabled and duplicates OSM venues",
+   "baseline_severity": "P1",
+   "recommended_owner": "backend",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "STILL VALID on both baselines. wikidata_ingestion_enabled stays False (config.py:156 on main, :186 on #15). D found 0 destinations and photos on a fresh database and duplicates when Wikidata runs after OSM. #14's QuietAlternative.primary_photo only exposes existing photos and adds none.",
+   "remaining_work": "Seeding prerequisite B0: enrich launch-area destinations with licensed photos and descriptions."
+  },
+  {
+   "finding_id": "FINDING-3500",
+   "title": "Quiet Nearby shows each alternative's distance from the hero place as if it were the user's distance",
+   "baseline_severity": "P1",
+   "recommended_owner": "android",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "RUNTIME RE-RUN + STATIC",
+   "rationale": "STILL VALID on both baselines. The backend still sets distance_m from the search origin, which is the hero place when destination_id is given (quiet.py:157-158 on main, :216-217 on #15). The redesigned Android tile prints item.distanceMeters ?: item.distanceFromReferenceMeters as a bare 'X km' (QuietNearbyScreen.kt:455), and the 'km from <place>' string (qn_distance_from, strings.xml:32) has no Kotlin reference. C measured distance_m == distance_from_origin_m on 5 of 5 alternatives on main and #15.",
+   "remaining_work": "Android: render distance_from_origin_m with qn_distance_from when the request used destination_id."
+  },
+  {
+   "finding_id": "FINDING-4501",
+   "title": "Every build declares ACCESS_BACKGROUND_LOCATION while the Google Play declaration and the disclosure approval are open",
+   "baseline_severity": "P1",
+   "recommended_owner": "product-owner",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P1"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "STATIC",
+   "rationale": "STILL VALID on both baselines. core/location's AndroidManifest.xml:11 declares ACCESS_BACKGROUND_LOCATION and no flavour removes it.",
+   "remaining_work": "Product owner: decide whether venue presence ships; otherwise remove the permission from the launch manifest."
+  },
+  {
+   "finding_id": "FINDING-2015",
+   "title": "The launcher icon is a placeholder",
+   "baseline_severity": "P2",
+   "recommended_owner": "product-owner",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P2"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "STILL BLOCKING",
+    "current_severity": "P2"
+   },
+   "resolution_location": "none",
+   "stash_dependent": false,
+   "evidence_basis": "STATIC",
+   "rationale": "STILL VALID on Baseline A; STILL VALID on Baseline B (investigations A, D agree). [A] Adaptive icon still uses ic_launcher_placeholder_foreground. Mitigation on main: live release and staging builds now depend on :core:brand:verifyBrandAssets, so a placeholder cannot be shipped in a live release build (gate not executed here). Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same.",
+   "remaining_work": "Owner: supply brand masters. Main adds a live-release brand gate meant to fail live release and staging builds while placeholders exist (gate not run here)."
+  }
+ ],
+ "conditional": [
+  {
+   "finding_id": "FINDING-505",
+   "title": "Push notifications are not implemented, but the app requests permission and offers push and crowd alerts",
+   "baseline_severity": "P1",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "stash_dependent": false,
+   "rationale": "STILL VALID on both baselines and aggravated on main: with minSdk 33 the setup screen always requests POST_NOTIFICATIONS (SetupPermissionsScreen.kt:58-60), and android/ still contains no FCM client. Remains conditional on the product decision (integrate FCM or hide push and alert controls)."
+  },
+  {
+   "finding_id": "FINDING-507",
+   "title": "Live builds have no billing implementation, so ROVA Plus cannot be bought",
+   "baseline_severity": "P1",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "stash_dependent": false,
+   "rationale": "STILL VALID on both baselines. feature/billing declares play-billing-ktx (build.gradle.kts:10) but no source calls BillingClient or launchBillingFlow, and LiveBindingsModule.kt (LiveUnconfiguredBillingChannel) is byte-identical to 21b66d1."
+  },
+  {
+   "finding_id": "FINDING-508",
+   "title": "Android cannot show community profiles or travel posts that the seeding plan assumes",
+   "baseline_severity": "P1",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "stash_dependent": false,
+   "rationale": "STILL VALID on both baselines. Routes.kt is identical to 21b66d1, contracts 0.11.0 to 0.14.0 contain no profile or post operation, and no backend ref adds a post entity. Remains conditional on the product owner's definition of launch profiles and posts."
+  },
+  {
+   "finding_id": "FINDING-1502",
+   "title": "Schema cannot represent the intended initial profiles: no profile fields and no account-type marker",
+   "baseline_severity": "P1",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "stash_dependent": false,
+   "rationale": "STILL VALID on both baselines. The users table and media purposes are unchanged; the only model additions on the stack are TriggerCounter and a consent generation column. b9abaf9 adds stricter creator-handle rules but no profile fields. Remains conditional on the product owner's profile decision; blocks seeding."
+  },
+  {
+   "finding_id": "FINDING-1503",
+   "title": "Community content model cannot hold editorial seed content without claiming verified visits",
+   "baseline_severity": "P1",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "stash_dependent": false,
+   "rationale": "STILL VALID on both baselines. Community footprints still require location verification (DB CHECK; D probe rejected a non-verified community footprint), and no provenance column exists on any ref. Remains conditional; blocks seeding."
+  },
+  {
+   "finding_id": "FINDING-3001",
+   "title": "Community-signal surfaces stay empty for the first users and cannot be filled truthfully by seeding",
+   "baseline_severity": "P1",
+   "baseline_a": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "baseline_b": {
+    "classification": "STILL VALID",
+    "blocker_status": "CONDITIONAL (blocks launch unless a product decision removes it from scope)"
+   },
+   "stash_dependent": false,
+   "rationale": "STILL VALID on both baselines. community_min_cohort = 3 (config.py:147 on main, :177 on #15), and the candidate window is still the 200 nearest destinations (D probe dropped a favourite 5 km away). Remains conditional on the fallback-hero decision."
+  }
+ ],
+ "newBlockers": [
+  {
+   "finding_id": "FINDING-7000",
+   "title": "Published Terms require recorded Terms acceptance and an 18+ confirmation at account creation; the app and API have neither",
+   "severity": "P1",
+   "recommended_owner": "product-owner",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "verification": "STATICALLY VERIFIED",
+   "reason": "Published Terms 2.1 (sections 2.1 and 2.4, effective 31 December 2026) require an account-creation step in which users accept the Terms and confirm they are 18 or older, with a stored record of the accepted version and time; neither the app nor the API has that step or record. Either the flow is built or the owner changes the published Terms."
+  }
+ ],
+ "newFindingsNotBlockingLaunch": [
+  {
+   "finding_id": "FINDING-7001",
+   "title": "The shared stale-data banner was removed, so stale cached content shows no age on most screens",
+   "severity": "P2",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "blocksIntegration": false,
+   "why_not_launch_blocking": "P2/P3 defect with no launch-blocking user, data or compliance impact by itself."
+  },
+  {
+   "finding_id": "FINDING-7002",
+   "title": "Community cards strip '(demo)' and '(simulated)' from author names in every build",
+   "severity": "P2",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "blocksIntegration": false,
+   "why_not_launch_blocking": "P2/P3 defect with no launch-blocking user, data or compliance impact by itself."
+  },
+  {
+   "finding_id": "FINDING-7003",
+   "title": "Creator application form requires both an Instagram and an X profile, while contract 0.11.0 to 0.14.0 and every backend branch accept either one",
+   "severity": "P2",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "blocksIntegration": false,
+   "why_not_launch_blocking": "P2/P3 defect with no launch-blocking user, data or compliance impact by itself."
+  },
+  {
+   "finding_id": "FINDING-7004",
+   "title": "With a 0.12.0+ backend (#11-#15), presence events the 63bcb0e app sends after a location withdrawal and re-grant are answered 'stale' and silently dropped",
+   "severity": "P2",
+   "applies_to": [
+    "B"
+   ],
+   "blocksIntegration": true,
+   "why_not_launch_blocking": "Affects only Baseline B, and only accounts that withdrew and re-granted venue detection; venue presence itself is gated by FINDING-4501. Blocks integration: the Android consent_generation change must ship with or before any 0.12.0+ backend."
+  },
+  {
+   "finding_id": "FINDING-7005",
+   "title": "Merging PR #14 or #15 into main leaves Android contract checks failing: pin still 0.12.0 and QuietAlternativeDto lacks primary_photo",
+   "severity": "P2",
+   "applies_to": [
+    "B"
+   ],
+   "blocksIntegration": true,
+   "why_not_launch_blocking": "Build-time gate on the merged tree; fixed by the Android re-pin and DTO field in the same change as #14/#15. Blocks integration, not users."
+  },
+  {
+   "finding_id": "FINDING-7006",
+   "title": "minSdk 33 is undocumented on main: ADR and setup docs still say 26, and code cites performance docs that exist only on the snapshot branch",
+   "severity": "P3",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "blocksIntegration": false,
+   "why_not_launch_blocking": "P2/P3 defect with no launch-blocking user, data or compliance impact by itself."
+  },
+  {
+   "finding_id": "FINDING-7007",
+   "title": "Crowd sheet fetch=demand has no response deadline: two sequential provider calls with a 40 s per-call timeout can outlast the Android 30 s read timeout",
+   "severity": "P3",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "blocksIntegration": false,
+   "why_not_launch_blocking": "P2/P3 defect with no launch-blocking user, data or compliance impact by itself."
+  },
+  {
+   "finding_id": "FINDING-7008",
+   "title": "Backend accepts any platform's link in either handle field and stores only the username",
+   "severity": "P3",
+   "applies_to": [
+    "A",
+    "B"
+   ],
+   "blocksIntegration": false,
+   "why_not_launch_blocking": "P2/P3 defect with no launch-blocking user, data or compliance impact by itself."
+  },
+  {
+   "finding_id": "FINDING-7009",
+   "title": "Migration 0016 SQL function and its Python twin round .5 busyness values differently",
+   "severity": "P3",
+   "applies_to": [
+    "B"
+   ],
+   "blocksIntegration": false,
+   "why_not_launch_blocking": "P2/P3 defect with no launch-blocking user, data or compliance impact by itself."
+  },
+  {
+   "finding_id": "FINDING-7010",
+   "title": "Migration 0016 as shipped in PR #14 cannot be re-run after an interrupted backfill; PR #15 fixes it by editing the same revision",
+   "severity": "P3",
+   "applies_to": [
+    "B"
+   ],
+   "blocksIntegration": false,
+   "why_not_launch_blocking": "P2/P3 defect with no launch-blocking user, data or compliance impact by itself."
+  }
+ ],
+ "hiddenGems": "UNDER DEVELOPMENT - INTENTIONALLY DEFERRED; no Hidden Gems item is a launch blocker."
+}

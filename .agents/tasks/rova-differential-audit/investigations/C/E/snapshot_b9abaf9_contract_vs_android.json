@@ -1,0 +1,67 @@
+{
+ "snapshotSha": "b9abaf998bfbf47975dfe195301a2f554248bf9d",
+ "contractVersion": "0.4.0",
+ "operations": 106,
+ "androidOperations": 78,
+ "androidOperationsMissingInSnapshotContract": [
+  "GET /api/v1/crowds/presence",
+  "GET /api/v1/crowds/typical-week",
+  "GET /api/v1/destinations/{destination_id}/boundary",
+  "GET /api/v1/geofences",
+  "POST /api/v1/crowds/presence"
+ ],
+ "ApplicationCreate": {
+  "properties": {
+   "full_name": {
+    "type": "string",
+    "maxLength": 120,
+    "minLength": 2,
+    "title": "Full Name"
+   },
+   "contact_email": {
+    "type": "string",
+    "format": "email",
+    "title": "Contact Email"
+   },
+   "instagram_handle": {
+    "type": "string",
+    "pattern": "^(@?[A-Za-z0-9._]{1,30}|https://(www[.])?instagram[.]com/[A-Za-z0-9._]{1,30}/?)$",
+    "title": "Instagram Handle"
+   },
+   "x_handle": {
+    "type": "string",
+    "pattern": "^(@?[A-Za-z0-9_]{1,15}|https://(www[.])?(x|twitter)[.]com/[A-Za-z0-9_]{1,15}/?)$",
+    "title": "X Handle"
+   },
+   "audience_range": {
+    "type": "string",
+    "enum": [
+     "under_1k",
+     "1k_10k",
+     "10k_50k",
+     "50k_100k",
+     "100k_500k",
+     "500k_plus"
+    ],
+    "title": "Audience Range",
+    "description": "Total follower range across the profiles given"
+   },
+   "accepted_terms_version": {
+    "type": "string",
+    "maxLength": 32,
+    "minLength": 1,
+    "title": "Accepted Terms Version"
+   }
+  },
+  "type": "object",
+  "required": [
+   "full_name",
+   "contact_email",
+   "instagram_handle",
+   "x_handle",
+   "audience_range",
+   "accepted_terms_version"
+  ],
+  "title": "ApplicationCreate"
+ }
+}

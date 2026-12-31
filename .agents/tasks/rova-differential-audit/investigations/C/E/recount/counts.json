@@ -1,0 +1,258 @@
+{
+ "androidSourceSha": "63bcb0e525d6ff1c9c148ea19a058875fc01ead7",
+ "androidOperations": 78,
+ "perRef": {
+  "main": {
+   "refSha": "63bcb0e",
+   "contractVersion": "0.11.0",
+   "androidOperationsWithoutBackendRoute": [],
+   "fieldRecords": 705,
+   "schemas": 133,
+   "structuralStatus": {
+    "COMPATIBLE": 705
+   },
+   "driftEffect": {
+    "COMPATIBLE": 705
+   },
+   "nonCompatibleRecords": []
+  },
+  "pr11": {
+   "refSha": "0159176",
+   "contractVersion": "0.12.0",
+   "androidOperationsWithoutBackendRoute": [],
+   "fieldRecords": 708,
+   "schemas": 133,
+   "structuralStatus": {
+    "COMPATIBLE": 705,
+    "BACKEND_ONLY_FIELD": 3
+   },
+   "driftEffect": {
+    "COMPATIBLE": 705,
+    "COMPATIBLE_BY_SHAPE": 3
+   },
+   "nonCompatibleRecords": [
+    {
+     "fieldKey": "LocationAuthorization.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "response"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (response field ignored: ignoreUnknownKeys=true)"
+    },
+    {
+     "fieldKey": "PresenceEventIn.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "request"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (optional request field the app does not send; check semantics)"
+    },
+    {
+     "fieldKey": "PresenceEventResult.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "response"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (response field ignored: ignoreUnknownKeys=true)"
+    }
+   ]
+  },
+  "pr13": {
+   "refSha": "2d9e6a3",
+   "contractVersion": "0.12.0",
+   "androidOperationsWithoutBackendRoute": [],
+   "fieldRecords": 708,
+   "schemas": 133,
+   "structuralStatus": {
+    "COMPATIBLE": 705,
+    "BACKEND_ONLY_FIELD": 3
+   },
+   "driftEffect": {
+    "COMPATIBLE": 705,
+    "COMPATIBLE_BY_SHAPE": 3
+   },
+   "nonCompatibleRecords": [
+    {
+     "fieldKey": "LocationAuthorization.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "response"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (response field ignored: ignoreUnknownKeys=true)"
+    },
+    {
+     "fieldKey": "PresenceEventIn.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "request"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (optional request field the app does not send; check semantics)"
+    },
+    {
+     "fieldKey": "PresenceEventResult.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "response"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (response field ignored: ignoreUnknownKeys=true)"
+    }
+   ]
+  },
+  "pr14": {
+   "refSha": "a3d7320",
+   "contractVersion": "0.13.0",
+   "androidOperationsWithoutBackendRoute": [],
+   "fieldRecords": 709,
+   "schemas": 133,
+   "structuralStatus": {
+    "COMPATIBLE": 705,
+    "BACKEND_ONLY_FIELD": 4
+   },
+   "driftEffect": {
+    "COMPATIBLE": 705,
+    "COMPATIBLE_BY_SHAPE": 4
+   },
+   "nonCompatibleRecords": [
+    {
+     "fieldKey": "LocationAuthorization.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "response"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (response field ignored: ignoreUnknownKeys=true)"
+    },
+    {
+     "fieldKey": "PresenceEventIn.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "request"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (optional request field the app does not send; check semantics)"
+    },
+    {
+     "fieldKey": "PresenceEventResult.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "response"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (response field ignored: ignoreUnknownKeys=true)"
+    },
+    {
+     "fieldKey": "QuietAlternative.primary_photo",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "response"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (response field ignored: ignoreUnknownKeys=true)"
+    }
+   ]
+  },
+  "pr15": {
+   "refSha": "68cbe70",
+   "contractVersion": "0.14.0",
+   "androidOperationsWithoutBackendRoute": [],
+   "fieldRecords": 709,
+   "schemas": 133,
+   "structuralStatus": {
+    "COMPATIBLE": 705,
+    "BACKEND_ONLY_FIELD": 4
+   },
+   "driftEffect": {
+    "COMPATIBLE": 705,
+    "COMPATIBLE_BY_SHAPE": 4
+   },
+   "nonCompatibleRecords": [
+    {
+     "fieldKey": "LocationAuthorization.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "response"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (response field ignored: ignoreUnknownKeys=true)"
+    },
+    {
+     "fieldKey": "PresenceEventIn.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "request"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (optional request field the app does not send; check semantics)"
+    },
+    {
+     "fieldKey": "PresenceEventResult.consent_generation",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "response"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (response field ignored: ignoreUnknownKeys=true)"
+    },
+    {
+     "fieldKey": "QuietAlternative.primary_photo",
+     "status": "BACKEND_ONLY_FIELD",
+     "direction": [
+      "response"
+     ],
+     "effect": "COMPATIBLE_BY_SHAPE (response field ignored: ignoreUnknownKeys=true)"
+    }
+   ]
+  }
+ },
+ "baselineVsMain": {
+  "baselineRecords": 705,
+  "baselineSchemas": 133,
+  "mainRecords": 705,
+  "mainSchemas": 133,
+  "onlyInBaseline": 0,
+  "onlyInMain": 0,
+  "changedRecords": 0,
+  "baselineStatus": {
+   "COMPATIBLE": 686,
+   "SEMANTIC_MISMATCH": 19
+  },
+  "baselineOpenapiEqualsMainGenerated": true
+ },
+ "androidDescriptorsIdenticalToBaseline": true,
+ "androidDescriptorClassCount": 133,
+ "contractChain": {
+  "0.11.0(main)->0.12.0(pr11)": {
+   "operationsAdded": 0,
+   "operationsRemoved": 0,
+   "operationChanges": 11,
+   "schemasAdded": 0,
+   "schemasRemoved": 0,
+   "schemaChanges": 3
+  },
+  "0.12.0(pr11)->0.12.0(pr13)": {
+   "operationsAdded": 0,
+   "operationsRemoved": 0,
+   "operationChanges": 0,
+   "schemasAdded": 0,
+   "schemasRemoved": 0,
+   "schemaChanges": 0
+  },
+  "0.12.0(pr13)->0.13.0(pr14)": {
+   "operationsAdded": 3,
+   "operationsRemoved": 0,
+   "operationChanges": 0,
+   "schemasAdded": 1,
+   "schemasRemoved": 0,
+   "schemaChanges": 1
+  },
+  "0.13.0(pr14)->0.14.0(pr15)": {
+   "operationsAdded": 0,
+   "operationsRemoved": 0,
+   "operationChanges": 2,
+   "schemasAdded": 0,
+   "schemasRemoved": 0,
+   "schemaChanges": 0
+  },
+  "0.11.0(main)->0.14.0(pr15)": {
+   "operationsAdded": 3,
+   "operationsRemoved": 0,
+   "operationChanges": 12,
+   "schemasAdded": 1,
+   "schemasRemoved": 0,
+   "schemaChanges": 4
+  }
+ }
+}

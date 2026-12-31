@@ -1,0 +1,319 @@
+{
+ "formula": "Unreached operations = baseline declaredButNotReached (13) minus GET /api/v1/media/{media_id}, now reached (ContributionMedia.kt:247)",
+ "unreachedOperations": [
+  {
+   "operation": "DELETE /api/v1/devices/push-token",
+   "findingIds": [
+    "FINDING-505"
+   ]
+  },
+  {
+   "operation": "GET /api/v1/creators/applications",
+   "findingIds": []
+  },
+  {
+   "operation": "GET /api/v1/crowds/heatmap",
+   "findingIds": []
+  },
+  {
+   "operation": "GET /api/v1/crowds/typical-week",
+   "findingIds": []
+  },
+  {
+   "operation": "GET /api/v1/destinations/{destination_id}/boundary",
+   "findingIds": []
+  },
+  {
+   "operation": "GET /api/v1/footprints/community/summary",
+   "findingIds": [
+    "FINDING-3001"
+   ]
+  },
+  {
+   "operation": "GET /api/v1/maps/files/{token}",
+   "findingIds": []
+  },
+  {
+   "operation": "GET /api/v1/maps/terrain/manifest",
+   "findingIds": []
+  },
+  {
+   "operation": "GET /api/v1/me/preferences",
+   "findingIds": [
+    "FINDING-518"
+   ]
+  },
+  {
+   "operation": "POST /api/v1/creators/referrals",
+   "findingIds": [
+    "FINDING-2002"
+   ]
+  },
+  {
+   "operation": "POST /api/v1/footprints/{footprint_id}/flags",
+   "findingIds": [
+    "FINDING-539"
+   ]
+  },
+  {
+   "operation": "PUT /api/v1/devices/push-token",
+   "findingIds": [
+    "FINDING-505"
+   ]
+  }
+ ],
+ "missingUserFacingIntegrations": [
+  {
+   "capability": "Return to device location after choosing an area",
+   "findingIds": [
+    "FINDING-500"
+   ],
+   "status": {
+    "A": {
+     "FINDING-500": "STILL VALID"
+    },
+    "B": {
+     "FINDING-500": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Ask for location permission on discovery screens",
+   "findingIds": [
+    "FINDING-501"
+   ],
+   "status": {
+    "A": {
+     "FINDING-501": "STILL VALID"
+    },
+    "B": {
+     "FINDING-501": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Push notifications",
+   "findingIds": [
+    "FINDING-505"
+   ],
+   "status": {
+    "A": {
+     "FINDING-505": "STILL VALID"
+    },
+    "B": {
+     "FINDING-505": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Play Billing purchase",
+   "findingIds": [
+    "FINDING-507"
+   ],
+   "status": {
+    "A": {
+     "FINDING-507": "STILL VALID"
+    },
+    "B": {
+     "FINDING-507": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "3D terrain renderer (or remove the claim)",
+   "findingIds": [
+    "FINDING-506"
+   ],
+   "status": {
+    "A": {
+     "FINDING-506": "STILL VALID"
+    },
+    "B": {
+     "FINDING-506": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Render the Explore discover section",
+   "findingIds": [
+    "FINDING-510"
+   ],
+   "status": {
+    "A": {
+     "FINDING-510": "STILL VALID"
+    },
+    "B": {
+     "FINDING-510": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Crowd level and distance on saved places",
+   "findingIds": [
+    "FINDING-516"
+   ],
+   "status": {
+    "A": {
+     "FINDING-516": "STILL VALID"
+    },
+    "B": {
+     "FINDING-516": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Sync saved places, appearance and permission state",
+   "findingIds": [
+    "FINDING-517",
+    "FINDING-518",
+    "FINDING-519"
+   ],
+   "status": {
+    "A": {
+     "FINDING-517": "STILL VALID",
+     "FINDING-518": "STILL VALID",
+     "FINDING-519": "STILL VALID"
+    },
+    "B": {
+     "FINDING-517": "STILL VALID",
+     "FINDING-518": "STILL VALID",
+     "FINDING-519": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Report a community footprint",
+   "findingIds": [
+    "FINDING-539"
+   ],
+   "status": {
+    "A": {
+     "FINDING-539": "STILL VALID"
+    },
+    "B": {
+     "FINDING-539": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Referral code entry",
+   "findingIds": [
+    "FINDING-2002"
+   ],
+   "status": {
+    "A": {
+     "FINDING-2002": "STILL VALID"
+    },
+    "B": {
+     "FINDING-2002": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Open a tip or footprint from a link or notification",
+   "findingIds": [
+    "FINDING-526"
+   ],
+   "status": {
+    "A": {
+     "FINDING-526": "STILL VALID"
+    },
+    "B": {
+     "FINDING-526": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Terms acceptance and 18+ step",
+   "findingIds": [
+    "FINDING-7000"
+   ],
+   "status": {
+    "A": {
+     "FINDING-7000": "NEW"
+    },
+    "B": {
+     "FINDING-7000": "NEW"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Distance from the user on Quiet Nearby alternatives",
+   "findingIds": [
+    "FINDING-3500"
+   ],
+   "status": {
+    "A": {
+     "FINDING-3500": "STILL VALID"
+    },
+    "B": {
+     "FINDING-3500": "STILL VALID"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "consent_generation on presence events (needed for a 0.12.0+ backend)",
+   "findingIds": [
+    "FINDING-7004"
+   ],
+   "status": {
+    "A": {
+     "FINDING-7004": "NOT APPLICABLE"
+    },
+    "B": {
+     "FINDING-7004": "NEW"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Use QuietAlternative.primary_photo and re-pin the contract (needed for 0.13.0/0.14.0)",
+   "findingIds": [
+    "FINDING-2500",
+    "FINDING-523",
+    "FINDING-7005"
+   ],
+   "status": {
+    "A": {
+     "FINDING-2500": "STILL VALID",
+     "FINDING-523": "STILL VALID",
+     "FINDING-7005": "NOT APPLICABLE"
+    },
+    "B": {
+     "FINDING-2500": "REQUIRES COMBINED IMPLEMENTATION",
+     "FINDING-523": "REQUIRES COMBINED IMPLEMENTATION",
+     "FINDING-7005": "NEW"
+    }
+   },
+   "note": ""
+  },
+  {
+   "capability": "Creator application accepting one social handle",
+   "findingIds": [
+    "FINDING-7003"
+   ],
+   "status": {
+    "A": {
+     "FINDING-7003": "NEW"
+    },
+    "B": {
+     "FINDING-7003": "NEW"
+    }
+   },
+   "note": "Product decision."
+  }
+ ]
+}

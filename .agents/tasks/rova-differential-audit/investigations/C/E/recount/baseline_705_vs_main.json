@@ -1,0 +1,14 @@
+{
+ "baselineRecords": 705,
+ "baselineSchemas": 133,
+ "mainRecords": 705,
+ "mainSchemas": 133,
+ "onlyInBaseline": [],
+ "onlyInMain": [],
+ "changedRecords": [],
+ "baselineStatus": {
+  "COMPATIBLE": 686,
+  "SEMANTIC_MISMATCH": 19
+ },
+ "baselineOpenapiEqualsMainGenerated": true
+}

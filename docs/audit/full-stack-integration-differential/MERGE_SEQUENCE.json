@@ -1,0 +1,77 @@
+{
+ "textualConflicts": {
+  "main+#11": 0,
+  "main+#13": 0,
+  "main+#14": 0,
+  "main+#15": 0,
+  "main+#12": 0,
+  "main+b9abaf9": 21,
+  "#15+b9abaf9": 18
+ },
+ "squashSimulationConflicts": {
+  "#13 after squashed #11": 8,
+  "#14 after squashed #11": 14,
+  "#15 after squashed #11": 15
+ },
+ "androidUiRefresh": "Already in main (63bcb0e). main+stack keeps minSdk 33 and applies the stack Android edits; 2 files auto-merge (DestinationScreen.kt, AccountRepositoriesTest.kt). Not compiled.",
+ "recommendedSteps": [
+  {
+   "order": 1,
+   "action": "Merge PR #11 with a merge commit. Build and test Android on the merged tree on a machine with the SDK.",
+   "contract": "0.12.0",
+   "migrations": [
+    "0014"
+   ],
+   "resolves": [
+    "FINDING-1000",
+    "FINDING-1010",
+    "FINDING-1011",
+    "FINDING-4506",
+    "FINDING-4511",
+    "FINDING-2507"
+   ]
+  },
+  {
+   "order": 2,
+   "action": "Merge PR #13.",
+   "contract": "0.12.0",
+   "migrations": [
+    "0015"
+   ],
+   "resolves": []
+  },
+  {
+   "order": 3,
+   "action": "Merge PR #14 and #15 together with one Android change: re-pin to 0.14.0, add QuietAlternativeDto.primary_photo and mapping, update ContractConformanceTest.",
+   "contract": "0.14.0",
+   "migrations": [
+    "0016",
+    "0017"
+   ],
+   "resolves": []
+  },
+  {
+   "order": 4,
+   "action": "PR #12 (docs only) at any time.",
+   "contract": null,
+   "migrations": [],
+   "resolves": []
+  },
+  {
+   "order": 5,
+   "action": "Separate change: restore the cab2a85 photo-discard hunks on top of the stack and extend them to consent revocation.",
+   "contract": null,
+   "migrations": [],
+   "resolves": [
+    "FINDING-1501"
+   ]
+  }
+ ],
+ "deployOrder": "Migrations, then server, then app. Set FORWARDED_ALLOW_IPS. Do not serve 0.12.0+ to app builds without consent_generation (FINDING-7004).",
+ "notRecommended": [
+  "Squash-merging any stack PR",
+  "Deploying #14 without #15",
+  "Merging b9abaf9"
+ ],
+ "erratum": "investigations/B/merge_sequence_evidence.md states 20 conflicted files for main+b9abaf9; the recorded merge-tree output lists 21 (DISPUTED_CONCLUSIONS DC-10)."
+}

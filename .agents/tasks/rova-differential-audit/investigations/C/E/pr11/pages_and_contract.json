@@ -1,0 +1,75 @@
+{
+ "agent": "E",
+ "snapshotSha": "01591766666ec505863aa6c17e4ec2107327f310",
+ "label": "pr11",
+ "contract": {
+  "documentedVersion": "0.12.0",
+  "generatedVersion": "0.12.0",
+  "differences": []
+ },
+ "pages": [
+  {
+   "operation": "getWishlist",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  },
+  {
+   "operation": "listMyFootprints",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  },
+  {
+   "operation": "listNotifications",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  },
+  {
+   "operation": "getCommunityFootprints",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  },
+  {
+   "operation": "getLocalAwareness",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  },
+  {
+   "operation": "listDestinations",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  },
+  {
+   "operation": "search",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  }
+ ]
+}

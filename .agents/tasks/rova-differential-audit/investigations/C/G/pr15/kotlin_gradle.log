@@ -1,0 +1,23 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :processResources NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :compileKotlin
+> Task :compileJava NO-SOURCE
+> Task :classes UP-TO-DATE
+> Task :jar
+
+> Task :compileTestKotlin
+w: file:///tmp/rova-c/g/harness/src/test/kotlin/com/rova/audit/g/GLiveStackTest.kt:209:13 Redundant creation of Json format. Creating instances for each use can be slow.
+
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test
+
+[Incubating] Problems report is available at: file:///tmp/rova-c/g/harness/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 24s
+4 actionable tasks: 4 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+android source: main 63bcb0e; backend label=pr15 ref=68cbe7066c9447a27caf8f0f661b6d67c69d3500; gradle exit=0

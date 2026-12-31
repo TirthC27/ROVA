@@ -1,0 +1,1129 @@
+[
+ {
+  "finding_id": "FINDING-503",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+    "lines": "145, 231",
+    "command": "grep -rn 'pending-b13\\|PENDING_POLICY_VERSION' android --include=*.kt",
+    "result": "const PENDING_POLICY_VERSION = \"pending-b13\" still used"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+    "lines": "29, 96",
+    "command": "same grep",
+    "result": "placeholder sent for location consent"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "lines": "120, 213",
+    "command": "same grep",
+    "result": "placeholder sent for community_sharing"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "lines": "59, 455",
+    "command": "same grep",
+    "result": "placeholder sent for community_sharing"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "Android-side; Baseline B uses the same Android main, and no PR changes the policy version source. Content prerequisite (approved policy text/version) still missing."
+ },
+ {
+  "finding_id": "FINDING-508",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt",
+    "lines": "95-108",
+    "command": "grep -n 'data class CommunityFootprintDto' -A 16",
+    "result": "no author fields; DTO unchanged since 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt",
+    "lines": "90-94",
+    "command": "git diff 21b66d1 63bcb0e -- Routes.kt",
+    "result": "no change; only own ProfileRoute/EditProfileRoute, no other-user profile route"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/res/values/strings.xml",
+    "lines": "18, 39, 46",
+    "command": "grep -n anonymous",
+    "result": "fp_anonymous 'Anonymous traveller'; sharing stays anonymous"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "Community profiles/posts the seeding plan assumes still have no Android surface. Investigation F owns community UX detail."
+ },
+ {
+  "finding_id": "FINDING-1001",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe inactive_destination_reads: list_footprints_after=500, patch_footprint_after=500 after deactivation; identical on main and #15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "62, 166",
+    "command": "grep -n '_summaries\\|_footprint_out'",
+    "result": "same helpers; #11 changed only cursor parsing in this file"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "Runtime reproduced on main and on the #15 stack head (contains #11/#13/#14)."
+ },
+ {
+  "finding_id": "FINDING-1501",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe media_after_footprint_delete: anon_get_after=200, media status approved; identical on main and #15"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe media_after_consent_revocation: anon_get_footprint_photo=200, anon_get_tip_photo=200; identical on main and #15"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/media",
+    "lines": "n/a",
+    "command": "git diff 63bcb0e 68cbe70 -- backend/app/domains/media",
+    "result": "only router.py: openapi_extra=OPTIONAL_AUTH_OPENAPI (no lifecycle change)"
+   },
+   {
+    "ref": "cab2a85 / 9302111",
+    "path": "backend/app/domains/media/service.py",
+    "lines": "n/a",
+    "command": "git show --stat cab2a85",
+    "result": "a photo-deletion fix was committed in cab2a85 but 9302111 restored backend/ from main, so it is on no current ref"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "The cab2a85 fix (mark photo removed and delete file on post delete/detach) would address the deletion half only; consent revocation would remain. It is not on main or any PR."
+ },
+ {
+  "finding_id": "FINDING-1502",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/users/models.py",
+    "lines": "30-40, 95",
+    "command": "grep Mapped in class User",
+    "result": "users: display_name(60), status, market, onboarding_completed_at only; #11 adds user_consents.generation only"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe constraint_media_purpose_avatar: rejected ck_media_uploads_purpose; identical on main and #15"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe constraint_auth_provider_editorial: rejected ck_auth_identities_provider; identical on main and #15"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe user_without_identity_allowed: accepted; identical on main and #15"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch out/<ref>/catalog.json",
+    "lines": "n/a",
+    "command": "python h/catalog.py after upgrade head (TEST-D-002..004)",
+    "result": "schema delta main->#15 is only trigger_counters, besttime_venues.week_hours(+trigger), user_consents.generation, ix_destinations_name_trgm_gist"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": true,
+  "notes": "No profile fields, account-type marker or avatar purpose on either baseline. b9abaf9: requires both instagram_handle and x_handle on creator applications (API only, creators/router.py) but adds no profile columns; it does not resolve this finding."
+ },
+ {
+  "finding_id": "FINDING-1503",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe constraint_community_footprint_requires_verified_visit: rejected ck_footprints_community_requires_verified; identical on main and #15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "lines": "59, 272",
+    "command": "grep -n VALIDITY",
+    "result": "VALIDITY = timedelta(days=30); valid_until = now + VALIDITY"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "Editorial content still cannot be community-visible without claiming a verified visit; tips still expire after 30 days."
+ },
+ {
+  "finding_id": "FINDING-3000",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/discovery/venues/ backend/app/domains/discovery/ingestion.py",
+    "lines": "n/a",
+    "command": "git diff 63bcb0e 68cbe70 -- backend/app/domains/discovery/venues/ backend/app/domains/discovery/ingestion.py",
+    "result": "only venues/report.py (+lift_timeouts); pipeline and Wikidata ingestion unchanged"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "lines": "186",
+    "command": "grep -n wikidata_ingestion_enabled",
+    "result": "wikidata_ingestion_enabled: bool = False (main: line 156)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe wikidata_ingest_after_osm_same_place: 2 active rows (duplicate); identical on main and #15"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "The catalogue dump (private repository) was not available, so the photo/description counts of the real catalogue were not re-measured (BLOCKED, TEST-D-014); the code path that would fill them is unchanged."
+ },
+ {
+  "finding_id": "FINDING-3001",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "lines": "177",
+    "command": "grep -n community_min_cohort",
+    "result": "community_min_cohort: int = 3 (main: 147)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe explore_favourite_beyond_200_nearest: favourites=[], availability unavailable / insufficient_community_signal; identical on main and #15"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "264-267, 512-513",
+    "command": "grep -n nearbyFavourites/hero",
+    "result": "hero still taken only from the nearby_favourites section"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "Main reworked QuietNearbyViewModel (+197/-94) but the hero still depends on community favourites, which need 3 distinct users per place."
+ },
+ {
+  "finding_id": "FINDING-1006",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/venues/upsert.py",
+    "lines": "211-212, 319-320",
+    "command": "sed -n 205,215p",
+    "result": "hours_verified_at = now() whenever OSM hours parse"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/service.py",
+    "lines": "231-257",
+    "command": "grep -n hours_verified_at",
+    "result": "status='verified', verified_at=hours_verified_at; quiet.py reads the same columns"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "#14/#15 refactored quiet.py and service.py for performance with the same semantics."
+ },
+ {
+  "finding_id": "FINDING-1016",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/media backend/app/core/storage.py",
+    "lines": "n/a",
+    "command": "git diff 63bcb0e 68cbe70 -- backend/app/domains/media backend/app/core/storage.py",
+    "result": "no change to store_upload/storage"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/media/service.py",
+    "lines": "62-90",
+    "command": "grep -n 'def store_upload' -A 30",
+    "result": "writes local_path(key) only"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1017",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/admin/router.py",
+    "lines": "n/a",
+    "command": "git diff 63bcb0e 68cbe70 -- backend/app/domains/admin/router.py | grep @router",
+    "result": "#14 adds admin API GET /metrics, GET /besttime/holds, POST hold resolution; no moderation or support tooling, no admin UI"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "lines": "220",
+    "command": "grep -n media_auto_approve",
+    "result": "media_auto_approve: bool = False"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "The new admin routes are operator API for BestTime and metrics, not moderation/support operations."
+ },
+ {
+  "finding_id": "FINDING-1024",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/creators/router.py",
+    "lines": "n/a",
+    "command": "git diff 63bcb0e 68cbe70 -- backend/app/domains/creators/router.py",
+    "result": "only cursor validation helpers (cursor_time/cursor_uuid/cursor_int)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/creators/router.py",
+    "lines": "40-52",
+    "command": "grep -n '_HANDLE\\|_one_social'",
+    "result": "one social handle required; referral codes only for approved creators"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": true,
+  "notes": "Runtime 503 creator_terms_not_published depends on terms publication (B-17); not re-executed here (no change in code). b9abaf9: makes both social handles mandatory, so an application would need more data, which further narrows the referral path."
+ },
+ {
+  "finding_id": "FINDING-1504",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/demo backend/app/core/mode.py",
+    "lines": "n/a",
+    "command": "git diff 63bcb0e 68cbe70 -- backend/app/demo backend/app/core/mode.py",
+    "result": "no change"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/demo/seed.py",
+    "lines": "127, 575",
+    "command": "grep -n _check_target",
+    "result": "only seed command; refuses non-demo targets"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "catalog.json",
+    "lines": "n/a",
+    "command": "catalog comparison (TEST-D-004)",
+    "result": "no source/batch key added to users, footprints, local_awareness_reports, media_uploads"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": true,
+  "notes": " b9abaf9: relabels demo accounts without '(demo)' and the source as 'ROVA private test'; still no provenance key or live-safe path."
+ },
+ {
+  "finding_id": "FINDING-1505",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/models.py",
+    "lines": "157",
+    "command": "catalog constraints",
+    "result": "media_uploads has no author/licence/source columns; purpose only footprint|local_awareness"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/models.py",
+    "lines": "203",
+    "command": "class DestinationPhoto",
+    "result": "external URLs only; no upload path for curated images"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1506",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe explore_favourite_beyond_200_nearest: favourite 4,980 m away saved by 4 users not returned; identical on main and #15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/quiet.py",
+    "lines": "34, 87",
+    "command": "grep -n CANDIDATE_LIMIT",
+    "result": "CANDIDATE_LIMIT = 200 (column projection in #14, same cap)"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1507",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe wikidata_ingest_after_osm_same_place: rows_with_same_name_and_point=2; identical on main and #15"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1508",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe inactive_destination_reads: wishlist entry saved=true with destination=null; identical on main and #15"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/discovery/venues/upsert.py",
+    "lines": "n/a",
+    "command": "git diff 63bcb0e 68cbe70 -- backend/app/domains/discovery/venues/upsert.py",
+    "result": "no change; no survivor column"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "Merge path not executed (as in baseline)."
+ },
+ {
+  "finding_id": "FINDING-1509",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch h/probes2.py",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "support_rows_left_with_email_and_message=1, idempotency_rows_left=1, idempotency_body_has_review=1 on both"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/workers/tasks.py",
+    "lines": "112",
+    "command": "grep -n 'delete('",
+    "result": "idempotency keys still kept 48 h"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1518",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e, a3d7320, 68cbe70",
+    "path": "scratch out/<ref>/catalog.json rowCountsAfterMigration",
+    "lines": "n/a",
+    "command": "bash drun.sh <ref> d_fresh_<ref> -- bash h/fresh.sh <ref> (TEST-D-002..004)",
+    "result": "destinations 0, places 0, data_sources 0, users 0, timezone_areas 0 after upgrade head on all three refs"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "Catalogue dump restore (private repository) not tested: BLOCKED."
+ },
+ {
+  "finding_id": "FINDING-1521",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/support",
+    "lines": "n/a",
+    "command": "git diff 63bcb0e 68cbe70 -- backend/app/domains/support",
+    "result": "router.py only: openapi_extra; nothing reads support_requests"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-2013",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/support/src/main/kotlin/com/rova/feature/support/HelpSupportScreen.kt",
+    "lines": "209-228",
+    "command": "sed -n 205,232p",
+    "result": "topics rendered as plain bordered Text rows without click handler or answer; comment 'Topics are server strings without answers (CC-17)'"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "Main touched the file (visual refresh) without changing behaviour; backend contact() unchanged on the stack."
+ },
+ {
+  "finding_id": "FINDING-2015",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+    "lines": "4-5",
+    "command": "grep -rn placeholder",
+    "result": "foreground and monochrome use ic_launcher_placeholder_foreground"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-3002",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "docs/backend/INFRASTRUCTURE_COST_POLICY.md",
+    "lines": "140",
+    "command": "git grep -niE 'launch (geograph|area|region|cit|market)|first market' <ref> -- docs ':!docs/audit'",
+    "result": "only 'the first market is India'; no launch areas defined on either ref (b9abaf9 docs also define none)"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-3003",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/maps/router.py",
+    "lines": "n/a",
+    "command": "git diff 63bcb0e 68cbe70 -- backend/app/domains/maps/router.py",
+    "result": "cursor validation only"
+   },
+   {
+    "ref": "63bcb0e, a3d7320, 68cbe70",
+    "path": "catalog.json",
+    "lines": "n/a",
+    "command": "fresh.sh",
+    "result": "map tables empty after migration"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "Map package build not attempted (pmtiles, external tiles)."
+ },
+ {
+  "finding_id": "FINDING-3501",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/quiet.py",
+    "lines": "whole file",
+    "command": "grep -niE 'dedup|duplicate|normali|distinct'",
+    "result": "no matches: rows are not merged"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "476, 532-535",
+    "command": "grep -n MAX_ALTERNATIVES",
+    "result": "Android now shows up to MAX_ALTERNATIVES = 10 alternatives (baseline: first 3), filtered only by hero id"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "With 10 alternatives shown, both copies of a duplicated place are more likely to be visible than with 3. Fixture sweep (TEST-3512) not re-run."
+ },
+ {
+  "finding_id": "FINDING-1510",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe account_delete_plain_user: helpful_count=1 with reaction_rows=0; la_upvotes=1 with vote_rows=0; identical on main and #15"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1511",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe duplicate_footprint_without_idempotency_key: status 201, rows=2; identical on main and #15"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe duplicate_footprint_with_idempotency_key: rows=1, replayed=true; identical on main and #15"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1513",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/workers/tasks.py",
+    "lines": "47, 112-116",
+    "command": "grep -n 'delete('",
+    "result": "only aggregates, idempotency, id tokens, refresh tokens, succeeded jobs, and new trigger_counters (#13) are purged"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "#13 gives its own new table a retention rule; predictions, notifications, push deliveries, dead jobs, support rows and orphan media still have none."
+ },
+ {
+  "finding_id": "FINDING-1514",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "backend/migrations/versions/20261217_0002_integrity_and_reference_data.py",
+    "lines": "148-155 (baseline citation; file unchanged)",
+    "command": "probes.sh step P3: insert 1 destination, alembic downgrade base",
+    "result": "rc 1, stops at 0002: ForeignKeyViolation fk_destinations_category_destination_categories on both refs"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "scratch h/upg.py",
+    "lines": "n/a",
+    "command": "upgrade path (TEST-D-006)",
+    "result": "downgrade base with synthetic rows rc 1, stops at 0002; 0017->0013 downgrade with rows passes"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "New migrations 0014-0017 downgrade cleanly with data; the failure is in the old 0002/0003 downgrades."
+ },
+ {
+  "finding_id": "FINDING-1515",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe coords_out_of_range_insert: accepted, stored POINT(15 6); identical on main and #15"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe coords_swapped_in_range_insert: accepted; identical on main and #15"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1516",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e vs 21b66d1",
+    "path": "backend/, contracts/",
+    "lines": "n/a",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- backend contracts",
+    "result": "rc 0: byte-identical (TEST-D-001)"
+   },
+   {
+    "ref": "63bcb0e and 68cbe70",
+    "path": "scratch harness h/probes.py (copy of baseline harness/C/probes.py)",
+    "lines": "n/a",
+    "command": "bash scratch/D/drun.sh <main|pr15> d_probes_<ref> -- bash scratch/D/h/probes.sh <ref> (TEST-D-008/009)",
+    "result": "probe bbox_width_200_deg / bbox_width_360_deg: 200 with 0 items; identical on main and #15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/geo.py",
+    "lines": "25, 43",
+    "command": "grep -n 'def parse_bbox\\|def bbox_envelope'",
+    "result": "unchanged on the stack"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1519",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "STILL VALID",
+  "baseline_B_resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e, a3d7320, 68cbe70",
+    "path": "catalog.json foreignKeysWithoutLeadingIndex",
+    "lines": "n/a",
+    "command": "fresh.sh + comparison",
+    "result": "28 on each ref, same names, incl. footprint_reactions/footprint_flags/local_awareness_votes/local_awareness_flags user_id and wishlist_items.destination_id"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1520",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_A_resolution_location": "none",
+  "baseline_B_classification": "PARTIALLY RESOLVED",
+  "baseline_B_resolution_location": "PR #14",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "docs/backend/DATABASE_SCHEMA.md",
+    "lines": "whole file",
+    "command": "git show <ref>:docs/backend/DATABASE_SCHEMA.md | grep -oE 'reward_(catalogue|orders|events)|besttime_[a-z_]+'",
+    "result": "no matches on main"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "docs/backend/DATABASE_SCHEMA.md",
+    "lines": "157-159",
+    "command": "same",
+    "result": "documents trigger_counters (#13), besttime_venues.week_hours (#14) and the 0017 index; reward_catalogue/orders/events and the other 7 besttime_* tables still absent"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "Partial on the stack: one besttime table named via its new column."
+ },
+ {
+  "finding_id": "FINDING-3503",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_A_classification": "PARTIALLY RESOLVED",
+  "baseline_A_resolution_location": "main",
+  "baseline_B_classification": "PARTIALLY RESOLVED",
+  "baseline_B_resolution_location": "main",
+  "evidence": [
+   {
+    "ref": "21b66d1..63bcb0e",
+    "path": "android/feature/onboarding/src/main/res/values/strings.xml",
+    "lines": "6",
+    "command": "git diff 21b66d1 63bcb0e -- <file>",
+    "result": "intro_1_body changed from 'Find quieter places with live crowd insights.' to 'Know the crowds. Find your calm.'"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/res/values/strings.xml",
+    "lines": "6",
+    "command": "grep -rn real-time",
+    "result": "qn_subtitle still 'Popular places around you with real-time crowd insight.'"
+   }
+  ],
+  "stash_dependent": false,
+  "differs_with_b9abaf9_backend": false,
+  "notes": "The onboarding promise is gone; the Quiet Nearby subtitle remains. The live-default crowd unavailability itself was not re-run (Investigation E)."
+ }
+]
