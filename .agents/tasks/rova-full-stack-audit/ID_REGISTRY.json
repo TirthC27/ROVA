@@ -1,0 +1,967 @@
+{
+  "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+  "note": "Preliminary, enumerated from Routes.kt, NavHost registrations and the bottom bar (RovaAppShell.kt). One FEAT per module that owns a route. IDs are stable: owners extend, rename or mark merged, never renumber.",
+  "ranges": {
+    "P0": [
+      1,
+      499
+    ],
+    "A": [
+      500,
+      999
+    ],
+    "B": [
+      1000,
+      1499
+    ],
+    "C": [
+      1500,
+      1999
+    ],
+    "D": [
+      2000,
+      2499
+    ],
+    "E": [
+      2500,
+      2999
+    ],
+    "F": [
+      3000,
+      3499
+    ],
+    "G": [
+      3500,
+      3999
+    ],
+    "H": [
+      4000,
+      4499
+    ],
+    "I": [
+      4500,
+      4999
+    ],
+    "T": [
+      5000,
+      5499
+    ],
+    "J": [
+      5500,
+      5999
+    ],
+    "R": [
+      6000,
+      6499
+    ],
+    "K": [
+      6500,
+      6999
+    ]
+  },
+  "FEAT": [
+    {
+      "id": "FEAT-001",
+      "name": "Start gate and app shell",
+      "sourcePath": "android/app/src/main/kotlin/com/rova/app/ui/RovaAppShell.kt",
+      "screenIds": [
+        "SCREEN-001"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-002",
+      "name": "Onboarding intro",
+      "sourcePath": "android/feature/onboarding",
+      "screenIds": [
+        "SCREEN-002"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-003",
+      "name": "Sign-in",
+      "sourcePath": "android/feature/auth",
+      "screenIds": [
+        "SCREEN-003"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-004",
+      "name": "Account setup",
+      "sourcePath": "android/feature/setup",
+      "screenIds": [
+        "SCREEN-004",
+        "SCREEN-005",
+        "SCREEN-006"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-005",
+      "name": "Explore feed",
+      "sourcePath": "android/feature/explore",
+      "screenIds": [
+        "SCREEN-007"
+      ],
+      "bottomNavTab": "EXPLORE",
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-006",
+      "name": "Quiet Nearby and crowd insights",
+      "sourcePath": "android/feature/quietnearby",
+      "screenIds": [
+        "SCREEN-008",
+        "SCREEN-019"
+      ],
+      "bottomNavTab": "QUIET_NEARBY",
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-007",
+      "name": "Offline maps",
+      "sourcePath": "android/feature/offlinemaps",
+      "screenIds": [
+        "SCREEN-009",
+        "SCREEN-021",
+        "SCREEN-022",
+        "SCREEN-023",
+        "SCREEN-024"
+      ],
+      "bottomNavTab": "OFFLINE_MAPS",
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-008",
+      "name": "Search",
+      "sourcePath": "android/feature/search",
+      "screenIds": [
+        "SCREEN-010"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-009",
+      "name": "Local Awareness",
+      "sourcePath": "android/feature/localawareness",
+      "screenIds": [
+        "SCREEN-011",
+        "SCREEN-012"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-010",
+      "name": "Community Footprints and points",
+      "sourcePath": "android/feature/footprints",
+      "screenIds": [
+        "SCREEN-013",
+        "SCREEN-014",
+        "SCREEN-015",
+        "SCREEN-016",
+        "SCREEN-028"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-011",
+      "name": "Hidden Gems",
+      "sourcePath": "android/feature/hiddengems",
+      "screenIds": [
+        "SCREEN-017"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0",
+      "hiddenGems": true,
+      "status": "UNDER DEVELOPMENT — INTENTIONALLY DEFERRED"
+    },
+    {
+      "id": "FEAT-012",
+      "name": "Destination details and map discovery",
+      "sourcePath": "android/feature/destination",
+      "screenIds": [
+        "SCREEN-018",
+        "SCREEN-020"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-013",
+      "name": "3D terrain",
+      "sourcePath": "android/feature/terrain",
+      "screenIds": [
+        "SCREEN-025"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-014",
+      "name": "Profile",
+      "sourcePath": "android/feature/profile",
+      "screenIds": [
+        "SCREEN-026",
+        "SCREEN-027"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-015",
+      "name": "Wishlist",
+      "sourcePath": "android/feature/wishlist",
+      "screenIds": [
+        "SCREEN-029"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-016",
+      "name": "Notifications",
+      "sourcePath": "android/feature/notifications",
+      "screenIds": [
+        "SCREEN-030",
+        "SCREEN-031"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-017",
+      "name": "Settings and privacy",
+      "sourcePath": "android/feature/settings",
+      "screenIds": [
+        "SCREEN-032",
+        "SCREEN-033",
+        "SCREEN-034"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-018",
+      "name": "Help and support",
+      "sourcePath": "android/feature/support",
+      "screenIds": [
+        "SCREEN-035"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-019",
+      "name": "ROVA Plus and Trip Pass",
+      "sourcePath": "android/feature/plus",
+      "screenIds": [
+        "SCREEN-036",
+        "SCREEN-037",
+        "SCREEN-038"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-020",
+      "name": "Subscription management",
+      "sourcePath": "android/feature/billing",
+      "screenIds": [
+        "SCREEN-039"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-021",
+      "name": "Creator programme",
+      "sourcePath": "android/feature/creator",
+      "screenIds": [
+        "SCREEN-040",
+        "SCREEN-041",
+        "SCREEN-042"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    },
+    {
+      "id": "FEAT-022",
+      "name": "Debug-only tools",
+      "sourcePath": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt",
+      "screenIds": [
+        "SCREEN-043",
+        "SCREEN-044"
+      ],
+      "bottomNavTab": null,
+      "preliminary": true,
+      "issuedBy": "P0"
+    }
+  ],
+  "SCREEN": [
+    {
+      "id": "SCREEN-001",
+      "name": "Start",
+      "route": "StartRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/app/src/main/kotlin/com/rova/app/ui/RovaAppShell.kt:159",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:18",
+      "bottomNavTab": null,
+      "module": "app",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-001"
+    },
+    {
+      "id": "SCREEN-002",
+      "name": "Intro",
+      "route": "IntroRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/onboarding/src/main/kotlin/com/rova/feature/onboarding/OnboardingFeatureEntry.kt:17",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:20",
+      "bottomNavTab": null,
+      "module": "onboarding",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-002"
+    },
+    {
+      "id": "SCREEN-003",
+      "name": "SignIn",
+      "route": "SignInRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/AuthFeatureEntry.kt:17",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:22",
+      "bottomNavTab": null,
+      "module": "auth",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-003"
+    },
+    {
+      "id": "SCREEN-004",
+      "name": "SetupName",
+      "route": "SetupNameRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupFeatureEntry.kt:20",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:24",
+      "bottomNavTab": null,
+      "module": "setup",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-004"
+    },
+    {
+      "id": "SCREEN-005",
+      "name": "SetupTheme",
+      "route": "SetupThemeRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupFeatureEntry.kt:21",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:26",
+      "bottomNavTab": null,
+      "module": "setup",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-004"
+    },
+    {
+      "id": "SCREEN-006",
+      "name": "SetupPermissions",
+      "route": "SetupPermissionsRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupFeatureEntry.kt:22",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:28",
+      "bottomNavTab": null,
+      "module": "setup",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-004"
+    },
+    {
+      "id": "SCREEN-007",
+      "name": "Explore",
+      "route": "ExploreRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt:27",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:32",
+      "bottomNavTab": "EXPLORE",
+      "module": "explore",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-005"
+    },
+    {
+      "id": "SCREEN-008",
+      "name": "QuietNearby",
+      "route": "QuietNearbyRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyFeatureEntry.kt:28",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:34",
+      "bottomNavTab": "QUIET_NEARBY",
+      "module": "quietnearby",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-006"
+    },
+    {
+      "id": "SCREEN-009",
+      "name": "OfflineMaps",
+      "route": "OfflineMapsRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineMapsFeatureEntry.kt:26",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:36",
+      "bottomNavTab": "OFFLINE_MAPS",
+      "module": "offlinemaps",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-007"
+    },
+    {
+      "id": "SCREEN-010",
+      "name": "Search",
+      "route": "SearchRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchFeatureEntry.kt:18",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:41",
+      "bottomNavTab": null,
+      "module": "search",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-008"
+    },
+    {
+      "id": "SCREEN-011",
+      "name": "LocalAwareness",
+      "route": "LocalAwarenessRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessFeatureEntry.kt:24",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:49",
+      "bottomNavTab": null,
+      "module": "localawareness",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-009"
+    },
+    {
+      "id": "SCREEN-012",
+      "name": "LocalAwarenessDetail",
+      "route": "LocalAwarenessDetailRoute",
+      "presentation": "dialog",
+      "registered": true,
+      "sourcePath": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessFeatureEntry.kt:34",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:52",
+      "bottomNavTab": null,
+      "module": "localawareness",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-009"
+    },
+    {
+      "id": "SCREEN-013",
+      "name": "CommunityFootprints",
+      "route": "CommunityFootprintsRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintsFeatureEntry.kt:27",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:54",
+      "bottomNavTab": null,
+      "module": "footprints",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-010"
+    },
+    {
+      "id": "SCREEN-014",
+      "name": "CommunityFootprintDetail",
+      "route": "CommunityFootprintDetailRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintsFeatureEntry.kt:40",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:56",
+      "bottomNavTab": null,
+      "module": "footprints",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-010"
+    },
+    {
+      "id": "SCREEN-015",
+      "name": "LeaveFootprint",
+      "route": "LeaveFootprintRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintsFeatureEntry.kt:43",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:58",
+      "bottomNavTab": null,
+      "module": "footprints",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-010"
+    },
+    {
+      "id": "SCREEN-016",
+      "name": "PointsWallet",
+      "route": "PointsWalletRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintsFeatureEntry.kt:45",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:60",
+      "bottomNavTab": null,
+      "module": "footprints",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-010"
+    },
+    {
+      "id": "SCREEN-017",
+      "name": "HiddenGems",
+      "route": "HiddenGemsRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/hiddengems/src/main/kotlin/com/rova/feature/hiddengems/HiddenGemsFeatureEntry.kt:18",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:62",
+      "bottomNavTab": null,
+      "module": "hiddengems",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-011"
+    },
+    {
+      "id": "SCREEN-018",
+      "name": "Destination",
+      "route": "DestinationRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationFeatureEntry.kt:28",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:67",
+      "bottomNavTab": null,
+      "module": "destination",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-012"
+    },
+    {
+      "id": "SCREEN-019",
+      "name": "CrowdInsights",
+      "route": "CrowdInsightsRoute",
+      "presentation": "dialog",
+      "registered": true,
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyFeatureEntry.kt:42",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:69",
+      "bottomNavTab": null,
+      "module": "quietnearby",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-006"
+    },
+    {
+      "id": "SCREEN-020",
+      "name": "MapDiscovery",
+      "route": "MapDiscoveryRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationFeatureEntry.kt:22",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:72",
+      "bottomNavTab": null,
+      "module": "destination",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-012"
+    },
+    {
+      "id": "SCREEN-021",
+      "name": "OfflineSearch",
+      "route": "OfflineSearchRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineMapsFeatureEntry.kt:38",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:79",
+      "bottomNavTab": null,
+      "module": "offlinemaps",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-007"
+    },
+    {
+      "id": "SCREEN-022",
+      "name": "OfflineRegion",
+      "route": "OfflineRegionRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineMapsFeatureEntry.kt:41",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:82",
+      "bottomNavTab": null,
+      "module": "offlinemaps",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-007"
+    },
+    {
+      "id": "SCREEN-023",
+      "name": "OfflineViewer",
+      "route": "OfflineViewerRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineMapsFeatureEntry.kt:49",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:84",
+      "bottomNavTab": null,
+      "module": "offlinemaps",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-007"
+    },
+    {
+      "id": "SCREEN-024",
+      "name": "OfflineStorage",
+      "route": "OfflineStorageRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineMapsFeatureEntry.kt:35",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:86",
+      "bottomNavTab": null,
+      "module": "offlinemaps",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-007"
+    },
+    {
+      "id": "SCREEN-025",
+      "name": "Terrain",
+      "route": "TerrainRoute",
+      "presentation": null,
+      "registered": false,
+      "sourcePath": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:88",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:88",
+      "bottomNavTab": null,
+      "module": "terrain",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-013"
+    },
+    {
+      "id": "SCREEN-026",
+      "name": "Profile",
+      "route": "ProfileRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/profile/src/main/kotlin/com/rova/feature/profile/ProfileFeatureEntry.kt:19",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:92",
+      "bottomNavTab": null,
+      "module": "profile",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-014"
+    },
+    {
+      "id": "SCREEN-027",
+      "name": "EditProfile",
+      "route": "EditProfileRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/profile/src/main/kotlin/com/rova/feature/profile/ProfileFeatureEntry.kt:20",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:94",
+      "bottomNavTab": null,
+      "module": "profile",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-014"
+    },
+    {
+      "id": "SCREEN-028",
+      "name": "MyFootprints",
+      "route": "MyFootprintsRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintsFeatureEntry.kt:44",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:96",
+      "bottomNavTab": null,
+      "module": "footprints",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-010"
+    },
+    {
+      "id": "SCREEN-029",
+      "name": "Wishlist",
+      "route": "WishlistRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistFeatureEntry.kt:18",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:98",
+      "bottomNavTab": null,
+      "module": "wishlist",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-015"
+    },
+    {
+      "id": "SCREEN-030",
+      "name": "Notifications",
+      "route": "NotificationsRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/notifications/src/main/kotlin/com/rova/feature/notifications/NotificationsFeatureEntry.kt:19",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:100",
+      "bottomNavTab": null,
+      "module": "notifications",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-016"
+    },
+    {
+      "id": "SCREEN-031",
+      "name": "NotificationPreferences",
+      "route": "NotificationPreferencesRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/notifications/src/main/kotlin/com/rova/feature/notifications/NotificationsFeatureEntry.kt:20",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:102",
+      "bottomNavTab": null,
+      "module": "notifications",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-016"
+    },
+    {
+      "id": "SCREEN-032",
+      "name": "Settings",
+      "route": "SettingsRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsFeatureEntry.kt:23",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:104",
+      "bottomNavTab": null,
+      "module": "settings",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-017"
+    },
+    {
+      "id": "SCREEN-033",
+      "name": "Privacy",
+      "route": "PrivacyRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsFeatureEntry.kt:24",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:106",
+      "bottomNavTab": null,
+      "module": "settings",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-017"
+    },
+    {
+      "id": "SCREEN-034",
+      "name": "OpenDataLicences",
+      "route": "OpenDataLicencesRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsFeatureEntry.kt:25",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:109",
+      "bottomNavTab": null,
+      "module": "settings",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-017"
+    },
+    {
+      "id": "SCREEN-035",
+      "name": "HelpSupport",
+      "route": "HelpSupportRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/support/src/main/kotlin/com/rova/feature/support/SupportFeatureEntry.kt:18",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:111",
+      "bottomNavTab": null,
+      "module": "support",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-018"
+    },
+    {
+      "id": "SCREEN-036",
+      "name": "PlusUpgrade",
+      "route": "PlusUpgradeRoute",
+      "presentation": "dialog",
+      "registered": true,
+      "sourcePath": "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusFeatureEntry.kt:20",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:116",
+      "bottomNavTab": null,
+      "module": "plus",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-019"
+    },
+    {
+      "id": "SCREEN-037",
+      "name": "PlusPlans",
+      "route": "PlusPlansRoute",
+      "presentation": "dialog",
+      "registered": true,
+      "sourcePath": "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusFeatureEntry.kt:21",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:118",
+      "bottomNavTab": null,
+      "module": "plus",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-019"
+    },
+    {
+      "id": "SCREEN-038",
+      "name": "TripPass",
+      "route": "TripPassRoute",
+      "presentation": "dialog",
+      "registered": true,
+      "sourcePath": "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusFeatureEntry.kt:22",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:120",
+      "bottomNavTab": null,
+      "module": "plus",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-019"
+    },
+    {
+      "id": "SCREEN-039",
+      "name": "Subscription",
+      "route": "SubscriptionRoute",
+      "presentation": "dialog",
+      "registered": true,
+      "sourcePath": "android/feature/billing/src/main/kotlin/com/rova/feature/billing/BillingFeatureEntry.kt:18",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:123",
+      "bottomNavTab": null,
+      "module": "billing",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-020"
+    },
+    {
+      "id": "SCREEN-040",
+      "name": "CreatorProgram",
+      "route": "CreatorProgramRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorFeatureEntry.kt:22",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:127",
+      "bottomNavTab": null,
+      "module": "creator",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-021"
+    },
+    {
+      "id": "SCREEN-041",
+      "name": "CreatorApplication",
+      "route": "CreatorApplicationRoute",
+      "presentation": "dialog",
+      "registered": true,
+      "sourcePath": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorFeatureEntry.kt:23",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:129",
+      "bottomNavTab": null,
+      "module": "creator",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-021"
+    },
+    {
+      "id": "SCREEN-042",
+      "name": "CreatorDashboard",
+      "route": "CreatorDashboardRoute",
+      "presentation": "composable",
+      "registered": true,
+      "sourcePath": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorFeatureEntry.kt:26",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:131",
+      "bottomNavTab": null,
+      "module": "creator",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-021"
+    },
+    {
+      "id": "SCREEN-043",
+      "name": "DebugComponentCatalog",
+      "route": "DebugComponentCatalogRoute",
+      "presentation": null,
+      "registered": false,
+      "sourcePath": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:135",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:135",
+      "bottomNavTab": null,
+      "module": "debug",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-022"
+    },
+    {
+      "id": "SCREEN-044",
+      "name": "DebugDiagnostics",
+      "route": "DebugDiagnosticsRoute",
+      "presentation": null,
+      "registered": false,
+      "sourcePath": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:137",
+      "routeDeclaration": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:137",
+      "bottomNavTab": null,
+      "module": "debug",
+      "preliminary": true,
+      "issuedBy": "P0",
+      "featureId": "FEAT-022"
+    }
+  ],
+  "JOURNEY": [],
+  "API": [],
+  "DTO": [],
+  "DB": [],
+  "CONTRACT": [],
+  "DEP": [],
+  "FINDING": [],
+  "TEST": [
+    {
+      "id": "TEST-001",
+      "name": "Harness smoke: tests/test_contract.py",
+      "issuedBy": "P0"
+    },
+    {
+      "id": "TEST-002",
+      "name": "Harness keeps BestTime disabled",
+      "issuedBy": "P0"
+    }
+  ]
+}

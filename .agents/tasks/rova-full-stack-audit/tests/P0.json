@@ -1,0 +1,35 @@
+{
+  "agent": "P0",
+  "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+  "tests": [
+    {
+      "testId": "TEST-001",
+      "purpose": "Smoke check that the audit harness can migrate a disposable PostGIS database and run backend tests; also runs the contract tests.",
+      "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh P0 -- bash -c 'psql \"${ROVA_DATABASE_URL/+asyncpg/}\" -tAc \"select version();\" -c \"create extension if not exists postgis; select postgis_version();\"; python --version; pytest -p no:cacheprovider --collect-only -q 2>&1 | tail -3; pytest -p no:cacheprovider -q tests/test_contract.py 2>&1 | tail -8'",
+      "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4; BestTime disabled",
+      "dependencies": [
+        "backend/uv.lock",
+        "PostgreSQL/PostGIS from conda-forge"
+      ],
+      "testDataSource": "Empty disposable database rova_audit_p0 on port 55431; synthetic fixtures from backend/tests",
+      "expected": "PostGIS extension available; test collection succeeds; tests/test_contract.py passes",
+      "actual": "PostgreSQL 16.10, PostGIS 3.4; 545/547 tests collected (2 deselected); tests/test_contract.py: 7 passed in 13.19s; harness exit 0 after 28s",
+      "status": "PASS",
+      "evidence": "Output lines observed in the Phase 0 session: '545/547 tests collected (2 deselected) in 2.22s', '7 passed in 13.19s', 'exit=0 elapsed=28s'"
+    },
+    {
+      "testId": "TEST-002",
+      "purpose": "Confirm that the harness leaves BestTime disabled and unconfigured.",
+      "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh P0 --no-db -- bash -c 'ls ../docs/backend/API_ROUTES.md ../contracts/openapi.yaml; test ! -e .env && echo no_env_file; python -c \"from app.core.config import get_settings; from app.domains.crowds.besttime import service; s=get_settings(); print(\\\"besttime_enabled\\\", s.besttime_enabled, \\\"configured\\\", service.configured(), \\\"private_key_set\\\", bool(s.besttime_api_key_private.get_secret_value()), \\\"public_key_set\\\", bool(s.besttime_api_key_public.get_secret_value()))\"'",
+      "environment": "Kiro cloud sandbox; Python 3.12.13; no database",
+      "dependencies": [
+        "backend/uv.lock"
+      ],
+      "testDataSource": "None",
+      "expected": "besttime_enabled False, configured False, no keys set, no .env file in the export",
+      "actual": "no_env_file; besttime_enabled False configured False private_key_set False public_key_set False",
+      "status": "PASS",
+      "evidence": "Output observed in the Phase 0 session"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "main_checkout_head_sha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+  "main_branch_sha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+  "main_status_before_worktree": {
+    "line_count": 0,
+    "paths": []
+  },
+  "main_status_after_worktree": {
+    "line_count": 1,
+    "paths": [
+      ".worktrees/full-stack-audit/"
+    ]
+  },
+  "worktree_head_sha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+  "worktree_tree_sha": "e62ee078257349a839160ba124fb189bbcfa8cfb",
+  "git_ignored": {
+    ".worktrees/": false,
+    ".agents/": true
+  },
+  "timestamp_utc": "2026-12-30T13:25:58.973278+00:00"
+}
