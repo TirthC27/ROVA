@@ -1,0 +1,131 @@
+{
+  "agent": "H",
+  "issued": [
+    {
+      "id": "FINDING-4000",
+      "type": "FINDING",
+      "name": "Quiet Nearby waits for sequential paid-provider calls before it shows anything on first open, and the worst case exceeds the Android 30 s read timeout",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt"
+    },
+    {
+      "id": "FINDING-4001",
+      "type": "FINDING",
+      "name": "Default BestTime limits run out after about 15-16 first-time crowd lookups: one user or IP is request-limited after 15 per hour, and the shared daily budget stops live crowd data for everyone after 16",
+      "sourcePath": "backend/app/core/config.py"
+    },
+    {
+      "id": "FINDING-4002",
+      "type": "FINDING",
+      "name": "Every fetch=demand request, including cache hits and repeats by one user, counts toward a venue's 'hot' status, which drives paid typical-week refreshes and the optional proactive live plan",
+      "sourcePath": "backend/app/domains/crowds/besttime/service.py"
+    },
+    {
+      "id": "FINDING-4003",
+      "type": "FINDING",
+      "name": "BestTime documentation gives a 20 s provider timeout; the code default is 40 s, longer than the Android 30 s read timeout",
+      "sourcePath": "docs/backend/besttime/README.md"
+    },
+    {
+      "id": "TEST-4000",
+      "type": "TEST",
+      "name": "SQL statements, response bytes and sandbox timing for every Android-used read endpoint at 20 and 200 destinations (N+1 c",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4001",
+      "type": "TEST",
+      "name": "Replay the Android request sequence (startup, Explore, Quiet Nearby first open with carousel and photo fan-out, 3 pull-t",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4002",
+      "type": "TEST",
+      "name": "One user on one IP opens the crowd sheet of 25 distinct, unmapped venues (default abuse limits)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4003",
+      "type": "TEST",
+      "name": "Shared daily budget: 25 distinct first-time venue lookups from 5 users with abuse limits raised",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4004",
+      "type": "TEST",
+      "name": "Provider failures and user retries: forecast server error retried 5 times; live timeout after send retried 5 times; 8 di",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4005",
+      "type": "TEST",
+      "name": "Same venue opened repeatedly: provider calls and demand counter",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4006",
+      "type": "TEST",
+      "name": "Latency structure of demand requests with a fake provider that takes 0.4 s per call",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4007",
+      "type": "TEST",
+      "name": "Simultaneous users: 8 users on 8 distinct venues, then 8 users on one venue (fake 0.5 s per call)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4008",
+      "type": "TEST",
+      "name": "Freshness values on the wire and in settings",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4009",
+      "type": "TEST",
+      "name": "With the provider enabled (fake), every list, map, search, prefetch and cache-mode read the app makes",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4010",
+      "type": "TEST",
+      "name": "Duplicate demand requests: sequential repeat (client retry after a lost response) and concurrent resend",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4011",
+      "type": "TEST",
+      "name": "Side observation for the crowd owner (G): free alias rule on names that differ only by a number, 33 m apart",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4012",
+      "type": "TEST",
+      "name": "Repository performance benchmark (tests/test_perf.py, 50,000 synthetic destinations); TEST-1002 had not run it",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4013",
+      "type": "TEST",
+      "name": "Android startup, tab-switch frame timing, dropped frames, memory and process recreation on a device or emulator",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4014",
+      "type": "TEST",
+      "name": "Count Android HTTP requests per journey at runtime (OkHttp EventListener or debug log)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4015",
+      "type": "TEST",
+      "name": "Image payload sizes for destination photos (thumbnail and original)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    },
+    {
+      "id": "TEST-4016",
+      "type": "TEST",
+      "name": "Real BestTime latency and credit cost",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py"
+    }
+  ]
+}

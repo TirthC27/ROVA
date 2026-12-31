@@ -1,0 +1,309 @@
+{
+ "agent": "I",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "tests": [
+  {
+   "testId": "TEST-4500",
+   "purpose": "Access-token failure codes on an authenticated route (missing, expired, wrong key, alg none, wrong audience, unknown session, garbage)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (selects test_i01)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "401 with WWW-Authenticate: Bearer; codes unauthorized, token_expired, invalid_token x4, session_revoked",
+   "actual": "{\"missing\":{\"status\":401,\"code\":\"unauthorized\",\"www_authenticate\":\"Bearer\"},\"expired\":{\"status\":401,\"code\":\"token_expired\",\"www_authenticate\":\"Bearer\"},\"wrong_key\":{\"status\":401,\"code\":\"invalid_token\",\"www_authenticate\":\"Bearer\"},\"alg_none\":{\"status\":401,\"code\":\"invalid_token\",\"www_authenticate\":\"Bearer\"},\"wrong_audience\":{\"status\":401,\"code\":\"invalid_token\",\"www_authenticate\":\"Bearer\"},\"unknown_session\":{\"status\":401,\"code\":\"session_revoked\",\"www_authenticate\":\"Bearer\"},\"garbage\":{\"status\":401,\"code\":\"invalid_token\",\"www_authenticate\":\"Bearer\"}}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-4501",
+   "purpose": "Public (optional-auth) operations called with an expired access token",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i02)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Documents behaviour: 401 token_expired (code path deps.optional_user); product expectation for FINDING-4502 is anonymous service or cache fallback",
+   "actual": "{\"media_anonymous\":404,\"media_expired_token\":[401,\"token_expired\"],\"destination_anonymous\":200,\"destination_expired_token\":[401,\"token_expired\"]}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; assertion documents current behaviour; consequence analysed in FINDING-4502"
+  },
+  {
+   "testId": "TEST-4502",
+   "purpose": "Suspended account: API, refresh and a new Google sign-in",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i03)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "API 403 account_suspended, refresh 401 account_suspended, and new sign-in refused",
+   "actual": "{\"api\":[403,\"account_suspended\"],\"refresh\":[401,\"account_suspended\"],\"new_google_sign_in\":[200,\"signed_in\"]}",
+   "status": "FAIL",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; new sign-in returned 200 with tokens (FINDING-4507)"
+  },
+  {
+   "testId": "TEST-4503",
+   "purpose": "Logout revokes access and refresh tokens and invalidates the session's push token",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i04)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "204; afterwards 401 session_revoked for access and refresh; push token invalidated",
+   "actual": "{\"register\":204,\"logout\":204,\"access_after\":[401,\"session_revoked\"],\"refresh_after\":[401,\"session_revoked\"],\"push_token_invalidated\":true,\"second_logout\":[401,\"session_revoked\"]}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-4504",
+   "purpose": "Cross-user access control: footprint edit/delete, tip delete, pending photo, claiming another user's photo, another user's notification, admin/reviewer route, service-key route, export separation",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_rerun_junit.xml\" tests/test_agenti_probes.py -k \"i05 or i09\"; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (first run in TEST-4504's original command failed on a wrong probe assertion: the admin media route requires the reviewer role, code reviewer_required; assertion corrected and re-run)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "404 for every foreign object, 403 reviewer_required, 401 service_key_required, no data changed, export contains only own data",
+   "actual": "{\"results\":{\"patch_footprint\":[404,\"not_found\"],\"delete_footprint\":[404,\"not_found\"],\"delete_tip\":[404,\"not_found\"],\"pending_photo_other_user\":[404,\"not_found\"],\"pending_photo_anonymous\":[404,\"not_found\"],\"claim_other_users_photo\":[404,\"not_found\"],\"mark_other_users_notification\":[404,\"not_found\"],\"admin_route_as_user\":[403,\"reviewer_required\"],\"ingest_without_service_key\":[401,\"service_key_required\"],\"ingest_with_user_token\":[401,\"service_key_required\"]},\"owner_sees_pending_photo\":200,\"footprint_unchanged\":true,\"other_notification_marked_read\":false,\"export_b_footprints\":0,\"export_b_reports\":0,\"export_b_email_is_own\":true}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes_rerun.log, TMP/I/probes_rerun_junit.xml"
+  },
+  {
+   "testId": "TEST-4505",
+   "purpose": "Uploaded photo metadata: JPEG with GPS IFD and Make tag",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i06)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Stored/served image has no EXIF, no GPS, no Make text",
+   "actual": "{\"source_has_gps\":true,\"source_has_make\":true,\"upload\":201,\"served\":200,\"served_exif_tags\":0,\"served_has_gps\":false,\"served_contains_make_text\":false,\"cache_control\":\"private, no-store\"}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-4506",
+   "purpose": "Account deletion (personal rows, session, photo file) and the same delete retried after a lost response",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i07)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "200 deleted; user, sessions, media rows and photo file gone; retry with same token returns 401",
+   "actual": "{\"footprint\":201,\"first\":[200,{\"deleted\":true,\"subscription_notice\":null}],\"retry\":[401,\"session_revoked\"],\"refresh_after\":[401,\"invalid_refresh_token\"],\"community_items_after\":0,\"users_left\":0,\"sessions_left\":0,\"photo_rows_left\":0,\"photo_file_before\":true,\"photo_file_after\":false}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; retry outcome feeds FINDING-4504 (Android handling is static)"
+  },
+  {
+   "testId": "TEST-4507",
+   "purpose": "Footprint retry with the same Idempotency-Key and a fresh location fix (what Android sends)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i08)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Product expectation: the retry is recognised as the same submission and returns the stored 201",
+   "actual": "{\"first\":201,\"retry_new_fix\":[422,\"idempotency_key_reused\",\"This Idempotency-Key was already used with a different request.\"],\"retry_same_body\":[201,\"true\"],\"after_edit_new_key\":201,\"footprints_stored\":2}",
+   "status": "FAIL",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; retry got 422 idempotency_key_reused, a new key after edit stored a second footprint (FINDING-4505)"
+  },
+  {
+   "testId": "TEST-4508",
+   "purpose": "Idempotency key left in progress by an interrupted first request",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_rerun_junit.xml\" tests/test_agenti_probes.py -k \"i05 or i09\"; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (first run failed on a probe bug: helper keyword collision in factories.raw; fixed and re-run)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Product expectation: abandoned key becomes usable or 409 carries Retry-After",
+   "actual": "{\"first\":[409,\"idempotency_in_progress\"],\"second\":[409,\"idempotency_in_progress\"],\"retry_after\":null}",
+   "status": "FAIL",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes_rerun.log; 409 repeated, no Retry-After, cleanup only after 48 h (FINDING-4513)"
+  },
+  {
+   "testId": "TEST-4509",
+   "purpose": "Content of the error log written for an unhandled 500 (tip with unknown destination_id)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i10)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Log record without personal content, user id or coordinates",
+   "actual": "{\"status\":500,\"code\":\"internal_error\",\"response_has_request_id_header\":false,\"log_records\":1,\"log_bytes\":13756,\"log_has_sql_parameters\":true,\"log_has_title\":1,\"log_has_body\":1,\"log_has_label\":1,\"log_has_user_id\":1,\"log_has_snapped_subject_coordinate\":true,\"log_has_device_coordinate\":false}",
+   "status": "FAIL",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; log contained SQL parameters with user id, title, body, label and the snapped coordinate (FINDING-4506); values are synthetic"
+  },
+  {
+   "testId": "TEST-4510",
+   "purpose": "Per-IP refresh limit: 62 invalid refreshes, then a valid user's refresh from the same address",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i11)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Product expectation: a valid user's refresh is not blocked by other clients' failures",
+   "actual": "{\"count_401\":60,\"count_429\":2,\"first_429_at\":61,\"retry_after\":\"60\",\"valid_user_refresh_same_ip\":[429,\"rate_limited\"]}",
+   "status": "FAIL",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; valid refresh returned 429 rate_limited (FINDING-4503)"
+  },
+  {
+   "testId": "TEST-4511",
+   "purpose": "Malformed requests: invalid JSON, form body, short Idempotency-Key, non-image upload",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i12)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "422 validation_failed envelope, 400 invalid_idempotency_key, 415 unsupported_media_type",
+   "actual": "{\"bad_json\":[422,\"validation_failed\"],\"form_body\":[422,\"validation_failed\"],\"short_idempotency_key\":[400,\"invalid_idempotency_key\"],\"not_an_image\":[415,\"unsupported_media_type\"]}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml"
+  },
+  {
+   "testId": "TEST-4512",
+   "purpose": "Database unavailable: authenticated and anonymous reads, readiness and liveness",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I --no-db -- bash -c 'python \"$AUDIT_TMP/harness/I/nodb_probes.py\"'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; no database (ROVA_DATABASE_URL points at closed port 127.0.0.1:9); Google JWKS URL set to closed port 127.0.0.1:9; synthetic signing key set inside the script",
+   "dependencies": [
+    "backend/uv.lock"
+   ],
+   "testDataSource": "Synthetic access token for random user/session ids; no data",
+   "expected": "Product expectation: 503 with stable code and Retry-After; /readyz 503",
+   "actual": "{\"me\":[500,\"internal_error\"],\"me_has_request_id_header\":false,\"me_has_mode_header\":false,\"me_retry_after\":null,\"destination_anonymous\":[500,\"internal_error\"],\"explore_anonymous\":[500,\"internal_error\"],\"readyz\":[503,{\"status\":\"not_ready\"}],\"healthz\":200,\"environment\":200,\"log_records\":3,\"log_mentions_db_host_port\":3,\"log_mentions_db_name\":0,\"log_mentions_bearer_token\":0}",
+   "status": "FAIL",
+   "evidence": "TMP/I/nodb_results.jsonl, TMP/I/nodb.log; API returned 500 internal_error without Retry-After or X-Request-ID (FINDING-4511); /readyz 503 as expected"
+  },
+  {
+   "testId": "TEST-4513",
+   "purpose": "Identity provider failure: Google JWKS endpoint unreachable during sign-in",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I --no-db -- bash -c 'python \"$AUDIT_TMP/harness/I/nodb_probes.py\"'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; no database (ROVA_DATABASE_URL points at closed port 127.0.0.1:9); Google JWKS URL set to closed port 127.0.0.1:9; synthetic signing key set inside the script",
+   "dependencies": [
+    "backend/uv.lock"
+   ],
+   "testDataSource": "Locally generated RSA key and ID token; no Google call possible (closed port)",
+   "expected": "503 identity_provider_unavailable, fast failure",
+   "actual": "{\"status\":503,\"code\":\"identity_provider_unavailable\",\"message\":\"Google sign-in is temporarily unavailable.\",\"elapsed_s\":0.07}",
+   "status": "PASS",
+   "evidence": "TMP/I/nodb_results.jsonl"
+  },
+  {
+   "testId": "TEST-4514",
+   "purpose": "Google sign-in not configured",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I --no-db -- bash -c 'python \"$AUDIT_TMP/harness/I/nodb_probes.py\"'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; no database (ROVA_DATABASE_URL points at closed port 127.0.0.1:9); Google JWKS URL set to closed port 127.0.0.1:9; synthetic signing key set inside the script",
+   "dependencies": [
+    "backend/uv.lock"
+   ],
+   "testDataSource": "Synthetic ID token",
+   "expected": "503 google_sign_in_not_configured",
+   "actual": "{\"status\":503,\"code\":\"google_sign_in_not_configured\"}",
+   "status": "PASS",
+   "evidence": "TMP/I/nodb_results.jsonl"
+  },
+  {
+   "testId": "TEST-4515",
+   "purpose": "Session signing key missing (fail closed)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I --no-db -- bash -c 'python \"$AUDIT_TMP/harness/I/nodb_probes.py\"'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; no database (ROVA_DATABASE_URL points at closed port 127.0.0.1:9); Google JWKS URL set to closed port 127.0.0.1:9; synthetic signing key set inside the script",
+   "dependencies": [
+    "backend/uv.lock"
+   ],
+   "testDataSource": "Synthetic access token",
+   "expected": "503 session_signing_not_configured with a token; 401 without",
+   "actual": "{\"with_token\":[503,\"session_signing_not_configured\"],\"without_token\":[401,\"unauthorized\"]}",
+   "status": "PASS",
+   "evidence": "TMP/I/nodb_results.jsonl"
+  },
+  {
+   "testId": "TEST-4516",
+   "purpose": "Android side of the failure matrix and location modes (approximate, denied, GPS off) on a device or emulator",
+   "command": "NOT RUN: would be sh ./gradlew :core:network:testDebugUnitTest :core:session:testDebugUnitTest :core:data:testDebugUnitTest plus device checks",
+   "environment": "Not available: no Android SDK, emulator or device in the sandbox (ENVIRONMENT_CAPABILITIES.md); Gradle excluded for this phase by the brief",
+   "dependencies": [
+    "Android SDK",
+    "device"
+   ],
+   "testDataSource": "n/a",
+   "expected": "Android maps each failure as described in ERROR_HANDLING_MATRIX.md",
+   "actual": "Not executed",
+   "status": "BLOCKED",
+   "evidence": "ERROR_HANDLING_MATRIX.md lists the required device checks"
+  },
+  {
+   "testId": "TEST-4517",
+   "purpose": "Real Google sign-in, Play billing, FCM and S3 behaviour under failure",
+   "command": "NOT RUN",
+   "environment": "Forbidden/unconfigured: production credentials and real providers are out of scope (spec section 5)",
+   "dependencies": [
+    "external providers"
+   ],
+   "testDataSource": "n/a",
+   "expected": "n/a",
+   "actual": "Not executed",
+   "status": "NOT EXECUTED",
+   "evidence": "Covered only by test hooks (StaticJwks, set_play_client, set_sender) in the existing suite (TEST-1000) and TEST-4513..4515"
+  },
+  {
+   "testId": "TEST-4518",
+   "purpose": "BestTime provider failure through the real client",
+   "command": "NOT RUN",
+   "environment": "Paid provider; must stay disabled (spec section 5). Existing suite tests with fake clients ran in TEST-1000 (Agent B) and are not repeated",
+   "dependencies": [
+    "BestTime"
+   ],
+   "testDataSource": "n/a",
+   "expected": "n/a",
+   "actual": "Not executed",
+   "status": "NOT EXECUTED",
+   "evidence": "backend/tests/besttime (fake clients) via TEST-1000"
+  }
+ ]
+}

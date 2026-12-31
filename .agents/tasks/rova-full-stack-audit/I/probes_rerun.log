@@ -1,0 +1,7 @@
+..                                                                       [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_agenti_probes.py::test_i05_cross_user_access_is_denied
+PASSED tests/test_agenti_probes.py::test_i09_doc_in_progress_idempotency_key
+2 passed, 10 deselected in 5.81s
+database rova_audit_i dropped

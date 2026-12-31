@@ -1,0 +1,250 @@
+{
+ "agent": "G",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "tests": [
+  {
+   "testId": "TEST-3500",
+   "purpose": "S17-23 fresh unpopulated database and S17-01/S17-02 first launch, server side over real HTTP (live mode): sign-in, setup PATCHes, every discovery and account read the app makes on first open",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/G/g_lib.py",
+    "harness/G/serve.py"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key (phase L0 only)",
+   "expected": "No 5xx; every discovery surface returns an explicit empty or unavailable state, never invented content",
+   "actual": "25 L0 requests (S17-01: 5, S17-02: 2, S17-23: 18), 0 unexpected statuses. explore: nearby_favourites unavailable/insufficient_community_signal, discover unavailable/no_destinations_in_area; quiet-nearby no_candidates; search, local-awareness, community footprints, map regions empty; free hidden gems 403 plus_required; explore without location -> location_not_provided; quiet-nearby without origin -> 422 location_required; PUT location-authorization -> 503 location_disclosure_not_configured; support contact 200 with null e-mail addresses; plans 200 with purchasable=false; creator application 503 creator_terms_not_published. Later in the same run: /users/{id}, /posts, /local-experiences -> 404",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json (journeys S17-01, S17-02, S17-23, S17-05, S17-15)"
+  },
+  {
+   "testId": "TEST-3501",
+   "purpose": "S17-01 sign-in and setup chain: Google ID token -> session -> PATCH /me name -> PATCH preferences",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "200 with is_new_user=true, then profile and theme persist",
+   "actual": "POST /auth/google 200 (is_new_user=true, display_name null), PATCH /me 200, PATCH /me/preferences 200",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json journey S17-01"
+  },
+  {
+   "testId": "TEST-3502",
+   "purpose": "S17-06/S17-10 Quiet Nearby, the exact Android request sequence (explore -> hero -> quiet-nearby by destination_id fetch=demand -> destination detail per uncredited alternative -> carousel page fetch=cache) on synthetic crowd states, with section 20 invariants",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Closed and out-of-radius places excluded; provider-live never 'quieter than'; no duplicate place; only comparable evidence called verified_quieter; distances measured from the user",
+   "actual": "Held: provider-closed, 'verified'-hours-closed and 17 km-away places excluded; BestTime live only verified_low; unknown and expired never low. Failed: 'Twin Beach' returned twice (25 m apart, alternatives 2 and 3); Est Beach (contributor sample) verified_quieter against an authorized-source origin (FINDING-1004); 10/10 alternatives had distance_m == distance_from_origin_m (distance from the hero, FINDING-3500). Also observed: a destination with hours but no timezone is offered while its hours say closed (open_now null); a hidden gem is offered to a free user. Sequence = 9 requests",
+   "status": "FAIL",
+   "evidence": "TMP/G/live_run.json journeys S17-06, S17-10; result.phases.L1.quiet"
+  },
+  {
+   "testId": "TEST-3503",
+   "purpose": "S17-07/08/09 destination detail with live (synthetic BestTime cache), observed, estimated, typical-only, expired, provider-closed and no-data crowd, plus Crowd insights fetch=demand with the provider disabled",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Each state keeps status/basis/source; nothing unknown or expired is low; demand with provider disabled spends nothing",
+   "actual": "btlive estimated/low/provider_live/besttime confidence null; obs observed/moderate/authorized_source; est estimated/low/rova_contributor_sample; stale unavailable/stale; typ unavailable/no_recent_data + typical; btclosed unavailable/closed; none unavailable/no_recent_data; demand on 'none' -> unavailable/provider_disabled; predictions 403 plus_required for a free user",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json result.phases.L1.detail, .insights"
+  },
+  {
+   "testId": "TEST-3504",
+   "purpose": "S17-13 save and reopen with an API restart between write and read; delta sync and tombstone",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Saved place persists across restart; detail shows in_wishlist; delete produces a tombstone in the delta",
+   "actual": "PUT 200 (twice, idempotent), detail in_wishlist=true, after restart GET /wishlist?since= contains the save, DELETE 204, delta returns saved=false; wishlist items carry crowd objects (2 of 2) that Android discards (FINDING-516)",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json journey S17-13"
+  },
+  {
+   "testId": "TEST-3505",
+   "purpose": "S17-17 edit profile persisted across API restart (live and demo)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'; bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500",
+    "TEST-3510"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key; Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "Name persists; empty name refused; no photo/bio fields",
+   "actual": "live: PATCH 200, empty name 422 string_too_short, after restart GET /me shows the new name; PATCH with avatar_url/bio accepted without effect (fields do not exist); demo: newcomer rename persisted after restart",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json and demo_run.json journey S17-17"
+  },
+  {
+   "testId": "TEST-3506",
+   "purpose": "S17-14 Community Footprints: consent (Android placeholder policy version), create a verified shared footprint, read it as another user, react, restart, read again",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Footprint verified and visible anonymously; one reaction counted once and persisted",
+   "actual": "consent 200 with policy_version 'pending-b13' (FINDING-503); POST /footprints 201 location_verified=true visibility=community; visible to user 2 without author fields; reaction PUT twice -> count 1 after restart; listed in My footprints; POST flags 204 (server accepts reports; no Android UI, FINDING-539)",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json journey S17-14"
+  },
+  {
+   "testId": "TEST-3507",
+   "purpose": "S17-22 continuing after auth expires, server side: expired access token, refresh, retry, refresh reuse, logout",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "token_expired -> refresh -> retry 200; logout revokes the session",
+   "actual": "GET /me with expired token 401 token_expired; refresh 200; retry 200; reusing the spent refresh token 401 refresh_token_reused and the new access token then 401 session_revoked (FINDING-1019); after logout refresh and access both 401 session_revoked",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json journey S17-22"
+  },
+  {
+   "testId": "TEST-3508",
+   "purpose": "Production Android client stack (RovaHttpClients, AuthInterceptor + TokenRefreshAuthenticator, Retrofit services, RovaJson, safeApiCall, domain mappers, displayState) against the live-mode server over real HTTP",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'  (run_live.py calls harness/G/run_kotlin.sh: gradlew test, filter com.rova.audit.g.*)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3502",
+    "harness/G/kotlin"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Expired token refreshed exactly once and retried; responses decode and map; offline maps to RovaError.Offline",
+   "actual": "JUnit 1 test, 0 failures. getMe with expired token: Success, refreshCalls=1, revocations=0; follow-up call no new refresh. explore: NEARBY_FAVOURITES 2, DISCOVER 13. quiet-nearby: AVAILABLE, 10 alternatives, domain distanceMeters == distanceFromOriginMeters for all; displayState Rova/Live/Unavailable as expected; detail: btlive Live(LOW), typ Typical(MODERATE), btclosed Closed, stale/none Unavailable, notz hours verified but openNow null. search 8 raw/8 mapped; wishlist page decoded; community 1 item; closed port -> Failure(Offline); no base URL -> NotConfigured(api); invalid token -> SessionExpired with 1 revocation",
+   "status": "PASS",
+   "evidence": "TMP/G/kotlin_out/g_live_stack_live.json; TMP/G/kotlin_out/junit_live/; TMP/G/kotlin_gradle_live.log"
+  },
+  {
+   "testId": "TEST-3509",
+   "purpose": "S17-21 API unreachable: plain HTTP client and Android client stack",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3508"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Transport error, mapped by Android to RovaError.Offline (which CachedReads may serve from cache)",
+   "actual": "Python client after the API stopped: ConnectError (no status). Kotlin: Failure(Offline)",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json journey S17-21; TMP/G/kotlin_out/g_live_stack_live.json"
+  },
+  {
+   "testId": "TEST-3510",
+   "purpose": "S17-24 representative populated fixture and S17-03/04/06/07/08/09/12/16/18 over real HTTP in demo mode",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/G/run_demo.py"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "Populated responses for every launch surface; honest labels; no 5xx outside known defects",
+   "actual": "214 requests; statuses 200 x211, 201 x1, 403 x1 (free hidden gems), 500 x1 (wishlist page 2, TEST-3511). Explore at the simulated Palolem fix: nearby_favourites 6 (all with photo, all estimated/simulated), discover 20 (1 with photo; 11 unavailable crowd). Plus hidden gems 5. Quiet Nearby: hero Agonda Beach (5.6 km), 3 verified_quieter alternatives, 11 requests for one load. Catalogue via viewport paging 301 active destinations, 75 with a credited photo. Area 'South Goa': 20 discover incl. 2 North Goa, 0 favourites. Creator code applied by a newcomer -> 201. Map regions 0 (seed run without --with-maps). /explore has no Cache-Control or ETag; body freshness max_age 300 s",
+   "status": "PASS",
+   "evidence": "TMP/G/demo_run.json result.journeys"
+  },
+  {
+   "testId": "TEST-3511",
+   "purpose": "S17-13 at scale: a user with 101 saved places, full sync paged exactly as OfflineFirstWishlistRepository.fetchAll does (limit=100, follow next_cursor)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3510"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "All 101 saves retrievable",
+   "actual": "page 1: 100 items with next_cursor; page 2: HTTP 500 (FINDING-1000). After restart page 1 still 100",
+   "status": "FAIL",
+   "evidence": "TMP/G/demo_run.json journey S17-13"
+  },
+  {
+   "testId": "TEST-3512",
+   "purpose": "Section 20 crowd invariant sweep: every demo destination with a current crowd level used as Quiet Nearby origin with Android's request shape (destination_id, fetch=cache, default limit 10)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3510"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "verified_quieter always lower than the origin; no closed, unverified-but-'less crowded', out-of-radius or duplicate alternatives",
+   "actual": "55 origins, 542 alternatives, 34 verified_quieter (all strictly lower than the origin, same basis 'simulated'). Held: 0 closed, 0 unverified with less_crowded, 0 verified without current crowd, 0 beyond 15 km. Failed: 23 responses with a same-name pair; 2 with both copies in the 3 cards Android shows (FINDING-3501). distance_m == distance_from_origin_m in all 542 (FINDING-3500). Also: 10 alternatives were hidden gems offered to a free user (Hidden Gems note). Availability: 51 unverified_only, 4 available. Catalogue crowd distribution: 246 unavailable, 51 low, 2 moderate, 2 high (all basis simulated)",
+   "status": "FAIL",
+   "evidence": "TMP/G/demo_run.json result.journeys.sweep"
+  },
+  {
+   "testId": "TEST-3513",
+   "purpose": "S17-12 change location to a chosen area (place_id) and compare scopes across endpoints",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3510"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "Results inside the chosen area on every endpoint",
+   "actual": "explore?place_id=<South Goa>: origin = place point 15.338,73.993; 2 of 20 discover items tagged North Goa; favourites 0; local-awareness for the same place_id returned 2 tips filtered by boundary (Margao)",
+   "status": "FAIL",
+   "evidence": "TMP/G/demo_run.json journey S17-12 (FINDING-3502)"
+  },
+  {
+   "testId": "TEST-3514",
+   "purpose": "S17-11 search journey with load-more, demo fixture",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3510"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "Page 2 continues page 1",
+   "actual": "q=beach: page 1 20, page 2 20, 4 repeated (FINDING-1012); 1 hidden gem in a free user's page 1; live: 81-character query 422 while Android allows 100 (FINDING-528)",
+   "status": "FAIL",
+   "evidence": "TMP/G/demo_run.json and live_run.json journey S17-11"
+  },
+  {
+   "testId": "TEST-3515",
+   "purpose": "Production Android client stack against the demo-mode server (same test as TEST-3508)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'  (run_demo.py calls harness/G/run_kotlin.sh with AUDIT_G_LABEL=demo)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3510"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "Same as TEST-3508",
+   "actual": "JUnit 1 test, 0 failures. Expired token refreshed once; explore NEARBY_FAVOURITES 6 / DISCOVER 20; quiet-nearby AVAILABLE with VERIFIED_QUIETER alternatives whose domain distanceMeters are measured from the hero; hero detail Rova(MODERATE) basis SIMULATED (no simulated label is rendered, FINDING-525); wishlist 6 changes; community 8; Offline and NotConfigured mapping as in TEST-3508. The search sub-call returned 0 items because the demo session reused the live query 'AuditG' (not a defect)",
+   "status": "PASS",
+   "evidence": "TMP/G/kotlin_out/g_live_stack_demo.json; TMP/G/kotlin_out/junit_demo/; TMP/G/kotlin_gradle_demo.log"
+  },
+  {
+   "testId": "TEST-3516",
+   "purpose": "Device-level journey steps: Compose rendering, navigation, bottom-tab switching (S17-19), backgrounding and resume (S17-20), Room cache behaviour, offline banner (S17-21), process recreation",
+   "command": "not run: no Android SDK, adb, emulator or /dev/kvm (ENVIRONMENT_CAPABILITIES.md section 1)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-500",
+    "TEST-503"
+   ],
+   "testDataSource": "n/a",
+   "expected": "Device or emulator evidence for the UI layers of all 24 journeys",
+   "actual": "Not executed",
+   "status": "BLOCKED",
+   "evidence": "ENVIRONMENT_CAPABILITIES.md; handoff steps in 07-integration/RUNTIME_TEST_RESULTS.md section 6"
+  }
+ ]
+}

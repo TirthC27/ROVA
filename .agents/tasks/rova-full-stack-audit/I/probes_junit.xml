@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="12" time="6.591" timestamp="2026-12-31T15:37:58.410927+00:00" hostname="ip-10-143-98-169.us-east-1.compute.internal"><testcase classname="tests.test_agenti_probes" name="test_i01_access_token_failure_codes" time="4.923" /><testcase classname="tests.test_agenti_probes" name="test_i02_doc_public_endpoint_with_expired_token" time="0.179" /><testcase classname="tests.test_agenti_probes" name="test_i03_suspended_account" time="0.047" /><testcase classname="tests.test_agenti_probes" name="test_i04_logout_revokes_session_and_push_token" time="0.065" /><testcase classname="tests.test_agenti_probes" name="test_i05_cross_user_access_is_denied" time="0.253"><failure message="AssertionError: assert [403, 'reviewer_required'] == [403, 'admin_required']&#10;  &#10;  At index 1 diff: 'reviewer_required' != 'admin_required'&#10;  Use -v to get more diff">raw_client = &lt;httpx.AsyncClient object at 0x7f2de93eb500&gt;
+session = &lt;sqlalchemy.ext.asyncio.session.AsyncSession object at 0x7f2de943b890&gt;
+
+    async def test_i05_cross_user_access_is_denied(raw_client, session):
+        a = await sign_in(raw_client, "i05a")
+        b = await sign_in(raw_client, "i05b")
+        await consent(raw_client, a, "community_sharing")
+        d = await f.destination(session, "I05", *COLA)
+        up = await raw_client.post("/api/v1/media", headers=a["headers"], data={"purpose": "footprint"},
+                                   files={"file": ("a.jpg", jpeg(), "image/jpeg")})
+        mid = up.json()["id"]
+        fp = await raw_client.post("/api/v1/footprints", headers=a["headers"],
+                                   json={"destination_id": str(d), **fix(), "review": "TEST private"})
+        fid = fp.json()["id"]
+        tip = await raw_client.post("/api/v1/local-awareness", headers=a["headers"], json={
+            "category": "food", "title": "TEST tip", "body": "TEST body", "location_label": "TEST",
+            "lat": COLA[0], "lon": COLA[1], "current_lat": COLA[0], "current_lon": COLA[1], "current_accuracy_m": 20})
+        tid = tip.json()["id"]
+        nid = uuid.uuid4()
+        await f.raw(session, "insert into notifications (id,user_id,type,title,body) values (:n,:u,'support','TEST','TEST')",
+                    n=nid, u=uuid.UUID(a["user"]["id"]))
+        await session.commit()
+    
+        res = {
+            "patch_footprint": await raw_client.patch(f"/api/v1/footprints/{fid}", headers=b["headers"],
+                                                      json={"review": "hijack"}),
+            "delete_footprint": await raw_client.delete(f"/api/v1/footprints/{fid}", headers=b["headers"]),
+            "delete_tip": await raw_client.delete(f"/api/v1/local-awareness/{tid}", headers=b["headers"]),
+            "pending_photo_other_user": await raw_client.get(f"/api/v1/media/{mid}", headers=b["headers"]),
+            "pending_photo_anonymous": await raw_client.get(f"/api/v1/media/{mid}"),
+            "claim_other_users_photo": await raw_client.post(
+                "/api/v1/footprints", headers=b["headers"],
+                json={"destination_id": str(d), **fix(), "photo_upload_id": mid}),
+            "mark_other_users_notification": await raw_client.post(f"/api/v1/notifications/{nid}/read",
+                                                                   headers=b["headers"]),
+            "admin_route_as_user": await raw_client.get("/api/v1/internal/admin/media", headers=b["headers"]),
+            "ingest_without_service_key": await raw_client.post("/api/v1/ingest/crowd-readings", json={}),
+            "ingest_with_user_token": await raw_client.post("/api/v1/ingest/crowd-readings", json={},
+                                                            headers=b["headers"]),
+        }
+        owner_photo = await raw_client.get(f"/api/v1/media/{mid}", headers=a["headers"])
+        still = await f.raw(session, "select review from footprints where id=:i", i=uuid.UUID(fid))
+        read = await f.raw(session, "select read_at is not null from notifications where id=:i", i=nid)
+        export_b = (await raw_client.get("/api/v1/me/export", headers=b["headers"])).json()["data"]
+        summary = {k: [v.status_code, (v.json().get("code") if v.content and v.headers.get("content-type", "").startswith(
+            "application/json") else None)] for k, v in res.items()}
+        record("i05 cross-user access", results=summary, owner_sees_pending_photo=owner_photo.status_code,
+               footprint_unchanged=still[0][0] == "TEST private", other_notification_marked_read=read[0][0],
+               export_b_footprints=len(export_b["footprints"]), export_b_reports=len(export_b["local_awareness_reports"]),
+               export_b_email_is_own=export_b["profile"]["email"] == "i05b@example.test")
+        assert summary["patch_footprint"][0] == 404 and summary["delete_footprint"][0] == 404
+        assert summary["delete_tip"][0] == 404
+        assert summary["pending_photo_other_user"][0] == 404 and summary["pending_photo_anonymous"][0] == 404
+        assert summary["claim_other_users_photo"][0] == 404
+&gt;       assert summary["admin_route_as_user"] == [403, "admin_required"]
+E       AssertionError: assert [403, 'reviewer_required'] == [403, 'admin_required']
+E         
+E         At index 1 diff: 'reviewer_required' != 'admin_required'
+E         Use -v to get more diff
+
+tests/test_agenti_probes.py:223: AssertionError</failure></testcase><testcase classname="tests.test_agenti_probes" name="test_i06_uploaded_photo_has_no_exif_or_gps" time="0.063" /><testcase classname="tests.test_agenti_probes" name="test_i07_account_deletion_and_retry_after_lost_response" time="0.093" /><testcase classname="tests.test_agenti_probes" name="test_i08_doc_idempotent_retry_with_new_fix" time="0.070" /><testcase classname="tests.test_agenti_probes" name="test_i09_doc_in_progress_idempotency_key" time="0.036"><failure message="TypeError: raw() got multiple values for argument 's'">raw_client = &lt;httpx.AsyncClient object at 0x7f2de857a480&gt;
+session = &lt;sqlalchemy.ext.asyncio.session.AsyncSession object at 0x7f2de85675c0&gt;
+
+    async def test_i09_doc_in_progress_idempotency_key(raw_client, session):
+        """A key whose first request never finished (process killed mid-request) keeps answering 409."""
+        from app.core.security import sha256
+        from app.domains.engagement.schemas import FootprintCreate
+    
+        u = await sign_in(raw_client, "i09")
+        d = await f.destination(session, "I09", *COLA)
+        body = {"destination_id": str(d), **fix()}
+        k = "audit-i09-" + uuid.uuid4().hex
+        raw = FootprintCreate(**body).model_dump(mode="json")
+        h = sha256(json.dumps({"m": "POST", "p": "/api/v1/footprints", "b": raw}, sort_keys=True))
+&gt;       await f.raw(session, "insert into idempotency_keys (id,scope,key,method,path,request_hash) values "
+                    "(:i,:s,:k,'POST','/api/v1/footprints',:h)", i=uuid.uuid4(), s=u["user"]["id"], k=k, h=h)
+E       TypeError: raw() got multiple values for argument 's'
+
+tests/test_agenti_probes.py:329: TypeError</failure></testcase><testcase classname="tests.test_agenti_probes" name="test_i10_doc_unhandled_error_log_content" time="0.059" /><testcase classname="tests.test_agenti_probes" name="test_i11_doc_refresh_rate_limit_shared_per_ip" time="0.139" /><testcase classname="tests.test_agenti_probes" name="test_i12_malformed_requests" time="0.113" /></testsuite></testsuites>

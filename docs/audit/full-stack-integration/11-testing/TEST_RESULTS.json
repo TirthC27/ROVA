@@ -1,0 +1,2261 @@
+{
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "agent": "T",
+ "totals": {
+  "records": 135,
+  "executed": 113,
+  "PASS": 73,
+  "FAIL": 40,
+  "BLOCKED": 16,
+  "NOT EXECUTED": 6,
+  "NOT APPLICABLE": 0
+ },
+ "byAgent": {
+  "P0": {
+   "records": 2,
+   "executed": 2,
+   "PASS": 2,
+   "FAIL": 0,
+   "BLOCKED": 0,
+   "NOT EXECUTED": 0,
+   "NOT APPLICABLE": 0
+  },
+  "A": {
+   "records": 5,
+   "executed": 1,
+   "PASS": 1,
+   "FAIL": 0,
+   "BLOCKED": 3,
+   "NOT EXECUTED": 1,
+   "NOT APPLICABLE": 0
+  },
+  "B": {
+   "records": 28,
+   "executed": 25,
+   "PASS": 11,
+   "FAIL": 14,
+   "BLOCKED": 2,
+   "NOT EXECUTED": 1,
+   "NOT APPLICABLE": 0
+  },
+  "C": {
+   "records": 24,
+   "executed": 22,
+   "PASS": 10,
+   "FAIL": 12,
+   "BLOCKED": 1,
+   "NOT EXECUTED": 1,
+   "NOT APPLICABLE": 0
+  },
+  "D": {
+   "records": 0,
+   "executed": 0,
+   "PASS": 0,
+   "FAIL": 0,
+   "BLOCKED": 0,
+   "NOT EXECUTED": 0,
+   "NOT APPLICABLE": 0
+  },
+  "E": {
+   "records": 10,
+   "executed": 9,
+   "PASS": 7,
+   "FAIL": 2,
+   "BLOCKED": 1,
+   "NOT EXECUTED": 0,
+   "NOT APPLICABLE": 0
+  },
+  "F": {
+   "records": 10,
+   "executed": 8,
+   "PASS": 8,
+   "FAIL": 0,
+   "BLOCKED": 2,
+   "NOT EXECUTED": 0,
+   "NOT APPLICABLE": 0
+  },
+  "G": {
+   "records": 17,
+   "executed": 16,
+   "PASS": 11,
+   "FAIL": 5,
+   "BLOCKED": 1,
+   "NOT EXECUTED": 0,
+   "NOT APPLICABLE": 0
+  },
+  "H": {
+   "records": 17,
+   "executed": 13,
+   "PASS": 12,
+   "FAIL": 1,
+   "BLOCKED": 3,
+   "NOT EXECUTED": 1,
+   "NOT APPLICABLE": 0
+  },
+  "I": {
+   "records": 19,
+   "executed": 16,
+   "PASS": 10,
+   "FAIL": 6,
+   "BLOCKED": 1,
+   "NOT EXECUTED": 2,
+   "NOT APPLICABLE": 0
+  },
+  "T": {
+   "records": 3,
+   "executed": 1,
+   "PASS": 1,
+   "FAIL": 0,
+   "BLOCKED": 2,
+   "NOT EXECUTED": 0,
+   "NOT APPLICABLE": 0
+  }
+ },
+ "tests": [
+  {
+   "agent": "P0",
+   "testId": "TEST-001",
+   "purpose": "Smoke check that the audit harness can migrate a disposable PostGIS database and run backend tests; also runs the contract tests.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh P0 -- bash -c 'psql \"${ROVA_DATABASE_URL/+asyncpg/}\" -tAc \"select version();\" -c \"create extension if not exists postgis; select postgis_version();\"; python --version; pytest -p no:cacheprovider --collect-only -q 2>&1 | tail -3; pytest -p no:cacheprovider -q tests/test_contract.py 2>&1 | tail -8'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4; BestTime disabled",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostgreSQL/PostGIS from conda-forge"
+   ],
+   "testDataSource": "Empty disposable database rova_audit_p0 on port 55431; synthetic fixtures from backend/tests",
+   "expected": "PostGIS extension available; test collection succeeds; tests/test_contract.py passes",
+   "actual": "PostgreSQL 16.10, PostGIS 3.4; 545/547 tests collected (2 deselected); tests/test_contract.py: 7 passed in 13.19s; harness exit 0 after 28s",
+   "status": "PASS",
+   "evidence": "Output lines observed in the Phase 0 session: '545/547 tests collected (2 deselected) in 2.22s', '7 passed in 13.19s', 'exit=0 elapsed=28s'"
+  },
+  {
+   "agent": "P0",
+   "testId": "TEST-002",
+   "purpose": "Confirm that the harness leaves BestTime disabled and unconfigured.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh P0 --no-db -- bash -c 'ls ../docs/backend/API_ROUTES.md ../contracts/openapi.yaml; test ! -e .env && echo no_env_file; python -c \"from app.core.config import get_settings; from app.domains.crowds.besttime import service; s=get_settings(); print(\\\"besttime_enabled\\\", s.besttime_enabled, \\\"configured\\\", service.configured(), \\\"private_key_set\\\", bool(s.besttime_api_key_private.get_secret_value()), \\\"public_key_set\\\", bool(s.besttime_api_key_public.get_secret_value()))\"'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; no database",
+   "dependencies": [
+    "backend/uv.lock"
+   ],
+   "testDataSource": "None",
+   "expected": "besttime_enabled False, configured False, no keys set, no .env file in the export",
+   "actual": "no_env_file; besttime_enabled False configured False private_key_set False public_key_set False",
+   "status": "PASS",
+   "evidence": "Output observed in the Phase 0 session"
+  },
+  {
+   "agent": "A",
+   "testId": "TEST-500",
+   "purpose": "Android unit and Roborazzi tests (792 @Test annotations under src/test)",
+   "command": "sh ./gradlew testDebugUnitTest :app:testDemoDebugUnitTest :app:testLiveDebugUnitTest --no-daemon --console=plain",
+   "environment": "Kiro cloud sandbox, Corretto 21.0.13, Gradle wrapper 9.6.0, temporary git-archive copy under /tmp/rova-audit/A, ANDROID_HOME unset",
+   "dependencies": [
+    "Android SDK"
+   ],
+   "testDataSource": "none",
+   "expected": "Tests compile and run",
+   "actual": "Configuration failed: 'SDK location not found' resolving :core:brand:testDebugUnitTest. No test ran (0 passed, 0 failed).",
+   "status": "BLOCKED",
+   "evidence": ".agents/tasks/rova-full-stack-audit/A/gradle-unit-test.log. An earlier attempt failed on the read-only /root/.android before reaching the SDK check; ANDROID_USER_HOME fixed that."
+  },
+  {
+   "agent": "A",
+   "testId": "TEST-501",
+   "purpose": "Local debug APK build, demo and live",
+   "command": "sh ./gradlew :app:assembleDemoDebug :app:assembleLiveDebug --no-daemon --console=plain",
+   "environment": "Kiro cloud sandbox, Corretto 21.0.13, Gradle wrapper 9.6.0, temporary git-archive copy under /tmp/rova-audit/A, ANDROID_HOME unset",
+   "dependencies": [
+    "Android SDK"
+   ],
+   "testDataSource": "none",
+   "expected": "Both APKs build",
+   "actual": "Failed: 'SDK location not found' for :app:compileDemoDebugJavaWithJavac. No APK produced.",
+   "status": "BLOCKED",
+   "evidence": ".agents/tasks/rova-full-stack-audit/A/gradle-assemble.log"
+  },
+  {
+   "agent": "A",
+   "testId": "TEST-502",
+   "purpose": "Android lint, excluded-feature guard and contract pin Gradle tasks",
+   "command": "sh ./gradlew lintDebug verifyExcludedFeatures :core:network:verifyContractPin",
+   "environment": "Kiro cloud sandbox, Corretto 21.0.13, Gradle wrapper 9.6.0, temporary git-archive copy under /tmp/rova-audit/A, ANDROID_HOME unset",
+   "dependencies": [
+    "Android SDK"
+   ],
+   "testDataSource": "none",
+   "expected": "Tasks pass",
+   "actual": "Not run: the same configuration step needs the Android SDK.",
+   "status": "NOT EXECUTED",
+   "evidence": "TEST-500, TEST-501"
+  },
+  {
+   "agent": "A",
+   "testId": "TEST-503",
+   "purpose": "Android instrumented tests (13 annotations)",
+   "command": "sh ./gradlew connectedAndroidTest",
+   "environment": "Kiro cloud sandbox, Corretto 21.0.13, Gradle wrapper 9.6.0, temporary git-archive copy under /tmp/rova-audit/A, ANDROID_HOME unset",
+   "dependencies": [
+    "Android SDK",
+    "device or emulator"
+   ],
+   "testDataSource": "none",
+   "expected": "Tests pass on a device",
+   "actual": "No device, emulator, adb or /dev/kvm.",
+   "status": "BLOCKED",
+   "evidence": "00-preflight/ENVIRONMENT_CAPABILITIES.md"
+  },
+  {
+   "agent": "A",
+   "testId": "TEST-504",
+   "purpose": "Pinned contract hash matches contracts/openapi.yaml (manual equivalent of the pin task, not the Gradle task)",
+   "command": "tr -d '\\r' < contracts/openapi.yaml | sha256sum  # compared with android/contract/CONTRACT_PIN",
+   "environment": "Kiro cloud sandbox shell, audit worktree (read only)",
+   "dependencies": [],
+   "testDataSource": "committed files",
+   "expected": "Hashes equal",
+   "actual": "Equal: 1c0c4f33d3bc3774329eb31291e5e0519556d92a4af84151f23236aa36a668aa (version 0.11.0).",
+   "status": "PASS",
+   "evidence": "android/contract/CONTRACT_PIN"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1000",
+   "purpose": "Existing backend unit and integration suite",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- pytest -p no:cacheprovider -q -rfEs --junitxml=$AUDIT_TMP/B/pytest_junit.xml",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "All selected tests pass",
+   "actual": "545 selected: 540 passed, 5 skipped, 2 deselected, 0 failed (123.6 s)",
+   "status": "PASS",
+   "evidence": "TMP/B/pytest_full.log, TMP/B/pytest_junit.xml"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1001",
+   "purpose": "Catalogue validation tests (5 skipped inside TEST-1000)",
+   "command": "tests/test_catalogue_geofences.py, tests/test_sprint4_5_catalogue.py",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Restored venue catalogue (not available)",
+   "expected": "Run against a restored venue catalogue",
+   "actual": "Skipped: ROVA_CATALOGUE_DATABASE_URL not set and the dump is not available",
+   "status": "BLOCKED",
+   "evidence": "TMP/B/pytest_full.log skip reasons"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1002",
+   "purpose": "Deselected perf and live tests",
+   "command": "pytest -m 'perf or live' (not run)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "Out of scope here",
+   "actual": "2 deselected by pyproject addopts. Live calls external APIs (forbidden); perf belongs to Agent H",
+   "status": "NOT EXECUTED",
+   "evidence": "backend/pyproject.toml addopts"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1003",
+   "purpose": "Lint",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B --no-db -- ruff check --no-cache app tests scripts migrations",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "None",
+   "expected": "No violations",
+   "actual": "All checks passed!",
+   "status": "PASS",
+   "evidence": "Session output"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1004",
+   "purpose": "Committed OpenAPI contract matches the app",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B --no-db -- python scripts/export_openapi.py --check",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "None",
+   "expected": "Up to date",
+   "actual": "contract up to date: 1c0c4f33...68aa openapi.yaml version=0.11.0",
+   "status": "PASS",
+   "evidence": "Session output"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1005",
+   "purpose": "Route documentation matches the app",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B --no-db -- python scripts/gen_api_docs.py --check",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "None",
+   "expected": "Up to date",
+   "actual": "API_ROUTES.md up to date",
+   "status": "PASS",
+   "evidence": "Session output"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1006",
+   "purpose": "Enumerate registered routes and generate OpenAPI",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B --no-db -- python TMP/harness/B/dump_app.py",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "None",
+   "expected": "Route list and schema produced without starting lifespan or workers",
+   "actual": "115 APIRoutes (113 in schema), 3 framework routes",
+   "status": "PASS",
+   "evidence": "TMP/B/routes.json, TMP/B/openapi.json"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1007",
+   "purpose": "Capture actual serialized responses for every application route",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_capture.py tests/ && pytest -q -s tests/test_agentb_capture.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "Every route answers",
+   "actual": "1 passed; 139 requests captured; 115/115 routes exercised (first two attempts stopped on harness fixture errors: an e-mail domain rejected by EmailStr)",
+   "status": "PASS",
+   "evidence": "TMP/B/captured.json, TMP/B/capture.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1010",
+   "purpose": "Audit probe p01 wishlist page 2",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p01'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "page1 200, page2 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1011",
+   "purpose": "Audit probe p02 my footprints page 2",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p02'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "page1 200, page2 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1012",
+   "purpose": "Audit probe p03 notifications page 2",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p03'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "page1 200, page2 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1013",
+   "purpose": "Audit probe p04 creator referrals page 2",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p04'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "page1 200, page2 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1014",
+   "purpose": "Audit probe p05 rewards ledger page 2 (control)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p05'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "page1 200, page2 200",
+   "status": "PASS",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1015",
+   "purpose": "Audit probe p07 lists after destination deactivated",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p07'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "GET /footprints 200",
+   "actual": "footprints 500; wishlist 200 with destination null",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1016",
+   "purpose": "Audit probe p09 cross-venue relative comparison",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p09'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "no verified_quieter",
+   "actual": "verified_quieter",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1017",
+   "purpose": "Audit probe p10 malformed cursors (5 cases)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p10'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "400 on each",
+   "actual": "500, 200 (negative offset), 500, 500, 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1018",
+   "purpose": "Audit probe p11 search pagination",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p11'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "5 unique results over pages",
+   "actual": "5 rows, 4 unique, nearest never returned",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1019",
+   "purpose": "Audit probe p14 tip with unknown destination_id",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p14'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "4xx",
+   "actual": "500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1020",
+   "purpose": "Audit probe p15 data export completeness",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p15'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "reward orders and media present",
+   "actual": "both absent",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1021",
+   "purpose": "Audit probe p16 refresh token sent twice (documents behaviour)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p16'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "401 then session revoked",
+   "actual": "200, 401 refresh_token_reused, 401 session_revoked",
+   "status": "PASS",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1022",
+   "purpose": "Audit probe p17 admin invalid input",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p17'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "4xx",
+   "actual": "500 and 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1023",
+   "purpose": "Audit probe p18 footprint inside venue polygon",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p18'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "location_verified true",
+   "actual": "false",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1024",
+   "purpose": "Audit probe p19 anonymous fetch=demand reaches provider (documents behaviour; fake provider)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p19'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200 and one fake call",
+   "actual": "200, forecast_new called once (first run failed because the fixture lacked a locality)",
+   "status": "PASS",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes_p19_p20.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1025",
+   "purpose": "Audit probe p20 alert from provider_live reading",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p20'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "1 alert",
+   "actual": "level low published, 0 alerts (first run failed on a wrong table name in the probe)",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes_p19_p20.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1026",
+   "purpose": "Audit probe p21 legacy observation route default",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p21'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "disabled",
+   "actual": "disabled",
+   "status": "PASS",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1027",
+   "purpose": "Audit probe p22 photo access after unshare and delete",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p22'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "404, 404",
+   "actual": "200, 200",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes_p22_p23.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1028",
+   "purpose": "Audit probe p23 creator with referrals deletes account (control)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p23'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "200",
+   "status": "PASS",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes_p22_p23.log"
+  },
+  {
+   "agent": "B",
+   "testId": "TEST-1030",
+   "purpose": "Real external integrations (Google, Play, Pub/Sub, FCM, BestTime, S3/R2) and Redis rate-limit store",
+   "command": "-",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "-",
+   "expected": "Verified against the real service",
+   "actual": "Not run: paid or credentialed providers are forbidden; no Redis server",
+   "status": "BLOCKED",
+   "evidence": "00-preflight/ENVIRONMENT_CAPABILITIES.md"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1500",
+   "purpose": "Fresh initialization from an empty database",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Empty database",
+   "expected": "upgrade head succeeds",
+   "actual": "Head 0013; 13 revisions; reference rows only",
+   "status": "PASS",
+   "evidence": "TMP/C/run.log T1; schema_catalog.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1501",
+   "purpose": "ORM metadata matches migrated schema (alembic check)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Empty database",
+   "expected": "No new upgrade operations",
+   "actual": "No new upgrade operations; expression indexes not comparable (warnings)",
+   "status": "PASS",
+   "evidence": "TMP/C/run.log T2"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1502",
+   "purpose": "Downgrade base then upgrade head on an empty database",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Empty database",
+   "expected": "Clean removal and identical schema",
+   "actual": "0 leftover tables/functions/schemas; catalog identical; alembic check clean",
+   "status": "PASS",
+   "evidence": "TMP/C/run.log T3"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1503",
+   "purpose": "Upgrade from 0003 and 0007 with rows (0004, 0008, 0010 data steps)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Upgrades succeed; data handled as documented",
+   "actual": "Old consent rows deleted; OSM ref back-filled; synthetic country place removed; footprint and destination preserved",
+   "status": "PASS",
+   "evidence": "TMP/C/upgrade_path.log"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1524",
+   "purpose": "Downgrade base with one destination present",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Downgrade succeeds",
+   "actual": "ForeignKeyViolationError on DELETE FROM destination_categories",
+   "status": "FAIL",
+   "evidence": "TMP/C/upgrade_path.log"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1505",
+   "purpose": "Idempotency-Key replay and wishlist idempotency/tombstone",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "One row per logical action",
+   "actual": "Keyed footprint: 1 row, replay header; double save: 1 row; tombstone then revive",
+   "status": "PASS",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1506",
+   "purpose": "Identical footprint posted twice without Idempotency-Key",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "One row",
+   "actual": "2 rows",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1507",
+   "purpose": "Reads after a referenced destination is deactivated",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "200 on footprint list and patch",
+   "actual": "List 500, patch 500; wishlist 200 with destination null; export 200",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1508",
+   "purpose": "Photo access after content delete and consent revocation",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Anonymous GET returns 404",
+   "actual": "200 after footprint delete and after revocation",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1509",
+   "purpose": "Account-deletion cascades for plain and creator accounts, and content constraints",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Deletion succeeds; personal rows and files removed; constraints enforce documented rules",
+   "actual": "Both deletions 200; creator, ledger, referral, reward rows removed; file removed; constraints reject unverified community footprint, avatar purpose, editorial provider",
+   "status": "PASS",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1510",
+   "purpose": "Personal free text after account deletion",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run2.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "No support text or cached bodies remain",
+   "actual": "1 support row with email and message; 1 idempotency body containing review text",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes2.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1511",
+   "purpose": "Counters after deleting the reacting account",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Counters equal rows",
+   "actual": "helpful_count 1 / 0 rows; upvotes 1 / 0 rows",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1512",
+   "purpose": "Demo seed on a freshly migrated database and leak check",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Committed demo snapshot plus simulated users",
+   "expected": "Seed succeeds; leak check flags demo data",
+   "actual": "303 destinations, 76 with photo, 115 descriptions, 5 with hours; 4 same-name pairs within 500 m; 13/13 tips expire within 30 days; verify_no_demo_data exit 1 as expected",
+   "status": "PASS",
+   "evidence": "TMP/C/demo_seed.json; demo_stats.txt; demo_verify.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1513",
+   "purpose": "Favourite outside the 200 nearest destinations",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Returned in Nearby Favourites",
+   "actual": "Not returned; insufficient_community_signal",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1514",
+   "purpose": "Wikidata ingestion of a place already imported from OSM (mocked transport)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic SPARQL response via httpx.MockTransport",
+   "expected": "One active destination",
+   "actual": "2 active rows",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1515",
+   "purpose": "Coordinate order, API validation and out-of-range storage",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "lon=X lat=Y; invalid input rejected everywhere",
+   "actual": "Order correct; API 422 for lat 91 and NaN; database accepted and coerced POINT(15 174) to POINT(15 6)",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1517",
+   "purpose": "Bounding boxes wider than 180 degrees",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "422 or matching items",
+   "actual": "200 with 0 items",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1518",
+   "purpose": "Search by alternative and localised name",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Destination returned",
+   "actual": "0 hits for both",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1519",
+   "purpose": "Spatial index use by the app's nearby, bbox, geofence, tip and quiet queries",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Demo seed plus 30,000 random points",
+   "expected": "GiST index scans",
+   "actual": "Bitmap Index Scan on the location GiST indexes with 30,303 destinations; legacy observation match plans a Seq Scan",
+   "status": "PASS",
+   "evidence": "TMP/C/explain.json; plan_*.txt"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1520",
+   "purpose": "Trigram index usable for destination search predicate",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/search_plan.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "30,000 synthetic names",
+   "expected": "Index can serve % and LIKE",
+   "actual": "BitmapOr on ix_destinations_name_trgm with enable_seqscan=off; planner picks Seq Scan at 30,000 rows",
+   "status": "PASS",
+   "evidence": "TMP/C/search_plan.log"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1516",
+   "purpose": "Downgrade base of a demo-seeded database",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Demo seed",
+   "expected": "Downgrade succeeds",
+   "actual": "Stopped at 0003: DELETE on points_ledger is not allowed (append-only)",
+   "status": "FAIL",
+   "evidence": "TMP/C/alembic_down_demo.log"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1521",
+   "purpose": "Check constraints, defaults and indexes: ORM create_all versus migrations",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run2.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Empty database",
+   "expected": "No material difference",
+   "actual": "Two constraints differ only in cast syntax; three bigint ids are identity in migrations and serial in ORM",
+   "status": "PASS",
+   "evidence": "TMP/C/orm_drift.json"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1522",
+   "purpose": "Restore and verify the canonical venue catalogue baseline",
+   "command": "backend/scripts/restore_catalogue.sh <dump>",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Private catalogue dump",
+   "expected": "Restored catalogue matches checksums",
+   "actual": "Not run: dump is in a private repository and was not downloaded",
+   "status": "BLOCKED",
+   "evidence": "NONE"
+  },
+  {
+   "agent": "C",
+   "testId": "TEST-1523",
+   "purpose": "State of any configured, shared or production database",
+   "command": "NONE",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "NONE",
+   "expected": "Applied revision and data known",
+   "actual": "Not run: audit rules forbid connecting",
+   "status": "NOT EXECUTED",
+   "evidence": "NONE"
+  },
+  {
+   "agent": "E",
+   "testId": "TEST-2500",
+   "purpose": "Run the repository's own :core:network unit tests (contract conformance against contracts/openapi.yaml, schema-sample decoding, error mapping, headers, auth refresh, mapper semantics) on plain Kotlin/JVM, because the AGP task is blocked without the Android SDK.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/E/run_kotlin.sh   # gradle 9.6.0 wrapper of android/, harness project TMP/harness/E/kotlin, sources exported with git archive 21b66d1 to /tmp/rova-audit/E/src",
+   "environment": "Amazon Linux 2023 sandbox; Corretto 21.0.13; Kotlin 2.4.21 JVM plugin; kotlinx-serialization 1.13.0, Retrofit 3.0.0, OkHttp/MockWebServer3 5.5.1, coroutines 1.11.0, SnakeYAML 2.7, JUnit 4.13.2 (versions from android/gradle/libs.versions.toml). No Android SDK; NetworkModule.kt and ConnectivityMonitor.kt (Hilt/android.* wiring) excluded from compilation.",
+   "dependencies": [
+    "contracts/openapi.yaml 0.11.0",
+    "android/contract/CONTRACT_PIN"
+   ],
+   "testDataSource": "Repository test sources android/core/network/src/test (schema-generated samples, MockWebServer)",
+   "expected": "All repository :core:network tests pass when compiled outside AGP.",
+   "actual": "13 test classes ran in the harness build; the 10 repository classes: 59 tests, 59 passed, 0 failed, 0 skipped (ContractConformanceTest 4, ResponseDecodingTest 5, ErrorMappingTest 8, BaseUrlAndPaginationTest 6, VenuesAndAttributionsTest 8, HeadersAndEnvironmentTest 8, AuthRefreshTest 6, RedactingLoggerAndEnumTest 3, CrowdDisplayStateTest 3, MapperSemanticsTest 8). Not the Gradle/AGP task :core:network:testDebugUnitTest (that remains BLOCKED, TEST-500).",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/kotlin_out/junit/*.xml; E/kotlin_gradle.log"
+  },
+  {
+   "agent": "E",
+   "testId": "TEST-2501",
+   "purpose": "Dump what the compiled Android client actually sends and accepts: kotlinx.serialization descriptors of every DTO (wire names, nullability, defaults, enum wire values) and Retrofit annotations of all 78 operations.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/E/run_kotlin.sh   # com.rova.audit.e.DescriptorDumpTest",
+   "environment": "Same as TEST-2500",
+   "dependencies": [
+    "TEST-2500"
+   ],
+   "testDataSource": "Compiled android/core/network main sources at 21b66d1",
+   "expected": "78 operations and every reachable DTO descriptor are dumped.",
+   "actual": "78 operations, 133 serial classes dumped (1 test, passed).",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/kotlin_out/android_descriptors.json"
+  },
+  {
+   "agent": "E",
+   "testId": "TEST-2502",
+   "purpose": "Capture actual serialized responses of every app-facing operation from the audited backend (real routers, Pydantic models, FastAPI serializer, error handlers) including 9 crowd states, error cases and rate limiting.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh E -- bash -c 'cp $AUDIT_TMP/harness/E/backend/test_agente_capture.py tests/ && pytest -p no:cacheprovider -q -s tests/test_agente_capture.py'",
+   "environment": "audit_run.sh: git archive 21b66d1, locked virtualenv, PostgreSQL 16.10 / PostGIS 3.4 disposable database rova_audit_e on 127.0.0.1:55434 (dropped at end of call), env -i, BestTime disabled with empty keys and dead base URL, Wikidata off, local storage.",
+   "dependencies": [
+    "backend/tests/conftest.py (StaticJwks, test signing keys)",
+    "backend/tests/factories.py",
+    "tests.test_billing_creators.FakePlay"
+   ],
+   "testDataSource": "Synthetic TEST-prefixed destinations, places, users; synthetic crowd_conditions rows and synthetic besttime_venues/besttime_venue_mappings cache rows inserted into the disposable database (no provider call)",
+   "expected": "Every app-facing operation produces at least one response; no harness error.",
+   "actual": "144 captures over 79 distinct operation keys: 107 2xx (89x200, 7x201, 10x204, 1x206), 1x304, 36 errors (400 1, 401 6, 403 2, 404 5 incl. 1 unknown route, 405 1, 409 1, 415 1, 422 16, 429 1, 503 2); 0 harness errors; 1 passed.",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/backend_captures.json; E/capture.log"
+  },
+  {
+   "agent": "E",
+   "testId": "TEST-2503",
+   "purpose": "Real compatibility test (spec section 15): parse the TEST-2502 backend payloads with the actual Android DTOs and RovaJson configuration and run the production domain mappers; check timestamps parse; summarise crowd domain semantics.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/E/run_kotlin.sh   # com.rova.audit.e.BackendPayloadDecodeTest reads E/backend_captures.json",
+   "environment": "Same as TEST-2500",
+   "dependencies": [
+    "TEST-2502",
+    "TEST-2500"
+   ],
+   "testDataSource": "E/backend_captures.json (real backend output, synthetic fixtures)",
+   "expected": "Every 2xx JSON response decodes and maps; no unparseable timestamp; 204 responses have no body; binary responses are binary.",
+   "actual": "95 decoded and mapped, 0 decode failures, 0 mapping failures, 0 mapper refusals, 0 unparseable timestamps, 10 no-content OK, 2 binary OK, 1 304 handled by consumer, 35 error bodies mapped (TEST-2508), 1 capture without an Android operation (unknown route). Quiet Nearby: 5 alternatives, 1 with primary_photo_url, 0 with a credited photo after mapping (FINDING-2500).",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/kotlin_out/decode_results.json; docs/audit/full-stack-integration/05-contracts/CONTRACT_TEST_FIXTURES/decode_results.json"
+  },
+  {
+   "agent": "E",
+   "testId": "TEST-2504",
+   "purpose": "Reverse direction: record the exact HTTP requests the production Android client stack encodes for all 78 operations (RequestRecorderTest, MockWebServer) and replay them against the real backend with synthetic fixtures.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/harness/E/run_kotlin.sh && bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh E -- bash -c 'cp $AUDIT_TMP/harness/E/backend/test_agente_replay.py tests/ && pytest -p no:cacheprovider -q -s tests/test_agente_replay.py'",
+   "environment": "Kotlin part as TEST-2500; backend part as TEST-2502 (FakePlay for /billing/verify; admin Plus grant for the replay user)",
+   "dependencies": [
+    "TEST-2500"
+   ],
+   "testDataSource": "E/kotlin_out/android_requests.json (85 requests; placeholders replaced by fixture ids and test credentials at replay; the recorder's reserved e-mail domain .invalid was replaced with example.com because EmailStr rejects reserved names)",
+   "expected": "Every Android-encoded request passes backend validation; business-rule refusals are only the intended ones.",
+   "actual": "85 replayed: 81 accepted (2xx/206), 0 schema rejections, 4 business/state answers: signInDemo 404 demo_mode_disabled (live mode, intended), applyReferralCode 422 already_subscribed (fixture user has Plus, intended), getMyReferrals 403 not_a_creator (intended), setLocationAuthorization with 'pending-b13' 422 disclosure_version_outdated (mismatch, FINDING-2501).",
+   "status": "FAIL",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/request_replay.json; E/replay.log"
+  },
+  {
+   "agent": "E",
+   "testId": "TEST-2505",
+   "purpose": "Documented contract vs implementation: compare contracts/openapi.yaml with app.openapi() of the audited app.",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh E -- bash -c 'cp $AUDIT_TMP/harness/E/backend/test_agente_pages.py tests/ && pytest -p no:cacheprovider -q -s tests/test_agente_pages.py'",
+   "environment": "As TEST-2502",
+   "dependencies": [],
+   "testDataSource": "contracts/openapi.yaml at 21b66d1",
+   "expected": "No difference.",
+   "actual": "documented 0.11.0, generated 0.11.0, 0 differences (structural deep compare).",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/pages_and_contract.json"
+  },
+  {
+   "agent": "E",
+   "testId": "TEST-2506",
+   "purpose": "Cursor contract: send next_cursor back unchanged (as the Android client does) for 7 cursor-paginated operations.",
+   "command": "same run as TEST-2505 (test_agente_pages.py)",
+   "environment": "As TEST-2502",
+   "dependencies": [],
+   "testDataSource": "Synthetic: 4 destinations, 4 wishlist entries, 3 footprints, 3 tips, 3 notifications, limit=1",
+   "expected": "Page 2 returns 200 for every operation.",
+   "actual": "Page 2: wishlist 500, my footprints 500, notifications 500 (code internal_error); community footprints 200, local awareness 200, destinations 200, search 200. Independent reproduction of FINDING-1000.",
+   "status": "FAIL",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/pages_and_contract.json; E/pages.log"
+  },
+  {
+   "agent": "E",
+   "testId": "TEST-2507",
+   "purpose": "Crowd semantics across the stack: 9 synthetic crowd states (observed with count, contributor estimate, BestTime live, typical only, expired row, provider closed, typically closed, unsupported venue, no data) from the backend through the Android mapper and displayState now, after valid_until and 2 h later.",
+   "command": "covered by TEST-2502 + TEST-2503 (decode_results.json, op GET /api/v1/crowds/conditions, note 'all crowd states')",
+   "environment": "As TEST-2502 and TEST-2500",
+   "dependencies": [
+    "TEST-2502",
+    "TEST-2503"
+   ],
+   "testDataSource": "Synthetic crowd_conditions and besttime cache rows",
+   "expected": "No unknown or missing value becomes a level; expired rows never read as current; typical never reads as current; estimated_visitors only for observed.",
+   "actual": "observed->Rova(MODERATE), contributor estimate->Rova(LOW), BestTime live->Live(MODERATE), typical only->Typical(MODERATE), expired row->server 'stale'->Unavailable, closed->Closed, typically closed->TypicallyClosed, unsupported->Unavailable, no data->Unavailable. Every state reads Unavailable after its valid_until and 2 h later. estimated_visitors kept only for observed.",
+   "status": "PASS",
+   "evidence": ".agents/tasks/rova-full-stack-audit/E/kotlin_out/decode_results.json; CONTRACT_TEST_FIXTURES/crowd_conditions_all_states.json"
+  },
+  {
+   "agent": "E",
+   "testId": "TEST-2508",
+   "purpose": "Error contract: map 35 real backend error bodies (400 x1, 401 x6, 403 x2, 404 x4, 405 x1, 409 x1, 415 x1, 422 x16, 429 x1, 503 x2) through the production SafeApiCall.errorFrom.",
+   "command": "covered by TEST-2503 (BackendPayloadDecodeTest, ERROR_MAPPED records)",
+   "environment": "As TEST-2500",
+   "dependencies": [
+    "TEST-2502"
+   ],
+   "testDataSource": "E/backend_captures.json error captures",
+   "expected": "Every error maps to the documented RovaError; codes the UI needs are preserved.",
+   "actual": "35 mapped; envelope always ErrorResponse (no FastAPI detail body observed); Retry-After 3600 parsed; 503 *_not_configured -> NotConfigured; code lost for 404 invalid_referral_code (NotFound) and 415 (Server); 401 account_suspended path maps to SessionExpired by rule (FINDING-2504).",
+   "status": "PASS",
+   "evidence": "CONTRACT_TEST_FIXTURES/error_envelopes.json"
+  },
+  {
+   "agent": "E",
+   "testId": "TEST-2509",
+   "purpose": "Verify that contract fields render correctly in the Android UI (crowd labels, photo credits, opening hours, empty states) on a device or emulator.",
+   "command": "sh ./gradlew :app:connectedLiveDebugAndroidTest (not run)",
+   "environment": "Requires Android SDK and device/emulator; neither available (ENVIRONMENT_CAPABILITIES.md section 1).",
+   "dependencies": [
+    "Android SDK licence acceptance by a person"
+   ],
+   "testDataSource": "CONTRACT_TEST_FIXTURES served by a local backend or MockWebServer",
+   "expected": "UI renders the domain states produced in TEST-2503.",
+   "actual": "Not executed: no SDK, no device.",
+   "status": "BLOCKED",
+   "evidence": "docs/audit/full-stack-integration/00-preflight/ENVIRONMENT_CAPABILITIES.md"
+  },
+  {
+   "agent": "F",
+   "testId": "TEST-3000",
+   "purpose": "What a first user sees on a freshly migrated database (no catalogue loaded) at a Goa coordinate (pytest test_f01_fresh_database_everything_empty)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Every discovery and community surface empty",
+   "actual": "Explore 200 with nearby_favourites 0 (insufficient_community_signal) and discover 0 (no_destinations_in_area); Quiet Nearby 200 availability no_candidates, 0 alternatives; search 'beach' 0 items; Local Awareness 0 items (categories transport, expenses, food present); community footprints 0; map regions 'goa' 0. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable. Suite run: 8 passed, 0 failed, 0 skipped in 6.10 s (final run). Two earlier runs failed because of defects in the probe code itself (Idempotency-Key shorter than 8 characters; raw insert without an id); the probes were corrected and the suite re-run; no application behaviour changed between runs.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f01 fresh database'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "agent": "F",
+   "testId": "TEST-3001",
+   "purpose": "Location denied and no area chosen (pytest test_f02_location_denied)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Explore returns empty sections with location_not_provided; Quiet Nearby, Local Awareness and community footprints return 422",
+   "actual": "Explore 200, both sections reason location_not_provided; Quiet Nearby, Local Awareness, community footprints 422 location_required. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f02 location denied'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "agent": "F",
+   "testId": "TEST-3002",
+   "purpose": "OSM-like catalogue (12 destinations, no photo, description or hours) and no users (pytest test_f03_catalogue_without_users_photos_or_text)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Discover filled; Nearby Favourites unavailable; Quiet Nearby unverified_only; detail without photo/description; summary suppressed; crowd unavailable",
+   "actual": "Explore nearby_favourites 0 (insufficient_community_signal), discover 12; Quiet Nearby unverified_only with 10 alternatives, all verification=unverified, 0 with primary_photo_url; detail description null, primary_photo null, photos 0, opening_hours.status unknown, related 5; community summary suppressed=true; crowd condition status unavailable, reason no_recent_data. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f03 catalogue only'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "agent": "F",
+   "testId": "TEST-3003",
+   "purpose": "One real user saves a destination and shares one verified footprint (pytest test_f04_one_real_user)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Only the anonymous footprint appears; favourites stay unavailable; summary suppressed",
+   "actual": "Footprint 201 location_verified=true visibility=community; Explore nearby_favourites 0; community feed 1 item whose keys contain no author or user field; summary suppressed=true. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f04 one real user'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "agent": "F",
+   "testId": "TEST-3004",
+   "purpose": "How many distinct users must save a destination before Nearby Favourites shows it (pytest test_f05_cohort_threshold)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "0 items after 1 and 2 savers, 1 item after 3 (community_min_cohort = 3)",
+   "actual": "After 1 saver: 0 (insufficient_community_signal); after 2: 0; after 3: 1 item, available. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f05 cohort threshold'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "agent": "F",
+   "testId": "TEST-3005",
+   "purpose": "Free/anonymous Local Awareness cap and the 30-day expiry (pytest test_f06_local_awareness_free_cap_and_expiry)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "7 tips created; anonymous reader sees 5; after valid_until passes, 0",
+   "actual": "created 7, anonymous_visible 5, visible_after_expiry 0. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f06 local awareness'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "agent": "F",
+   "testId": "TEST-3006",
+   "purpose": "Search for a place outside the catalogue and a location outside the catalogue countries (Chile) (pytest test_f07_search_outside_coverage)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Search 0 items; Explore discover no_destinations_in_area; Quiet Nearby no_candidates",
+   "actual": "Search 200 with 0 items; Explore discover reason no_destinations_in_area; Quiet Nearby 200 no_candidates. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f07 outside coverage'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "agent": "F",
+   "testId": "TEST-3007",
+   "purpose": "Can an editorial account and an editorial (non-visited) community footprint be stored? (pytest test_f08_editorial_shapes_rejected)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh F -- bash -c 'cp \"$AUDIT_TMP/harness/F/test_agentf_empty.py\" tests/ && pytest -p no:cacheprovider -q -rfEs tests/test_agentf_empty.py --junitxml=\"$AUDIT_TMP/F/probes_junit.xml\"'",
+   "environment": "Kiro cloud sandbox; audit harness export of 21b66d1; PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_f on 127.0.0.1:55435 under /tmp/rova-audit/f (server stopped and data discarded when the tool call ended); BestTime disabled with empty keys, Wikidata ingestion disabled, storage local, proxies pointed at a closed port",
+   "dependencies": [
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "TMP/harness/F/test_agentf_empty.py"
+   ],
+   "testDataSource": "Synthetic rows created inside the test by backend/tests/factories.py (names prefixed 'TEST') and test sign-ins with the static JWKS; nothing outside rova_audit_f",
+   "expected": "Account row without sign-in identity is accepted; unverified community footprint rejected by ck_footprints_community_requires_verified",
+   "actual": "users insert accepted with 0 auth_identities; footprint insert rejected: CheckViolationError ck_footprints_community_requires_verified CHECK ((visibility = 'private') OR location_verified); users columns: id, display_name, status, market, onboarding_completed_at, created_at, updated_at. PASS means the observed behaviour matched the behaviour predicted by static reading; it does not mean the user experience is acceptable.",
+   "status": "PASS",
+   "evidence": "TMP/F/probe_results.jsonl (probe 'f08 editorial shapes'), TMP/F/probes.log, TMP/F/probes_junit.xml"
+  },
+  {
+   "agent": "F",
+   "testId": "TEST-3008",
+   "purpose": "Restore the canonical venue catalogue baseline and measure photo, description and hours coverage per launch area",
+   "command": "bash backend/scripts/restore_catalogue.sh (not run)",
+   "environment": "n/a",
+   "dependencies": [
+    "rova_catalogue_2026-12-26.dump"
+   ],
+   "testDataSource": "Private release TirthC27/ROVA-DEV-DATA catalogue-2026-12-26 (not accessed)",
+   "expected": "Per-area counts of destinations with photo, description and parsed hours",
+   "actual": "Not run: the dump is in a private repository that the audit may not download (KNOWN_LIMITATIONS; Agent C TEST-1522 also BLOCKED). Documented counts were used instead (docs/backend/DATABASE_RESTORE.md: destination_photos 0).",
+   "status": "BLOCKED",
+   "evidence": "docs/backend/DATABASE_RESTORE.md:18, docs/backend/venues/catalogue_baseline/rebuild_2026-12-26.json:324"
+  },
+  {
+   "agent": "F",
+   "testId": "TEST-3009",
+   "purpose": "Render the empty, unverified and photo-unavailable states on Android for the TEST-3000..3007 server responses",
+   "command": "sh ./gradlew :feature:explore:testDebugUnitTest :feature:quietnearby:testDebugUnitTest :feature:localawareness:testDebugUnitTest :feature:footprints:testDebugUnitTest (not run)",
+   "environment": "n/a",
+   "dependencies": [
+    "Android SDK"
+   ],
+   "testDataSource": "n/a",
+   "expected": "Each screen shows its designed empty or unavailable state",
+   "actual": "Not run: no Android SDK in the sandbox (ENVIRONMENT_CAPABILITIES section 1). Android behaviour in the reports is from static reading.",
+   "status": "BLOCKED",
+   "evidence": "docs/audit/full-stack-integration/00-preflight/ENVIRONMENT_CAPABILITIES.md"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3500",
+   "purpose": "S17-23 fresh unpopulated database and S17-01/S17-02 first launch, server side over real HTTP (live mode): sign-in, setup PATCHes, every discovery and account read the app makes on first open",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/G/g_lib.py",
+    "harness/G/serve.py"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key (phase L0 only)",
+   "expected": "No 5xx; every discovery surface returns an explicit empty or unavailable state, never invented content",
+   "actual": "25 L0 requests (S17-01: 5, S17-02: 2, S17-23: 18), 0 unexpected statuses. explore: nearby_favourites unavailable/insufficient_community_signal, discover unavailable/no_destinations_in_area; quiet-nearby no_candidates; search, local-awareness, community footprints, map regions empty; free hidden gems 403 plus_required; explore without location -> location_not_provided; quiet-nearby without origin -> 422 location_required; PUT location-authorization -> 503 location_disclosure_not_configured; support contact 200 with null e-mail addresses; plans 200 with purchasable=false; creator application 503 creator_terms_not_published. Later in the same run: /users/{id}, /posts, /local-experiences -> 404",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json (journeys S17-01, S17-02, S17-23, S17-05, S17-15)"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3501",
+   "purpose": "S17-01 sign-in and setup chain: Google ID token -> session -> PATCH /me name -> PATCH preferences",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "200 with is_new_user=true, then profile and theme persist",
+   "actual": "POST /auth/google 200 (is_new_user=true, display_name null), PATCH /me 200, PATCH /me/preferences 200",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json journey S17-01"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3502",
+   "purpose": "S17-06/S17-10 Quiet Nearby, the exact Android request sequence (explore -> hero -> quiet-nearby by destination_id fetch=demand -> destination detail per uncredited alternative -> carousel page fetch=cache) on synthetic crowd states, with section 20 invariants",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Closed and out-of-radius places excluded; provider-live never 'quieter than'; no duplicate place; only comparable evidence called verified_quieter; distances measured from the user",
+   "actual": "Held: provider-closed, 'verified'-hours-closed and 17 km-away places excluded; BestTime live only verified_low; unknown and expired never low. Failed: 'Twin Beach' returned twice (25 m apart, alternatives 2 and 3); Est Beach (contributor sample) verified_quieter against an authorized-source origin (FINDING-1004); 10/10 alternatives had distance_m == distance_from_origin_m (distance from the hero, FINDING-3500). Also observed: a destination with hours but no timezone is offered while its hours say closed (open_now null); a hidden gem is offered to a free user. Sequence = 9 requests",
+   "status": "FAIL",
+   "evidence": "TMP/G/live_run.json journeys S17-06, S17-10; result.phases.L1.quiet"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3503",
+   "purpose": "S17-07/08/09 destination detail with live (synthetic BestTime cache), observed, estimated, typical-only, expired, provider-closed and no-data crowd, plus Crowd insights fetch=demand with the provider disabled",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Each state keeps status/basis/source; nothing unknown or expired is low; demand with provider disabled spends nothing",
+   "actual": "btlive estimated/low/provider_live/besttime confidence null; obs observed/moderate/authorized_source; est estimated/low/rova_contributor_sample; stale unavailable/stale; typ unavailable/no_recent_data + typical; btclosed unavailable/closed; none unavailable/no_recent_data; demand on 'none' -> unavailable/provider_disabled; predictions 403 plus_required for a free user",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json result.phases.L1.detail, .insights"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3504",
+   "purpose": "S17-13 save and reopen with an API restart between write and read; delta sync and tombstone",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Saved place persists across restart; detail shows in_wishlist; delete produces a tombstone in the delta",
+   "actual": "PUT 200 (twice, idempotent), detail in_wishlist=true, after restart GET /wishlist?since= contains the save, DELETE 204, delta returns saved=false; wishlist items carry crowd objects (2 of 2) that Android discards (FINDING-516)",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json journey S17-13"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3505",
+   "purpose": "S17-17 edit profile persisted across API restart (live and demo)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'; bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500",
+    "TEST-3510"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key; Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "Name persists; empty name refused; no photo/bio fields",
+   "actual": "live: PATCH 200, empty name 422 string_too_short, after restart GET /me shows the new name; PATCH with avatar_url/bio accepted without effect (fields do not exist); demo: newcomer rename persisted after restart",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json and demo_run.json journey S17-17"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3506",
+   "purpose": "S17-14 Community Footprints: consent (Android placeholder policy version), create a verified shared footprint, read it as another user, react, restart, read again",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Footprint verified and visible anonymously; one reaction counted once and persisted",
+   "actual": "consent 200 with policy_version 'pending-b13' (FINDING-503); POST /footprints 201 location_verified=true visibility=community; visible to user 2 without author fields; reaction PUT twice -> count 1 after restart; listed in My footprints; POST flags 204 (server accepts reports; no Android UI, FINDING-539)",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json journey S17-14"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3507",
+   "purpose": "S17-22 continuing after auth expires, server side: expired access token, refresh, retry, refresh reuse, logout",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3500"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "token_expired -> refresh -> retry 200; logout revokes the session",
+   "actual": "GET /me with expired token 401 token_expired; refresh 200; retry 200; reusing the spent refresh token 401 refresh_token_reused and the new access token then 401 session_revoked (FINDING-1019); after logout refresh and access both 401 session_revoked",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json journey S17-22"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3508",
+   "purpose": "Production Android client stack (RovaHttpClients, AuthInterceptor + TokenRefreshAuthenticator, Retrofit services, RovaJson, safeApiCall, domain mappers, displayState) against the live-mode server over real HTTP",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'  (run_live.py calls harness/G/run_kotlin.sh: gradlew test, filter com.rova.audit.g.*)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3502",
+    "harness/G/kotlin"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Expired token refreshed exactly once and retried; responses decode and map; offline maps to RovaError.Offline",
+   "actual": "JUnit 1 test, 0 failures. getMe with expired token: Success, refreshCalls=1, revocations=0; follow-up call no new refresh. explore: NEARBY_FAVOURITES 2, DISCOVER 13. quiet-nearby: AVAILABLE, 10 alternatives, domain distanceMeters == distanceFromOriginMeters for all; displayState Rova/Live/Unavailable as expected; detail: btlive Live(LOW), typ Typical(MODERATE), btclosed Closed, stale/none Unavailable, notz hours verified but openNow null. search 8 raw/8 mapped; wishlist page decoded; community 1 item; closed port -> Failure(Offline); no base URL -> NotConfigured(api); invalid token -> SessionExpired with 1 revocation",
+   "status": "PASS",
+   "evidence": "TMP/G/kotlin_out/g_live_stack_live.json; TMP/G/kotlin_out/junit_live/; TMP/G/kotlin_gradle_live.log"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3509",
+   "purpose": "S17-21 API unreachable: plain HTTP client and Android client stack",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_live.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3508"
+   ],
+   "testDataSource": "Phase L0: freshly migrated empty database. Phase L1: synthetic TEST-prefixed fixtures from backend/tests/factories.py (1 place, 15 destinations named 'TEST AuditG ...'), synthetic crowd_conditions rows and synthetic BestTime cache rows inserted by TMP/harness/G/run_live.py; 6 synthetic Google identities 'audit-g-*' signed with a per-run key",
+   "expected": "Transport error, mapped by Android to RovaError.Offline (which CachedReads may serve from cache)",
+   "actual": "Python client after the API stopped: ConnectError (no status). Kotlin: Failure(Offline)",
+   "status": "PASS",
+   "evidence": "TMP/G/live_run.json journey S17-21; TMP/G/kotlin_out/g_live_stack_live.json"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3510",
+   "purpose": "S17-24 representative populated fixture and S17-03/04/06/07/08/09/12/16/18 over real HTTP in demo mode",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/G/run_demo.py"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "Populated responses for every launch surface; honest labels; no 5xx outside known defects",
+   "actual": "214 requests; statuses 200 x211, 201 x1, 403 x1 (free hidden gems), 500 x1 (wishlist page 2, TEST-3511). Explore at the simulated Palolem fix: nearby_favourites 6 (all with photo, all estimated/simulated), discover 20 (1 with photo; 11 unavailable crowd). Plus hidden gems 5. Quiet Nearby: hero Agonda Beach (5.6 km), 3 verified_quieter alternatives, 11 requests for one load. Catalogue via viewport paging 301 active destinations, 75 with a credited photo. Area 'South Goa': 20 discover incl. 2 North Goa, 0 favourites. Creator code applied by a newcomer -> 201. Map regions 0 (seed run without --with-maps). /explore has no Cache-Control or ETag; body freshness max_age 300 s",
+   "status": "PASS",
+   "evidence": "TMP/G/demo_run.json result.journeys"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3511",
+   "purpose": "S17-13 at scale: a user with 101 saved places, full sync paged exactly as OfflineFirstWishlistRepository.fetchAll does (limit=100, follow next_cursor)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3510"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "All 101 saves retrievable",
+   "actual": "page 1: 100 items with next_cursor; page 2: HTTP 500 (FINDING-1000). After restart page 1 still 100",
+   "status": "FAIL",
+   "evidence": "TMP/G/demo_run.json journey S17-13"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3512",
+   "purpose": "Section 20 crowd invariant sweep: every demo destination with a current crowd level used as Quiet Nearby origin with Android's request shape (destination_id, fetch=cache, default limit 10)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3510"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "verified_quieter always lower than the origin; no closed, unverified-but-'less crowded', out-of-radius or duplicate alternatives",
+   "actual": "55 origins, 542 alternatives, 34 verified_quieter (all strictly lower than the origin, same basis 'simulated'). Held: 0 closed, 0 unverified with less_crowded, 0 verified without current crowd, 0 beyond 15 km. Failed: 23 responses with a same-name pair; 2 with both copies in the 3 cards Android shows (FINDING-3501). distance_m == distance_from_origin_m in all 542 (FINDING-3500). Also: 10 alternatives were hidden gems offered to a free user (Hidden Gems note). Availability: 51 unverified_only, 4 available. Catalogue crowd distribution: 246 unavailable, 51 low, 2 moderate, 2 high (all basis simulated)",
+   "status": "FAIL",
+   "evidence": "TMP/G/demo_run.json result.journeys.sweep"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3513",
+   "purpose": "S17-12 change location to a chosen area (place_id) and compare scopes across endpoints",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3510"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "Results inside the chosen area on every endpoint",
+   "actual": "explore?place_id=<South Goa>: origin = place point 15.338,73.993; 2 of 20 discover items tagged North Goa; favourites 0; local-awareness for the same place_id returned 2 tips filtered by boundary (Margao)",
+   "status": "FAIL",
+   "evidence": "TMP/G/demo_run.json journey S17-12 (FINDING-3502)"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3514",
+   "purpose": "S17-11 search journey with load-more, demo fixture",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3510"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "Page 2 continues page 1",
+   "actual": "q=beach: page 1 20, page 2 20, 4 repeated (FINDING-1012); 1 hidden gem in a free user's page 1; live: 81-character query 422 while Android allows 100 (FINDING-528)",
+   "status": "FAIL",
+   "evidence": "TMP/G/demo_run.json and live_run.json journey S17-11"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3515",
+   "purpose": "Production Android client stack against the demo-mode server (same test as TEST-3508)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh G -- bash -c 'python $AUDIT_TMP/harness/G/run_demo.py'  (run_demo.py calls harness/G/run_kotlin.sh with AUDIT_G_LABEL=demo)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-3510"
+   ],
+   "testDataSource": "Repository demo fixture: python -m app.demo.seed --reset --allow-any-db (committed Goa open-data snapshot, simulated users, crowds with basis=simulated, tips, footprints, notifications, referrals) loaded into rova_audit_g only; seed summary: 303 destinations, 76 photos, 10 hidden gems, 137 simulated-crowd destinations, 52 footprints, 13 tips",
+   "expected": "Same as TEST-3508",
+   "actual": "JUnit 1 test, 0 failures. Expired token refreshed once; explore NEARBY_FAVOURITES 6 / DISCOVER 20; quiet-nearby AVAILABLE with VERIFIED_QUIETER alternatives whose domain distanceMeters are measured from the hero; hero detail Rova(MODERATE) basis SIMULATED (no simulated label is rendered, FINDING-525); wishlist 6 changes; community 8; Offline and NotConfigured mapping as in TEST-3508. The search sub-call returned 0 items because the demo session reused the live query 'AuditG' (not a defect)",
+   "status": "PASS",
+   "evidence": "TMP/G/kotlin_out/g_live_stack_demo.json; TMP/G/kotlin_out/junit_demo/; TMP/G/kotlin_gradle_demo.log"
+  },
+  {
+   "agent": "G",
+   "testId": "TEST-3516",
+   "purpose": "Device-level journey steps: Compose rendering, navigation, bottom-tab switching (S17-19), backgrounding and resume (S17-20), Room cache behaviour, offline banner (S17-21), process recreation",
+   "command": "not run: no Android SDK, adb, emulator or /dev/kvm (ENVIRONMENT_CAPABILITIES.md section 1)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10 + PostGIS 3.4 (conda-forge) in /tmp; disposable rova_audit_g on 127.0.0.1:55436 created by the harness and dropped at the end of the run; audited FastAPI app served by uvicorn 0.58.0 on 127.0.0.1:18436; BestTime disabled (empty keys, dead base URL), no FCM/Play/S3/Redis; Google sign-in verified against a per-run synthetic JWKS through the backend's own set_jwks test hook; Kotlin harness on Corretto 21 + Gradle 9.6.0 + Kotlin 2.4.21 compiling android/core/{model,common,network} without the Android SDK",
+   "dependencies": [
+    "TEST-500",
+    "TEST-503"
+   ],
+   "testDataSource": "n/a",
+   "expected": "Device or emulator evidence for the UI layers of all 24 journeys",
+   "actual": "Not executed",
+   "status": "BLOCKED",
+   "evidence": "ENVIRONMENT_CAPABILITIES.md; handoff steps in 07-integration/RUNTIME_TEST_RESULTS.md section 6"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4000",
+   "purpose": "SQL statements, response bytes and sandbox timing for every Android-used read endpoint at 20 and 200 destinations (N+1 check)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h01_query_counts_per_endpoint)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "Statement counts do not grow with the number of destinations (batched queries, as read in discovery/service.py summaries())",
+   "actual": "21 endpoints; statement counts identical at 20 and 200 destinations (e.g. /explore 13 anonymous, 18 signed-in Plus; /destinations/{id} 17/20; /quiet-nearby cache 13; /crowds/conditions 2). No N+1. Bytes at 200: /explore 19,564; /explore/hidden-gems limit=50 19,964 vs limit=1 1,470; /crowds/conditions bbox 60,879.",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H01); TMP/H/harness.log; TMP/H/harness_junit.xml; harness history: run 1 had a harness defect (sign-in rate limit in H03b) and run 2 measured the 20-destination case after seeding 200 (loop bug); both fixed, the recorded numbers are from the final run (12 passed)"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4001",
+   "purpose": "Replay the Android request sequence (startup, Explore, Quiet Nearby first open with carousel and photo fan-out, 3 pull-to-refreshes, 3 crowd-sheet opens, then the next hour) with the provider enabled (fake)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h02_journey_replay_provider_calls)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "Paid calls only on the first Quiet Nearby demand and after the hour changes; refreshes and repeated sheet opens within the hour served from cache",
+   "actual": "First open: 2 forecast_new + 2 live (6 credits), 86 SQL statements for /explore + /quiet-nearby demand; 3 refreshes and 3 sheet opens: 0 provider calls; after the hour: 1 forecast_new + 2 live (4 credits). Total 10 credits.",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H02); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4002",
+   "purpose": "One user on one IP opens the crowd sheet of 25 distinct, unmapped venues (default abuse limits)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h03a_single_user_distinct_destinations)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "Request limited after 15 venues (2 billable triggers each, 30 per user/day and per IP/hour)",
+   "actual": "15 venues served (30 provider calls, 45 credits); opens 16-25 unavailable/request_limited.",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H03a); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4003",
+   "purpose": "Shared daily budget: 25 distinct first-time venue lookups from 5 users with abuse limits raised",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h03b_shared_daily_budget)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "budget_limited from the 17th first-time lookup (16 x 3 = 48 credits, 17th forecast reaches 50)",
+   "actual": "Open 17 returned budget_limited after 50 credits; a later user on an already matched venue with expired live data got budget_limited with the typical week.",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H03b); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4004",
+   "purpose": "Provider failures and user retries: forecast server error retried 5 times; live timeout after send retried 5 times; 8 distinct venues while every forecast fails",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h05_failures_and_retries)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "One call per venue, then cooldown or backoff (30 min); circuit opens after 5 failures; a timeout after send counts its reserved credit",
+   "actual": "Forecast error: 6 requests, 1 call, reason provider_outage each time. Live timeout: 1 live call counted 1 credit (status unknown), 5 retries made no call. 8 failing venues: 5 calls, then the circuit blocked the rest.",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H05); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4005",
+   "purpose": "Same venue opened repeatedly: provider calls and demand counter",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h04_repeated_opens_same_destination)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "1 forecast_new + 1 live within the hour; 1 more live after the live reading expires; demand counter counts every request",
+   "actual": "5 opens: 1 forecast_new + 1 live; after expiry: +1 live; 60 opens by one user: 60 demand requests recorded (hot threshold 50).",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H04); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4006",
+   "purpose": "Latency structure of demand requests with a fake provider that takes 0.4 s per call",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h06_demand_latency_structure)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "Quiet Nearby demand with only unverified alternatives runs up to 8 provider calls sequentially (12-credit cap); a repeat in the same hour is cache-only",
+   "actual": "8 sequential calls, 3,319 ms (sandbox); repeat 17 ms; crowd-sheet demand for an unmapped venue: 2 calls, 831 ms. besttime_timeout_seconds default 40.0, max_concurrency 4.",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H06); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4007",
+   "purpose": "Simultaneous users: 8 users on 8 distinct venues, then 8 users on one venue (fake 0.5 s per call)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h07_simultaneous_users_distinct_destinations)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "At most 4 provider calls in flight per process; one upstream call per venue for simultaneous users; DB connections not held while waiting on the provider",
+   "actual": "Max 4 concurrent forecast calls; wall 1,575 ms (sandbox); pool connections checked out at call end 0-1 (size 10 + overflow 10); 8 users on one venue: 1 forecast_new + 1 live.",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H07); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4008",
+   "purpose": "Freshness values on the wire and in settings",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h08_freshness_values)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "Discovery lists 300 s, crowd/quiet/heatmap/community lists 120 s; contributor estimate valid 60 min after its window; BestTime live until the end of the local hour (max 60 min); source readings 5-240 min",
+   "actual": "explore and destinations max_age 300 (stale_after - generated_at = 300 s, as_of null); conditions, heatmap, quiet-nearby, local-awareness, community footprints 120; destination detail and search carry no freshness; contributor estimate 60.0 min; BestTime live as_of = hour start, valid_until = hour end; valid_for_minutes 4 and 241 rejected, 5 and 240 accepted; an item crowd valid for 60 s inside an Explore response with stale_after +300 s; an expired row served as unavailable/stale.",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H08); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4009",
+   "purpose": "With the provider enabled (fake), every list, map, search, prefetch and cache-mode read the app makes",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h09_non_demand_paths_make_no_paid_calls)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "0 provider calls for 15 non-demand reads; typical-week demand (never sent by Android) may call",
+   "actual": "15 reads (explore, hidden gems limit 50, destinations, detail, search, conditions ids and bbox, heatmap, quiet-nearby cache and lat/lon demand, typical-week cache, local awareness, community, presence, predictions): 0 provider calls. typical-week fetch=demand: 1 forecast_new.",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H09); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4010",
+   "purpose": "Duplicate demand requests: sequential repeat (client retry after a lost response) and concurrent resend",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h10_duplicate_and_resent_requests)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "One forecast_new and one live in both cases",
+   "actual": "Sequential: 1 forecast_new + 1 live; concurrent: 1 forecast_new + 1 live.",
+   "status": "PASS",
+   "evidence": "TMP/H/measurements.jsonl (probe H10); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4011",
+   "purpose": "Side observation for the crowd owner (G): free alias rule on names that differ only by a number, 33 m apart",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash /projects/sandbox/ROVA/.worktrees/full-stack-audit/.agents/tasks/rova-full-stack-audit/harness/H/run.sh  (pytest test test_h11_alias_rule_numbered_names)",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "harness/H/test_agenth_perf.py",
+    "backend/tests/besttime/test_service.py (FakeClient, PerVenueClient, fake fixture)"
+   ],
+   "testDataSource": "Synthetic TEST destinations, users, wishlist saves and crowd rows created by the harness; fake provider responses from backend/tests/besttime/fixtures",
+   "expected": "Distinct numbered places (for example 'Bastion 1' and 'Bastion 2') are not treated as the same place",
+   "actual": "are_aliases returned true for 'Fort Number 00'/'Fort Number 01', 'Fort Number 00'/'Fort Number 17' and 'Bastion 1'/'Bastion 2'; false for 'Reis Magos'/'Aguada'. Handed to G as a hypothesis (TMP/H/crowd_notes_for_G.md); no H finding filed.",
+   "status": "FAIL",
+   "evidence": "TMP/H/measurements.jsonl (probe H11); TMP/H/harness.log; TMP/H/harness_junit.xml"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4012",
+   "purpose": "Repository performance benchmark (tests/test_perf.py, 50,000 synthetic destinations); TEST-1002 had not run it",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh H -- bash -c 'python -m pytest -p no:cacheprovider -q -m perf -s tests/test_perf.py > \"$AUDIT_TMP/H/perf.log\" 2>&1; cp var/perf-results.json \"$AUDIT_TMP/H/perf-results.json\"; psql -h 127.0.0.1 -p 55437 -U rova -d postgres -qc \"drop database if exists rova_audit_h\"'",
+   "environment": "Kiro cloud sandbox; audit_run.sh export of 21b66d1; Python 3.12.13; PostgreSQL 16.10 / PostGIS 3.4 (conda-forge); disposable database rova_audit_h on 127.0.0.1:55437, dropped at the end; BestTime base URL closed, repository FakeClient/PerVenueClient installed with service.set_client(); in-process ASGI client (httpx.ASGITransport)",
+   "dependencies": [
+    "tools/audit_run.sh",
+    "backend/tests/test_perf.py"
+   ],
+   "testDataSource": "Synthetic rows generated by tests/test_perf.py",
+   "expected": "Benchmark passes and uses the GiST index",
+   "actual": "1 passed in 10.85 s. uses_gist_index true; SQL radius 25 km 1.344 ms; GET /destinations r=25 km p50 6.12 ms p95 7.94 ms; GET /quiet-nearby r=15 km p50 6.87 ms p95 7.46 ms; GET /crowds/conditions bbox 0.5 deg p50 4.12 ms p95 4.79 ms (n=120 each, in-process, sandbox).",
+   "status": "PASS",
+   "evidence": "TMP/H/perf.log; TMP/H/perf-results.json"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4013",
+   "purpose": "Android startup, tab-switch frame timing, dropped frames, memory and process recreation on a device or emulator",
+   "command": "none (see DEVICE_TEST_REQUIREMENTS.md)",
+   "environment": "Kiro cloud sandbox without Android SDK",
+   "dependencies": [
+    "Android SDK",
+    "device"
+   ],
+   "testDataSource": "none",
+   "expected": "Measured on Nothing Phone (3a)",
+   "actual": "Not run: no Android SDK, emulator, /dev/kvm or device in this sandbox (ENVIRONMENT_CAPABILITIES.md §1).",
+   "status": "BLOCKED",
+   "evidence": "ENVIRONMENT_CAPABILITIES.md; DEVICE_TEST_REQUIREMENTS.md"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4014",
+   "purpose": "Count Android HTTP requests per journey at runtime (OkHttp EventListener or debug log)",
+   "command": "none (see DEVICE_TEST_REQUIREMENTS.md NET-1)",
+   "environment": "Kiro cloud sandbox without Android SDK",
+   "dependencies": [
+    "Android SDK",
+    "device"
+   ],
+   "testDataSource": "none",
+   "expected": "Runtime counts match NETWORK_REQUEST_MATRIX.md static counts",
+   "actual": "Not run: the app cannot be built or started here. Counts in NETWORK_REQUEST_MATRIX.md are static, with the server side replayed in TEST-4001.",
+   "status": "BLOCKED",
+   "evidence": "DEVICE_TEST_REQUIREMENTS.md"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4015",
+   "purpose": "Image payload sizes for destination photos (thumbnail and original)",
+   "command": "none",
+   "environment": "Kiro cloud sandbox",
+   "dependencies": [
+    "catalogue with photos",
+    "device or proxy"
+   ],
+   "testDataSource": "none",
+   "expected": "Byte sizes per card and hero image",
+   "actual": "Not run: the catalogue has 0 photos in the snapshot (F, FINDING-3000), the restored catalogue is unavailable, and fetching Wikimedia files from this sandbox was not attempted.",
+   "status": "BLOCKED",
+   "evidence": "DEVICE_TEST_REQUIREMENTS.md IMG-1"
+  },
+  {
+   "agent": "H",
+   "testId": "TEST-4016",
+   "purpose": "Real BestTime latency and credit cost",
+   "command": "none",
+   "environment": "n/a",
+   "dependencies": [
+    "BestTime account (forbidden)"
+   ],
+   "testDataSource": "none",
+   "expected": "n/a",
+   "actual": "Not executed: paid provider calls are forbidden in this audit. Figures quoted from docs/backend/besttime/SPRINT2_REPORT.md:156 are documentation, not measurements of this audit.",
+   "status": "NOT EXECUTED",
+   "evidence": "docs/backend/besttime/SPRINT2_REPORT.md:152-157"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4500",
+   "purpose": "Access-token failure codes on an authenticated route (missing, expired, wrong key, alg none, wrong audience, unknown session, garbage)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (selects test_i01)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "401 with WWW-Authenticate: Bearer; codes unauthorized, token_expired, invalid_token x4, session_revoked",
+   "actual": "{\"missing\":{\"status\":401,\"code\":\"unauthorized\",\"www_authenticate\":\"Bearer\"},\"expired\":{\"status\":401,\"code\":\"token_expired\",\"www_authenticate\":\"Bearer\"},\"wrong_key\":{\"status\":401,\"code\":\"invalid_token\",\"www_authenticate\":\"Bearer\"},\"alg_none\":{\"status\":401,\"code\":\"invalid_token\",\"www_authenticate\":\"Bearer\"},\"wrong_audience\":{\"status\":401,\"code\":\"invalid_token\",\"www_authenticate\":\"Bearer\"},\"unknown_session\":{\"status\":401,\"code\":\"session_revoked\",\"www_authenticate\":\"Bearer\"},\"garbage\":{\"status\":401,\"code\":\"invalid_token\",\"www_authenticate\":\"Bearer\"}}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4501",
+   "purpose": "Public (optional-auth) operations called with an expired access token",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i02)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Documents behaviour: 401 token_expired (code path deps.optional_user); product expectation for FINDING-4502 is anonymous service or cache fallback",
+   "actual": "{\"media_anonymous\":404,\"media_expired_token\":[401,\"token_expired\"],\"destination_anonymous\":200,\"destination_expired_token\":[401,\"token_expired\"]}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; assertion documents current behaviour; consequence analysed in FINDING-4502"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4502",
+   "purpose": "Suspended account: API, refresh and a new Google sign-in",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i03)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "API 403 account_suspended, refresh 401 account_suspended, and new sign-in refused",
+   "actual": "{\"api\":[403,\"account_suspended\"],\"refresh\":[401,\"account_suspended\"],\"new_google_sign_in\":[200,\"signed_in\"]}",
+   "status": "FAIL",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; new sign-in returned 200 with tokens (FINDING-4507)"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4503",
+   "purpose": "Logout revokes access and refresh tokens and invalidates the session's push token",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i04)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "204; afterwards 401 session_revoked for access and refresh; push token invalidated",
+   "actual": "{\"register\":204,\"logout\":204,\"access_after\":[401,\"session_revoked\"],\"refresh_after\":[401,\"session_revoked\"],\"push_token_invalidated\":true,\"second_logout\":[401,\"session_revoked\"]}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4504",
+   "purpose": "Cross-user access control: footprint edit/delete, tip delete, pending photo, claiming another user's photo, another user's notification, admin/reviewer route, service-key route, export separation",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_rerun_junit.xml\" tests/test_agenti_probes.py -k \"i05 or i09\"; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (first run in TEST-4504's original command failed on a wrong probe assertion: the admin media route requires the reviewer role, code reviewer_required; assertion corrected and re-run)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "404 for every foreign object, 403 reviewer_required, 401 service_key_required, no data changed, export contains only own data",
+   "actual": "{\"results\":{\"patch_footprint\":[404,\"not_found\"],\"delete_footprint\":[404,\"not_found\"],\"delete_tip\":[404,\"not_found\"],\"pending_photo_other_user\":[404,\"not_found\"],\"pending_photo_anonymous\":[404,\"not_found\"],\"claim_other_users_photo\":[404,\"not_found\"],\"mark_other_users_notification\":[404,\"not_found\"],\"admin_route_as_user\":[403,\"reviewer_required\"],\"ingest_without_service_key\":[401,\"service_key_required\"],\"ingest_with_user_token\":[401,\"service_key_required\"]},\"owner_sees_pending_photo\":200,\"footprint_unchanged\":true,\"other_notification_marked_read\":false,\"export_b_footprints\":0,\"export_b_reports\":0,\"export_b_email_is_own\":true}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes_rerun.log, TMP/I/probes_rerun_junit.xml"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4505",
+   "purpose": "Uploaded photo metadata: JPEG with GPS IFD and Make tag",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i06)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Stored/served image has no EXIF, no GPS, no Make text",
+   "actual": "{\"source_has_gps\":true,\"source_has_make\":true,\"upload\":201,\"served\":200,\"served_exif_tags\":0,\"served_has_gps\":false,\"served_contains_make_text\":false,\"cache_control\":\"private, no-store\"}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4506",
+   "purpose": "Account deletion (personal rows, session, photo file) and the same delete retried after a lost response",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i07)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "200 deleted; user, sessions, media rows and photo file gone; retry with same token returns 401",
+   "actual": "{\"footprint\":201,\"first\":[200,{\"deleted\":true,\"subscription_notice\":null}],\"retry\":[401,\"session_revoked\"],\"refresh_after\":[401,\"invalid_refresh_token\"],\"community_items_after\":0,\"users_left\":0,\"sessions_left\":0,\"photo_rows_left\":0,\"photo_file_before\":true,\"photo_file_after\":false}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; retry outcome feeds FINDING-4504 (Android handling is static)"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4507",
+   "purpose": "Footprint retry with the same Idempotency-Key and a fresh location fix (what Android sends)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i08)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Product expectation: the retry is recognised as the same submission and returns the stored 201",
+   "actual": "{\"first\":201,\"retry_new_fix\":[422,\"idempotency_key_reused\",\"This Idempotency-Key was already used with a different request.\"],\"retry_same_body\":[201,\"true\"],\"after_edit_new_key\":201,\"footprints_stored\":2}",
+   "status": "FAIL",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; retry got 422 idempotency_key_reused, a new key after edit stored a second footprint (FINDING-4505)"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4508",
+   "purpose": "Idempotency key left in progress by an interrupted first request",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_rerun_junit.xml\" tests/test_agenti_probes.py -k \"i05 or i09\"; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (first run failed on a probe bug: helper keyword collision in factories.raw; fixed and re-run)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Product expectation: abandoned key becomes usable or 409 carries Retry-After",
+   "actual": "{\"first\":[409,\"idempotency_in_progress\"],\"second\":[409,\"idempotency_in_progress\"],\"retry_after\":null}",
+   "status": "FAIL",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes_rerun.log; 409 repeated, no Retry-After, cleanup only after 48 h (FINDING-4513)"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4509",
+   "purpose": "Content of the error log written for an unhandled 500 (tip with unknown destination_id)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i10)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Log record without personal content, user id or coordinates",
+   "actual": "{\"status\":500,\"code\":\"internal_error\",\"response_has_request_id_header\":false,\"log_records\":1,\"log_bytes\":13756,\"log_has_sql_parameters\":true,\"log_has_title\":1,\"log_has_body\":1,\"log_has_label\":1,\"log_has_user_id\":1,\"log_has_snapped_subject_coordinate\":true,\"log_has_device_coordinate\":false}",
+   "status": "FAIL",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; log contained SQL parameters with user id, title, body, label and the snapped coordinate (FINDING-4506); values are synthetic"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4510",
+   "purpose": "Per-IP refresh limit: 62 invalid refreshes, then a valid user's refresh from the same address",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i11)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "Product expectation: a valid user's refresh is not blocked by other clients' failures",
+   "actual": "{\"count_401\":60,\"count_429\":2,\"first_429_at\":61,\"retry_after\":\"60\",\"valid_user_refresh_same_ip\":[429,\"rate_limited\"]}",
+   "status": "FAIL",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml; valid refresh returned 429 rate_limited (FINDING-4503)"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4511",
+   "purpose": "Malformed requests: invalid JSON, form body, short Idempotency-Key, non-image upload",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I -- bash -c 'cp \"$AUDIT_TMP/harness/I/test_agenti_probes.py\" tests/ && pytest -p no:cacheprovider -q -rA --junitxml=\"$AUDIT_TMP/I/probes_junit.xml\" tests/test_agenti_probes.py; rc=$?; psql -h 127.0.0.1 -p 55438 -U rova -d postgres -qc \"drop database rova_audit_i\"; exit $rc' (test_i12)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13 (locked backend virtualenv); PostgreSQL 16 + PostGIS 3.4 from conda-forge; disposable database rova_audit_i on 127.0.0.1:55438 created by the harness and dropped at the end of the call; external providers disabled by the harness (env -i, BestTime off, proxies to a closed port); Google JWKS replaced by the repository StaticJwks test hook",
+   "dependencies": [
+    "backend/uv.lock",
+    "backend/tests/conftest.py",
+    "backend/tests/factories.py",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic identities (Google subjects i01..i12, emails <sub>@example.test) and TEST destinations created by backend/tests/factories.py; generated JPEGs; no real data",
+   "expected": "422 validation_failed envelope, 400 invalid_idempotency_key, 415 unsupported_media_type",
+   "actual": "{\"bad_json\":[422,\"validation_failed\"],\"form_body\":[422,\"validation_failed\"],\"short_idempotency_key\":[400,\"invalid_idempotency_key\"],\"not_an_image\":[415,\"unsupported_media_type\"]}",
+   "status": "PASS",
+   "evidence": "TMP/I/probe_results.jsonl, TMP/I/probes.log, TMP/I/probes_junit.xml"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4512",
+   "purpose": "Database unavailable: authenticated and anonymous reads, readiness and liveness",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I --no-db -- bash -c 'python \"$AUDIT_TMP/harness/I/nodb_probes.py\"'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; no database (ROVA_DATABASE_URL points at closed port 127.0.0.1:9); Google JWKS URL set to closed port 127.0.0.1:9; synthetic signing key set inside the script",
+   "dependencies": [
+    "backend/uv.lock"
+   ],
+   "testDataSource": "Synthetic access token for random user/session ids; no data",
+   "expected": "Product expectation: 503 with stable code and Retry-After; /readyz 503",
+   "actual": "{\"me\":[500,\"internal_error\"],\"me_has_request_id_header\":false,\"me_has_mode_header\":false,\"me_retry_after\":null,\"destination_anonymous\":[500,\"internal_error\"],\"explore_anonymous\":[500,\"internal_error\"],\"readyz\":[503,{\"status\":\"not_ready\"}],\"healthz\":200,\"environment\":200,\"log_records\":3,\"log_mentions_db_host_port\":3,\"log_mentions_db_name\":0,\"log_mentions_bearer_token\":0}",
+   "status": "FAIL",
+   "evidence": "TMP/I/nodb_results.jsonl, TMP/I/nodb.log; API returned 500 internal_error without Retry-After or X-Request-ID (FINDING-4511); /readyz 503 as expected"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4513",
+   "purpose": "Identity provider failure: Google JWKS endpoint unreachable during sign-in",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I --no-db -- bash -c 'python \"$AUDIT_TMP/harness/I/nodb_probes.py\"'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; no database (ROVA_DATABASE_URL points at closed port 127.0.0.1:9); Google JWKS URL set to closed port 127.0.0.1:9; synthetic signing key set inside the script",
+   "dependencies": [
+    "backend/uv.lock"
+   ],
+   "testDataSource": "Locally generated RSA key and ID token; no Google call possible (closed port)",
+   "expected": "503 identity_provider_unavailable, fast failure",
+   "actual": "{\"status\":503,\"code\":\"identity_provider_unavailable\",\"message\":\"Google sign-in is temporarily unavailable.\",\"elapsed_s\":0.07}",
+   "status": "PASS",
+   "evidence": "TMP/I/nodb_results.jsonl"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4514",
+   "purpose": "Google sign-in not configured",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I --no-db -- bash -c 'python \"$AUDIT_TMP/harness/I/nodb_probes.py\"'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; no database (ROVA_DATABASE_URL points at closed port 127.0.0.1:9); Google JWKS URL set to closed port 127.0.0.1:9; synthetic signing key set inside the script",
+   "dependencies": [
+    "backend/uv.lock"
+   ],
+   "testDataSource": "Synthetic ID token",
+   "expected": "503 google_sign_in_not_configured",
+   "actual": "{\"status\":503,\"code\":\"google_sign_in_not_configured\"}",
+   "status": "PASS",
+   "evidence": "TMP/I/nodb_results.jsonl"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4515",
+   "purpose": "Session signing key missing (fail closed)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh I --no-db -- bash -c 'python \"$AUDIT_TMP/harness/I/nodb_probes.py\"'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; no database (ROVA_DATABASE_URL points at closed port 127.0.0.1:9); Google JWKS URL set to closed port 127.0.0.1:9; synthetic signing key set inside the script",
+   "dependencies": [
+    "backend/uv.lock"
+   ],
+   "testDataSource": "Synthetic access token",
+   "expected": "503 session_signing_not_configured with a token; 401 without",
+   "actual": "{\"with_token\":[503,\"session_signing_not_configured\"],\"without_token\":[401,\"unauthorized\"]}",
+   "status": "PASS",
+   "evidence": "TMP/I/nodb_results.jsonl"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4516",
+   "purpose": "Android side of the failure matrix and location modes (approximate, denied, GPS off) on a device or emulator",
+   "command": "NOT RUN: would be sh ./gradlew :core:network:testDebugUnitTest :core:session:testDebugUnitTest :core:data:testDebugUnitTest plus device checks",
+   "environment": "Not available: no Android SDK, emulator or device in the sandbox (ENVIRONMENT_CAPABILITIES.md); Gradle excluded for this phase by the brief",
+   "dependencies": [
+    "Android SDK",
+    "device"
+   ],
+   "testDataSource": "n/a",
+   "expected": "Android maps each failure as described in ERROR_HANDLING_MATRIX.md",
+   "actual": "Not executed",
+   "status": "BLOCKED",
+   "evidence": "ERROR_HANDLING_MATRIX.md lists the required device checks"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4517",
+   "purpose": "Real Google sign-in, Play billing, FCM and S3 behaviour under failure",
+   "command": "NOT RUN",
+   "environment": "Forbidden/unconfigured: production credentials and real providers are out of scope (spec section 5)",
+   "dependencies": [
+    "external providers"
+   ],
+   "testDataSource": "n/a",
+   "expected": "n/a",
+   "actual": "Not executed",
+   "status": "NOT EXECUTED",
+   "evidence": "Covered only by test hooks (StaticJwks, set_play_client, set_sender) in the existing suite (TEST-1000) and TEST-4513..4515"
+  },
+  {
+   "agent": "I",
+   "testId": "TEST-4518",
+   "purpose": "BestTime provider failure through the real client",
+   "command": "NOT RUN",
+   "environment": "Paid provider; must stay disabled (spec section 5). Existing suite tests with fake clients ran in TEST-1000 (Agent B) and are not repeated",
+   "dependencies": [
+    "BestTime"
+   ],
+   "testDataSource": "n/a",
+   "expected": "n/a",
+   "actual": "Not executed",
+   "status": "NOT EXECUTED",
+   "evidence": "backend/tests/besttime (fake clients) via TEST-1000"
+  },
+  {
+   "agent": "T",
+   "testId": "TEST-5000",
+   "purpose": "Dependency audit step of .github/workflows/backend.yml against the locked requirements (no earlier agent ran it)",
+   "command": "git archive 21b66d1 backend .github into /tmp/rova-audit/T/src; in src/backend with a clean environment: uv export --frozen --no-emit-project > req.txt; uvx pip-audit -r req.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940",
+   "environment": "Kiro cloud sandbox, Python 3.12.13, pip-audit 2.10.1, env -i with caches under /tmp/rova-audit/T/; outbound access to the free PyPI advisory service; no database, no backend code executed",
+   "dependencies": [
+    "uv",
+    "network access to the PyPI vulnerability service"
+   ],
+   "testDataSource": "backend/uv.lock at the audited commit",
+   "expected": "No known vulnerabilities apart from the CVE the repository ignores with a documented exception",
+   "actual": "92 pinned packages exported (main and dev groups). No known vulnerabilities found, 1 ignored (CVE-2026-137940). Exit code 0. The 'ingest' dependency group (osmium) is not in the export, as in CI. The result reflects the advisory database on the day of the run.",
+   "status": "PASS",
+   "evidence": "TMP/T/pip_audit.log"
+  },
+  {
+   "agent": "T",
+   "testId": "TEST-5001",
+   "purpose": "Production image and timezone validation workflow (.github/workflows/docker-timezones.yml): build backend/Dockerfile, check tz data, migrate, load timezones, back up and restore venue tables, run the API container",
+   "command": "GitHub Actions workflow docker-timezones (not run)",
+   "environment": "Requires Docker and a PostGIS service container",
+   "dependencies": [
+    "Docker",
+    "timezone-boundary-builder release download"
+   ],
+   "testDataSource": "TEST venues created by backend/scripts/ci/tz_db_checks.py",
+   "expected": "Workflow summary reports ok",
+   "actual": "Not run: Docker is unavailable in this session (ENVIRONMENT_CAPABILITIES.md section 1). No other agent ran it.",
+   "status": "BLOCKED",
+   "evidence": "00-preflight/ENVIRONMENT_CAPABILITIES.md"
+  },
+  {
+   "agent": "T",
+   "testId": "TEST-5002",
+   "purpose": "Repository HTTP smoke test of a demo backend (backend/scripts/smoke_demo_http.sh), which no earlier agent ran",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh T -- bash .agents/tasks/rova-full-stack-audit/T/run_smoke.sh   # alembic upgrade head; app.demo.seed --reset --allow-any-db; uvicorn 127.0.0.1:18440; SMOKE_BASE_URL=... scripts/smoke_demo_http.sh",
+   "environment": "Audit harness: audited snapshot export, disposable PostGIS database rova_audit_t on 127.0.0.1:55440 (dropped after the run), demo mode, providers disabled, per-run keys",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS",
+    "pmtiles (map packages for the last check)"
+   ],
+   "testDataSource": "Repository demo seed without --with-maps",
+   "expected": "All 10 checks print ok and the script exits 0",
+   "actual": "9 checks ok (readyz mode, environment simulated, served contract hash, demo sign-in, demo location authorized, coordinate observations off, trip pass 0 and 2 days rejected, 14 days granted). The 10th check, the ranged map download, could not run: no map package was seeded because pmtiles is not installed, so the script exited 1. This is an environment limit, not a product result.",
+   "status": "BLOCKED",
+   "evidence": "TMP/T/smoke.log"
+  }
+ ]
+}

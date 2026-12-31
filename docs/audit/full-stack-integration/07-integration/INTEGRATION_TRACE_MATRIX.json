@@ -1,0 +1,3162 @@
+{
+ "agent": "G",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "legend": {
+  "layers": [
+   "ui",
+   "viewModel",
+   "repositoryCache",
+   "networkClient",
+   "httpRequest",
+   "routeAuth",
+   "serviceDb",
+   "externalProvider",
+   "serialization",
+   "androidDeserializationMapping",
+   "uiStateRendered",
+   "persistenceRetrieval"
+  ],
+  "layerStatus": [
+   "WORKS",
+   "WORKS WITH DEFECT",
+   "STOPS",
+   "INCOMPLETE",
+   "RETURNS INCORRECT INFORMATION",
+   "DEPENDS ON UNAVAILABLE DATA",
+   "DEPENDS ON UNAVAILABLE INFRASTRUCTURE",
+   "FALLS BACK TO MOCK",
+   "SILENTLY FAILS",
+   "NOT PRESENT",
+   "NOT APPLICABLE",
+   "RUNTIME VERIFIED",
+   "RUNTIME VERIFIED (JVM client stack over HTTP)",
+   "STATICALLY VERIFIED",
+   "BLOCKED"
+  ],
+  "verificationOverall": {
+   "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING": "Real HTTP against the audited server (journey sequence, not a single endpoint) and the production Android network stack and mappers on a JVM against that server. Compose, ViewModels, Room and the device were not run.",
+   "PARTIAL RUNTIME: SERVER ONLY": "Real HTTP journey sequence against the server; Android side read in source only.",
+   "STATIC ONLY": "Source reading only; device steps BLOCKED.",
+   "ABSENCE CONFIRMED AT RUNTIME (404)": "Feature not present: no screen in source and the server has no route."
+  },
+  "note": "No journey is runtime verified end to end: there is no Android SDK, emulator or device (TEST-3516 BLOCKED)."
+ },
+ "counts": {
+  "s17Journeys": 24,
+  "byOutcome": {
+   "WORKS WITH DEFECTS": 17,
+   "DEFERRED": 1,
+   "NOT PRESENT": 2,
+   "WORKS": 2,
+   "BROKEN": 1,
+   "NOT DETERMINED": 1
+  },
+  "byVerification": {
+   "PARTIAL RUNTIME: SERVER ONLY": 8,
+   "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING": 12,
+   "ABSENCE CONFIRMED AT RUNTIME (404)": 2,
+   "STATIC ONLY": 2
+  },
+  "fullyRuntimeVerifiedEndToEnd": 0,
+  "additionalJourneys": 21
+ },
+ "journeys": [
+  {
+   "journey": "JOURNEY-2001",
+   "s17": "S17-01",
+   "name": "First launch, location granted",
+   "features": [
+    "FEAT-001",
+    "FEAT-002",
+    "FEAT-003",
+    "FEAT-004",
+    "FEAT-2000",
+    "FEAT-005"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER ONLY",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "STATICALLY VERIFIED",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "externalProvider/auth configuration",
+    "location": "backend/app/domains/auth/router.py:17-34; backend/app/core/config.py:46",
+    "what": "A live build and backend cannot sign anyone in until Google OAuth client IDs exist on both sides (FINDING-2017, FINDING-509, FINDING-1018). With them, the chain works but the first Explore is empty on a launch database (FINDING-3000, FINDING-3001)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt:127-133",
+     "note": "StartGate: SignIn -> Intro -> Name -> Theme -> Permissions -> Explore. Terms/Privacy not openable (FINDING-502/2005)"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInViewModel.kt; android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt:119-120",
+     "note": "signInWithGoogle(idToken)"
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:115",
+     "note": "AuthService on the auth client (no bearer)"
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "POST /api/v1/auth/google",
+     "note": "then PATCH /me, PATCH /me/preferences, GET /explore?lat&lon (3 decimals)"
+    },
+    {
+     "layer": "routeAuth",
+     "status": "DEPENDS ON UNAVAILABLE INFRASTRUCTURE",
+     "ref": "backend/app/domains/auth/router.py:17-34",
+     "note": "Needs ROVA_GOOGLE_OAUTH_CLIENT_IDS; 503 google_sign_in_not_configured otherwise"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS",
+     "ref": "backend/app/domains/users/router.py:39-56",
+     "note": "user, identity, session rows; is_new_user=true (TEST-3501)"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "DEPENDS ON UNAVAILABLE INFRASTRUCTURE",
+     "ref": "Google JWKS",
+     "note": "Runtime used a synthetic JWKS through the backend test hook"
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": "SignInResponse with tokens and MeDto"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "STATICALLY VERIFIED",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/AccountMappers.kt:50",
+     "note": "decoded in E's TEST-2503"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "DEPENDS ON UNAVAILABLE DATA",
+     "ref": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:104-147",
+     "note": "Explore content empty on a launch DB; destination sections not rendered (FINDING-510)"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "WORKS",
+     "ref": "",
+     "note": "Session tokens stored on device (static); name persists server-side (TEST-3505)"
+    }
+   ],
+   "happyPath": "Synthetic Google token -> 200 is_new_user -> PATCH name/theme 200 -> explore 200 (empty sections with reasons on an empty DB)",
+   "failurePaths": [
+    "Live OAuth client IDs unset -> sign-in impossible (static)",
+    "Placeholder disclosure version -> PUT location-authorization 503 location_disclosure_not_configured (not on the UI path)",
+    "No permission prompt after setup on later screens (FINDING-2012)"
+   ],
+   "persistenceAndRetrieval": "Profile name and theme stored server-side; onboarding flags on device",
+   "findings": [
+    "FINDING-2017",
+    "FINDING-509",
+    "FINDING-1018",
+    "FINDING-502",
+    "FINDING-2005",
+    "FINDING-537",
+    "FINDING-510",
+    "FINDING-3000",
+    "FINDING-3001",
+    "FINDING-3503"
+   ],
+   "tests": [
+    "TEST-3500",
+    "TEST-3501"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json journey S17-01, S17-23"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2002",
+   "s17": "S17-02",
+   "name": "First launch, location denied",
+   "features": [
+    "FEAT-004",
+    "FEAT-2000",
+    "FEAT-2001",
+    "FEAT-005",
+    "FEAT-006"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER ONLY",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "STATICALLY VERIFIED",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "serviceDb (area scoping)",
+    "location": "backend/app/domains/discovery/router.py:57-66,110; backend/app/domains/discovery/service.py:472-478",
+    "what": "After the user picks an area, explore and community footprints search 25 km around the area's point, not the area (FINDING-3502). The choice can never be cleared (FINDING-500/2004)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:104-121",
+     "note": "areaRequired -> 'Choose area' -> SearchRoute(area); Explore hides search and cards meanwhile (FINDING-2010)"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:143-147",
+     "note": "deviceArea() null -> no request is sent (AreaQuery.withPlace(None) == null)"
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt:54-70",
+     "note": "cache key explore/place/<id>"
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /api/v1/explore?place_id=",
+     "note": "Quiet Nearby sends the area's point as lat/lon instead (CommonMappers.kt:202-206)"
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/discovery/router.py:77-110",
+     "note": "optional auth"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "RETURNS INCORRECT INFORMATION",
+     "ref": "backend/app/domains/discovery/service.py:472-478",
+     "note": "place point + radius; TEST-3513: 'South Goa' -> 2 North Goa items, 0 favourites"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "STATICALLY VERIFIED",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/DiscoveryMappers.kt:148",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "Area name shown; hero and favourites may be empty for a district"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "Manual area persisted in DataStore, survives sign-out (FINDING-500)"
+    }
+   ],
+   "happyPath": "No location -> explicit location_not_provided -> user picks 'South Goa' -> content for a 25 km circle around Margao",
+   "failurePaths": [
+    "Quiet Nearby with no origin -> 422 location_required -> areaRequired state",
+    "Explore failure without cache hides all entry points (FINDING-2010)"
+   ],
+   "persistenceAndRetrieval": "Manual area on device only",
+   "findings": [
+    "FINDING-3502",
+    "FINDING-500",
+    "FINDING-2004",
+    "FINDING-2010",
+    "FINDING-2012",
+    "FINDING-501"
+   ],
+   "tests": [
+    "TEST-3500",
+    "TEST-3510",
+    "TEST-3513"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json S17-02",
+    "TMP/G/demo_run.json S17-12"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2003",
+   "s17": "S17-03",
+   "name": "Explore, scroll all sections",
+   "features": [
+    "FEAT-005"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "uiStateRendered",
+    "location": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:184-189 (toHome keeps sections); ExploreScreen renders hero + 3 cards only",
+    "what": "The server returns Nearby Favourites and Discover sections and Android maps them, but no composable renders them (FINDING-510; owner rule per D). There is nothing to scroll."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "INCOMPLETE",
+     "ref": "SCREEN-007",
+     "note": "Hidden Gems hero, Local Awareness, Community Footprints, Refer a Friend cards"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:104-147",
+     "note": "load(); Plus users also loadFeatured() with limit 50 (FINDING-536)"
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt:54-70; android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt:55-73",
+     "note": "network first, cache only on failure (FINDING-522)"
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:187-193",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /api/v1/explore?lat&lon",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/discovery/router.py:77-157",
+     "note": "optional bearer"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS",
+     "ref": "backend/app/domains/discovery/service.py:416-460",
+     "note": "200 nearest, favourites need 3 distinct users (community_min_cohort)"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": "freshness max_age_seconds 300; no Cache-Control/ETag"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/DiscoveryMappers.kt:148-170",
+     "note": "TEST-3508/3515"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "INCOMPLETE",
+     "ref": "",
+     "note": "sections never drawn"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "Demo: 6 favourites, 20 discover items returned and mapped; screen shows hero and cards only",
+   "failurePaths": [
+    "No area -> areaRequired",
+    "Offline without cache -> entry points hidden (FINDING-2010)"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-510",
+    "FINDING-2016",
+    "FINDING-536",
+    "FINDING-522",
+    "FINDING-1506"
+   ],
+   "tests": [
+    "TEST-3510",
+    "TEST-3508",
+    "TEST-3515"
+   ],
+   "evidence": [
+    "TMP/G/demo_run.json result.journeys.explore"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2004",
+   "s17": "S17-04",
+   "name": "Hidden Gems, select destination",
+   "features": [
+    "FEAT-011"
+   ],
+   "launchScope": "DEFERRED",
+   "outcome": "DEFERRED (UNDER DEVELOPMENT - INTENTIONALLY DEFERRED)",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER ONLY",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "STATICALLY VERIFIED",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "n/a",
+    "location": "TMP/hidden-gems/G.md",
+    "what": "Deferred by product decision; not a defect. Observed behaviour recorded in the Hidden Gems note."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "STATICALLY VERIFIED",
+     "ref": "SCREEN-017",
+     "note": "hero tap -> HiddenGemsRoute (Plus) or Plus popup"
+    },
+    {
+     "layer": "viewModel",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /api/v1/explore/hidden-gems?lat&lon&limit=50",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/discovery/router.py:160-181",
+     "note": "free 403 plus_required (runtime); Plus 200 (5 items, demo)"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS",
+     "ref": "backend/app/domains/discovery/service.py:440-441",
+     "note": "hidden_gems_only filter"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "STATICALLY VERIFIED",
+     "ref": "",
+     "note": "E decoded the page (TEST-2503)"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "Plus demo account: 5 gems near the simulated Palolem fix; first gem detail 200",
+   "failurePaths": [
+    "Free user: 403 plus_required -> Plus popup"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-536"
+   ],
+   "tests": [
+    "TEST-3500",
+    "TEST-3510"
+   ],
+   "evidence": [
+    "TMP/hidden-gems/G.md"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2005",
+   "s17": "S17-05",
+   "name": "Local Experiences",
+   "features": [
+    "FEAT-2011"
+   ],
+   "launchScope": "EXCLUDED (product decision pending)",
+   "outcome": "NOT PRESENT",
+   "verification": {
+    "overall": "ABSENCE CONFIRMED AT RUNTIME (404)",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "NOT APPLICABLE",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED (no screen)",
+    "device": "NOT APPLICABLE"
+   },
+   "breakPoint": {
+    "layer": "all",
+    "location": "ROVA_UI/KIRO_LOCAL.md:31 (per D)",
+    "what": "No UI, endpoint or table; GET /api/v1/local-experiences -> 404. Local Awareness is the replacement."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "viewModel",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "n/a",
+   "failurePaths": [
+    "n/a"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-1025",
+    "FINDING-2009"
+   ],
+   "tests": [
+    "TEST-3500"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json S17-05"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2006",
+   "s17": "S17-06",
+   "name": "Quiet Nearby",
+   "features": [
+    "FEAT-006"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "serviceDb + externalProvider (data)",
+    "location": "backend/app/domains/discovery/service.py:447-470; android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:213-216",
+    "what": "The hero needs a Nearby Favourite (3 distinct users saving one place), which a launch database does not have (FINDING-511, FINDING-3001); without a current crowd source every alternative is unverified (FINDING-1002). When data exists: distances from the hero shown as user distances (FINDING-3500), duplicates (FINDING-3501)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt:300-350,509-533",
+     "note": "hero pager, alternatives, favourites; alternative distance unlabelled (FINDING-3500)"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:188-259,262-292,413-441,451-480",
+     "note": "hero = first Nearby Favourite with credited photo; first load fetch=demand; photo fan-out"
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt:91-103",
+     "note": "crowd reads are never cached; explore cached per area"
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:324-332",
+     "note": "destination_id + fetch only (no lat/lon, no limit)"
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /explore, GET /quiet-nearby?destination_id&fetch, GET /destinations/{id} x n",
+     "note": "9 requests (synthetic), 11 (demo)"
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/crowds/router.py:433-539",
+     "note": "optional auth; demand path only if BestTime configured"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "RETURNS INCORRECT INFORMATION",
+     "ref": "backend/app/domains/crowds/quiet.py:53-168; backend/app/domains/crowds/engine.py:311-348",
+     "note": "duplicates not merged (FINDING-3501); relative levels compared across venues (FINDING-1004)"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "DEPENDS ON UNAVAILABLE INFRASTRUCTURE",
+     "ref": "backend/app/domains/crowds/besttime/read.py:96-147",
+     "note": "BestTime off by default; no other current source (FINDING-1002)"
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "QuietAlternative has no photo attribution (FINDING-2500)"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt:159-210",
+     "note": "distance_m mapped as user distance (FINDING-3500)"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "estimated values unqualified on hero/cards (FINDING-513); expiry only on recomposition (FINDING-514)"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": "save toggle uses the wishlist chain (S17-13)"
+    }
+   ],
+   "happyPath": "Synthetic: hero Obs Beach (observed moderate) -> 10 alternatives, verified_quieter/verified_low/unverified; closed places excluded",
+   "failurePaths": [
+    "Empty DB: availability no_candidates -> UiState.Empty dead end (FINDING-2011)",
+    "Explore fails -> failure state, no alternatives request",
+    "quiet-nearby fails -> alternativesStatus UNAVAILABLE"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-3500",
+    "FINDING-3501",
+    "FINDING-1004",
+    "FINDING-2500",
+    "FINDING-511",
+    "FINDING-3001",
+    "FINDING-1002",
+    "FINDING-513",
+    "FINDING-514",
+    "FINDING-524",
+    "FINDING-1010",
+    "FINDING-2011",
+    "FINDING-523",
+    "FINDING-1506"
+   ],
+   "tests": [
+    "TEST-3502",
+    "TEST-3508",
+    "TEST-3510",
+    "TEST-3512",
+    "TEST-3515"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json result.phases.L1.quiet",
+    "TMP/G/demo_run.json result.journeys.quiet"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2007",
+   "s17": "S17-07",
+   "name": "Destination with live crowd",
+   "features": [
+    "FEAT-012",
+    "FEAT-006"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "externalProvider",
+    "location": "backend/app/core/config.py:107; backend/app/domains/crowds/besttime/read.py:96-147",
+    "what": "Live values exist only if BestTime is enabled with keys and budget (off by default, FINDING-1002). With a cached live row the chain is correct: estimated/provider_live -> Live(LOW) + BestTime credit (synthetic, TEST-3503/3508)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS",
+     "ref": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:341-356",
+     "note": "CrowdStatus: Live / Estimated / Predicted label + BestTime credit"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt:42-52,102-115",
+     "note": "crowdDisplay: level only from displayState().currentLevel"
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt:122-142",
+     "note": "cached copy first, then network; crowd keeps its own valid_until"
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:232",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /api/v1/destinations/{id}; Crowd insights: GET /crowds/conditions?destination_id&fetch=demand",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/discovery/router.py:333-344; backend/app/domains/crowds/router.py:145-208",
+     "note": "optional auth; demand allowed anonymously (FINDING-1010)"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS",
+     "ref": "backend/app/domains/crowds/engine.py:311-348",
+     "note": "precedence: operator/demo row, then BestTime live, then contributor sample"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "DEPENDS ON UNAVAILABLE INFRASTRUCTURE",
+     "ref": "backend/app/domains/crowds/besttime/read.py:96-147",
+     "note": "provider disabled in all runs; synthetic cache rows only"
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": "status/basis/source/valid_until/retrieved_at kept; never a default level"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CommonMappers.kt:143-178; android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt:122-140",
+     "note": "TEST-3508/3515"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "expiry re-evaluated only on recomposition (FINDING-514)"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "btlive: estimated/low/provider_live/besttime, relative_busyness 30, confidence null -> Live(LOW); after valid_until -> Unavailable",
+   "failurePaths": [
+    "Demand with provider disabled -> unavailable/provider_disabled",
+    "Predictions for free users -> 403 plus_required"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-1002",
+    "FINDING-1010",
+    "FINDING-524",
+    "FINDING-514",
+    "FINDING-1005",
+    "FINDING-1003"
+   ],
+   "tests": [
+    "TEST-3503",
+    "TEST-3508"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json result.phases.L1.detail.btlive",
+    "TMP/G/kotlin_out/g_live_stack_live.json"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2008",
+   "s17": "S17-08",
+   "name": "Destination with estimated crowd",
+   "features": [
+    "FEAT-012",
+    "FEAT-006"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "externalProvider/data + uiStateRendered",
+    "location": "backend/app/core/config.py:79 (legacy_coordinate_observations_enabled=false)",
+    "what": "No producer of contributor estimates is enabled by default (FINDING-1002). Where an estimate exists the destination page labels it 'Estimated', but the Quiet Nearby hero and cards do not (FINDING-513); demo 'simulated' is never labelled (FINDING-525)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS",
+     "ref": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:341-356",
+     "note": "CrowdStatus: Live / Estimated / Predicted label + BestTime credit"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt:42-52,102-115",
+     "note": "crowdDisplay: level only from displayState().currentLevel"
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt:122-142",
+     "note": "cached copy first, then network; crowd keeps its own valid_until"
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:232",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /api/v1/destinations/{id}; Crowd insights: GET /crowds/conditions?destination_id&fetch=demand",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/discovery/router.py:333-344; backend/app/domains/crowds/router.py:145-208",
+     "note": "optional auth; demand allowed anonymously (FINDING-1010)"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS",
+     "ref": "backend/app/domains/crowds/engine.py:311-348",
+     "note": ""
+    },
+    {
+     "layer": "externalProvider",
+     "status": "DEPENDS ON UNAVAILABLE DATA",
+     "ref": "",
+     "note": "contributor pipeline off; demo uses basis=simulated"
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": "status/basis/source/valid_until/retrieved_at kept; never a default level"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CommonMappers.kt:143-178; android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt:122-140",
+     "note": "TEST-3508/3515"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "expiry re-evaluated only on recomposition (FINDING-514)"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "est: estimated/low/rova_contributor_sample -> Rova(LOW) + 'Estimated'; demo: estimated/simulated -> Rova(level) without a simulated label",
+   "failurePaths": [
+    "Expired -> Unavailable"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-1002",
+    "FINDING-513",
+    "FINDING-525",
+    "FINDING-537"
+   ],
+   "tests": [
+    "TEST-3503",
+    "TEST-3508",
+    "TEST-3515"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json result.phases.L1.detail.est"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2009",
+   "s17": "S17-09",
+   "name": "Destination without crowd",
+   "features": [
+    "FEAT-012"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "none",
+    "location": "",
+    "what": "Unknown, expired, closed and typical-only states all reach the UI as non-current states; nothing becomes low."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS",
+     "ref": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt:341-356",
+     "note": "CrowdStatus: Live / Estimated / Predicted label + BestTime credit"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt:42-52,102-115",
+     "note": "crowdDisplay: level only from displayState().currentLevel"
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt:122-142",
+     "note": "cached copy first, then network; crowd keeps its own valid_until"
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:232",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /api/v1/destinations/{id}; Crowd insights: GET /crowds/conditions?destination_id&fetch=demand",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/discovery/router.py:333-344; backend/app/domains/crowds/router.py:145-208",
+     "note": "optional auth; demand allowed anonymously (FINDING-1010)"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS",
+     "ref": "backend/app/domains/crowds/engine.py:313-319",
+     "note": "no row -> no_recent_data; expired -> stale"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": "status/basis/source/valid_until/retrieved_at kept; never a default level"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CommonMappers.kt:143-178; android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt:122-140",
+     "note": "TEST-3508/3515"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "expiry re-evaluated only on recomposition (FINDING-514)"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "none -> Unavailable(no_recent_data); stale -> Unavailable(stale); typ -> Typical(MODERATE); btclosed -> Closed",
+   "failurePaths": [
+    "valid_until null would stay current forever on Android (FINDING-514); backend never emits it (FINDING-2503)"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-514",
+    "FINDING-2503"
+   ],
+   "tests": [
+    "TEST-3503",
+    "TEST-3508"
+   ],
+   "evidence": [
+    "TMP/G/kotlin_out/g_live_stack_live.json S17-07-09"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2010",
+   "s17": "S17-10",
+   "name": "Quieter alternative",
+   "features": [
+    "FEAT-006",
+    "FEAT-012"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "serviceDb + androidDeserializationMapping",
+    "location": "backend/app/domains/crowds/quiet.py:66-168; android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt:181; android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt:518-520",
+    "what": "Selection is honest about evidence and excludes known-closed places, but compares venue-relative levels across venues (FINDING-1004), returns duplicate places (FINDING-3501) and the card distance is from the hero (FINDING-3500)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt:300-350,509-533",
+     "note": "hero pager, alternatives, favourites; alternative distance unlabelled (FINDING-3500)"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:188-259,262-292,413-441,451-480",
+     "note": "hero = first Nearby Favourite with credited photo; first load fetch=demand; photo fan-out"
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt:91-103",
+     "note": "crowd reads are never cached; explore cached per area"
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:324-332",
+     "note": "destination_id + fetch only (no lat/lon, no limit)"
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /explore, GET /quiet-nearby?destination_id&fetch, GET /destinations/{id} x n",
+     "note": "9 requests (synthetic), 11 (demo)"
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/crowds/router.py:433-539",
+     "note": "optional auth; demand path only if BestTime configured"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "RETURNS INCORRECT INFORMATION",
+     "ref": "backend/app/domains/crowds/quiet.py:53-168; backend/app/domains/crowds/engine.py:311-348",
+     "note": "duplicates not merged (FINDING-3501); relative levels compared across venues (FINDING-1004)"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "DEPENDS ON UNAVAILABLE INFRASTRUCTURE",
+     "ref": "backend/app/domains/crowds/besttime/read.py:96-147",
+     "note": "BestTime off by default; no other current source (FINDING-1002)"
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "QuietAlternative has no photo attribution (FINDING-2500)"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt:159-210",
+     "note": "distance_m mapped as user distance (FINDING-3500)"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "estimated values unqualified on hero/cards (FINDING-513); expiry only on recomposition (FINDING-514)"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": "save toggle uses the wishlist chain (S17-13)"
+    }
+   ],
+   "happyPath": "Tap alternative -> DestinationRoute -> GET /destinations/{id} (same chain as S17-07..09)",
+   "failurePaths": [
+    "Alternative evidence expires -> label downgraded to UNVERIFIED only when the item is re-mapped (QuietNearbyViewModel.kt:75-79)",
+    "No timezone on a destination -> 'verified' hours cannot exclude it when closed (TEST-3502; depends on FINDING-1518 load order)"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-3500",
+    "FINDING-3501",
+    "FINDING-1004",
+    "FINDING-1006",
+    "FINDING-1512",
+    "FINDING-2500",
+    "FINDING-513"
+   ],
+   "tests": [
+    "TEST-3502",
+    "TEST-3512",
+    "TEST-3508"
+   ],
+   "evidence": [
+    "TMP/G/demo_run.json result.journeys.sweep"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2011",
+   "s17": "S17-11",
+   "name": "Search",
+   "features": [
+    "FEAT-008"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "serviceDb (pagination)",
+    "location": "backend/app/domains/discovery/router.py:347-398",
+    "what": "Load-more repeats results (4 of 20, FINDING-1012); 81-100 character queries are refused (FINDING-528); errors have no retry (FINDING-529)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS WITH DEFECT",
+     "ref": "SCREEN-010",
+     "note": "no suggestions, filters or sorting (FEAT-2012 not present)"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt:84-105",
+     "note": "first page cached by hash"
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:236-243",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /api/v1/search?q&lat&lon&type&cursor",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/discovery/router.py:347-398",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS WITH DEFECT",
+     "ref": "backend/app/domains/discovery/service.py:481",
+     "note": "trigram over names; no alt names (FINDING-1517)"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "",
+     "note": "8 raw / 8 mapped (TEST-3508)"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "STATICALLY VERIFIED",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "q=beach -> 20 results -> load more -> 20 with 4 repeats",
+   "failurePaths": [
+    "81 chars -> 422 validation_failed"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-1012",
+    "FINDING-528",
+    "FINDING-529",
+    "FINDING-1517",
+    "FINDING-1026"
+   ],
+   "tests": [
+    "TEST-3514",
+    "TEST-3508"
+   ],
+   "evidence": [
+    "TMP/G/demo_run.json S17-11"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2012",
+   "s17": "S17-12",
+   "name": "Filters and changing locations",
+   "features": [
+    "FEAT-2001",
+    "FEAT-2012",
+    "FEAT-009",
+    "FEAT-010"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER ONLY",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "STATICALLY VERIFIED",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "serviceDb (area scoping)",
+    "location": "backend/app/domains/discovery/router.py:57-66; backend/app/domains/engagement/router.py:393-397; backend/app/domains/discovery/local_awareness.py:160-173",
+    "what": "Changing to a chosen area gives different scopes per endpoint and includes places outside the area (FINDING-3502); no destination filters exist; the manual area cannot be cleared (FINDING-2004)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "INCOMPLETE",
+     "ref": "SCREEN-010 (area purpose)",
+     "note": "area picker only; no destination filters"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:87-89",
+     "note": "areaSelection flow re-loads every tab"
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /search?type=place, /explore?place_id, /local-awareness?place_id, /footprints/community?place_id, /quiet-nearby?lat&lon",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "RETURNS INCORRECT INFORMATION",
+     "ref": "backend/app/domains/discovery/service.py:472-478",
+     "note": "point + radius vs boundary"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "STATICALLY VERIFIED",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "manual area persists across sign-out (FINDING-500)"
+    }
+   ],
+   "happyPath": "Pick 'South Goa' -> explore 20 discover items (2 in North Goa), 0 favourites; Local Awareness 2 tips inside the boundary",
+   "failurePaths": [
+    "Unknown category on /destinations -> 422",
+    "bbox wider than 180 degrees accepted (FINDING-1516)"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-3502",
+    "FINDING-2004",
+    "FINDING-500",
+    "FINDING-1023",
+    "FINDING-1516"
+   ],
+   "tests": [
+    "TEST-3513",
+    "TEST-3510"
+   ],
+   "evidence": [
+    "TMP/G/demo_run.json S17-12"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2013",
+   "s17": "S17-13",
+   "name": "Save and reopen destination",
+   "features": [
+    "FEAT-015",
+    "FEAT-012"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "serviceDb (pagination) -> repositoryCache (sync)",
+    "location": "backend/app/domains/engagement/router.py:72-110; android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt:176-228",
+    "what": "With more than 100 saves, page 2 of GET /wishlist returns 500 (FINDING-1000), fetchAll returns the failure and pullChanges applies nothing: a new device never receives the user's saves."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS",
+     "ref": "SCREEN-018 bookmark; SCREEN-029",
+     "note": "optimistic toggle with rollback"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt:117-139; android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistViewModel.kt",
+     "note": "saved rows show no crowd or distance (FINDING-516)"
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt:79-89,176-228",
+     "note": "Room + pending_mutations; sync on trigger; not synced after sign-in until a list opens (FINDING-517)"
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:381-389",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "PUT /wishlist/{id}; GET /wishlist?since&limit=100&cursor; DELETE",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/engagement/router.py:72-160",
+     "note": "bearer required"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "STOPS",
+     "ref": "",
+     "note": "page 2 -> 500 for >100 saves (TEST-3511)"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": "items carry crowd objects that Android discards"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "",
+     "note": "WishlistPageDto.toDomain (TEST-3508/3515)"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "WORKS",
+     "ref": "",
+     "note": "save survives API restart; delta tombstone after delete (TEST-3504)"
+    }
+   ],
+   "happyPath": "PUT 200 -> detail in_wishlist=true -> restart -> GET since contains the save -> DELETE 204 -> tombstone",
+   "failurePaths": [
+    "101 saves -> page 2 HTTP 500 -> whole sync fails (TEST-3511)",
+    "Destination deactivated -> entry with destination=null (FINDING-1028)",
+    "Signed out -> SessionExpired, nothing recorded"
+   ],
+   "persistenceAndRetrieval": "Server rows persist across API restart; Room is the device source of truth",
+   "findings": [
+    "FINDING-1000",
+    "FINDING-516",
+    "FINDING-517",
+    "FINDING-1028",
+    "FINDING-1508"
+   ],
+   "tests": [
+    "TEST-3504",
+    "TEST-3511",
+    "TEST-3508"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json S17-13",
+    "TMP/G/demo_run.json S17-13"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2014",
+   "s17": "S17-14",
+   "name": "Community Footprints",
+   "features": [
+    "FEAT-010"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "uiStateRendered + content",
+    "location": "SCREEN-014 (no report control); FINDING-3001",
+    "what": "The chain works end to end on the server (create, share, read anonymously, react, persist), but the feed is empty at launch and cannot be seeded truthfully (FINDING-3001), shared items cannot be reported from the app (FINDING-539), and My Footprints breaks on page 2 and after a destination is deactivated (FINDING-1000, FINDING-1001)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS WITH DEFECT",
+     "ref": "SCREEN-013/014/015",
+     "note": ""
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "CommunityFootprintsViewModel",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt:195-215",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:399-450",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /footprints/community?lat&lon|place_id&sort&limit=100; PUT reactions; POST /footprints",
+     "note": "consent sent with 'pending-b13' (FINDING-503)"
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/engagement/router.py:226-279,361-453",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS",
+     "ref": "",
+     "note": "verified within radius + accuracy, 30 min; anonymous feed"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "photo URLs built from ROVA_API_BASE_URL (FINDING-2502)"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "",
+     "note": "community page decoded (TEST-3508/3515)"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "owner's pending photos fail to load (FINDING-512)"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "WORKS",
+     "ref": "",
+     "note": "footprint and reaction count persist across restart (TEST-3506)"
+    }
+   ],
+   "happyPath": "Create verified shared footprint -> visible to another user -> reaction counted once -> persists after restart",
+   "failurePaths": [
+    "Unverified fix + share -> 422 location_not_verified",
+    "No consent -> 403 consent_required",
+    "My footprints page 2 -> 500 (FINDING-1000)"
+   ],
+   "persistenceAndRetrieval": "footprints, footprint_reactions rows; verified after restart",
+   "findings": [
+    "FINDING-539",
+    "FINDING-2006",
+    "FINDING-3001",
+    "FINDING-1000",
+    "FINDING-1001",
+    "FINDING-1500",
+    "FINDING-512",
+    "FINDING-503",
+    "FINDING-2502",
+    "FINDING-1008"
+   ],
+   "tests": [
+    "TEST-3506",
+    "TEST-3508",
+    "TEST-3510"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json S17-14"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2015",
+   "s17": "S17-15",
+   "name": "Community profile and post",
+   "features": [
+    "FEAT-2010"
+   ],
+   "launchScope": "UNKNOWN",
+   "outcome": "NOT PRESENT",
+   "verification": {
+    "overall": "ABSENCE CONFIRMED AT RUNTIME (404)",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "NOT APPLICABLE",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED (no screen)",
+    "device": "NOT APPLICABLE"
+   },
+   "breakPoint": {
+    "layer": "all",
+    "location": "no route, screen or table",
+    "what": "GET /api/v1/users/{id} and /api/v1/posts -> 404; footprints are anonymous. Blocks the planned ~100 profiles (Workflow 2 decision PD-1)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "viewModel",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "n/a",
+   "failurePaths": [
+    "n/a"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-508",
+    "FINDING-1015",
+    "FINDING-1502",
+    "FINDING-2008"
+   ],
+   "tests": [
+    "TEST-3500"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json S17-15"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2016",
+   "s17": "S17-16",
+   "name": "Refer a Friend",
+   "features": [
+    "FEAT-021",
+    "FEAT-2009"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "BROKEN",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER ONLY",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "STATICALLY VERIFIED",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "ui",
+    "location": "SCREEN-040..042; applyReferralCode declared at Services.kt:542 with no caller",
+    "what": "Only approved creators get a code and no screen lets the friend enter it. The backend accepts a creator's code from a newcomer (201, demo), so the break is on Android and in programme gating (terms unpublished in live: 503)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "STOPS",
+     "ref": "SCREEN-040",
+     "note": "'Refer a Friend' opens the Creator Programme application (FINDING-2003)"
+    },
+    {
+     "layer": "viewModel",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /creators/me; POST /creators/applications; POST /creators/referrals",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/creators/router.py:166-279",
+     "note": "live: application 503 creator_terms_not_published"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS",
+     "ref": "",
+     "note": "demo: code applied 201"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "creator referrals page 2 -> 500 (FINDING-1000)"
+    }
+   ],
+   "happyPath": "Demo creator shares code -> newcomer applies it through the API -> 201 (no Android path)",
+   "failurePaths": [
+    "Live: application refused until terms are published",
+    "Normal user: no code"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-504",
+    "FINDING-2002",
+    "FINDING-2003",
+    "FINDING-1024",
+    "FINDING-1000",
+    "FINDING-2504"
+   ],
+   "tests": [
+    "TEST-3500",
+    "TEST-3510"
+   ],
+   "evidence": [
+    "TMP/G/demo_run.json S17-16"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2017",
+   "s17": "S17-17",
+   "name": "Edit profile",
+   "features": [
+    "FEAT-014"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER ONLY",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "STATICALLY VERIFIED",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "none",
+    "location": "",
+    "what": "Display name only, by design of the current schema; persisted across API restart."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS",
+     "ref": "SCREEN-027",
+     "note": ""
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/profile/src/main/kotlin/com/rova/feature/profile/EditProfileViewModel.kt",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt:87,169",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "WORKS",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:166",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "PATCH /api/v1/me",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS",
+     "ref": "backend/app/domains/users/router.py:39-56",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS",
+     "ref": "",
+     "note": "users.display_name"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "STATICALLY VERIFIED",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "STATICALLY VERIFIED",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "WORKS",
+     "ref": "",
+     "note": "after restart GET /me returns the new name (TEST-3505)"
+    }
+   ],
+   "happyPath": "PATCH name -> 200 -> restart -> GET /me shows it",
+   "failurePaths": [
+    "Empty name -> 422 string_too_short",
+    "avatar/bio fields ignored (do not exist)"
+   ],
+   "persistenceAndRetrieval": "users row",
+   "findings": [
+    "FINDING-1015",
+    "FINDING-1502"
+   ],
+   "tests": [
+    "TEST-3505"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json S17-17"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2018",
+   "s17": "S17-18",
+   "name": "Pull-to-refresh with valid cache",
+   "features": [
+    "FEAT-2008",
+    "FEAT-005",
+    "FEAT-006"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER ONLY",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "STATICALLY VERIFIED",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "viewModel/repositoryCache",
+    "location": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:183-185; android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt:55-73",
+    "what": "Refresh always goes to the network (no conditional request; server sends no Cache-Control or ETag) and Quiet Nearby refresh re-sends fetch=demand, which can spend provider credits once enabled (FINDING-524)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "WORKS WITH DEFECT",
+     "ref": "Explore and Quiet Nearby only",
+     "note": "other lists have no pull-to-refresh (FINDING-521)"
+    },
+    {
+     "layer": "viewModel",
+     "status": "WORKS",
+     "ref": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:97-99; android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:183-185",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "WORKS WITH DEFECT",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt:55-73",
+     "note": "network first; content kept on failure"
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "WORKS",
+     "ref": "GET /explore; GET /quiet-nearby?fetch=demand",
+     "note": "two identical explores both 200, new generated_at"
+    },
+    {
+     "layer": "routeAuth",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": "freshness.max_age_seconds 300, stale_after = generated_at + 300 s"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "Second identical GET /explore -> 200 full body",
+   "failurePaths": [
+    "Refresh offline -> cached copy served as stale"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-524",
+    "FINDING-521",
+    "FINDING-522"
+   ],
+   "tests": [
+    "TEST-3500",
+    "TEST-3510"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json S17-18"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2019",
+   "s17": "S17-19",
+   "name": "Switching bottom tabs repeatedly",
+   "features": [
+    "FEAT-001",
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-007"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "NOT DETERMINED (needs a device)",
+   "verification": {
+    "overall": "STATIC ONLY",
+    "server": "NOT APPLICABLE",
+    "androidNetworkAndMapping": "NOT APPLICABLE",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "device",
+    "location": "android/app/src/main/kotlin/com/rova/app/ui/RovaAppShell.kt:239-246",
+    "what": "saveState/restoreState keeps ViewModels; later Quiet Nearby reloads use fetch=cache (QuietNearbyViewModel.kt:155). Smoothness and request counts need a device (Agent H)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "BLOCKED",
+     "ref": "",
+     "note": "no device"
+    },
+    {
+     "layer": "viewModel",
+     "status": "STATICALLY VERIFIED",
+     "ref": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:153-157",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "static only",
+   "failurePaths": [
+    "n/a"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-522",
+    "FINDING-523"
+   ],
+   "tests": [
+    "TEST-3516"
+   ],
+   "evidence": [
+    "RUNTIME_TEST_RESULTS.md section 6"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2020",
+   "s17": "S17-20",
+   "name": "Returning after backgrounding",
+   "features": [
+    "FEAT-2008",
+    "FEAT-006",
+    "FEAT-012"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "STATIC ONLY",
+    "server": "NOT APPLICABLE",
+    "androidNetworkAndMapping": "NOT APPLICABLE",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "uiStateRendered",
+    "location": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt:122-140; FINDING-514",
+    "what": "Crowd expiry is checked only on recomposition and no screen except map discovery refreshes on resume, so a value can stay 'current' after it expires (FINDING-514). Device behaviour not run."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "BLOCKED",
+     "ref": "",
+     "note": "no device"
+    },
+    {
+     "layer": "viewModel",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "static only",
+   "failurePaths": [
+    "Process death loses drafts (FINDING-532)"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-514",
+    "FINDING-521",
+    "FINDING-532",
+    "FINDING-526",
+    "FINDING-519"
+   ],
+   "tests": [
+    "TEST-3516"
+   ],
+   "evidence": []
+  },
+  {
+   "journey": "JOURNEY-2021",
+   "s17": "S17-21",
+   "name": "Unreliable connectivity",
+   "features": [
+    "FEAT-2008"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "uiStateRendered",
+    "location": "FINDING-2010",
+    "what": "IOException -> RovaError.Offline and cached copies served as stale work (runtime on JVM); Explore without a cache hides its entry points; crowd data is never cached, so it is unavailable offline (by design)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "viewModel",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "STATICALLY VERIFIED",
+     "ref": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt:193-197",
+     "note": "Offline, 5xx, 429 -> cached copy as stale"
+    },
+    {
+     "layer": "networkClient",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt:72-73",
+     "note": "closed port -> Failure(Offline)"
+    },
+    {
+     "layer": "httpRequest",
+     "status": "RUNTIME VERIFIED",
+     "ref": "",
+     "note": "API stopped -> ConnectError"
+    },
+    {
+     "layer": "routeAuth",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "offline banner; Explore entry points hidden without cache"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "Server down -> Offline -> cached Explore/destination shown with 'as of'",
+   "failurePaths": [
+    "No cache -> Offline state without content"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-2010",
+    "FINDING-534",
+    "FINDING-535",
+    "FINDING-529",
+    "FINDING-515"
+   ],
+   "tests": [
+    "TEST-3509",
+    "TEST-3508",
+    "TEST-3516"
+   ],
+   "evidence": [
+    "TMP/G/kotlin_out/g_live_stack_live.json S17-21"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2022",
+   "s17": "S17-22",
+   "name": "Continuing after auth expires",
+   "features": [
+    "FEAT-2003"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "routeAuth (refresh rotation)",
+    "location": "backend/app/domains/auth/service.py:108",
+    "what": "Expired access token -> one refresh -> retry works across the stack. A refresh retried after a lost response is treated as reuse and revokes the session, signing the user out (FINDING-1019)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "viewModel",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/auth/TokenRefreshAuthenticator.kt:44-131",
+     "note": "single-flight refresh, 1 refresh call, retry 200"
+    },
+    {
+     "layer": "httpRequest",
+     "status": "RUNTIME VERIFIED",
+     "ref": "POST /api/v1/auth/refresh",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "WORKS WITH DEFECT",
+     "ref": "backend/app/core/security.py:61; backend/app/core/deps.py:65",
+     "note": "token_expired vs session_revoked"
+    },
+    {
+     "layer": "serviceDb",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt:120-125",
+     "note": "other 401 -> SessionExpired (1 revocation)"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "STATICALLY VERIFIED",
+     "ref": "android/app/src/main/kotlin/com/rova/app/ui/RovaAppShell.kt:127-133",
+     "note": "snackbar -> SignInRoute, back stack cleared"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "Expired token -> 401 token_expired -> refresh 200 -> retry 200 (Kotlin client against the real server)",
+   "failurePaths": [
+    "Reused refresh token -> refresh_token_reused -> new token session_revoked",
+    "After logout -> session_revoked"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-1019",
+    "FINDING-2504"
+   ],
+   "tests": [
+    "TEST-3507",
+    "TEST-3508",
+    "TEST-3515"
+   ],
+   "evidence": [
+    "TMP/G/kotlin_out/g_live_stack_live.json S17-22"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2023",
+   "s17": "S17-23",
+   "name": "Fresh unpopulated database",
+   "features": [
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-008",
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-007"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS (empty experience)",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER ONLY",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "STATICALLY VERIFIED",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "content",
+    "location": "FINDING-1518, FINDING-3000, FINDING-3001",
+    "what": "Every surface answers with an explicit empty or unavailable reason; nothing is invented and nothing errors. The app is empty, and Quiet Nearby's empty state is a dead end (FINDING-2011)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "viewModel",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "DEPENDS ON UNAVAILABLE DATA",
+     "ref": "",
+     "note": "0 destinations, 0 places"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "WORKS",
+     "ref": "",
+     "note": "availability reasons present"
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "DEPENDS ON UNAVAILABLE DATA",
+     "ref": "",
+     "note": "empty states"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "25 requests, 0 unexpected statuses (TEST-3500)",
+   "failurePaths": [
+    "n/a"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-1518",
+    "FINDING-3000",
+    "FINDING-3001",
+    "FINDING-3003",
+    "FINDING-2011",
+    "FINDING-2010"
+   ],
+   "tests": [
+    "TEST-3500"
+   ],
+   "evidence": [
+    "TMP/G/live_run.json S17-23"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2024",
+   "s17": "S17-24",
+   "name": "Representative populated fixtures",
+   "features": [
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-008",
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-015",
+    "FEAT-016",
+    "FEAT-021"
+   ],
+   "launchScope": "LAUNCH",
+   "outcome": "WORKS WITH DEFECTS",
+   "verification": {
+    "overall": "PARTIAL RUNTIME: SERVER + ANDROID NETWORK/MAPPING",
+    "server": "RUNTIME VERIFIED",
+    "androidNetworkAndMapping": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+    "androidUiViewModelRoom": "STATICALLY VERIFIED",
+    "device": "BLOCKED"
+   },
+   "breakPoint": {
+    "layer": "content + uiStateRendered",
+    "location": "FINDING-525, FINDING-3000",
+    "what": "With the repository's demo fixture every launch surface returns content. Android draws no demo or simulated label (FINDING-525). Production has no equivalent content yet (75 of 301 demo destinations have a credited photo)."
+   },
+   "chain": [
+    {
+     "layer": "ui",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "viewModel",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "repositoryCache",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "networkClient",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "httpRequest",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "routeAuth",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serviceDb",
+     "status": "WORKS",
+     "ref": "",
+     "note": "303 destinations, 137 seeded with simulated crowd history (55 with a current level when queried), 52 footprints, 13 tips"
+    },
+    {
+     "layer": "externalProvider",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "serialization",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    },
+    {
+     "layer": "androidDeserializationMapping",
+     "status": "RUNTIME VERIFIED (JVM client stack over HTTP)",
+     "ref": "",
+     "note": "TEST-3515"
+    },
+    {
+     "layer": "uiStateRendered",
+     "status": "WORKS WITH DEFECT",
+     "ref": "",
+     "note": "simulated data unlabelled"
+    },
+    {
+     "layer": "persistenceRetrieval",
+     "status": "NOT APPLICABLE",
+     "ref": "",
+     "note": ""
+    }
+   ],
+   "happyPath": "All tabs populated in demo mode",
+   "failurePaths": [
+    "Offline Maps empty without --with-maps packages (FINDING-3003)"
+   ],
+   "persistenceAndRetrieval": "n/a",
+   "findings": [
+    "FINDING-525",
+    "FINDING-3000",
+    "FINDING-3003",
+    "FINDING-3501",
+    "FINDING-3502"
+   ],
+   "tests": [
+    "TEST-3510",
+    "TEST-3512",
+    "TEST-3515"
+   ],
+   "evidence": [
+    "TMP/G/demo_run.json"
+   ]
+  }
+ ],
+ "additionalJourneys": [
+  {
+   "journey": "JOURNEY-2025",
+   "s17": null,
+   "name": "Sign in with Google",
+   "outcome": "WORKS WITH DEFECTS",
+   "tracedByG": "server runtime (synthetic JWKS)",
+   "findings": [
+    "FINDING-2017",
+    "FINDING-2005"
+   ],
+   "tests": [
+    "TEST-3501"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2026",
+   "s17": null,
+   "name": "Intro and setup",
+   "outcome": "WORKS",
+   "tracedByG": "server PATCHes runtime; UI static (D)",
+   "findings": [
+    "FINDING-537"
+   ],
+   "tests": [
+    "TEST-3501"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2027",
+   "s17": null,
+   "name": "Session restore on relaunch",
+   "outcome": "NOT TRACED BY G (static in D)",
+   "tracedByG": "no",
+   "findings": [],
+   "tests": []
+  },
+  {
+   "journey": "JOURNEY-2028",
+   "s17": null,
+   "name": "Sign out and switch account",
+   "outcome": "WORKS WITH DEFECTS",
+   "tracedByG": "server logout runtime",
+   "findings": [
+    "FINDING-500"
+   ],
+   "tests": [
+    "TEST-3507"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2029",
+   "s17": null,
+   "name": "Export data and delete account",
+   "outcome": "NOT TRACED BY G (Agent I scope)",
+   "tracedByG": "no",
+   "findings": [
+    "FINDING-1009",
+    "FINDING-1509"
+   ],
+   "tests": []
+  },
+  {
+   "journey": "JOURNEY-2030",
+   "s17": null,
+   "name": "Local Awareness tip",
+   "outcome": "WORKS WITH DEFECTS",
+   "tracedByG": "reads runtime (empty and demo); posting not run",
+   "findings": [
+    "FINDING-1023",
+    "FINDING-503"
+   ],
+   "tests": [
+    "TEST-3500",
+    "TEST-3510"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2031",
+   "s17": null,
+   "name": "Leave, edit and delete a footprint",
+   "outcome": "WORKS WITH DEFECTS",
+   "tracedByG": "create runtime; edit/delete not run",
+   "findings": [
+    "FINDING-1001",
+    "FINDING-1500",
+    "FINDING-1511"
+   ],
+   "tests": [
+    "TEST-3506"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2032",
+   "s17": null,
+   "name": "Points wallet and redemption",
+   "outcome": "NOT TRACED BY G",
+   "tracedByG": "no",
+   "findings": [],
+   "tests": []
+  },
+  {
+   "journey": "JOURNEY-2033",
+   "s17": null,
+   "name": "Offline region download and view",
+   "outcome": "DEPENDS ON UNAVAILABLE DATA",
+   "tracedByG": "regions list runtime: 0 regions without operator-built packages",
+   "findings": [
+    "FINDING-3003",
+    "FINDING-506"
+   ],
+   "tests": [
+    "TEST-3500",
+    "TEST-3510"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2034",
+   "s17": null,
+   "name": "Buy, restore, manage Plus",
+   "outcome": "DEPENDS ON UNAVAILABLE INFRASTRUCTURE",
+   "tracedByG": "plans runtime: purchasable=false in live",
+   "findings": [
+    "FINDING-507",
+    "FINDING-2000",
+    "FINDING-2001"
+   ],
+   "tests": [
+    "TEST-3500"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2035",
+   "s17": null,
+   "name": "Creator Programme",
+   "outcome": "BROKEN in live (terms unpublished)",
+   "tracedByG": "application runtime: 503 creator_terms_not_published",
+   "findings": [
+    "FINDING-1024",
+    "FINDING-2003"
+   ],
+   "tests": [
+    "TEST-3500"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2036",
+   "s17": null,
+   "name": "Notifications and crowd alerts",
+   "outcome": "WORKS WITH DEFECTS",
+   "tracedByG": "inbox read runtime (demo)",
+   "findings": [
+    "FINDING-505",
+    "FINDING-2007",
+    "FINDING-1005"
+   ],
+   "tests": [
+    "TEST-3510"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2037",
+   "s17": null,
+   "name": "rova:// deep link",
+   "outcome": "WORKS WITH DEFECTS (static)",
+   "tracedByG": "no",
+   "findings": [
+    "FINDING-526",
+    "FINDING-2014"
+   ],
+   "tests": []
+  },
+  {
+   "journey": "JOURNEY-2038",
+   "s17": null,
+   "name": "Theme, appearance, replay intro",
+   "outcome": "NOT TRACED BY G",
+   "tracedByG": "no",
+   "findings": [
+    "FINDING-518"
+   ],
+   "tests": []
+  },
+  {
+   "journey": "JOURNEY-2039",
+   "s17": null,
+   "name": "Support and licences",
+   "outcome": "WORKS WITH DEFECTS",
+   "tracedByG": "contact runtime: null addresses in live",
+   "findings": [
+    "FINDING-2013",
+    "FINDING-1521"
+   ],
+   "tests": [
+    "TEST-3500"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2040",
+   "s17": null,
+   "name": "Change area and return to device location",
+   "outcome": "BROKEN",
+   "tracedByG": "area scope runtime",
+   "findings": [
+    "FINDING-2004",
+    "FINDING-3502"
+   ],
+   "tests": [
+    "TEST-3513"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2041",
+   "s17": null,
+   "name": "Opt in to venue crowd contribution",
+   "outcome": "DEPENDS ON UNAVAILABLE INFRASTRUCTURE",
+   "tracedByG": "PUT location-authorization runtime: 503 without a disclosure version",
+   "findings": [
+    "FINDING-1018",
+    "FINDING-537"
+   ],
+   "tests": [
+    "TEST-3500"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2042",
+   "s17": null,
+   "name": "Navigate to a destination",
+   "outcome": "WORKS (static)",
+   "tracedByG": "no",
+   "findings": [],
+   "tests": []
+  },
+  {
+   "journey": "JOURNEY-2043",
+   "s17": null,
+   "name": "View destination on the crowd map",
+   "outcome": "DEPENDS ON UNAVAILABLE INFRASTRUCTURE (map style URL)",
+   "tracedByG": "viewport list runtime",
+   "findings": [
+    "FINDING-534"
+   ],
+   "tests": [
+    "TEST-3500"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2044",
+   "s17": null,
+   "name": "Enter a referral code",
+   "outcome": "BROKEN",
+   "tracedByG": "backend accepts code (201, demo)",
+   "findings": [
+    "FINDING-2002"
+   ],
+   "tests": [
+    "TEST-3510"
+   ]
+  },
+  {
+   "journey": "JOURNEY-2045",
+   "s17": null,
+   "name": "Report community content",
+   "outcome": "BROKEN for footprints",
+   "tracedByG": "footprint flag endpoint runtime 204; no Android control",
+   "findings": [
+    "FINDING-539",
+    "FINDING-2006"
+   ],
+   "tests": [
+    "TEST-3506"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,352 @@
+{
+ "agent": "G",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "findings": [
+  {
+   "id": "FINDING-3500",
+   "title": "Quiet Nearby shows each alternative's distance from the hero place as if it were the user's distance",
+   "affectedFeature": [
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-06",
+    "S17-10",
+    "JOURNEY-2006",
+    "JOURNEY-2010"
+   ],
+   "layer": [
+    "android-ui",
+    "android-logic",
+    "contract",
+    "backend-api"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+    "backend/app/domains/crowds/quiet.py",
+    "backend/app/domains/crowds/router.py",
+    "android/feature/quietnearby/src/main/res/values/strings.xml"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+     "start": 518,
+     "end": 520
+    },
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt",
+     "start": 159,
+     "end": 190
+    },
+    {
+     "path": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+     "start": 174,
+     "end": 177
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+     "start": 91,
+     "end": 103
+    },
+    {
+     "path": "backend/app/domains/crowds/quiet.py",
+     "start": 53,
+     "end": 57
+    },
+    {
+     "path": "backend/app/domains/crowds/quiet.py",
+     "start": 150,
+     "end": 160
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 452,
+     "end": 467
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/res/values/strings.xml",
+     "start": 31,
+     "end": 32
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 66,
+     "end": 69
+    }
+   ],
+   "symbol": [
+    "AlternativeCard",
+    "QuietAlternativeDto.toDomainOrNull",
+    "AlternativeItem.distanceMeters",
+    "NetworkCrowdRepository.quietNearby",
+    "quiet.rank",
+    "quiet_nearby"
+   ],
+   "expectedBehaviour": "A distance on an alternative card either is the distance from the user, or says what it is measured from ('2.3 km from Agonda Beach'). The model comment on AlternativeItem.distanceMeters says 'from the user's permitted location, when the request carried one'.",
+   "observedBehaviour": "When Quiet Nearby has a hero, Android requests GET /quiet-nearby?destination_id=<hero>&fetch=... with no lat/lon (CrowdRepositories.kt:91-103). The server then uses the hero's point as the search origin, so distance_m equals distance_from_origin_m for every alternative. TEST-3502 (synthetic live fixtures): 10 of 10 alternatives had distance_m == distance_from_origin_m. TEST-3512 (55 demo origins, 542 alternatives): 0 exceptions. The Android mapper copies distance_m into DestinationSummary.distanceMeters (CrowdMappers.kt:181; TEST-3508/3515 decoded the same values on the JVM client stack), and AlternativeCard prints distanceMeters as a bare '%1$s km' before it ever reaches the existing 'km from <hero>' string (QuietNearbyScreen.kt:518-520). Demo run (TEST-3510, simulated Palolem fix 15.009,74.023; hero Agonda Beach 5.6 km away): Cola Beach shown '2.3 km' is 7.9 km from the user; Honeymoon Beach '2.7 km' is 3.2 km; Firefly beach '3.6 km' is 2.0 km. The hero line on the same screen shows the user's distance (5.6 km), so two different references appear with the same unlabelled format.",
+   "rootCause": "The contract field distance_m means 'distance from the request origin'. The Android client sends the hero as the origin but treats distance_m as the distance from the user, and the 'from <reference>' path only runs when distance_m is null, which never happens for this request.",
+   "userImpact": "Quieter alternatives can look closer (or further) than they are. A user deciding whether to switch places on the strength of '2.3 km' may face a trip three times longer.",
+   "technicalImpact": "Contract field semantics differ between server and client; the qn_distance_from string is dead for the hero path.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-3502",
+    "TEST-3508",
+    "TEST-3510",
+    "TEST-3512",
+    "TEST-3515",
+    "FINDING-1029"
+   ],
+   "recommendedResolution": "Android only, no contract change: when the request used destination_id, render distance_from_origin_m with the existing qn_distance_from string ('2.3 km from Agonda Beach') and do not map distance_m to distanceMeters; keep 'X km' for point (lat/lon) requests.",
+   "alternativeResolution": "Additive contract change: let GET /quiet-nearby accept the rounded user lat/lon together with destination_id and return distance_m from the user and distance_from_origin_m from the hero.",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Unit test on QuietAlternative.toItem / AlternativeCard text for a destination_id response: label says 'from <hero>'",
+    "Contract test: destination_id request returns distance_m == distance_from_origin_m (documents the meaning)"
+   ],
+   "acceptanceCriteria": [
+    "No alternative card shows a bare distance that is not measured from the user",
+    "Demo run: Cola Beach card reads '2.3 km from Agonda Beach' (or 7.9 km if the user point is sent)"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "G",
+     "change": "created",
+     "reason": "Phase 3 end-to-end trace of S17-06/S17-10 (runtime)"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-3501",
+   "title": "Duplicate destination records are offered as separate quieter alternatives, sometimes twice in the three cards shown",
+   "affectedFeature": [
+    "FEAT-006",
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-06",
+    "S17-10",
+    "S17-24"
+   ],
+   "layer": [
+    "backend-service",
+    "database",
+    "content"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/quiet.py",
+    "backend/app/domains/discovery/service.py",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/crowds/quiet.py",
+     "start": 53,
+     "end": 63
+    },
+    {
+     "path": "backend/app/domains/crowds/quiet.py",
+     "start": 66,
+     "end": 168
+    },
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 416,
+     "end": 444
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 431,
+     "end": 434
+    }
+   ],
+   "symbol": [
+    "quiet.candidates",
+    "quiet.rank",
+    "discovery.nearby",
+    "buildContent"
+   ],
+   "expectedBehaviour": "One real place appears once in a list of quieter alternatives (spec section 20: 'duplicate places appear as separate alternatives?').",
+   "observedBehaviour": "quiet.rank ranks every active destination row inside the radius; nothing merges rows that describe the same place. Demo fixture sweep (TEST-3512, the repository's committed Goa open-data snapshot, 55 origins with a current level): 23 responses contained two alternatives with the same normalised name; in 2 of them both copies were in the top three that Android shows (QuietNearbyViewModel.kt:431-434 takes the first 3), for example two 'Aguada Beach' rows 136 m apart for origin Candolim Beach. Synthetic live fixture (TEST-3502): two 'Twin Beach' rows 25 m apart were returned as alternatives 2 and 3, both 'verified_quieter'. The same pairs also appear in Explore 'discover' (Colva Beach x2, Varca Beach x2 in TEST-3510) but that section is not rendered on Android (FINDING-510).",
+   "rootCause": "Catalogue duplicates (same place imported twice, see FINDING-1507 and Agent C's 4 same-name pairs within 500 m in the demo seed) combined with no de-duplication in the Quiet Nearby candidate set.",
+   "userImpact": "Two of the three suggested 'quieter' places can be the same beach, so the user gets fewer real options and the feature looks careless.",
+   "technicalImpact": "Crowd evidence and saves split across duplicate rows; each copy can carry a different crowd level.",
+   "dataIntegrityImpact": "Duplicate destination rows split wishlist saves, footprints and crowd history for one real place.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-3502",
+    "TEST-3512",
+    "FINDING-1507",
+    "FINDING-3000"
+   ],
+   "recommendedResolution": "Fix at the source during catalogue preparation (merge duplicates before seeding, Workflow 2 B0-2); then add a defensive rule in quiet.rank that skips a candidate whose normalised name matches an already ranked candidate within about 300 m.",
+   "alternativeResolution": "Android-side de-duplication of the three shown cards by name and distance (hides the symptom only).",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "quiet.rank unit test with two same-name rows 50 m apart returns one",
+    "Catalogue validation: no two active destinations share a normalised name within 300 m"
+   ],
+   "acceptanceCriteria": [
+    "TEST-3512 sweep on the restored catalogue reports 0 same-name pairs in one response"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "G",
+     "change": "created",
+     "reason": "Phase 3 crowd invariant sweep (runtime)"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-3503",
+   "title": "Onboarding and Quiet Nearby promise live, real-time crowd insight that a default live deployment cannot supply",
+   "affectedFeature": [
+    "FEAT-002",
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-01",
+    "S17-06",
+    "S17-07",
+    "S17-23"
+   ],
+   "layer": [
+    "android-ui",
+    "content"
+   ],
+   "severity": "P3",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "android/feature/onboarding/src/main/res/values/strings.xml",
+    "android/feature/quietnearby/src/main/res/values/strings.xml"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/onboarding/src/main/res/values/strings.xml",
+     "start": 6,
+     "end": 6
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/res/values/strings.xml",
+     "start": 6,
+     "end": 6
+    }
+   ],
+   "symbol": [
+    "intro_1_body",
+    "qn_subtitle"
+   ],
+   "expectedBehaviour": "Launch copy matches what the configured crowd sources can deliver.",
+   "observedBehaviour": "Copy: 'Find quieter places with live crowd insights.' (owner-approved onboarding) and 'Popular places around you with real-time crowd insight.' (Quiet Nearby subtitle). With the documented live defaults (no BestTime keys, no authorized source, contributor pipeline off) every crowd read in TEST-3500 and the fixture runs without crowd rows returned status 'unavailable', and Quiet Nearby could only return 'unverified' or 'no_candidates'. The data itself is labelled honestly ('Crowd data unavailable', 'Nearby alternative - crowd information unavailable'); only the promise is unmet.",
+   "rootCause": "Copy written for the full crowd pipeline; the launch crowd source is an open product decision (FINDING-1002).",
+   "userImpact": "First-session expectation of live crowd data is not met; trust in the core proposition suffers.",
+   "technicalImpact": "NONE",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-1002",
+    "TEST-3500",
+    "TEST-3503"
+   ],
+   "recommendedResolution": "Product owner decides the launch crowd source (FINDING-1002) and then either keeps the copy or softens it until a source is live.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Copy review checklist item before release"
+   ],
+   "acceptanceCriteria": [
+    "Crowd claims in onboarding and Quiet Nearby match the enabled crowd source"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "G",
+     "change": "created",
+     "reason": "Answers Agent D's crowd question in TMP/crowd/D.md"
+    }
+   ]
+  }
+ ],
+ "referencedCrowdFindings": {
+  "note": "Crowd findings owned by other agents. G's reports cite them; they are not re-filed here.",
+  "byAgent": {
+   "A": [
+    "FINDING-511",
+    "FINDING-513",
+    "FINDING-514",
+    "FINDING-516",
+    "FINDING-524",
+    "FINDING-525",
+    "FINDING-537"
+   ],
+   "B": [
+    "FINDING-1002",
+    "FINDING-1003",
+    "FINDING-1004",
+    "FINDING-1005",
+    "FINDING-1006",
+    "FINDING-1010",
+    "FINDING-1022"
+   ],
+   "C": [
+    "FINDING-1506",
+    "FINDING-1512",
+    "FINDING-1513"
+   ],
+   "D": [
+    "FINDING-2001",
+    "FINDING-2007"
+   ],
+   "E": [
+    "FINDING-2500",
+    "FINDING-2501",
+    "FINDING-2503"
+   ],
+   "F": [
+    "FINDING-3001"
+   ]
+  },
+  "creditToE": "Contract-level crowd evidence (TEST-2502, TEST-2503, TEST-2507; CONTRACT-2700, 2701, 2705) comes from Agent E's TMP/crowd/E_CROWD_CONTRACT_NOTES.md."
+ }
+}

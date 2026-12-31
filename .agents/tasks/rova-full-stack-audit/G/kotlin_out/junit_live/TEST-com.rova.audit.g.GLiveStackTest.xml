@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rova.audit.g.GLiveStackTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-31T15:44:10.946Z" hostname="ip-10-143-98-169.us-east-1.compute.internal" time="0.489">
+  <properties/>
+  <testcase name="liveStackJourneys" classname="com.rova.audit.g.GLiveStackTest" time="0.487"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

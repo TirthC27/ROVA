@@ -6282,6 +6282,156 @@
       "name": "Offline Maps tab lists nothing until operator-built map packages are published for each launch area",
       "sourcePath": "docs/audit/full-stack-integration/06-data-readiness/DATA_READINESS_FINDINGS.json",
       "issuedBy": "F"
+    },
+    {
+      "id": "FINDING-3500",
+      "name": "Quiet Nearby shows each alternative's distance from the hero place as if it were the user's distance",
+      "sourcePath": "docs/audit/full-stack-integration/10-crowd-intelligence/CROWD_FINDINGS.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "FINDING-3501",
+      "name": "Duplicate destination records are offered as separate quieter alternatives, sometimes twice in the three cards shown",
+      "sourcePath": "docs/audit/full-stack-integration/10-crowd-intelligence/CROWD_FINDINGS.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "FINDING-3502",
+      "name": "A chosen area is searched as a circle around its reference point, not as the area: 'South Goa' returns North Goa places and none of its southern beaches",
+      "sourcePath": "docs/audit/full-stack-integration/07-integration/INTEGRATION_FINDINGS.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "FINDING-3503",
+      "name": "Onboarding and Quiet Nearby promise live, real-time crowd insight that a default live deployment cannot supply",
+      "sourcePath": "docs/audit/full-stack-integration/10-crowd-intelligence/CROWD_FINDINGS.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "FINDING-4000",
+      "name": "Quiet Nearby waits for sequential paid-provider calls before it shows anything on first open, and the worst case exceeds the Android 30 s read timeout",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+      "issuedBy": "H"
+    },
+    {
+      "id": "FINDING-4001",
+      "name": "Default BestTime limits run out after about 15-16 first-time crowd lookups: one user or IP is request-limited after 15 per hour, and the shared daily budget stops live crowd data for everyone after 16",
+      "sourcePath": "backend/app/core/config.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "FINDING-4002",
+      "name": "Every fetch=demand request, including cache hits and repeats by one user, counts toward a venue's 'hot' status, which drives paid typical-week refreshes and the optional proactive live plan",
+      "sourcePath": "backend/app/domains/crowds/besttime/service.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "FINDING-4003",
+      "name": "BestTime documentation gives a 20 s provider timeout; the code default is 40 s, longer than the Android 30 s read timeout",
+      "sourcePath": "docs/backend/besttime/README.md",
+      "issuedBy": "H"
+    },
+    {
+      "id": "FINDING-4500",
+      "name": "Venue-visit consent is recorded under a server-chosen disclosure version while the app shows a text bundled in the APK",
+      "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4501",
+      "name": "Every build declares ACCESS_BACKGROUND_LOCATION while the Google Play declaration and the disclosure approval are open",
+      "sourcePath": "android/core/location/src/main/AndroidManifest.xml",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4502",
+      "name": "When only the token refresh fails (429, 5xx or network), every screen shows 'session expired', including public screens ",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4503",
+      "name": "Per-IP limits on sign-in and refresh are shared by everyone behind one address, so other clients can block a user's toke",
+      "sourcePath": "backend/Dockerfile",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4504",
+      "name": "Account deletion retried after a lost response is reported as failed, drops the Play subscription notice and runs logout",
+      "sourcePath": "android/app/src/main/kotlin/com/rova/app/di/SessionDataModule.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4505",
+      "name": "Footprint and tip retries reuse the Idempotency-Key with a new location fix, so a retry after a lost response fails with",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4506",
+      "name": "Unhandled server errors write SQL parameters (user id, tip text, approximate location) to the application log",
+      "sourcePath": "backend/app/core/errors.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4507",
+      "name": "A suspended account can still sign in and receive a session; every call then fails with a generic 'no access'",
+      "sourcePath": "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4508",
+      "name": "Discovery screens treat 'permission denied', 'location services off' and a fix timeout the same way: they ask to choose ",
+      "sourcePath": "android/core/location/src/main/kotlin/com/rova/core/location/DeviceLocationProvider.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4509",
+      "name": "With approximate location only, footprint and tip verification tell the user to 'try again in a moment', which cannot su",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4510",
+      "name": "The personal data export file stays in the app cache after logout and after account deletion",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4511",
+      "name": "When the database is unavailable the API answers 500 internal_error with no Retry-After, indistinguishable from a bug",
+      "sourcePath": "backend/app/core/db.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4512",
+      "name": "Malformed bodies and captive-portal redirects hide valid cached content behind a generic error",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4513",
+      "name": "An Idempotency-Key whose first request was interrupted keeps answering 409 for up to 48 hours",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4514",
+      "name": "OkHttp connection-failure retry can resend non-idempotent POSTs such as token refresh and account deletion",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4515",
+      "name": "Settings calls crowd contribution 'anonymous' although contribution records are keyed to the account",
+      "sourcePath": "android/feature/settings/src/main/res/values/strings.xml",
+      "issuedBy": "I"
+    },
+    {
+      "id": "FINDING-4516",
+      "name": "Queued offline wishlist changes are deleted, unsent, when the user logs out or the session expires",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+      "issuedBy": "I"
     }
   ],
   "TEST": [
@@ -6756,6 +6906,342 @@
       "name": "Render the empty, unverified and photo-unavailable states on Android for the TEST-3000..3007 server responses",
       "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/F.json",
       "issuedBy": "F"
+    },
+    {
+      "id": "TEST-3500",
+      "name": "S17-23 fresh unpopulated database and S17-01/S17-02 first launch, server side over real HTTP (live mode): sign-in, setup",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3501",
+      "name": "S17-01 sign-in and setup chain: Google ID token -> session -> PATCH /me name -> PATCH preferences",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3502",
+      "name": "S17-06/S17-10 Quiet Nearby, the exact Android request sequence (explore -> hero -> quiet-nearby by destination_id fetch=",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3503",
+      "name": "S17-07/08/09 destination detail with live (synthetic BestTime cache), observed, estimated, typical-only, expired, provid",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3504",
+      "name": "S17-13 save and reopen with an API restart between write and read; delta sync and tombstone",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3505",
+      "name": "S17-17 edit profile persisted across API restart (live and demo)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3506",
+      "name": "S17-14 Community Footprints: consent (Android placeholder policy version), create a verified shared footprint, read it a",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3507",
+      "name": "S17-22 continuing after auth expires, server side: expired access token, refresh, retry, refresh reuse, logout",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3508",
+      "name": "Production Android client stack (RovaHttpClients, AuthInterceptor + TokenRefreshAuthenticator, Retrofit services, RovaJs",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3509",
+      "name": "S17-21 API unreachable: plain HTTP client and Android client stack",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3510",
+      "name": "S17-24 representative populated fixture and S17-03/04/06/07/08/09/12/16/18 over real HTTP in demo mode",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3511",
+      "name": "S17-13 at scale: a user with 101 saved places, full sync paged exactly as OfflineFirstWishlistRepository.fetchAll does (",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3512",
+      "name": "Section 20 crowd invariant sweep: every demo destination with a current crowd level used as Quiet Nearby origin with And",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3513",
+      "name": "S17-12 change location to a chosen area (place_id) and compare scopes across endpoints",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3514",
+      "name": "S17-11 search journey with load-more, demo fixture",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3515",
+      "name": "Production Android client stack against the demo-mode server (same test as TEST-3508)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-3516",
+      "name": "Device-level journey steps: Compose rendering, navigation, bottom-tab switching (S17-19), backgrounding and resume (S17-",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json",
+      "issuedBy": "G"
+    },
+    {
+      "id": "TEST-4000",
+      "name": "SQL statements, response bytes and sandbox timing for every Android-used read endpoint at 20 and 200 destinations (N+1 c",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4001",
+      "name": "Replay the Android request sequence (startup, Explore, Quiet Nearby first open with carousel and photo fan-out, 3 pull-t",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4002",
+      "name": "One user on one IP opens the crowd sheet of 25 distinct, unmapped venues (default abuse limits)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4003",
+      "name": "Shared daily budget: 25 distinct first-time venue lookups from 5 users with abuse limits raised",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4004",
+      "name": "Provider failures and user retries: forecast server error retried 5 times; live timeout after send retried 5 times; 8 di",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4005",
+      "name": "Same venue opened repeatedly: provider calls and demand counter",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4006",
+      "name": "Latency structure of demand requests with a fake provider that takes 0.4 s per call",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4007",
+      "name": "Simultaneous users: 8 users on 8 distinct venues, then 8 users on one venue (fake 0.5 s per call)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4008",
+      "name": "Freshness values on the wire and in settings",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4009",
+      "name": "With the provider enabled (fake), every list, map, search, prefetch and cache-mode read the app makes",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4010",
+      "name": "Duplicate demand requests: sequential repeat (client retry after a lost response) and concurrent resend",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4011",
+      "name": "Side observation for the crowd owner (G): free alias rule on names that differ only by a number, 33 m apart",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4012",
+      "name": "Repository performance benchmark (tests/test_perf.py, 50,000 synthetic destinations); TEST-1002 had not run it",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4013",
+      "name": "Android startup, tab-switch frame timing, dropped frames, memory and process recreation on a device or emulator",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4014",
+      "name": "Count Android HTTP requests per journey at runtime (OkHttp EventListener or debug log)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4015",
+      "name": "Image payload sizes for destination photos (thumbnail and original)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4016",
+      "name": "Real BestTime latency and credit cost",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/harness/H/test_agenth_perf.py",
+      "issuedBy": "H"
+    },
+    {
+      "id": "TEST-4500",
+      "name": "Access-token failure codes on an authenticated route (missing, expired, wrong key, alg none, wrong a",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4501",
+      "name": "Public (optional-auth) operations called with an expired access token",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4502",
+      "name": "Suspended account: API, refresh and a new Google sign-in",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4503",
+      "name": "Logout revokes access and refresh tokens and invalidates the session's push token",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4504",
+      "name": "Cross-user access control: footprint edit/delete, tip delete, pending photo, claiming another user's",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4505",
+      "name": "Uploaded photo metadata: JPEG with GPS IFD and Make tag",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4506",
+      "name": "Account deletion (personal rows, session, photo file) and the same delete retried after a lost respo",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4507",
+      "name": "Footprint retry with the same Idempotency-Key and a fresh location fix (what Android sends)",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4508",
+      "name": "Idempotency key left in progress by an interrupted first request",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4509",
+      "name": "Content of the error log written for an unhandled 500 (tip with unknown destination_id)",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4510",
+      "name": "Per-IP refresh limit: 62 invalid refreshes, then a valid user's refresh from the same address",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4511",
+      "name": "Malformed requests: invalid JSON, form body, short Idempotency-Key, non-image upload",
+      "sourcePath": "TMP/harness/I/test_agenti_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4512",
+      "name": "Database unavailable: authenticated and anonymous reads, readiness and liveness",
+      "sourcePath": "TMP/harness/I/nodb_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4513",
+      "name": "Identity provider failure: Google JWKS endpoint unreachable during sign-in",
+      "sourcePath": "TMP/harness/I/nodb_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4514",
+      "name": "Google sign-in not configured",
+      "sourcePath": "TMP/harness/I/nodb_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4515",
+      "name": "Session signing key missing (fail closed)",
+      "sourcePath": "TMP/harness/I/nodb_probes.py",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4516",
+      "name": "Android side of the failure matrix and location modes (approximate, denied, GPS off) on a device or ",
+      "sourcePath": "n/a",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4517",
+      "name": "Real Google sign-in, Play billing, FCM and S3 behaviour under failure",
+      "sourcePath": "n/a",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-4518",
+      "name": "BestTime provider failure through the real client",
+      "sourcePath": "n/a",
+      "issuedBy": "I"
+    },
+    {
+      "id": "TEST-5000",
+      "name": "Dependency audit step of .github/workflows/backend.yml against the locked requirements (no earlier agent ran it)",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/T.json",
+      "issuedBy": "T"
+    },
+    {
+      "id": "TEST-5001",
+      "name": "Production image and timezone validation workflow (.github/workflows/docker-timezones.yml): build backend/Dockerfile, check tz data, migrate, load timezones, back up and restore venue tables, run the API container",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/T.json",
+      "issuedBy": "T"
+    },
+    {
+      "id": "TEST-5002",
+      "name": "Repository HTTP smoke test of a demo backend (backend/scripts/smoke_demo_http.sh), which no earlier agent ran",
+      "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/T.json",
+      "issuedBy": "T"
     }
   ],
   "apparentDuplicates": [

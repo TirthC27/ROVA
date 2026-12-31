@@ -1,0 +1,52 @@
+{
+ "agent": "T",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "tests": [
+  {
+   "testId": "TEST-5000",
+   "purpose": "Dependency audit step of .github/workflows/backend.yml against the locked requirements (no earlier agent ran it)",
+   "command": "git archive 21b66d1 backend .github into /tmp/rova-audit/T/src; in src/backend with a clean environment: uv export --frozen --no-emit-project > req.txt; uvx pip-audit -r req.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940",
+   "environment": "Kiro cloud sandbox, Python 3.12.13, pip-audit 2.10.1, env -i with caches under /tmp/rova-audit/T/; outbound access to the free PyPI advisory service; no database, no backend code executed",
+   "dependencies": [
+    "uv",
+    "network access to the PyPI vulnerability service"
+   ],
+   "testDataSource": "backend/uv.lock at the audited commit",
+   "expected": "No known vulnerabilities apart from the CVE the repository ignores with a documented exception",
+   "actual": "92 pinned packages exported (main and dev groups). No known vulnerabilities found, 1 ignored (CVE-2026-137940). Exit code 0. The 'ingest' dependency group (osmium) is not in the export, as in CI. The result reflects the advisory database on the day of the run.",
+   "status": "PASS",
+   "evidence": "TMP/T/pip_audit.log"
+  },
+  {
+   "testId": "TEST-5001",
+   "purpose": "Production image and timezone validation workflow (.github/workflows/docker-timezones.yml): build backend/Dockerfile, check tz data, migrate, load timezones, back up and restore venue tables, run the API container",
+   "command": "GitHub Actions workflow docker-timezones (not run)",
+   "environment": "Requires Docker and a PostGIS service container",
+   "dependencies": [
+    "Docker",
+    "timezone-boundary-builder release download"
+   ],
+   "testDataSource": "TEST venues created by backend/scripts/ci/tz_db_checks.py",
+   "expected": "Workflow summary reports ok",
+   "actual": "Not run: Docker is unavailable in this session (ENVIRONMENT_CAPABILITIES.md section 1). No other agent ran it.",
+   "status": "BLOCKED",
+   "evidence": "00-preflight/ENVIRONMENT_CAPABILITIES.md"
+  },
+  {
+   "testId": "TEST-5002",
+   "purpose": "Repository HTTP smoke test of a demo backend (backend/scripts/smoke_demo_http.sh), which no earlier agent ran",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh T -- bash .agents/tasks/rova-full-stack-audit/T/run_smoke.sh   # alembic upgrade head; app.demo.seed --reset --allow-any-db; uvicorn 127.0.0.1:18440; SMOKE_BASE_URL=... scripts/smoke_demo_http.sh",
+   "environment": "Audit harness: audited snapshot export, disposable PostGIS database rova_audit_t on 127.0.0.1:55440 (dropped after the run), demo mode, providers disabled, per-run keys",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS",
+    "pmtiles (map packages for the last check)"
+   ],
+   "testDataSource": "Repository demo seed without --with-maps",
+   "expected": "All 10 checks print ok and the script exits 0",
+   "actual": "9 checks ok (readyz mode, environment simulated, served contract hash, demo sign-in, demo location authorized, coordinate observations off, trip pass 0 and 2 days rejected, 14 days granted). The 10th check, the ranged map download, could not run: no map package was seeded because pmtiles is not installed, so the script exited 1. This is an environment limit, not a product result.",
+   "status": "BLOCKED",
+   "evidence": "TMP/T/smoke.log"
+  }
+ ]
+}
