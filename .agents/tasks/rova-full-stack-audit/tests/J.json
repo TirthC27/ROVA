@@ -1,0 +1,54 @@
+{
+  "agent": "J",
+  "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+  "tests": [
+    {
+      "testId": "TEST-5500",
+      "purpose": "Independent re-verification of P1 FINDING-1000: does GET /api/v1/notifications return page 2 when the client sends back next_cursor unchanged?",
+      "command": "bash .agents/tasks/rova-full-stack-audit/harness/J/run_j.sh J -- bash -c 'cp \"$AUDIT_TMP/harness/J/test_agentj_probes.py\" tests/ && pytest -p no:cacheprovider -q tests/test_agentj_probes.py 2>&1 | tail -25'  (probe test_j01_notifications_page2)",
+      "environment": "Kiro cloud sandbox; git archive export of 21b66d1 under /tmp/rova-audit/J; Python 3.12.13 virtualenv from backend/uv.lock; PostgreSQL 16 + PostGIS 3.4 (conda-forge); disposable database rova_audit_j on 127.0.0.1:55441, destroyed with /tmp when the call ended; Phase 0 env -i provider block (BestTime disabled, empty keys, dead base URL). run_j.sh only changes the harness port, scratch root and TMP directory creation.",
+      "dependencies": ["TMP/tools/audit_run.sh", "TMP/harness/J/run_j.sh", "TMP/harness/J/test_agentj_probes.py", "backend/tests/conftest.py fixtures (synthetic Google JWKS)"],
+      "testDataSource": "Synthetic: one signed-in TEST user, three notification rows inserted directly (type support, title 'TEST J').",
+      "expected": "Correct product behaviour: page 1 200 with next_cursor; page 2 200.",
+      "actual": "page 1 200 with next_cursor; page 2 500, body code internal_error.",
+      "status": "FAIL",
+      "evidence": "TMP/review/j_probe_results.json key j01_notifications_page2; TMP/review/j_probe_run.log ('3 passed' means the three observational probes ran; they do not assert the defect)."
+    },
+    {
+      "testId": "TEST-5501",
+      "purpose": "Independent re-verification of P1 FINDING-1000 (my footprints page 2) and P1 FINDING-1001 / FINDING-1500 (list and edit of own footprints after a referenced destination is deactivated).",
+      "command": "same run as TEST-5500 (probe test_j02_my_footprints_page2_and_inactive)",
+      "environment": "as TEST-5500",
+      "dependencies": ["TEST-5500 environment", "tests/factories.destination"],
+      "testDataSource": "Synthetic: one TEST user, two TEST destinations, two community footprints inserted directly; then UPDATE destinations SET status='inactive' for one destination.",
+      "expected": "Correct product behaviour: page 2 200; GET /footprints and PATCH /footprints/{id} keep working (200) after a destination is deactivated.",
+      "actual": "page 1 200 with next_cursor; page 2 500. GET /footprints 200 before deactivation, 500 after. PATCH /footprints/{id} {review} after deactivation 500.",
+      "status": "FAIL",
+      "evidence": "TMP/review/j_probe_results.json key j02_my_footprints."
+    },
+    {
+      "testId": "TEST-5502",
+      "purpose": "Independent re-verification of P1 FINDING-1501 (and its duplicate FINDING-1008): is an approved footprint photo still served to anonymous callers after the footprint is deleted?",
+      "command": "same run as TEST-5500 (probe test_j03_media_after_footprint_delete)",
+      "environment": "as TEST-5500; ROVA_LOCAL_STORAGE_DIR is the suite's var/test-storage inside the /tmp export",
+      "dependencies": ["TEST-5500 environment"],
+      "testDataSource": "Synthetic: one TEST user, one TEST destination, a 20-byte synthetic JPEG file and media_uploads row (status approved), one community footprint referencing it.",
+      "expected": "Correct product behaviour: after DELETE /footprints/{id}, anonymous GET /media/{id} is refused (404) and the media row is no longer public.",
+      "actual": "anonymous GET before delete 200; DELETE 204; anonymous GET after delete 200 with Cache-Control 'public, max-age=86400'; media_uploads.status still 'approved'.",
+      "status": "FAIL",
+      "evidence": "TMP/review/j_probe_results.json key j03_media_after_delete."
+    },
+    {
+      "testId": "TEST-5503",
+      "purpose": "Upgrade the evidence for FINDING-1011 from code reading: with the Dockerfile's uvicorn options (--proxy-headers --forwarded-allow-ips=*), can a client choose request.client.host through X-Forwarded-For?",
+      "command": "bash .agents/tasks/rova-full-stack-audit/harness/J/run_j.sh J --no-db -- python <TMP>/harness/J/xff_probe.py",
+      "environment": "as TEST-5500 without a database; uvicorn from backend/uv.lock; no server, no network: ProxyHeadersMiddleware(trusted_hosts='*') wraps a stub ASGI app and is called directly",
+      "dependencies": ["TMP/harness/J/xff_probe.py"],
+      "testDataSource": "Synthetic scope: peer 10.0.0.5, header 'X-Forwarded-For: 203.0.113.77, 10.0.0.5' (documentation address range).",
+      "expected": "Secure behaviour: the rate-limit key (request.client.host, backend/app/core/ratelimit.py:80-82) is not chosen by the client.",
+      "actual": "uvicorn 0.58.0; request.client.host = 203.0.113.77 (the client-supplied first entry).",
+      "status": "FAIL",
+      "evidence": "TMP/review/j_xff_probe.log. Middleware-level only; no deployed proxy or end-to-end rate-limit run."
+    }
+  ]
+}

@@ -1,0 +1,1806 @@
+{
+ "agent": "J",
+ "phase": 4,
+ "round": 0,
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "method": "Every P0/P1 verified against source at the audited commit; runtime P1s re-run by J (TEST-5500 to TEST-5502). P2/P3 chosen by risk (crowd trust, privacy/security, cross-agent duplicates and severity conflicts, possible false positives, paid-provider cost, Hidden Gems handling, seeding prerequisites); see INDEPENDENT_REVIEW.md section 3.",
+ "counts": {
+  "findingsInAudit": 146,
+  "P0inAudit": 0,
+  "P1inAudit": 32,
+  "P1reviewed": 32,
+  "P2P3inAudit": 114,
+  "P2P3sampled": 42,
+  "verdictsAll": {
+   "ACCEPTED": 50,
+   "DUPLICATE": 18,
+   "PARTIALLY ACCEPTED": 4,
+   "RECLASSIFIED": 2
+  },
+  "verdictsP1": {
+   "ACCEPTED": 18,
+   "DUPLICATE": 10,
+   "PARTIALLY ACCEPTED": 4
+  },
+  "verdictsP2P3": {
+   "DUPLICATE": 8,
+   "RECLASSIFIED": 2,
+   "ACCEPTED": 32
+  },
+  "missedFindings": 2,
+  "routedToPhase5": 7
+ },
+ "records": [
+  {
+   "id": "FINDING-500",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "A manually chosen area can never be cleared, so device location is never used again",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed. setManualArea has one caller and it always passes a non-null area; every discovery ViewModel uses the device fix only for AreaSelection.None; sign-out keeps preferences. P1 is proportionate: after one area pick, location-aware discovery is gone for the life of the install. Canonical for the manual-area cluster.",
+   "evidence": [
+    "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt:139-148 (only call, :143, non-null)",
+    "grep setManualArea: only Repositories.kt:316 (interface), DataStoreUserPreferencesRepository.kt:50, SearchViewModel.kt:143",
+    "android/core/data/src/main/kotlin/com/rova/core/data/preferences/DataStoreUserPreferencesRepository.kt:40-42",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:110-113",
+    "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt:37-49 (logout keeps preferences)"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2004",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "A manual area cannot be cleared; the app never returns to device location",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "DUPLICATE",
+   "reasons": "Same defect, same lines and same resolution as FINDING-500 (parallel Phase 1 agents).",
+   "evidence": [
+    "Compare FINDING-500 lineNumbers"
+   ],
+   "requiredCorrection": "K: merge into FINDING-500; keep FEAT-2001 in the merged feature list.",
+   "duplicateOf": "FINDING-500",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-502",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Terms of Service and Privacy Policy cannot be opened anywhere in the app",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed. The sign-in labels are rendered by a plain Text loop with no click handler; Settings has no legal row; settings_privacy_policy is declared but never referenced. Store and consent compliance make P1 appropriate. Canonical.",
+   "evidence": [
+    "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt:127-130",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsScreen.kt:142-147",
+    "android/feature/settings/src/main/res/values/strings.xml:15 (only occurrence of settings_privacy_policy)"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2005",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "Terms and Privacy are not openable anywhere in the app",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "DUPLICATE",
+   "reasons": "Same defect and evidence as FINDING-502.",
+   "evidence": [
+    "Compare FINDING-502"
+   ],
+   "requiredCorrection": "K: merge into FINDING-502; keep FEAT-2014.",
+   "duplicateOf": "FINDING-502",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-503",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Consents are recorded against a placeholder policy version 'pending-b13'",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed. Four Android constants send policy_version 'pending-b13'; the backend stores any string up to 32 characters, so consents are not tied to any approved text. Distinct from FINDING-1018 (backend deployment) because the Android constant must change too.",
+   "evidence": [
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt:231",
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt:29",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt:213",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt:59",
+    "backend/app/domains/users/service.py:83-95 (upsert of the client-supplied version)"
+   ],
+   "requiredCorrection": "NONE. Fix-risk note for K: the recommendation 'block grants until then' also blocks community sharing, so no user can publish footprints or tips at launch; state this as a product decision.",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-504",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Refer a Friend cannot be completed: no code for normal users and no way to enter a code",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "PARTIALLY ACCEPTED",
+   "reasons": "The code-entry gap is confirmed (applyReferralCode has no caller under android/feature). The claim that normal users having no code is a defect, and the recommendation to 'build a user referral flow (share code...)', contradict the approved scope: referral codes belong to approved creators only. The finding also omits two other blocks on the same journey: applications are refused until programme terms are published (FINDING-1024, B-17) and a referral converts only on a verified paid purchase, which live cannot make (FINDING-507, FINDING-5500).",
+   "evidence": [
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt:37",
+    "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt:174-178 (no caller)",
+    "ROVA_UI/KIRO_LOCAL.md:24, :50, :104, :120 (Creator Programme owns verified referrals; referral entry 'where approved')",
+    "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md:22-28 (a creator's personal code; a referred account applies it)",
+    "backend/app/domains/creators/service.py:170-224 (attach_referral before first paid purchase; on_purchase_paid converts)"
+   ],
+   "requiredCorrection": "A: retitle to the code-entry and card-audience gap; move 'user-to-user referral flow' to alternativeResolution as unapproved new scope for the product owner; add dependencies FINDING-2002, FINDING-1024, FINDING-507, FINDING-5500; then K may merge it into FINDING-2002.",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": true,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2002",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "New users cannot enter a referral code, so verified referrals are impossible",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed and correctly framed against the approved creator-only model: the backend accepts codes but no Android screen, sign-in parameter or deep link submits one. Canonical for the referral code-entry gap. K should add the conversion dependency recorded in FINDING-5500.",
+   "evidence": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt:174-178",
+    "android/core/data/src/main/kotlin/com/rova/core/data/repository/Repositories.kt:390-391",
+    "backend/app/domains/creators/router.py:266-274",
+    "docs/BLOCKERS.md:118 (A-INV-22 code entry not built), :120 (A-LINK-01)"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-505",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Push notifications are not implemented, but the app requests permission and offers push and crowd alerts",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed. No Firebase or messaging artifact in the version catalogue or build files; registerPushToken is defined but never called; the setup step still requests POST_NOTIFICATIONS. launchScope UNKNOWN is honest because the product owner must choose FCM or hiding the controls. Canonical.",
+   "evidence": [
+    "android/gradle/libs.versions.toml (no firebase/messaging entries)",
+    "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt:172-181 (no caller)",
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt:106",
+    "android/feature/setup/src/main/AndroidManifest.xml:4"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2007",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "Push notifications are offered but no device token is ever registered",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "DUPLICATE",
+   "reasons": "Same root cause and evidence as FINDING-505; adds the crowd-alert copy.",
+   "evidence": [
+    "Compare FINDING-505"
+   ],
+   "requiredCorrection": "K: merge into FINDING-505 and keep tags.crowd=true from FINDING-2007.",
+   "duplicateOf": "FINDING-505",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-506",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "ROVA Plus advertises 'Advanced 3D terrain' but Plus users are told it is unavailable",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed. Plus copy lists 'Advanced 3D terrain'; for an entitled user the button shows '3D terrain is unavailable in this map renderer.'; feature/terrain holds only a build file; TerrainRoute is declared and never registered. Canonical.",
+   "evidence": [
+    "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt:140-146",
+    "android/feature/plus/src/main/res/values/strings.xml:7",
+    "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt:36",
+    "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt:88",
+    "android/feature/terrain/ (build.gradle.kts only)"
+   ],
+   "requiredCorrection": "NONE. K: FINDING-2000 says blocksLaunch true, FINDING-506 says UNKNOWN. Use 'true if Plus is sold at launch' and record it as a product decision.",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2000",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "ROVA Plus sells 'Advanced 3D terrain', which is not built",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "DUPLICATE",
+   "reasons": "Same defect as FINDING-506 with the renderer cause (A-MAP-07).",
+   "evidence": [
+    "Compare FINDING-506"
+   ],
+   "requiredCorrection": "K: merge into FINDING-506; carry the A-MAP-07 root cause and reconcile blocksLaunch.",
+   "duplicateOf": "FINDING-506",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-507",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Live builds have no billing implementation, so ROVA Plus cannot be bought",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: the live flavour binds LiveUnconfiguredBillingChannel unconditionally and every call returns NotConfigured. Small precision for K: the Play Billing library is declared and feature/billing depends on it, but no BillingClient implementation exists, so 'no billing implementation' is accurate while 'no billing dependency' would not be.",
+   "evidence": [
+    "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt:33-35, :44-57",
+    "android/gradle/libs.versions.toml:30, :119; android/feature/billing/build.gradle.kts:10"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-508",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Android cannot show community profiles or travel posts that the seeding plan assumes",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "PARTIALLY ACCEPTED",
+   "reasons": "The finding (no Android surface for profiles or travel posts) is confirmed. Its option 'seed clearly labelled editorial footprints/tips within today's model' cannot be done: community footprints must be location-verified (database check), and the Android detail screen hard-codes 'Anonymous traveller' and 'Visited <date>'. Today's model cannot label an editorial item, and following the option would show editorial content as a traveller's visit (spec section 4).",
+   "evidence": [
+    "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt:91-108",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt:375-377",
+    "android/feature/footprints/src/main/res/values/strings.xml:16-19",
+    "backend/app/domains/engagement/models.py:69 (community_requires_verified)"
+   ],
+   "requiredCorrection": "A: rewrite option (a) to say editorial footprints or tips need, at minimum, a provenance field in the API (B0-4) and an Android label that replaces 'Anonymous traveller' / 'Visited' for non-traveller content, before any is shown. Link FINDING-1503 and 06-data-readiness/SEEDING_BLOCKERS.md:21-22, :36.",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": true,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2008",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "The planned 100 profiles and travel posts have no product surface",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "DUPLICATE",
+   "reasons": "Same product gap as FINDING-508 (no profile/post surface), stated at product level. Option (a) has the same defect as FINDING-508's.",
+   "evidence": [
+    "Compare FINDING-508",
+    "ROVA_UI/KIRO_LOCAL.md:12-25 (approved scope has no public profiles or posts)"
+   ],
+   "requiredCorrection": "K: merge into FINDING-508 after A's correction; keep the KIRO_LOCAL.md scope citation.",
+   "duplicateOf": "FINDING-508",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-509",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Live build configuration is empty; without it no user can get past sign-in",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed. Live values come from rovaConfig with empty defaults; StartGate routes every signed-out user to sign-in; an empty client id returns NotConfigured. Canonical for live Android configuration.",
+   "evidence": [
+    "android/app/build.gradle.kts:96-108",
+    "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt:127-133",
+    "android/feature/auth/src/main/kotlin/com/rova/feature/auth/CredentialManagerGoogleIdTokenProvider.kt:28-30"
+   ],
+   "requiredCorrection": "NONE. Fix-risk note: scope the proposed 'fail the build when keys are empty' check to release/live variants so debug, demo and CI builds keep working.",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2017",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "No one can get past sign-in until Google OAuth client ids exist; there is no guest path",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "DUPLICATE",
+   "reasons": "Subset of FINDING-509 (Google client id part).",
+   "evidence": [
+    "Compare FINDING-509"
+   ],
+   "requiredCorrection": "K: merge into FINDING-509.",
+   "duplicateOf": "FINDING-509",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-539",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Community footprints cannot be reported from the app",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed. flagFootprint is declared in Retrofit and served by the backend (per-user deduplicated, auto-hide at 3), but nothing in core/data or feature/footprints calls it. User-generated photos and text without in-app reporting justify P1. Canonical.",
+   "evidence": [
+    "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:434-438 (only reference)",
+    "backend/app/domains/engagement/router.py:563-589"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2006",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "Community Footprints (public photos and text) have no report control",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "DUPLICATE",
+   "reasons": "Same defect as FINDING-539.",
+   "evidence": [
+    "Compare FINDING-539"
+   ],
+   "requiredCorrection": "K: merge into FINDING-539.",
+   "duplicateOf": "FINDING-539",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1000",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Cursor pagination returns HTTP 500 on page 2 for wishlist, my footprints, notifications and creator referrals",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Reproduced independently (TEST-5500, TEST-5501) and consistent with SQLAlchemy behaviour: a str compared with a DateTime column is bound as VARCHAR, hence 'timestamp with time zone < character varying'. Likelihood note for K: Android pages with limit=100, so page 2 needs more than 100 items. The wishlist full sync then fails outright, because fetchAll returns the first failed page. Creators (target 2,500 referrals) are the most exposed. P1 kept.",
+   "evidence": [
+    "backend/app/domains/engagement/router.py:85-92, :290-298",
+    "backend/app/domains/notifications/router.py:79-86",
+    "backend/app/domains/creators/router.py:306-312",
+    "android/core/network/src/main/kotlin/com/rova/core/network/call/Pagination.kt:29-30",
+    "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt:210-224",
+    "TEST-5500",
+    "TEST-5501",
+    "TEST-2506 (E)"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1001",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "GET /footprints fails permanently for a user once any visited destination is deactivated",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Reproduced independently (TEST-5501): GET /footprints 200 before and 500 after the referenced destination is set inactive; PATCH also 500. The venue refresh deactivates merged or removed venues, so this will happen in production. Canonical.",
+   "evidence": [
+    "backend/app/domains/engagement/router.py:62-66, :182",
+    "backend/app/domains/discovery/service.py:125-137 (status='active')",
+    "backend/app/domains/discovery/venues/upsert.py:374-388",
+    "TEST-5501"
+   ],
+   "requiredCorrection": "NONE. Fix-risk note: B's alternative 're-point footprints and wishlist items on merge' is a data rewrite that can collide with the wishlist (user, destination) key and the one-footprint-per-destination points key. Prefer C's read-side fix (unfiltered summaries for the owner's own rows) and keep community feeds filtered.",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1500",
+   "owningAgent": "C",
+   "sourceFile": "03-database/DATABASE_FINDINGS.json",
+   "title": "Listing or editing footprints returns HTTP 500 once a destination they reference is deactivated",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "DUPLICATE",
+   "reasons": "Same defect as FINDING-1001; adds the PATCH path and the exact base_query root cause.",
+   "evidence": [
+    "Compare FINDING-1001",
+    "TEST-1507 (C)",
+    "TEST-5501"
+   ],
+   "requiredCorrection": "K: merge into FINDING-1001 and carry the PATCH evidence and C's resolution.",
+   "duplicateOf": "FINDING-1001",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1501",
+   "owningAgent": "C",
+   "sourceFile": "03-database/DATABASE_FINDINGS.json",
+   "title": "Photos stay publicly downloadable after their footprint or tip is deleted or sharing consent is revoked",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Reproduced independently (TEST-5502): after DELETE /footprints/{id}, anonymous GET /media/{id} still returns 200 with 'public, max-age=86400' and the row stays approved. Content a user deleted stays public: P1 privacy. Canonical.",
+   "evidence": [
+    "backend/app/domains/media/service.py:109-115",
+    "backend/app/domains/media/router.py:81-89",
+    "backend/app/domains/engagement/router.py:347-355",
+    "backend/app/domains/users/service.py:98-110",
+    "TEST-5502"
+   ],
+   "requiredCorrection": "NONE. Fix-risk notes: media.hide_for_review already exists and is used by flagging (engagement/router.py:585-586). Copies cached under 'public, max-age=86400' can outlive the fix by up to a day, so the resolution should include a shorter max-age or cache purge.",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1008",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Approved user photos stay publicly downloadable after the footprint or tip is deleted or sharing is revoked",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "DUPLICATE",
+   "reasons": "Same defect as P1 FINDING-1501 (B TEST-1027, C TEST-1508, J TEST-5502). B rated it P2; the canonical record is P1, and J agrees with P1 (deleted user content stays public).",
+   "evidence": [
+    "Compare FINDING-1501",
+    "TEST-5502"
+   ],
+   "requiredCorrection": "K: merge into FINDING-1501 at P1.",
+   "duplicateOf": "FINDING-1501",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1002",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "With default live configuration no destination has a current crowd reading",
+   "originalSeverity": "P1",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "PARTIALLY ACCEPTED",
+   "reasons": "The core claim holds: in default live configuration every crowd producer is off or capped (P1, product decision). One statement is wrong: 'Lists only read caches, so BestTime data appears only after someone opens a destination.' GET /quiet-nearby with destination_id and fetch=demand runs ensure_fresh for the origin and enrich() for up to 3 alternatives, capped at 12 credits per origin per local hour. Android takes this path whenever a hero exists, and on first load and every refresh. Without a hero (the launch state, FINDING-3001) Android sends lat/lon and the server never looks up, so alternatives stay unverified even with BestTime enabled. Both facts change the budget advice.",
+   "evidence": [
+    "backend/app/domains/crowds/router.py:470-505",
+    "backend/app/domains/crowds/besttime/service.py:70 (QUIET_NEARBY_CREDIT_CAP = 12), :1058-1079",
+    "backend/app/core/config.py:138",
+    "backend/app/domains/crowds/engine.py:332-336 (cache-only applies to conditions_for)",
+    "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt:96-103",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:155, :180, :183-184"
+   ],
+   "requiredCorrection": "B: replace 'Lists only read caches, so BestTime data appears only after someone opens a destination' with: Explore, destination lists and the map read only caches; GET /quiet-nearby with destination_id and fetch=demand (the Android hero path, on first load and every refresh) looks up the origin and up to 3 alternatives, at most 12 credits per origin per local hour (crowds/router.py:470-505); without a hero Android sends lat/lon and no lookup happens, so alternatives stay unverified even with BestTime enabled. Size the budget recommendation to include Quiet Nearby hero lookups. Link FINDING-4000, FINDING-4001 and FINDING-3001.",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": true,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1003",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Plus crowd predictions are sold as a feature but cannot be produced in live",
+   "originalSeverity": "P1",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: crowd_train reads only crowd_aggregates, which are built only from crowd_observations, which only the disabled legacy route writes; presence never writes aggregates; entitlements grant crowd_predictions to every Plus user. Canonical.",
+   "evidence": [
+    "backend/app/workers/tasks.py:52-61",
+    "backend/app/domains/crowds/engine.py:60-157, :363 (MIN_TRAIN_WEEKS = 6)",
+    "backend/app/domains/crowds/router.py:76-91",
+    "backend/app/core/config.py:79",
+    "backend/app/domains/crowds/presence.py:4",
+    "backend/app/domains/billing/service.py:147"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2001",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "Plus crowd predictions cannot be delivered at launch but are sold as a benefit",
+   "originalSeverity": "P1",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "DUPLICATE",
+   "reasons": "Same defect as FINDING-1003 from the product side (model readiness thresholds).",
+   "evidence": [
+    "Compare FINDING-1003"
+   ],
+   "requiredCorrection": "K: merge into FINDING-1003; keep FEAT-2018 and the MIN_TRAIN_WEEKS detail.",
+   "duplicateOf": "FINDING-1003",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1015",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "No backend model for contributor, editorial or demonstration profiles with travel posts",
+   "originalSeverity": "P1",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "DUPLICATE",
+   "reasons": "Same gap as FINDING-1502 (no profile fields or account type). Its content-model half is covered by FINDING-1503. FINDING-1502 is canonical because it is runtime-verified (TEST-1509) and names the minimum prerequisite.",
+   "evidence": [
+    "Compare FINDING-1502 and FINDING-1503"
+   ],
+   "requiredCorrection": "K: merge into FINDING-1502; keep the 'no public profile endpoint' API detail.",
+   "duplicateOf": "FINDING-1502",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1502",
+   "owningAgent": "C",
+   "sourceFile": "03-database/DATABASE_FINDINGS.json",
+   "title": "Schema cannot represent the intended initial profiles: no profile fields and no account-type marker",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed in models: users has display_name/status/market only; travel_theme is beach|mountain; auth provider is google|demo; media purpose excludes avatar. The account_type prerequisite is additive and non-destructive. Canonical.",
+   "evidence": [
+    "backend/app/domains/users/models.py:29-43, :54-68, :92-105",
+    "backend/app/core/models.py:144-166"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1503",
+   "owningAgent": "C",
+   "sourceFile": "03-database/DATABASE_FINDINGS.json",
+   "title": "Community content model cannot hold editorial seed content without claiming verified visits",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "PARTIALLY ACCEPTED",
+   "reasons": "The constraint and content-model facts are confirmed. The recommended minimum prerequisite (a provenance column so editorial items can be community-visible with verified=false) is incomplete and, used alone, misleading: the API does not expose provenance, the Android detail screen labels every community footprint 'Anonymous traveller' and 'Visited <date>', and the verified pill appears only on the detail screen. Seeding under this resolution would show editorial content as traveller visits (spec section 4).",
+   "evidence": [
+    "backend/app/domains/engagement/models.py:69",
+    "backend/app/domains/engagement/schemas.py:72-86 (no provenance field)",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt:325-331, :375-377",
+    "android/feature/footprints/src/main/res/values/strings.xml:16-19"
+   ],
+   "requiredCorrection": "C: add to recommendedResolution and acceptanceCriteria that provenance is exposed in CommunityFootprint and LocalAwarenessItem (additive) and that Android renders an editorial label instead of 'Anonymous traveller' / 'Visited', before any editorial row is community-visible. Add dependency on FINDING-508.",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": true,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1018",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Production is not deployed or configured: sign-in, billing, push, secrets and disclosure version are open",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "DOCUMENTATION ONLY",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed from docs/BLOCKERS.md (B-01 to B-07 OPEN at lines 10-16). CONFIRMED with DOCUMENTATION ONLY is acceptable here because the claim is that the blockers are open; the 503 *_not_configured behaviour is test-covered (TEST-1000).",
+   "evidence": [
+    "docs/BLOCKERS.md:8-16"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-3000",
+   "owningAgent": "F",
+   "sourceFile": "06-data-readiness/DATA_READINESS_FINDINGS.json",
+   "title": "The launch destination catalogue has no photos and no descriptions; the only enrichment path is disabled and duplicates OSM venues",
+   "originalSeverity": "P1",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed against the repository's own measurements (destination_photos 0 in DATABASE_RESTORE.md and the rebuild baseline). The OSM open-data export excludes photos and descriptions; Wikidata ingestion is off by default. Correctly labelled HIGH CONFIDENCE because the dump was not inspected (TEST-3008 BLOCKED).",
+   "evidence": [
+    "docs/backend/DATABASE_RESTORE.md:18, :50",
+    "docs/backend/venues/catalogue_baseline/rebuild_2026-12-26.json:318-328",
+    "backend/app/core/config.py:155-156",
+    "backend/app/domains/discovery/ingestion.py:1-8",
+    "backend/app/domains/discovery/venues/open_data.py:10",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdFacts.kt:48-49"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-3001",
+   "owningAgent": "F",
+   "sourceFile": "06-data-readiness/DATA_READINESS_FINDINGS.json",
+   "title": "Community-signal surfaces stay empty for the first users and cannot be filled truthfully by seeding",
+   "originalSeverity": "P1",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: Nearby Favourites needs at least 3 distinct savers or community footprints per destination, and the Android hero comes only from that section. Fix-risk notes for K: (1) the recommended non-community fallback hero switches Android to the destination_id request, which starts paid BestTime lookups (up to 12 credits per hero per local hour; crowds/router.py:470-505) on every first Quiet Nearby open, so load the fallback hero with fetch=cache until a budget is approved; (2) it exposes every Quiet Nearby view to FINDING-3500. Verification is mixed (backend runtime, Android static); K should report it per component.",
+   "evidence": [
+    "backend/app/domains/discovery/router.py:110-122",
+    "backend/app/core/config.py:147",
+    "backend/app/domains/discovery/service.py:447-469",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:212-216, :407-408"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-511",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Quiet Nearby's hero depends only on nearby_favourites",
+   "originalSeverity": "P2",
+   "originalConfidence": "MEDIUM CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "DUPLICATE",
+   "reasons": "FINDING-3001 confirms and extends this open question with runtime evidence (TEST-3002 to TEST-3004).",
+   "evidence": [
+    "Compare FINDING-3001"
+   ],
+   "requiredCorrection": "K: merge into FINDING-3001 (P1).",
+   "duplicateOf": "FINDING-3001",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-4501",
+   "owningAgent": "I",
+   "sourceFile": "09-reliability/RELIABILITY_FINDINGS.json",
+   "title": "Every build declares ACCESS_BACKGROUND_LOCATION while the Google Play declaration and the disclosure approval are open",
+   "originalSeverity": "P1",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P1 (all P1 verified; there are no P0)",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: ACCESS_BACKGROUND_LOCATION is in the shared location manifest for every variant, is requested at runtime after venue authorization, and B-36/B-38 are OPEN. Location.kt:7 still says ROVA never requests background location (doc drift). The manifest removal proposal changes no runtime behaviour while venue presence is unapproved.",
+   "evidence": [
+    "android/core/location/src/main/AndroidManifest.xml:11",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt:195-198",
+    "android/core/location/src/main/kotlin/com/rova/core/location/Location.kt:7",
+    "docs/BLOCKERS.md:143, :145"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-3500",
+   "owningAgent": "G",
+   "sourceFile": "10-crowd-intelligence/CROWD_FINDINGS.json",
+   "title": "Quiet Nearby shows each alternative's distance from the hero place as if it were the user's distance",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "RECLASSIFIED",
+   "reasons": "Confirmed, but under-classified. Section 23 lists 'incorrect destination info' as P1, and section 20 asks whether a distant destination can appear nearby. Whenever a hero exists, every alternative's distance is measured from the hero and printed as a bare 'X km' (G: 10/10 and 542/542 alternatives). The recommended P1 fix for FINDING-3001 (a fallback hero) would make this affect every Quiet Nearby view. The fix is Android-only and small.",
+   "evidence": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt:517-520",
+    "android/feature/quietnearby/src/main/res/values/strings.xml:31-32",
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt:181",
+    "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt:96-100",
+    "backend/app/domains/crowds/router.py:452-462"
+   ],
+   "requiredCorrection": "G: raise severity to P1 and reassess blocksLaunch. J recommends true, because any hero source, including the FINDING-3001 fallback, makes the defect universal. Add FINDING-3001 to dependencies.",
+   "duplicateOf": null,
+   "revisedSeverity": "P1",
+   "routedToPhase5": true,
+   "round": 0
+  },
+  {
+   "id": "FINDING-4516",
+   "owningAgent": "I",
+   "sourceFile": "09-reliability/RELIABILITY_FINDINGS.json",
+   "title": "Queued offline wishlist changes are deleted, unsent, when the user logs out or the session expires",
+   "originalSeverity": "P3",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "RECLASSIFIED",
+   "reasons": "Confirmed: logout always ends the session and clearAll deletes pending_mutations without attempting a sync or warning. Silent loss of changes the user made is data loss, not cleanup (P3). It is likely for offline travellers, and FINDING-1019 / FINDING-4514 can trigger it without user action. Not P0, because the loss is limited to unsynced wishlist changes.",
+   "evidence": [
+    "android/core/database/src/main/kotlin/com/rova/core/database/CacheDatabaseCleaner.kt:19-27",
+    "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt:160-174",
+    "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt:42-49"
+   ],
+   "requiredCorrection": "I: raise severity to P2 and record the user-visible loss in userImpact.",
+   "duplicateOf": null,
+   "revisedSeverity": "P2",
+   "routedToPhase5": true,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1512",
+   "owningAgent": "C",
+   "sourceFile": "03-database/DATABASE_FINDINGS.json",
+   "title": "Opening hours parsed from OpenStreetMap are stored and served as 'verified'",
+   "originalSeverity": "P2",
+   "originalConfidence": "MEDIUM CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "DUPLICATE",
+   "reasons": "Same defect, same lines as FINDING-1006 (OSM hours stamped hours_verified_at=now()).",
+   "evidence": [
+    "backend/app/domains/discovery/venues/upsert.py:211-212"
+   ],
+   "requiredCorrection": "K: merge into FINDING-1006.",
+   "duplicateOf": "FINDING-1006",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1006",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Opening hours imported from OpenStreetMap are published as 'verified'",
+   "originalSeverity": "P2",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: the OSM importer stamps hours_verified_at=now() whenever hours parse, and opening_hours() serves verified for any non-null stamp. P2 is right: the hours themselves are plausible and only the 'verified' label misleads. The fix adds an enum value, so Android must map the new status to UNKNOWN first (WireEnum already does).",
+   "evidence": [
+    "backend/app/domains/discovery/venues/upsert.py:211-212",
+    "backend/app/domains/discovery/service.py:224-236"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2014",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "Footprint and tip deep links resolve only from the local cache",
+   "originalSeverity": "P3",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "DUPLICATE",
+   "reasons": "Same defect and identical line references as FINDING-526.",
+   "evidence": [
+    "Compare FINDING-526"
+   ],
+   "requiredCorrection": "K: merge into FINDING-526.",
+   "duplicateOf": "FINDING-526",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-526",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Deep links and notifications to a tip or community footprint fail unless it is already loaded",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: tip() reads only the in-memory index and cached feed pages, then returns NotFound.",
+   "evidence": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt:117-125"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2012",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "Location permission is not requested in context after setup",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "DUPLICATE",
+   "reasons": "Same defect as FINDING-501.",
+   "evidence": [
+    "Compare FINDING-501"
+   ],
+   "requiredCorrection": "K: merge into FINDING-501.",
+   "duplicateOf": "FINDING-501",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-501",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Discovery screens never ask for location permission; returning users on a new install are never asked",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: location permission launchers exist only in setup, the offline viewer and venue detection.",
+   "evidence": [
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt:87, :104",
+    "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt:69, :104, :137",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt:202-208"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2009",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "Launch brief lists Local Experiences, which the approved spec excludes",
+   "originalSeverity": "P3",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "DOCUMENTATION ONLY",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "DUPLICATE",
+   "reasons": "Same documentation conflict as FINDING-1025.",
+   "evidence": [
+    "ROVA_UI/KIRO_LOCAL.md:28-31"
+   ],
+   "requiredCorrection": "K: merge into FINDING-1025 and list it under UNRESOLVED_DECISIONS.",
+   "duplicateOf": "FINDING-1025",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1025",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Local Experiences: the audit brief lists it as launch proposition, the approved repository spec excludes it",
+   "originalSeverity": "P3",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "DOCUMENTATION ONLY",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Correct handling: the brief lists Local Experiences, while the approved spec forbids building or stubbing it. Recorded as a P3 product decision, not a missing feature.",
+   "evidence": [
+    "ROVA_UI/KIRO_LOCAL.md:28-31"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1517",
+   "owningAgent": "C",
+   "sourceFile": "03-database/DATABASE_FINDINGS.json",
+   "title": "Search ignores alternative and localised destination names",
+   "originalSeverity": "P3",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "DUPLICATE",
+   "reasons": "Search-name half of FINDING-1026, with runtime evidence (TEST-1518).",
+   "evidence": [
+    "Compare FINDING-1026"
+   ],
+   "requiredCorrection": "K: merge into FINDING-1026 and carry TEST-1518.",
+   "duplicateOf": "FINDING-1026",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1026",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Discovery API has no category list and search ignores alternative and local-language names",
+   "originalSeverity": "P3",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Search half confirmed: search() matches lower(Destination.name) and lower(Place.name) only. The category-list half was not re-checked by J.",
+   "evidence": [
+    "backend/app/domains/discovery/service.py:481-513"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1028",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Wishlist returns saved entries with destination=null after a destination is deactivated",
+   "originalSeverity": "P3",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "DUPLICATE",
+   "reasons": "The runtime part of FINDING-1508 (TEST-1015 / TEST-1507: saved=true, destination=null).",
+   "evidence": [
+    "Compare FINDING-1508"
+   ],
+   "requiredCorrection": "K: merge into FINDING-1508.",
+   "duplicateOf": "FINDING-1508",
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1508",
+   "owningAgent": "C",
+   "sourceFile": "03-database/DATABASE_FINDINGS.json",
+   "title": "Deactivated or merged destinations leave saves, alerts and footprints on the dead row",
+   "originalSeverity": "P2",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: deactivation is a status update with no re-pointing of dependent rows.",
+   "evidence": [
+    "backend/app/domains/discovery/venues/upsert.py:374-388"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-513",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Estimated and predicted crowd values appear unqualified on the Quiet Nearby hero and cards",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: HeroCrowdBadge adds 'Live' only for provider_live and shows only the level for Rova (estimated or predicted) states, with no qualifier. P2 is proportionate, because the detail page and CrowdBadge do qualify and the value is a real estimate. K should list it under crowd trust (section 20: does an estimate appear verified?).",
+   "evidence": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt:77-88",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt:121-126"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-514",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Crowd values can stay 'current' on screen after they expire or after backgrounding",
+   "originalSeverity": "P2",
+   "originalConfidence": "MEDIUM CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: displayState treats validUntil=null as never expiring, and expiry is evaluated only when the composable recomposes. MEDIUM CONFIDENCE is honest (no device run).",
+   "evidence": [
+    "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt:121-126"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1004",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Quiet Nearby calls a place 'verified_quieter' by comparing levels that are relative to each venue's own history",
+   "originalSeverity": "P2",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: 'comparable' excludes only provider_live, so rova_contributor_sample levels (each relative to its own venue's history) are compared across venues. Not reachable in default live (FINDING-1002), so P2 is right. B's note that it becomes P0-class if that pipeline is enabled is the correct escalation rule.",
+   "evidence": [
+    "backend/app/domains/crowds/quiet.py:87-104 (comparable at :91)"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1005",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Crowd alerts are accepted but never fire from BestTime readings",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: evaluate_alerts joins crowd_conditions only, never the BestTime cache.",
+   "evidence": [
+    "backend/app/domains/crowds/engine.py:488-512"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1010",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Anonymous callers can trigger paid BestTime requests and use up the shared credit budget",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed and correctly not P0: spending is bounded by the PostgreSQL credit ledger (200 credits per month by default), so the consumption is controlled. The impact is budget exhaustion, which denies service to others. The proposed sign-in requirement for fetch=demand changes signed-out behaviour; B correctly routes it to the product owner.",
+   "evidence": [
+    "backend/app/core/config.py:128-136",
+    "backend/app/domains/crowds/router.py:470-480"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1011",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Per-IP rate limits can be bypassed with a forged X-Forwarded-For header in the shipped container command",
+   "originalSeverity": "P2",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed at middleware level (TEST-5503): uvicorn 0.58.0 ProxyHeadersMiddleware with trusted_hosts='*' sets client.host to the first, client-supplied X-Forwarded-For entry, and client_ip() keys every per-IP limit on it. B may upgrade the verification to AUTOMATED TEST VERIFIED (middleware only); not required.",
+   "evidence": [
+    "backend/Dockerfile:20",
+    "backend/app/core/ratelimit.py:80-82",
+    "TEST-5503"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-4506",
+   "owningAgent": "I",
+   "sourceFile": "09-reliability/RELIABILITY_FINDINGS.json",
+   "title": "Unhandled server errors write SQL parameters (user id, tip text, approximate location) to the application log",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: JsonFormatter defines REDACT_KEYS but never applies them, logs the full traceback in 'exc', and the engine is created without hide_parameters.",
+   "evidence": [
+    "backend/app/core/middleware.py:18-44",
+    "backend/app/core/db.py:47-52",
+    "backend/app/core/errors.py:109-112"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-512",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Uploaded photos fail to load for their owner while pending: images are fetched without a token",
+   "originalSeverity": "P2",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: Coil's fetcher uses the @BaseOkHttpClient (no auth interceptor); pending media is served only to its authenticated owner; media_auto_approve defaults to false.",
+   "evidence": [
+    "android/app/src/main/kotlin/com/rova/app/RovaApplication.kt:30-43",
+    "backend/app/domains/media/service.py:109-115",
+    "backend/app/core/config.py:189"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2502",
+   "owningAgent": "E",
+   "sourceFile": "05-contracts/CONTRACT_FINDINGS.json",
+   "title": "Photo and offline-map URLs depend on an undocumented ROVA_API_BASE_URL that defaults to http://localhost:8000",
+   "originalSeverity": "P2",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "AUTOMATED TEST VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: api_base_url defaults to http://localhost:8000 and _mode_guards does not check it, while photo URLs are built from it.",
+   "evidence": [
+    "backend/app/core/config.py:27, :223-235",
+    "backend/app/domains/media/service.py:109-115"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-522",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Most screens wait for the network even when a valid cached copy exists, and identical requests are not shared",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: CachedReads.read always calls the network first and uses the cache only for Offline/5xx/429. This is a gap against the spec's own Android expectations, not a false positive. The perf batches from the brief are not in the snapshot (KNOWN_LIMITATIONS), so they may already fix it.",
+   "evidence": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt:33-74"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1012",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Search pagination repeats results and can never return the nearest match",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: each kind fetches limit+offset rows ordered by similarity; the distance bonus is applied in Python after the cut, and pages are sliced from separately ranked windows.",
+   "evidence": [
+    "backend/app/domains/discovery/service.py:481-513"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2015",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "The launcher icon is a placeholder",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: both icon layers use ic_launcher_placeholder_foreground.",
+   "evidence": [
+    "android/app/src/main/res/mipmap-anydpi/ic_launcher.xml:4-5"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-4000",
+   "owningAgent": "H",
+   "sourceFile": "08-performance/PERFORMANCE_FINDINGS.json",
+   "title": "Quiet Nearby waits for sequential paid-provider calls before it shows anything on first open, and the worst case exceeds the Android 30 s read timeout",
+   "originalSeverity": "P2",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: the demand path runs origin and alternative lookups sequentially in the request. The 30 s worst case is a labelled static estimate from the repository's measured BestTime latencies (forecast up to 19.1 s), not an invented figure. The proposed Android change (cache first, demand in background) does not raise provider calls.",
+   "evidence": [
+    "backend/app/domains/crowds/router.py:470-505",
+    "backend/app/domains/crowds/besttime/service.py:1058-1079"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-4001",
+   "owningAgent": "H",
+   "sourceFile": "08-performance/PERFORMANCE_FINDINGS.json",
+   "title": "Default BestTime limits run out after about 15-16 first-time crowd lookups: one user or IP is request-limited after 15 per hour, and the shared daily budget stops live crowd data for everyone after 16",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Default limits confirmed in config; runtime figures are H's (TEST-4002, TEST-4003). The recommendation keeps the ledger and caps.",
+   "evidence": [
+    "backend/app/core/config.py:128-136"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-4003",
+   "owningAgent": "H",
+   "sourceFile": "08-performance/PERFORMANCE_FINDINGS.json",
+   "title": "BestTime documentation gives a 20 s provider timeout; the code default is 40 s, longer than the Android 30 s read timeout",
+   "originalSeverity": "P3",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: the README default is 20 and the config default is 40.0.",
+   "evidence": [
+    "docs/backend/besttime/README.md:164",
+    "backend/app/core/config.py:111"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-524",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Android asks for on-demand crowd lookups on routine screen opens",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: fetch=DEMAND on the first load and on every refresh. A correctly leaves the spending question to the server: the per-origin hour marker absorbs repeats within an hour.",
+   "evidence": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:155, :180, :183-184",
+    "backend/app/domains/crowds/router.py:480-483"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1024",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "'Refer a Friend' has no working path in live: codes exist only for approved creators and applications are refused",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Consistent with the approved creator-only referral model. K should link it to FINDING-2002 and FINDING-5500 as the three blocks on the referral journey.",
+   "evidence": [
+    "ROVA_UI/KIRO_LOCAL.md:24, :50"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-2003",
+   "owningAgent": "D",
+   "sourceFile": "04-product/PRODUCT_FINDINGS.json",
+   "title": "'Refer a Friend' opens a gated Creator Programme application",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: the card navigates to CreatorProgramRoute; this matches the open A-INV-22 audience question.",
+   "evidence": [
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt:37",
+    "docs/BLOCKERS.md:118"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-536",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "The Explore hero requests a 50-item Hidden Gems page to show one card",
+   "originalSeverity": "P3",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed (limit=DISCOVERY_MAX=50 to show one item). Correctly handled under section 31.1: an ordinary performance effect of Hidden Gems code on Explore, with tags.hiddenGems=true, launchScope LAUNCH and no blocker.",
+   "evidence": [
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:149-162",
+    "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt:199"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-3501",
+   "owningAgent": "G",
+   "sourceFile": "10-crowd-intelligence/CROWD_FINDINGS.json",
+   "title": "Duplicate destination records are offered as separate quieter alternatives, sometimes twice in the three cards shown",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: quiet.rank has no name/proximity de-duplication; runtime evidence is G's (TEST-3502, TEST-3512).",
+   "evidence": [
+    "backend/app/domains/crowds/quiet.py:80-110"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-3502",
+   "owningAgent": "G",
+   "sourceFile": "07-integration/INTEGRATION_FINDINGS.json",
+   "title": "A chosen area is searched as a circle around its reference point, not as the area: 'South Goa' returns North Goa places and none of its southern beaches",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: _resolve_origin reduces place_id to the place's point.",
+   "evidence": [
+    "backend/app/domains/discovery/router.py:57-66"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1509",
+   "owningAgent": "C",
+   "sourceFile": "03-database/DATABASE_FINDINGS.json",
+   "title": "Account deletion keeps support messages with contact email, and cached response bodies for 48 hours",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "The delete_account docstring lists only purchases, billing events and the audit event as retained, while C observed support rows and idempotency bodies surviving (TEST-1510). Accepted on C's runtime evidence; J did not re-run it.",
+   "evidence": [
+    "backend/app/domains/users/service.py:209-216"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1009",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "Account data export omits reward orders (shipping addresses, book photos) and uploaded photos",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "RUNTIME VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: the export keys are exactly the 12 listed; there is no reward_orders, media, votes, reactions or flags key.",
+   "evidence": [
+    "backend/app/domains/users/service.py:136-206"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-4500",
+   "owningAgent": "I",
+   "sourceFile": "09-reliability/RELIABILITY_FINDINGS.json",
+   "title": "Venue-visit consent is recorded under a server-chosen disclosure version while the app shows a text bundled in the APK",
+   "originalSeverity": "P2",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: acceptVenueDisclosure sends the server's version after showing bundled text.",
+   "evidence": [
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt:115-130"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-525",
+   "owningAgent": "A",
+   "sourceFile": "01-frontend/FRONTEND_FINDINGS.json",
+   "title": "Demo data is not labelled: the demo ribbon is never drawn and demo wording is stripped",
+   "originalSeverity": "P2",
+   "originalConfidence": "CONFIRMED",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: showDemoRibbon is defined and has no collector anywhere in main source.",
+   "evidence": [
+    "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt:65-67"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  },
+  {
+   "id": "FINDING-1016",
+   "owningAgent": "B",
+   "sourceFile": "02-backend/BACKEND_FINDINGS.json",
+   "title": "User photos are written to the API server's local disk even when object storage is configured",
+   "originalSeverity": "P2",
+   "originalConfidence": "HIGH CONFIDENCE",
+   "originalVerificationStatus": "STATICALLY VERIFIED",
+   "selection": "P2/P3 risk-based sample",
+   "verdict": "ACCEPTED",
+   "reasons": "Confirmed: store_upload always writes through local_path().",
+   "evidence": [
+    "backend/app/domains/media/service.py:62-90",
+    "backend/app/core/storage.py:76-81"
+   ],
+   "requiredCorrection": "NONE",
+   "duplicateOf": null,
+   "revisedSeverity": null,
+   "routedToPhase5": false,
+   "round": 0
+  }
+ ],
+ "missedFindings": [
+  {
+   "id": "FINDING-5500",
+   "title": "Verified referrals cannot convert in live: conversion requires a verified paid Play purchase, which the live build cannot make",
+   "affectedFeature": [
+    "FEAT-2009",
+    "FEAT-021",
+    "FEAT-2017",
+    "FEAT-019"
+   ],
+   "affectedJourney": [
+    "JOURNEY-2016",
+    "S17-16"
+   ],
+   "layer": [
+    "backend-service",
+    "android-logic",
+    "external-provider"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/creators/service.py",
+    "backend/app/domains/billing/service.py",
+    "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+    "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/creators/service.py",
+     "start": 170,
+     "end": 224
+    },
+    {
+     "path": "backend/app/domains/billing/service.py",
+     "start": 398,
+     "end": 398
+    },
+    {
+     "path": "backend/app/domains/billing/service.py",
+     "start": 429,
+     "end": 429
+    },
+    {
+     "path": "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+     "start": 33,
+     "end": 57
+    },
+    {
+     "path": "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md",
+     "start": 26,
+     "end": 28
+    }
+   ],
+   "symbol": [
+    "attach_referral",
+    "on_purchase_paid",
+    "LiveUnconfiguredBillingChannel"
+   ],
+   "expectedBehaviour": "Per the approved creator rules (ROVA_UI/KIRO_LOCAL.md:50) a creator earns 10 points per verified referral, and creators progress towards the 2,500-subscriber reward.",
+   "observedBehaviour": "A referral attribution is created in status 'joined' when a referred user applies a code before any paid purchase (attach_referral, creators/service.py:170-201). It becomes 'converted' and awards REFERRAL_POINTS only in on_purchase_paid, called from billing/service.py:398 and :429 after a verified paid purchase (creators/service.py:204-224). The live flavour binds LiveUnconfiguredBillingChannel, which returns NotConfigured for every query and purchase (LiveBindingsModule.kt:33-57, FINDING-507), and backend Play verification is unconfigured (B-02, FINDING-1018). So even after the code-entry screen of FINDING-2002 is built and terms are published (FINDING-1024), no referral can convert, no referral points can be earned, and the 2,500 threshold cannot move. Static analysis only; not run.",
+   "rootCause": "Referral conversion is defined as a paid conversion, and paid conversion depends on Google Play Billing, which is not integrated in live.",
+   "userImpact": "Creators see a referral dashboard and a '10 ROVA Points per verified referral' promise that stays at 0 at launch. This adds no new user-visible symptom beyond FINDING-2002 (P1); it is recorded so the roadmap does not treat the FINDING-2002 fix as sufficient.",
+   "technicalImpact": "Roadmap dependency: the referral journey needs three fixes to work: code entry (FINDING-2002), published programme terms (FINDING-1024, B-17) and Play Billing (FINDING-507, B-02).",
+   "dataIntegrityImpact": "NONE (attributions stay 'joined'; nothing is miscounted).",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-2002",
+    "FINDING-1024",
+    "FINDING-507",
+    "FINDING-1018",
+    "FINDING-504"
+   ],
+   "recommendedResolution": "Sequence the referral work after or together with Play Billing. Until then, either hide referral points from creator surfaces or state that points are credited when a referred user's paid subscription is verified. Do not change the conversion rule without a product decision.",
+   "alternativeResolution": "Product owner redefines a verified referral (for example a verified sign-up) for launch. This is a business-rule change with fraud implications; it needs explicit approval.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Backend: an attribution stays 'joined' until a verified paid purchase, then converts once (existing creator tests)",
+    "Android live: creator dashboard copy matches the billing state"
+   ],
+   "acceptanceCriteria": [
+    "The roadmap lists FINDING-507 as a prerequisite of FINDING-2002",
+    "No creator-facing copy promises points that cannot be earned in the shipped configuration"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "J",
+     "change": "created",
+     "reason": "Missed by A, B and D: their referral findings cover code issuance and entry but not the paid-conversion dependency."
+    }
+   ],
+   "reviewRouting": "B: confirm against creators/service.py and billing/service.py, record it in BACKEND_FINDINGS.json (keep the ID) or state why it belongs in FINDING-1024, and add it to the dependencies of FINDING-1024."
+  },
+  {
+   "id": "FINDING-5501",
+   "title": "Product decision: ROVA Plus has no launch-ready benefit, because both non-deferred Plus benefits are unavailable in live",
+   "affectedFeature": [
+    "FEAT-019",
+    "FEAT-020",
+    "FEAT-013",
+    "FEAT-2018"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "android-ui",
+    "backend-service",
+    "docs"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "ROVA_UI/KIRO_LOCAL.md",
+    "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt",
+    "backend/app/domains/billing/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "ROVA_UI/KIRO_LOCAL.md",
+     "start": 43,
+     "end": 43
+    },
+    {
+     "path": "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt",
+     "start": 36,
+     "end": 36
+    },
+    {
+     "path": "backend/app/domains/billing/service.py",
+     "start": 147,
+     "end": 147
+    }
+   ],
+   "symbol": [
+    "PLUS_FEATURES",
+    "Features(hidden_gems, terrain_3d, crowd_predictions)"
+   ],
+   "expectedBehaviour": "A paid tier sold at launch delivers at least one of its advertised benefits.",
+   "observedBehaviour": "The approved Plus benefits are Hidden Gems, advanced 3D terrain and future crowd predictions (KIRO_LOCAL.md:43; PlusViewModels.kt:36; entitlement flags billing/service.py:147). 3D terrain is not built (FINDING-506). Crowd predictions cannot be produced without contributor history (FINDING-1003). Hidden Gems is UNDER DEVELOPMENT - INTENTIONALLY DEFERRED by product decision (spec section 31.1). That status is respected here: it is not assessed as a defect and not counted as a blocker. No finding states the combined consequence: once billing exists (FINDING-507), a Plus or Trip Pass purchase would deliver none of the two non-deferred benefits. Static analysis only.",
+   "rootCause": "Each Plus benefit has an independent, already-recorded reason for being unavailable at launch; nobody consolidated them into one sell / do-not-sell decision.",
+   "userImpact": "If Plus is sold at launch, paying users receive no working advertised benefit except the deferred Hidden Gems, which raises refund and trust risk. If it is not sold, the upgrade popups shown to free users are misleading.",
+   "technicalImpact": "Decision input for the roadmap and for FINDING-506, FINDING-1003 and FINDING-507; no code change by itself.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-506",
+    "FINDING-1003",
+    "FINDING-507",
+    "FINDING-2001",
+    "FINDING-2000"
+   ],
+   "recommendedResolution": "Product owner records one decision in UNRESOLVED_DECISIONS: sell Plus at launch (and with which benefits and copy) or keep purchase entry points hidden until a benefit ships. Hidden Gems remains deferred either way (section 31.1).",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Plus popups and entitlement flags list only benefits that work in the shipped configuration"
+   ],
+   "acceptanceCriteria": [
+    "UNRESOLVED_DECISIONS.md contains the Plus-at-launch decision with its consequences"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "J",
+     "change": "created",
+     "reason": "Cross-cutting consequence of FINDING-506 and FINDING-1003 not stated by any agent. Routed to K for UNRESOLVED_DECISIONS; needs no reinvestigation."
+    }
+   ],
+   "reviewRouting": "K: carry into UNRESOLVED_DECISIONS.md and MASTER_FINDINGS.json; keep Hidden Gems excluded from readiness counts."
+  }
+ ]
+}
