@@ -17,12 +17,14 @@ import com.rova.core.maps.MapPin
 import com.rova.core.maps.OfflineRegionManager
 import com.rova.core.maps.manifest.OfflinePackageManifest
 import com.rova.core.model.AreaSelection
+import com.rova.core.model.CommunityBand
 import com.rova.core.model.ConfidenceLevel
 import com.rova.core.model.Coordinates
 import com.rova.core.model.CrowdAlertSubscription
 import com.rova.core.model.CrowdBasis
 import com.rova.core.model.CrowdClassification
 import com.rova.core.model.CrowdCondition
+import com.rova.core.model.CrowdFetch
 import com.rova.core.model.CrowdForecast
 import com.rova.core.model.CrowdHeatCell
 import com.rova.core.model.CrowdLevel
@@ -280,7 +282,9 @@ class MapDiscoveryPinsTest {
         override suspend fun conditions(destinationIds: List<EntityId>): DataResult<Map<EntityId, CrowdCondition>> { calls++; return next }
         override suspend fun conditionsIn(bounds: GeoBounds): DataResult<Map<EntityId, CrowdCondition>> { calls++; return DataResult.Failure(RovaError.Offline) }
         override suspend fun heatmap(bounds: GeoBounds): DataResult<List<CrowdHeatCell>> { calls++; return DataResult.Failure(RovaError.Offline) }
-        override suspend fun quietNearby(area: AreaSelection, referenceDestinationId: EntityId?): DataResult<QuietNearbyResult> { calls++; return DataResult.Failure(RovaError.Offline) }
+        override suspend fun quietNearby(area: AreaSelection, referenceDestinationId: EntityId?, fetch: CrowdFetch): DataResult<QuietNearbyResult> { calls++; return DataResult.Failure(RovaError.Offline) }
+        override suspend fun requestCondition(destinationId: EntityId): DataResult<CrowdCondition> { calls++; return DataResult.Failure(RovaError.Offline) }
+        override suspend fun communityPresence(destinationId: EntityId): DataResult<CommunityBand?> { calls++; return DataResult.Failure(RovaError.Offline) }
         override suspend fun forecast(destinationId: EntityId, day: PredictionDay): DataResult<CrowdForecast> { calls++; return DataResult.Failure(RovaError.Offline) }
         override fun observeAlertSubscriptions(): Flow<DataResult<List<CrowdAlertSubscription>>> = emptyFlow()
         override suspend fun subscribeAlert(destinationId: EntityId, threshold: CrowdLevel): DataResult<CrowdAlertSubscription> { calls++; return DataResult.Failure(RovaError.Offline) }

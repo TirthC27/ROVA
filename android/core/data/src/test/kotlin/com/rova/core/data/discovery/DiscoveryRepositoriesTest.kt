@@ -437,7 +437,7 @@ class DiscoveryRepositoriesTest {
     @Test
     fun attributionsReachTheDomainAndSurviveTheOfflineCopy() = runTest {
         val h = newHarness()
-        val explore = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots())
+        val explore = NetworkExploreRepository(h.service<ExploreService>(), h.cache, h.snapshots(), DeviceAreaMemo())
         val search = NetworkSearchRepository(h.service<ExploreService>(), h.cache, h.snapshots())
         val destinations = NetworkDestinationRepository(h.service<ExploreService>(), h.cache, h.snapshots())
         val gems = NetworkHiddenGemsRepository(h.service<ExploreService>(), h.cache, h.snapshots())
