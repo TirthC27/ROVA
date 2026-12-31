@@ -144,3 +144,7 @@ Agent R re-ran tests for the seven findings routed by the Phase 4 review and app
 
 The PASS and FAIL meanings follow section 2: a FAIL reproduces a defect or gap. The three probe functions record observations and do not assert the defect, so pytest reported them as passed. One probe check (billing plans) used a wrong path and returned 404; it was not re-run, and no record relies on it. One harness call ran everything against the disposable `rova_audit_r` database (port 55439) with BestTime disabled in the environment and the suite's fake client inside the test process. No provider was called. J's four records (TEST-5500 to TEST-5503) remain in `.agents/tasks/rova-full-stack-audit/tests/J.json` and are not consolidated here.
 
+
+## Phase 6 addition (Agent K)
+
+K appended the reviewer's TEST-5500 to TEST-5503 (4 FAIL, from `TMP/tests/J.json`) to `TEST_RESULTS.json`. The current totals are 145 records: 122 executed (75 PASS, 47 FAIL), 17 BLOCKED, 6 NOT EXECUTED.
