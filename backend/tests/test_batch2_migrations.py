@@ -69,12 +69,13 @@ async def populate(d: Scratch) -> None:
         await d.sql(statement)
 
 
-async def snapshot(d: Scratch) -> dict[str, list[str]]:
+async def snapshot(d: Scratch, like: dict[str, list[dict]] | None = None) -> dict[str, list[dict]]:
+    """Every row of the tables above; with `like`, only the columns that snapshot had (later revisions add some)."""
     out = {}
     for table, order in TABLES.items():
-        rows = await d.sql(f"select (to_jsonb(t) - 'source')::text from {table} t order by {order}")
+        rows = await d.sql(f"select to_jsonb(t) from {table} t order by {order}")
         assert rows, table
-        out[table] = [r[0] for r in rows]
+        out[table] = [r[0] if like is None else {k: r[0][k] for k in like[table][0]} for r in rows]
     return out
 
 
@@ -100,7 +101,7 @@ async def test_populated_0017_upgrades_downgrades_and_upgrades_again(db):  # noq
 
     db.alembic("upgrade", "head")
     await assert_schema(db)
-    assert await snapshot(db) == before
+    assert await snapshot(db, before) == before
 
     for bad in (
         "update users set status = 'closed'",
@@ -118,8 +119,8 @@ async def test_populated_0017_upgrades_downgrades_and_upgrades_again(db):  # noq
     assert await db.version() == "0017"
     for table in NEW_TABLES:
         assert await db.scalar(f"select to_regclass('{table}')") is None, table
-    assert await snapshot(db) == before
+    assert await snapshot(db, before) == before
 
     db.alembic("upgrade", "head")
     await assert_schema(db)
-    assert await snapshot(db) == before
+    assert await snapshot(db, before) == before
