@@ -41,7 +41,7 @@ Stale payload (queued before the withdrawal): the same shape with `"consent_gene
 |---|---|
 | Current generation | 200 `status`: `accepted`, `duplicate`, `too_soon` or `superseded` |
 | Old, missing (after a withdrawal) or never-issued generation | 200 `stale`, `expires_at: null`, current `consent_generation` |
-| Older than the queue expiry (2400 s + 300 s) | 200 `stale` |
+| Older than the queue expiry plus one bucket (defaults 1800 s + 300 s) | 200 `stale` |
 | Location withdrawn, never granted, or disclosure outdated | 403 `location_authorization_required` |
 | No 18+ declaration | 403 `age_confirmation_required` |
 
