@@ -11,7 +11,8 @@
 
 Writes to the database in ROVA_DATABASE_URL, one transaction per command: every id succeeds or nothing changes. Each
 change is recorded in audit_events. `--actor` is a role or initials, never contact data. Publication only affects the
-API when ROVA_PUBLICATION_FILTER_ENABLED is on. Output is JSON.
+API when ROVA_PUBLICATION_FILTER_ENABLED is on. A review with any suitability other than public_visitor withdraws a
+published record ("withdrawn": true). Output is JSON.
 """
 
 from __future__ import annotations
@@ -109,6 +110,21 @@ async def change(session: AsyncSession, args: argparse.Namespace, destination_id
             if value is not None:
                 setattr(row, column, value)
         await session.flush()
+        # Publish-time blockers never run again, so a review that disqualifies a published record withdraws it here.
+        withdrawn = before == PublicationStatus.PUBLISHED and args.suitability not in (
+            None,
+            VisitorSuitability.PUBLIC_VISITOR,
+        )
+        if withdrawn:
+            await publication.set_status(session, destination_id, PublicationStatus.UNPUBLISHED, args.actor)
+            _record(
+                session,
+                args.actor,
+                f"publication.{PublicationStatus.UNPUBLISHED}",
+                "destination",
+                destination_id,
+                {"from": before, "to": str(PublicationStatus.UNPUBLISHED)},
+            )
         _record(
             session,
             args.actor,
@@ -117,6 +133,12 @@ async def change(session: AsyncSession, args: argparse.Namespace, destination_id
             destination_id,
             {"status": row.status, "visitor_suitability": row.visitor_suitability},
         )
+        return {
+            "destination_id": str(destination_id),
+            "from": before,
+            "status": str(row.status),
+            "withdrawn": withdrawn,
+        }
     else:
         status = STATUS_COMMANDS[args.command]
         if before == PublicationStatus.PUBLISHED and status in (PublicationStatus.DRAFT, PublicationStatus.IN_REVIEW):

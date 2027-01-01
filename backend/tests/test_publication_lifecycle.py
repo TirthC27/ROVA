@@ -19,6 +19,8 @@ from app.domains.discovery.venues import hygiene, pipeline
 from scripts import publication_admin
 from tests import factories as f
 from tests.conftest import BACKEND, TEST_DB, sign_in
+from tests.test_geofences import cell, ids, venue
+from tests.test_publication_paths import listed, searched
 from tests.test_venue_pipeline import REG, world
 
 
@@ -82,6 +84,36 @@ async def test_draft_review_publish_unpublish_reject(client, session, filter_on,
     assert [i["destination_id"] for i in result["items"]] == [did]
     actions = set(await session.scalars(select(AuditEvent.action).where(AuditEvent.target_id == did)))
     assert {"publication.draft", "publication.reviewed", "publication.published", "publication.unpublished"} <= actions
+
+
+@pytest.mark.parametrize("suitability", ["private_residence", "not_visitor", "unreviewed"])
+async def test_disqualifying_review_withdraws(client, session, filter_on, no_blockers, suitability):  # noqa: ANN001
+    did = str(await venue(session, "Harbour Reviewed Beach"))
+    url = f"/api/v1/destinations/{did}"
+    await admin("draft", did, "--actor", "OPS")
+    await admin("review", did, "--suitability", "public_visitor", "--actor", "ED1")
+    assert (await admin("publish", did, "--actor", "ED1"))[0] == 0
+
+    # A review that keeps the record suitable leaves it published.
+    code, result = await admin("review", did, "--note", "checked again", "--actor", "ED1")
+    assert (code, result["changes"][0]["status"], result["changes"][0]["withdrawn"]) == (0, "published", False)
+    assert await listed(client) == {did} and await searched(client, "TEST Harbour") == {did}
+    assert ids(await cell(client)) == {did} and (await client.get(url)).status_code == 200
+
+    code, result = await admin("review", did, "--suitability", suitability, "--actor", "ED1")
+    assert code == 0
+    assert result["changes"] == [
+        {"destination_id": did, "from": "published", "status": "unpublished", "withdrawn": True}
+    ]
+    assert await listed(client) == set() and await searched(client, "TEST Harbour") == set()
+    assert ids(await cell(client)) == set()
+    assert (await client.get(url)).status_code == 404
+    assert (await client.get(f"{url}/boundary")).status_code == 404
+    session.expire_all()
+    row = await session.get(DestinationPublication, uuid.UUID(did))
+    assert (row.status, row.visitor_suitability) == ("unpublished", suitability) and row.unpublished_at
+    actions = set(await session.scalars(select(AuditEvent.action).where(AuditEvent.target_id == did)))
+    assert "publication.unpublished" in actions
 
 
 async def test_one_blocked_id_changes_nothing(session, no_blockers):  # noqa: ANN001
