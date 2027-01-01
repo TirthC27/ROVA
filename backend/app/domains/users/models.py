@@ -141,3 +141,35 @@ class UsedIdToken(Base):
 
 
 Index("ix_auth_sessions_active", AuthSession.user_id, postgresql_where=AuthSession.revoked_at.is_(None))
+
+
+class AccountEligibility(Base):
+    """The user's confirmed 18+ eligibility, from a self-declared date of birth that is not stored. No row = not yet
+    confirmed (accounts older than this check). This is not age or identity verification."""
+
+    __tablename__ = "account_eligibility"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    confirmed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    minimum_age: Mapped[int] = mapped_column(Integer)
+    reference_time_zone: Mapped[str] = mapped_column(String(64))  # whose calendar date the age was computed on
+
+
+class PolicyRecord(Base):
+    """What the user was shown, or accepted, by a deliberate registration action: Terms are `accepted`, the Privacy
+    Policy is only `presented`. Never written for an account that did not perform that action."""
+
+    __tablename__ = "policy_records"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    document: Mapped[str] = mapped_column(String(16), primary_key=True)
+    version: Mapped[str] = mapped_column(String(32), primary_key=True)
+    action: Mapped[str] = mapped_column(String(16))
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    flow: Mapped[str] = mapped_column(String(32))
+    mechanism: Mapped[str] = mapped_column(String(32))
+    policy_url: Mapped[str] = mapped_column(String(500))
+    __table_args__ = (
+        CheckConstraint(
+            "(document = 'terms' and action = 'accepted') or (document = 'privacy' and action = 'presented')",
+            name="document_action",
+        ),
+    )

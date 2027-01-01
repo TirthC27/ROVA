@@ -10,7 +10,7 @@ from app.core.db import utcnow
 from app.core.deps import DB, CurrentUser
 from app.core.errors import ErrorResponse
 from app.core.schemas import ApiModel
-from app.domains.users import location, service
+from app.domains.users import eligibility, location, service
 from app.domains.users.models import User
 from app.domains.users.schemas import (
     ConsentPurpose,
@@ -39,7 +39,7 @@ async def get_me(p: CurrentUser, session: DB) -> Me:
 @router.patch(
     "",
     response_model=Me,
-    responses=E,
+    responses={**E, 403: {"model": ErrorResponse}},
     operation_id="updateMe",
     summary="Update display name / mark onboarding complete",
 )
@@ -48,6 +48,7 @@ async def update_me(body: MeUpdate, p: CurrentUser, session: DB) -> Me:
     if body.display_name is not None:
         values["display_name"] = body.display_name
     if body.onboarding_completed:
+        await eligibility.require_confirmed(session, p.user_id)
         values["onboarding_completed_at"] = utcnow()
     if values:
         await session.execute(update(User).where(User.id == p.user_id).values(**values))

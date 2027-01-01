@@ -6,13 +6,15 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from tests.conftest import google_token, sign_in
+from tests.conftest import REGISTRATION, google_token, sign_in
 
 URL = "/api/v1/auth/google"
 
 
 async def test_google_sign_in_creates_user_and_session(client):
-    r = await client.post(URL, json={"id_token": google_token("alice"), "device_label": "Pixel"})
+    r = await client.post(
+        URL, json={"id_token": google_token("alice"), "device_label": "Pixel", "registration": REGISTRATION}
+    )
     assert r.status_code == 200, r.text
     b = r.json()
     assert b["is_new_user"] is True
@@ -65,7 +67,7 @@ async def test_rejects_hs256_alg_confusion(client):
 
 async def test_id_token_cannot_be_replayed(client):
     tok = google_token("bob")
-    assert (await client.post(URL, json={"id_token": tok})).status_code == 200
+    assert (await client.post(URL, json={"id_token": tok, "registration": REGISTRATION})).status_code == 200
     r = await client.post(URL, json={"id_token": tok})
     assert r.status_code == 401 and r.json()["code"] == "id_token_replayed"
 
@@ -139,7 +141,7 @@ async def test_account_deletion_removes_personal_data(client, session):
     assert ("account.deleted",) in audit
     assert (await client.get("/api/v1/me", headers=u["headers"])).status_code == 401
     # the same Google account can sign up again as a brand-new user
-    r = await client.post(URL, json={"id_token": google_token("gina")})
+    r = await client.post(URL, json={"id_token": google_token("gina"), "registration": REGISTRATION})
     assert r.json()["is_new_user"] is True
 
 

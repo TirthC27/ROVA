@@ -42,6 +42,13 @@ os.environ.update(
         "ROVA_LOG_LEVEL": "WARNING",
         "ROVA_CROWD_MIN_BASELINE_WINDOWS": "12",
         "ROVA_LOCATION_DISCLOSURE_VERSION": "test-location-v1",
+        # Synthetic policy configuration, not legal documents.
+        "ROVA_TERMS_URL": "https://example.test/terms",
+        "ROVA_TERMS_VERSION": "test-terms-v1",
+        "ROVA_TERMS_EFFECTIVE_DATE": "2026-01-01",
+        "ROVA_PRIVACY_URL": "https://example.test/privacy",
+        "ROVA_PRIVACY_VERSION": "test-privacy-v1",
+        "ROVA_PRIVACY_EFFECTIVE_DATE": "2026-01-01",
         # Off by default; the tests of the deprecated POST /crowds/observations route need it.
         "ROVA_LEGACY_COORDINATE_OBSERVATIONS_ENABLED": "true",
     }
@@ -196,8 +203,12 @@ async def session():  # noqa: ANN201
         yield s
 
 
+# Synthetic registration of an adult; ignored by the server for an existing account.
+REGISTRATION = {"date_of_birth": "1990-01-01", "terms_version": "test-terms-v1", "privacy_version": "test-privacy-v1"}
+
+
 async def sign_in(client: httpx.AsyncClient, sub: str = "google-sub-1", name: str | None = "Test User") -> dict:
-    r = await client.post("/api/v1/auth/google", json={"id_token": google_token(sub)})
+    r = await client.post("/api/v1/auth/google", json={"id_token": google_token(sub), "registration": REGISTRATION})
     assert r.status_code == 200, r.text
     body = r.json()
     body["headers"] = {"Authorization": f"Bearer {body['access_token']}"}

@@ -45,8 +45,10 @@ from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.engagement.models import Footprint, FootprintReaction, WishlistItem
 from app.domains.maps import osm_regions
 from app.domains.notifications.service import create_notification
+from app.domains.users import eligibility
 from app.domains.users.models import (
     LOCATION_PURPOSE,
+    AccountEligibility,
     AuthIdentity,
     User,
     UserConsent,
@@ -229,6 +231,15 @@ async def _user(
     session.add(u)
     await session.flush()
     session.add(AuthIdentity(user_id=u.id, provider="demo", subject=subject, email=None, email_verified=False))
+    # Synthetic accounts are eligible adults. No Terms record: nobody accepted anything.
+    session.add(
+        AccountEligibility(
+            user_id=u.id,
+            confirmed_at=utcnow(),
+            minimum_age=eligibility.MINIMUM_AGE,
+            reference_time_zone=eligibility.REFERENCE_TIME_ZONE,
+        )
+    )
     session.add(UserPreferences(user_id=u.id, travel_theme="beach", appearance="system"))
     if onboarded:
         for p in CONSENTS:
