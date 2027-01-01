@@ -4,7 +4,8 @@ Methodology (docs/backend/CROWD_METHODOLOGY.md):
 * Only fixes from users with a current unified location authorization are accepted. A fix is matched to
   a destination by `attribution.destination_for_fix`; unmatched and uncertain fixes are discarded, never
   stored. Sensitive destinations take none. No coordinates or user ids are stored, only a per-day keyed
-  contributor hash used to count distinct contributors per window, at one destination per window.
+  contributor hash used to count distinct contributors per window, at one destination per window: that of the
+  latest observed fix, whatever order fixes arrive in.
 * Aggregates count distinct contributors per destination per window. Counts below the minimum cohort
   (ROVA_CROWD_MIN_COHORT, default 10) are suppressed (stored as NULL) and never published.
 * The level is *relative busyness for that place*: the percentile of the current distinct-contributor
@@ -21,7 +22,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, delete, func, select
+from sqlalchemy import and_, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -59,16 +60,23 @@ def window_floor(t: datetime, minutes: int) -> datetime:
 
 
 async def ingest_observations(session: AsyncSession, user_id: uuid.UUID, batch: ObservationBatch) -> ObservationResult:
-    """Caller must have verified location authorization (app.domains.users.location.require_authorized)."""
+    """Caller must hold the account lock (app.domains.users.location.lock_presence_account), which makes the order
+    check below atomic, and must have verified location authorization (require_authorized)."""
     s = get_settings()
     secret = await location.require_current_secret(session)
+    regranted = await location.regranted_at(session, user_id)
     now = utcnow()
     accepted = discarded = 0
     counted: set[tuple[uuid.UUID, datetime]] = set()  # stored by this batch
-    # Oldest first (naive times are discarded below), so the latest fix of a window is the one that stays.
+    # Oldest first (naive times are discarded below), so a batch that moves on counts only its latest place.
     for obs in sorted(batch.observations, key=lambda o: o.observed_at.timestamp()):
         t = obs.observed_at
-        if t.tzinfo is None or not (now - MAX_OBS_AGE <= t <= now + MAX_OBS_FUTURE) or obs.accuracy_m > 100:
+        if (
+            t.tzinfo is None
+            or not (now - MAX_OBS_AGE <= t <= now + MAX_OBS_FUTURE)
+            or obs.accuracy_m > 100
+            or (regranted is not None and t < regranted)  # observed before the current authorization
+        ):
             discarded += 1
             continue
         dest_id = await attribution.destination_for_fix(session, obs.lat, obs.lon, obs.accuracy_m)
@@ -77,25 +85,43 @@ async def ingest_observations(session: AsyncSession, user_id: uuid.UUID, batch: 
             continue
         ws = window_floor(min(t, now), s.crowd_window_minutes)
         h = keyed_hash(secret, str(user_id), ws.date().isoformat())
+        mine = (CrowdObservation.window_start == ws, CrowdObservation.contributor_hash == h)
+        # A delayed fix never replaces a newer one elsewhere; at equal times the one already accepted stays.
+        newer = await session.scalar(
+            select(CrowdObservation.id)
+            .where(*mine, CrowdObservation.destination_id != dest_id, CrowdObservation.observed_at >= t)
+            .limit(1)
+        )
+        if newer is not None:
+            discarded += 1
+            continue
         res = await session.execute(
             insert(CrowdObservation)
-            .values(destination_id=dest_id, window_start=ws, contributor_hash=h, accuracy_m=int(obs.accuracy_m))
+            .values(
+                destination_id=dest_id,
+                window_start=ws,
+                contributor_hash=h,
+                accuracy_m=int(obs.accuracy_m),
+                observed_at=t,
+            )
             .on_conflict_do_nothing(constraint="uq_obs_dedupe")
             .returning(CrowdObservation.id)
         )
         if res.scalar_one_or_none() is None:
             discarded += 1
+            # Counted once, but still here at `t`: an in-between fix from elsewhere must not move the contributor.
+            await session.execute(
+                update(CrowdObservation)
+                .where(*mine, CrowdObservation.destination_id == dest_id)
+                .values(observed_at=func.greatest(CrowdObservation.observed_at, t))
+            )
         else:
             accepted += 1
             counted.add((dest_id, ws))
         # One place per contributor and window, as for presence records: moving on replaces the earlier place.
         left = await session.scalars(
             delete(CrowdObservation)
-            .where(
-                CrowdObservation.window_start == ws,
-                CrowdObservation.contributor_hash == h,
-                CrowdObservation.destination_id != dest_id,
-            )
+            .where(*mine, CrowdObservation.destination_id != dest_id)
             .returning(CrowdObservation.destination_id)
         )
         for previous in left:

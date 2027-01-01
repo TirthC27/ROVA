@@ -55,7 +55,7 @@ Contract §5 order of checks in one transaction. The per-account lock is taken f
 | 4 | `consent_generation` (omitted = 1) is not the current one; or `confirmed_at = min(now, window)` is older than 2,100 s | 200 `stale` (nothing stored) |
 | 5 | Event hash already stored | 200 `duplicate` |
 | 6 | Event hash stored | (continue) |
-| 7 | Account's current record is at another venue with a later confirmation | 200 `superseded` |
+| 7 | Account's current record is at another venue with the same or a later `observation_window` (arrival order does not decide; in the same window the accepted record stays) | 200 `superseded` |
 | 8 | Same venue, less than 600 s since its confirmation | 200 `too_soon` |
 | 9 | Upsert the account's single record | 200 `accepted` |
 
