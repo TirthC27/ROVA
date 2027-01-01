@@ -114,8 +114,9 @@ def check(r: InputRecord) -> NameCheck:
     letters = any(c.isalpha() for c in value)
     if not value:
         flags.add("empty_name")
-    elif value.casefold().strip(" .-_?!") in _placeholders():
-        flags.add("placeholder_name")
+    elif (bare := value.casefold().strip(" .-_?!")) in _placeholders():
+        artwork = r.subcategory in config()["names"]["artwork_subtypes"] and bare in config()["names"]["artwork_titles"]
+        flags.add("generic_name" if artwork else "placeholder_name")
     elif _COORDS.match(value):
         flags.add("coordinate_string")
     elif not letters:

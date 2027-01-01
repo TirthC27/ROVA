@@ -38,6 +38,7 @@ def _residential(r: InputRecord, folded: str) -> tuple[str | None, _Doubt | None
     cfg = config()["residential"]
     sub = f"{r.category}/{r.subcategory}"
     text = terms("residential", "public_phrases").strip(folded)
+    text = terms("residential", "town_phrases", r.country_code).strip(text)
     word = terms("residential", "words", "any").find(text) or terms("residential", "words", r.country_code).find(text)
     apartment = terms("residential", "apartment_words").find(folded)
     mansion = terms("residential", "mansion_words").find(text)
@@ -45,6 +46,7 @@ def _residential(r: InputRecord, folded: str) -> tuple[str | None, _Doubt | None
     official = terms("residential", "official_words").find(folded)
     visitor_word = terms("residential", "visitor_words").find(folded)
     dwelling = sub in cfg["dwelling_subtypes"]
+    non_dwelling = r.subcategory in cfg["non_dwelling_subtypes"]
     if not (word or apartment or mansion or palace or official or dwelling):
         return None, None
 
@@ -72,13 +74,13 @@ def _residential(r: InputRecord, folded: str) -> tuple[str | None, _Doubt | None
             terms("commercial_words", t).find(folded) for t in config()["commercial_words"]
         ):
             cls = "commercial_in_residential"
-        elif hinted or r.category == "heritage_site":
+        elif hinted or non_dwelling or r.category == "heritage_site":
             cls = "unknown_accessibility"
         else:
             cls = "suspected_private_residence"
     else:
         return None, None  # "house"/"cottage" in a park, temple or beach name is not a dwelling doubt
-    if hinted:
+    if hinted or non_dwelling:
         return cls, None
     evidence = f"name_term:{apartment or mansion or word or official}" if not dwelling else f"category:{sub}"
     suspect = cls == "suspected_private_residence"
