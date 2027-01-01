@@ -1,18 +1,20 @@
 from __future__ import annotations
 
 import json
+import time
 import uuid
+from collections import OrderedDict
 from collections.abc import Iterable
 from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Select, and_, func, literal, or_, select
+from sqlalchemy import Select, and_, func, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
-from app.core import refcache
+from app.core import metrics, refcache
 from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.geo import bbox_envelope, distance_m, lat_expr, lon_expr, within_radius
@@ -498,6 +500,97 @@ async def place_center(session: AsyncSession, place_id: uuid.UUID) -> tuple[Plac
 
 FUZZY_MIN_LENGTH = 3
 
+# Ranked destination ids per (query, fuzzy, n): location-independent, so every user typing the same text shares it.
+# Process-local, bounded by the total number of ranked ids, ROVA_SEARCH_CACHE_SECONDS (0 disables). The catalogue
+# changes at most nightly; a cached ranking is used for at most the TTL, and rows are always re-read (status, name,
+# distance) from the database.
+_search_cache: OrderedDict[tuple[str, bool, int], tuple[float, list[tuple[uuid.UUID, float]]]] = OrderedDict()
+SEARCH_CACHE_MAX_IDS = 50_000  # ranked ids across all entries: about 7 MB per process (an entry holds up to 220)
+_search_cache_ids = [0]
+KNN_WINDOW_FACTOR = 4
+KNN_MAX_LENGTH = 5  # 3-5 characters: always GiST KNN; longer: GIN unless the estimate is large (BATCH3 § 3)
+
+
+def reset_search_cache() -> None:
+    _search_cache.clear()
+    _search_cache_ids[0] = 0
+
+
+KNN_ESTIMATE_ROWS = 2000
+
+
+async def _many_candidates(session: AsyncSession, ql: str) -> bool:
+    """Planner estimate (no execution, about 1 ms) of how many names the GIN query would score. Used only to choose
+    between two plans that return the same ranking; it never changes results."""
+    plan = await session.scalar(
+        text(
+            "EXPLAIN (FORMAT JSON) SELECT 1 FROM destinations WHERE status = 'active' "
+            "AND (lower(name) % :q OR lower(name) LIKE :p ESCAPE '\\')"
+        ),
+        {"q": ql, "p": f"{_esc(ql)}%"},
+    )
+    data = json.loads(plan) if isinstance(plan, str) else plan
+    return float(data[0]["Plan"]["Plan Rows"]) >= KNN_ESTIMATE_ROWS
+
+
+async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n: int) -> list[tuple[uuid.UUID, float]]:
+    """Top `n` active destinations by (trigram similarity desc, id) among names that are similar (`%`, similarity at
+    least pg_trgm.similarity_threshold) or start with the query; prefix matches only when not `fuzzy`.
+
+    Fuzzy, 3-5 characters: an index-ordered KNN scan on the GiST index (`<->` is 1 - similarity, so the order is the
+    same) instead of scoring every trigram candidate. Only if it returns fewer than `n` rows are prefix matches below
+    the threshold added, in similarity order: every such row ranks below every similar row. The result equals the
+    single query it replaces except for the choice among rows of exactly equal similarity at the window edge
+    (ADR-B042, BATCH3 § 3)."""
+    ttl = get_settings().search_cache_seconds
+    key = (ql, fuzzy, n)
+    now = time.monotonic()
+    hit = _search_cache.get(key)
+    if hit is not None and ttl > 0 and now - hit[0] < ttl:
+        _search_cache.move_to_end(key)
+        metrics.registry.inc("search_cache_hit")
+        return hit[1]
+    metrics.registry.inc("search_cache_miss")
+    lname = func.lower(Destination.name)
+    sim = func.similarity(lname, ql)
+    like = lname.like(f"{_esc(ql)}%", escape="\\")
+    active = Destination.status == "active"
+    if fuzzy and len(ql) > KNN_MAX_LENGTH and not await _many_candidates(session, ql):
+        # Longer queries usually share few trigrams with most names: the GIN bitmap is faster than a KNN scan.
+        # Queries with common words ("park", "street") match thousands of names and take the KNN path (BATCH3 § 3).
+        q = select(Destination.id, sim).where(active, or_(lname.op("%")(ql), like))
+        rows = list((await session.execute(q.order_by(sim.desc(), Destination.id).limit(n))).all())
+    elif fuzzy:
+        knn = (lname + " ").self_group()  # the GiST index expression (migration 0017); same similarity as lname
+        similar = lname.op("%")(ql)
+        # The index yields rows nearest first; ordering the window by (similarity desc, id) keeps the original order
+        # except among rows of exactly equal similarity beyond the window (many identical names, ADR-B042).
+        window = (
+            select(Destination.id.label("id"), sim.label("s"))
+            .where(active, knn.op("%")(ql))
+            .order_by(knn.op("<->")(ql))
+            .limit(max(KNN_WINDOW_FACTOR * n, 84))
+            .subquery()
+        )
+        q = select(window.c.id, window.c.s).order_by(window.c.s.desc(), window.c.id).limit(n)
+        rows = list((await session.execute(q)).all())
+        if len(rows) < n:
+            q = select(Destination.id, sim).where(active, like, ~similar)
+            rows += (await session.execute(q.order_by(sim.desc(), Destination.id).limit(n - len(rows)))).all()
+    else:
+        q = select(Destination.id, sim).where(active, like).order_by(sim.desc(), Destination.id).limit(n)
+        rows = list((await session.execute(q)).all())
+    ranked = [(r[0], float(r[1])) for r in rows]
+    if ttl > 0:
+        old = _search_cache.pop(key, None)
+        if old is not None:
+            _search_cache_ids[0] -= len(old[1])
+        _search_cache[key] = (now, ranked)
+        _search_cache_ids[0] += len(ranked)
+        while _search_cache_ids[0] > SEARCH_CACHE_MAX_IDS and _search_cache:
+            _search_cache_ids[0] -= len(_search_cache.popitem(last=False)[1][1])
+    return ranked
+
 
 async def search(
     session: AsyncSession, q: str, lat: float | None, lon: float | None, kind: str, limit: int, offset: int
@@ -507,7 +600,6 @@ async def search(
     # query matched 20k-180k names per request (0.4-1.1 s of database time, BATCH2 report) and its extra results were
     # mostly abbreviations ("1st St." for "st"). Exact and prefix matches, ranked as before, are kept.
     fuzzy = len(ql) >= FUZZY_MIN_LENGTH
-    like = func.lower(Destination.name).like(f"{_esc(ql)}%", escape="\\")
     results: list[tuple[str, Any, float]] = []
     if kind in ("all", "place"):
         sim = func.similarity(func.lower(Place.name), ql)
@@ -522,18 +614,20 @@ async def search(
         ).all()
         results += [("place", r, float(r[3]) + (0.3 if r[0].name.lower().startswith(ql) else 0)) for r in rows]
     if kind in ("all", "destination"):
-        sim = func.similarity(func.lower(Destination.name), ql)
-        dq = (
-            base_query(lat, lon)
-            .add_columns(sim.label("score"))
-            .where(or_(func.lower(Destination.name).op("%")(ql), like) if fuzzy else like)
-        )
-        rows = (await session.execute(dq.order_by(sim.desc(), Destination.id).limit(limit + offset))).all()
-        for r in rows:
-            score = float(r[4]) + (0.3 if r[0].name.lower().startswith(ql) else 0)
-            if r[3] is not None:
-                score += max(0.0, 0.2 * (1 - min(r[3], 200_000) / 200_000))
-            results.append(("destination", r, score))
+        ranked = await _ranked_destination_ids(session, ql, fuzzy, limit + offset)
+        if ranked:
+            by_id = {
+                r[0].id: r
+                for r in (await session.execute(base_query(lat, lon).where(Destination.id.in_([i for i, _ in ranked]))))
+            }
+            for did, sim_value in ranked:
+                r = by_id.get(did)
+                if r is None:  # deactivated since the ranking was cached
+                    continue
+                score = sim_value + (0.3 if r[0].name.lower().startswith(ql) else 0)
+                if r[3] is not None:
+                    score += max(0.0, 0.2 * (1 - min(r[3], 200_000) / 200_000))
+                results.append(("destination", (*r, sim_value), score))
     results.sort(key=lambda x: (-x[2], str(x[1][0].id)))
     return results[offset : offset + limit]
 

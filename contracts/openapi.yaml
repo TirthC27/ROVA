@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.13.0
+  version: 0.14.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -867,7 +867,12 @@ paths:
       summary: Destination boundary geometry (GeoJSON) with classification, confidence and provenance
       description: '`simplified` (default) is meant for mobile display; `full` returns the stored source geometry. A
 
-        `boundary.type` of `none` returns `geometry: null`: the venue is point-only and no shape is invented.'
+        `boundary.type` of `none` returns `geometry: null`: the venue is point-only and no shape is invented.
+
+
+        Since 0.14.0: `Cache-Control: public, max-age=3600` and a weak `ETag`; revalidate with `If-None-Match` (304).
+
+        Boundaries change only with a catalogue refresh and hold no personal data.'
       operationId: getDestinationBoundary
       parameters:
       - name: destination_id
@@ -929,11 +934,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Unprocessable Entity
+        '304':
+          description: Not modified (If-None-Match matched the current ETag).
   /api/v1/destinations/{destination_id}:
     get:
       tags:
       - explore
       summary: Destination details with photos, hours, crowd and related
+      description: 'Since 0.14.0: `Cache-Control: private, max-age=N, must-revalidate` and a weak `ETag`; revalidate with
+
+        `If-None-Match` (304). N is at most 300 s and never beyond the earliest `valid_until` of any crowd condition in the
+
+        response (`no-cache` when one has already expired), so a cached copy never outlives its crowd data. `private`
+
+        because `in_wishlist` depends on the caller; `Vary: Authorization`.'
       operationId: getDestination
       security:
       - BearerAuth: []
@@ -977,6 +991,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Unprocessable Entity
+        '304':
+          description: Not modified (If-None-Match matched the current ETag).
   /api/v1/search:
     get:
       tags:

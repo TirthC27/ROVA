@@ -292,7 +292,9 @@ async def purge_observations(session: AsyncSession, now: datetime | None = None)
 
 
 def unavailable(dest_id: uuid.UUID, reason: str) -> CrowdConditionOut:
-    return CrowdConditionOut(
+    """Built without validation: every value is a constant or a UUID from the database, and lists of up to 500
+    destinations create one per destination (batch 3). A test checks it equals the validated model."""
+    return CrowdConditionOut.model_construct(
         destination_id=dest_id,
         status="unavailable",
         level=None,
@@ -302,6 +304,10 @@ def unavailable(dest_id: uuid.UUID, reason: str) -> CrowdConditionOut:
         reason=reason,
         as_of=None,
         valid_until=None,
+        source=None,
+        relative_busyness=None,
+        retrieved_at=None,
+        typical=None,
     )
 
 

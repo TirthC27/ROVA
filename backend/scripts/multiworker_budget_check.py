@@ -75,6 +75,9 @@ async def scenario(name: str, workers: int, v: dict) -> dict:
         "blocked_budget": totals["blocked_budget"],
     }
     checks = {
+        # The scenario must have gone through the real paid path against the mock: no call means the harness, not
+        # the budget logic, stopped it (for example an unauthenticated caller), and the other checks prove nothing.
+        "provider_calls_made": out["provider_calls"] > 0 and out["ledger_rows"] > 0,
         "no_errors": out["errors"] == 0,
         "operation_cap": out["max_credits_per_request"] <= CAP,
         "every_call_in_ledger": out["provider_calls"] == out["ledger_rows"],

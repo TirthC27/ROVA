@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, Query, Request, Response
 from sqlalchemy import select
 
 from app.core.config import get_settings
+from app.core.db import utcnow
 from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, OptionalUser, PlusUser
 from app.core.errors import ApiError, ErrorResponse, FieldError, not_found
 from app.core.geo import parse_bbox, validate_radius
@@ -325,37 +327,66 @@ async def get_geofence_cell(
 @router.get(
     "/destinations/{destination_id}/boundary",
     response_model=DestinationBoundary,
-    responses=E,
+    responses={**E, 304: {"description": "Not modified (If-None-Match matched the current ETag)."}},
     operation_id="getDestinationBoundary",
     summary="Destination boundary geometry (GeoJSON) with classification, confidence and provenance",
 )
 async def get_destination_boundary(
     destination_id: uuid.UUID,
     session: DB,
+    response: Response,
     detail: Literal["simplified", "full"] = "simplified",
     tolerance_m: Annotated[float, Query(ge=0.5, le=1000, description="Simplification tolerance, metres")] = 5.0,
 ) -> DestinationBoundary:
     """`simplified` (default) is meant for mobile display; `full` returns the stored source geometry. A
-    `boundary.type` of `none` returns `geometry: null`: the venue is point-only and no shape is invented."""
+    `boundary.type` of `none` returns `geometry: null`: the venue is point-only and no shape is invented.
+
+    Since 0.14.0: `Cache-Control: public, max-age=3600` and a weak `ETag`; revalidate with `If-None-Match` (304).
+    Boundaries change only with a catalogue refresh and hold no personal data."""
     b = await service.destination_boundary(session, destination_id, detail, tolerance_m)
     if b is None:
         raise not_found("destination")
+    response.headers["Cache-Control"] = f"public, max-age={BOUNDARY_MAX_AGE}"
     return b
 
 
 @router.get(
     "/destinations/{destination_id}",
     response_model=DestinationDetail,
-    responses=E,
+    responses={**E, 304: {"description": "Not modified (If-None-Match matched the current ETag)."}},
     operation_id="getDestination",
     openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Destination details with photos, hours, crowd and related",
 )
-async def get_destination(destination_id: uuid.UUID, session: DB, p: OptionalUser) -> DestinationDetail:
+async def get_destination(
+    destination_id: uuid.UUID, session: DB, p: OptionalUser, response: Response
+) -> DestinationDetail:
+    """Since 0.14.0: `Cache-Control: private, max-age=N, must-revalidate` and a weak `ETag`; revalidate with
+    `If-None-Match` (304). N is at most 300 s and never beyond the earliest `valid_until` of any crowd condition in the
+    response (`no-cache` when one has already expired), so a cached copy never outlives its crowd data. `private`
+    because `in_wishlist` depends on the caller; `Vary: Authorization`."""
     d = await service.destination_detail(session, destination_id, p.user_id if p else None)
     if d is None:
         raise not_found("destination")
+    response.headers["Cache-Control"] = detail_cache_control(d)
+    response.headers["Vary"] = "Authorization"
     return d
+
+
+BOUNDARY_MAX_AGE = 3600
+
+
+def detail_cache_control(d: DestinationDetail, now: datetime | None = None) -> str:
+    now = now or utcnow()
+    limit = float(service.DISCOVERY_MAX_AGE)
+    for c in [d.crowd, *(r.crowd for r in d.related)]:
+        if c is not None and c.valid_until is not None:
+            limit = min(limit, (c.valid_until - now).total_seconds())
+            if c.typical is not None and c.typical.valid_until is not None:
+                limit = min(limit, (c.typical.valid_until - now).total_seconds())
+    if limit < 1:
+        return "private, no-cache"
+    return f"private, max-age={int(limit)}, must-revalidate"
 
 
 @router.get(

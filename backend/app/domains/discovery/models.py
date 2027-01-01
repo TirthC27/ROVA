@@ -135,6 +135,10 @@ class Destination(Base):
         CheckConstraint("geofence_radius_m between 25 and 3000", name="geofence"),
         CheckConstraint("opening_hours is null or hours_source_id is not null", name="hours_provenance"),
         Index("ix_destinations_name_trgm", text("lower(name) gin_trgm_ops"), postgresql_using="gin"),
+        # Migration 0017: KNN name search (ORDER BY lower(name) <-> q) for queries of 3+ characters.
+        # Created by migration 0017 with gist_trgm_ops(siglen=32); Alembic cannot compare operator-class parameters,
+        # so the model states the operator class only (as for the GIN index above).
+        Index("ix_destinations_name_trgm_gist", text("(lower(name) || ' ') gist_trgm_ops"), postgresql_using="gist"),
         Index("ix_destinations_hidden_gem", "is_hidden_gem", postgresql_where=text("is_hidden_gem")),
     )
 

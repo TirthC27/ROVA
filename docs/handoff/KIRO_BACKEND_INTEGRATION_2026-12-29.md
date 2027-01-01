@@ -1,17 +1,22 @@
-# Backend integration notes for Kiro (Android), 2026-12-29 (updated for batch 2)
+# Backend integration notes for Kiro (Android), updated 2026-12-30 for batches 2 and 3
 
 From the backend P0 batch (`docs/backend/performance/P0_BATCH_2026-12-29.md`) and the architecture audit
 (`docs/audit/BACKEND_ARCHITECTURE_AUDIT_2026-12-29.md`). The backend lane changed no Android file. Everything below is
 for Kiro Local to decide and implement; physical-device measurement stays with Kiro Local.
 
-Branches: batch 1 (`backend/p0-connection-lifecycle`, PR #13) is stacked on PR #11 (contract 0.12.0); batch 2
-(`backend/perf-batch2`) is stacked on batch 1 and publishes **contract 0.13.0** (additive). PR #11 carries its own
-Android changes (consent generation, contract pin).
+## 0. What to do, in order
 
-**Action for Kiro Local when batch 2 merges:** `android/contract/CONTRACT_PIN` pins `../contracts/openapi.yaml`, so
-the Android build fails (`verifyContractPin`) until the pin is updated to 0.13.0 and the new SHA-256 from
-`contracts/openapi.sha256`. The app keeps working against a 0.13.0 server without any other change
-(`RovaJson.ignoreUnknownKeys = true`).
+1. **Contract pin.** Backend batches 2 and 3 publish contract **0.14.0** (0.13.0 is not released on its own: PR #14 and the batch 3 PR merge together).
+   When PR #14 and the batch 3 PR merge, update `android/contract/CONTRACT_PIN` once to version `0.14.0` and SHA-256
+   `a7aabd87540275596d8b60636cb31f600ff5d1ebe98bcba6134e1b30fa43cb8b` (from `contracts/openapi.sha256`). Until then
+   `verifyContractPin` fails the Android build; the installed app keeps working (`ignoreUnknownKeys`). Merge sequence:
+   `docs/backend/PR_STACK_REVIEW_2026-12-30.md` § 1.
+2. **Quiet Nearby photos** (§ 3.1): read `QuietAlternative.primary_photo`, delete the per-alternative detail reads.
+3. **HTTP cache** (§ 5): optional OkHttp `Cache` to benefit from ETags on destination detail and boundary.
+4. **Search** (§ 4): no change required; semantics below.
+5. **Compression**: nothing to do; do not set `Accept-Encoding` manually (OkHttp then stops decompressing).
+
+Every change is additive; a 0.12.0 app works against the new server.
 
 ## 1. Behaviour changes the app must handle
 
@@ -70,7 +75,7 @@ type, `null` when the place has no photo. It is the same object `GET /destinatio
 Client migration (Kiro): map `primary_photo` to the alternative's credited photo and delete the `withPhotos` detail
 calls in `QuietNearbyViewModel`; fall back to "photo unavailable" when it is `null` (do not fall back to a detail
 read). Show the attribution with the image, as on the detail screen. Expected effect: 4 requests per cold tab open
-instead of up to 13. **Not achieved until the client change ships; please measure it on a device** (OkHttp event
+instead of up to 13 (the earlier figure of 33 was wrong). **Not achieved until the client change ships; please measure it on a device** (OkHttp event
 listener or request log) and report the count. Payload cost: about 160 bytes per alternative with a photo
 (measured, 10 alternatives: 8.9 → 10.5 KB uncompressed). No provider call is made for photos.
 
@@ -84,18 +89,15 @@ screens and make every request as slow as its slowest part.
 
 ## 4. Search
 
-**Behaviour change in batch 2:** queries under 3 characters (after trimming) match name **prefixes** only. From 3
-characters search is unchanged (trigram similarity plus prefix, so misspellings and words inside names still match).
-Exact short names ("LA", "Go!") are still found and ranked first. What disappears for 2-letter queries are fuzzy
-matches that do not start with the query, mostly abbreviations ("1st St." for "st"). No contract change.
-
-Measured on the 1.2 M-venue catalogue (1 worker): 2-character search p50 762 → 138 ms, p95 1,339 → 382 ms. Queries of
-3-4 characters still take 0.2-0.8 s, so:
-
-* Keep the 300 ms debounce and `collectLatest` cancellation (already in place).
-* Do not search on every keystroke below 2 characters (already the case, `MIN_QUERY = 2`); 2 is fine now.
-* Send `lat`/`lon` when the user has granted location; results near the user rank higher.
-* Treat `503 service_busy` on search like any transient error: keep the previous results visible.
+* **1-2 characters** (batch 2): name **prefix** only. Exact short names ("LA", "Go!") are found and ranked first;
+  fuzzy matches that do not start with the query (mostly abbreviations such as "1st St." for "st") are gone.
+* **3 characters and more** (batch 3): same results as before, faster. Over 300 full-catalogue searches, 264 pages are
+  identical and 36 differ only in which of many equally similar names (for example 204 venues called "Park") fill the
+  page. Misspellings and words inside names still match.
+* Measured database time: "par" 876 → 142 ms, "park" 1,107 → 77 ms, "central park" 837 → 33 ms; a few long queries are
+  still ≈ 0.4 s. Repeated identical queries are served from a 10-minute server-side ranking cache.
+* Client: keep the 300 ms debounce, `collectLatest` cancellation and `MIN_QUERY = 2`. Send `lat`/`lon` when location is
+  granted. Treat `503 service_busy` as transient and keep the previous results visible.
 
 ## 5. Cancellation and timeouts
 
@@ -105,6 +107,27 @@ Measured on the 1.2 M-venue catalogue (1 worker): 2-character search p50 762 →
   deadline, 20 s statement timeout, 10 s pool timeout).
 * Retries: at most one automatic retry for idempotent GETs on `503`, honouring `Retry-After`; none for `fetch=demand`
   (the server already coalesces and caches it); mutations only with the existing `Idempotency-Key`.
+
+## 5a. Compression and HTTP caching (batch 3)
+
+**Compression.** JSON responses of 1 KB or more are gzip-encoded when the request carries `Accept-Encoding: gzip`,
+which OkHttp adds and decodes automatically. Measured: a 0.5° viewport conditions response 141.7 KB → 13.5 KB; the
+launch request mix 45 KB → 8 KB per request (−82 %). Map packages, photos and Range downloads are never re-encoded;
+geofence cells keep their own gzip and ETag. If an interceptor ever sets `Accept-Encoding` itself, OkHttp no longer
+decompresses: do not do that.
+
+**Caching headers.**
+
+| Route | Headers | Client use |
+|---|---|---|
+| `GET /destinations/{id}` | `Cache-Control: private, max-age=N, must-revalidate` (N ≤ 300 s and never past the earliest crowd `valid_until` in the response; `private, no-cache` once one has expired), `Vary: Authorization`, weak `ETag` | With an OkHttp `Cache`, repeat opens within N are local; afterwards OkHttp revalidates with `If-None-Match` and gets `304` (empty body) when nothing changed |
+| `GET /destinations/{id}/boundary` | `public, max-age=3600`, weak `ETag` | Same; geometry changes only with a catalogue refresh |
+| Everything else | no caching headers | Keep using the Room cache and `freshness` |
+
+Rules that stay with the app: an HTTP-cached detail is fresh only within its `max-age`; crowd values inside it are
+current only until their own `valid_until`, then show "as of" or nothing. `in_wishlist` comes from the signed-in
+request (`Vary: Authorization`); after sign-out clear the HTTP cache. Without an OkHttp `Cache` these headers have no
+effect (the server still answers 200 with the full body).
 
 ## 6. Authentication and paid lookups
 
@@ -140,5 +163,5 @@ Recorded for Kiro Local; the backend lane will not change them. Details and line
 ## 8. Backward compatibility
 
 * Nothing in batch 1 or 2 breaks a 0.12.0 client: `service_busy` uses the existing error envelope and 503 status, and
-  `primary_photo` is an optional new field. Only the contract pin must move to 0.13.0 for the Android build.
+  `primary_photo` is an optional new field. Only the contract pin must move (to 0.14.0) for the Android build.
 * Server first, then app, as for PR #11 (migrations `0014`, `0015`).

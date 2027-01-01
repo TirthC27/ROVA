@@ -476,3 +476,27 @@ async def test_unknown_fetch_value_is_rejected(client, session, fake):
     r = await client.get(QN, params={"destination_id": str(origin), "fetch": "poll"})
     assert r.status_code == 422 and r.json()["code"] == "validation_failed"
     assert fake.calls == []
+
+
+def test_unvalidated_unavailable_condition_equals_the_validated_model():
+    """engine.unavailable() skips validation (batch 3); it must serialise exactly like the validated model."""
+    import uuid as _uuid
+
+    from app.domains.crowds import engine as crowd_engine
+    from app.domains.crowds.schemas import CrowdCondition as ConditionOut
+
+    d = _uuid.uuid4()
+    fast = crowd_engine.unavailable(d, "stale")
+    checked = ConditionOut(
+        destination_id=d,
+        status="unavailable",
+        level=None,
+        basis=None,
+        estimated_visitors=None,
+        confidence=None,
+        reason="stale",
+        as_of=None,
+        valid_until=None,
+    )
+    assert fast.model_dump(mode="json") == checked.model_dump(mode="json")
+    assert set(fast.model_dump()) == set(ConditionOut.model_fields)
