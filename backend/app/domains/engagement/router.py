@@ -19,6 +19,7 @@ from app.core.idempotency import run_idempotent
 from app.core.schemas import cursor_int, cursor_time, cursor_uuid, decode_cursor, encode_cursor
 from app.domains.creators import points
 from app.domains.creators.models import Creator, PointsLedgerEntry
+from app.domains.discovery import publication
 from app.domains.discovery import service as discovery
 from app.domains.discovery.models import Destination
 from app.domains.engagement.models import Footprint as FootprintRow
@@ -54,7 +55,7 @@ DAILY_FOOTPRINT_POINT_CAP = 20
 
 async def _active_destination(session: AsyncSession, dest_id: uuid.UUID) -> Destination:
     d = await session.get(Destination, dest_id)
-    if d is None or d.status != "active":
+    if d is None or not await publication.is_eligible(session, dest_id):
         raise not_found("destination")
     return d
 
@@ -64,6 +65,18 @@ async def _summaries(session: AsyncSession, ids: list[uuid.UUID]) -> dict:
         return {}
     rows = (await session.execute(discovery.base_query().where(Destination.id.in_(ids)))).all()
     return {s.id: s for s in await discovery.summaries(session, list(rows))}
+
+
+async def _history_summaries(session: AsyncSession, ids: list[uuid.UUID]) -> dict:
+    """Summaries for the caller's own footprints. A footprint stays listed when its destination is withdrawn or
+    deactivated; that destination then shows what it is and where, without its photo or crowd data."""
+    sums = await _summaries(session, ids)
+    hidden = [i for i in ids if i not in sums]
+    if hidden:
+        rows = (await session.execute(discovery.base_query(public=False).where(Destination.id.in_(hidden)))).all()
+        for s in await discovery.summaries(session, list(rows), with_crowd=False):
+            sums[s.id] = s.model_copy(update={"primary_photo": None})
+    return sums
 
 
 # --- Wishlist ---------------------------------------------------------------------------------
@@ -164,7 +177,7 @@ async def unsave(destination_id: uuid.UUID, p: CurrentUser, session: DB) -> Resp
 
 
 async def _footprint_out(session: AsyncSession, rows: list[FootprintRow]) -> list[Footprint]:
-    sums = await _summaries(session, list({r.destination_id for r in rows}))
+    sums = await _history_summaries(session, list({r.destination_id for r in rows}))
     photos = await media.uploads_by_id(session, {r.photo_upload_id for r in rows})
     keys = [f"footprint:{r.user_id}:{r.destination_id}" for r in rows]
     earned: dict[str, tuple[int, str]] = {}
@@ -386,7 +399,7 @@ async def community(
         .where(
             FootprintRow.visibility == "community",
             FootprintRow.moderation_status == "visible",
-            Destination.status == "active",
+            publication.eligible(),
         )
     )
     if destination_id:
@@ -463,6 +476,8 @@ async def community(
 )
 async def community_summary(destination_id: uuid.UUID, session: DB) -> CommunitySummary:
     k = get_settings().community_min_cohort
+    if publication.publication_filter_enabled() and not await publication.is_eligible(session, destination_id):
+        return CommunitySummary(destination_id=destination_id, footprint_count=None, tags=[], suppressed=True)
     base = (
         select(FootprintRow)
         .where(

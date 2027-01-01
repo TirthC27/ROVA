@@ -22,6 +22,7 @@ from app.core.models import DataSource
 from app.core.refcache import CategoryRef, DataSourceRef
 from app.core.schemas import Freshness, GeoPoint
 from app.domains.crowds.engine import conditions_for
+from app.domains.discovery import publication
 from app.domains.discovery.models import (
     Destination,
     DestinationCategory,
@@ -127,19 +128,20 @@ async def attributions_for(
     return list(out.values())
 
 
-def base_query(lat: float | None = None, lon: float | None = None) -> Select:
+def base_query(lat: float | None = None, lon: float | None = None, *, public: bool = True) -> Select:
+    """Destinations the public may see. `public=False` is only for a user's own history (engagement router)."""
     dist = distance_m(Destination.location, lat, lon) if lat is not None and lon is not None else literal(None)
-    return (
+    q = (
         select(
             Destination,
             lat_expr(Destination.location).label("lat"),
             lon_expr(Destination.location).label("lon"),
             dist.label("distance"),
         )
-        .where(Destination.status == "active")
         # Polygons are never loaded for lists or details; GET /destinations/{id}/boundary serves them.
         .options(defer(Destination.boundary))
     )
+    return q.where(publication.eligible()) if public else q
 
 
 async def _photos(
@@ -389,7 +391,7 @@ async def destination_boundary(
     never modified."""
     d = await session.scalar(
         select(Destination)
-        .where(Destination.id == dest_id, Destination.status == "active")
+        .where(Destination.id == dest_id, publication.eligible())
         .options(defer(Destination.boundary))
     )
     if d is None:
@@ -459,7 +461,7 @@ async def destinations_by_ids(session: AsyncSession, ids: list[uuid.UUID]) -> di
     if not ids:
         return {}
     rows = await session.scalars(
-        select(Destination).where(Destination.id.in_(ids)).options(defer(Destination.boundary))
+        select(Destination).where(Destination.id.in_(ids), publication.eligible()).options(defer(Destination.boundary))
     )
     return {d.id: d for d in rows.all()}
 
@@ -504,7 +506,7 @@ FUZZY_MIN_LENGTH = 3
 # Process-local, bounded by the total number of ranked ids, ROVA_SEARCH_CACHE_SECONDS (0 disables). The catalogue
 # changes at most nightly; a cached ranking is used for at most the TTL, and rows are always re-read (status, name,
 # distance) from the database.
-_search_cache: OrderedDict[tuple[str, bool, int], tuple[float, list[tuple[uuid.UUID, float]]]] = OrderedDict()
+_search_cache: OrderedDict[tuple[str, bool, int, bool], tuple[float, list[tuple[uuid.UUID, float]]]] = OrderedDict()
 SEARCH_CACHE_MAX_IDS = 50_000  # ranked ids across all entries: about 7 MB per process (an entry holds up to 220)
 _search_cache_ids = [0]
 KNN_WINDOW_FACTOR = 4
@@ -543,7 +545,8 @@ async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n
     single query it replaces except for the choice among rows of exactly equal similarity at the window edge
     (ADR-B042, BATCH3 § 3)."""
     ttl = get_settings().search_cache_seconds
-    key = (ql, fuzzy, n)
+    filtered = publication.publication_filter_enabled()
+    key = (ql, fuzzy, n, filtered)
     now = time.monotonic()
     hit = _search_cache.get(key)
     if hit is not None and ttl > 0 and now - hit[0] < ttl:
@@ -555,7 +558,13 @@ async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n
     sim = func.similarity(lname, ql)
     like = lname.like(f"{_esc(ql)}%", escape="\\")
     active = Destination.status == "active"
-    if fuzzy and len(ql) > KNN_MAX_LENGTH and not await _many_candidates(session, ql):
+    if filtered:
+        # The published set is a small part of the catalogue, so it is ranked in one query. A KNN window over every
+        # active name would be filled by unpublished rows and return too few (or no) published ones.
+        match = or_(lname.op("%")(ql), like) if fuzzy else like
+        q = select(Destination.id, sim).where(publication.eligible(), match)
+        rows = list((await session.execute(q.order_by(sim.desc(), Destination.id).limit(n))).all())
+    elif fuzzy and len(ql) > KNN_MAX_LENGTH and not await _many_candidates(session, ql):
         # Longer queries usually share few trigrams with most names: the GIN bitmap is faster than a KNN scan.
         # Queries with common words ("park", "street") match thousands of names and take the KNN path (BATCH3 § 3).
         q = select(Destination.id, sim).where(active, or_(lname.op("%")(ql), like))
@@ -622,7 +631,7 @@ async def search(
             }
             for did, sim_value in ranked:
                 r = by_id.get(did)
-                if r is None:  # deactivated since the ranking was cached
+                if r is None:  # deactivated or unpublished since the ranking was cached
                     continue
                 score = sim_value + (0.3 if r[0].name.lower().startswith(ql) else 0)
                 if r[3] is not None:

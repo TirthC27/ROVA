@@ -27,6 +27,7 @@ from app.core.geo import distance_m, lat_expr, lon_expr, within_radius
 from app.core.schemas import GeoPoint
 from app.domains.crowds.engine import LEVEL_RANK, conditions_for
 from app.domains.crowds.schemas import CrowdCondition, QuietAlternative, QuietReason
+from app.domains.discovery import publication
 from app.domains.discovery import service as discovery
 from app.domains.discovery.models import Destination
 
@@ -76,13 +77,13 @@ class Candidates:
 
 
 async def candidates(session: AsyncSession, lat: float, lon: float, radius_m: int, origin: Any | None) -> Candidates:
-    """Active destinations within the radius, nearest first, without the origin (same filter and order as
+    """Publicly visible destinations within the radius, nearest first, without the origin (same filter and order as
     `discovery.nearby`)."""
     cats = await discovery.category_map(session)
     dist = distance_m(Destination.location, lat, lon)
     q = (
         select(*_COLUMNS, lat_expr(Destination.location), lon_expr(Destination.location), dist)
-        .where(Destination.status == "active", within_radius(Destination.location, lat, lon, radius_m))
+        .where(publication.eligible(), within_radius(Destination.location, lat, lon, radius_m))
         .order_by(dist, Destination.id)
         .limit(CANDIDATE_LIMIT)
     )

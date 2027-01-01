@@ -805,6 +805,19 @@ was removed.
   Typical week stays free and predictions stay Plus. Negative-cache and live-backoff rules reuse existing columns and tables.
   Provider data retention is unchanged, and the 30-day typical-week figure is a planning target only.
 
+#### ADR-B034 amendment A1: publication gate before the candidate cap (T03, decision P13)
+* **Status**: Implemented behind `ROVA_PUBLICATION_FILTER_ENABLED` (off by default, migration `rd01`). **Needs product
+  owner approval before the filter is enabled in production.** With the filter off, the approved rule is unchanged.
+* **Change while the filter is on**: Quiet Nearby candidates are the nearest 200 *published* active destinations in the
+  radius, not the nearest 200 active ones, and the origin must be published. Ranking, slot and credit rules (S4-D1) are
+  unchanged. Provider demand, enrichment and proactive refresh accept published destinations only.
+* **Why**: gating after the cap would let unpublished rows fill it and leave no alternatives in dense areas.
+* **Effect**: with 54 or 113 published records the cap does not bind (QA-08). Fewer candidates exist, so more requests
+  can answer `no_candidates` or `unverified_only`, and paid enrichment can only reach published venues.
+* **Also while the filter is on**: every public read of a destination uses the same gate
+  (`backend/app/domains/discovery/publication.py`), and destination detail, boundary and geofence cells are sent with
+  `no-cache` so that clients revalidate them.
+
 ### ADR-B035: Connection lifecycle limits; application pooling stays, no PgBouncer
 * **Status**: Accepted and implemented (2026-12-29, branch `backend/p0-connection-lifecycle`, stacked on PR #11, not merged).
 * **Decision**: Keep SQLAlchemy's per-process pool (10 + 10). Bound it instead of growing it: `pool_timeout` 10 s with a

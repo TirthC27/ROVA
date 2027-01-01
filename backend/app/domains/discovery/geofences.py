@@ -13,12 +13,13 @@ import uuid
 from collections import OrderedDict
 from typing import Any, NamedTuple
 
-from sqlalchemy import text
+from sqlalchemy import TextClause, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.models import DataSource
 from app.core.schemas import GeoPoint
+from app.domains.discovery import publication
 from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.discovery.schemas import GeofenceCellResponse, GeofenceVenue, MonitoringCircle, PresencePolicy
 from app.domains.discovery.service import _osm_source, attribution
@@ -46,13 +47,22 @@ _RADIUS_M = """
 """
 _VERSION = "left(md5(ST_AsBinary(d.boundary)), 16)"
 
-_VENUE_SQL = text(f"""
-    SELECT CASE WHEN {_ELIGIBLE} THEN {_RADIUS_M} <= :max_radius ELSE false END AS eligible,
+
+def _eligible_sql() -> str:
+    """`_ELIGIBLE` plus the publication condition. Only used while the publication filter is on."""
+    return f"{publication.eligible_sql('d')} AND {_ELIGIBLE}"
+
+
+def _venue_sql(eligible: str) -> TextClause:
+    return text(f"""
+    SELECT CASE WHEN {eligible} THEN {_RADIUS_M} <= :max_radius ELSE false END AS eligible,
            {_VERSION} AS boundary_version
     FROM destinations d WHERE d.id = :venue_id
 """)  # noqa: S608 - module constants only; values are bound
 
-CELL_SQL = text(f"""
+
+def _cell_sql(eligible: str) -> TextClause:
+    return text(f"""
     WITH candidates AS MATERIALIZED (
         SELECT d.id, d.category, d.boundary_type, d.boundary_confidence, {_VERSION} AS boundary_version,
                ST_Y(d.location::geometry) AS lat, ST_X(d.location::geometry) AS lon,
@@ -62,7 +72,7 @@ CELL_SQL = text(f"""
                             ST_MakeEnvelope(:min_lon, :min_lat, :max_lon, :max_lat, 4326)::geography)
           AND floor((ST_Y(d.location::geometry) + 90) * 10) = :cell_lat
           AND floor((ST_X(d.location::geometry) + 180) * 10) = :cell_lon
-          AND {_ELIGIBLE}
+          AND {eligible}
     ), page AS (
         SELECT * FROM candidates WHERE radius_m <= :max_radius ORDER BY id LIMIT :row_limit
     )
@@ -81,11 +91,23 @@ CELL_SQL = text(f"""
 """)  # noqa: S608 - module constants only; values are bound
 
 
+_VENUE_SQL = _venue_sql(_ELIGIBLE)
+CELL_SQL = _cell_sql(_ELIGIBLE)
+
+
 # Changes whenever a row that a cell body is built from is added, updated or removed (xmin is the row version).
 FINGERPRINT_SQL = text("""
     SELECT md5(coalesce(string_agg(d.id::text || ':' || d.xmin::text, ',' ORDER BY d.id), ''))
            || coalesce((SELECT s.xmin::text FROM data_sources s WHERE s.key = :source_key), '')
     FROM destinations d
+    WHERE ST_Intersects(d.location, ST_MakeEnvelope(:min_lon, :min_lat, :max_lon, :max_lat, 4326)::geography)
+""")
+# With the publication filter on, publishing or withdrawing a venue changes the fingerprint too.
+PUBLISHED_FINGERPRINT_SQL = text("""
+    SELECT md5(coalesce(string_agg(d.id::text || ':' || d.xmin::text || ':' || coalesce(dp.xmin::text, ''), ','
+                                   ORDER BY d.id), ''))
+           || coalesce((SELECT s.xmin::text FROM data_sources s WHERE s.key = :source_key), '')
+    FROM destinations d LEFT JOIN destination_publication dp ON dp.destination_id = d.id
     WHERE ST_Intersects(d.location, ST_MakeEnvelope(:min_lon, :min_lat, :max_lon, :max_lat, 4326)::geography)
 """)
 
@@ -112,7 +134,8 @@ def _eligibility_params() -> dict[str, Any]:
 
 async def venue_eligibility(session: AsyncSession, venue_id: uuid.UUID) -> tuple[bool, str | None] | None:
     """(eligible, current boundary version), or None when the venue does not exist."""
-    row = (await session.execute(_VENUE_SQL, {**_eligibility_params(), "venue_id": venue_id})).first()
+    query = _venue_sql(_eligible_sql()) if publication.publication_filter_enabled() else _VENUE_SQL
+    row = (await session.execute(query, {**_eligibility_params(), "venue_id": venue_id})).first()
     return None if row is None else (bool(row.eligible), row.boundary_version)
 
 
@@ -160,8 +183,16 @@ async def cell_payload(session: AsyncSession, cell: str) -> CellPayload:
     fingerprint is read before the body: a concurrent commit can only cause one extra rebuild.
     """
     params = cell_params(cell)
-    fingerprint = await session.scalar(FINGERPRINT_SQL, {**params, "source_key": OSM_SOURCE["key"]})
-    key = (str(fingerprint), repr(params), _policy().model_dump_json(), get_settings().open_data_url or "")
+    filtered = publication.publication_filter_enabled()
+    query = PUBLISHED_FINGERPRINT_SQL if filtered else FINGERPRINT_SQL
+    fingerprint = await session.scalar(query, {**params, "source_key": OSM_SOURCE["key"]})
+    key = (
+        str(fingerprint),
+        repr(params),
+        _policy().model_dump_json(),
+        get_settings().open_data_url or "",
+        str(filtered),
+    )
     cached = _cell_cache.get(cell)
     if cached and cached[0] == key:
         _cell_cache.move_to_end(cell)
@@ -176,7 +207,8 @@ async def cell_payload(session: AsyncSession, cell: str) -> CellPayload:
 
 async def cell_response(session: AsyncSession, cell: str) -> GeofenceCellResponse:
     s = get_settings()
-    rows = (await session.execute(CELL_SQL, cell_params(cell))).all()
+    query = _cell_sql(_eligible_sql()) if publication.publication_filter_enabled() else CELL_SQL
+    rows = (await session.execute(query, cell_params(cell))).all()
     osm = await _osm_source(session) or DataSource(**OSM_SOURCE)
     return GeofenceCellResponse(
         cell=cell,

@@ -41,6 +41,7 @@ from app.domains.crowds.models import (
 )
 from app.domains.crowds.schemas import CrowdCondition as CrowdConditionOut
 from app.domains.crowds.schemas import ObservationBatch, ObservationResult
+from app.domains.discovery import publication
 from app.domains.discovery.models import Destination
 from app.domains.users import location
 
@@ -71,9 +72,7 @@ async def ingest_observations(session: AsyncSession, user_id: uuid.UUID, batch: 
         pt = point(obs.lat, obs.lon)
         dest_id = await session.scalar(
             select(Destination.id)
-            .where(
-                Destination.status == "active", func.ST_DWithin(Destination.location, pt, Destination.geofence_radius_m)
-            )
+            .where(publication.eligible(), func.ST_DWithin(Destination.location, pt, Destination.geofence_radius_m))
             .order_by(func.ST_Distance(Destination.location, pt))
             .limit(1)
         )
@@ -497,6 +496,8 @@ async def evaluate_alerts(session: AsyncSession, now: datetime | None = None) ->
     from app.domains.users.models import UserConsent
 
     now = now or utcnow()
+    # A withdrawn destination sends no alert; the subscription itself is kept.
+    visible = (publication.eligible(),) if publication.publication_filter_enabled() else ()
     rows = (
         await session.execute(
             select(CrowdAlertSubscription, CrowdCondition, Destination.name)
@@ -514,6 +515,7 @@ async def evaluate_alerts(session: AsyncSession, now: datetime | None = None) ->
                 CrowdCondition.status.in_(("observed", "estimated")),
                 CrowdCondition.valid_until > now,
                 CrowdCondition.level == CrowdAlertSubscription.trigger_level,
+                *visible,
             )
         )
     ).all()

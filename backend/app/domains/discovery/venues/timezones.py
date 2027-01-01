@@ -92,7 +92,8 @@ async def load(
 
 async def backfill(conn: AsyncConnection, progress: Callable[[str], None] = print) -> dict[str, Any]:
     """Set `destinations.timezone` for every destination from the loaded polygons (no source re-download).
-    Venues farther than 25 km from any land timezone polygon keep their previous value."""
+    Venues farther than 25 km from any land timezone polygon keep their previous value, as do editorial
+    timezones."""
     t0 = time.monotonic()
     await conn.execute(text("CREATE TEMP TABLE _tzd (id uuid PRIMARY KEY, g geometry, tz text) ON COMMIT DROP"))
     await conn.execute(text("INSERT INTO _tzd SELECT id, location::geometry, NULL FROM destinations"))
@@ -102,7 +103,8 @@ async def backfill(conn: AsyncConnection, progress: Callable[[str], None] = prin
     changed = (
         await conn.execute(
             text("""UPDATE destinations d SET timezone = z.tz FROM _tzd z
-                    WHERE d.id = z.id AND z.tz IS NOT NULL AND d.timezone IS DISTINCT FROM z.tz""")
+                    WHERE d.id = z.id AND z.tz IS NOT NULL AND d.timezone IS DISTINCT FROM z.tz
+                      AND NOT 'timezone' = ANY(d.editorial_fields)""")
         )
     ).rowcount
     unresolved = (await conn.execute(text("SELECT count(*) FROM _tzd WHERE tz IS NULL"))).scalar()

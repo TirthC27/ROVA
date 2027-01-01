@@ -46,6 +46,7 @@ from app.domains.crowds.schemas import (
     TypicalWeekResponse,
 )
 from app.domains.crowds.schemas import CrowdCondition as CrowdConditionOut
+from app.domains.discovery import publication
 from app.domains.discovery import service as discovery
 from app.domains.discovery.models import Destination
 from app.domains.users import location
@@ -185,7 +186,7 @@ async def get_conditions(
             (
                 await session.scalars(
                     select(Destination.id)
-                    .where(Destination.status == "active", func.ST_Intersects(Destination.location, bbox_envelope(*b)))
+                    .where(publication.eligible(), func.ST_Intersects(Destination.location, bbox_envelope(*b)))
                     .limit(500)
                 )
             ).all()
@@ -201,7 +202,7 @@ async def get_conditions(
     # Paid retrieval needs a signed-in caller; anonymous demand is served from the cache.
     if fetch == "demand" and p is not None:
         dest = await session.get(Destination, ids[0])
-        if dest is None or dest.status != "active":
+        if dest is None or not await publication.is_eligible(session, ids[0]):
             raise not_found("destination")
         outcome = await besttime.ensure_fresh(
             session,
@@ -211,6 +212,10 @@ async def get_conditions(
     conds = await engine.conditions_for(session, ids)
     if outcome is not None:
         conds[ids[0]] = _with_reason(conds[ids[0]], outcome)
+    if publication.publication_filter_enabled():
+        # An unpublished id answers like an unknown one: no level, reason or source.
+        visible = await publication.eligible_ids(session, ids)
+        conds.update({i: engine.unavailable(i, "no_recent_data") for i in ids if i not in visible})
     attributions = [await besttime.attribution(session)] if any(c.source == "besttime" for c in conds.values()) else []
     await session.commit()
     as_of = max((c.as_of for c in conds.values() if c.as_of), default=None)
@@ -241,7 +246,7 @@ async def typical_week(
     """BestTime's typical week for the destination, by venue-local weekday and hour, with busy and quiet hours.
     It describes usual patterns from past weeks; it is never current conditions and never a visitor count."""
     dest = await session.get(Destination, destination_id)
-    if dest is None or dest.status != "active":
+    if dest is None or not await publication.is_eligible(session, destination_id):
         raise not_found("destination")
     reason = None
     if fetch == "demand" and p is not None:
@@ -280,7 +285,7 @@ async def heatmap(session: DB, bbox: str) -> HeatmapResponse:
             select(CrowdCondition, lat_expr(Destination.location), lon_expr(Destination.location))
             .join(Destination, Destination.id == CrowdCondition.destination_id)
             .where(
-                Destination.status == "active",
+                publication.eligible(),
                 func.ST_Intersects(Destination.location, bbox_envelope(*b)),
                 CrowdCondition.status.in_(("observed", "estimated")),
                 CrowdCondition.valid_until > now,
@@ -330,7 +335,7 @@ async def _provider_cells(session, b, now: datetime, skip: set[uuid.UUID]) -> li
             .join(Destination, Destination.id == BestTimeMapping.destination_id)
             .where(
                 BestTimeMapping.state == "matched",
-                Destination.status == "active",
+                publication.eligible(),
                 func.ST_Intersects(Destination.location, bbox_envelope(*b)),
                 BestTimeVenue.live_available.is_(True),
                 BestTimeVenue.live_valid_until > now,
@@ -372,7 +377,7 @@ async def predictions(
     """Only served when a model trained on real history passed hold-out validation; otherwise
     `status = unavailable` with reason `insufficient_history` or `failed_validation`."""
     dest = await session.get(Destination, destination_id)
-    if dest is None or dest.status != "active":
+    if dest is None or not await publication.is_eligible(session, destination_id):
         raise not_found("destination")
     model = await engine.latest_model(session, destination_id)
     if model is None or model.status != "ready":
@@ -547,11 +552,11 @@ async def quiet_nearby(
         row = (
             await session.execute(
                 select(Destination, lat_expr(Destination.location), lon_expr(Destination.location))
-                .where(Destination.id == destination_id)
+                .where(Destination.id == destination_id, publication.eligible())
                 .options(defer(Destination.boundary))
             )
         ).first()
-        if row is None or row[0].status != "active":
+        if row is None:
             raise not_found("destination")
         origin, olat, olon = row
     elif lat is not None and lon is not None:
@@ -657,7 +662,7 @@ async def create_alert(body: AlertCreate, p: CurrentUser, session: DB) -> AlertS
     if not await has_consent(session, p.user_id, "crowd_alerts"):
         raise forbidden("consent_required", "Crowd alert consent is required.")
     dest = await session.get(Destination, body.destination_id)
-    if dest is None or dest.status != "active":
+    if dest is None or not await publication.is_eligible(session, body.destination_id):
         raise not_found("destination")
     n = await session.scalar(select(func.count()).where(CrowdAlertSubscription.user_id == p.user_id))
     if (n or 0) >= 50:

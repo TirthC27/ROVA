@@ -19,6 +19,7 @@ from app.domains.creators.service import evaluate_rewards
 from app.domains.crowds import engine, presence
 from app.domains.crowds.models import CrowdAggregate
 from app.domains.discovery import ingestion as _ingestion  # noqa: F401  (registers ingest_wikidata)
+from app.domains.discovery import publication
 from app.domains.discovery.models import Destination
 from app.domains.notifications import service as _notifications  # noqa: F401  (registers push_send)
 from app.domains.users.models import RefreshToken, UsedIdToken
@@ -150,9 +151,12 @@ async def besttime_proactive_live(session: AsyncSession, _: dict[str, Any]) -> N
     from app.domains.crowds.besttime.models import BestTimeMapping
 
     for venue_id in await bt.proactive_candidates(session):
-        dest_id = await session.scalar(
-            select(BestTimeMapping.destination_id).where(BestTimeMapping.besttime_venue_id == venue_id).limit(1)
-        )
+        mapped = select(BestTimeMapping.destination_id).where(BestTimeMapping.besttime_venue_id == venue_id)
+        if publication.publication_filter_enabled():  # several destinations may share a venue: take a published one
+            mapped = mapped.where(
+                BestTimeMapping.destination_id.in_(select(Destination.id).where(publication.eligible()))
+            )
+        dest_id = await session.scalar(mapped.limit(1))
         dest = await session.get(Destination, dest_id) if dest_id else None
         if dest is None:
             continue

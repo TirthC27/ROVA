@@ -20,6 +20,7 @@ from app.core.errors import ApiError, conflict, not_found
 from app.core.security import keyed_hash
 from app.domains.crowds.models import PresenceEvent, VenuePresence
 from app.domains.crowds.schemas import CommunityPresence, PresenceEventIn, PresenceEventResult
+from app.domains.discovery import publication
 from app.domains.discovery.geofences import venue_eligibility
 from app.domains.users import location
 
@@ -129,6 +130,9 @@ async def community(session: AsyncSession, destination_id: uuid.UUID) -> Communi
         as_of=None,
     )
     if not s.presence_public_enabled:
+        return out
+    if publication.publication_filter_enabled() and not await publication.is_eligible(session, destination_id):
+        out.reason = "below_threshold"  # the same answer as for an unknown id
         return out
     now = utcnow()
     k = max(MIN_PUBLIC_COHORT, s.crowd_min_cohort)

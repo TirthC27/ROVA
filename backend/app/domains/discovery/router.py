@@ -24,7 +24,7 @@ from app.core.schemas import (
     encode_cursor,
 )
 from app.domains.billing.service import has_active_plus
-from app.domains.discovery import geofences, service
+from app.domains.discovery import geofences, publication, service
 from app.domains.discovery.models import DestinationCategory
 from app.domains.discovery.schemas import (
     DestinationBoundary,
@@ -314,7 +314,8 @@ async def get_geofence_cell(
     headers = {
         # The compressed representation gets the weak form of the same validator.
         "ETag": f"W/{payload.etag}" if gzipped else payload.etag,
-        "Cache-Control": "public, max-age=86400",
+        # With the publication filter on, every reuse is revalidated, so a withdrawn venue is not served from a cache.
+        "Cache-Control": "public, no-cache" if publication.publication_filter_enabled() else "public, max-age=86400",
         "Vary": "Accept-Encoding",
     }
     if if_none_match and any(t.strip().removeprefix("W/") in (payload.etag, "*") for t in if_none_match.split(",")):
@@ -346,7 +347,9 @@ async def get_destination_boundary(
     b = await service.destination_boundary(session, destination_id, detail, tolerance_m)
     if b is None:
         raise not_found("destination")
-    response.headers["Cache-Control"] = f"public, max-age={BOUNDARY_MAX_AGE}"
+    response.headers["Cache-Control"] = (
+        "public, no-cache" if publication.publication_filter_enabled() else f"public, max-age={BOUNDARY_MAX_AGE}"
+    )
     return b
 
 
@@ -377,6 +380,8 @@ BOUNDARY_MAX_AGE = 3600
 
 
 def detail_cache_control(d: DestinationDetail, now: datetime | None = None) -> str:
+    if publication.publication_filter_enabled():
+        return "private, no-cache"  # revalidate every time: a withdrawn destination must not outlive the withdrawal
     now = now or utcnow()
     limit = float(service.DISCOVERY_MAX_AGE)
     for c in [d.crowd, *(r.crowd for r in d.related)]:

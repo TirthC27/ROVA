@@ -173,6 +173,12 @@ class Settings(BaseSettings):
     besttime_proactive_live_enabled: bool = False
     besttime_proactive_hours_per_day: int = Field(default=8, ge=1, le=24)
 
+    # --- Curated launch catalogue (T03) ------------------------------------------------------
+    # Off (default): every active destination is public, as before. On: public reads serve only destinations whose
+    # destination_publication.status is 'published' (app/domains/discovery/publication.py). Not for production until
+    # the curated launch catalogue is ready.
+    publication_filter_enabled: bool = False
+
     # --- Community --------------------------------------------------------------------------
     community_min_cohort: int = 3
     footprint_verification_max_age_minutes: int = 30

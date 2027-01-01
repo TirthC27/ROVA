@@ -111,6 +111,8 @@ class Destination(Base):
     content_hash: Mapped[str | None] = mapped_column(String(32))
     inactive_reason: Mapped[str | None] = mapped_column(String(24))
     crowd_contribution_eligible: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
+    # Fields owned by editorial content; refresh paths must keep them (app/domains/discovery/editorial.py).
+    editorial_fields: Mapped[list[str]] = mapped_column(ARRAY(String(32)), default=list, server_default=text("'{}'"))
     created_at: Mapped[datetime] = created_at_col()
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -220,6 +222,127 @@ class DestinationPhoto(Base):
     position: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0")
     created_at: Mapped[datetime] = created_at_col()
     __table_args__ = (UniqueConstraint("destination_id", "source_id", "source_ref", name="uq_photo_source"),)
+
+
+# --- Curated launch catalogue (migrations rd01-rd03) ------------------------------------------
+
+
+class LaunchArea(Base):
+    """A curated launch cluster (e.g. MUM-SOUTH). Geometry is optional and never derived from a bounding box."""
+
+    __tablename__ = "launch_areas"
+    code: Mapped[str] = mapped_column(String(48), primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    admin_region: Mapped[str | None] = mapped_column(String(200))
+    country_code: Mapped[str] = mapped_column(String(2))
+    center = mapped_column(Geography("POINT", srid=4326, spatial_index=False), nullable=True)
+    radius_m: Mapped[int | None] = mapped_column(Integer)
+    boundary = mapped_column(Geography("MULTIPOLYGON", srid=4326, spatial_index=False), nullable=True)
+    search_aliases: Mapped[list[str]] = mapped_column(ARRAY(String(200)), default=list, server_default=text("'{}'"))
+    supported: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    created_at: Mapped[datetime] = created_at_col()
+
+
+class DestinationPublication(Base):
+    """Publication state and review record of a destination. No row means unpublished."""
+
+    __tablename__ = "destination_publication"
+    destination_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("destinations.id", ondelete="CASCADE"), primary_key=True
+    )
+    status: Mapped[str] = mapped_column(String(16), default="draft", server_default="draft")
+    launch_area_code: Mapped[str | None] = mapped_column(ForeignKey("launch_areas.code"), index=True)
+    launch_wave: Mapped[str | None] = mapped_column(String(8))
+    source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("data_sources.id"))  # editorial provenance
+    visitor_suitability: Mapped[str] = mapped_column(String(24), default="unreviewed", server_default="unreviewed")
+    boundary_class: Mapped[str | None] = mapped_column(String(1))
+    hours_evidence_ref: Mapped[str | None] = mapped_column(String(500))
+    closure_rule: Mapped[str | None] = mapped_column(String(500))
+    geo_checked_by: Mapped[str | None] = mapped_column(String(120))  # role or initials, never contact data
+    geo_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_by: Mapped[str | None] = mapped_column(String(120))  # content review
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    review_note: Mapped[str | None] = mapped_column(String(1000))
+    status_changed_by: Mapped[str | None] = mapped_column(String(120))
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    unpublished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = created_at_col()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    __table_args__ = (
+        CheckConstraint("status in ('draft','in_review','published','unpublished','rejected')", name="status"),
+        CheckConstraint(
+            "visitor_suitability in ('unreviewed','public_visitor','not_visitor','private_residence')",
+            name="visitor_suitability",
+        ),
+        CheckConstraint("boundary_class is null or boundary_class in ('A','B','C','D')", name="boundary_class"),
+        Index("ix_destination_publication_published", "destination_id", postgresql_where=text("status = 'published'")),
+    )
+
+
+class CurationBatch(Base):
+    """One applied editorial import. Written in the same transaction as its changes."""
+
+    __tablename__ = "curation_batches"
+    id: Mapped[uuid.UUID] = uuid_pk()
+    file_name: Mapped[str] = mapped_column(String(255))
+    file_sha256: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(16), default="applied", server_default="applied")
+    actor: Mapped[str] = mapped_column(String(120))
+    row_count: Mapped[int] = mapped_column(Integer)
+    summary: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    applied_at: Mapped[datetime] = created_at_col()
+    rolled_back_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (CheckConstraint("status in ('applied','rolled_back')", name="status"),)
+
+
+class CurationChange(Base):
+    """Recovery information for one row written by a batch: its values before and after."""
+
+    __tablename__ = "curation_changes"
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    batch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("curation_batches.id", ondelete="CASCADE"))
+    seq: Mapped[int] = mapped_column(Integer)
+    table_name: Mapped[str] = mapped_column(String(40))
+    row_key: Mapped[uuid.UUID] = mapped_column(index=True)  # destination, photo or review id; no FK on purpose
+    pre_image: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))  # null: the batch created it
+    post_image: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    __table_args__ = (
+        UniqueConstraint("batch_id", "seq", name="uq_curation_changes_batch_id_seq"),
+        CheckConstraint(
+            "table_name in ('destinations','destination_publication','destination_photos',"
+            "'destination_duplicate_reviews')",
+            name="table_name",
+        ),
+    )
+
+
+class DestinationDuplicateReview(Base):
+    """A pair of destinations that may be the same place, or parent and child. Nothing is merged automatically."""
+
+    __tablename__ = "destination_duplicate_reviews"
+    id: Mapped[uuid.UUID] = uuid_pk()
+    destination_a: Mapped[uuid.UUID] = mapped_column(ForeignKey("destinations.id", ondelete="CASCADE"))
+    destination_b: Mapped[uuid.UUID] = mapped_column(ForeignKey("destinations.id", ondelete="CASCADE"), index=True)
+    state: Mapped[str] = mapped_column(String(16), default="pending", server_default="pending")
+    primary_destination_id: Mapped[uuid.UUID | None] = mapped_column()  # kept record or parent
+    evidence: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    reviewed_by: Mapped[str | None] = mapped_column(String(120))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(String(1000))
+    created_at: Mapped[datetime] = created_at_col()
+    __table_args__ = (
+        UniqueConstraint(
+            "destination_a", "destination_b", name="uq_destination_duplicate_reviews_destination_a_destination_b"
+        ),
+        CheckConstraint("destination_a < destination_b", name="pair_order"),
+        CheckConstraint("state in ('pending','duplicate','distinct','parent_child')", name="state"),
+        CheckConstraint(
+            "primary_destination_id is null or primary_destination_id in (destination_a, destination_b)",
+            name="primary",
+        ),
+    )
 
 
 # --- Local Awareness ---------------------------------------------------------------------------

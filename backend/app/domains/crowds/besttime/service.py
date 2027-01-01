@@ -55,6 +55,7 @@ from app.domains.crowds.besttime.types import (
     RovaVenue,
     WeekProfile,
 )
+from app.domains.discovery import publication
 from app.domains.discovery.models import Destination
 
 log = logging.getLogger("rova.besttime")
@@ -1111,6 +1112,9 @@ async def ensure_fresh(session: AsyncSession, dest: Destination, demand: Demand)
     now = utcnow()
     if not configured():
         return Outcome("unmapped", live_reason="provider_disabled", week_reason="provider_disabled")
+    # Last gate before money is spent: callers already filter, and no path may pay for an unpublished destination.
+    if publication.publication_filter_enabled() and not await publication.is_eligible(session, dest.id):
+        return Outcome("unmapped", live_reason="unsupported_venue", week_reason="unsupported_venue")
     await record_demand(session, dest.id)
     m, venue = await _load_mapping(session, dest.id)
     out = Outcome(m.state, venue_id=m.besttime_venue_id)
@@ -1295,6 +1299,10 @@ async def proactive_candidates(session: AsyncSession, now: datetime | None = Non
         return []
     now = now or utcnow()
     since = now.date() - timedelta(days=7)
+    published = ()
+    if publication.publication_filter_enabled():
+        # Demand recorded for a destination that was withdrawn since must not be paid for.
+        published = (BestTimeMapping.destination_id.in_(select(Destination.id).where(publication.eligible())),)
     rows = (
         (
             await session.execute(
@@ -1302,6 +1310,7 @@ async def proactive_candidates(session: AsyncSession, now: datetime | None = Non
                 .join(BestTimeMapping, BestTimeMapping.besttime_venue_id == BestTimeVenue.venue_id)
                 .join(BestTimeDemand, BestTimeDemand.destination_id == BestTimeMapping.destination_id)
                 .where(
+                    *published,
                     BestTimeMapping.state == "matched",
                     BestTimeDemand.day > since,
                     (BestTimeVenue.live_valid_until.is_(None)) | (BestTimeVenue.live_valid_until <= now),

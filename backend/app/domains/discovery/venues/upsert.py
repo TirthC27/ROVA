@@ -8,6 +8,10 @@ disappear from the source are marked `inactive` (`inactive_reason = source_remov
 complete, successful run, and only if the change is below a safety threshold. Venues an administrator
 deactivated (status inactive without a source reason) are never reactivated by an import.
 
+Editorial content: every write below keeps the columns of the fields named in `destinations.editorial_fields`
+(discovery/editorial.py) and keeps updating all others. A record of another source keeps its own
+(source_id, source_ref) after it is linked to an OSM object, so a re-import of that source still finds it.
+
 Load on the API during the write phase: destinations and destination_osm_refs are written in transactions of
 `ROVA_VENUE_WRITE_BATCH` staging rows with an optional pause (`ROVA_VENUE_WRITE_PAUSE_MS`) between them, and
 the importer's write transactions use `synchronous_commit = off` (`ROVA_VENUE_WRITE_ASYNC_COMMIT`). Asynchronous
@@ -27,9 +31,11 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.core.config import get_settings
 from app.core.models import DataSource
+from app.domains.discovery.editorial import keep_sql
 from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.discovery.venues.classify import name_key
 from app.domains.discovery.venues.config import Country, Rules
+from app.domains.discovery.venues.curation_contract import EDITORIAL_SOURCE
 from app.domains.discovery.venues.staging import DEG_M, _rows, _x, t
 from app.domains.maps.osm_regions import OSM_SOURCE as OSM_BOUNDARY_SOURCE
 
@@ -96,10 +102,14 @@ async def resolve_ids(conn: AsyncConnection, run: int, rules: Rules, osm_src: An
     # (c) Nearby non-OSM destination with the same normalized name and a compatible category.
     others = await _rows(
         conn,
+        # Inactive records count only when they are editorial drafts (inactive until published).
         """
-        SELECT id, name, category, ST_X(location::geometry), ST_Y(location::geometry) FROM destinations
-        WHERE source_id <> :osm AND osm_type IS NULL AND status = 'active'""",
+        SELECT id, name, category, ST_X(location::geometry), ST_Y(location::geometry) FROM destinations d
+        WHERE source_id <> :osm AND osm_type IS NULL AND (status = 'active' OR (inactive_reason IS NULL
+          AND EXISTS (SELECT 1 FROM destination_publication p JOIN data_sources s ON s.id = d.source_id
+                      WHERE p.destination_id = d.id AND s.key = :editorial AND p.status IN ('draft','in_review'))))""",
         osm=osm_src,
+        editorial=EDITORIAL_SOURCE,
     )
     if others:
         await _x(
@@ -247,6 +257,17 @@ async def write_destinations(
     )
     await conn.commit()
     reactivate = "CASE WHEN d.status = 'inactive' AND d.inactive_reason IS NULL THEN 'inactive' ELSE 'active' END"
+
+    def hours(column: str) -> str:  # only hours with no source or an OSM source follow OSM; editorial ones stay
+        incoming = (
+            f"CASE WHEN d.hours_source_id IS NULL OR d.hours_source_id = excluded.source_id "
+            f"THEN excluded.{column} ELSE d.{column} END"
+        )
+        return keep_sql(column, incoming)
+
+    def same_source(column: str) -> str:
+        return f"CASE WHEN d.source_id = excluded.source_id THEN excluded.{column} ELSE d.{column} END"
+
     for start in range(lo, hi, batch):
         end = start + batch
         await _begin_write(conn)
@@ -265,20 +286,21 @@ async def write_destinations(
             f"""
             WITH up AS (
               INSERT INTO destinations AS d ({COLUMNS}) {_select(run, osm_src, bsrc, start, end)}
-              ON CONFLICT (id) DO UPDATE SET name = excluded.name, category = excluded.category,
-                location = excluded.location, country_code = excluded.country_code,
-                timezone = coalesce(excluded.timezone, d.timezone),
-                place_id = excluded.place_id, source_ref = excluded.source_ref, source_url = excluded.source_url,
-                opening_hours = CASE WHEN d.hours_source_id IS NULL OR d.hours_source_id = excluded.source_id
-                                     THEN excluded.opening_hours ELSE d.opening_hours END,
-                hours_source_id = CASE WHEN d.hours_source_id IS NULL OR d.hours_source_id = excluded.source_id
-                                       THEN excluded.hours_source_id ELSE d.hours_source_id END,
-                hours_verified_at = CASE WHEN d.hours_source_id IS NULL OR d.hours_source_id = excluded.source_id
-                                         THEN excluded.hours_verified_at ELSE d.hours_verified_at END,
+              ON CONFLICT (id) DO UPDATE SET name = {keep_sql("name", "excluded.name")},
+                category = {keep_sql("category", "excluded.category")},
+                location = {keep_sql("location", "excluded.location")}, country_code = excluded.country_code,
+                timezone = {keep_sql("timezone", "coalesce(excluded.timezone, d.timezone)")},
+                place_id = excluded.place_id, source_ref = {same_source("source_ref")},
+                source_url = {same_source("source_url")},
+                opening_hours = {hours("opening_hours")},
+                hours_source_id = {hours("hours_source_id")},
+                hours_verified_at = {hours("hours_verified_at")},
                 status = {reactivate}, osm_type = excluded.osm_type, osm_id = excluded.osm_id,
                 osm_version = excluded.osm_version, subcategory = excluded.subcategory,
-                alt_names = excluded.alt_names, localized_names = excluded.localized_names,
-                admin_region = excluded.admin_region, locality = excluded.locality, website = excluded.website,
+                alt_names = {keep_sql("alt_names", "excluded.alt_names")},
+                localized_names = excluded.localized_names,
+                admin_region = {keep_sql("admin_region", "excluded.admin_region")},
+                locality = {keep_sql("locality", "excluded.locality")}, website = excluded.website,
                 opening_hours_raw = excluded.opening_hours_raw, boundary = excluded.boundary,
                 boundary_type = excluded.boundary_type, boundary_confidence = excluded.boundary_confidence,
                 boundary_source_ref = excluded.boundary_source_ref, boundary_flags = excluded.boundary_flags,
@@ -287,7 +309,8 @@ async def write_destinations(
                     md5(coalesce(ST_AsBinary(excluded.boundary), '')) THEN d.boundary_updated_at ELSE now() END,
                 source_updated_at = excluded.source_updated_at, last_synced_at = now(),
                 last_import_run_id = excluded.last_import_run_id, content_hash = excluded.content_hash,
-                inactive_reason = NULL, crowd_contribution_eligible = excluded.crowd_contribution_eligible,
+                inactive_reason = NULL, crowd_contribution_eligible =
+                  {keep_sql("crowd_contribution_eligible", "excluded.crowd_contribution_eligible")},
                 updated_at = now()
               WHERE d.content_hash IS DISTINCT FROM excluded.content_hash
               RETURNING (xmax = 0) AS inserted,
@@ -304,27 +327,36 @@ async def write_destinations(
             await heartbeat()
         await _pause()
     # Linked Wikidata / cross-source destinations: add OSM identity and geometry, keep their own content.
+    # Hours are filled only where nobody else owns them: an empty value with a non-OSM source was cleared on purpose.
+    fill_hours = (
+        "d.opening_hours IS NULL AND x.hours IS NOT NULL AND "
+        f"(d.hours_source_id IS NULL OR d.hours_source_id = '{osm_src}'::uuid)"
+    )
+
+    def filled(column: str, value: str) -> str:
+        return keep_sql(column, f"CASE WHEN {fill_hours} THEN {value} ELSE d.{column} END")
+
     await _begin_write(conn)
     st["enriched_existing"] = await _x(
         conn,
         f"""
         UPDATE destinations d SET osm_type = x.osm_type, osm_id = x.osm_id, osm_version = x.version,
-          subcategory = coalesce(d.subcategory, x.subcategory), alt_names = x.alt_names,
-          localized_names = x.localized, admin_region = x.region, locality = x.locality,
-          timezone = coalesce(x.tz, d.timezone),
+          subcategory = coalesce(d.subcategory, x.subcategory),
+          alt_names = {keep_sql("alt_names", "x.alt_names")}, localized_names = x.localized,
+          admin_region = {keep_sql("admin_region", "x.region")}, locality = {keep_sql("locality", "x.locality")},
+          timezone = {keep_sql("timezone", "coalesce(x.tz, d.timezone)")},
           website = coalesce(d.website, x.website), opening_hours_raw = x.hours_raw,
-          opening_hours = coalesce(d.opening_hours, x.hours),
-          hours_source_id = CASE WHEN d.opening_hours IS NULL AND x.hours IS NOT NULL THEN '{osm_src}'::uuid
-                                 ELSE d.hours_source_id END,
-          hours_verified_at = CASE WHEN d.opening_hours IS NULL AND x.hours IS NOT NULL THEN now()
-                                   ELSE d.hours_verified_at END,
+          opening_hours = {filled("opening_hours", "x.hours")},
+          hours_source_id = {filled("hours_source_id", f"'{osm_src}'::uuid")},
+          hours_verified_at = {filled("hours_verified_at", "now()")},
           boundary = geography(x.boundary), boundary_type = x.b_type, boundary_confidence = x.b_conf,
           boundary_source_ref = x.b_ref, boundary_flags = nullif(x.flags, '{{}}'), boundary_area_m2 = x.area_m2,
           boundary_updated_at = CASE WHEN d.content_hash IS DISTINCT FROM x.content_hash THEN now()
                                      ELSE d.boundary_updated_at END,
           source_updated_at = x.ts, last_synced_at = now(), last_import_run_id = {int(run)},
           content_hash = x.content_hash,
-          crowd_contribution_eligible = d.crowd_contribution_eligible AND NOT x.sensitive
+          crowd_contribution_eligible =
+            {keep_sql("crowd_contribution_eligible", "d.crowd_contribution_eligible AND NOT x.sensitive")}
         FROM {v} x WHERE d.id = x.dest_id AND x.reject IS NULL AND x.primary_sid IS NULL
           AND x.link_kind IN ('wikidata','cross_source')""",
     )
