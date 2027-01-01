@@ -11,7 +11,6 @@ from pydantic import Field
 from app.core.config import get_settings
 from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, CurrentUser, OptionalUser
 from app.core.errors import ApiError, ErrorResponse, not_found
-from app.core.models import MediaUpload
 from app.core.schemas import ApiModel
 from app.core.storage import local_path
 from app.domains.media import service
@@ -80,11 +79,11 @@ async def upload(
     summary="Photo bytes (approved: public; pending: uploader only)",
 )
 async def get_photo(media_id: uuid.UUID, session: DB, p: OptionalUser) -> FileResponse:
-    m = await session.get(MediaUpload, media_id)
-    if m is None or service.photo_url(m, p.user_id if p else None) is None:
+    m = await service.servable(session, media_id, p.user_id if p else None)
+    if m is None:
         raise not_found("photo")
     path = local_path(m.storage_key)
     if not path.is_file():
         raise ApiError(404, "not_found", "Photo file missing.")
-    cache = "public, max-age=86400" if m.status == "approved" else "private, no-store"
-    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": cache})
+    # Access can be withdrawn at any time (deletion, revocation, moderation), so no cache may keep a copy.
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
