@@ -8,6 +8,11 @@ disappear from the source are marked `inactive` (`inactive_reason = source_remov
 complete, successful run, and only if the change is below a safety threshold. Venues an administrator
 deactivated (status inactive without a source reason) are never reactivated by an import.
 
+Merged venues: users' footprints and saved places follow the recorded OSM identity (`reassign_merged`). Venues
+marked `merged` for a missing object are moved in the transaction that marks them; those superseded earlier in the
+run are moved once their new identity is recorded. Every run sweeps all merged venues, so the next run recovers
+an interrupted one.
+
 Opening hours: OpenStreetMap values are stored without `hours_verified_at`, so they are served as `unknown` until a
 person reviews them (T07, FINDING-1006). Reviewed editorial hours keep their date.
 
@@ -40,6 +45,7 @@ from app.domains.discovery.venues.classify import name_key
 from app.domains.discovery.venues.config import Country, Rules
 from app.domains.discovery.venues.curation_contract import EDITORIAL_SOURCE
 from app.domains.discovery.venues.staging import DEG_M, _rows, _x, t
+from app.domains.engagement.service import reassign_destination
 from app.domains.maps.osm_regions import OSM_SOURCE as OSM_BOUNDARY_SOURCE
 
 MASS_DEACTIVATION_RATIO = 0.10
@@ -380,6 +386,32 @@ async def write_destinations(
         await _pause()
 
 
+async def reassign_merged(conn: AsyncConnection, st: Counter) -> None:
+    """Move users' footprints and saved places from venues marked `merged` to the surviving venue. The survivor is
+    the one `destination_osm_refs` records for the merged venue's own OSM object, followed through later merges to
+    an active venue. No such record, or no active venue at the end: nothing moves. Nothing is inferred from names,
+    distance, boundaries, categories or duplicate reviews. Idempotent; the caller commits."""
+    pairs = await _rows(
+        conn,
+        """
+        WITH RECURSIVE link AS (
+          SELECT d.id AS merged_id, r.destination_id AS next_id, ARRAY[d.id] AS seen
+          FROM destinations d JOIN destination_osm_refs r ON r.osm_type = d.osm_type AND r.osm_id = d.osm_id
+          WHERE d.status = 'inactive' AND d.inactive_reason = 'merged' AND r.destination_id <> d.id
+          UNION ALL
+          SELECT l.merged_id, r.destination_id, l.seen || d.id
+          FROM link l
+          JOIN destinations d ON d.id = l.next_id AND d.status = 'inactive' AND d.inactive_reason = 'merged'
+          JOIN destination_osm_refs r ON r.osm_type = d.osm_type AND r.osm_id = d.osm_id
+          WHERE r.destination_id <> ALL (l.seen || d.id))
+        SELECT l.merged_id, l.next_id FROM link l JOIN destinations s ON s.id = l.next_id AND s.status = 'active'
+        ORDER BY l.merged_id""",
+    )
+    for merged_id, survivor_id in pairs:
+        await reassign_destination(conn, merged_id, survivor_id)
+    st["merged_with_survivor"] = len(pairs)
+
+
 async def deactivate_missing(
     conn: AsyncConnection,
     run: int,
@@ -405,6 +437,8 @@ async def deactivate_missing(
     limit = max(MASS_DEACTIVATION_MIN, int(MASS_DEACTIVATION_RATIO * max(seen, 1)))
     if missing > limit and not allow_mass:
         st["deactivation_skipped_over_threshold"] = missing
+        await reassign_merged(conn, st)  # venues merged earlier, including by this run's superseded step
+        await conn.commit()
         return
     await _begin_write(conn)
     st["deactivated_merged"] = await _x(
@@ -421,4 +455,5 @@ async def deactivate_missing(
         WHERE {scope}""",
         **params,
     )
+    await reassign_merged(conn, st)  # same transaction as the 'merged' marks above
     await conn.commit()
