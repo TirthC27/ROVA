@@ -1,0 +1,233 @@
+{
+  "agent": "A",
+  "scope": "existing destination catalogue and database",
+  "auditBase": "main 63bcb0e",
+  "date": "2026-12-31",
+  "counts": {
+    "allCountries": 1199311,
+    "india": 34462,
+    "maharashtra": 4231,
+    "bengaluruCity": 1130,
+    "bengaluruUrbanOutsideCity": 130
+  },
+  "notRun": [
+    "database restore and EXPLAIN (no database population allowed)",
+    "backend tests (not needed for read-only analysis)",
+    "ground verification of duplicate candidates"
+  ],
+  "findings": [
+    {
+      "id": "CAT-01",
+      "title": "The catalogue is an unreviewed OSM extract with no launch content",
+      "severity": "P1",
+      "evidenceClass": [
+        "VERIFIED"
+      ],
+      "summary": "4,231 Maharashtra and 1,130 Bengaluru-city records have 0 descriptions, 0 photos, 0 BestTime ids; there is no ranking, launch flag or editorial review state.",
+      "evidence": [
+        "rova_catalogue_2026-12-26.dump (India rows); 01-catalogue/EXISTING_DESTINATION_INVENTORY.csv",
+        "backend/app/domains/discovery/models.py:67-139",
+        "DATA_COMPLETENESS_REPORT.md section 2"
+      ],
+      "impact": "A first session shows names, categories and distance only; nothing selects which of 5,361 records to launch.",
+      "recommendedAction": "Curate a small launch list by id; add reviewed descriptions, licensed photos and hours for it only.",
+      "relatedIntegrationFindings": []
+    },
+    {
+      "id": "CAT-02",
+      "title": "Well-known high-footfall places have no record or are stored under another name",
+      "severity": "P1",
+      "evidenceClass": [
+        "VERIFIED",
+        "HYPOTHESIS"
+      ],
+      "summary": "Name and coordinate-window search found no record for Siddhivinayak (Prabhadevi), Dagdusheth Halwai Ganpati, Mahabaleshwar Temple, Mahalakshmi (Mumbai), Colaba Causeway, Kolaba Fort, Charlotte Lake, Mapro Garden, Church Street, Commercial Street, Brigade Road. Bull Temple is stored as 'Shri Doddabasavanna Temple'. Cause (notability filter, no street rule) is a hypothesis.",
+      "evidence": [
+        "rova_catalogue_2026-12-26.dump (India rows); 01-catalogue/EXISTING_DESTINATION_INVENTORY.csv",
+        "backend/app/domains/discovery/venues/config/venue_rules.yaml:21-22,91-93",
+        "DATA_COMPLETENESS_REPORT.md section 5"
+      ],
+      "impact": "Users cannot find places they are most likely to check for crowds; neighbourhood/street clusters named in the brief cannot be shown as destinations.",
+      "recommendedAction": "Check the launch list against the catalogue by hand; add missing places as curated records from a licensed source in the implementation phase.",
+      "relatedIntegrationFindings": []
+    },
+    {
+      "id": "CAT-03",
+      "title": "Nearby and Explore lists are dominated by parks and capped at the nearest 200",
+      "severity": "P1",
+      "evidenceClass": [
+        "SIMULATED",
+        "STATICALLY VERIFIED"
+      ],
+      "summary": "Parks are 45% (MH) and 49% (BLR) of records; parks and gardens are 13-14 of the first 20 from Indiranagar, Koramangala, Jayanagar and Vashi. Explore applies favourites and theme to the nearest 200 only (2.96 km at MG Road).",
+      "evidence": [
+        "backend/app/domains/discovery/router.py:110-133",
+        "backend/app/domains/discovery/service.py:416-444",
+        "DATA_COMPLETENESS_REPORT.md section 9"
+      ],
+      "impact": "The first screen does not look like destination discovery, and better destinations a few km away never appear.",
+      "recommendedAction": "Restrict launch discovery to the curated set (or rank it first); decide the Explore candidate cap with the recommendation owner.",
+      "relatedIntegrationFindings": [
+        "FINDING-510"
+      ]
+    },
+    {
+      "id": "CAT-04",
+      "title": "Name search ignores alternative and local-language names",
+      "severity": "P2",
+      "evidenceClass": [
+        "STATICALLY VERIFIED",
+        "VERIFIED"
+      ],
+      "summary": "Search matches lower(name) only. 82 Maharashtra records have no Latin letters in the primary name; 43 of them have an English or Latin name that search never reads (e.g. Pratapgad fort, Haji Ali Dargah, Mahim Fort).",
+      "evidence": [
+        "backend/app/domains/discovery/service.py:481-513",
+        "rova_catalogue_2026-12-26.dump (India rows); 01-catalogue/EXISTING_DESTINATION_INVENTORY.csv"
+      ],
+      "impact": "English searches miss flagship places; devices show Devanagari names in an English UI.",
+      "recommendedAction": "For the launch set, provide reviewed display names; search alt and localized names in the implementation phase.",
+      "relatedIntegrationFindings": []
+    },
+    {
+      "id": "CAT-05",
+      "title": "Curated name and category edits are overwritten by OSM refresh and there is no curation write path",
+      "severity": "P2",
+      "evidenceClass": [
+        "STATICALLY VERIFIED"
+      ],
+      "summary": "The upsert rewrites name, category, location, boundary and eligibility when the OSM object changes; admin API can only set status and is_hidden_gem.",
+      "evidence": [
+        "backend/app/domains/discovery/venues/upsert.py:266-292",
+        "backend/app/domains/admin/router.py:288-319"
+      ],
+      "impact": "Manual quality work can be lost silently.",
+      "recommendedAction": "Keep launch curation in an override list or protected columns decided in the implementation phase; do not edit imported columns by hand.",
+      "relatedIntegrationFindings": []
+    },
+    {
+      "id": "CAT-06",
+      "title": "Running Wikidata enrichment on the loaded catalogue would create duplicates",
+      "severity": "P2",
+      "evidenceClass": [
+        "STATICALLY VERIFIED"
+      ],
+      "summary": "ingest_bbox upserts on (wikidata, QID) only and does not match existing OSM venues, which store no QID.",
+      "evidence": [
+        "backend/app/domains/discovery/ingestion.py:282-307",
+        "backend/app/domains/discovery/venues/upsert.py:61-95"
+      ],
+      "impact": "Second records for the same place, with photos attached to the wrong one.",
+      "recommendedAction": "Add match-before-insert, or attach content to existing ids, before enabling ROVA_WIKIDATA_INGESTION_ENABLED.",
+      "relatedIntegrationFindings": []
+    },
+    {
+      "id": "CAT-07",
+      "title": "Likely duplicate records exist and no read path suppresses them",
+      "severity": "P2",
+      "evidenceClass": [
+        "VERIFIED",
+        "STATICALLY VERIFIED"
+      ],
+      "summary": "Candidate analysis: 66 likely groups (67 surplus records) in Maharashtra, 24 (34) in Bengaluru city; more need review. Not verified on the ground.",
+      "evidence": [
+        "DUPLICATION_AUDIT.md",
+        "backend/app/domains/discovery/venues/staging.py:479-598"
+      ],
+      "impact": "Same place can appear twice in lists and alternatives.",
+      "recommendedAction": "Review duplicates inside the launch list and deactivate surplus records.",
+      "relatedIntegrationFindings": [
+        "FINDING-3501"
+      ]
+    },
+    {
+      "id": "CAT-08",
+      "title": "Opening hours are sparse and marked verified without review",
+      "severity": "P2",
+      "evidenceClass": [
+        "VERIFIED",
+        "STATICALLY VERIFIED"
+      ],
+      "summary": "Parsed hours: 358 of 4,231 MH and 71 of 1,130 BLR; the importer stamps hours_verified_at=now() on them.",
+      "evidence": [
+        "backend/app/domains/discovery/venues/upsert.py:211-212",
+        "backend/app/domains/discovery/service.py:224-249"
+      ],
+      "impact": "Most places show unknown hours; the rest are presented as verified OSM values.",
+      "recommendedAction": "Review hours for launch destinations; stop labelling imported values as verified (implementation phase).",
+      "relatedIntegrationFindings": [
+        "FINDING-1006"
+      ]
+    },
+    {
+      "id": "CAT-09",
+      "title": "Catalogue contains private homes and non-visitor records",
+      "severity": "P2",
+      "evidenceClass": [
+        "VERIFIED",
+        "DOCUMENTED",
+        "HYPOTHESIS"
+      ],
+      "summary": "Examples: three records named as individuals' homes, one flat address, four public figures' private residences as tourist_attraction, one family mansion as tourist_attraction (residence status HYPOTHESIS from the name), one apartment building typed park (DOCUMENTED from OSM tags), four castle-typed records named as individuals' houses (residence status HYPOTHESIS from the names; OSM carries no heritage tag for any of them), society and apartment common areas and named multi-occupancy buildings in several categories, 11 college or school records typed museum, 124 numbered caves/stones.",
+      "evidence": [
+        "OSM refs [withheld-residence-07], [withheld-residence-12], [withheld-residence-04], [withheld-residence-09]",
+        "OSM refs added in correction round 1 (J-33): [withheld-residence-14], [withheld-residence-10], [withheld-residence-03], [withheld-residence-13], [withheld-residence-01], [withheld-residence-08]; names withheld in EXISTING_DESTINATION_INVENTORY.csv and ENRICHMENT_REQUIREMENTS.csv",
+        "OSM refs added in correction round 2 (J-33), after a residence-word scan of all 33 stored categories: [withheld-residence-02], [withheld-residence-05], [withheld-residence-06], [withheld-residence-11]; 14 names now withheld in EXISTING_DESTINATION_INVENTORY.csv and ENRICHMENT_REQUIREMENTS.csv",
+        "OpenStreetMap API 0.6 node and way tags, api.openstreetmap.org, accessed 2026-12-31 (tags can change)",
+        "DATA_COMPLETENESS_REPORT.md section 4"
+      ],
+      "impact": "Privacy and safety risk and loss of trust if recommended.",
+      "recommendedAction": "Launch with an allow-list; deactivate the listed records before any public use.",
+      "relatedIntegrationFindings": []
+    },
+    {
+      "id": "CAT-10",
+      "title": "Default geofence radius does not match large or dense venues",
+      "severity": "P2",
+      "evidenceClass": [
+        "VERIFIED",
+        "ESTIMATED"
+      ],
+      "summary": "All radii are 200/400 m defaults; 301 MH and 102 BLR boundaries reach beyond the radius; 37% (MH) and 44% (BLR) of records have another venue within 200 m.",
+      "evidence": [
+        "backend/app/domains/discovery/venues/upsert.py:213",
+        "backend/app/domains/crowds/engine.py:71-78",
+        "backend/app/domains/engagement/router.py:247-253",
+        "GEOSPATIAL_DATABASE_AUDIT.md section 4"
+      ],
+      "impact": "Observation attribution and footprint verification can miss or misattribute visitors.",
+      "recommendedAction": "Set radii or use polygons for the launch set; hand to the location/geofencing audit.",
+      "relatedIntegrationFindings": []
+    },
+    {
+      "id": "CAT-11",
+      "title": "Locality is missing or inconsistent for half of Maharashtra",
+      "severity": "P3",
+      "evidenceClass": [
+        "VERIFIED"
+      ],
+      "summary": "2,091 of 4,231 MH records have null locality; Pune appears as Pune/pune/PUNE with 107 records against 785 in Pune district.",
+      "evidence": [
+        "rova_catalogue_2026-12-26.dump (India rows); 01-catalogue/EXISTING_DESTINATION_INVENTORY.csv"
+      ],
+      "impact": "City-based filtering and BestTime match queries are unreliable outside Mumbai.",
+      "recommendedAction": "Assign launch cluster by polygon or id list, not by locality.",
+      "relatedIntegrationFindings": []
+    },
+    {
+      "id": "CAT-12",
+      "title": "No spatial index on destination boundaries",
+      "severity": "P3",
+      "evidenceClass": [
+        "STATICALLY VERIFIED"
+      ],
+      "summary": "boundary is declared spatial_index=False and no migration adds one; no current API query needs it.",
+      "evidence": [
+        "backend/app/domains/discovery/models.py:101",
+        "backend/app/domains/discovery/geofences.py:55-66"
+      ],
+      "impact": "None for launch.",
+      "recommendedAction": "No change now; add only if a point-in-venue query is introduced.",
+      "relatedIntegrationFindings": []
+    }
+  ]
+}

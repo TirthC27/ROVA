@@ -1,0 +1,779 @@
+{
+ "agent": "J (independent adversarial reviewer)",
+ "workflow": "ROVA_REGIONAL_DESTINATION_INTELLIGENCE_AUDIT",
+ "round": 3,
+ "reviewDate": "2026-12-31",
+ "auditBase": "63bcb0e",
+ "reviewedCommit": "09dd42d",
+ "verdict": "APPROVED",
+ "countsByVerdict": {
+  "ACCEPTED": 24,
+  "PARTIALLY ACCEPTED": 6,
+  "RECLASSIFIED": 3,
+  "REQUIRES ADDITIONAL EVIDENCE": 3,
+  "REJECTED": 0
+ },
+ "returnedForReinvestigation": [],
+ "preservedDisagreements": [
+  {
+   "id": "D1",
+   "subject": "Schema change required before seeding (config id list vs publication table)",
+   "findings": [
+    "01-catalogue/DATABASE_CAPABILITY_MATRIX.md:44",
+    "02-geography/REGIONAL_COVERAGE_STRATEGY.md:64",
+    "09-seeding/DESTINATION_SCHEMA_MAPPING.md:70-75"
+   ],
+   "status": "UNRESOLVED (final; no correction round remains)"
+  },
+  {
+   "id": "D2",
+   "subject": "BestTime likelihood for major temples",
+   "findings": [
+    "J-31"
+   ],
+   "status": "UNRESOLVED (final; no correction round remains)"
+  },
+  {
+   "id": "D3",
+   "subject": "20 km city-coast and 30 km excursion radii",
+   "findings": [
+    "J-23"
+   ],
+   "status": "UNRESOLVED (final; no correction round remains)"
+  },
+  {
+   "id": "D4",
+   "subject": "LOC-005 severity",
+   "findings": [
+    "J-29"
+   ],
+   "status": "UNRESOLVED (final; no correction round remains)"
+  },
+  {
+   "id": "D5",
+   "subject": "CAT-03 severity",
+   "findings": [
+    "J-30"
+   ],
+   "status": "UNRESOLVED (final; no correction round remains)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "J-01",
+   "sourceReport": "docs/audit/regional-destination-intelligence/01-catalogue/CATALOGUE_FINDINGS.json",
+   "line": 20,
+   "sourceFindingId": "CAT-01",
+   "claim": "Maharashtra (4,231) and Bengaluru-city (1,130) records have 0 descriptions, 0 photos, 0 BestTime ids and no curation state.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Recounted from the inventory CSV; the raw extract gives 4,231 Maharashtra rows and 358 parsed hours.",
+   "evidence": [
+    "01-catalogue/EXISTING_DESTINATION_INVENTORY.csv",
+    "phase0/destinations.tsv",
+    "agent-j recount"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-02",
+   "sourceReport": "docs/audit/regional-destination-intelligence/01-catalogue/CATALOGUE_FINDINGS.json",
+   "line": 37,
+   "sourceFindingId": "CAT-02",
+   "claim": "Well-known places such as Siddhivinayak (Prabhadevi), Church Street and Colaba Causeway have no record.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Independent name search of the raw extract found none of the listed names; the only 'Siddhivinayak' hit is the Siddhatek temple. Absence means no record, not no OSM object, as the report says.",
+   "evidence": [
+    "phase0/destinations.tsv name search (agent-j)"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-03",
+   "sourceReport": "docs/audit/regional-destination-intelligence/03-besttime/BESTTIME_FINDINGS.json",
+   "line": 93,
+   "sourceFindingId": "BT-001",
+   "claim": "No Maharashtra or Bengaluru destination has verified BestTime coverage; India probes 6 tested, 3 forecast, live 0 of 2.",
+   "verdict": "ACCEPTED",
+   "reasoning": "coverage_sample.json per_country IN: tested 6, matched 3, live_req 2, live_ok 0; no besttime_* table in the dump.",
+   "evidence": [
+    "docs/backend/besttime/coverage_sample.json on main"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-04",
+   "sourceReport": "docs/audit/regional-destination-intelligence/03-besttime/BESTTIME_FINDINGS.json",
+   "line": 117,
+   "sourceFindingId": "BT-002",
+   "claim": "The typical week is refreshed only by typical-week?fetch=demand, which Android never calls.",
+   "verdict": "ACCEPTED",
+   "reasoning": "git grep on main: getTypicalWeek is declared in Services.kt:307-308 and has no caller; want_week is set only at crowds/router.py:243.",
+   "evidence": [
+    "git grep getTypicalWeek main -- android",
+    "git grep want_week main -- backend/app"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-05",
+   "sourceReport": "docs/audit/regional-destination-intelligence/03-besttime/BESTTIME_FINDINGS.json",
+   "line": 248,
+   "sourceFindingId": "BT-008",
+   "claim": "main lacks the paid-call protections on unmerged #11, #13, #14.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Quiet Nearby paid path on main runs for an anonymous caller (router.py: user_id=p.user_id if p else None); trigger limits in memory; per-process concurrency 4 (config.py:112).",
+   "evidence": [
+    "backend/app/domains/crowds/router.py:470-509 on main",
+    "backend/app/core/config.py:105-145"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-06",
+   "sourceReport": "docs/audit/regional-destination-intelligence/04-location/LOCATION_FINDINGS.json",
+   "line": 8,
+   "sourceFindingId": "LOC-001",
+   "claim": "Venue presence has no consumer and public display is off by default.",
+   "verdict": "ACCEPTED",
+   "reasoning": "presence.py docstring states presence never writes crowd_aggregates or crowd_conditions; VenuePresence is referenced only by models, location purge and community(); presence_public_enabled defaults to False.",
+   "evidence": [
+    "backend/app/domains/crowds/presence.py:1-5, 128",
+    "git grep VenuePresence main",
+    "backend/app/core/config.py:102"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-07",
+   "sourceReport": "docs/audit/regional-destination-intelligence/04-location/LOCATION_FINDINGS.json",
+   "line": 26,
+   "sourceFindingId": "LOC-002",
+   "claim": "At 50 m accuracy 80.5 % (MH) and 85.3 % (BLR) of presence-eligible venues can never be selected.",
+   "verdict": "ACCEPTED",
+   "reasoning": "selectVenue returns Uncertain when edge distance < accuracy (VenueShape.kt); agent-d/geofence_calc.out shows the reported counts. ESTIMATED class is correct; no device data.",
+   "evidence": [
+    "android/core/location/.../geometry/VenueShape.kt selectVenue",
+    "agent-d/geofence_calc.out lines 9-17, 33"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-08",
+   "sourceReport": "docs/audit/regional-destination-intelligence/04-location/LOCATION_FINDINGS.json",
+   "line": 58,
+   "sourceFindingId": "LOC-003",
+   "claim": "Excursion clusters and shopping streets lack usable boundaries.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Category eligibility counts in geofence_calc.out match (waterfall 0/40, viewpoint 4/131); no street records exist.",
+   "evidence": [
+    "agent-d/geofence_calc.out"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-09",
+   "sourceReport": "docs/audit/regional-destination-intelligence/05-crowd-intelligence/HYBRID_INTELLIGENCE_STRATEGY.md",
+   "line": 61,
+   "sourceFindingId": "CI-01, CI-10",
+   "claim": "First-party presence can feed neither a label nor a model; participating users are never turned into attendance.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Consistent with LOC-001 code check; S1 interval arithmetic reproduced (10 users: 96 to 18,390 people across 5 % and 0.1 % synthetic shares).",
+   "evidence": [
+    "05-crowd-intelligence/CROWD_SIMULATION_RESULTS.md S1",
+    "agent-e script hash matches the report"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-10",
+   "sourceReport": "docs/audit/regional-destination-intelligence/06-recommendations/QUIET_ALTERNATIVE_AUDIT.md",
+   "line": 22,
+   "sourceFindingId": "QA-02 / CI-05 (FINDING-1004)",
+   "claim": "FINDING-1004 is still open: only provider_live is excluded from cross-venue comparison.",
+   "verdict": "ACCEPTED",
+   "reasoning": "quiet.py on main: comparable = o_ok and 'provider_live' not in (c.basis, origin basis).",
+   "evidence": [
+    "backend/app/domains/crowds/quiet.py rank() on main"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-11",
+   "sourceReport": "docs/audit/regional-destination-intelligence/06-recommendations/QUIET_ALTERNATIVE_AUDIT.md",
+   "line": 24,
+   "sourceFindingId": "QA-04 (FINDING-3500)",
+   "claim": "For hero requests every alternative distance is from the hero and printed as a bare km.",
+   "verdict": "ACCEPTED",
+   "reasoning": "CrowdRepositories.kt sends only destinationId when a reference exists; NearbyTile prints distanceMeters ?: distanceFromReferenceMeters with qn_distance_km.",
+   "evidence": [
+    "android/core/data/.../crowd/CrowdRepositories.kt:96-102",
+    "android/feature/quietnearby/.../QuietNearbyScreen.kt:454-455, 578"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-12",
+   "sourceReport": "docs/audit/regional-destination-intelligence/05-crowd-intelligence/HYBRID_INTELLIGENCE_STRATEGY.md",
+   "line": 66,
+   "sourceFindingId": "CI-06 / QA-03",
+   "claim": "'Quieter than usual for this place' is shown for any live level <= 40 %; the live-vs-forecast delta is stored and never read.",
+   "verdict": "ACCEPTED",
+   "reasoning": "git grep: delta parsed client.py:390, stored service.py:519, no reader.",
+   "evidence": [
+    "git grep delta main -- backend/app/domains/crowds"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-13",
+   "sourceReport": "docs/audit/regional-destination-intelligence/10-experience/FIRST_USER_EXPERIENCE_AUDIT.md",
+   "line": 55,
+   "sourceFindingId": "UX-01 (FINDING-510)",
+   "claim": "Explore shows no destinations to any user.",
+   "verdict": "ACCEPTED",
+   "reasoning": "ExploreHome.sections is built in ExploreViewModel.kt:316 and no file in android/feature/explore/src/main reads it.",
+   "evidence": [
+    "git grep sections main -- android/feature/explore/src/main"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-14",
+   "sourceReport": "docs/audit/regional-destination-intelligence/10-experience/FIRST_USER_EXPERIENCE_AUDIT.md",
+   "line": 56,
+   "sourceFindingId": "UX-02",
+   "claim": "Quiet Nearby has no featured place at launch because nearby_favourites needs 3 distinct users.",
+   "verdict": "ACCEPTED",
+   "reasoning": "community_min_cohort = 3 (config.py:147); hero taken only from nearbyFavouriteItems() (QuietNearbyViewModel.kt:264-266). Without a hero the paid path cannot run (router.py: origin is not None).",
+   "evidence": [
+    "backend/app/core/config.py:147",
+    "android/feature/quietnearby/.../QuietNearbyViewModel.kt:262-267"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-15",
+   "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/BESTTIME_COST_MODEL.md",
+   "line": 18,
+   "sourceFindingId": "COST-01",
+   "claim": "Pro Venues is a ladder: $96 (50), $119 (100), $149 (500), $249 (1,000) and more.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Parsed agent-h/pricing_2026-12-31.html select#pricing-venues: data-price/data-venues 66/1, 96/50, 119/100, 149/500, 249/1000, 399/5000, 999/20000, 2999/100000. Slot rules for failed forecasts remain undocumented, as stated.",
+   "evidence": [
+    "agent-h/pricing_2026-12-31.html"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-16",
+   "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/BESTTIME_COST_MODEL.md",
+   "line": 20,
+   "sourceFindingId": "COST-03",
+   "claim": "Ledger caps (100 forecast-bucket credits a month, 200 total) are below the need of 10 DAU.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Caps read from config.py:129-133; recomputed need 758 credits a month at 10 DAU, 79 a day at 100 DAU (monthly cap reached on day 2).",
+   "evidence": [
+    "backend/app/core/config.py:129-133",
+    "agent-j/recompute_costs.out"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-17",
+   "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/BESTTIME_COST_MODEL.md",
+   "line": 21,
+   "sourceFindingId": "COST-11",
+   "claim": "Strategy A costs 20,493 / 204,930 / 2,049,300 credits a month ($252 / $834 / $2,678).",
+   "verdict": "ACCEPTED",
+   "reasoning": "Reproduced exactly. Note: strategy A is defined with mapping kept (1 credit per interaction); a design that re-forecast per interaction would cost up to 3 credits each. The definition is stated in REFRESH_STRATEGY_COMPARISON.md line 11, so this is a scope note, not an error.",
+   "evidence": [
+    "agent-j/recompute_costs.out"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-18",
+   "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/BESTTIME_COST_MODEL.md",
+   "line": 91,
+   "sourceFindingId": "Cost formulas (sections 4-6)",
+   "claim": "All cost, budget and conversion figures.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Independent implementation reproduces every figure. One rounding: the m = lambda = 1 bound is 19,671 (no uplift) or 20,065 (2 % uplift), reported as about 19,600; not material.",
+   "evidence": [
+    "agent-j/recompute_costs.py",
+    "agent-j/recompute_costs.out"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-19",
+   "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/PAID_REQUEST_OPTIMISATION.md",
+   "line": 53,
+   "sourceFindingId": "PostgreSQL is enough",
+   "claim": "No case needs Redis, Kafka, Celery or a separate service.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Load at 10,000 DAU is under 2 demand-counter writes a second; existing job queue, advisory lock and single flight cover the needs. No unnecessary infrastructure proposed.",
+   "evidence": [
+    "08-costs/PAID_REQUEST_OPTIMISATION.md section 3"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-20",
+   "sourceReport": "docs/audit/regional-destination-intelligence/02-geography/REGIONAL_COVERAGE_STRATEGY.md",
+   "line": 9,
+   "sourceFindingId": "Scenario A recommendation",
+   "claim": "Launch Scenario A (54 destinations, 4 clusters) first; gate B; defer C.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Scenario counts and alternative densities reproduced exactly from the shortlist and inventory. The selection itself is correctly labelled HYPOTHESIS. No premature expansion.",
+   "evidence": [
+    "agent-j/check_shortlist.out"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-21",
+   "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/PAID_REQUEST_OPTIMISATION.md",
+   "line": 9,
+   "sourceFindingId": "COST-02 / founder question 16",
+   "claim": "Corrected: 'Technically yes, on main ... Whether BestTime permits it is not established'; COST-02 carries the permission caveat; strategy A applies if per-user retrieval were required (20,493 / 204,930 / 2,049,300 credits, $252 / $834 / $2,678).",
+   "verdict": "ACCEPTED",
+   "reasoning": "Mechanism (STATICALLY VERIFIED) and permission (HYPOTHESIS, REQUIRES AUTHORISED PROVIDER VALIDATION) are now separated in PAID_REQUEST_OPTIMISATION.md:9-25 and BESTTIME_COST_MODEL.md:17. Strategy A prices recomputed: $251.96, $833.93, $2,678.30. The 280-a-minute peak against the 300-a-minute limit matches REFRESH_STRATEGY_COMPARISON.md:45-46. Strategies B to F all read a shared cache, so the dependency statement is correct. Wording note, not returned: the pricing page states 'unlimited data' and 'unlimited venue week forecasts and queries' for package venues but for live only 'Venue packages include Live'; 'live ... unlimited' (line 21-22) is a reasonable reading and is followed by the correct per-user and rate-limit caveats.",
+   "evidence": [
+    "08-costs/PAID_REQUEST_OPTIMISATION.md:9-25",
+    "08-costs/BESTTIME_COST_MODEL.md:17",
+    "08-costs/REFRESH_STRATEGY_COMPARISON.md:28-46",
+    "agent-h/pricing_2026-12-31.html (page text)",
+    "11-review/CORRECTION_ROUND_1.md J-21"
+   ],
+   "returnedForReinvestigation": false,
+   "owner": "Agent H",
+   "roundHistory": [
+    {
+     "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/PAID_REQUEST_OPTIMISATION.md",
+     "line": 9,
+     "claim": "'Yes, on main': 100 users can share one paid observation per destination and clock hour.",
+     "verdict": "PARTIALLY ACCEPTED",
+     "reasoning": "Technically correct (single flight, shared hourly cache; statically verified, repository test not run). The answer omits that showing one fetched observation to many users is neither permitted nor forbidden in BestTime's terms (03-besttime/CACHING_AND_USAGE_RIGHTS.md section 3: HYPOTHESIS, REQUIRES AUTHORISED PROVIDER VALIDATION). COST-02 at BESTTIME_COST_MODEL.md line 17 depends on that permission.",
+     "evidence": [
+      "08-costs/PAID_REQUEST_OPTIMISATION.md:9",
+      "03-besttime/CACHING_AND_USAGE_RIGHTS.md:58"
+     ],
+     "returnedForReinvestigation": true,
+     "whatMustBeChecked": "Add the permission caveat to PAID_REQUEST_OPTIMISATION.md section 1 and COST-02, and state which strategy applies if per-user retrieval were required.",
+     "round": 1
+    },
+    {
+     "round": 2,
+     "date": "2026-12-31",
+     "reviewedCommit": "de3aa52",
+     "verdict": "ACCEPTED",
+     "returnedForReinvestigation": false
+    }
+   ]
+  },
+  {
+   "id": "J-22",
+   "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/BESTTIME_COST_MODEL.md",
+   "line": 166,
+   "sourceFindingId": "Budget table section 6",
+   "claim": "Corrected: student/non-profit contact route and backlink free-credit/discount offer recorded as DOCUMENTED, unpriced options for the ₹0 to ₹5,000 rows; referral share noted as income, not modelled.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Quotations match the saved pricing page text exactly; no amount, eligibility or duration is assumed; no budget row changes; the decision owner (founder) and the public-statement nature of a backlink are stated.",
+   "evidence": [
+    "08-costs/BESTTIME_COST_MODEL.md:166-173",
+    "agent-h/pricing_2026-12-31.html (footer text)"
+   ],
+   "returnedForReinvestigation": false,
+   "owner": "Agent H",
+   "roundHistory": [
+    {
+     "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/BESTTIME_COST_MODEL.md",
+     "line": 155,
+     "claim": "What each monthly budget can buy from published plans.",
+     "verdict": "PARTIALLY ACCEPTED",
+     "reasoning": "Arithmetic correct. The BestTime pricing page also says 'Working on a student project? Are you a non-profit? Contact us' and offers free credits or a discount for a backlink; ROVA is student-founded and the ₹0 to ₹5,000 rows show no live plan. The option is documented but unpriced and not mentioned anywhere in the reports.",
+     "evidence": [
+      "https://besttime.app/subscription/pricing (fetched 2026-12-31)"
+     ],
+     "returnedForReinvestigation": true,
+     "whatMustBeChecked": "Record the student/non-profit contact route and the backlink offer as an unpriced option in section 6 (and in PAID_REQUEST_OPTIMISATION if relevant) without assuming any discount amount.",
+     "round": 1
+    },
+    {
+     "round": 2,
+     "date": "2026-12-31",
+     "reviewedCommit": "de3aa52",
+     "verdict": "ACCEPTED",
+     "returnedForReinvestigation": false
+    }
+   ]
+  },
+  {
+   "id": "J-23",
+   "sourceReport": "docs/audit/regional-destination-intelligence/06-recommendations/GEOGRAPHIC_RADIUS_STRATEGY.md",
+   "line": 132,
+   "sourceFindingId": "Context radii",
+   "claim": "City beach/coast 20 km; excursions 30 km (line 137).",
+   "verdict": "PARTIALLY ACCEPTED",
+   "reasoning": "Counts behind them are correct, and the report itself labels them HYPOTHESIS. But at 20 km in Mumbai and 30 km around Bengaluru excursions, a straight-line alternative is often a different trip; F says so for excursions (line 137) and still proposes the radius. They should apply only together with the travel gate and the user-distance cap (rules 2 and 3). Preserved as disagreement D3; no source can resolve it without usage or routing data, which is out of scope.",
+   "evidence": [
+    "06-recommendations/GEOGRAPHIC_RADIUS_STRATEGY.md:132-156"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-24",
+   "sourceReport": "docs/audit/regional-destination-intelligence/07-enrichment/DESTINATION_CONTENT_REQUIREMENTS.md",
+   "line": 105,
+   "sourceFindingId": "expected_after_crowd_validation",
+   "claim": "Wave A splits as 20 likely READY FOR DISCOVERY, 8 READY WITH LIMITED INFORMATION, 26 dependent on validation.",
+   "verdict": "PARTIALLY ACCEPTED",
+   "reasoning": "Labelled HYPOTHESIS and derived from Agent C's type ratings, which rest on very thin evidence (no Indian mall, temple or park ever probed). Acceptable as a planning hint only; it must not appear as an expected count in the consolidation.",
+   "evidence": [
+    "03-besttime/DESTINATION_TYPE_FEASIBILITY.md section 2",
+    "docs/backend/besttime/coverage_sample.json"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-25",
+   "sourceReport": "docs/audit/regional-destination-intelligence/01-catalogue/DUPLICATION_AUDIT.md",
+   "line": 42,
+   "sourceFindingId": "CAT-07",
+   "claim": "Likely surplus about 1.6 % of MH and 3 % of BLR records.",
+   "verdict": "PARTIALLY ACCEPTED",
+   "reasoning": "The tiers miss same-name records whose points are far apart but whose polygons adjoin. Juhu Beach (way/151253238 and way/608429347, points 2.2 km apart, polygons about 9 m apart per Agent D) has no duplicate group in the inventory, although Agents B, C, D, F and I all treat it as one place. The percentages are lower bounds. Agent I already adds Juhu Beach by hand.",
+   "evidence": [
+    "01-catalogue/EXISTING_DESTINATION_INVENTORY.csv (Juhu Beach rows, duplicate_candidate_group empty)",
+    "04-location/GEOFENCING_ACCURACY_AUDIT.md:64-65"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-26",
+   "sourceReport": "docs/audit/regional-destination-intelligence/01-catalogue/GEOSPATIAL_DATABASE_AUDIT.md",
+   "line": 69,
+   "sourceFindingId": "Polygons beyond geofence radius",
+   "claim": "301 MH and 102 BLR boundaries reach beyond the radius from the centroid.",
+   "verdict": "PARTIALLY ACCEPTED",
+   "reasoning": "Agent D reports 326 MH and 119 BLR (GEOFENCING_ACCURACY_AUDIT.md:94) measured from the representative point, which is what engine.py and engagement/router.py use. Both are correct for their reference point; the consolidation should use Agent D's figure.",
+   "evidence": [
+    "agent-d/geofence_calc.out line 7",
+    "04-location/GEOFENCING_ACCURACY_AUDIT.md:94"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-27",
+   "sourceReport": "docs/audit/regional-destination-intelligence/02-geography/MAHARASHTRA_CLUSTER_PLAN.md",
+   "line": 42,
+   "sourceFindingId": "Mahabaleshwar connectivity",
+   "claim": "About 4 to 5 hours by road from Mumbai (not measured).",
+   "verdict": "PARTIALLY ACCEPTED",
+   "reasoning": "The only road-time figure in the reports has no source. It is marked 'not measured' but should carry the HYPOTHESIS class like other unsourced entries. Not material.",
+   "evidence": [
+    "02-geography/MAHARASHTRA_CLUSTER_PLAN.md:42"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-28",
+   "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/BESTTIME_COST_MODEL.md",
+   "line": 78,
+   "sourceFindingId": "Demand assumptions",
+   "claim": "q = 1 Quiet Nearby demand load and kappa = 1.5 paid alternative lookups per session.",
+   "verdict": "PARTIALLY ACCEPTED",
+   "reasoning": "At launch Quiet Nearby has no hero (J-14), and without an origin the paid path cannot run (crowds/router.py: 'if origin is not None and fetch == \"demand\"'). These lookups therefore cost 0 until community favourites exist. The model overstates launch cost slightly; this is the safe direction and needs no correction, but the consolidation should not attribute launch spend to Quiet Nearby.",
+   "evidence": [
+    "backend/app/domains/crowds/router.py:470 on main",
+    "10-experience/FIRST_USER_EXPERIENCE_AUDIT.md scenario 1"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-29",
+   "sourceReport": "docs/audit/regional-destination-intelligence/04-location/LOCATION_FINDINGS.json",
+   "line": 98,
+   "sourceFindingId": "LOC-005",
+   "claim": "Background location and fine location are at risk under Google Play policy (critical).",
+   "verdict": "RECLASSIFIED",
+   "reasoning": "Facts confirmed: Play Help 9799150 lists 'a feature that aggregates user location data to show traffic patterns/high congestion points' among features that could work in the foreground; Play Help 17033915 makes a fine-location declaration mandatory from 2027-01-27 with 60-day self-extensions. But the two risks differ: background location is high and a release blocker only if ACCESS_BACKGROUND_LOCATION stays in the release manifest (Agent D's own option 1 removes it); the fine-location declaration is a dated compliance task, and discovery is a listed 'Search nearby' use case. Reclassify as two findings: background location high (conditional blocker), fine-location declaration medium. Preserved as disagreement D4.",
+   "evidence": [
+    "https://support.google.com/googleplay/android-developer/answer/9799150",
+    "https://support.google.com/googleplay/android-developer/answer/17033915"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-30",
+   "sourceReport": "docs/audit/regional-destination-intelligence/01-catalogue/CATALOGUE_FINDINGS.json",
+   "line": 55,
+   "sourceFindingId": "CAT-03",
+   "claim": "Nearby and Explore lists are dominated by parks; 'the first screen does not look like destination discovery' (P1).",
+   "verdict": "RECLASSIFIED",
+   "reasoning": "The park share and the nearest-200 cap are correct (discovery/router.py nearby(..., 200)). But Android main renders no Explore destinations at all (J-13), so the 'first screen' impact is wrong for the current app. The effect reaches users through Quiet Nearby candidates, the map and API lists, and would reach Explore once FINDING-510 is fixed. Reclassify P1 to P2 with that impact. Preserved as disagreement D5.",
+   "evidence": [
+    "backend/app/domains/discovery/router.py:110-133 on main",
+    "J-13"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-31",
+   "sourceReport": "docs/audit/regional-destination-intelligence/03-besttime/DESTINATION_TYPE_FEASIBILITY.md",
+   "line": 42,
+   "sourceFindingId": "Religious-site coverage likelihood",
+   "claim": "'Likely' for major temples (ISKCON Bengaluru, Siddhivinayak).",
+   "verdict": "RECLASSIFIED",
+   "reasoning": "No religious site has ever been probed; the only Indian heritage landmark probed (Taj Mahal) was not forecastable, and Siddhivinayak has no catalogue record. Forts with one positive probe are rated 'Uncertain' in the same table. Agent B rates religious sites 'Mixed' (DESTINATION_CATEGORY_MATRIX.md:28). Reclassify to 'Uncertain' pending the controlled validation. Preserved as disagreement D2.",
+   "evidence": [
+    "docs/backend/besttime/coverage_sample.json",
+    "02-geography/DESTINATION_CATEGORY_MATRIX.md:28"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-32",
+   "sourceReport": "docs/audit/regional-destination-intelligence/03-besttime/OFFICIAL_CAPABILITIES.md",
+   "line": 105,
+   "sourceFindingId": "Pro Venues plan",
+   "claim": "Corrected: Pro Venues is a ladder by venue allowance, $66 (1) to $2,999 (100,000); Filter and Search allowances scale with the tier; slot-counting rules REQUIRE AUTHORISED PROVIDER VALIDATION.",
+   "verdict": "ACCEPTED",
+   "reasoning": "Every tier price, venue count and the 50- and 100-venue Filter/Search allowances match select#pricing-venues in the snapshot. CREDIT_CONSUMPTION_MATRIX.md:91-96, CACHING_AND_USAGE_RIGHTS.md question 9 and BESTTIME_FINDINGS.json SRC-2 agree with 08-costs section 2. The provider and cost reports no longer disagree.",
+   "evidence": [
+    "03-besttime/OFFICIAL_CAPABILITIES.md:105,114-119",
+    "03-besttime/CREDIT_CONSUMPTION_MATRIX.md:91-96",
+    "03-besttime/CACHING_AND_USAGE_RIGHTS.md:86",
+    "03-besttime/BESTTIME_FINDINGS.json:60",
+    "agent-h/pricing_2026-12-31.html select#pricing-venues"
+   ],
+   "returnedForReinvestigation": false,
+   "owner": "Agent C",
+   "roundHistory": [
+    {
+     "sourceReport": "docs/audit/regional-destination-intelligence/03-besttime/OFFICIAL_CAPABILITIES.md",
+     "line": 105,
+     "claim": "Pro Venues is $96 a month for 50 distinct venues (also CREDIT_CONSUMPTION_MATRIX.md lines 91-94: 'caps this case, if the footprint stays within 50 BestTime venues').",
+     "verdict": "REJECTED",
+     "reasoning": "Contradicted by the pricing page source: the venue selector offers tiers from 1 to 100,000 venues ($66 to $2,999). 08-costs/BESTTIME_COST_MODEL.md section 2 records the correction, but the 03-besttime files were not updated, so two provider reports disagree on a material plan fact.",
+     "evidence": [
+      "agent-h/pricing_2026-12-31.html select#pricing-venues",
+      "08-costs/BESTTIME_COST_MODEL.md section 2"
+     ],
+     "returnedForReinvestigation": true,
+     "whatMustBeChecked": "Update OFFICIAL_CAPABILITIES.md section 5.2 and CREDIT_CONSUMPTION_MATRIX.md section 4 to the documented ladder (or defer to 08-costs section 2) so the provider reports agree.",
+     "round": 1
+    },
+    {
+     "round": 2,
+     "date": "2026-12-31",
+     "reviewedCommit": "de3aa52",
+     "verdict": "ACCEPTED",
+     "returnedForReinvestigation": false
+    }
+   ]
+  },
+  {
+   "id": "J-33",
+   "sourceReport": "docs/audit/regional-destination-intelligence/01-catalogue/DATA_COMPLETENESS_REPORT.md",
+   "line": 105,
+   "sourceFindingId": "Withholding of private-home names",
+   "claim": "Corrected (round 2): fourteen names that identify a private home or address are withheld (four first pass, six in correction round 1, four in correction round 2, all four castle-typed: [withheld-residence-02], [withheld-residence-05], [withheld-residence-06], [withheld-residence-11]) after a residence-word scan of all 5,491 records in all 33 categories; owner decision 'deactivate'; counts 5,136 / 178 / 14.",
+   "verdict": "ACCEPTED",
+   "reasoning": "The three records the review named are withheld (name and name_en), flagged private_residence_suspect and set to 'private residence or address suspect: deactivate' in both CSVs. Public OSM tags give no heritage reason to keep any of them (no heritage, wikidata, wikipedia, tourism, building or start_date key); the creator-shares-name-word results (true, false, true) match the correction. The fourth record withheld on the correctors' own judgement ([withheld-residence-06], historic=castle, name only) follows the same pattern and is agreed. The scan script covers all 33 categories and 5,491 rows, its pattern is a superset of the published word list, and its 245 hits reproduce; every hit was read by the reviewer. Full-name hits for the four names under REPORT_ROOT: 0; the two common name words that still occur belong to other records. Inventory 14 withheld = 14 flagged = enrichment withheld ids; owner decisions 5,136 / 178 / 14 (sum 5,328); no stale counts. An unmodified re-run of agent-f/density.py on the corrected flags equals the correctors' re-run and changes 10 of 184 rows by one survivor with no verdict change and no change to the section 7.3 ranking-simulation fields (SIMULATED). Evidence classes are correct (names VERIFIED, tags DOCUMENTED, private-home status HYPOTHESIS). Residual notes, not returned: 'multi-occupancy' for kept Mumbai castle-typed building names is HYPOTHESIS (no building tag); [withheld-residential-building-07] kept on judgement; the plausible-type column also drops by one for RB-058, RB-064, RB-065; ten of the fourteen names remain in branch history.",
+   "evidence": [
+    "11-review/CORRECTION_ROUND_2.md; git show 09dd42d",
+    "01-catalogue/DATA_COMPLETENESS_REPORT.md:11-14,105-136",
+    "01-catalogue/CATALOGUE_FINDINGS.json CAT-09",
+    "07-enrichment/DESTINATION_CONTENT_REQUIREMENTS.md:107",
+    "06-recommendations/QUIET_ALTERNATIVE_AUDIT.md:150-156",
+    "OpenStreetMap API 0.6 nodes.json and node history, api.openstreetmap.org, OpenStreetMap contributors (ODbL), accessed 2026-12-31: agent-j/r3_osm_keys.out",
+    "agent-j/r3_name_check.py, r3_token_ctx.py, r3_history_check.py",
+    "agent-j/r3_density.py, r3_ALTERNATIVE_DENSITY_MATRIX.csv, r3_density_details.json; phase5-r2/r2_ALTERNATIVE_DENSITY_MATRIX.csv",
+    "phase5-r2/residence_scan_all.py and .out"
+   ],
+   "returnedForReinvestigation": false,
+   "whatMustBeChecked": "",
+   "owner": "Agents A and G",
+   "roundHistory": [
+    {
+     "sourceReport": "docs/audit/regional-destination-intelligence/01-catalogue/DATA_COMPLETENESS_REPORT.md",
+     "line": 11,
+     "claim": "The inventory withholds names that identify a private home or flat address (four records).",
+     "verdict": "REJECTED",
+     "reasoning": "Three further records naming public figures' homes are published with names, and in the inventory with six-decimal coordinates: EXISTING_DESTINATION_INVENTORY.csv lines 2288, 2298, 2302 (OSM [withheld-residence-14], [withheld-residence-10], [withheld-residence-03]); ENRICHMENT_REQUIREMENTS.csv lines 2373, 2382, 2386; REGIONAL_USER_JOURNEYS.md line 21 names one in a simulated tile list. Agent F withheld exactly these names (QUIET_ALTERNATIVE_AUDIT.md:139-143). The audit is inconsistent with its own privacy rule. The data is public OSM data, so the risk is moderate, but audit reports should not republish it.",
+     "evidence": [
+      "01-catalogue/EXISTING_DESTINATION_INVENTORY.csv:2288,2298,2302",
+      "07-enrichment/ENRICHMENT_REQUIREMENTS.csv:2373,2382,2386",
+      "10-experience/REGIONAL_USER_JOURNEYS.md:21",
+      "06-recommendations/QUIET_ALTERNATIVE_AUDIT.md:139-143"
+     ],
+     "returnedForReinvestigation": true,
+     "whatMustBeChecked": "Withhold the three names (keep id and OSM ref) in both CSVs and the journey table; add the refs to CAT-09; scan inventory names in tourist_attraction, park and shopping_mall for other personal homes (House, Bungalow, Residence, Villa) and apply the same rule.",
+     "round": 1
+    },
+    {
+     "sourceReport": "docs/audit/regional-destination-intelligence/01-catalogue/DATA_COMPLETENESS_REPORT.md",
+     "line": 84,
+     "claim": "Corrected: ten names that identify a private home or address are withheld (four first pass, six in correction round 1) after a residence-word scan of every tourist_attraction, park and shopping_mall record.",
+     "verdict": "PARTIALLY ACCEPTED",
+     "reasoning": "The six added records are handled correctly: full names and distinctive name words no longer appear anywhere under REPORT_ROOT (agent-j/r2_name_check.py, r2_token_check.py); the OSM tag statements for [withheld-residence-10], [withheld-residence-08] and [withheld-residence-13] match the public OSM API; the mansion is correctly HYPOTHESIS. A re-run of agent-f/density.py against the corrected flags changes 6 of 184 density rows by one survivor at 10 km or more and no verdict, so the simulation caveat is immaterial. The scan, however, covered only the three categories round 1 named. Three records typed castle publish names that state an individual's house: [withheld-residence-02] (historic=manor), [withheld-residence-05] (historic=castle) and [withheld-residence-11] (historic=castle, addr:housenumber); for the first and third the creating OSM account's display name contains the same family name (HYPOTHESIS: a mapper tagging a family home). By the rule applied to the farm house typed park ([withheld-residence-01]) they should be withheld. The round 1 request was too narrow; the omission is the reviewer's.",
+     "evidence": [
+      "01-catalogue/EXISTING_DESTINATION_INVENTORY.csv:2751,2755,4305",
+      "07-enrichment/ENRICHMENT_REQUIREMENTS.csv:2816,2820,4360",
+      "OpenStreetMap API 0.6 nodes.json, api.openstreetmap.org, OpenStreetMap contributors (ODbL), accessed 2026-12-31",
+      "agent-j/r2_residence_scan.out",
+      "agent-j/r2_density.py, agent-j/r2_ALTERNATIVE_DENSITY_MATRIX.csv"
+     ],
+     "returnedForReinvestigation": true,
+     "whatMustBeChecked": "Apply the correction round 1 rule to [withheld-residence-02], [withheld-residence-05] and [withheld-residence-11] (withhold name and name_en, flag private_residence_suspect, owner decision deactivate), or record from OSM tags why one is a public heritage site and keep it. Extend the residence-word scan to all remaining categories, record its scope in DATA_COMPLETENESS_REPORT.md section 4, and update the withheld and unpublished counts (DATA_COMPLETENESS_REPORT.md:11-13, DESTINATION_CONTENT_REQUIREMENTS.md:107, CAT-09). Do not reproduce mapper account names or contact tags.",
+     "round": 2,
+     "date": "2026-12-31",
+     "reviewedCommit": "de3aa52"
+    },
+    {
+     "round": 3,
+     "date": "2026-12-31",
+     "reviewedCommit": "09dd42d",
+     "verdict": "ACCEPTED",
+     "returnedForReinvestigation": false
+    }
+   ]
+  },
+  {
+   "id": "J-34",
+   "sourceReport": "docs/audit/regional-destination-intelligence/04-location/CURRENT_LOCATION_ARCHITECTURE.md",
+   "line": 77,
+   "sourceFindingId": "Fixture check",
+   "claim": "check_fixtures.py: {\"checks\": 920, \"failures\": 0} (VERIFIED).",
+   "verdict": "REQUIRES ADDITIONAL EVIDENCE",
+   "reasoning": "No log of this run was retained in agent-d/; the reviewer may not re-run checks. The result concerns fixture self-consistency, not Kotlin or server code, so no verdict depends on it. Cite it as 'reported, log not retained'. Not returned.",
+   "evidence": [
+    "agent-d/ directory listing"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-35",
+   "sourceReport": "docs/audit/regional-destination-intelligence/02-geography/REGIONAL_COVERAGE_STRATEGY.md",
+   "line": 46,
+   "sourceFindingId": "G9 city boundary",
+   "claim": "The five corporation polygons (715.9 km²) equal the Bengaluru city boundary.",
+   "verdict": "REQUIRES ADDITIONAL EVIDENCE",
+   "reasoning": "Supported only by a 0.7 % area match against a news report (S1); the report correctly keeps equivalence as HYPOTHESIS. It decides only which of 130 Bengaluru Urban records count as excursions, none of them in Scenarios A or B, so it is not returned in this round.",
+   "evidence": [
+    "02-geography/REGIONAL_COVERAGE_STRATEGY.md:46, 95"
+   ],
+   "returnedForReinvestigation": false
+  },
+  {
+   "id": "J-36",
+   "sourceReport": "docs/audit/regional-destination-intelligence/08-costs/BESTTIME_COST_MODEL.md",
+   "line": 55,
+   "sourceFindingId": "Exchange rate",
+   "claim": "₹93.64 per USD: FBIL reference rate for 2026-12-29 as reported by a secondary source.",
+   "verdict": "REQUIRES ADDITIONAL EVIDENCE",
+   "reasoning": "The cited newsletter (fetched 2026-12-31) does state FBIL ₹93.6424 for 29 Dec 2026, but it is AI-written and secondary. The rate is a calculator parameter, so the consolidation should state it as secondary; confirm with FBIL before any purchase. Not returned.",
+   "evidence": [
+    "https://buttondown.com/indiamacrofinance/archive/rupee-weakened-009-to-u20b9-9357-per-us-dollar/"
+   ],
+   "returnedForReinvestigation": false
+  }
+ ],
+ "history": [
+  {
+   "round": 1,
+   "date": "2026-12-31",
+   "summary": "First review of reports 00-10 at 4858c61; 4 findings returned."
+  },
+  {
+   "round": 2,
+   "date": "2026-12-31",
+   "reviewedCommit": "de3aa52",
+   "summary": "Re-review of correction round 1. J-21, J-22, J-32 ACCEPTED; J-33 PARTIALLY ACCEPTED and returned for correction round 2 (three castle-typed personal-home names). D1-D5 preserved."
+  },
+  {
+   "round": 3,
+   "date": "2026-12-31",
+   "reviewedCommit": "09dd42d",
+   "summary": "Final re-review of correction round 2. J-33 ACCEPTED. Nothing returned. D1-D5 preserved as unresolved disagreements; J-34 to J-36 remain open evidence gaps. Verdict APPROVED."
+  }
+ ],
+ "notReturnedNotes": [
+  {
+   "subject": "Residential buildings typed as destinations outside the scanned categories",
+   "refs": [
+    "node/14489808501",
+    "node/14500442901",
+    "[withheld-residential-building-01]",
+    "[withheld-residential-building-02]",
+    "[withheld-residential-building-03]",
+    "[withheld-residential-building-04]"
+   ],
+   "class": "HYPOTHESIS (names)",
+   "note": "Non-visitor records under CAT-09 by Agent A's rule; deactivate with CAT-09; withholding only if personal contact tags are found."
+  },
+  {
+   "subject": "Coordinates of withheld records",
+   "note": "Six-decimal coordinates and OSM refs kept by Agent A's rule; public ODbL data; truncation is a product-owner choice. Not disputed."
+  },
+  {
+   "subject": "Git history",
+   "note": "Per-commit count of withheld rows still carrying their stored name (agent-j/r3_history_check.py): 10 of 14 at 4858c61 and c8ceccd, 4 at de3aa52 and ab9dbb4, 0 at 09dd42d. Relevant only if the branch is pushed; rewriting history is destructive and outside this workflow; integration owner decides.",
+   "round": 3
+  },
+  {
+   "round": 3,
+   "subject": "'Multi-occupancy' label for kept Mumbai castle-typed building names",
+   "refs": [
+    "node/14500443001",
+    "node/14491103801",
+    "node/14489803802",
+    "node/14498794501",
+    "node/14487855001",
+    "node/14500443101"
+   ],
+   "class": "HYPOTHESIS",
+   "note": "Names are a person's or family's name plus House or Mansion; OSM tags historic=castle, name, some street addresses, no building tag, no contact tags; consecutive ids by one mapper. Keep decision defensible by South Mumbai building-name convention, but the multi-occupancy statement at DATA_COMPLETENESS_REPORT.md:124 should carry HYPOTHESIS. Deactivate under CAT-09 either way."
+  },
+  {
+   "round": 3,
+   "subject": "Close call kept",
+   "refs": [
+    "[withheld-residential-building-07]"
+   ],
+   "note": "Surname only, historic=manor, access=permissive; kept on judgement. Precautionary withholding would also be defensible. Outside launch clusters; deactivated under the allow-list launch."
+  },
+  {
+   "round": 3,
+   "subject": "'Read by name' scope",
+   "note": "DATA_COMPLETENESS_REPORT.md:110-111 says every record outside the three round 1 categories was read by name; scratch files hold only the 245 scan hits, so cite as reported."
+  },
+  {
+   "round": 3,
+   "subject": "Plausible-type survivor column",
+   "refs": [
+    "RB-058",
+    "RB-064",
+    "RB-065"
+   ],
+   "note": "surviving_and_provider_type_plausible_HYPOTHESIS also drops by one; QUIET_ALTERNATIVE_AUDIT.md:150-156 mentions only survivor counts. Immaterial."
+  }
+ ],
+ "finalRound": true,
+ "openEvidenceGaps": [
+  {
+   "id": "J-34",
+   "status": "REQUIRES ADDITIONAL EVIDENCE; not returned; cite with limitation"
+  },
+  {
+   "id": "J-35",
+   "status": "REQUIRES ADDITIONAL EVIDENCE; not returned; cite with limitation"
+  },
+  {
+   "id": "J-36",
+   "status": "REQUIRES ADDITIONAL EVIDENCE; not returned; cite with limitation"
+  }
+ ]
+}

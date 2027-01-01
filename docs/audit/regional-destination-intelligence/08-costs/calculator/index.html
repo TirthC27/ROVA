@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROVA BestTime cost calculator</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; max-width: 1100px; }
+  fieldset { display: inline-block; vertical-align: top; margin: 0 8px 8px 0; }
+  label { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
+  input, select { width: 90px; }
+  table { border-collapse: collapse; margin-top: 12px; }
+  th, td { border: 1px solid #bbb; padding: 3px 8px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .warn { color: #a30000; }
+</style>
+</head>
+<body>
+<h1>ROVA BestTime cost calculator</h1>
+<p>Offline; calls no service. Every default is a list price (2026-12-31) or an assumption: see
+<code>../BESTTIME_COST_MODEL.md</code>. Edit a value and the tables update.</p>
+<div id="inputs"></div>
+<div id="summary"></div>
+<table id="results"></table>
+<h2>Monthly external API budget (₹)</h2>
+<table id="budgets"></table>
+<script src="cost_model.js"></script>
+<script>
+'use strict';
+const M = window.RovaCost;
+const GROUPS = {
+  'Scenario': [['dau', 'DAU', 1000], ['destinations', 'Destinations', 54], ['pattern', 'Pattern', 'typical']],
+  'Demand (override pattern)': ['sessionsPerDau', 'crowdViewsPerSession', 'qnLoadsPerSession', 'qnAltLookups', 'zipfAlpha', 'openHours'],
+  'Coverage': ['mappedShare', 'liveShare', 'duplicateShare', 'countUnmappedSlots', 'failureChargeRate'],
+  'Credits and policy': ['cNewOk', 'cNewFail', 'cLive', 'cRef', 'refreshDays', 'negativeCacheDays', 'proactiveHours',
+    'firstPartySkip', 'liveSelectivity'],
+  'Money and caps': ['fxInrPerUsd', 'fxMarkup', 'gstRate', 'capForecastDaily', 'capForecastMonthly', 'capTotalMonthly'],
+};
+const inputs = document.getElementById('inputs');
+for (const [title, keys] of Object.entries(GROUPS)) {
+  const fs = document.createElement('fieldset');
+  fs.innerHTML = `<legend>${title}</legend>`;
+  for (const k of keys) {
+    const [id, text, def] = Array.isArray(k) ? k : [k, k, M.DEFAULTS[k]];
+    const l = document.createElement('label');
+    l.textContent = text;
+    let el;
+    if (id === 'pattern') {
+      el = document.createElement('select');
+      for (const p of Object.keys(M.PATTERNS)) el.add(new Option(p, p));
+      el.value = def;
+    } else if (typeof def === 'boolean') {
+      el = document.createElement('input'); el.type = 'checkbox'; el.checked = def;
+    } else {
+      el = document.createElement('input'); el.type = 'number'; el.step = 'any';
+      el.value = def; el.placeholder = 'pattern';
+    }
+    el.id = id;
+    el.addEventListener('input', render);
+    l.appendChild(el);
+    fs.appendChild(l);
+  }
+  inputs.appendChild(fs);
+}
+
+const val = (id) => document.getElementById(id);
+const DEMAND_KEYS = GROUPS['Demand (override pattern)'];
+const touched = new Set();
+inputs.addEventListener('input', (e) => touched.add(e.target.id));
+
+function overrides() {
+  const o = {};
+  for (const k of Object.keys(M.DEFAULTS)) {
+    const el = val(k);
+    if (!el) continue;
+    if (el.type === 'checkbox') { o[k] = el.checked; continue; }
+    // demand fields follow the selected pattern unless the user edits them
+    if (DEMAND_KEYS.includes(k) && !touched.has(k)) continue;
+    if (el.value !== '') o[k] = Number(el.value);
+  }
+  return o;
+}
+
+const fmt = (x, d = 0) => (x === null || x === undefined ? '–' : x.toLocaleString('en-IN', { maximumFractionDigits: d }));
+
+function render() {
+  const o = overrides();
+  const pattern = val('pattern').value;
+  const pat = M.PATTERNS[pattern];
+  for (const k of DEMAND_KEYS) {
+    if (!touched.has(k)) val(k).value = pat[k] !== undefined ? pat[k] : M.DEFAULTS[k];
+  }
+  const n = Math.max(1, Math.round(Number(val('destinations').value) || 1));
+  const dau = Math.max(1, Number(val('dau').value) || 1);
+  const rows = Object.keys(M.STRATEGIES).map((s) => M.scenario(o, n, dau, s, pattern));
+  document.getElementById('summary').innerHTML =
+    `<p>Effective DAU ${fmt(rows[0].effectiveDau)}; ${fmt(rows[0].lookupsPerDay)} lookups a day.</p>`;
+  const head = ['Strategy', 'Calls/day', 'Credits/day', 'Credits/month', 'Month one', 'Pro Usage $', 'Pro Venues $',
+    'Cheapest plan', 'Cheapest $', '₹ ex GST', '₹ incl GST', '₹/DAU', 'Over current caps'];
+  document.getElementById('results').innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>` + rows.map((r) =>
+    `<tr><td title="${M.STRATEGIES[r.strategy]}">${r.strategy}</td><td>${fmt(r.dailyRequests)}</td>` +
+    `<td>${fmt(r.dailyCredits)}</td><td>${fmt(r.monthlyCredits)}</td><td>${fmt(r.monthOneCredits)}</td>` +
+    `<td>${fmt(r.proUsageUsd)}</td><td>${fmt(r.proVenuesUsd)} (${fmt(r.proVenuesTier)})</td><td>${r.bestPlan}</td>` +
+    `<td>${fmt(r.bestUsd)}</td><td>${fmt(r.bestInrExGst)}</td><td>${fmt(r.bestInrInclGst)}</td>` +
+    `<td>${fmt(r.costPerDauInr, 2)}</td><td class="warn">${[r.overDailyCap && 'daily', r.overMonthlyCap && 'monthly']
+      .filter(Boolean).join(', ')}</td></tr>`).join('');
+  const bh = ['Budget ₹', 'GST', 'USD', 'Basic credits (no live)', 'Forecast-only destinations', 'Pro Usage credits',
+    'Pro Venues max venues'];
+  const b = [];
+  for (const inrB of [0, 1000, 2500, 5000, 10000, 25000]) for (const gst of [false, true]) b.push(M.budget(o, inrB, gst));
+  document.getElementById('budgets').innerHTML = `<tr>${bh.map((h) => `<th>${h}</th>`).join('')}</tr>` + b.map((x) =>
+    `<tr><td>${fmt(x.budgetInr)}</td><td>${x.withGst ? 'incl' : 'ex'}</td><td>${fmt(x.usd, 2)}</td>` +
+    `<td>${fmt(x.basicCredits)}</td><td>${fmt(x.basicForecastOnlyDestinations)}</td>` +
+    `<td>${fmt(x.proUsageCredits)}</td><td>${fmt(x.proVenuesMaxVenues)}</td></tr>`).join('');
+}
+render();
+</script>
+</body>
+</html>

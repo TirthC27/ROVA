@@ -1,0 +1,447 @@
+{
+ "agent": "C",
+ "workflow": "ROVA_REGIONAL_DESTINATION_INTELLIGENCE_AUDIT",
+ "auditDate": "2026-12-31",
+ "auditBase": {
+  "branch": "main",
+  "commit": "63bcb0e525d6ff1c9c148ea19a058875fc01ead7",
+  "worktreeHead": "22f5316 (adds Phase 0 docs only; no backend or contract change)"
+ },
+ "branchesRead": {
+  "fix/sprint4-5-validation-defects": "0159176",
+  "backend/p0-connection-lifecycle": "2d9e6a3",
+  "backend/perf-batch2": "a3d7320",
+  "backend/perf-batch3": "68cbe70",
+  "backend/sprint2-besttime": "contained in main"
+ },
+ "providerCallsMade": 0,
+ "creditsUsed": 0,
+ "credentialCheck": {
+  "ROVA_BESTTIME_API_KEY_PRIVATE": {
+   "set": true,
+   "length": 36
+  },
+  "ROVA_BESTTIME_API_KEY_PUBLIC": {
+   "set": true,
+   "length": 36
+  },
+  "ROVA_BESTTIME_ENABLED": {
+   "set": false
+  }
+ },
+ "testsRun": [
+  {
+   "command": "python -m pytest --noconftest -p no:cacheprovider -q tests/besttime/test_client.py tests/besttime/test_matching.py",
+   "cwd": "backend",
+   "result": "67 passed in 0.71s",
+   "why_noconftest": "backend/tests/conftest.py:138-170 autouse fixtures need PostgreSQL on 127.0.0.1:5432 (shared port); both files are mocked or pure"
+  }
+ ],
+ "testsNotRun": [
+  "backend/tests/besttime/test_service.py (needs PostGIS)",
+  "branch-only BestTime tests on #11/#13/#14"
+ ],
+ "sources": [
+  {
+   "id": "SRC-1",
+   "title": "BestTime.app API Reference",
+   "publisher": "BestTime",
+   "url": "https://documentation.besttime.app/",
+   "accessed": "2026-12-31",
+   "claims": "endpoints, credit table, relative units, 100 visitors/week rule, refresh guidance, rate limits",
+   "limitations": "undated single page; internal contradictions; line refs to scratch snapshot agent-c/besttime_docs_2026-12-31.txt"
+  },
+  {
+   "id": "SRC-2",
+   "title": "Foot Traffic API Pricing · BestTime",
+   "publisher": "BestTime",
+   "url": "https://besttime.app/subscription/pricing",
+   "accessed": "2026-12-31",
+   "claims": "Basic $29 min + $0.04/credit, no live; Pro Usage $99 + tiered; Pro Venues ladder by venue allowance, $66 (1 venue) to $2,999 (100,000), $96 for 50, live included for package venues (ladder read from the page's venue selector; corrected in correction round 1, J-32); per-endpoint credits",
+   "limitations": "marketing page; differs from SRC-1 on refresh, Venue Filter and Search costs"
+  },
+  {
+   "id": "SRC-3",
+   "title": "Terms of Service",
+   "publisher": "BestTime",
+   "url": "https://besttime.app/terms",
+   "accessed": "2026-12-31",
+   "claims": "§5 display-in-UI use allowed, redistribution banned; §6 relative data, availability not guaranteed; §3 deletion within 30 days of cancellation; §7 no copying without permission",
+   "limitations": "silent on caching, retention, attribution; header date placeholder, footer 'Last updated September 17th, 2025'"
+  },
+  {
+   "id": "SRC-4",
+   "title": "BestTime.app available countries",
+   "publisher": "BestTime",
+   "url": "https://besttime.app/app/countries/",
+   "accessed": "2026-12-31",
+   "claims": "India listed",
+   "limitations": "demo atlas of major cities; no venue or city coverage readable"
+  },
+  {
+   "id": "SRC-5",
+   "title": "Search snippets of besttime.app blog pages",
+   "publisher": "BestTime",
+   "url": "https://besttime.app/blog/beginners-guide-foot-traffic-data-software-api/",
+   "accessed": "2026-12-31",
+   "claims": "forecasts use anonymised aggregated phone location data plus weather, events, holidays",
+   "limitations": "snippet only, page not fetched; context only"
+  }
+ ],
+ "findings": [
+  {
+   "id": "BT-001",
+   "severity": "P1",
+   "evidenceClass": [
+    "VERIFIED",
+    "DOCUMENTED"
+   ],
+   "title": "No Maharashtra or Bengaluru destination has verified BestTime coverage",
+   "summary": "Catalogue dump holds no BestTime mapping; no live database exists. Only India evidence: 6 probes (Goa + Taj Mahal) on 2026-12-25: 3 forecast, 2 not forecastable, 1 timeout; live available 0 of 2.",
+   "evidence": [
+    "docs/backend/besttime/coverage_sample.json",
+    "docs/backend/besttime/SPRINT2_REPORT.md:113-131",
+    "docs/backend/DATABASE_RESTORE.md:51",
+    "docs/BLOCKERS.md:22"
+   ],
+   "impact": "Crowd information for the launch regions cannot be promised; every claim of coverage is a hypothesis until the controlled validation runs.",
+   "nextStep": "Founder-approved controlled validation (CONTROLLED_VALIDATION_PLAN.md, ≤36 credits).",
+   "handoff": [
+    "E",
+    "H",
+    "I",
+    "K"
+   ]
+  },
+  {
+   "id": "BT-002",
+   "severity": "P2",
+   "evidenceClass": [
+    "STATICALLY VERIFIED"
+   ],
+   "title": "Typical week is never refreshed from the current Android app",
+   "summary": "forecast_refresh runs only for GET /crowds/typical-week?fetch=demand; Android declares getTypicalWeek but never calls it. Weeks become stale at 35 days (typical fallback and closed-hour skip stop working) and are deleted at 60 days; live calls continue.",
+   "evidence": [
+    "backend/app/domains/crowds/router.py:234-245",
+    "backend/app/domains/crowds/besttime/service.py:978-984",
+    "backend/app/domains/crowds/besttime/read.py:69-89",
+    "backend/app/domains/crowds/besttime/service.py:991-1008",
+    "backend/app/domains/crowds/besttime/service.py:1094-1098",
+    "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt:307-311"
+   ],
+   "branches": "unchanged on perf-batch3 (want_week only in router typical-week route)",
+   "impact": "Typical-week data ages beyond BestTime's 2-4 week guidance; after 35 days closed-hour live calls are no longer skipped (extra credits).",
+   "handoff": [
+    "E",
+    "H"
+   ]
+  },
+  {
+   "id": "BT-003",
+   "severity": "P2",
+   "evidenceClass": [
+    "STATICALLY VERIFIED",
+    "SIMULATED",
+    "ESTIMATED"
+   ],
+   "title": "Duplicate catalogue records of one place each pay a new forecast; the later one ends ambiguous with no data",
+   "summary": "Match single-flight is keyed by ROVA destination id; alias reuse requires an already matched neighbour passing category-group, distance and name checks; unsupported results are not shared. Juhu Beach (2 records) and Bandra Fort (park and fort) are not aliases under ROVA's rules. 583 MH and 127 BLR eligible records share a name in-region (upper bound, not all one place).",
+   "evidence": [
+    "backend/app/domains/crowds/besttime/service.py:729",
+    "backend/app/domains/crowds/besttime/service.py:758-782",
+    "backend/app/domains/crowds/besttime/service.py:785-821",
+    "backend/app/domains/crowds/besttime/matching.py:423-433",
+    ".agents/tasks/rova-regional-destination-audit/agent-c/matcher_simulation.json (S8, S9)"
+   ],
+   "impact": "Wasted credits and a destination shown without crowd data although BestTime covers the place.",
+   "handoff": [
+    "A",
+    "F",
+    "H"
+   ]
+  },
+  {
+   "id": "BT-004",
+   "severity": "P2",
+   "evidenceClass": [
+    "VERIFIED",
+    "HYPOTHESIS"
+   ],
+   "title": "Weak geocoding inputs for the launch catalogue",
+   "summary": "1,978 of 4,060 eligible Maharashtra records would be sent as 'name, Maharashtra, India'; all Bengaluru records use 'Bengaluru <X> City Corporation' localities; bilingual OSM names are sent unchanged (Gateway of India similarity 0.67 against a synthetic English name).",
+   "evidence": [
+    "backend/app/domains/crowds/besttime/matching.py:321-332",
+    ".agents/tasks/rova-regional-destination-audit/agent-c/eligibility_profile.py",
+    ".agents/tasks/rova-regional-destination-audit/agent-c/matcher_simulation.json (S1, S2, S6, S7)"
+   ],
+   "impact": "Higher share of 1-credit failures and 2-credit rejected or ambiguous forecasts; the matcher protects correctness, not cost.",
+   "handoff": [
+    "A",
+    "I"
+   ]
+  },
+  {
+   "id": "BT-005",
+   "severity": "P2",
+   "evidenceClass": [
+    "DOCUMENTED",
+    "REQUIRES AUTHORISED PROVIDER VALIDATION"
+   ],
+   "title": "Official credit rules conflict or are silent where ROVA depends on them",
+   "summary": "Refresh by venue id: 1 (pricing) vs 2 (reference). Venue Filter: 1 per venue vs 1 per 10, default limit 5,000. Query week: free within a day (docs) vs charged (ROVA record). Charging of 401/403/429/400 undocumented; ROVA books 401/403/429 as free.",
+   "evidence": [
+    "SRC-1 docs L377-420, L2199-2200, L3117",
+    "SRC-2",
+    "backend/app/domains/crowds/besttime/client.py:505-518",
+    "backend/app/domains/crowds/besttime/credits.py:55-73"
+   ],
+   "impact": "Ledger may under-count failures it assumes free; any future Venue Filter use without an explicit limit could cost 500-5,000 credits in one call.",
+   "handoff": [
+    "H"
+   ]
+  },
+  {
+   "id": "BT-006",
+   "severity": "P2",
+   "evidenceClass": [
+    "DOCUMENTED",
+    "UNKNOWN"
+   ],
+   "title": "Caching, retention, attribution and analysis rights remain unconfirmed",
+   "summary": "Terms allow display in a functional UI and ban redistribution; they say nothing on server-side cache periods, retention, venue ids, attribution or training. ROVA keeps venue ids and metadata indefinitely, weeks up to 60 days, live ≤1 h. Clarification e-mail unsent (S4-B4 open).",
+   "evidence": [
+    "SRC-3 §3, §5, §6, §7",
+    "backend/app/domains/crowds/besttime/models.py:49-112",
+    "backend/app/domains/crowds/besttime/service.py:1085-1108",
+    "docs/BLOCKERS.md:158",
+    "docs/backend/besttime/SPRINT2_REPORT.md:14"
+   ],
+   "impact": "Legal sign-off for launch use of cached BestTime data is open.",
+   "handoff": [
+    "H",
+    "K",
+    "founder"
+   ]
+  },
+  {
+   "id": "BT-007",
+   "severity": "P2",
+   "evidenceClass": [
+    "UNAVAILABLE"
+   ],
+   "title": "Account plan, balance, live entitlement and credit expiry are unknown after key rotation",
+   "summary": "Basic Usage excludes live; ROVA enables live by default. Keys rotated 2026-12-26 and never verified; last known balance 9,929 forecast / 9,999 query (2026-12-26).",
+   "evidence": [
+    "SRC-2",
+    "backend/app/core/config.py:113",
+    "docs/backend/besttime/README.md:54-58",
+    "docs/backend/besttime/README.md:60-69",
+    "docs/backend/besttime/SPRINT2_REPORT.md:37-48"
+   ],
+   "impact": "Cost model and live availability cannot be fixed until the founder confirms the plan.",
+   "handoff": [
+    "H",
+    "founder"
+   ]
+  },
+  {
+   "id": "BT-008",
+   "severity": "P2",
+   "evidenceClass": [
+    "STATICALLY VERIFIED"
+   ],
+   "title": "main lacks the paid-call protections that exist on unmerged #11, #13, #14",
+   "summary": "On main: anonymous fetch=demand can spend (FINDING-1010), trigger limits are in memory without Redis, circuit and concurrency are per process, and an undetermined charge does not hold the venue. #11 adds sign-in and holds; #13 persistent trigger counts; #14 global in-flight cap 8 and shared circuit.",
+   "evidence": [
+    "backend/app/domains/crowds/router.py:191-203",
+    "backend/app/domains/crowds/besttime/service.py:588-600",
+    "git diff main origin/fix/sprint4-5-validation-defects -- backend/app/domains/crowds/besttime",
+    "commits cd9341c, 0c2a3f0, af83e2c"
+   ],
+   "impact": "Credit exposure if BestTime were enabled from main.",
+   "handoff": [
+    "H",
+    "K"
+   ]
+  },
+  {
+   "id": "BT-009",
+   "severity": "P3",
+   "evidenceClass": [
+    "STATICALLY VERIFIED"
+   ],
+   "title": "ROVA crowd levels from provider data are ROVA's own thresholds on a venue-relative scale, with no confidence",
+   "summary": "low ≤40, moderate ≤75, high >75 of the venue's own peak; confidence and estimated_visitors are null. BestTime publishes no confidence or count.",
+   "evidence": [
+    "backend/app/domains/crowds/besttime/read.py:35-41",
+    "backend/app/domains/crowds/besttime/read.py:135-148",
+    "SRC-1 docs L25, L80, L963-974"
+   ],
+   "impact": "Levels must not be compared across venues (FINDING-1004) or labelled as counts.",
+   "handoff": [
+    "E",
+    "F"
+   ]
+  },
+  {
+   "id": "BT-010",
+   "severity": "P3",
+   "evidenceClass": [
+    "STATICALLY VERIFIED"
+   ],
+   "title": "Android sends fetch=demand on every crowd-sheet instance and on Quiet Nearby first load, retry and refresh",
+   "summary": "FINDING-524 still applies on main. Server bounds Quiet Nearby to one paid run per origin per local hour (≤12 credits); a crowd sheet of an unmapped venue costs up to 3.",
+   "evidence": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt:140-148",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:163-166",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:188-202",
+    "backend/app/domains/crowds/besttime/service.py:1014-1024"
+   ],
+   "handoff": [
+    "H"
+   ]
+  },
+  {
+   "id": "BT-011",
+   "severity": "P3",
+   "evidenceClass": [
+    "STATICALLY VERIFIED"
+   ],
+   "title": "Unsupported and rejected matches are retried with the same query after each 30-day cooldown, contrary to ADR-B034",
+   "summary": "Only ambiguous and invalidated mappings wait for a query change; rejected matches are stored as unsupported and re-forecast (1-2 credits) on the next demand after 30 days.",
+   "evidence": [
+    "backend/app/domains/crowds/besttime/service.py:715",
+    "backend/app/domains/crowds/besttime/service.py:966",
+    "backend/app/domains/crowds/besttime/service.py:1052",
+    "docs/ARCHITECTURE_DECISIONS.md:791-792",
+    "docs/backend/besttime/README.md:191",
+    "backend/tests/besttime/test_service.py:741-753"
+   ],
+   "branches": "same on perf-batch3 (service.py:1133, 1219)",
+   "handoff": [
+    "H"
+   ]
+  },
+  {
+   "id": "BT-012",
+   "severity": "P3",
+   "evidenceClass": [
+    "STATICALLY VERIFIED",
+    "DOCUMENTED"
+   ],
+   "title": "Provider mappings exist only in the operational database",
+   "summary": "Catalogue dump excludes besttime_* tables; re-import gives new destination UUIDs and CASCADE deletes mappings; rebuilding costs credits although BestTime venue ids are deterministic.",
+   "evidence": [
+    "backend/app/domains/crowds/besttime/models.py:84-90",
+    "docs/backend/DATABASE_RESTORE.md:21",
+    "docs/backend/DATABASE_RESTORE.md:51",
+    "SRC-1 docs L797"
+   ],
+   "handoff": [
+    "A",
+    "H",
+    "I"
+   ]
+  },
+  {
+   "id": "BT-013",
+   "severity": "P2",
+   "evidenceClass": [
+    "DOCUMENTED",
+    "HYPOTHESIS"
+   ],
+   "title": "Destination types the Maharashtra launch leans on are the weakest for BestTime",
+   "summary": "Beaches 0 of 4 forecast in ROVA's sample; waterfalls seasonal; viewpoints, promenades, shopping streets and neighbourhoods are not point venues; hill stations never queried. Malls, museums, major temples and some city forts and large parks are better candidates.",
+   "evidence": [
+    "DESTINATION_TYPE_FEASIBILITY.md",
+    "docs/backend/besttime/coverage_sample.json",
+    "backend/app/domains/crowds/besttime/matching.py:23-28",
+    "SRC-1 docs L58-66, L90"
+   ],
+   "handoff": [
+    "B",
+    "E",
+    "F",
+    "I"
+   ]
+  },
+  {
+   "id": "BT-014",
+   "severity": "P3",
+   "evidenceClass": [
+    "SIMULATED",
+    "UNAVAILABLE"
+   ],
+   "title": "A correctly named provider point up to 1.5 km away is accepted for large places; its footprint is undocumented",
+   "summary": "Matcher rejects cafés and restaurants beside a beach (S3, S4) but accepts a TOURIST_DESTINATION 'Juhu Beach' at 1.2 km and a PARK 'Cubbon Park' at 900 m (S5, S6). BestTime does not say what area a venue's signal covers.",
+   "evidence": [
+    "backend/app/domains/crowds/besttime/matching.py:32-67",
+    "backend/app/domains/crowds/besttime/matching.py:340-420",
+    ".agents/tasks/rova-regional-destination-audit/agent-c/matcher_simulation.json"
+   ],
+   "handoff": [
+    "E",
+    "F"
+   ]
+  },
+  {
+   "id": "BT-015",
+   "severity": "P3",
+   "evidenceClass": [
+    "UNAVAILABLE"
+   ],
+   "title": "No dated historical observations are offered",
+   "summary": "The API offers typical-week forecasts and current-hour live data only; no dated history, range or export endpoint is documented.",
+   "evidence": [
+    "SRC-1 (whole page)",
+    "docs/backend/besttime/BESTTIME_CLARIFICATION_EMAIL.md:54-57"
+   ],
+   "handoff": [
+    "E"
+   ]
+  },
+  {
+   "id": "BT-016",
+   "severity": "P3",
+   "evidenceClass": [
+    "STATICALLY VERIFIED"
+   ],
+   "title": "query_week and get_venue implemented but unused; get_venue uses the private key where the docs example uses the public key",
+   "evidence": [
+    "backend/app/domains/crowds/besttime/client.py:575-600",
+    "SRC-1 docs L2736-2765"
+   ],
+   "handoff": [
+    "H"
+   ]
+  }
+ ],
+ "priorFindingsRechecked": {
+  "FINDING-524": "present on main",
+  "FINDING-1010": "present on main; fixed on #11",
+  "FINDING-4000": "present on main; bounded by 18 s deadline on #11, calls still sequential",
+  "FINDING-4001": "arithmetic holds: floor(50/3)=16 first views per day",
+  "FINDING-4002": "present (service.py:947)",
+  "FINDING-4003": "40 s default present (config.py:111); current BestTime docs no longer state 20 s"
+ },
+ "validationPlan": {
+  "file": "CONTROLLED_VALIDATION_PLAN.md",
+  "executed": false,
+  "destinations": 12,
+  "maxCreditsCore": {
+   "forecast": 36,
+   "query": 0
+  },
+  "options": {
+   "O1": 2,
+   "O2": 0,
+   "O3": "2-20",
+   "O4": 9
+  }
+ },
+ "blockers": [
+  "No BestTime endpoint may be called in this workflow, so coverage, plan, balance and credit expiry stay UNAVAILABLE",
+  "Provider has not answered caching, retention, attribution and billing questions; e-mail draft unsent",
+  "test_service.py and branch DB tests need PostgreSQL/PostGIS on a dedicated port; not run"
+ ]
+}
