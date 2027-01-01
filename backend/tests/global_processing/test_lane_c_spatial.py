@@ -234,6 +234,13 @@ def test_pair_judgement():
     assert _judge(a, b, 50).confidence == "HIGH"
     assert _judge(a, b, 200, common_name=True).tier == "review"  # chain or generic name
     assert _judge(a, b, 500, common_name=True) is None
+    # A common name identifies nothing by itself, however close; identical geometry does.
+    assert _judge(a, b, 20, common_name=True).tier == "review"
+    assert _judge(a, b, 20, common_name=True, identical_geometry=True).tier == "likely"
+    # Sibling features told apart by a number or letter are never likely duplicates.
+    for first, second in (("Stone Row (A)", "Stone Row (B)"), ("Amber Terminal 1", "Amber Terminal 2")):
+        pair = _judge(_side(1, first), _side(2, second), 20)
+        assert pair is None or (pair.tier == "review" and "different_designator" in pair.conflicting)
     assert _judge(a, b, 1500) is None
     different = _side(2, "Amber Grove", website="b.example"), _side(1, "Amber Grove", website="a.example")
     assert _judge(*different, 50).tier == "review"

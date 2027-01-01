@@ -134,18 +134,23 @@ SELECT website, count(*) FROM {s}.sp_dest WHERE website IS NOT NULL AND status =
 
 _SCOPE = "(CAST(:countries AS text[]) IS NULL OR x.cc = ANY(:countries) OR y.cc = ANY(:countries))"
 
-# Rare name keys within the review radius (common names are only candidates within the near radius below).
+# Rare name keys within the review radius (common names are only candidates within the near radius below). The pairs
+# are built from names first and the distance is tested per pair: OFFSET 0 keeps the test a correlated lookup by id.
+# Flattened into a join, the planner measured every part against every part (10^10 rows on the full catalogue).
 NAME_PAIRS = f"""
 INSERT INTO {{s}}.sp_pair
-SELECT DISTINCT p.id, q.id
-FROM {{s}}.sp_key_count k
-JOIN {{s}}.sp_name p ON p.key = k.key
-JOIN {{s}}.sp_name q ON q.key = k.key AND p.id < q.id
-JOIN {{s}}.sp_dest x ON x.id = p.id AND x.status = 'active'
-JOIN {{s}}.sp_dest y ON y.id = q.id AND y.status = 'active'
-WHERE k.n > 1 AND k.n < :common AND {_SCOPE}
-  AND EXISTS (SELECT 1 FROM {{s}}.sp_part g JOIN {{s}}.sp_part h ON ST_DWithin(g.geo, h.geo, :radius, false)
-              WHERE g.id = p.id AND h.id = q.id)
+WITH named AS MATERIALIZED (
+    SELECT DISTINCT p.id AS a, q.id AS b
+    FROM {{s}}.sp_key_count k
+    JOIN {{s}}.sp_name p ON p.key = k.key AND {BATCH.format(col="p.id")}
+    JOIN {{s}}.sp_name q ON q.key = k.key AND p.id < q.id
+    JOIN {{s}}.sp_dest x ON x.id = p.id AND x.status = 'active'
+    JOIN {{s}}.sp_dest y ON y.id = q.id AND y.status = 'active'
+    WHERE k.n > 1 AND k.n < :common AND {_SCOPE}
+)
+SELECT a, b FROM named
+WHERE EXISTS (SELECT 1 FROM {{s}}.sp_part g, {{s}}.sp_part h
+              WHERE g.id = named.a AND h.id = named.b AND ST_DWithin(g.geo, h.geo, :radius, false) OFFSET 0)
 ON CONFLICT DO NOTHING
 """
 

@@ -156,9 +156,16 @@ class Builder:
         await self.statement("key_count", sql.KEY_COUNT)
         await self.statement("web_count", sql.WEB_COUNT)
 
+        async def statistics(conn: AsyncConnection) -> int:
+            for name in ("same", "key_count", "web_count"):  # filled after the first ANALYZE
+                await conn.execute(self.q(f"ANALYZE {{s}}.sp_{name}"))
+            return 0
+
+        await self.step("statistics", statistics)
+
     async def pairs(self) -> None:
         r, cfg = rules(), spatial_rules()["duplicates"]
-        await self.statement(
+        await self.batched(
             "name_pairs",
             sql.NAME_PAIRS,
             {"common": cfg["common_name_min_count"], "radius": REVIEW_RADIUS_M, "countries": self.countries},

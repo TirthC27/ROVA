@@ -41,6 +41,14 @@ class Candidate:
         return (order, min(self.point_m, self.edge_m), str(self.first), str(self.second))
 
 
+_ROMAN = frozenset({"ii", "iii", "iv", "vi", "vii", "viii", "ix", "xi", "xii"})
+
+
+def _designators(names: Names) -> set[str]:
+    """Numbers and letters that tell sibling features apart: "Gate 1" and "Gate 2", "Stone (A)" and "Stone (B)"."""
+    return {t for t in names.tokens if t.isdigit() or t in _ROMAN or (len(t) == 1 and t.isascii() and t.isalpha())}
+
+
 def _hash(prefix: str, ids: Iterable[uuid.UUID]) -> str:
     return prefix + hashlib.sha256(",".join(sorted(map(str, ids))).encode()).hexdigest()[:16]
 
@@ -98,11 +106,17 @@ def judge(
         conflicting.append("different_subcategory")
     if a.website and b.website and not same_site:
         conflicting.append("different_website")
+    one, other = _designators(a.names), _designators(b.names)
+    if one and other and one != other and not (shared_source or identical_geometry):
+        conflicting.append("different_designator")
+        tier = "review"
     if common_name and not shared_source:
+        # A name many destinations carry identifies nothing by itself: without shared geometry the pair is only a
+        # question for review, however close (adjacent archaeological features, playgrounds, land parcels).
         conflicting.append("common_name")
         if near > r.cross_source_radius_m:
             return None
-        if near > r.point_merge_radius_m:
+        if not (identical_geometry or (overlap or 0) >= r.polygon_overlap_ratio):
             tier = "review"
     if tier == "likely" and not shared_source and {"different_subcategory", "different_website"} & set(conflicting):
         tier = "review"
