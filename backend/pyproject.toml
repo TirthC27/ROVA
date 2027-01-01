@@ -35,6 +35,7 @@ dev = [
 ]
 ingest = [
     "osmium==4.4.0",
+    "pyarrow==27.0.0",
 ]
 
 [tool.uv]
@@ -68,6 +69,8 @@ ignore = ["S101", "B008", "S311"]
 # Venue pipeline SQL is composed from internal identifiers (run-scoped staging table names, integer run ids) and
 # config codes validated by config.py; every external value is a bind parameter. Runs as a CLI process.
 "app/domains/discovery/venues/{staging,upsert,pipeline}.py" = ["S608", "ASYNC230", "ASYNC240"]
+# Global processing: SQL composed from a validated schema name and module constants; values are bound.
+"app/domains/discovery/venues/global_processing/**" = ["S608", "ASYNC230", "ASYNC240"]
 "migrations/versions/20261224_0008_venue_catalogue.py" = ["S608", "E501"]
 # Constant SQL fragments (scope filters, generated test geometry); values are bind parameters.
 "scripts/venue_validate.py" = ["S608", "ASYNC221", "ASYNC240"]

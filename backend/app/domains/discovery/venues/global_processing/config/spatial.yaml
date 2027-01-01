@@ -1,0 +1,2 @@
+# Lane C: spatial rules (spec 19-22). Duplicate distances come from ../config/venue_rules.yaml `dedup`.
+version: 1
