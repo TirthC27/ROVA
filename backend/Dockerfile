@@ -17,4 +17,7 @@ RUN useradd --system --uid 10001 rova && mkdir -p /app/var/storage && chown -R r
 USER rova
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]
+# X-Forwarded-For / -Proto are believed only from these peers (comma-separated addresses or CIDR ranges of your
+# reverse proxy). Empty = none, so rate limits use the real connection address. Never set "*".
+ENV FORWARDED_ALLOW_IPS=""
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

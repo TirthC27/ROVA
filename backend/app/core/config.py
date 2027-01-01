@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     # --- Database / cache -------------------------------------------------------------------
     database_url: str = "postgresql+asyncpg://rova:rova@localhost:5432/rova"
     db_pool_size: int = 10
+    # Bounds on a stalled database (Sprint 4.5 E-04). Above the longest legitimate statement, below the Android timeout.
+    db_statement_timeout_ms: int = Field(default=20_000, ge=1_000, le=60_000)
+    db_command_timeout_seconds: float = Field(default=25.0, ge=2.0, le=60.0)
     db_max_overflow: int = 10
     redis_url: str | None = None  # Optional: shared rate limiting across instances.
 
@@ -129,16 +132,22 @@ class Settings(BaseSettings):
     besttime_forecast_daily_limit: int = Field(default=50, ge=0)
     besttime_forecast_monthly_limit: int = Field(default=100, ge=0)
     besttime_query_daily_limit: int = Field(default=50, ge=0)
+    # Share of the daily forecast cap kept for Quiet Nearby (0 = shared budget, the default). Other triggers
+    # use only the rest. Global daily, monthly and per-operation limits are unchanged. Off in production (Sprint 4.5).
+    besttime_quiet_nearby_protected_share: float = Field(default=0.0, ge=0.0, le=0.9)
     besttime_query_monthly_limit: int = Field(default=100, ge=0)
     besttime_total_monthly_limit: int = Field(default=200, ge=0)
     # Abuse protection for requests that may trigger a billable call (cache hits are not limited by these).
-    besttime_user_daily_triggers: int = Field(default=30, ge=1)
+    besttime_user_daily_triggers: int = Field(default=12, ge=1)
     besttime_ip_hourly_triggers: int = Field(default=30, ge=1)
     # Founder cap 2026-12-26: <= 12 credits per uncached Quiet Nearby request = origin (3) + 3 alternatives x 3.
     besttime_quiet_nearby_max_enrichments: int = Field(default=3, ge=0, le=3)
     besttime_circuit_failure_threshold: int = Field(default=5, ge=1)
     besttime_circuit_open_seconds: int = Field(default=300, ge=10, le=3600)
     besttime_singleflight_wait_seconds: float = Field(default=25.0, ge=1.0, le=60.0)
+    # End-to-end budget for a Quiet Nearby request that may fetch provider data. After it the request answers from
+    # the cache and no further provider call starts. Android gives up reading after 30 s.
+    quiet_nearby_deadline_seconds: float = Field(default=18.0, ge=0.5, le=25.0)
     # Proactive refresh is OFF (Sprint 2 decision). The optional plan polls only the N most relevant open hours.
     besttime_proactive_live_enabled: bool = False
     besttime_proactive_hours_per_day: int = Field(default=8, ge=1, le=24)
@@ -183,6 +192,7 @@ class Settings(BaseSettings):
 
     # --- User photo uploads ------------------------------------------------------------------------
     media_max_bytes: int = 10 * 1024 * 1024
+    api_max_body_bytes: int = Field(default=1024 * 1024, ge=4096, le=64 * 1024 * 1024)  # JSON routes (E-03)
     media_max_dimension: int = 2048
     media_daily_limit: int = 20
     # Uploads stay private to the uploader until a moderator approves them. Demo sets this to true.

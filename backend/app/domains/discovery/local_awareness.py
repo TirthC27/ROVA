@@ -17,7 +17,7 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.db import utcnow
-from app.core.deps import DB, CurrentUser, OptionalUser
+from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, CurrentUser, OptionalUser
 from app.core.errors import ApiError, ErrorResponse, forbidden, not_found
 from app.core.geo import distance_m, lat_expr, lon_expr, point, snap, within_radius
 from app.core.idempotency import run_idempotent
@@ -129,6 +129,7 @@ def _select():  # noqa: ANN202
     response_model=LocalAwarenessFeed,
     responses=E,
     operation_id="getLocalAwareness",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Local Awareness feed for a place or area, newest first",
 )
 async def feed(

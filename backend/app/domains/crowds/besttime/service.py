@@ -19,7 +19,8 @@ import math
 import os
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -31,7 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
 from app.core.config import get_settings
-from app.core.db import utcnow
+from app.core.db import get_sessionmaker, utcnow
 from app.core.errors import ApiError
 from app.core.geo import lat_expr, lon_expr
 from app.core.ratelimit import Limit, enforce
@@ -193,6 +194,33 @@ class Demand:
     budget: CreditBudget | None = None  # only safe while the request's calls are sequential
     # (lat, lon) by destination id, already read by this request: saves one query per destination it names.
     points: Points = field(default_factory=dict, compare=False)
+    deadline: float | None = None  # `time.monotonic()` value after which no further provider call starts
+
+    def expired(self) -> bool:
+        return self.deadline is not None and time.monotonic() >= self.deadline
+
+
+class DeadlineReached(Exception):
+    """The request's time budget ran out before the call: nothing was reserved or sent."""
+
+
+@asynccontextmanager
+async def _provider_slot(session: AsyncSession, deadline: float | None) -> AsyncIterator[None]:
+    """One of the per-process upstream slots. Waits without holding a database connection, never past `deadline`."""
+    await _end_tx(session)
+    sem = _semaphore()
+    wait = None if deadline is None else max(deadline - time.monotonic(), 0)
+    try:
+        async with asyncio.timeout(wait):
+            await sem.acquire()
+    except TimeoutError:
+        raise DeadlineReached from None
+    try:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise DeadlineReached
+        yield
+    finally:
+        sem.release()
 
 
 # --- Helpers ---------------------------------------------------------------------------------------------------------
@@ -372,79 +400,97 @@ async def single_flight(
 # --- Provider calls through the ledger --------------------------------------------------------------------------
 
 
+async def _close(session: AsyncSession, usage_id: int, **record: Any) -> None:
+    """Write the completion record. If that fails the reservation stays open, so it keeps counting and `held()`
+    blocks another paid call for the venue. A separate session leaves this request's loaded objects usable."""
+    if record["charged"] is None:  # held until a person reconciles it
+        log.warning("besttime_outcome_unknown", extra={"usage_id": usage_id})
+    await _end_tx(session)
+    try:
+        async with get_sessionmaker()() as ledger:
+            await credits.complete(ledger, usage_id, **record)
+    except Exception:  # noqa: BLE001 - never turn an unrecorded outcome into a retry
+        log.exception("besttime_completion_write_failed", extra={"usage_id": usage_id})
+
+
 async def _billable(
     session: AsyncSession,
     op: credits.Operation,
     call: Callable[[], Awaitable[Any]],
+    save: Callable[[Any], Awaitable[str]],
     *,
     trigger: str,
     dest: Destination | None,
     provider_venue_id: str | None,
     budget: CreditBudget | None,
-) -> Any:
-    """Reserve -> call -> complete. Raises BudgetExceeded (nothing sent) or BestTimeError (after accounting)."""
-    if not circuit.allow():
-        await credits.count(session, op, "blocked_circuit")
-        raise BestTimeError("server", "circuit open", charged=False)
-    cost = credits.COSTS[op].reserve
-    if budget is not None and budget.spent + cost > budget.limit:
-        await credits.count(session, op, "blocked_budget")
-        raise credits.BudgetExceeded("request", budget.spent, budget.limit)
-    usage_id = await credits.reserve(
-        session,
-        op,
-        trigger=trigger,
-        destination_id=dest.id if dest else None,
-        provider_venue_id=provider_venue_id,
-        country_code=dest.country_code if dest else None,
-    )
-    if budget is not None:
-        budget.spent += cost
-    t0 = time.monotonic()
-    try:
-        async with _semaphore():
+    deadline: float | None = None,
+) -> str:
+    """Reserve -> call -> save -> complete. Returns what `save` returns. Raises BudgetExceeded, Unresolved or
+    DeadlineReached (nothing sent) or BestTimeError (after accounting). A call that has started is never cancelled for
+    the deadline. If `save` fails the reservation is left open on purpose."""
+    async with _provider_slot(session, deadline):
+        if not circuit.allow():
+            await credits.count(session, op, "blocked_circuit")
+            raise BestTimeError("server", "circuit open", charged=False)
+        cost = credits.COSTS[op].reserve
+        if budget is not None and budget.spent + cost > budget.limit:
+            await credits.count(session, op, "blocked_budget")
+            raise credits.BudgetExceeded("request", budget.spent, budget.limit)
+        usage_id = await credits.reserve(
+            session,
+            op,
+            trigger=trigger,
+            destination_id=dest.id if dest else None,
+            provider_venue_id=provider_venue_id,
+            country_code=dest.country_code if dest else None,
+        )
+        if budget is not None:
+            budget.spent += cost
+        t0 = time.monotonic()
+        try:
             result = await call()
-    except BestTimeError as err:
-        await credits.complete(
-            session,
-            usage_id,
-            op=op,
-            outcome=f"error_{err.kind}",
-            charged=err.charged,
-            http_status=err.http_status,
-            duration_ms=round((time.monotonic() - t0) * 1000),
-            failure_reason=err.kind,
-        )
-        if err.kind != "bad_request":
-            circuit.failure(err)
-        raise
-    except BaseException:
-        await _end_tx(session)
-        await credits.complete(
-            session,
-            usage_id,
-            op=op,
-            outcome="error_internal",
-            charged=None,
-            http_status=None,
-            duration_ms=round((time.monotonic() - t0) * 1000),
-            failure_reason="internal",
-        )
-        raise
+        except BestTimeError as err:
+            await _close(
+                session,
+                usage_id,
+                op=op,
+                outcome=f"error_{err.kind}",
+                charged=err.charged,
+                http_status=err.http_status,
+                duration_ms=round((time.monotonic() - t0) * 1000),
+                failure_reason=err.kind,
+            )
+            if err.kind != "bad_request":
+                circuit.failure(err)
+            raise
+        except BaseException:
+            await _close(
+                session,
+                usage_id,
+                op=op,
+                outcome="error_internal",
+                charged=None,
+                http_status=None,
+                duration_ms=round((time.monotonic() - t0) * 1000),
+                failure_reason="internal",
+            )
+            raise
     circuit.success()
     outcome = getattr(result, "outcome", None) or ("ok" if getattr(result, "available", True) else "live_unavailable")
     venue = getattr(result, "venue", None)
-    await credits.complete(
+    duration_ms = getattr(result, "latency_ms", None) or round((time.monotonic() - t0) * 1000)
+    saved = await save(result)
+    await _close(
         session,
         usage_id,
         op=op,
         outcome=outcome,
         charged=True,
         http_status=getattr(result, "http_status", None),
-        duration_ms=getattr(result, "latency_ms", None) or round((time.monotonic() - t0) * 1000),
+        duration_ms=duration_ms,
         provider_venue_id=venue.venue_id if venue else None,
     )
-    return result
+    return saved
 
 
 async def _backed_off(session: AsyncSession, op: str, venue_ids: list[str]) -> set[str]:
@@ -643,18 +689,84 @@ async def _match(
         if m_now is not None and (m_now.attempts > seen_attempts or m_now.state == "matched"):
             await credits.count(session, "forecast_new", "deduplicated")
             return "deduplicated"
+        if await credits.held(session, "forecast_new", destination_id=dest.id, provider_venue_id=None):
+            out.backoff = True
+            return "provider_outage"
         if not await _abuse_ok(demand):
             return "request_limited"
+        common = {
+            "attempts": BestTimeMapping.attempts + 1,
+            "last_attempt_at": now,
+            "query_name": q.name[:256],
+            "query_address": q.address[:1024],
+            "last_error": None,
+        }
+
+        async def save(res: ForecastResult) -> str:
+            if res.outcome != "ok" or res.venue is None:
+                await _set_mapping(
+                    session,
+                    dest.id,
+                    state="unsupported",
+                    last_error=res.outcome,
+                    candidate_venue_id=res.venue.venue_id if res.venue else None,
+                    retry_after=now + timedelta(days=s.besttime_unsupported_cooldown_days),
+                    **{k: v for k, v in common.items() if k != "last_error"},
+                )
+                return "unsupported_venue"
+            decision: MatchDecision = matching.evaluate(rv, res.venue)
+            if decision.state == "matched":
+                decision = await _check_shared(session, dest, rv, res.venue.venue_id, decision)
+            evidence = {
+                "match_score": decision.score,
+                "match_reasons": list(decision.reasons)[:20],
+                "match_checks": _jsonable(decision.checks),
+            }
+            if decision.state == "matched":
+                await _upsert_venue(session, res.venue, res.week, "ok")
+                await _set_mapping(
+                    session,
+                    dest.id,
+                    state="matched",
+                    besttime_venue_id=res.venue.venue_id,
+                    candidate_venue_id=None,
+                    matched_at=now,
+                    retry_after=None,
+                    **evidence,
+                    **common,
+                )
+                return "matched"
+            state = "ambiguous" if decision.state == "ambiguous" else "unsupported"
+            days = s.besttime_ambiguous_cooldown_days if state == "ambiguous" else s.besttime_unsupported_cooldown_days
+            await _set_mapping(
+                session,
+                dest.id,
+                state=state,
+                besttime_venue_id=None,
+                candidate_venue_id=res.venue.venue_id,
+                retry_after=now + timedelta(days=days),
+                **evidence,
+                **common,
+            )
+            return "ambiguous_match" if state == "ambiguous" else "no_reliable_match"
+
         try:
-            res: ForecastResult = await _billable(
+            return await _billable(
                 session,
                 "forecast_new",
                 lambda: get_client().forecast_new(q),
+                save,
                 trigger=demand.trigger,
                 dest=dest,
                 provider_venue_id=None,
                 budget=demand.budget,
+                deadline=demand.deadline,
             )
+        except DeadlineReached:
+            return "pending"
+        except credits.Unresolved:
+            out.backoff = True
+            return "provider_outage"
         except credits.BudgetExceeded:
             return "budget_limited"
         except BestTimeError as err:
@@ -672,59 +784,6 @@ async def _match(
                 query_address=q.address,
             )
             return _error_reason(err)
-        common = {
-            "attempts": BestTimeMapping.attempts + 1,
-            "last_attempt_at": now,
-            "query_name": q.name[:256],
-            "query_address": q.address[:1024],
-            "last_error": None,
-        }
-        if res.outcome != "ok" or res.venue is None:
-            await _set_mapping(
-                session,
-                dest.id,
-                state="unsupported",
-                last_error=res.outcome,
-                candidate_venue_id=res.venue.venue_id if res.venue else None,
-                retry_after=now + timedelta(days=s.besttime_unsupported_cooldown_days),
-                **{k: v for k, v in common.items() if k != "last_error"},
-            )
-            return "unsupported_venue"
-        decision: MatchDecision = matching.evaluate(rv, res.venue)
-        if decision.state == "matched":
-            decision = await _check_shared(session, dest, rv, res.venue.venue_id, decision)
-        evidence = {
-            "match_score": decision.score,
-            "match_reasons": list(decision.reasons)[:20],
-            "match_checks": _jsonable(decision.checks),
-        }
-        if decision.state == "matched":
-            await _upsert_venue(session, res.venue, res.week, "ok")
-            await _set_mapping(
-                session,
-                dest.id,
-                state="matched",
-                besttime_venue_id=res.venue.venue_id,
-                candidate_venue_id=None,
-                matched_at=now,
-                retry_after=None,
-                **evidence,
-                **common,
-            )
-            return "matched"
-        state = "ambiguous" if decision.state == "ambiguous" else "unsupported"
-        days = s.besttime_ambiguous_cooldown_days if state == "ambiguous" else s.besttime_unsupported_cooldown_days
-        await _set_mapping(
-            session,
-            dest.id,
-            state=state,
-            besttime_venue_id=None,
-            candidate_venue_id=res.venue.venue_id,
-            retry_after=now + timedelta(days=days),
-            **evidence,
-            **common,
-        )
-        return "ambiguous_match" if state == "ambiguous" else "no_reliable_match"
 
     result, dedup = await single_flight(session, f"match:{dest.id}", run, "forecast_new")
     (out.deduplicated if dedup else out.calls).append("forecast_new")
@@ -847,39 +906,52 @@ async def _refresh_week(
         if await _backed_off(session, "forecast_refresh", [vid]):
             out.backoff = True
             return "provider_outage"
+        if await credits.held(session, "forecast_refresh", destination_id=dest.id, provider_venue_id=vid):
+            out.backoff = True
+            return "provider_outage"
         if not await _abuse_ok(demand):
             return "request_limited"
+
+        async def save(res: ForecastResult) -> str:
+            if res.outcome == "ok" and res.venue is not None and res.week is not None:
+                await _upsert_venue(session, res.venue, res.week, "ok")
+                await session.commit()
+                return "ok"
+            # Keep the previous week (labelled stale by age); remember that BestTime has no forecast right now.
+            await session.execute(
+                update(BestTimeVenue)
+                .where(BestTimeVenue.venue_id == vid)
+                .values(
+                    week_fetched_at=func.coalesce(BestTimeVenue.week_fetched_at, now),
+                    updated_at=now,
+                    forecast_status="forecast_unavailable" if venue.week is None else BestTimeVenue.forecast_status,
+                )
+            )
+            await session.commit()
+            return "forecast_unavailable"
+
         try:
-            res: ForecastResult = await _billable(
+            return await _billable(
                 session,
                 "forecast_refresh",
                 lambda: get_client().forecast_refresh(vid),
+                save,
                 trigger=demand.trigger,
                 dest=dest,
                 provider_venue_id=vid,
                 budget=demand.budget,
+                deadline=demand.deadline,
             )
+        except DeadlineReached:
+            return "pending"
+        except credits.Unresolved:
+            out.backoff = True
+            return "provider_outage"
         except credits.BudgetExceeded:
             return "budget_limited"
         except BestTimeError as err:
             out.failed = True
             return _error_reason(err)
-        if res.outcome == "ok" and res.venue is not None and res.week is not None:
-            await _upsert_venue(session, res.venue, res.week, "ok")
-            await session.commit()
-            return "ok"
-        # Keep the previous week (labelled stale by age); remember that BestTime has no forecast right now.
-        await session.execute(
-            update(BestTimeVenue)
-            .where(BestTimeVenue.venue_id == vid)
-            .values(
-                week_fetched_at=func.coalesce(BestTimeVenue.week_fetched_at, now),
-                updated_at=now,
-                forecast_status="forecast_unavailable" if venue.week is None else BestTimeVenue.forecast_status,
-            )
-        )
-        await session.commit()
-        return "forecast_unavailable"
 
     result, dedup = await single_flight(session, f"week:{vid}", run, "forecast_refresh")
     (out.deduplicated if dedup else out.calls).append("forecast_refresh")
@@ -902,25 +974,38 @@ async def _refresh_live(
         if await _backed_off(session, "live", [vid]):
             out.backoff = True
             return "provider_outage"
+        if await credits.held(session, "live", destination_id=dest.id, provider_venue_id=vid):
+            out.backoff = True
+            return "provider_outage"
         if not await _abuse_ok(demand):
             return "request_limited"
+
+        async def save(r: LiveReading) -> str:
+            await _save_live(session, vid, r, prev)
+            return "ok"
+
         try:
-            r: LiveReading = await _billable(
+            return await _billable(
                 session,
                 "live",
                 lambda: get_client().live(vid),
+                save,
                 trigger=demand.trigger,
                 dest=dest,
                 provider_venue_id=vid,
                 budget=demand.budget,
+                deadline=demand.deadline,
             )
+        except DeadlineReached:
+            return "pending"
+        except credits.Unresolved:
+            out.backoff = True
+            return "provider_outage"
         except credits.BudgetExceeded:
             return "budget_limited"
         except BestTimeError as err:
             out.failed = True
             return _error_reason(err)
-        await _save_live(session, vid, r, prev)
-        return "ok"
 
     result, dedup = await single_flight(session, f"live:{vid}", run, "live")
     (out.deduplicated if dedup else out.calls).append("live")
@@ -1061,7 +1146,7 @@ async def enrich(session: AsyncSession, dests: list[Destination], demand: Demand
     tried = joined = False
     budget = demand.budget
     for d in await fetchable_live(session, dests, demand.points):
-        if slots <= 0 or (budget is not None and budget.spent >= budget.limit):
+        if slots <= 0 or demand.expired() or (budget is not None and budget.spent >= budget.limit):
             break
         before = budget.spent if budget else 0
         out = await ensure_fresh(session, d, demand)

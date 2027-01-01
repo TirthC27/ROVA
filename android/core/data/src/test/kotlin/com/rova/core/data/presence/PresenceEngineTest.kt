@@ -107,6 +107,7 @@ internal class Backend : Dispatcher() {
     var presenceStatus = "accepted"
     var serverTime = "2026-12-17T10:00:00Z"
     var statusFor: ((String) -> String)? = null
+    var generation = 1
     var gzipCells = false
     val cellConditions = mutableListOf<Pair<String?, String?>>()
 
@@ -138,7 +139,7 @@ internal class Backend : Dispatcher() {
         val eventId = Regex("\"event_id\":\"([^\"]+)\"").find(sent)!!.groupValues[1]
         return json(
             200,
-            """{"event_id":"$eventId","status":"${statusFor?.invoke(sent) ?: presenceStatus}","expires_at":null,"next_heartbeat_seconds":1800,"server_time":"$serverTime"}""",
+            """{"event_id":"$eventId","status":"${statusFor?.invoke(sent) ?: presenceStatus}","expires_at":null,"next_heartbeat_seconds":1800,"server_time":"$serverTime","consent_generation":$generation}""",
         )
     }
 }
@@ -194,7 +195,7 @@ class PresenceEngineTest {
             }
         },
         permissions = { canMonitor },
-        authorization = { authorized },
+        authorization = { authorized?.let { PresenceAuthorization(it, backend.generation) } },
         scheduler = scheduler,
         crowds = h.service<CrowdService>(),
         boundaries = h.service<GeofenceService>(),
@@ -295,11 +296,72 @@ class PresenceEngineTest {
         assertTrue(backend.events.isEmpty())
     }
 
+    // ---- Consent generation ----
+
+    private fun sentGenerations() = backend.events.map {
+        RovaJson.instance.parseToJsonElement(it).jsonObject.getValue("consent_generation").toString()
+    }
+
+    @Test
+    fun aQueuedEventFromAnEarlierGenerationIsDroppedUnsent() = test {
+        monitoring()
+        enter()
+        advance(240)
+        h.offline = true
+        engine.runDwell()
+        assertEquals(1, state().queue.single().consentGeneration)
+
+        // Withdrawn and granted again elsewhere while this device was offline.
+        h.offline = false
+        backend.generation = 2
+        engine.onAppStart()
+        engine.runUpload()
+
+        assertTrue(state().queue.isEmpty())
+        assertTrue(backend.events.isEmpty())
+        assertEquals(2, state().consentGeneration)
+        heartbeat()
+        assertEquals(listOf("2"), sentGenerations())
+    }
+
+    @Test
+    fun anOfflineEventOfTheCurrentGenerationStillSynchronises() = test {
+        monitoring()
+        enter()
+        advance(240)
+        h.offline = true
+        engine.runDwell()
+
+        h.offline = false
+        engine.onAppStart()
+        engine.runUpload()
+
+        assertEquals(listOf("1"), sentGenerations())
+    }
+
+    @Test
+    fun aStaleAnswerTeachesTheDeviceTheCurrentGeneration() = test {
+        backend.generation = 3
+        backend.presenceStatus = "stale"
+        engine.enable()
+        engine.runRegion(PresenceJob.CELLS)
+        enter()
+        advance(240)
+        engine.runDwell()
+        assertEquals(3, state().consentGeneration)
+
+        backend.generation = 4
+        engine.runUpload()
+
+        assertTrue(state().queue.isEmpty())
+        assertEquals(4, state().consentGeneration)
+    }
+
     @Test
     fun heartbeatSubmissionsCarryNoRawCoordinates() = test {
         confirmed()
         repeat(3) { heartbeat() }
-        val allowed = setOf("venue_id", "event_id", "boundary_version", "event_type", "observation_window", "accuracy_band")
+        val allowed = setOf("venue_id", "event_id", "boundary_version", "event_type", "observation_window", "accuracy_band", "consent_generation")
         assertEquals(4, backend.events.size)
         backend.events.forEach { body ->
             assertEquals(allowed, RovaJson.instance.parseToJsonElement(body).jsonObject.keys)

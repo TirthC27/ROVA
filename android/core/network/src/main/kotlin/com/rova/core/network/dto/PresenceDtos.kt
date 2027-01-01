@@ -128,6 +128,8 @@ data class PresenceEventInDto(
     @SerialName("event_type") val eventType: PresenceEventTypeDto,
     @SerialName("observation_window") val observationWindow: String,
     @SerialName("accuracy_band") val accuracyBand: PresenceAccuracyBandDto,
+    /** Generation of the authorization the observation was made under; never updated afterwards (0.12.0). */
+    @SerialName("consent_generation") val consentGeneration: Int? = null,
 )
 
 @Serializable
@@ -138,6 +140,8 @@ data class PresenceEventResultDto(
     @SerialName("expires_at") val expiresAt: String?,
     @SerialName("next_heartbeat_seconds") val nextHeartbeatSeconds: Int,
     @SerialName("server_time") val serverTime: String,
+    /** The account's current generation (0.12.0). */
+    @SerialName("consent_generation") val consentGeneration: Int = 1,
 )
 
 @Serializable

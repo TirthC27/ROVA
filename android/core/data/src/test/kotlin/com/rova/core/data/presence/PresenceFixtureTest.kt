@@ -94,7 +94,7 @@ class PresenceFixtureTest {
                     fix?.copy(timeMillis = h.clock.now.toEpochMilli() - fixAgeMillis)
             },
             permissions = { canMonitor },
-            authorization = { authorized },
+            authorization = { PresenceAuthorization(authorized, 1) },
             scheduler = scheduler,
             crowds = h.service<CrowdService>(),
             boundaries = h.service<GeofenceService>(),

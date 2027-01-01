@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.11.0
+  version: 0.12.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -505,6 +505,7 @@ paths:
       operationId: getExplore
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: lat
         in: query
@@ -936,6 +937,7 @@ paths:
       operationId: getDestination
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: destination_id
         in: path
@@ -1085,6 +1087,7 @@ paths:
       operationId: getLocalAwareness
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: place_id
         in: query
@@ -1549,7 +1552,11 @@ paths:
 
         Requires location authorization `granted` (403 `location_authorization_required`) and `adult_confirmed`
 
-        (403 `age_confirmation_required`). Errors: 404 `not_found` (venue); 422 `venue_not_eligible`; 409
+        (403 `age_confirmation_required`). An event whose
+
+        `consent_generation` is not the account''s current one is answered 200 `stale` and does not count.
+
+        Errors: 404 `not_found` (venue); 422 `venue_not_eligible`; 409
 
         `boundary_version_mismatch` (refetch the cell); 422 `observation_time_invalid` (not bucket-aligned or in the
 
@@ -1693,6 +1700,7 @@ paths:
       operationId: getCrowdConditions
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: destination_id
         in: query
@@ -1724,12 +1732,14 @@ paths:
           type: string
           description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user
             opened crowd information for exactly one destination; ROVA may fetch current provider data for it (shared by all
-            users, budget-limited). Only allowed with a single destination_id.'
+            users, budget-limited). Only allowed with a single destination_id. Fetching needs a signed-in caller; anonymous
+            requests get cached data.'
           default: cache
           title: Fetch
         description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user opened
           crowd information for exactly one destination; ROVA may fetch current provider data for it (shared by all users,
-          budget-limited). Only allowed with a single destination_id.'
+          budget-limited). Only allowed with a single destination_id. Fetching needs a signed-in caller; anonymous requests
+          get cached data.'
       responses:
         '200':
           description: Successful Response
@@ -1784,6 +1794,7 @@ paths:
       operationId: getTypicalWeek
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: destination_id
         in: query
@@ -1800,10 +1811,12 @@ paths:
           - cache
           - demand
           type: string
-          description: demand = the user opened this destination's typical week; ROVA may fetch it once.
+          description: demand = the user opened this destination's typical week; ROVA may fetch it once. Fetching needs a
+            signed-in caller; anonymous requests get cached data.
           default: cache
           title: Fetch
-        description: demand = the user opened this destination's typical week; ROVA may fetch it once.
+        description: demand = the user opened this destination's typical week; ROVA may fetch it once. Fetching needs a signed-in
+          caller; anonymous requests get cached data.
       responses:
         '200':
           description: Successful Response
@@ -1981,6 +1994,7 @@ paths:
       operationId: getQuietNearby
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: destination_id
         in: query
@@ -2039,12 +2053,16 @@ paths:
           type: string
           description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user
             asked for quieter alternatives to `destination_id`; ROVA may fetch current provider data for it and a few alternatives
-            (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly.'
+            (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly. Fetching needs a signed-in caller;
+            anonymous requests get cached data. The response arrives within about 18 seconds: provider data that is not ready
+            by then is left out and cached for later requests.'
           default: cache
           title: Fetch
         description: 'cache (default): only data ROVA already holds; never triggers a provider request. demand: the user asked
           for quieter alternatives to `destination_id`; ROVA may fetch current provider data for it and a few alternatives
-          (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly.'
+          (shared by all users, budget-limited). Since 0.11.0 it must be sent explicitly. Fetching needs a signed-in caller;
+          anonymous requests get cached data. The response arrives within about 18 seconds: provider data that is not ready
+          by then is left out and cached for later requests.'
       responses:
         '200':
           description: Successful Response
@@ -3022,6 +3040,7 @@ paths:
       operationId: getCommunityFootprints
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: lat
         in: query
@@ -3433,6 +3452,7 @@ paths:
       operationId: getPhoto
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: media_id
         in: path
@@ -3770,6 +3790,7 @@ paths:
       operationId: createSupportRequest
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: Idempotency-Key
         in: header
@@ -3815,6 +3836,7 @@ paths:
       operationId: listPlans
       security:
       - BearerAuth: []
+      - {}
       parameters:
       - name: market
         in: query
@@ -8847,6 +8869,12 @@ components:
           description: The user declared being 18 or older under the accepted disclosure. Venue presence contribution (POST
             /crowds/presence) requires status `granted` and this flag.
           default: false
+        consent_generation:
+          type: integer
+          title: Consent Generation
+          description: Moves forward on each withdrawal (and on withdrawal of the 18+ declaration). Stamp every presence event
+            with the value read when the observation was made; see POST /crowds/presence.
+          default: 1
       type: object
       required:
       - status
@@ -10196,6 +10224,15 @@ components:
           - medium
           title: Accuracy Band
           description: 'high: fix accuracy <= 20 m. medium: <= 50 m.'
+        consent_generation:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Consent Generation
+          description: '`consent_generation` of the authorization under which the observation was made; keep it with the queued
+            event and never update it. An event with any other value than the current one is `stale`. Omitted counts as 1,
+            so an account that has ever withdrawn must send it. Since 0.12.0.'
       additionalProperties: false
       type: object
       required:
@@ -10225,8 +10262,8 @@ components:
           - superseded
           title: Status
           description: 'accepted: presence recorded or refreshed. duplicate: event_id already processed. too_soon: refreshed
-            too recently, record unchanged. stale: older than the queue expiry, discard. superseded: a newer confirmation
-            at another venue exists, discard. All are final: never retry.'
+            too recently, record unchanged. stale: older than the queue expiry or made under an earlier consent_generation,
+            discard. superseded: a newer confirmation at another venue exists, discard. All are final: never retry.'
         expires_at:
           anyOf:
           - type: string
@@ -10241,6 +10278,12 @@ components:
           type: string
           format: date-time
           title: Server Time
+        consent_generation:
+          type: integer
+          title: Consent Generation
+          description: The account's current generation. When it differs from the queued events', drop them and stamp new
+            observations with it.
+          default: 1
       type: object
       required:
       - event_id

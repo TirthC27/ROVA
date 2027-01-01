@@ -355,7 +355,9 @@ async def test_empty_cache_quiet_nearby_query_count_is_bounded(client, session, 
         sa_event.remove(get_engine().sync_engine, "before_cursor_execute", record)
     assert r.status_code == 200
     assert len(fake.calls) == 8 and await spent(session) == 12
-    assert len(statements) <= 115  # 162 before the follow-up optimisation
+    # 162 before the follow-up optimisation, then 115. The 20 added since: 4 to authenticate the caller (paid demand
+    # needs one) and 16 unresolved-call checks (before the abuse limit and again under the lock, for each paid call).
+    assert len(statements) <= 135
     # The budget is still checked under the ledger lock, once per paid call.
     assert sum("pg_advisory_xact_lock" in q for q in statements) == 8
 

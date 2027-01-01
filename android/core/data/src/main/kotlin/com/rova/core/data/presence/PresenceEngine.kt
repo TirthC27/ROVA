@@ -88,14 +88,21 @@ internal class PresenceEngine(
     // ---- Authorization and lifecycle -------------------------------------------------------
 
     /** Turns monitoring on after the server confirmed consent and adulthood. */
-    suspend fun enable() {
+    suspend fun enable(generation: Int? = null) {
         if (!permissions.canMonitor()) return
         transaction {
             // Read under the lock: a concurrent withdrawal either sets this first or clears after us.
             if (revokedOnDevice()) return@transaction
             s.authorized = true
+            generation?.let { adopt(it) }
             schedule(PresenceJob.REGION, policy = JobPolicy.KEEP)
         }
+    }
+
+    /** A newer generation means a withdrawal happened elsewhere: what was queued before it can never count. */
+    private fun Txn.adopt(generation: Int) {
+        s.consentGeneration = generation
+        s.queue = s.queue.filter { it.consentGeneration == generation }
     }
 
     /**
@@ -129,14 +136,12 @@ internal class PresenceEngine(
             return
         }
         if (!account.isSignedIn()) return
-        when (authorization.isAuthorized()) {
-            false -> {
-                if (mutex.withLock { store.load() }.authorized) withdraw()
-                return
-            }
-            true -> enable()
-            null -> Unit
+        val server = authorization.current()
+        if (server?.authorized == false) {
+            if (mutex.withLock { store.load() }.authorized) withdraw()
+            return
         }
+        server?.let { enable(it.generation) }
         if (!guard()) return
         transaction {
             val expiry = (s.policy.freshSeconds + s.policy.graceSeconds) * 1000
@@ -411,7 +416,9 @@ internal class PresenceEngine(
     /** Regional exit procedure (contract §10), also used on start, after boot and for deferred downloads. */
     suspend fun runRegion(job: PresenceJob) {
         if (!guard()) return
-        if (authorization.isAuthorized() == false) return withdraw()
+        val server = authorization.current()
+        if (server?.authorized == false) return withdraw()
+        server?.let { transaction { if (s.authorized) adopt(it.generation) } }
         val fix = fixes.current()?.takeIf {
             now() - it.timeMillis <= PresenceLimits.MAX_FIX_AGE_MS && !it.isMock &&
                 (it.accuracyMeters ?: Float.MAX_VALUE) <= PresenceLimits.REGION_ACCURACY_M
@@ -635,7 +642,7 @@ internal class PresenceEngine(
         val bucket = s.policy.bucketSeconds
         val window = serverNow() / 1000 / bucket * bucket
         val band = if (fix.accuracyMeters!! <= PresenceLimits.HIGH_ACCURACY_M) PresenceAccuracyBandDto.HIGH else PresenceAccuracyBandDto.MEDIUM
-        val event = QueuedEvent(eventIds(), venueId, version, type.wire, window, band.wire)
+        val event = QueuedEvent(eventIds(), venueId, version, type.wire, window, band.wire, s.consentGeneration)
         s.queue = (s.queue.filter { it.venueId != venueId } + event).takeLast(PresenceLimits.MAX_QUEUE)
         s.lastConfirmedAt = now()
         schedule(PresenceJob.UPLOAD, policy = JobPolicy.APPEND)
@@ -691,6 +698,7 @@ internal class PresenceEngine(
                         s.offsetMillis = it.toEpochMilli() - now()
                         s.offsetFromServerTime = true
                     }
+                    adopt(body.consentGeneration)
                     if (body.status == PresenceResultStatusDto.SUPERSEDED) leaveCurrent(event.venueId)
                     return@transaction
                 }
@@ -739,6 +747,7 @@ internal class PresenceEngine(
         eventType = PresenceEventTypeDto.entries.first { it.wire == eventType },
         observationWindow = Instant.ofEpochSecond(observationWindowSeconds).toString(),
         accuracyBand = PresenceAccuracyBandDto.entries.first { it.wire == accuracyBand },
+        consentGeneration = consentGeneration,
     )
 
     private companion object {

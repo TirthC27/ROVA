@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     LargeBinary,
     String,
     UniqueConstraint,
@@ -78,6 +79,8 @@ class UserConsent(Base):
     policy_version: Mapped[str] = mapped_column(String(32))
     # `location` row only: the user's own 18+ declaration, required for venue presence contribution.
     age_confirmed: Mapped[bool | None] = mapped_column(Boolean)
+    # `location` row only: moves on each withdrawal. Presence events made under an earlier value are rejected.
+    generation: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

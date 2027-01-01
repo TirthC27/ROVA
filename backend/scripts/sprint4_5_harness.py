@@ -32,7 +32,10 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
 BACKEND = Path(__file__).resolve().parents[1]
-DEFAULT_WORKDIR = Path("/projects/sandbox/.agents/tasks/rova-sprint4-5/evidence/e2e")
+# Not the preserved validation evidence directory: state and logs of new runs go here (Sprint 4.5 final).
+DEFAULT_WORKDIR = Path(
+    os.environ.get("ROVA_HARNESS_WORKDIR", "/projects/sandbox/.agents/tasks/rova-sprint4-5-fix/harness")
+)  # noqa: E501
 PROTECTED = {"rova", "postgres", "template0", "template1", "rova_test"}
 PG_HOST = "127.0.0.1"
 PG_PORT = int(os.environ.get("ROVA_PG_PORT", "55432"))
@@ -126,6 +129,14 @@ class Harness:
             )
         else:
             self.psql(f'create database "{self.db}" template "{self.template}"')
+            # The template is at migration head 0013; the clone is brought to this checkout's head (0014, DEF-04).
+            subprocess.run(
+                [sys.executable, "-m", "alembic", "upgrade", "head"],
+                cwd=BACKEND,
+                env=self.env(),
+                check=True,
+                capture_output=True,
+            )
 
     # --- processes ----------------------------------------------------------------------------------------------------
 
@@ -199,6 +210,10 @@ class Harness:
         }
 
 
+def _forwarded_extra(value: str | None) -> dict[str, str] | None:
+    return None if value is None else {"FORWARDED_ALLOW_IPS": value}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("action", choices=("start", "stop", "reset", "status", "run"))
@@ -209,11 +224,16 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--provider-port", type=int, default=8766)
     parser.add_argument("--secret-tag", default="a")
+    parser.add_argument(
+        "--forwarded-allow-ips",
+        default=None,
+        help="trusted proxy addresses for X-Forwarded-For (E-06 replay uses 127.0.0.1); unset keeps the DEF-03 default",
+    )
     parser.add_argument("command", nargs="*")
     a = parser.parse_args()
     h = Harness(a.workdir, a.db, a.template, a.mode, a.port, a.provider_port)
     if a.action == "start":
-        h.start(a.secret_tag)
+        h.start(a.secret_tag, extra=_forwarded_extra(a.forwarded_allow_ips))
         print(f"started: {h.url} (provider {h.provider_url}), database {h.db}")
     elif a.action == "stop":
         h.stop()

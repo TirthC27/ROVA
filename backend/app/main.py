@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.core.bodylimit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.db import dispose_engine, get_sessionmaker
 from app.core.errors import install_error_handlers
@@ -19,6 +20,7 @@ from app.domains.auth.router import router as auth_router
 from app.domains.billing.router import router as billing_router
 from app.domains.creators.catalogue import admin_router as reward_admin_router
 from app.domains.creators.router import router as creators_router
+from app.domains.crowds.router import drain_late_fetches
 from app.domains.crowds.router import router as crowds_router
 from app.domains.discovery.local_awareness import router as local_awareness_router
 from app.domains.discovery.router import router as discovery_router
@@ -30,7 +32,7 @@ from app.domains.support.router import router as support_router
 from app.domains.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
-CONTRACT_VERSION = "0.11.0"
+CONTRACT_VERSION = "0.12.0"
 
 DESCRIPTION = """
 ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
@@ -52,6 +54,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     async with get_sessionmaker()() as session:
         await ensure_mode(session)  # refuses to start on a demo/live mismatch or demo artefacts in live
     yield
+    await drain_late_fetches()  # let started provider calls record their outcome
     await dispose_engine()
 
 
@@ -69,6 +72,7 @@ def create_app() -> FastAPI:
         servers=[{"url": "/", "description": "Same origin"}],
     )
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(BodyLimitMiddleware, api_max_bytes=s.api_max_body_bytes, media_max_bytes=s.media_max_bytes)
     if s.cors_allow_origins:
         app.add_middleware(
             CORSMiddleware,

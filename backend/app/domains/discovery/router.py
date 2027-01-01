@@ -7,12 +7,20 @@ from fastapi import APIRouter, Header, Query, Request, Response
 from sqlalchemy import select
 
 from app.core.config import get_settings
-from app.core.deps import DB, OptionalUser, PlusUser
+from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, OptionalUser, PlusUser
 from app.core.errors import ApiError, ErrorResponse, FieldError, not_found
 from app.core.geo import parse_bbox, validate_radius
 from app.core.ratelimit import Limit as RateLimit
 from app.core.ratelimit import client_ip, enforce
-from app.core.schemas import Availability, GeoPoint, decode_cursor, encode_cursor
+from app.core.schemas import (
+    Availability,
+    GeoPoint,
+    cursor_float,
+    cursor_int,
+    cursor_uuid,
+    decode_cursor,
+    encode_cursor,
+)
 from app.domains.billing.service import has_active_plus
 from app.domains.discovery import geofences, service
 from app.domains.discovery.models import DestinationCategory
@@ -72,6 +80,7 @@ async def _resolve_origin(session: DB, lat: float | None, lon: float | None, pla
     response_model=ExploreResponse,
     responses=E,
     operation_id="getExplore",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Explore home: Nearby Favourites and discovery around a location or place",
 )
 async def explore(
@@ -176,7 +185,13 @@ async def hidden_gems(
     lat, lon = _need_point(lat, lon)
     c = decode_cursor(cursor)
     rows = await service.nearby(
-        session, lat, lon, radius_m, limit + 1, (c["d"], c["id"]) if c else None, hidden_gems_only=True
+        session,
+        lat,
+        lon,
+        radius_m,
+        limit + 1,
+        (cursor_float(c, "d"), str(cursor_uuid(c))) if c else None,
+        hidden_gems_only=True,
     )
     return await _page(session, rows, limit)
 
@@ -238,9 +253,7 @@ async def list_destinations(
                 [FieldError(field="category", code="unknown", message=", ".join(bad))],
             )
     c = decode_cursor(cursor)
-    after = (float(c["d"]), str(c["id"])) if c and "d" in c and "id" in c else None
-    if c and after is None:
-        raise ApiError(400, "invalid_cursor", "The pagination cursor is invalid.")
+    after = (cursor_float(c, "d"), str(cursor_uuid(c))) if c else None
     if bbox is not None:
         b = parse_bbox(bbox)
         has_point = lat is not None and lon is not None
@@ -335,6 +348,7 @@ async def get_destination_boundary(
     response_model=DestinationDetail,
     responses=E,
     operation_id="getDestination",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Destination details with photos, hours, crowd and related",
 )
 async def get_destination(destination_id: uuid.UUID, session: DB, p: OptionalUser) -> DestinationDetail:
@@ -361,8 +375,10 @@ async def search(
     cursor: str | None = None,
 ) -> SearchResponse:
     """Coordinates are optional and only used to boost nearby results; nothing is assumed without them."""
+    if "\x00" in q:  # PostgreSQL text cannot hold NUL; reject here, not as a 500 (Sprint 4.5 E-02)
+        raise ApiError(422, "validation_failed", "Search text contains an invalid character.")
     c = decode_cursor(cursor)
-    offset = int(c["o"]) if c else 0
+    offset = cursor_int(c, "o") if c else 0
     if offset > 200:
         raise ApiError(400, "invalid_cursor", "Search pagination is limited to 200 results.")
     found = await service.search(session, q, lat, lon, type, limit + 1, offset)

@@ -239,7 +239,7 @@ provider under Plan A: R2 egress is free, while S3 `ap-south-1` egress would cos
 |---|---|---|---|---|---:|
 | Kiro sandbox (8 vCPU Xeon Platinum 8488C, 4 cores × 2 threads; 31 GB RAM; local loop-device disk) | Development, ingestion, scheduler validation, benchmarks | Existing | Both | **Approved, in use** (founder 2026-12-25: approved for ingestion and scheduler validation at no cost) | $0 ROVA-billed infrastructure (as reported). Kiro usage credits are outside this policy unless the founder asks to track them (§ 11) |
 | PostgreSQL 16.10 + PostGIS 3.4.3 (conda-forge, ADR-B014) | Development database inside the sandbox | Sandbox | Both | In use | $0 |
-| Redis | Cache/queue in development | Sandbox | Both | In use | $0 |
+| Redis | Not used by the code by default. Optional shared rate limiting when `ROVA_REDIS_URL` is set; in-process limits otherwise. The job queue is in PostgreSQL. | Sandbox | Both | Not in use | $0 |
 | Geofabrik download server | OSM extracts (≈ 40.2 GB per full refresh; 35.93 GB for the 10 B-33 extracts) | Public, free | Both | In use (free) | $0 |
 | timezone-boundary-builder release `2026f` (`timezones.geojson.zip`, 52,008,272 bytes, ODbL) | Venue timezone polygons (`timezone_areas`, 143 MB in the database) | Public GitHub release download | Both | **New in Sprint 1**, in use | $0 |
 | GitHub (private repo `TirthC27/ROVA`, user-owned) | Source | Existing account | Both | In use | $0 extra (plan not recorded here) |
@@ -687,6 +687,8 @@ variants; the others are in `TEST_AND_MEASUREMENT.md` § 5.
 * Superseded for payload sizes and hosting totals by § 14.3. The 48 kB average cell size above assumed uncompressed bodies and the pre-optimisation sizes. § 14.3 uses the measured gzip sizes and 304 sizes.
 
 ### 14.3 Closure projections at 100, 1,000, 10,000 and 100,000 MAU (Sprint 3 closure, 2026-12-26)
+
+> **Unverified source (Sprint 4.5 DEF-22).** `closure/benchmarks.md`, cited below for the measured per-request sizes and CPU, is not in the repository or its history (211 commits searched). Treat those inputs as unverified until the file is restored or re-measured. The planning values in this subsection are not affected.
 
 This subsection replaces the planning ranges in § 14 and § 14.2 for hosting totals. It covers each tier under two
 geographic patterns and two usage levels. Per-request sizes, 304 sizes and CPU come from the measured values in

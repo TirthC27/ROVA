@@ -37,7 +37,7 @@ async def ingest(session: AsyncSession, user_id: uuid.UUID, event: PresenceEvent
     # event's rows and deletes them, or commits first and makes the check fail.
     await location.lock_presence_account(session, user_id)
     secret = await location.require_current_secret(session)
-    await location.require_presence_authorized(session, user_id)
+    authorization = await location.require_presence_authorized(session, user_id)
 
     now = utcnow()
     window = event.observation_window
@@ -74,12 +74,15 @@ async def ingest(session: AsyncSession, user_id: uuid.UUID, event: PresenceEvent
             expires_at=row.expires_at if row and row.destination_id == event.venue_id else None,
             next_heartbeat_seconds=s.presence_heartbeat_seconds,
             server_time=utcnow(),
+            consent_generation=authorization.consent_generation,
         )
         await session.commit()  # releases the account lock
         return out
 
     stale_after = timedelta(seconds=s.presence_queue_expiry_seconds + s.presence_bucket_seconds)
-    if confirmed_at <= now - stale_after:
+    # Made under an authorization that has since been withdrawn: never counts, and the id is not consumed.
+    obsolete = (event.consent_generation or 1) != authorization.consent_generation
+    if obsolete or confirmed_at <= now - stale_after:
         return await result("stale")
     inserted = await session.scalar(
         insert(PresenceEvent)

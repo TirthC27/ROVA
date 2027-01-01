@@ -12,7 +12,7 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.db import utcnow
 from app.core.deps import DB, CurrentUser
 from app.core.errors import ErrorResponse, not_found
-from app.core.schemas import ApiModel, decode_cursor, encode_cursor
+from app.core.schemas import ApiModel, cursor_time, cursor_uuid, decode_cursor, encode_cursor
 from app.domains.notifications.models import Notification as NotificationRow
 from app.domains.notifications.models import PushToken
 from app.domains.notifications.service import ensure_prefs
@@ -80,8 +80,8 @@ async def list_notifications(
     if c:
         q = q.where(
             or_(
-                NotificationRow.created_at < c["t"],
-                and_(NotificationRow.created_at == c["t"], NotificationRow.id < uuid.UUID(c["id"])),
+                NotificationRow.created_at < cursor_time(c),
+                and_(NotificationRow.created_at == cursor_time(c), NotificationRow.id < cursor_uuid(c)),
             )
         )
     rows = list(

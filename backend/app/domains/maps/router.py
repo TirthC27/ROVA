@@ -16,7 +16,7 @@ from app.core.deps import DB, CurrentUser, PlusUser
 from app.core.errors import ApiError, ErrorResponse, not_found, plus_required
 from app.core.geo import bbox_envelope, parse_bbox
 from app.core.models import DataSource
-from app.core.schemas import BBox, decode_cursor, encode_cursor
+from app.core.schemas import BBox, cursor_text, cursor_uuid, decode_cursor, encode_cursor
 from app.core.storage import local_path, signed_download, verify_local_token
 from app.domains.billing.service import has_active_plus
 from app.domains.maps.models import MapPackage, MapPackageAsset
@@ -127,7 +127,10 @@ async def list_regions(
     c = decode_cursor(cursor)
     if c:
         query = query.where(
-            or_(RegionRow.name > c["n"], (RegionRow.name == c["n"]) & (RegionRow.id > uuid.UUID(c["id"])))
+            or_(
+                RegionRow.name > cursor_text(c, "n"),
+                (RegionRow.name == cursor_text(c, "n")) & (RegionRow.id > cursor_uuid(c)),
+            )
         )
     rows = list((await session.execute(query.order_by(RegionRow.name, RegionRow.id).limit(limit + 1))).all())
     nxt = None

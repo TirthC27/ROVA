@@ -34,7 +34,7 @@ Implemented before Sprint 4 and kept unchanged unless section 2 says otherwise:
   reservations. No limit was raised.
 - Stack: FastAPI, PostgreSQL with PostGIS, SQLAlchemy, Pydantic, Compose, Kotlin and Compose on Android. No new
   service, database, queue or Redis dependency.
-- Venue catalogue: 1,199,311 active venues and 604,905 geofence-eligible venues in the development database,
+- Venue catalogue: 1,199,311 active venues, 604,905 flagged eligible for automatic geofences and 581,922 served (the 2,500 m radius cap removes 22,983; Sprint 4.5 DEF-07),
   migration head `0013`. No migration was added in Sprint 4, and no venue ID was changed.
 
 ## 2. New functionality implemented
@@ -52,7 +52,7 @@ Implemented on the branch. Commit shas are listed in section 9.
 | Concurrency | Identical concurrent demands make one retrieval. Concurrent Quiet Nearby requests for one origin reserve at most 12 credits in total. |
 | Android | Destination crowd state shows live, typical, closed, typically closed, temporarily unavailable and unavailable as separate labels. Provider data is requested only when one destination sheet opens, or for the Quiet Nearby hero. Carousel prefetch and swipes use `fetch=cache`. |
 | Quiet Nearby query | `GET /quiet-nearby` loads its alternatives in one query (section 11). Follow-up `5c9d0cb` cut the empty-cache worst case from 180 to 122 statements, with batched reads and one budget statement under the same lock. |
-| Tooling | `backend/scripts/besttime_cost_projection.py` (Scenarios A, B, C), `backend/scripts/crowd_benchmark.py`, `backend/tests/test_sprint4_regressions.py` (26 tests). |
+| Tooling | `backend/scripts/besttime_cost_projection.py` (Scenarios A, B, C), `backend/scripts/crowd_benchmark.py`, `backend/tests/test_sprint4_regressions.py` (31 tests; 26 was an earlier count, Sprint 4.5 DEF-24). |
 
 Not implemented: community crowd display on a public endpoint (stays off), any ROVA-generated prediction, any LLM or
 machine-learning step, any new provider or paid resource.

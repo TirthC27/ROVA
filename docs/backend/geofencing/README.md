@@ -29,8 +29,15 @@ The authoritative schemas are in `contracts/openapi.yaml` with its `openapi.sha2
 | `POST /api/v1/crowds/observations` | unchanged, deprecated | User | | 503 `coordinate_observations_not_configured` unless the legacy flag is on |
 
 Presence request body (`extra="forbid"`): `venue_id`, `event_id`, `boundary_version`, `event_type`,
-`observation_window`, `accuracy_band`. Result statuses: `accepted`, `duplicate`, `too_soon`, `stale`, `superseded`.
-Presence responses include `expires_at`, `next_heartbeat_seconds` (1800) and `server_time`.
+`observation_window`, `accuracy_band`, `consent_generation` (0.12.0). Result statuses: `accepted`, `duplicate`, `too_soon`, `stale`, `superseded`.
+Presence responses include `expires_at`, `next_heartbeat_seconds` (1800), `server_time` and `consent_generation`.
+
+**Consent generation (0.12.0, migration 0014).** `LocationAuthorization.consent_generation` moves forward on each
+withdrawal, including withdrawal of the 18+ declaration. A device stamps each event with the generation in force when
+it made the observation and never updates it. Any other value than the current one is answered `stale`, so an event
+made before a withdrawal cannot count after a new grant, whatever its timestamp says. An omitted value counts as 1:
+an older client keeps working until its account withdraws once. Deploy the server before the app, because an older
+server rejects the new field (422).
 
 Error codes used by the new operations: `403 location_authorization_required`, `403 age_confirmation_required`,
 `404`, `409 boundary_version_mismatch`, `422 observation_time_invalid`, `422 venue_not_eligible`, `422 validation_failed`,

@@ -17,6 +17,7 @@ import json
 import os
 import signal
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -175,8 +176,23 @@ async def k1_restart(x: Run) -> None:
     x.check("one presence record", (await x.rows(u))[0] == 1 and await duplicates(x) == 0)
     # Expire the dead process's marker instead of waiting for it.
     await x.db.execute("update besttime_inflight set expires_at = now() - interval '1 second'")
+    still = await x.conditions(target["id"], "demand", u)
+    x.check(
+        "venue stays held after the marker expires",
+        still["status"] == "unavailable" and await x.provider_calls() == 1 and await x.credits() == held,
+        {"reason": still.get("reason"), "calls": await x.provider_calls()},
+    )
+    # The operator's recovery step; a row can be resolved once it is 10 minutes old, so age it instead of waiting.
+    await x.db.execute("update besttime_usage set created_at = created_at - interval '11 minutes'")
+    row_id = await x.db.fetchval("select id from besttime_usage where status = 'reserved'")
+    done = subprocess.run(
+        [sys.executable, "scripts/besttime_reconcile.py", "resolve", str(row_id), "--credits", str(held)],
+        env=x.h.env(),
+        capture_output=True,
+    )
+    x.check("the open reservation is reconciled", done.returncode == 0, done.returncode)
     recovered = await x.conditions(target["id"], "demand", u)
-    x.check("venue recovers once the marker expires", recovered["source"] == "besttime", recovered.get("reason"))
+    x.check("venue recovers once reconciled", recovered["source"] == "besttime", recovered.get("reason"))
     x.check("recovery costs one forecast and at most one live call", await x.provider_calls() <= 3)
     x.note("ledger after recovery", {"status": await ledger(x), "credits": await x.credits()})
 

@@ -52,7 +52,7 @@ Contract §5 order of checks in one transaction. The per-account lock is taken f
 | 1 | Rate limit, contributor secret length, per-account lock, authorization, adult check | 429, 403 (`location_authorization_required`, `age_confirmation_required`) |
 | 2 | Window is timezone-aware, a multiple of 300 s, at most 120 s ahead | 422 `observation_time_invalid` |
 | 3 | Venue exists and is eligible; boundary version matches | 404, 422 `venue_not_eligible`, 409 `boundary_version_mismatch` |
-| 4 | `confirmed_at = min(now, window)`; older than 2,100 s is stale | 200 `stale` (nothing stored) |
+| 4 | `consent_generation` (omitted = 1) is not the current one; or `confirmed_at = min(now, window)` is older than 2,100 s | 200 `stale` (nothing stored) |
 | 5 | Event hash already stored | 200 `duplicate` |
 | 6 | Event hash stored | (continue) |
 | 7 | Account's current record is at another venue with a later confirmation | 200 `superseded` |

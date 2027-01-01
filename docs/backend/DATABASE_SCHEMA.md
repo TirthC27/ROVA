@@ -155,12 +155,20 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `service_api_keys` | SHA-256 hashed keys, scopes, optional bound data source |
 | `jobs` | Durable queue; `UNIQUE(dedupe_key)` |
 
+### Consent audit records (`audit_events`, `location_authorization.updated`)
+
+* **Necessity.** Each change of location authorization writes one audit row: the account, `granted`, the disclosure version and the number of presence observations purged. It records that consent changed and when. It is kept for accountability of consent changes. It is not used for any product feature.
+* **Content.** The row holds the account UUID (`actor_id`, `target_id`), a request id and the three details above. It holds no name, e-mail, token, coordinates or venue. The table is append-only by trigger, so rows cannot be edited or deleted in place.
+* **Access.** No application route reads `audit_events`. Only database operators with the maintenance role can query it. Writes come only from the audit helper (`app/core/audit.py`).
+* **Retention now.** Indefinite, because nothing removes these rows. **Not approved for release.** The founder decision is that they must not be kept indefinitely. A bounded retention period and its purge procedure need an explicit approval. This is a release gate (Sprint 4.5 final, DEF-11).
+* **Account deletion.** Deletion removes the user row and the consent records. The audit rows stay, and they keep the account UUID, which no longer resolves to a user. The deletion audit row (`account.deleted`) behaves the same way.
+
 ## Deletion and retention
 
 | Data | Rule |
 |---|---|
 | Account deletion (`POST /me/delete`) | Hard delete of `users` row; cascades identities, sessions, tokens, preferences, consents, roles, wishlist, footprints (+reactions), Local Awareness posts/votes/flags, alerts, notifications, push tokens, entitlements, creator records, referrals, points ledger (append-only trigger bypassed only inside this transaction via `SET LOCAL rova.ledger_maintenance`) |
-| Kept after deletion | `purchases`/`billing_events` with `user_id = NULL` (financial records); `audit_events` row recording the deletion (UUID only); `support_requests` with `user_id = NULL` |
+| Kept after deletion | `purchases`/`billing_events` with `user_id = NULL` (financial records); `audit_events` row recording the deletion (UUID only); `audit_events` rows of action `location_authorization.updated` (every consent change, keyed by the account UUID) are kept, not deleted; `support_requests` with `user_id = NULL` |
 | Crowd observations | 48 h (`ROVA_CROWD_OBSERVATION_RETENTION_HOURS`), hourly purge job |
 | Crowd aggregates | 400 days (seasonal models) |
 | Idempotency keys | 48 h |

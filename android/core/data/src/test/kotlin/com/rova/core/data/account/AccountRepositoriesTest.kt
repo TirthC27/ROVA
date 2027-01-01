@@ -166,6 +166,8 @@ class AccountRepositoriesTest {
         assertFalse(preferences.data.first().crowdContributionConsent)
 
         harness.offline = false
+        // The withdrawal the server never received goes first, then the new grant.
+        server.enqueue(json(200, """{"required_disclosure_version":null,"purposes":[],"updated_at":null,"disclosure_version":"2026-12","status":"revoked","crowd_contribution_active":false}"""))
         server.enqueue(json(200, """{"required_disclosure_version":null,"purposes":[],"updated_at":null,"disclosure_version":"2026-12","status":"granted","crowd_contribution_active":true}"""))
         server.enqueue(json(200, Fixtures.me(contributionGranted = true)))
         val profile = (repository.setConsent(ConsentPurpose.LOCATION_CONTRIBUTION, true, "2026-12") as DataResult.Success).data
@@ -173,6 +175,7 @@ class AccountRepositoriesTest {
         assertTrue(preferences.data.first().crowdContributionConsent)
         assertFalse(preferences.data.first().contributionRevoked)
         assertTrue(preferences.pendingWithdrawals.first().isEmpty())
+        assertEquals("{\"granted\":false,\"disclosure_version\":\"2026-12\"}", harness.takeRequest().body!!.utf8())
         val put = harness.takeRequest()
         assertEquals("/api/v1/me/location-authorization", put.url.encodedPath)
         assertEquals("{\"granted\":true,\"disclosure_version\":\"2026-12\"}", put.body!!.utf8())

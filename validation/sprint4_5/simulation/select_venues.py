@@ -26,14 +26,37 @@ import json
 import os
 import subprocess
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 TOURIST_CATEGORIES = [
-    "tourist_attraction", "landmark", "monument", "museum", "historic_site", "heritage_site", "castle", "fort",
-    "viewpoint", "observation_deck", "art_gallery", "cultural_attraction", "religious_site", "national_park",
-    "natural_attraction", "waterfall", "beach", "lake", "archaeological_site", "theme_park", "zoo", "aquarium",
-    "garden", "island", "cave", "market", "shopping_district",
+    "tourist_attraction",
+    "landmark",
+    "monument",
+    "museum",
+    "historic_site",
+    "heritage_site",
+    "castle",
+    "fort",
+    "viewpoint",
+    "observation_deck",
+    "art_gallery",
+    "cultural_attraction",
+    "religious_site",
+    "national_park",
+    "natural_attraction",
+    "waterfall",
+    "beach",
+    "lake",
+    "archaeological_site",
+    "theme_park",
+    "zoo",
+    "aquarium",
+    "garden",
+    "island",
+    "cave",
+    "market",
+    "shopping_district",
 ]
 COUNTRIES_14 = ["IN", "US", "GB", "CA", "AU", "AE", "SG", "MY", "PH", "FR", "DE", "NL", "ES", "IT"]
 CONCENTRATED_REGIONS = 3
@@ -103,8 +126,22 @@ SELECT id, lat, lon, country, timezone, region, mapped, src, ord, rr FROM dedup 
 def psql_csv(query: str, db: str, port: int) -> list[dict]:
     env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG")}
     env["PGOPTIONS"] = "-c default_transaction_read_only=on"
-    cmd = ["psql", "-h", "127.0.0.1", "-p", str(port), "-U", "rova", "-d", db, "-X", "-v", "ON_ERROR_STOP=1",
-           "-c", f"COPY ({query}) TO STDOUT WITH CSV HEADER"]
+    cmd = [
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-p",
+        str(port),
+        "-U",
+        "rova",
+        "-d",
+        db,
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-c",
+        f"COPY ({query}) TO STDOUT WITH CSV HEADER",
+    ]
     res = subprocess.run(cmd, capture_output=True, text=True, env=env)
     if res.returncode != 0:
         raise SystemExit(f"psql failed: {res.stderr.strip()[:300]}")
@@ -126,20 +163,28 @@ def main() -> int:
     rows = psql_csv(sql(TOURIST_CATEGORIES), a.db, a.port)
     venues, seen_regions, per_country = [], {}, Counter()
     for r in rows:
-        v = {"id": r["id"], "lat": round(float(r["lat"]), 6), "lon": round(float(r["lon"]), 6),
-             "country": r["country"], "timezone": r["timezone"], "region": r["region"],
-             "boundary_type": "mapped" if r["mapped"] in ("t", "true") else "associated",
-             "selection": "concentrated" if r["src"] == "1" else "country"}
+        v = {
+            "id": r["id"],
+            "lat": round(float(r["lat"]), 6),
+            "lon": round(float(r["lon"]), 6),
+            "country": r["country"],
+            "timezone": r["timezone"],
+            "region": r["region"],
+            "boundary_type": "mapped" if r["mapped"] in ("t", "true") else "associated",
+            "selection": "concentrated" if r["src"] == "1" else "country",
+        }
         venues.append(v)
         per_country[v["country"]] += 1
         seen_regions[v["region"]] = seen_regions.get(v["region"], 0) + 1
     missing = [c for c in COUNTRIES_14 if per_country[c] == 0]
     if missing:
         raise SystemExit(f"no candidate venues for {', '.join(missing)}")
-    top = [r for r in dict.fromkeys(v["region"] for v in venues if v["selection"] == "concentrated")][:CONCENTRATED_REGIONS]
+    top = [r for r in dict.fromkeys(v["region"] for v in venues if v["selection"] == "concentrated")][
+        :CONCENTRATED_REGIONS
+    ]
     out = {
         "schema": "rova-sprint4-5-ranked-venues/1",
-        "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_database": a.db,
         "source_access": "read-only session (default_transaction_read_only=on); no writes",
         "catalogue_fingerprint": fingerprint(a.db, a.port),
@@ -147,7 +192,9 @@ def main() -> int:
             "popularity_proxy": "tourist-type category, mapped boundary first; no visit counts in the catalogue",
             "categories": TOURIST_CATEGORIES,
             "concentrated_regions": top,
-            "concentrated_pool_size": min(CONCENTRATED_POOL, sum(1 for v in venues if v["selection"] == "concentrated")),
+            "concentrated_pool_size": min(
+                CONCENTRATED_POOL, sum(1 for v in venues if v["selection"] == "concentrated")
+            ),
             "per_country_cap": PER_COUNTRY,
         },
         "countries_covered": sorted(per_country),
@@ -159,8 +206,17 @@ def main() -> int:
     out["venues_sha256"] = digest
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({"venues": len(venues), "countries": len(per_country), "concentrated_regions": top,
-                      "fingerprint": out["catalogue_fingerprint"], "sha256": digest[:16]}))
+    print(
+        json.dumps(
+            {
+                "venues": len(venues),
+                "countries": len(per_country),
+                "concentrated_regions": top,
+                "fingerprint": out["catalogue_fingerprint"],
+                "sha256": digest[:16],
+            }
+        )
+    )
     return 0
 
 

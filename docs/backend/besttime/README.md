@@ -76,7 +76,8 @@ BestTime disabled, or lower the monthly limits to the unspent Sprint 2 allowance
 
 1. Lists, map viewports (`/crowds/conditions?bbox`), `/crowds/heatmap`, search, discovery, imports and migrations
    read the cache only. They cannot reach the provider (the service is not called on those paths).
-2. Paid calls only via `fetch=demand` on `GET /crowds/conditions` (exactly one `destination_id`),
+2. Paid calls need a signed-in caller. An anonymous request with `fetch=demand` is answered from the cache: nothing
+   is claimed, recorded or sent. Free and Plus accounts have the same access. Paid calls happen only via `fetch=demand` on `GET /crowds/conditions` (exactly one `destination_id`),
    `GET /crowds/typical-week?fetch=demand`, and `GET /quiet-nearby?destination_id=…&fetch=demand` (origin + at most
    `ROVA_BESTTIME_QUIET_NEARBY_MAX_ENRICHMENTS` = 3 candidates without current evidence). An omitted `fetch` means
    `cache` on all three (on Quiet Nearby since contract 0.11.0), so Android builds older than Sprint 4 get cached data only.
@@ -94,7 +95,10 @@ BestTime disabled, or lower the monthly limits to the unspent Sprint 2 allowance
    monthly and combined limits per bucket before the request is sent. Alerts at 50/75/90/100 % (logged warning
    `besttime_budget_alert` + `besttime_budget_alerts` table). At the limit new billable calls stop
    (`reason: budget_limited`); cached data is still served.
-7. Abuse limits: per user per day and per IP per hour, counted only for requests that would call the provider.
+7. Abuse limits: per user per day (12) and per IP per hour (30), counted only for requests that would call the
+   provider. 12 calls reserve at most 24 of the 50 daily credits, so one account cannot use up a day. The counters are
+   in process memory (or Redis when configured): a restart resets them; the ledger budgets below do not reset.
+   The client IP is the connection address unless the peer is a trusted proxy (`FORWARDED_ALLOW_IPS`, § 6).
 8. Failures: 401/403/429 and 5xx are free and open the circuit breaker; timeouts after sending are counted as
    charged (conservative); provider failures put the mapping in `temporarily_unavailable` for 30 minutes. Venue
    discovery and all other endpoints are unaffected.
@@ -158,10 +162,16 @@ working: they ignore new fields, map `provider_live` to an unknown basis and nev
 | `BESTTIME_TYPICAL_REFRESH_DAYS` / `_HOT` / `_STALE_DAYS` | 14 / 7 / 35 | Typical-week refresh and staleness |
 | `BESTTIME_UNSUPPORTED_COOLDOWN_DAYS` / `_AMBIGUOUS_` / `_TEMPORARY_COOLDOWN_MINUTES` | 30 / 30 / 30 | Cooldowns |
 | `BESTTIME_LIVE_UNAVAILABLE_STREAK` / `_COOLDOWN_HOURS` | 3 / 24 | Stop live checks for venues without live data |
-| `BESTTIME_USER_DAILY_TRIGGERS` / `_IP_HOURLY_TRIGGERS` | 30 / 30 | Abuse limits (billable triggers only) |
+| `BESTTIME_USER_DAILY_TRIGGERS` / `_IP_HOURLY_TRIGGERS` | 12 / 30 | Abuse limits (billable triggers only) |
 | `BESTTIME_QUIET_NEARBY_MAX_ENRICHMENTS` | 3 (maximum 3) | Candidates enriched per Quiet Nearby request; founder cap ≤ 12 credits per uncached request (2026-12-26) |
 | `BESTTIME_PROACTIVE_LIVE_ENABLED` / `_HOURS_PER_DAY` | `false` / 8 | Optional proactive plan |
 | `BESTTIME_TIMEOUT_SECONDS`, `_MAX_CONCURRENCY`, `_CIRCUIT_*`, `_SINGLEFLIGHT_WAIT_SECONDS` | 20, 4, 5 failures / 300 s, 25 | Client protection |
+
+`FORWARDED_ALLOW_IPS` (no `ROVA_` prefix; read by uvicorn) lists the addresses or CIDR ranges of the reverse proxy
+whose `X-Forwarded-For` / `-Proto` headers are trusted. The container image sets it empty (trust none). Behind a
+proxy, set it to the proxy's address only, have the proxy set or append `X-Forwarded-For`, and never use `*`. Without
+it every client behind the proxy shares the proxy's per-IP limits. Outside the image uvicorn trusts `127.0.0.1` when the
+variable is unset.
 
 Defaults equal the founder-approved Sprint 2 validation allowance. Raising any limit needs founder approval.
 
@@ -170,10 +180,41 @@ Defaults equal the founder-approved Sprint 2 validation allowance. Raising any l
 * Usage and budget: `GET /internal/admin/besttime/usage` (admin).
 * Reconciliation: `POST /internal/admin/besttime/reconcile` stores the provider balance next to the ledger. BestTime
   updates the balance with a delay of seconds to minutes; compare after a quiet period.
+* Unresolved calls: see "Unresolved paid calls" below.
 * Real requests in development: only `backend/scripts/besttime_coverage.py` (sequential, hard cap per run, coordinator
   only). Never in CI; automated tests use `service.set_client()` fakes and synthetic fixtures with the real schema.
 * Load / workload tests: `scripts/besttime_workload_sim.py` (real API + DB, mocked provider, simulated clock) and
   `scripts/besttime_cost_projection.py` (model for 100-100,000 MAU).
+
+### Unresolved paid calls
+
+A call is unresolved when ROVA does not know what it cost. Its `besttime_usage` row has one of these states:
+
+* `status = 'reserved'`: the process died, or the database write of the result or of the completion record failed. A
+  reservation is closed only after the paid result has been stored. The `besttime_housekeeping` job later turns it into
+  `status = 'unknown'`, `failure_reason = 'reservation_expired'`.
+* `status = 'unknown'` with `failure_reason` `timeout`, `network` or `internal`: a timeout or transport error after the
+  request was sent, a cancellation, or an unexpected exception during the call.
+
+While a call is unresolved it counts its reserved credits against the daily and monthly caps, and ROVA sends no further
+paid call for that venue (`reason: provider_outage`; cached and typical data are still served). This holds across
+restarts and does not expire. A call may have been charged, so nothing retries it automatically. Calls known to be free
+(not sent, 401/403, 429, 5xx) and billed calls that returned an error (for example a malformed response) are not
+unresolved: they keep the 30-minute cooldown.
+
+Alert on the log events `besttime_completion_write_failed`, `besttime_outcome_unknown` and `besttime_budget_alert`.
+To recover:
+
+1. Repair the database or provider connectivity fault first.
+2. List the unresolved calls: `python scripts/besttime_reconcile.py list`. Rows younger than 10 minutes may still be in flight.
+3. Find out what was charged. Compare the BestTime dashboard or the free balance read
+   (`POST /internal/admin/besttime/reconcile`) with the ledger totals for the period. BestTime updates the balance with
+   a delay, so compare after a quiet period.
+4. Record it: `python scripts/besttime_reconcile.py resolve <id> --credits N`, where `N` is the confirmed charge, from 0
+   to the reserved amount. **If you cannot tell, use the reserved amount.** This releases the venue; the next user demand
+   may then call the provider once, within every cap.
+
+Do not edit or delete ledger rows by hand: that loses the audit trail and can release a charged call's budget.
 
 ## 8. Open provider questions
 

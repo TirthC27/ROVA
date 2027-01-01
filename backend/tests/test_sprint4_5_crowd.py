@@ -290,7 +290,7 @@ async def test_restart_keeps_open_reservations_counted_and_recovers(client, sess
     assert (row.status, row.charged_credits) == ("unknown", 2) and await charged(session) == 2
 
 
-async def test_timeout_is_charged_and_the_venue_recovers_after_the_cooldown(client, session, fake):
+async def test_timeout_is_charged_and_the_venue_is_held_until_reconciled(client, session, fake):
     fake.forecast = BestTimeError("timeout", "synthetic", charged=None)
     did = await _dest(session, "Recover Fort")
     await _demand(client, did)
@@ -299,9 +299,13 @@ async def test_timeout_is_charged_and_the_venue_recovers_after_the_cooldown(clie
     fake.forecast = "ok"
     await session.execute(update(BestTimeMapping).values(retry_after=datetime.now(UTC) - timedelta(seconds=1)))
     await session.commit()
+    item = (await _demand(client, did))["items"][0]  # the charge is undetermined, so the cooldown is not enough
+    assert item["status"] == "unavailable" and fake.count("forecast_new") == 1 and await charged(session) == 2
+    [row] = await ledger(session)
+    assert await credits.resolve(session, row.id, 2, datetime.now(UTC) + timedelta(minutes=11))
     item = (await _demand(client, did))["items"][0]
     assert item["status"] == "estimated" and fake.count("forecast_new") == 2
-    assert [r.status for r in await ledger(session)] == ["unknown", "completed", "completed"]
+    assert [r.status for r in await ledger(session)] == ["completed", "completed", "completed"]
 
 
 async def test_cached_reading_is_shared_by_two_accounts_and_attributed(client, session, fake):
