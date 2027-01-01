@@ -760,9 +760,10 @@ async def media_file(media_id: uuid.UUID, _: ReviewerUser, session: DB) -> FileR
     from app.core.models import MediaUpload
 
     m = await session.get(MediaUpload, media_id)
-    if m is None:
+    path = local_path(m.storage_key) if m is not None else None
+    if path is None or not path.is_file():  # a removed photo keeps its row after the file is deleted
         raise not_found("photo")
-    return FileResponse(local_path(m.storage_key), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 @router.post("/media/{media_id}", response_model=Ok, responses=E, operation_id="adminModerateMedia")

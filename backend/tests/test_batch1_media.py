@@ -345,3 +345,16 @@ async def test_editorial_destination_photos_are_unaffected(client, session):
     assert (await client.delete(f"/api/v1/footprints/{fp}", headers=u["headers"])).status_code == 204
     after = (await client.get(f"/api/v1/destinations/{d}")).json()["photos"]
     assert before == after and after[0]["url"] == "https://example.test/photo.jpg"
+
+
+async def test_moderator_view_of_a_deleted_photo_is_not_found(client, session):
+    u, admin = await _author(client, "m-adm"), await sign_in(client, "m-adm-mod")
+    await f.make_role(session, admin["user"]["id"])
+    d = await f.destination(session, "Cola", *COLA)
+    photo, _ = await _upload(client, u)
+    fp = await _footprint(client, u, d, photo)
+    url = f"/api/v1/internal/admin/media/{photo}/file"
+    assert await _status(client, url, admin) == 200
+
+    assert (await client.delete(f"/api/v1/footprints/{fp}", headers=u["headers"])).status_code == 204
+    assert await _status(client, url, admin) == 404

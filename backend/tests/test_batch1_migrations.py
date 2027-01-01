@@ -226,10 +226,7 @@ async def test_populated_0013_upgrades_to_head_and_rolls_back_and_upgrades_again
     assert await generations(db) == EXPECTED_GENERATIONS
     await assert_week_hours(db)
     # Name search is answered by the new index.
-    knn = (
-        "select name from destinations "
-        "order by (lower(name::text) || ' ') <-> 'lake 7' limit 5"
-    )
+    knn = "select name from destinations order by (lower(name::text) || ' ') <-> 'lake 7' limit 5"
     plan = await db.sql("set local enable_seqscan = off", f"explain {knn}")
     assert GIST in "\n".join(r[0] for r in plan)
     assert len(await db.sql(knn)) == 5
