@@ -132,6 +132,7 @@ def _publicly_referenced() -> ColumnElement[bool]:
     Correlated to `MediaUpload`. Only the owner can attach an upload, so the owner column narrows the search."""
     from app.domains.discovery.models import Destination, LocalAwarenessReport
     from app.domains.engagement.models import Footprint
+    from app.domains.users.lifecycle import DELETION_STATES, user_has_status
     from app.domains.users.models import UserConsent
 
     consented = exists().where(
@@ -152,7 +153,7 @@ def _publicly_referenced() -> ColumnElement[bool]:
         LocalAwarenessReport.status == "published",
         LocalAwarenessReport.valid_until > func.now(),
     )
-    return consented & or_(footprint, tip)
+    return consented & ~user_has_status(MediaUpload.owner_user_id, *DELETION_STATES) & or_(footprint, tip)
 
 
 async def servable(session: AsyncSession, media_id: uuid.UUID, viewer: uuid.UUID | None) -> MediaUpload | None:
@@ -196,15 +197,17 @@ async def discard(session: AsyncSession, upload_id: uuid.UUID | None, *, post_id
     return m.storage_key
 
 
-def remove_file(storage_key: str | None) -> None:
+def remove_file(storage_key: str | None) -> bool:
     """Photo files are personal data: delete the file once the row marking it removed (or the deletion of the row)
-    has been committed. Safe to repeat. A failure is logged and leaves an unserved file behind."""
+    has been committed. Safe to repeat. A failure is logged, leaves an unserved file behind and returns False."""
     if not storage_key:
-        return
+        return True
     try:
         local_path(storage_key).unlink(missing_ok=True)
     except OSError as exc:
         log.warning("media_file_cleanup_failed", extra={"error_code": type(exc).__name__})
+        return False
+    return True
 
 
 async def hide_for_review(session: AsyncSession, upload_id: uuid.UUID | None) -> None:

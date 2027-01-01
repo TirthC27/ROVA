@@ -3,11 +3,11 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from sqlalchemy import delete, select, text, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import audit
+from app.core import audit, jobs
 from app.core.db import utcnow
 from app.core.errors import not_found
 from app.domains.users.location import status as location_status
@@ -207,19 +207,10 @@ async def export_user_data(session: AsyncSession, user_id: uuid.UUID) -> dict[st
     }
 
 
-async def delete_account(session: AsyncSession, user_id: uuid.UUID, request_id: str | None) -> bool:
-    """Hard-delete the user and all personal data. Returns True if a paid subscription was still renewing.
-
-    Retained after deletion (unlinked from the person): purchases and billing events (financial records,
-    user_id set NULL) and the audit event recording the deletion. Crowd observations are never linked to
-    users and expire on their own retention schedule. Presence records and retained observations are keyed by
-    a hash of the user id and are deleted here, under the account's presence lock.
-    """
+async def subscription_renewing(session: AsyncSession, user_id: uuid.UUID) -> bool:
     from app.domains.billing.models import Purchase
-    from app.domains.users import location
 
-    await location.lock_presence_account(session, user_id)
-    renewing = bool(
+    return bool(
         await session.scalar(
             select(Purchase.id)
             .where(
@@ -231,9 +222,28 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID, request_id: 
             .limit(1)
         )
     )
-    from app.core.models import MediaUpload
-    from app.domains.media.service import remove_file
 
+
+async def delete_account(session: AsyncSession, user_id: uuid.UUID, request_id: str | None) -> bool:
+    """Permanently delete the user and all personal data, and commit. Only the cleanup of an expired deletion
+    request calls this (users/deletion.py). Returns True if a paid subscription was still renewing. Repeating it
+    for a deleted account does nothing.
+
+    Retained after deletion (unlinked from the person): purchases and billing events (financial records,
+    user_id set NULL), audit events and the deletion tombstone, which hold the random account id only. Crowd
+    observations are never linked to users and expire on their own retention schedule. Presence records and
+    retained observations are keyed by a hash of the user id and are deleted here, under the account's presence
+    lock. Photo files are removed by a job queued in the same transaction, so a failed removal is retried.
+    """
+    from app.core.models import AccountDeletion, IdempotencyKey, MediaUpload
+    from app.domains.support.models import SupportRequest
+    from app.domains.users import location
+
+    await location.lock_presence_account(session, user_id)
+    if await session.scalar(select(User.id).where(User.id == user_id).with_for_update()) is None:
+        await session.commit()
+        return False
+    renewing = await subscription_renewing(session, user_id)
     media_keys = list(
         (await session.scalars(select(MediaUpload.storage_key).where(MediaUpload.owner_user_id == user_id))).all()
     )
@@ -250,8 +260,62 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID, request_id: 
     )
     await location.purge_presence(session, user_id)
     await location.purge_retained_observations(session, user_id)
+    # Rows that would otherwise outlive the account with its personal data: they have no cascading foreign key.
+    await session.execute(delete(SupportRequest).where(SupportRequest.user_id == user_id))
+    await session.execute(delete(IdempotencyKey).where(IdempotencyKey.scope == str(user_id)))
+    counted = await _counted_content(session, user_id)
     await session.execute(delete(User).where(User.id == user_id))
+    await _recount(session, *counted)
+    if media_keys:
+        await jobs.enqueue(session, "media_file_delete", {"keys": media_keys})
+    await session.execute(
+        update(AccountDeletion).where(AccountDeletion.user_id == user_id).values(completed_at=utcnow(), last_error=None)
+    )
     await session.commit()
-    for key in media_keys:  # photo files are personal data: remove them after the rows are gone
-        remove_file(key)
     return renewing
+
+
+async def _counted_content(session: AsyncSession, user_id: uuid.UUID) -> tuple[list[uuid.UUID], list[uuid.UUID]]:
+    """Other people's footprints and tips whose stored counters include this account, locked so that a concurrent
+    reaction or vote cannot leave a stale count."""
+    from app.domains.discovery.models import LocalAwarenessReport, LocalAwarenessVote
+    from app.domains.engagement.models import Footprint, FootprintReaction
+
+    async def locked(model: Any, author: Any, referenced: Any) -> list[uuid.UUID]:
+        q = select(model.id).where(model.id.in_(referenced), author != user_id).order_by(model.id)
+        return list((await session.scalars(q.with_for_update())).all())
+
+    return (
+        await locked(
+            Footprint,
+            Footprint.user_id,
+            select(FootprintReaction.footprint_id).where(FootprintReaction.user_id == user_id),
+        ),
+        await locked(
+            LocalAwarenessReport,
+            LocalAwarenessReport.author_user_id,
+            select(LocalAwarenessVote.report_id).where(LocalAwarenessVote.user_id == user_id),
+        ),
+    )
+
+
+async def _recount(session: AsyncSession, footprints: list[uuid.UUID], reports: list[uuid.UUID]) -> None:
+    from app.domains.discovery.models import LocalAwarenessReport, LocalAwarenessVote
+    from app.domains.engagement.models import Footprint, FootprintReaction
+
+    if footprints:
+        counts = {
+            column: select(func.count())
+            .where(FootprintReaction.footprint_id == Footprint.id, FootprintReaction.kind == kind)
+            .scalar_subquery()
+            for column, kind in (("same_experience_count", "same_experience"), ("helpful_count", "helpful"))
+        }
+        await session.execute(update(Footprint).where(Footprint.id.in_(footprints)).values(**counts))
+    if reports:
+        votes = {
+            column: select(func.count())
+            .where(LocalAwarenessVote.report_id == LocalAwarenessReport.id, LocalAwarenessVote.value == value)
+            .scalar_subquery()
+            for column, value in (("upvotes", 1), ("downvotes", -1))
+        }
+        await session.execute(update(LocalAwarenessReport).where(LocalAwarenessReport.id.in_(reports)).values(**votes))

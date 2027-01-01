@@ -154,6 +154,24 @@ class DeploymentMarker(Base):
     )
 
 
+class AccountDeletion(Base):
+    """One row per account scheduled for permanent deletion (app/domains/users/deletion.py). No foreign key: after
+    cleanup it stays as a tombstone (random account id and timestamps only) for backup-restore reconciliation."""
+
+    __tablename__ = "account_deletions"
+    user_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    deadline_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    previous_status: Mapped[str] = mapped_column(String(16))  # restored on recovery (keeps a suspension)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # failed cleanup attempts
+    last_error: Mapped[str | None] = mapped_column(String(80))  # exception class name only
+    __table_args__ = (
+        CheckConstraint("previous_status in ('active','suspended')", name="previous_status"),
+        Index("ix_account_deletions_due", "deadline_at", postgresql_where=text("completed_at is null")),
+    )
+
+
 class MediaUpload(Base):
     """User photo. Re-encoded server-side (all EXIF incl. GPS removed). Private to the owner until approved."""
 
