@@ -26,6 +26,7 @@ from app.core.schemas import GeoPoint, decode_cursor, encode_cursor
 from app.domains.billing.service import has_active_plus
 from app.domains.discovery import publication
 from app.domains.discovery.models import (
+    Destination,
     LocalAwarenessCategory,
     LocalAwarenessFlag,
     LocalAwarenessReport,
@@ -86,6 +87,17 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
         else {}
     )
     linked = [r[0].destination_id for r in rows if r[0].destination_id]
+    merged: set[uuid.UUID] = set()  # the post keeps its own place and location, but this link cannot be opened
+    if linked:
+        merged = set(
+            await session.scalars(
+                select(Destination.id).where(
+                    Destination.id.in_(linked),
+                    Destination.status == "inactive",
+                    Destination.inactive_reason == "merged",
+                )
+            )
+        )
     visible = None  # None: no filtering of the destination links
     if publication.publication_filter_enabled():
         visible = await publication.eligible_ids(session, linked)
@@ -106,7 +118,9 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
                 )
                 if pl
                 else None,
-                destination_id=rep.destination_id if visible is None or rep.destination_id in visible else None,
+                destination_id=rep.destination_id
+                if rep.destination_id not in merged and (visible is None or rep.destination_id in visible)
+                else None,
                 sticker_id=rep.sticker_id,
                 photo_url=media.photo_url(photos.get(rep.photo_upload_id), viewer),
                 author=LocalAwarenessAuthor(display_name=name),

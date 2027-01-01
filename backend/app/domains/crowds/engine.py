@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, delete, func, select, update
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -562,7 +562,8 @@ async def evaluate_alerts(session: AsyncSession, now: datetime | None = None) ->
     from app.domains.users.models import UserConsent
 
     now = now or utcnow()
-    # A withdrawn destination sends no alert; the subscription itself is kept.
+    # A withdrawn or merged destination sends no alert (its deep link cannot be opened); the subscription itself is
+    # kept, not moved to the survivor.
     visible = (publication.eligible(),) if publication.publication_filter_enabled() else ()
     rows = (
         await session.execute(
@@ -581,6 +582,7 @@ async def evaluate_alerts(session: AsyncSession, now: datetime | None = None) ->
                 CrowdCondition.status.in_(("observed", "estimated")),
                 CrowdCondition.valid_until > now,
                 CrowdCondition.level == CrowdAlertSubscription.trigger_level,
+                or_(Destination.status == "active", Destination.inactive_reason.is_distinct_from("merged")),
                 *visible,
             )
         )

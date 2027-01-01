@@ -10,10 +10,12 @@ from pathlib import Path
 import pytest
 
 from app.core.db import get_engine
+from app.domains.crowds import engine
 from app.domains.discovery.venues import hygiene, review, upsert
 from tests import factories as f
 from tests.conftest import consent, sign_in
 from tests.osm_builder import Osm, base_world
+from tests.test_crowds import _set_condition
 from tests.test_engagement import fix
 
 pytest.importorskip("osmium")
@@ -306,6 +308,37 @@ async def test_a_run_interrupted_after_superseding_a_venue_is_recovered(client, 
     assert res["counters"]["merged_with_survivor"] == 1 and new not in (cove, bay)
     assert [i["destination"]["id"] for i in (await get(client, user, "footprints"))["items"]] == [str(new)]
     assert await saved(client, user) == [str(new)]
+
+
+async def test_alerts_and_local_awareness_posts_do_not_point_users_at_a_merged_destination(
+    client, session, tmp_path
+) -> None:  # noqa: ANN001
+    """Neither is moved (no transfer rule exists for them): the rows are kept as they are, a merged destination sends
+    no alert, and a post loses only its link to a page that can no longer be opened."""
+    user, cove, _ = await seeded(client, session, tmp_path)
+    await consent(client, user, "crowd_alerts")
+    await consent(client, user, "community_sharing")
+    body = {"destination_id": str(cove), "trigger_level": "low"}
+    assert (await client.post("/api/v1/crowd-alerts", json=body, headers=user["headers"])).status_code == 201
+    tip = {
+        "category": "transport", "title": "TEST bus", "body": "TEST tip", "location_label": "TEST stop",
+        "destination_id": str(cove), "lat": COVE[0], "lon": COVE[1], "current_lat": COVE[0], "current_lon": COVE[1],
+        "current_accuracy_m": 10,
+    }  # fmt: skip
+    r = await client.post("/api/v1/local-awareness", json=tip, headers=user["headers"])
+    assert r.status_code == 201 and r.json()["destination_id"] == str(cove), r.text
+    post = r.json()["id"]
+
+    await run(tmp_path, world(merged=True), "v2")
+    await _set_condition(session, cove, "low")  # a condition still valid for the merged id
+    assert await engine.evaluate_alerts(session) == 0
+    await session.commit()
+    alerts = await get(client, user, "crowd-alerts")
+    assert [a["destination_id"] for a in alerts] == [str(cove)]
+    feed = await get(client, user, "local-awareness", lat=COVE[0], lon=COVE[1])
+    assert [(i["id"], i["destination_id"]) for i in feed["items"]] == [(post, None)]
+    await session.rollback()
+    assert await f.raw(session, "select destination_id from local_awareness_reports") == [(cove,)]
 
 
 async def test_merge_chains_reach_the_final_active_survivor(session) -> None:  # noqa: ANN001
