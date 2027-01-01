@@ -118,6 +118,15 @@ def judge(
             return None
         if not (identical_geometry or (overlap or 0) >= r.polygon_overlap_ratio):
             tier = "review"
+    # Boundary proximity reaches pairs far beyond the scope in which similar spelling was a rule: neighbouring areas
+    # with near-identical names ("East ..." and "West ...") are only a question for review.
+    if (
+        tier == "likely"
+        and not (same_name or a.names.weak & b.names.weak or shared_source or identical_geometry)
+        and (overlap or 0) < r.polygon_overlap_ratio
+        and point_m > r.cross_source_radius_m
+    ):
+        tier = "review"
     if tier == "likely" and not shared_source and {"different_subcategory", "different_website"} & set(conflicting):
         tier = "review"
 

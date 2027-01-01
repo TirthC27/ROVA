@@ -1,6 +1,6 @@
 # Lane C: spatial rules (spec 19-22). Duplicate distances come from ../config/venue_rules.yaml `dedup` and
 # ../duplicates.py (REVIEW_RADIUS_M, SIMILAR_SPELLING_RATIO); coastal tolerance from ../geo_validation.py.
-version: 3
+version: 4
 
 geography:
   low_precision_decimals: 3       # both axes with at most this many decimals (about 110 m); information only
