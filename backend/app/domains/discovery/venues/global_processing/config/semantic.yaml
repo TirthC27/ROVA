@@ -1,7 +1,7 @@
 # Lane B: semantic rules (spec 14-18, 23-26). Bump `version` with every rule change.
 # Word lists are matched on whole words of the accent- and case-folded name (see semantic/text.py). A hit is never a
 # restriction by itself: it changes the class, or asks for a review.
-version: 3
+version: 4
 
 names:
   # The whole name equals one of these: the record cannot be presented (invalid).
@@ -12,6 +12,9 @@ names:
     viewpoint, view point, fort, castle, palace, market, mall, memorial, war memorial, monument, statue, ruins,
     playground, attraction, picnic area, picnic site, gallery, lookout, zoo, kriegerdenkmal, ehrenmal,
     monument aux morts, monumento ai caduti, parc, jardin, église, chiesa, iglesia, kirche, मंदिर, देवस्थान, ದೇವಸ್ಥಾನ, مسجد]
+  # An artwork can really be called this: for these subcategories it asks for a better name, it is not invalid.
+  artwork_titles: [untitled]
+  artwork_subtypes: [sculpture, statue, artwork, mural, installation]
   importer_max_length: 200   # a name of this length was cut by the importer
 
 # category -> [primary type, [secondary types], tourism relevance].
@@ -99,12 +102,25 @@ commercial_words:
   accommodation: [hotel, resort, resorts, homestay, guest house, guesthouse, hostel, lodge, motel, farmstay, inn]
   commercial: [shop, store, showroom, salon, agency, travels, tours and travels, boutique, enterprises, pvt ltd, llc,
     clinic, dealership, real estate]
+# In the same categories, a leisure business is entertainment, never a primary destination. "casino" is left out:
+# in Italian it can mean a lodge.
+entertainment_words: [escape room, escape rooms, escape game, escape games, bowling, trampoline, trampolines, go kart,
+  go karts, gokart, karting, kartbahn, paintball, laser tag, lasertag, arcade, mini golf, minigolf, adventure golf,
+  crazy golf, axe throwing, vr, virtual reality,
+  # fold() sorts the parts of a hyphenated word, so the hyphenated spellings are listed too.
+  mini-golf, adventure-golf, crazy-golf, virtual-reality]
+# Phrases in which one of those words does not mean a business (lawn bowls, Victorian post boxes).
+entertainment_exceptions: [bowling green, vr post box, vr postbox, vr pillar box]
 
 residential:
   # Categories where a residence word is a real doubt. Elsewhere (parks, temples, museums) it is not.
   doubt_categories: [tourist_attraction, landmark, historic_site, heritage_site]
   # "category/subcategory" that is itself a (historic) dwelling with unknown access.
   dwelling_subtypes: [historic_site/house, historic_site/villa, historic_site/farm, castle/manor, castle/stately]
+  # Subcategories that show the record is not a dwelling: a residence word there is never a doubt.
+  non_dwelling_subtypes: [ruins, lighthouse, hospital, military, aircraft, city_gate, folly, sculpture, statue,
+    watermill, tower, citywalls, naval, coat_of_arms, mine, mine_shaft, battlefield, fire_station, synagogue, prison,
+    gate, lavoir, cemetery, marker, shelter, door, square]
   words:
     any: [house, home, residence, villa, bungalow, cottage, apartment, apartments]
     IN: [niwas, nivas, niwaas, sadan, kothi, निवास, घर, ನಿವಾಸ, ಮನೆ]
@@ -126,7 +142,12 @@ residential:
     state house, play house, coffee house, tea house, boat house, pump house, round house, house of prayer,
     house of worship, chapter house, guild house, engine house, power house, station house, clock house, town house hall,
     house of parliament, house museum, casa museo, casa de cultura, casa de la cultura, casa consistorial,
-    casa del comune, maison de la culture, maison du tourisme, maison forte, nursing home, funeral home]
+    casa del comune, maison de la culture, maison du tourisme, maison forte, nursing home, funeral home, haunted house,
+    house of terror, reptile house, bird house, nocturnal house, oil house, ice house, generator house, bell house]
+  # The same, by country: Spanish "villa" can mean the town.
+  town_phrases:
+    ES: [casa de la villa, de la villa]
+    PH: [casa de la villa, de la villa]
   # Name words that are evidence of public access (a museum, a visitor centre).
   visitor_words: [museum, museo, musee, memorial, smarak, gallery, visitor centre, visitor center, heritage centre,
     public, संग्रहालय, स्मारक, متحف]

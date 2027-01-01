@@ -123,6 +123,78 @@ def test_residence_words_alone_never_flag_public_places(category, name):
 
 
 @pytest.mark.parametrize(
+    ("category", "subcategory", "country", "name"),
+    [
+        ("historic_site", "aircraft", "ES", "CASA Z-999"),
+        ("historic_site", "city_gate", "ES", "Arco Inventado de la Villa"),
+        ("historic_site", "hospital", "DE", "Haus 99"),
+        ("historic_site", "ruins", "GB", "Invented Cottage"),
+        ("historic_site", "lighthouse", "GB", "Invented Keeper's House"),
+        ("tourist_attraction", None, "ES", "Puerta Inventada de la Villa"),
+        ("tourist_attraction", None, "ES", "Casa de la Villa"),
+        ("tourist_attraction", None, "PH", "Plaza de la Villa"),
+        ("tourist_attraction", None, "US", "Invented Haunted House"),
+        ("tourist_attraction", None, "HU", "Invented House of Terror"),
+        ("tourist_attraction", None, "AU", "Invented Reptile House"),
+        ("tourist_attraction", None, "AU", "Invented Nocturnal House"),
+        ("tourist_attraction", None, "AU", "Invented Bird House"),
+        ("tourist_attraction", None, "GB", "Invented Oil House"),
+        ("tourist_attraction", None, "GB", "Invented Ice House"),
+        ("tourist_attraction", None, "GB", "Invented Generator House"),
+        ("tourist_attraction", None, "GB", "Invented Bell House"),
+    ],
+)
+def test_non_dwellings_are_not_residential_doubts(category, subcategory, country, name):
+    result = run(category=category, subcategory=subcategory, country_code=country, name=name)
+    assert result.residential_class in (None, "unknown_accessibility")
+    assert result.visitor_suitability == "likely_visitor" and not result.sensitive
+    assert head(result, Dimension.VISITOR).action == Action.NONE
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Invented Escape Room",
+        "Invented Bowling Lanes",
+        "Invented Trampoline Park",
+        "Invented Go-Kart Track",
+        "Invented Karting",
+        "Invented Kartbahn",
+        "Invented Paintball",
+        "Invented Laser Tag",
+        "Invented Arcade",
+        "Invented Mini-Golf",
+        "Invented Crazy Golf",
+        "Invented Axe Throwing",
+        "Invented VR Centre",
+    ],
+)
+@pytest.mark.parametrize("category", ["tourist_attraction", "landmark"])
+def test_leisure_businesses_are_entertainment_never_primary(category, name):
+    result = run(category=category, name=name)
+    assert (result.primary_type, result.tourism_relevance) == ("entertainment", "local")
+    assert "commercial" in result.secondary_types
+    assert head(result, Dimension.CATEGORY).action == Action.NONE
+
+
+def test_entertainment_words_respect_other_senses_and_decisions():
+    for name in ("Invented Bowling Green", "Invented VR Pillar Box", "Casino Inventato"):
+        assert run(category="tourist_attraction", name=name).primary_type == "tourist_attraction"
+    edited = run(category="tourist_attraction", name="Invented Arcade", editorial_fields=("category",))
+    assert edited.primary_type == "tourist_attraction"
+    both = run(category="tourist_attraction", name="Invented Bowling Bar")
+    assert (both.primary_type, both.tourism_relevance) == ("entertainment", "unknown")
+    assert head(both, Dimension.CATEGORY).action == Action.REVIEW
+
+
+def test_untitled_artwork_is_not_invalid():
+    art = run(category="landmark", subcategory="sculpture", name="Untitled")
+    assert art.name_flags == ["generic_name"] and head(art, Dimension.NAME).action == Action.ENRICH
+    for kw in ({"name": "Untitled"}, {"name": "Unnamed", "subcategory": "sculpture"}):
+        assert run(category="landmark", **kw).name_flags == ["placeholder_name"]
+
+
+@pytest.mark.parametrize(
     ("country", "name"),
     [("IN", "काल्पनिक निवास"), ("IN", "Invented Niwas"), ("GB", "Invented Cottage"), ("ES", "Casa Inventada")],
 )

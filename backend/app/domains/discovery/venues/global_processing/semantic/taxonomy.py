@@ -54,6 +54,13 @@ def classify(r: InputRecord, folded: str) -> Classification:
             action, conflicting = Action.REVIEW, (f"name_term:{word}",)
             secondary += [kind]
             relevance = "unknown"
+        leisure = terms("entertainment_exceptions").strip(folded)
+        if word := terms("entertainment_words").find(leisure):
+            secondary += [*([primary] if primary != "tourist_attraction" else []), "commercial"]
+            primary, confidence, rule = "entertainment", Confidence.LOW, "category.entertainment_name"
+            conflicting = (*conflicting, f"name_term:{word}")
+            if not hit:  # a food or shop word already holds the record for review
+                value, relevance = "name_conflicts_category", "local"
     if r.category == "village":
         value, action, rule = "geographic_label", Action.REVIEW, "category.geographic_label"
 
