@@ -190,6 +190,7 @@ async def listing(session: AsyncSession, args: argparse.Namespace) -> list[dict[
             "launch_area": row.launch_area_code,
             "launch_wave": row.launch_wave,
             "visitor_suitability": row.visitor_suitability,
+            "review_note": row.review_note,
             "reviewed_by": row.reviewed_by,
             "reviewed_at": row.reviewed_at.isoformat() if row.reviewed_at else None,
             "published_at": row.published_at.isoformat() if row.published_at else None,

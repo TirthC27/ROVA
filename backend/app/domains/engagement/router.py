@@ -399,7 +399,7 @@ async def community(
         .where(
             FootprintRow.visibility == "community",
             FootprintRow.moderation_status == "visible",
-            publication.eligible(),
+            publication.recommendable(),
         )
     )
     if destination_id:

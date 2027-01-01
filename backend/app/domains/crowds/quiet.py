@@ -1,6 +1,7 @@
 """Quiet Nearby ranking.
 
 Candidates: publicly visible destinations within the radius (excluding the origin) that are not known to be closed now.
+A place reviewed as a private residence or not for visitors is never a candidate.
 
 Only readings from an authorized source (counts or capacity shares) are comparable between places. BestTime live and
 ROVA contributor levels are relative to each venue's own history, so they never support a "quieter than" claim
@@ -166,7 +167,7 @@ async def candidates(
             _reviewed("distinct"),
             distance_m(Destination.location, *user) if user is not None else literal(None),
         )
-        .where(publication.eligible(), within_radius(Destination.location, lat, lon, radius_m))
+        .where(publication.recommendable(), within_radius(Destination.location, lat, lon, radius_m))
         .order_by(dist, Destination.id)
         .limit(CANDIDATE_LIMIT)
     )
