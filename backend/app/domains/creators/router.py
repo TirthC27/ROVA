@@ -5,8 +5,9 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import EmailStr, Field, field_validator, model_validator
+from pydantic import ConfigDict, EmailStr, Field, ValidationError, model_validator
 from sqlalchemy import and_, func, or_, select
 
 from app.core.config import get_settings
@@ -24,6 +25,14 @@ from app.core.schemas import (
 )
 from app.domains.billing.service import has_active_plus
 from app.domains.creators import catalogue, points, service
+from app.domains.creators.handles import (
+    AT_LEAST_ONE_HANDLE,
+    Handles,
+    HandlesUpdate,
+    InstagramHandle,
+    XHandle,
+    require_one_handle,
+)
 from app.domains.creators.models import (
     Creator,
     CreatorApplication,
@@ -31,6 +40,7 @@ from app.domains.creators.models import (
     PointsLedgerEntry,
     ReferralAttribution,
 )
+from app.domains.users.lifecycle import require_active
 
 router = APIRouter(prefix="/creators", tags=["creators"])
 router.include_router(catalogue.router)
@@ -44,29 +54,24 @@ E = {
     503: {"model": ErrorResponse},
 }
 AudienceRange = Literal["under_1k", "1k_10k", "10k_50k", "50k_100k", "100k_500k", "500k_plus"]
-_HANDLE = r"^@?[A-Za-z0-9._]{1,30}$|^https://(www\.)?(instagram\.com|x\.com|twitter\.com)/[A-Za-z0-9._]{1,30}/?$"
 
 
 class ApplicationCreate(ApiModel):
+    """At least one of `instagram_handle` or `x_handle` is required; either one alone is enough."""
+
+    model_config = ConfigDict(json_schema_extra={"anyOf": AT_LEAST_ONE_HANDLE})
+
     full_name: str = Field(min_length=2, max_length=120)
     contact_email: EmailStr
-    instagram_handle: str | None = Field(default=None, pattern=_HANDLE, description="@username or profile link")
-    x_handle: str | None = Field(default=None, pattern=_HANDLE)
+    instagram_handle: InstagramHandle = None
+    x_handle: XHandle = None
     audience_range: AudienceRange = Field(description="Total follower range across the profiles given")
     accepted_terms_version: str = Field(min_length=1, max_length=32)
 
     @model_validator(mode="after")
     def _one_social(self) -> ApplicationCreate:
-        if not (self.instagram_handle or self.x_handle):
-            raise ValueError("At least one social profile is required.")
+        require_one_handle(self.instagram_handle, self.x_handle)
         return self
-
-    @field_validator("instagram_handle", "x_handle")
-    @classmethod
-    def _normalise(cls, v: str | None) -> str | None:
-        if not v:
-            return None
-        return v.rstrip("/").rsplit("/", 1)[-1].lstrip("@").lower()
 
 
 class Application(ApiModel):
@@ -211,6 +216,7 @@ async def apply(
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ) -> JSONResponse:
     async def handler() -> tuple[int, Application]:
+        await require_active(session, p.user_id)
         prog = await service.programme(session)
         if prog.terms_version is None:
             raise ApiError(503, "creator_terms_not_published", "Creator programme terms are not yet published.")
@@ -250,6 +256,32 @@ async def my_applications(p: CurrentUser, session: DB) -> list[Application]:
         )
     ).all()
     return [Application.model_validate(r) for r in rows]
+
+
+@router.patch(
+    "/applications/{application_id}",
+    response_model=Application,
+    responses=E,
+    operation_id="updateCreatorApplication",
+    summary="Add, replace or remove the social handles of a pending application",
+)
+async def update_application(
+    application_id: uuid.UUID, body: HandlesUpdate, p: CurrentUser, session: DB
+) -> Application:
+    await require_active(session, p.user_id)
+    row = await session.get(CreatorApplication, application_id, with_for_update=True)
+    if row is None or row.user_id != p.user_id:
+        raise not_found("application")
+    if row.status != "pending":
+        raise conflict("application_not_pending", f"Application is {row.status}.")
+    current = {"instagram_handle": row.instagram_handle, "x_handle": row.x_handle}
+    try:
+        result = Handles.model_validate(current | body.model_dump(exclude_unset=True))
+    except ValidationError as exc:
+        raise RequestValidationError(exc.errors()) from exc
+    row.instagram_handle, row.x_handle = result.instagram_handle, result.x_handle
+    await session.commit()
+    return Application.model_validate(row)
 
 
 @router.post(
