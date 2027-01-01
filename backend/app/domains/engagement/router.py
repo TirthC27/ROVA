@@ -389,9 +389,12 @@ async def update_footprint(footprint_id: uuid.UUID, body: FootprintUpdate, p: Cu
 )
 async def delete_footprint(footprint_id: uuid.UUID, p: CurrentUser, session: DB) -> Response:
     fp = await _own(session, footprint_id, p.user_id)
+    # Lock order: footprint, then photo, then user. Creating a footprint share-locks the photo (`claim_for`) and
+    # then takes KEY SHARE on the user row through its foreign key; reversing a point first (user FOR UPDATE)
+    # and discarding the photo second would deadlock with it.
+    photo = await media.discard(session, fp.photo_upload_id, post_id=fp.id)
     for entry in await _awards(session, [fp]):
         await points.reverse(session, entry.idempotency_key, "footprint deleted by user")
-    photo = await media.discard(session, fp.photo_upload_id, post_id=fp.id)
     await session.delete(fp)
     await session.commit()
     media.remove_file(photo)

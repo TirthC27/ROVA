@@ -1,222 +1,245 @@
 {
-  "batch": 1,
-  "branch": "backend/stabilisation-integration-batch1",
-  "base": "68cbe7066c9447a27caf8f0f661b6d67c69d3500",
-  "tested_head": "f4181b7c0ab848061d3a3942fa035b1d17dfb0c7",
-  "contract": {
-    "version": "0.14.0",
-    "sha256": "a7aabd87540275596d8b60636cb31f600ff5d1ebe98bcba6134e1b30fa43cb8b",
-    "changed_by_batch": false
+ "batch": 1,
+ "branch": "backend/stabilisation-integration-batch1",
+ "base": "68cbe7066c9447a27caf8f0f661b6d67c69d3500",
+ "tested_head": "f4181b7c0ab848061d3a3942fa035b1d17dfb0c7",
+ "contract": {
+  "version": "0.14.0",
+  "sha256": "a7aabd87540275596d8b60636cb31f600ff5d1ebe98bcba6134e1b30fa43cb8b",
+  "changed_by_batch": false
+ },
+ "full_suite": {
+  "discovered": 748,
+  "executed": 741,
+  "passed": 741,
+  "failed": 0,
+  "skipped": 5,
+  "deselected": 2,
+  "perf_run_separately": "1 passed"
+ },
+ "findings": [
+  {
+   "id": "FINDING-7010",
+   "target": "A",
+   "change_implemented": "No migration changed. The stack's corrected 0016 (#15) is preserved; upgrade, re-run, interrupted-backfill, recovery and rollback tests added for 0014-0017.",
+   "commits": [
+    "bb87c030cc02416534e3d2665ac1eb39f1c49692"
+   ],
+   "changed_files": [
+    "backend/tests/test_batch1_migrations.py"
+   ],
+   "regression_test_evidence": "tests/test_batch1_migrations.py (7 passed); alembic upgrade/downgrade/upgrade/check clean. PR #14's 0016 fails the same re-run with DuplicateFunctionError (manual run).",
+   "verification_status": "ALREADY RESOLVED AND REVERIFIED",
+   "remaining_dependencies": [
+    "PR #15 must merge with or before any deployment of PR #14, so #14's 0016 never runs alone",
+    "Rolling back below 0014 discards consent generation values"
+   ],
+   "android_requirements": []
   },
-  "full_suite": {
-    "discovered": 748,
-    "executed": 741,
-    "passed": 741,
-    "failed": 0,
-    "skipped": 5,
-    "deselected": 2,
-    "perf_run_separately": "1 passed"
+  {
+   "id": "FINDING-7004",
+   "target": "B",
+   "backend_status": "ALREADY RESOLVED AND REVERIFIED",
+   "change_implemented": "No application change: the backend already enforces the consent-generation boundary. Regression tests added.",
+   "commits": [
+    "93bf3dc045a2625e07a4942f7c34b54bf374de75"
+   ],
+   "changed_files": [
+    "backend/tests/test_batch1_consent_generation.py"
+   ],
+   "regression_test_evidence": "10 tests, one per scenario; 5 of them fail when the generation comparison is removed",
+   "verification_status": "REQUIRES ANDROID INTEGRATION",
+   "remaining_dependencies": [
+    "Android main (63bcb0e) sends no consent_generation"
+   ],
+   "android_requirements": [
+    "Ship consent_generation support (c1483b4, on the stack, not on main) and pass the handoff acceptance tests"
+   ]
   },
-  "findings": [
-    {
-      "id": "FINDING-7010",
-      "target": "A",
-      "change_implemented": "No migration changed. The stack's corrected 0016 (#15) is preserved; upgrade, re-run, interrupted-backfill, recovery and rollback tests added for 0014-0017.",
-      "commits": [
-        "bb87c030cc02416534e3d2665ac1eb39f1c49692"
-      ],
-      "changed_files": [
-        "backend/tests/test_batch1_migrations.py"
-      ],
-      "regression_test_evidence": "tests/test_batch1_migrations.py (7 passed); alembic upgrade/downgrade/upgrade/check clean. PR #14's 0016 fails the same re-run with DuplicateFunctionError (manual run).",
-      "verification_status": "ALREADY RESOLVED AND REVERIFIED",
-      "remaining_dependencies": [
-        "PR #15 must merge with or before any deployment of PR #14, so #14's 0016 never runs alone",
-        "Rolling back below 0014 discards consent generation values"
-      ],
-      "android_requirements": []
-    },
-    {
-      "id": "FINDING-7004",
-      "target": "B",
-      "backend_status": "ALREADY RESOLVED AND REVERIFIED",
-      "change_implemented": "No application change: the backend already enforces the consent-generation boundary. Regression tests added.",
-      "commits": [
-        "93bf3dc045a2625e07a4942f7c34b54bf374de75"
-      ],
-      "changed_files": [
-        "backend/tests/test_batch1_consent_generation.py"
-      ],
-      "regression_test_evidence": "10 tests, one per scenario; 5 of them fail when the generation comparison is removed",
-      "verification_status": "REQUIRES ANDROID INTEGRATION",
-      "remaining_dependencies": [
-        "Android main (63bcb0e) sends no consent_generation"
-      ],
-      "android_requirements": [
-        "Ship consent_generation support (c1483b4, on the stack, not on main) and pass the handoff acceptance tests"
-      ]
-    },
-    {
-      "id": "FINDING-7005",
-      "target": "C",
-      "change_implemented": "Contract 0.14.0 fixtures, generator and checks. Contract unchanged.",
-      "commits": [
-        "b5b43fe9cf45922e87fab959fb1802036eee7c87"
-      ],
-      "changed_files": [
-        "backend/tests/test_batch1_contract_fixtures.py",
-        "backend/tests/fixtures/android_contract_0_14_0/"
-      ],
-      "regression_test_evidence": "3 tests; fixtures regenerated on integrated code with no diff; JVM decode of all 27 passes with the Android DTOs of 63bcb0e and 68cbe70 (not a device test)",
-      "verification_status": "REQUIRES ANDROID INTEGRATION",
-      "remaining_dependencies": [
-        "Android contract conformance test not run against 0.14.0"
-      ],
-      "android_requirements": [
-        "Add QuietAlternativeDto.primary_photo and show the credit",
-        "Re-pin to 0.14.0",
-        "consent_generation on main",
-        "Reuse the cached body on 304"
-      ]
-    },
-    {
-      "id": "FINDING-1501",
-      "target": "D",
-      "change_implemented": "Non-owners get a photo only while a public post shows it and the author grants community_sharing; delete/replace/detach remove unshared photos after commit; publish and revoke are serialised; user media is private, no-store; admin file view returns 404 for a deleted file.",
-      "commits": [
-        "2ea47c195d35deadba59643c2f55900c9dc28d7f",
-        "51170311d3d3f7e753f449171f105caa736f85f7"
-      ],
-      "changed_files": [
-        "backend/app/domains/media/service.py",
-        "backend/app/domains/media/router.py",
-        "backend/app/domains/engagement/router.py",
-        "backend/app/domains/discovery/local_awareness.py",
-        "backend/app/domains/users/service.py",
-        "backend/app/domains/admin/router.py",
-        "backend/tests/test_batch1_media.py"
-      ],
-      "regression_test_evidence": "tests/test_batch1_media.py (14 passed), covering the ten mandatory cases",
-      "verification_status": "IMPLEMENTED AND VERIFIED",
-      "remaining_dependencies": [
-        "Copies cached under the old public, max-age=86400 header may persist up to 24 h; purge any CDN at deployment",
-        "Orphan-file and moderation-evidence retention need a product decision",
-        "Admin approve still accepts a removed photo"
-      ],
-      "android_requirements": [
-        "Send the bearer token on ROVA /api/v1/media/ image requests (API origin only); needed before release"
-      ]
-    },
-    {
-      "id": "FINDING-1001",
-      "target": "E",
-      "resolved_part": "500 error and readable history: implemented and verified",
-      "change_implemented": "Footprints and saved places of an inactive destination return a restricted historical summary instead of 500 or null. Points lookup is by footprint id. reassign_destination moves records to a merge survivor but has no caller yet.",
-      "commits": [
-        "f4181b7c0ab848061d3a3942fa035b1d17dfb0c7"
-      ],
-      "changed_files": [
-        "backend/app/domains/engagement/router.py",
-        "backend/app/domains/engagement/service.py",
-        "backend/tests/test_batch1_footprints.py"
-      ],
-      "regression_test_evidence": "tests/test_batch1_footprints.py (8 passed), including merge and wishlist uniqueness at function level",
-      "verification_status": "PARTIALLY IMPLEMENTED",
-      "remaining_dependencies": [
-        "Cloud 2 must call reassign_destination after a merge (CLOUD2_REQUIREMENTS_BATCH1.md)"
-      ],
-      "android_requirements": [
-        "Confirm the UI accepts a saved wishlist entry with null crowd and photo whose detail page returns 404"
-      ]
-    },
-    {
-      "id": "FINDING-1000",
-      "change_implemented": "Tests only.",
-      "commits": [
-        "b5b43fe9cf45922e87fab959fb1802036eee7c87"
-      ],
-      "changed_files": [
-        "backend/tests/test_batch1_reverify.py"
-      ],
-      "regression_test_evidence": "Wishlist, footprints, notifications and referrals walked to exhaustion with tied timestamps; 401 without a token",
-      "verification_status": "ALREADY RESOLVED AND REVERIFIED",
-      "remaining_dependencies": [],
-      "android_requirements": []
-    },
-    {
-      "id": "FINDING-1010",
-      "change_implemented": "Tests only.",
-      "commits": [
-        "b5b43fe9cf45922e87fab959fb1802036eee7c87"
-      ],
-      "changed_files": [
-        "backend/tests/test_batch1_reverify.py"
-      ],
-      "regression_test_evidence": "Invalid, logged-out and suspended callers on 3 paid routes: 0 provider calls, 0 ledger rows (fake provider)",
-      "verification_status": "ALREADY RESOLVED AND REVERIFIED",
-      "remaining_dependencies": [],
-      "android_requirements": []
-    },
-    {
-      "id": "FINDING-1011",
-      "change_implemented": "Tests only; the fix is already in the stack.",
-      "commits": [
-        "b5b43fe9cf45922e87fab959fb1802036eee7c87"
-      ],
-      "changed_files": [
-        "backend/tests/test_batch1_reverify.py"
-      ],
-      "regression_test_evidence": "Forged X-Forwarded-For does not reset the sign-in limit; test_forwarded_headers.py",
-      "verification_status": "IMPLEMENTED BUT PARTIALLY VERIFIED",
-      "remaining_dependencies": [
-        "Set FORWARDED_ALLOW_IPS to the real proxy addresses at deployment; not verifiable locally"
-      ],
-      "android_requirements": []
-    },
-    {
-      "id": "FINDING-2507",
-      "change_implemented": "Tests only.",
-      "commits": [
-        "b5b43fe9cf45922e87fab959fb1802036eee7c87"
-      ],
-      "changed_files": [
-        "backend/tests/test_batch1_reverify.py"
-      ],
-      "regression_test_evidence": "Routes using optional sign-in equal the 10 contract operations that declare it",
-      "verification_status": "ALREADY RESOLVED AND REVERIFIED",
-      "remaining_dependencies": [],
-      "android_requirements": []
-    },
-    {
-      "id": "FINDING-4506",
-      "change_implemented": "Database errors are logged without messages: PostgreSQL DETAIL text still reached tracebacks despite the stack's hide_parameters.",
-      "commits": [
-        "b5b43fe9cf45922e87fab959fb1802036eee7c87"
-      ],
-      "changed_files": [
-        "backend/app/core/middleware.py",
-        "backend/tests/test_batch1_reverify.py"
-      ],
-      "regression_test_evidence": "4 tests, all fail without the fix",
-      "verification_status": "IMPLEMENTED AND VERIFIED",
-      "remaining_dependencies": [
-        "PostgreSQL server log settings and the deployed log pipeline were not checked"
-      ],
-      "android_requirements": []
-    },
-    {
-      "id": "FINDING-4511",
-      "change_implemented": "Tests only.",
-      "commits": [
-        "b5b43fe9cf45922e87fab959fb1802036eee7c87"
-      ],
-      "changed_files": [
-        "backend/tests/test_batch1_reverify.py"
-      ],
-      "regression_test_evidence": "503 with Retry-After and X-Request-ID against a closed port; test_db_outage.py",
-      "verification_status": "ALREADY RESOLVED AND REVERIFIED",
-      "remaining_dependencies": [],
-      "android_requirements": []
+  {
+   "id": "FINDING-7005",
+   "target": "C",
+   "change_implemented": "Contract 0.14.0 fixtures, generator and checks. Contract unchanged.",
+   "commits": [
+    "b5b43fe9cf45922e87fab959fb1802036eee7c87"
+   ],
+   "changed_files": [
+    "backend/tests/test_batch1_contract_fixtures.py",
+    "backend/tests/fixtures/android_contract_0_14_0/"
+   ],
+   "regression_test_evidence": "3 tests; fixtures regenerated on integrated code with no diff; JVM decode of all 27 passes with the Android DTOs of 63bcb0e and 68cbe70 (not a device test)",
+   "verification_status": "REQUIRES ANDROID INTEGRATION",
+   "remaining_dependencies": [
+    "Android contract conformance test not run against 0.14.0"
+   ],
+   "android_requirements": [
+    "Add QuietAlternativeDto.primary_photo and show the credit",
+    "Re-pin to 0.14.0",
+    "consent_generation on main",
+    "Reuse the cached body on 304"
+   ]
+  },
+  {
+   "id": "FINDING-1501",
+   "target": "D",
+   "change_implemented": "Non-owners get a photo only while a public post shows it and the author grants community_sharing; delete/replace/detach remove unshared photos after commit; publish and revoke are serialised; user media is private, no-store; admin file view returns 404 for a deleted file.",
+   "commits": [
+    "2ea47c195d35deadba59643c2f55900c9dc28d7f",
+    "51170311d3d3f7e753f449171f105caa736f85f7"
+   ],
+   "changed_files": [
+    "backend/app/domains/media/service.py",
+    "backend/app/domains/media/router.py",
+    "backend/app/domains/engagement/router.py",
+    "backend/app/domains/discovery/local_awareness.py",
+    "backend/app/domains/users/service.py",
+    "backend/app/domains/admin/router.py",
+    "backend/tests/test_batch1_media.py",
+    "backend/tests/test_batch1_concurrency.py"
+   ],
+   "regression_test_evidence": "tests/test_batch1_media.py (14 passed), covering the ten mandatory cases",
+   "verification_status": "IMPLEMENTED AND VERIFIED",
+   "remaining_dependencies": [
+    "Copies cached under the old public, max-age=86400 header may persist up to 24 h; purge any CDN at deployment",
+    "Orphan-file and moderation-evidence retention need a product decision"
+   ],
+   "android_requirements": [
+    "Send the bearer token on ROVA /api/v1/media/ image requests (API origin only); needed before release"
+   ],
+   "followup": {
+    "summary": "Lock order in delete_footprint fixed (confirmed deadlock); discard reference check filtered by owner (indexed, no migration); moderation cannot approve or reject a removed photo (409 photo_removed).",
+    "details": "docs/engineering/status/BATCH1_FOLLOWUP.md",
+    "tests": [
+     "tests/test_batch1_concurrency.py::test_deleting_a_rewarded_footprint_while_its_photo_is_reused_does_not_deadlock",
+     "tests/test_batch1_media.py::test_moderation_cannot_resurrect_a_permanently_deleted_photo",
+     "tests/test_batch1_media.py::test_moderation_rejection_stays_reversible_and_separate_from_deletion"
+    ],
+    "full_suite": {
+     "passed": 744,
+     "failed": 0,
+     "skipped": 5,
+     "deselected": 2
     }
-  ]
+   }
+  },
+  {
+   "id": "FINDING-1001",
+   "target": "E",
+   "resolved_part": "500 error and readable history: implemented and verified",
+   "change_implemented": "Footprints and saved places of an inactive destination return a restricted historical summary instead of 500 or null. Points lookup is by footprint id. reassign_destination moves records to a merge survivor but has no caller yet.",
+   "commits": [
+    "f4181b7c0ab848061d3a3942fa035b1d17dfb0c7"
+   ],
+   "changed_files": [
+    "backend/app/domains/engagement/router.py",
+    "backend/app/domains/engagement/service.py",
+    "backend/tests/test_batch1_footprints.py"
+   ],
+   "regression_test_evidence": "tests/test_batch1_footprints.py (8 passed), including merge and wishlist uniqueness at function level",
+   "verification_status": "PARTIALLY IMPLEMENTED",
+   "remaining_dependencies": [
+    "Cloud 2 must call reassign_destination after a merge (CLOUD2_REQUIREMENTS_BATCH1.md)"
+   ],
+   "android_requirements": [
+    "Confirm the UI accepts a saved wishlist entry with null crowd and photo whose detail page returns 404"
+   ]
+  },
+  {
+   "id": "FINDING-1000",
+   "change_implemented": "Tests only.",
+   "commits": [
+    "b5b43fe9cf45922e87fab959fb1802036eee7c87"
+   ],
+   "changed_files": [
+    "backend/tests/test_batch1_reverify.py"
+   ],
+   "regression_test_evidence": "Wishlist, footprints, notifications and referrals walked to exhaustion with tied timestamps; 401 without a token",
+   "verification_status": "ALREADY RESOLVED AND REVERIFIED",
+   "remaining_dependencies": [],
+   "android_requirements": []
+  },
+  {
+   "id": "FINDING-1010",
+   "change_implemented": "Tests only.",
+   "commits": [
+    "b5b43fe9cf45922e87fab959fb1802036eee7c87"
+   ],
+   "changed_files": [
+    "backend/tests/test_batch1_reverify.py"
+   ],
+   "regression_test_evidence": "Invalid, logged-out and suspended callers on 3 paid routes: 0 provider calls, 0 ledger rows (fake provider)",
+   "verification_status": "ALREADY RESOLVED AND REVERIFIED",
+   "remaining_dependencies": [],
+   "android_requirements": []
+  },
+  {
+   "id": "FINDING-1011",
+   "change_implemented": "Tests only; the fix is already in the stack.",
+   "commits": [
+    "b5b43fe9cf45922e87fab959fb1802036eee7c87"
+   ],
+   "changed_files": [
+    "backend/tests/test_batch1_reverify.py"
+   ],
+   "regression_test_evidence": "Forged X-Forwarded-For does not reset the sign-in limit; test_forwarded_headers.py",
+   "verification_status": "IMPLEMENTED BUT PARTIALLY VERIFIED",
+   "remaining_dependencies": [
+    "Set FORWARDED_ALLOW_IPS to the real proxy addresses at deployment; not verifiable locally"
+   ],
+   "android_requirements": []
+  },
+  {
+   "id": "FINDING-2507",
+   "change_implemented": "Tests only.",
+   "commits": [
+    "b5b43fe9cf45922e87fab959fb1802036eee7c87"
+   ],
+   "changed_files": [
+    "backend/tests/test_batch1_reverify.py"
+   ],
+   "regression_test_evidence": "Routes using optional sign-in equal the 10 contract operations that declare it",
+   "verification_status": "ALREADY RESOLVED AND REVERIFIED",
+   "remaining_dependencies": [],
+   "android_requirements": []
+  },
+  {
+   "id": "FINDING-4506",
+   "change_implemented": "Database errors are logged without messages: PostgreSQL DETAIL text still reached tracebacks despite the stack's hide_parameters.",
+   "commits": [
+    "b5b43fe9cf45922e87fab959fb1802036eee7c87"
+   ],
+   "changed_files": [
+    "backend/app/core/middleware.py",
+    "backend/tests/test_batch1_reverify.py"
+   ],
+   "regression_test_evidence": "4 tests, all fail without the fix",
+   "verification_status": "IMPLEMENTED AND VERIFIED",
+   "remaining_dependencies": [
+    "PostgreSQL server log settings and the deployed log pipeline were not checked"
+   ],
+   "android_requirements": []
+  },
+  {
+   "id": "FINDING-4511",
+   "change_implemented": "Tests only.",
+   "commits": [
+    "b5b43fe9cf45922e87fab959fb1802036eee7c87"
+   ],
+   "changed_files": [
+    "backend/tests/test_batch1_reverify.py"
+   ],
+   "regression_test_evidence": "503 with Retry-After and X-Request-ID against a closed port; test_db_outage.py",
+   "verification_status": "ALREADY RESOLVED AND REVERIFIED",
+   "remaining_dependencies": [],
+   "android_requirements": []
+  }
+ ],
+ "full_suite_followup": {
+  "passed": 744,
+  "failed": 0,
+  "skipped": 5,
+  "deselected": 2,
+  "perf": "1 passed",
+  "note": "after Batch 1 follow-up"
+ }
 }

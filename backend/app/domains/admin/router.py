@@ -775,6 +775,13 @@ async def moderate_media(
     m = await session.get(MediaUpload, media_id, with_for_update=True)
     if m is None:
         raise not_found("photo")
+    if m.status == "removed":
+        # Owner direction (Batch 1): permanent deletion is final. Moderation cannot approve or reject a removed
+        # photo back into a state that `claim_for` or serving would accept; its file may already be gone.
+        # Rejection stays a separate, reversible moderation state.
+        if body.action == "remove":
+            return Ok()
+        raise conflict("photo_removed", "This photo was permanently removed and cannot be restored.")
     m.status = {"approve": "approved", "reject": "rejected", "remove": "removed"}[body.action]
     m.reviewed_at, m.reviewer_user_id = utcnow(), p.user_id
     audit.record(

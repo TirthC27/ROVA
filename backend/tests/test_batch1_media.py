@@ -358,3 +358,48 @@ async def test_moderator_view_of_a_deleted_photo_is_not_found(client, session):
 
     assert (await client.delete(f"/api/v1/footprints/{fp}", headers=u["headers"])).status_code == 204
     assert await _status(client, url, admin) == 404
+
+
+async def _moderate(client, admin, photo: str, action: str):
+    return await client.post(f"/api/v1/internal/admin/media/{photo}", json={"action": action}, headers=admin["headers"])
+
+
+async def test_moderation_cannot_resurrect_a_permanently_deleted_photo(client, session):
+    """Owner direction: deletion is final. Approve or reject must not bring a removed photo back."""
+    u, admin = await _author(client, "m-res"), await sign_in(client, "m-res-mod")
+    await f.make_role(session, admin["user"]["id"])
+    d = await f.destination(session, "Cola", *COLA)
+    photo, url = await _upload(client, u)
+    fp = await _footprint(client, u, d, photo)
+    assert (await client.delete(f"/api/v1/footprints/{fp}", headers=u["headers"])).status_code == 204
+
+    for action in ("approve", "reject"):
+        r = await _moderate(client, admin, photo, action)
+        assert r.status_code == 409, r.text
+        assert r.json()["code"] == "photo_removed"
+    assert (await _moderate(client, admin, photo, "remove")).status_code == 200  # repeating removal is harmless
+    status = await f.raw(session, "select status from media_uploads where id = :i", i=photo)
+    assert status[0][0] == "removed"
+    # Still not servable, and no new post can claim it.
+    assert await _status(client, url) == 404 and await _status(client, url, u) == 404
+    r = await client.post(
+        "/api/v1/footprints",
+        headers=u["headers"],
+        json={"destination_id": str(d), **_fix(), "share_with_community": False, "photo_upload_id": photo},
+    )
+    assert r.status_code == 422 and r.json()["code"] == "photo_unavailable"
+
+
+async def test_moderation_rejection_stays_reversible_and_separate_from_deletion(client, session):
+    u, admin = await _author(client, "m-rej"), await sign_in(client, "m-rej-mod")
+    await f.make_role(session, admin["user"]["id"])
+    d = await f.destination(session, "Cola", *COLA)
+    photo, url = await _upload(client, u)
+    await _footprint(client, u, d, photo)
+    path = await _file(session, photo)
+
+    assert (await _moderate(client, admin, photo, "reject")).status_code == 200
+    assert await _status(client, url) == 404
+    assert path.is_file()  # rejection hides the photo; it does not delete it
+    assert (await _moderate(client, admin, photo, "approve")).status_code == 200
+    assert await _status(client, url) == 200

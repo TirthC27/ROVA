@@ -181,9 +181,14 @@ async def discard(session: AsyncSession, upload_id: uuid.UUID | None, *, post_id
     m = await session.get(MediaUpload, upload_id, with_for_update=True, populate_existing=True)
     if m is None:
         return None
-    for model in (Footprint, LocalAwarenessReport):
+    # Only the owner can attach an upload (`claim_for`), so every other reference is the owner's own post. Filtering
+    # on the owner uses the indexed user columns instead of scanning both tables while the upload row is locked
+    # (photo_upload_id has no index; measured in docs/engineering/status/BATCH1_FOLLOWUP.md).
+    for model, author in ((Footprint, Footprint.user_id), (LocalAwarenessReport, LocalAwarenessReport.author_user_id)):
         other = await session.scalar(
-            select(model.id).where(model.photo_upload_id == upload_id, model.id != post_id).limit(1)
+            select(model.id)
+            .where(author == m.owner_user_id, model.photo_upload_id == upload_id, model.id != post_id)
+            .limit(1)
         )
         if other is not None:
             return None
