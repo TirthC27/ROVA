@@ -24,6 +24,7 @@ from app.core.db import get_session, utcnow
 from app.core.errors import forbidden, plus_required, unauthorized
 from app.core.models import ServiceApiKey
 from app.core.security import decode_access_token, sha256
+from app.domains.users.lifecycle import access_error
 from app.domains.users.models import AuthSession, User, UserRole
 
 bearer = HTTPBearer(
@@ -70,8 +71,8 @@ async def _principal_from_token(session: AsyncSession, token: str) -> Principal:
     ).first()
     if row is None or row.revoked_at is not None:
         raise unauthorized("session_revoked", "This session has ended. Please sign in again.")
-    if row.status != "active":
-        raise forbidden("account_suspended", "This account is suspended.")
+    if (error := access_error(row.status)) is not None:
+        raise error
     return Principal(user_id=uid, session_id=sid, roles=set(row.roles or ()))
 
 

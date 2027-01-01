@@ -51,7 +51,7 @@ import httpx  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
 from app.core import ratelimit, refcache  # noqa: E402
-from app.core.db import dispose_engine, get_sessionmaker  # noqa: E402
+from app.core.db import dispose_engine, get_sessionmaker, set_clock  # noqa: E402
 from app.domains.auth import google  # noqa: E402
 from app.domains.discovery import service as discovery_service  # noqa: E402
 
@@ -156,6 +156,7 @@ async def clean_db() -> AsyncIterator[None]:
     refcache.cache.reset()  # tables are truncated between tests
     discovery_service.reset_search_cache()
     yield
+    set_clock(None)
     refcache.cache.reset()
     discovery_service.reset_search_cache()
     async with get_sessionmaker()() as s:

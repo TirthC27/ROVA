@@ -14,6 +14,7 @@ from app.core.errors import unauthorized
 from app.core.security import issue_access_token, new_opaque_token, sha256
 from app.domains.auth.google import GoogleIdentity
 from app.domains.auth.schemas import TokenPair
+from app.domains.users.lifecycle import access_error
 from app.domains.users.models import AuthIdentity, AuthSession, RefreshToken, UsedIdToken, User
 from app.domains.users.service import ensure_preferences
 
@@ -109,8 +110,8 @@ async def rotate_refresh(session: AsyncSession, refresh_token: str, request_id: 
     if rt.expires_at <= now:
         raise invalid
     user_status = await session.scalar(select(User.status).where(User.id == sess.user_id))
-    if user_status != "active":
-        raise unauthorized("account_suspended", "This account is suspended.")
+    if (error := access_error(user_status)) is not None:
+        raise unauthorized(error.code, error.message)
     rt.used_at = now
     sess.last_used_at = now
     access, access_exp = issue_access_token(sess.user_id, sess.id)

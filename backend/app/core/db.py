@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import time
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from datetime import UTC, datetime
 
 from sqlalchemy import DateTime, MetaData, event, func, text
@@ -40,8 +40,18 @@ def created_at_col() -> Mapped[datetime]:
     return mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
+_clock: Callable[[], datetime] | None = None
+
+
 def utcnow() -> datetime:
-    return datetime.now(UTC)
+    return datetime.now(UTC) if _clock is None else _clock()
+
+
+def set_clock(clock: Callable[[], datetime] | None) -> None:
+    """Test hook: control `utcnow()`. Database `now()` defaults are not affected, so write a timestamp explicitly
+    when it will be compared with this clock."""
+    global _clock
+    _clock = clock
 
 
 _engine: AsyncEngine | None = None

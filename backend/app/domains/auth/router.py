@@ -8,6 +8,7 @@ from app.core.ratelimit import Limit, by_ip
 from app.domains.auth import service
 from app.domains.auth.google import verify_google_id_token
 from app.domains.auth.schemas import GoogleSignInRequest, RefreshRequest, SignInResponse, TokenPair
+from app.domains.users import lifecycle
 from app.domains.users.service import build_me
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -28,6 +29,7 @@ async def sign_in_with_google(body: GoogleSignInRequest, session: DB, request: R
     ident = await verify_google_id_token(body.id_token)
     await service.consume_id_token(session, body.id_token, ident.expires_at)
     user_id, is_new = await service.upsert_google_user(session, ident)
+    await lifecycle.ensure_can_sign_in(session, user_id)
     tokens = await service.create_session(session, user_id, body.device_label)
     me = await build_me(session, user_id)
     await session.commit()

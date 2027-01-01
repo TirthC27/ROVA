@@ -39,7 +39,8 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
     __table_args__ = (
-        CheckConstraint("status in ('active','suspended')", name="status"),
+        # Values and meaning: app/domains/users/lifecycle.py.
+        CheckConstraint("status in ('active','suspended','pending_deletion','deleting')", name="status"),
         CheckConstraint("market is null or market in ('IN','INTL')", name="market"),
     )
 
