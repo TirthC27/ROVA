@@ -15,8 +15,9 @@ import pytest
 from sqlalchemy import text
 
 from app.core.db import get_sessionmaker
-from app.domains.discovery.venues.global_processing import validate, writers
+from app.domains.discovery.venues.global_processing import pipeline, validate, writers
 from tests.conftest import TEST_DB
+from tests.global_processing.factory import make_record
 
 SCHEMA = "lead_integration"
 BACKEND = Path(__file__).resolve().parents[2]
@@ -155,6 +156,10 @@ async def test_single_command_end_to_end(catalogue, tmp_path):
     results = json.loads((out / "06_REPORTS/QUALITY_VALIDATION_RESULTS.json").read_text())
     assert checked.returncode == 0 and results["passed"], results
     assert results["sample_records"] and results["assertion_violations"] == {}
+
+
+def test_a_name_made_of_stopwords_keeps_a_matching_key():
+    assert pipeline.process_chunk([make_record(name="The")], {}, {})["master"][0]["normalised_name"] == "the"
 
 
 def test_validation_catches_overrides_and_destructive_names():

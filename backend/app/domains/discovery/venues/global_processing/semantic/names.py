@@ -150,7 +150,9 @@ def check(r: InputRecord) -> NameCheck:
     if not found or found[0].action == Action.NONE:
         scripted = f"scripts:{','.join(scripts)}"
         found.insert(0, finding(r, Dimension.NAME, "ok", "name.ok", "destinations.name", scripted, Confidence.MEDIUM))
-    key = name_key(value.replace("\u200c", "").replace("\u200d", ""), venue_rules().stopwords) if value else None
+    joined = value.replace("\u200c", "").replace("\u200d", "")
+    # A name made only of stopwords keeps its words: an empty key would lose it.
+    key = (name_key(joined, venue_rules().stopwords) or name_key(joined, frozenset())) if value else None
     return NameCheck(key, proposed, ordered, scripts, folded, found)
 
 
