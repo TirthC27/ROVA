@@ -432,10 +432,10 @@ async def community(
         select(FootprintRow)
         .join(Destination, Destination.id == FootprintRow.destination_id)
         .where(
+            ~user_has_status(FootprintRow.user_id, *DELETION_STATES),
             FootprintRow.visibility == "community",
             FootprintRow.moderation_status == "visible",
             Destination.status == "active",
-            ~user_has_status(FootprintRow.user_id, *DELETION_STATES),
         )
     )
     if destination_id:
