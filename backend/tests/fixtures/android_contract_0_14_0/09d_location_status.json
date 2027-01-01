@@ -1,0 +1,28 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/me/location-authorization",
+  "request": {
+    "path": "/api/v1/me/location-authorization",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": null
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "status": "granted",
+    "disclosure_version": "test-location-v1",
+    "required_disclosure_version": "test-location-v1",
+    "purposes": [
+      "nearby_discovery",
+      "crowd_intelligence"
+    ],
+    "crowd_contribution_active": true,
+    "updated_at": "2027-01-01T01:00:00.000000Z",
+    "adult_confirmed": true,
+    "consent_generation": 2
+  }
+}
