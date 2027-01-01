@@ -214,6 +214,8 @@ class Settings(BaseSettings):
     creator_capacity: int = 100
     referral_window_days: int = 14
     creator_trip_threshold: int = 2500
+    # Origin of shareable referral links (<origin>/r/<code>). The website and Android App Links must serve this path.
+    referral_link_base_url: str = Field(default="https://its-rova.app", pattern=r"^https://[^\s?#]+$")
 
     # --- Destination ingestion (owner must approve the source first; BLOCKERS.md B-08) ---------------
     wikidata_ingestion_enabled: bool = False

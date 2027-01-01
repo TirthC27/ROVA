@@ -111,6 +111,9 @@ class CreatorMe(ApiModel):
 
 class ReferralApply(ApiModel):
     code: str = Field(min_length=6, max_length=24, pattern=r"^[A-Za-z0-9-]+$")
+    source: Literal["manual", "install"] = Field(
+        default="manual", description="`install` when the code came from an App Link or Play Install Referrer."
+    )
 
 
 class ReferralApplied(ApiModel):
@@ -128,6 +131,7 @@ class ReferralItem(ApiModel):
 
 class ReferralStats(ApiModel):
     referral_code: str
+    referral_link: str = Field(description="Shareable link carrying the code.")
     joined: int
     subscribed: int = Field(description="Referred users with a verified paid conversion (not reversed).")
     active_paying_subscribers: int
@@ -311,9 +315,13 @@ async def withdraw(application_id: uuid.UUID, p: CurrentUser, session: DB) -> Ap
 )
 async def apply_referral(body: ReferralApply, p: CurrentUser, session: DB) -> ReferralApplied:
     """Allowed once, within the referral window after sign-up, before any paid purchase. Creators cannot use
-    codes. The creator earns 10 points only when this account makes a verified paid purchase."""
+    codes. The creator earns 10 points only when this account makes a verified paid purchase.
+
+    A confirmed referral is never replaced: a repeated submission answers 409 `referral_already_applied`, which a
+    client retrying after a lost response should treat as done. Also the way to submit the user's choice after
+    registration reported a `conflict` between the typed and the link code."""
     await enforce(Limit("referral_apply", 5, 86_400), str(p.user_id))
-    attr = await service.attach_referral(session, p.user_id, body.code)
+    attr = await service.attach_referral(session, p.user_id, body.code, source=body.source)
     await session.commit()
     return ReferralApplied(status="joined", attributed_at=attr.attributed_at)
 
@@ -362,6 +370,7 @@ async def referrals(
         nxt = encode_cursor({"t": rows[-1].attributed_at.isoformat(), "id": str(rows[-1].id)})
     return ReferralStats(
         referral_code=c.referral_code,
+        referral_link=service.referral_link(c.referral_code),
         joined=sum(counts.values()),
         subscribed=int(counts.get("converted", 0)),
         active_paying_subscribers=await service.active_paying_subscribers(session, c.id),

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import re
 import uuid
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -321,7 +322,9 @@ async def test_approval_grants_complimentary_plus_and_admin_gate(client, session
         await client.get("/api/v1/internal/admin/creators/applications", headers=nobody["headers"])
     ).status_code == 403
     u, me = await _approved_creator(client, session, "creatorone")
-    assert me["creator"]["referral_code"] == "ROVA-CREATORONE" and me["creator"]["plus_included"] is True
+    code = me["creator"]["referral_code"]
+    assert re.fullmatch(r"ROVA-[2-9A-HJKMNP-Z]{6}", code) and "CREATOR" not in code  # no personal data
+    assert me["creator"]["plus_included"] is True
     ent = (await client.get("/api/v1/entitlements", headers=u["headers"])).json()
     assert ent["tier"] == "plus" and ent["entitlements"][0]["source"] == "creator_grant"
 
