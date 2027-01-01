@@ -37,6 +37,7 @@ from app.domains.discovery.venues.global_processing import (
     identity,
     pipeline,
     precedence,
+    reports,
     schema,
     spatial,
     versioning,
@@ -65,6 +66,7 @@ class RunOptions:
     # Incremental runs (spec 35): an earlier full output whose other rows are carried into this one.
     previous_output: Path | None = None
     removed_ids: tuple[str, ...] = ()
+    launch_shortlist: Path | None = None  # private CSV (catalogue_id column) summarised in the reports
 
 
 def fingerprint(record: InputRecord) -> str:
@@ -172,19 +174,17 @@ def default_run_id(snapshot_id: str) -> str:
 
 async def _claim_schema(engine: AsyncEngine, name: str, snapshot_id: str) -> None:
     """The analytical tables are reused on resume, so a schema holds the results of one input and version only."""
-    state = (snapshot_id, versioning.rule_version(), versioning.code_version())
+    state = (snapshot_id, versioning.spatial_version())
     async with engine.begin() as conn:
         await conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {name}"))
-        columns = "snapshot_id text, rule_version text, code_version text"
+        columns = "snapshot_id text, spatial_version text"
         await conn.execute(text(f"CREATE TABLE IF NOT EXISTS {name}.run_state ({columns})"))
         stored = (await conn.execute(text(f"SELECT * FROM {name}.run_state"))).first()
         if stored is None:
-            await conn.execute(
-                text(f"INSERT INTO {name}.run_state VALUES (:s, :r, :c)"), dict(zip("src", state, strict=True))
-            )
+            await conn.execute(text(f"INSERT INTO {name}.run_state VALUES (:s, :v)"), {"s": snapshot_id, "v": state[1]})
         elif tuple(stored) != state:
             raise checkpoint.StaleCheckpoint(
-                f"schema {name} holds results of another input, rule or code version; use a new schema"
+                f"schema {name} holds results of another input or spatial version; use a new schema"
             )
 
 
@@ -442,6 +442,8 @@ async def run(options: RunOptions, progress: Callable[[str], None] = print, publ
             scope = None if options.previous_output else countries
             if scope is None and options.limit_ids is not None and not options.previous_output:
                 scope = tuple(sorted({p.country_code for p in partitions}))
+            if scope is not None and set(scope) >= set(snap.by_country):
+                scope = None  # every country: the same spatial tables as a full run
             progress("spatial: catalogue-wide checks")
             stats["spatial"] = await spatial.build(engine, options.schema, scope, progress)
 
@@ -477,6 +479,8 @@ async def run(options: RunOptions, progress: Callable[[str], None] = print, publ
             "complete": master_rows == expected_rows and not cp.failed and not publish_failures,
         }
         writers.write_json(directory / MANIFEST, manifest)
+        if "master" in files:
+            reports.write(directory, manifest, options.launch_shortlist)
         if not manifest["complete"]:
             progress(f"INCOMPLETE: {master_rows}/{expected_rows} rows; see 07_RECOVERY/RESUME.md")
         return manifest

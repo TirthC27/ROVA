@@ -58,7 +58,7 @@ class Builder:
     async def prepare(self) -> None:
         async with self.engine.begin() as conn:
             source = (await conn.execute(text(sql.SOURCE_SIGNATURE))).scalar_one()
-            signature = json.dumps([versioning.rule_version(), versioning.code_version(), self.countries, source])
+            signature = json.dumps([versioning.spatial_version(), self.countries, source])
             for statement in sql.TABLES.format(s=self.s).split(";"):
                 await conn.execute(text(statement))
             old = (

@@ -24,6 +24,15 @@ def rule_version() -> str:
 
 
 @lru_cache
+def spatial_version() -> str:
+    """Digest of what the spatial tables depend on, so that a change to the per-record rules does not force the
+    catalogue-wide spatial build (about half an hour) to run again."""
+    own = [PACKAGE / n for n in ("assessment.py", "results.py", "guard.py", "config/spatial.yaml")]
+    reused = [PACKAGE.parent / n for n in ("classify.py", "config.py", "duplicates.py", "geo_validation.py")]
+    return "sp-" + _digest([*(PACKAGE / "spatial").glob("*.py"), *own, *reused, VENUE_RULES], PACKAGE.parent)
+
+
+@lru_cache
 def code_version() -> str:
     """Digest of the processing code and of the venue modules it reuses."""
     reused = [PACKAGE.parent / n for n in ("classify.py", "config.py", "duplicates.py", "geo_validation.py")]
