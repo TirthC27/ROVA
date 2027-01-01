@@ -4,6 +4,9 @@ With `ROVA_PUBLICATION_FILTER_ENABLED` off (the default) eligibility is `status 
 destination also needs a `destination_publication` row with status `published`; a destination without a row is not
 published, so records added by a catalogue refresh stay private. Every public read path uses `eligible()` (ORM) or
 `eligible_sql()` (raw SQL). Administration reads do not.
+
+A record the curation import created is active only while published (B1-02), so that withdrawing it also hides it
+when the filter is off. `set_status` keeps that for every caller.
 """
 
 from __future__ import annotations
@@ -12,13 +15,14 @@ import uuid
 from collections.abc import Iterable
 from enum import StrEnum
 
-from sqlalchemy import ColumnElement, and_, exists, select
+from sqlalchemy import ColumnElement, and_, exists, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import utcnow
 from app.domains.discovery.models import Destination, DestinationPublication
 from app.domains.discovery.venues import hygiene
+from app.domains.discovery.venues.curation_contract import EDITORIAL_SOURCE
 
 
 class PublicationStatus(StrEnum):
@@ -82,27 +86,60 @@ async def is_eligible(session: AsyncSession, destination_id: uuid.UUID) -> bool:
     return bool(await eligible_ids(session, [destination_id]))
 
 
+async def follows_publication(session: AsyncSession, destination_id: uuid.UUID, status: str) -> bool:
+    """True when this is a record the curation import created, it is `status` with no source reason, and so its status
+    may follow its publication. An active one that a refresh has since linked to OSM is also a catalogue venue and is
+    not hidden."""
+    sql = (
+        "SELECT 1 FROM destinations d JOIN data_sources s ON s.id = d.source_id WHERE d.id = :i "
+        "AND s.key = :k AND d.status = :s AND d.inactive_reason IS NULL"
+    )
+    if status == "active":
+        sql += " AND NOT EXISTS (SELECT 1 FROM destination_osm_refs r WHERE r.destination_id = d.id)"
+    return bool(await session.scalar(text(sql), {"i": destination_id, "k": EDITORIAL_SOURCE, "s": status}))
+
+
+async def _set_destination_status(session: AsyncSession, destination_id: uuid.UUID, status: str) -> None:
+    await session.execute(update(Destination).where(Destination.id == destination_id).values(status=status))
+
+
 async def set_status(
     session: AsyncSession, destination_id: uuid.UUID, status: PublicationStatus, actor: str
 ) -> DestinationPublication:
     """Create or change the publication record. The caller owns the transaction (no commit here).
 
     Publishing needs an active destination, a recorded content review (`reviewed_by`, `reviewed_at`) and no hygiene
-    blockers; otherwise `PublicationError` is raised and nothing changes."""
+    blockers; otherwise `PublicationError` is raised and nothing changes.
+
+    Unpublishing or rejecting a record the curation import created also deactivates it, and publishing it again
+    reactivates it (its first publication goes through the import)."""
     status = PublicationStatus(status)
     dest_status = await session.scalar(select(Destination.status).where(Destination.id == destination_id))
     if dest_status is None:
         raise PublicationError([hygiene.Blocker("destination_not_found", str(destination_id))])
     row = await session.get(DestinationPublication, destination_id, with_for_update=True)
     if status == PublicationStatus.PUBLISHED:
+        reactivated = (
+            row is not None
+            and row.published_at is not None
+            and await follows_publication(session, destination_id, "inactive")
+        )
+        if reactivated:  # before the blockers: the identity and duplicate checks expect an active record
+            await _set_destination_status(session, destination_id, "active")
         blockers = []
-        if dest_status != "active":
+        if dest_status != "active" and not reactivated:
             blockers.append(hygiene.Blocker("destination_inactive", "only an active destination can be published"))
         if row is None or not row.reviewed_by or row.reviewed_at is None:
             blockers.append(hygiene.Blocker("not_reviewed", "reviewed_by and reviewed_at are required"))
         blockers += await hygiene.publication_blockers(session, destination_id)
         if blockers:
+            if reactivated:
+                await _set_destination_status(session, destination_id, "inactive")
             raise PublicationError(blockers)
+    elif status in (PublicationStatus.UNPUBLISHED, PublicationStatus.REJECTED) and await follows_publication(
+        session, destination_id, "active"
+    ):
+        await _set_destination_status(session, destination_id, "inactive")
     if row is None:
         row = DestinationPublication(destination_id=destination_id)
         session.add(row)

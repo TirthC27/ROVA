@@ -85,6 +85,39 @@ async def test_withdrawing_outside_the_import_hides_an_import_created_record(
     assert (await client.get(f"/api/v1/destinations/{ident}")).status_code == 404
 
 
+async def test_the_operator_tool_can_republish_an_import_created_record(
+    client: httpx.AsyncClient,
+    session,  # noqa: ANN001
+    tmp_path,  # noqa: ANN001
+) -> None:
+    """The other half of B1-02: withdrawal deactivates the record, so publishing it again must reactivate it. A draft
+    that was never published still goes through the import, and a refused publication leaves the record inactive."""
+    ident = await create(tmp_path, "SYN-DEF-5", "Synthetic Terrace")
+    await approve(ident)
+    async with get_sessionmaker()() as s:
+        with pytest.raises(publication.PublicationError, match="destination_inactive"):
+            await publication.set_status(s, ident, publication.PublicationStatus.PUBLISHED, "pilot-editor")
+    result = await run(sheet(publish_row("SYN-DEF-5", "Synthetic Terrace", "published")), tmp_path / "recovery")
+    assert result["status"] == "applied", result
+
+    async def change(status: publication.PublicationStatus) -> None:
+        async with get_sessionmaker()() as s:
+            await publication.set_status(s, ident, status, "pilot-editor")
+            await s.commit()
+
+    await change(publication.PublicationStatus.UNPUBLISHED)
+    async with get_sessionmaker()() as s:
+        await review.record_review(s, ident, "pilot-editor", suitability="not_visitor")
+        await s.commit()
+    with pytest.raises(publication.PublicationError, match="not_visitor"):
+        await change(publication.PublicationStatus.PUBLISHED)
+    await session.rollback()
+    assert await f.raw(session, "SELECT status FROM destinations WHERE id = :i", i=ident) == [("inactive",)]
+    await approve(ident)
+    await change(publication.PublicationStatus.PUBLISHED)
+    assert (await client.get(f"/api/v1/destinations/{ident}")).status_code == 200
+
+
 async def test_a_pending_duplicate_pair_with_an_unpublished_draft_blocks_publication(session, tmp_path) -> None:  # noqa: ANN001
     """venues/hygiene.py `_duplicate_blockers` skips a pair whose other record is not active. Records the import
     created are inactive until published, so one of two drafts listed as duplicates publishes with no decision."""

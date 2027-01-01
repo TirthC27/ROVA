@@ -11,12 +11,14 @@ import uuid
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import or_, select, text
+from sqlalchemy import and_, or_, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.models import DataSource
 from app.domains.discovery.models import Destination, DestinationDuplicateReview, DestinationPublication
 from app.domains.discovery.venues import duplicates
+from app.domains.discovery.venues.curation_contract import EDITORIAL_SOURCE
 from app.domains.discovery.venues.geo_validation import (
     Blocker,
     category_problems,
@@ -58,6 +60,12 @@ _SUITABILITY_BLOCKERS = {
     VisitorSuitability.NOT_VISITOR: Blocker("not_visitor", "reviewed as not a visitor destination"),
     VisitorSuitability.PRIVATE_RESIDENCE: Blocker("private_residence", "reviewed as a private residence"),
 }
+# A deactivated counterpart no longer competes. A record the curation import created is inactive while unpublished and
+# still does: it can be published (needs the `DataSource` join).
+_CAN_BE_PUBLIC = or_(
+    Destination.status == "active",
+    and_(Destination.inactive_reason.is_(None), DataSource.key == EDITORIAL_SOURCE),
+)
 _POINT_SQL = text(
     "SELECT ST_Y(CAST(location AS geometry)), ST_X(CAST(location AS geometry)) FROM destinations WHERE id = :id"
 )
@@ -78,7 +86,11 @@ async def _duplicate_blockers(session: AsyncSession, destination_id: uuid.UUID) 
     for review in reviews:
         other = review.destination_b if review.destination_a == destination_id else review.destination_a
         recorded.add(other)
-        if await session.scalar(select(Destination.status).where(Destination.id == other)) != "active":
+        if not await session.scalar(
+            select(Destination.id)
+            .outerjoin(DataSource, DataSource.id == Destination.source_id)
+            .where(Destination.id == other, _CAN_BE_PUBLIC)
+        ):
             continue
         if review.state == DuplicateState.PENDING:
             # A proposed sub-feature must be decided before it is published; its parent may go ahead.

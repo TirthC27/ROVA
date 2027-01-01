@@ -151,11 +151,11 @@ async def besttime_proactive_live(session: AsyncSession, _: dict[str, Any]) -> N
     from app.domains.crowds.besttime.models import BestTimeMapping
 
     for venue_id in await bt.proactive_candidates(session):
-        mapped = select(BestTimeMapping.destination_id).where(BestTimeMapping.besttime_venue_id == venue_id)
-        if publication.publication_filter_enabled():  # several destinations may share a venue: take a published one
-            mapped = mapped.where(
-                BestTimeMapping.destination_id.in_(select(Destination.id).where(publication.eligible()))
-            )
+        mapped = select(BestTimeMapping.destination_id).where(
+            BestTimeMapping.besttime_venue_id == venue_id,
+            # Several destinations may share a venue: take one the API serves.
+            BestTimeMapping.destination_id.in_(select(Destination.id).where(publication.eligible())),
+        )
         dest_id = await session.scalar(mapped.limit(1))
         dest = await session.get(Destination, dest_id) if dest_id else None
         if dest is None:

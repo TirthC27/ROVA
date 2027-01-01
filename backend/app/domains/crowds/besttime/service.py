@@ -402,14 +402,17 @@ async def single_flight(
 ) -> tuple[str, bool]:
     """Run `run()` at most once per key across processes. Returns (result, deduplicated).
 
-    Followers in this process await the leader's future. Followers in other processes wait until the leader's
-    `besttime_inflight` marker disappears (finished) or expires (crashed), up to the configured wait, then read the
-    cache; they never call the provider themselves for that key while the marker is live."""
+    Followers in this process await the leader's future. A result that concerns only the leader (`request_limited`) is
+    not shared: a follower then runs the lookup under its own allowance. Followers in other processes wait until the
+    leader's `besttime_inflight` marker disappears (finished) or expires (crashed), up to the configured wait, then read
+    the cache; they never call the provider themselves for that key while the marker is live."""
     s = get_settings()
-    fut = _local.get(key)
-    if fut is not None:
-        await credits.count(session, op, "deduplicated")
-        return await asyncio.shield(fut), True
+    while (fut := _local.get(key)) is not None:
+        await _end_tx(session)  # a waiting follower holds no pooled connection (the leader may need it)
+        shared = await asyncio.shield(fut)
+        if shared != "request_limited":
+            await credits.count(session, op, "deduplicated")
+            return shared, True
     fut = asyncio.get_running_loop().create_future()
     _local[key] = fut
     try:
@@ -1397,10 +1400,8 @@ async def proactive_candidates(session: AsyncSession, now: datetime | None = Non
         return []
     now = now or utcnow()
     since = now.date() - timedelta(days=7)
-    published = ()
-    if publication.publication_filter_enabled():
-        # Demand recorded for a destination that was withdrawn since must not be paid for.
-        published = (BestTimeMapping.destination_id.in_(select(Destination.id).where(publication.eligible())),)
+    # Demand recorded for a destination that was deactivated or withdrawn since must not be paid for.
+    served = BestTimeMapping.destination_id.in_(select(Destination.id).where(publication.eligible()))
     rows = (
         (
             await session.execute(
@@ -1408,7 +1409,7 @@ async def proactive_candidates(session: AsyncSession, now: datetime | None = Non
                 .join(BestTimeMapping, BestTimeMapping.besttime_venue_id == BestTimeVenue.venue_id)
                 .join(BestTimeDemand, BestTimeDemand.destination_id == BestTimeMapping.destination_id)
                 .where(
-                    *published,
+                    served,
                     BestTimeMapping.state == "matched",
                     BestTimeDemand.day > since,
                     (BestTimeVenue.live_valid_until.is_(None)) | (BestTimeVenue.live_valid_until <= now),

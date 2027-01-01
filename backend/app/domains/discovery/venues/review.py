@@ -1,6 +1,6 @@
 """A person's decisions on duplicate pairs, visitor suitability and the geographic check (T05). Each call is audited;
-the caller owns the transaction. A decision may withdraw a publication (reversible); it never merges, deactivates or
-deletes a destination."""
+the caller owns the transaction. A decision may withdraw a publication (reversible), which deactivates a record the
+curation import created; it never merges or deletes a destination."""
 
 from __future__ import annotations
 

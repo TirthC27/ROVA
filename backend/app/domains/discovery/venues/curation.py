@@ -1004,22 +1004,17 @@ class _Writer:
 
     async def publish(self, row: Row, dest: uuid.UUID, target: str) -> None:
         before = await _snapshot(self.session, "destination_publication", dest, lock=True)
-        if before["status"] != target:
-            await self._change_status(row, dest, before, target)
-        # Also when the status already matches: a record withdrawn outside an import can still be active.
+        # Before `set_status`, which would deactivate the record without recording it for rollback. Also when the
+        # publication status already matches: such a record can still be active.
         if target in (PublicationStatus.UNPUBLISHED, PublicationStatus.REJECTED):
             await self._set_own_status(row, dest, "active", "inactive")
+        if before["status"] != target:
+            await self._change_status(row, dest, before, target)
 
     async def _set_own_status(self, row: Row, dest: uuid.UUID, old: str, new: str) -> None:
         """A record this import created is active only while published: with the publication filter off, an active
-        record is public. One that a refresh has since linked to OSM is also a catalogue venue and is not hidden."""
-        sql = (
-            "SELECT 1 FROM destinations d JOIN data_sources s ON s.id = d.source_id WHERE d.id = :i "
-            "AND s.key = :k AND d.status = :old AND d.inactive_reason IS NULL"
-        )
-        if new == "inactive":
-            sql += " AND NOT EXISTS (SELECT 1 FROM destination_osm_refs r WHERE r.destination_id = d.id)"
-        if await _scalar(self.session, sql, i=dest, k=EDITORIAL_SOURCE, old=old):
+        record is public."""
+        if await publication.follows_publication(self.session, dest, old):
             await self.update(row, "destinations", dest, {"status": new})
 
     async def _change_status(self, row: Row, dest: uuid.UUID, before: dict[str, Any], target: str) -> None:
@@ -1462,6 +1457,8 @@ async def _restore(session: AsyncSession, change: Any, created: set[uuid.UUID], 
             await publication.set_status(session, key, PublicationStatus.PUBLISHED, actor)
         except PublicationError as exc:
             return [f"status ({'; '.join(b.code for b in exc.blockers)})"]
+        # `set_status` stamps new times and this actor; a rollback puts the recorded publication back.
+        values |= {c: pre[c] for c in ("published_at", "unpublished_at", "status_changed_by")}
     if values:
         await _sql_update(session, table, key, values)
     return []

@@ -635,8 +635,12 @@ async def test_withdrawal_repairs_an_active_draft_but_not_a_catalogue_venue(sess
     recovery = tmp_path / "r"
     publish = sheet(new_record(publication_status="published"))
     ident = uuid.UUID((await run(publish, recovery))["rows"][0]["destination_id"])
-    # Withdrawn without the import: the record stays active until a withdrawal row is applied.
+    # Withdrawn without the import, which deactivates it too (B1-02).
     await publication.set_status(session, ident, publication.PublicationStatus.UNPUBLISHED, "OPS")
+    await session.commit()
+    assert (await one(session, ident))["status"] == "inactive"
+    # A record withdrawn before that correction is still active until a withdrawal row is applied.
+    await f.raw(session, "UPDATE destinations SET status = 'active' WHERE id = :d", d=ident)
     await session.commit()
     withdraw = sheet(new_record(publication_status="unpublished"))
     assert (await run(withdraw, recovery))["status"] == "applied"

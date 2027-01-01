@@ -11,8 +11,9 @@
 
 Writes to the database in ROVA_DATABASE_URL, one transaction per command: every id succeeds or nothing changes. Each
 change is recorded in audit_events. `--actor` is a role or initials, never contact data. Publication only affects the
-API when ROVA_PUBLICATION_FILTER_ENABLED is on. A review with any suitability other than public_visitor withdraws a
-published record ("withdrawn": true). Output is JSON.
+API when ROVA_PUBLICATION_FILTER_ENABLED is on, except for records the curation import created: unpublish and reject
+deactivate them and publish reactivates them, so they are public only while published. A review with any suitability
+other than public_visitor withdraws a published record ("withdrawn": true). Output is JSON.
 """
 
 from __future__ import annotations
