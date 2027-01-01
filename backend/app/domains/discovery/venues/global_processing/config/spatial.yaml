@@ -1,2 +1,56 @@
-# Lane C: spatial rules (spec 19-22). Duplicate distances come from ../config/venue_rules.yaml `dedup`.
-version: 1
+# Lane C: spatial rules (spec 19-22). Duplicate distances come from ../config/venue_rules.yaml `dedup` and
+# ../duplicates.py (REVIEW_RADIUS_M, SIMILAR_SPELLING_RATIO); coastal tolerance from ../geo_validation.py.
+version: 2
+
+geography:
+  low_precision_decimals: 3       # both axes with at most this many decimals (about 110 m); information only
+  max_area_m2: 1.8e13             # larger than any country: the stored area cannot be right
+  small_area_m2: 10               # venue_rules.yaml boundary.min_area_m2
+
+duplicates:
+  # A full name key carried by this many destinations is a common or chain name. Such a pair is only `likely` within
+  # point_merge_radius_m and is not a candidate beyond cross_source_radius_m. Basis: "no groups from names alone"
+  # (spec 21); not statistically validated.
+  common_name_min_count: 5
+  # Trigram prefilter before the exact SequenceMatcher test (0.85). Deliberately loose so it only drops pairs.
+  trigram_prefilter: 0.4
+  website_max_uses: 3             # a website on more destinations is a brand or authority site, not identity evidence
+  max_candidates_per_destination: 20   # strongest kept; protects large overlapping geometries
+  shared_source_max_group: 10     # larger groups of identical refs or geometry are reported as issues only
+
+parent_child:
+  edge_tolerance_m: 30            # gates and access points mapped on the wall of the parent
+  # parent category -> child categories suggested by containment alone ("*" = any). Other contained venues need a
+  # shared specific name token. A parent must have a strictly larger area, so no cycle can form.
+  rules:
+    shopping_mall: ["*"]
+    theme_park: ["*"]
+    zoo: ["*"]
+    water_park: ["*"]
+    fort: [monument, landmark, historic_site, heritage_site, archaeological_site, religious_site, museum, viewpoint, tourist_attraction]
+    castle: [monument, landmark, historic_site, heritage_site, museum, art_gallery, viewpoint, garden]
+    museum: [museum, art_gallery]
+    beach: [viewpoint]
+    garden: [monument, landmark]
+    park: [monument, landmark, garden, viewpoint, picnic_site]
+    religious_site: [religious_site, monument]
+    tourist_attraction: [monument, museum, art_gallery, viewpoint]
+
+geofence:
+  # Estimated radius for point-only destinations of compact types only. Basis: equivalent radius of the 90th
+  # percentile mapped footprint of the same category in catalogue-2026-12-26, plus 50 m positioning error.
+  # An estimate, never a measured perimeter. Every other type without a usable boundary needs review.
+  estimated_radius_m:
+    museum: 90
+    art_gallery: 70
+    cultural_attraction: 85
+    aquarium: 100
+    monument: 70
+    landmark: 60
+    observation_deck: 55
+    viewpoint: 65
+  # A mapped polygon of these types is an area or a natural feature, not a visitor perimeter.
+  boundary_not_perimeter: [national_park, nature_reserve, island, lake, bay, valley, mountain_peak, mountain_pass,
+    shopping_district, natural_attraction, hill_station, river, forest, village, waterfall, cave, recreation_area]
+  # Boundary flags that make the stored geometry unusable for presence detection.
+  untrusted_flags: [degenerate, line_geometry, oversized]
