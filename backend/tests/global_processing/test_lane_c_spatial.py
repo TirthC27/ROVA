@@ -97,6 +97,11 @@ SCENARIO = [
     {"n": 14, "name": "Cobalt Viewing Steps", "category": "viewpoint", "at": (0, -3000)},
     {"n": 15, "name": "Cobalt Viewing Steps", "category": "viewpoint", "at": (250, -3000)},
     {"n": 16, "name": "Cobalt Viewing Steps", "category": "viewpoint", "at": (500, -3000)},
+    # Adjacent areas with similar but different names: edges 10 m apart, points 800 m apart.
+    {"n": 18, "name": "Zellmar Eastfork Wetland", "category": "lake", "at": (0, -6000),
+     "box": (-100, -6050, 395, -5950)},
+    {"n": 19, "name": "Zellmar Westfork Wetland", "category": "lake", "at": (800, -6000),
+     "box": (405, -6050, 900, -5950)},
     # Geography: inside the neighbouring country.
     {"n": 17, "name": "Farside Obelisk", "category": "monument", "at": (40_000, 0)},
 ]  # fmt: skip
@@ -132,6 +137,9 @@ async def test_scenario(built):
     assert juhu["edge_m"] == pytest.approx(9, abs=2)
     assert juhu["tier"] == "likely" and juhu["review_required"]
     assert result[1].duplicate_group_id == result[2].duplicate_group_id == juhu["group_id"]
+
+    assert pairs[(18, 19)]["tier"] == "review" and pairs[(18, 19)]["confidence"] == "LOW"
+    assert result[18].duplicate_group_id is None and result[19].duplicate_group_id is None
 
     assert (3, 4) not in pairs  # branches far apart
     assert pairs[(5, 6)]["tier"] == "review"
@@ -249,6 +257,23 @@ def test_pair_judgement():
     found = _judge(_side(1, "Amber Grove", website="a.example"), other, 50)
     assert found.tier == "review" and found.matching["shared_website"]
     assert _judge(_side(1, "Amber Grove"), other, 50) is None
+
+
+def test_similar_spelling_is_likely_only_within_the_cross_source_radius():
+    a = _side(1, "Zellmar Eastfork Wetland", "lake")
+    b = _side(2, "Zellmar Westfork Wetland", "lake")
+
+    def judge(point_m, overlap=None, **kw):
+        return grouping.judge(
+            a, b, point_m=point_m, edge_m=5, overlap=overlap, a_holds_b=False, b_holds_a=False, area_a=None,
+            area_b=None, **kw,
+        )  # fmt: skip
+
+    assert judge(800).tier == "review"
+    assert judge(200).tier == "likely"
+    assert judge(800, overlap=0.9).tier == "likely"
+    assert judge(800, identical_geometry=True).tier == "likely"
+    assert judge(800, shared_source=True).tier == "likely"
 
 
 def test_grouping_never_chains_and_caps_candidates():
