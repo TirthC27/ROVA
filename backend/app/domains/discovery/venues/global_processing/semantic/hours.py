@@ -18,9 +18,10 @@ _COMMENT = re.compile(r'"[^"]*"')
 _SEASON = re.compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|week|easter|summer|winter)\b", re.I)
 _HOLIDAY = re.compile(r"\b(?:PH|SH)\b")
 # Tokens of the OSM opening_hours syntax. A value made only of these is valid but beyond the parser.
+# One digit per repetition: `\d+` inside the outer `+` backtracks exponentially on a value that does not match.
 _TOKENS = re.compile(
     r"(?:\b(?:mo|tu|we|th|fr|sa|su|ph|sh|off|closed|open|sunrise|sunset|dawn|dusk|week|easter|jan|feb|mar|apr|may|jun"
-    r"|jul|aug|sep|oct|nov|dec)\b|\d+|[\s,;:\-+/()\[\]|.°–—])+",
+    r"|jul|aug|sep|oct|nov|dec)\b|\d|[\s,;:\-+/()\[\]|.°–—])+",
     re.I,
 )
 

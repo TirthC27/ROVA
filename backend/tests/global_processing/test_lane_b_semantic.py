@@ -215,6 +215,11 @@ def test_opening_hours_states(raw, state):
     assert run(opening_hours_raw=raw, timezone="Asia/Kolkata").hours_state == state
 
 
+def test_long_digit_runs_in_unparsable_hours_terminate():
+    # Backtracked exponentially before; a regression shows as a hang.
+    assert hours._raw_state("Mo-Fr " + "0900" * 20 + " by appointment") == "malformed"
+
+
 def test_structured_hours_intervals():
     ok = [{"day": 0, "open": "18:00", "close": "02:00"}, {"day": 0, "open": "09:00", "close": "12:00"}]
     assert hours.interval_problems(ok) == []
