@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/quiet-nearby",
+  "request": {
+    "path": "/api/v1/quiet-nearby",
+    "params": {
+      "destination_id": "not-a-uuid"
+    },
+    "headers": {},
+    "authenticated": false,
+    "body": null
+  },
+  "status": 422,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "fixture-request-0001",
+    "field_errors": [
+      {
+        "field": "destination_id",
+        "code": "uuid_parsing",
+        "message": "Input should be a valid UUID, invalid character: found `n` at 0"
+      }
+    ]
+  }
+}

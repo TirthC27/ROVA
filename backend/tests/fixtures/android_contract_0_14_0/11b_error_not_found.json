@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/destinations/{destination_id}",
+  "request": {
+    "path": "/api/v1/destinations/00000000-0000-4000-8000-000000000022",
+    "params": null,
+    "headers": {},
+    "authenticated": false,
+    "body": null
+  },
+  "status": 404,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "code": "not_found",
+    "message": "The requested destination was not found.",
+    "request_id": "fixture-request-0001",
+    "field_errors": null
+  }
+}

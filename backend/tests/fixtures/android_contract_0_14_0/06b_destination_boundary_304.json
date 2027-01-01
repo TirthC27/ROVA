@@ -1,0 +1,19 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/destinations/{destination_id}/boundary",
+  "request": {
+    "path": "/api/v1/destinations/00000000-0000-4000-8000-000000000007/boundary",
+    "params": null,
+    "headers": {
+      "If-None-Match": "W/\"d326b1090f1201215418bdf61284ca14\""
+    },
+    "authenticated": false,
+    "body": null
+  },
+  "status": 304,
+  "headers": {
+    "cache-control": "public, max-age=3600",
+    "etag": "W/\"d326b1090f1201215418bdf61284ca14\""
+  },
+  "body": null
+}
