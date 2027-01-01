@@ -167,6 +167,10 @@ def test_non_dwellings_are_not_residential_doubts(category, subcategory, country
         "Invented Crazy Golf",
         "Invented Axe Throwing",
         "Invented VR Centre",
+        "Invented Trampolin",
+        "Escaperoom Inventato",
+        "Lasergame Invented",
+        "Minigolfplatz Inventato",
     ],
 )
 @pytest.mark.parametrize("category", ["tourist_attraction", "landmark"])
