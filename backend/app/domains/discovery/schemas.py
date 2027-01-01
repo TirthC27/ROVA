@@ -14,20 +14,11 @@ from app.core.schemas import (
     GeoPoint,
     Latitude,
     Longitude,
+    Photo,
     attributions_field,
 )
 from app.core.stickers import StickerId
 from app.domains.crowds.schemas import CrowdCondition
-
-
-class Photo(ApiModel):
-    id: uuid.UUID
-    url: str
-    thumbnail_url: str | None
-    width: int | None
-    height: int | None
-    author: str
-    attribution: Attribution
 
 
 class PlaceRef(ApiModel):

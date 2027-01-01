@@ -115,3 +115,28 @@ async def test_operator_cli_can_lift_the_api_timeouts(session):
     assert (await session.execute(text("SHOW idle_in_transaction_session_timeout"))).scalar_one() == "0"
     await session.close()  # the pooled connection keeps the setting; tests dispose the engine at the end
     await db.dispose_engine()
+
+
+async def test_idempotent_mutation_needs_only_one_pooled_connection(monkeypatch):
+    """Before batch 2 the request session held the authentication read's connection while the idempotency key row
+    took a second one; with a one-connection pool that request timed out."""
+    from app.main import app
+    from tests.conftest import sign_in
+
+    s = get_settings()
+    await db.dispose_engine()
+    for key, value in {"db_pool_size": 1, "db_max_overflow": 0, "db_pool_timeout_seconds": 2.0}.items():
+        monkeypatch.setattr(s, key, value)
+    try:
+        transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+            user = await sign_in(c, "one-connection-user")
+            body = {"category": "maps", "subject": "Download", "message": "Map download stalls at 40%."}
+            headers = {**user["headers"], "Idempotency-Key": "one-conn-key-0001"}
+            first = await c.post("/api/v1/support", json=body, headers=headers)
+            again = await c.post("/api/v1/support", json=body, headers=headers)
+        assert first.status_code == 201, first.text
+        assert again.status_code == 201 and again.headers.get("idempotent-replayed") == "true"
+    finally:
+        await db.dispose_engine()
+        monkeypatch.undo()

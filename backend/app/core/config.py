@@ -41,6 +41,12 @@ class Settings(BaseSettings):
     # transaction cannot pin a connection, its locks and old row versions forever. 0 disables. Longer than any
     # legitimate pause inside a transaction (the slowest external call made inside one is bounded by its 60 s timeout).
     db_idle_in_transaction_timeout_ms: int = Field(default=90_000, ge=0, le=3_600_000)
+    # Process-local snapshot of destination categories and data sources (app/core/refcache.py). 0 disables it.
+    reference_cache_seconds: float = Field(default=60.0, ge=0.0, le=3600.0)
+    # Observability (docs/backend/OBSERVABILITY.md): one `metrics` log line per process per interval (0 disables), and
+    # statements at or above slow_query_ms are counted and logged (text only, at most 10 lines a minute; 0 disables).
+    metrics_interval_seconds: float = Field(default=60.0, ge=0.0, le=3600.0)
+    slow_query_ms: float = Field(default=250.0, ge=0.0)
     redis_url: str | None = None  # Optional: shared rate limiting across instances.
 
     # --- CORS (Android does not need CORS; keep closed by default) ------------------------------
@@ -120,6 +126,12 @@ class Settings(BaseSettings):
     besttime_base_url: str = "https://besttime.app/api/v1"
     besttime_timeout_seconds: float = Field(default=40.0, ge=2.0, le=60.0)  # new forecasts measured up to 19 s
     besttime_max_concurrency: int = Field(default=4, ge=1, le=16)  # upstream calls in flight per process
+    # Upstream calls in flight across all API and worker processes, enforced under the ledger lock (batch 2). The
+    # per-process limit above still applies; with N processes the effective cap is min(this, N x per-process).
+    besttime_global_max_in_flight: int = Field(default=8, ge=1, le=64)
+    # Hourly hold report: ERROR (alert) instead of WARNING at this many unreconciled holds or this oldest age.
+    besttime_hold_alert_count: int = Field(default=3, ge=1)
+    besttime_hold_alert_age_hours: int = Field(default=24, ge=1)
     besttime_live_enabled: bool = True  # live entitlement verified on the current account 2026-12-25
     # Typical week: refresh only when requested and older than this (hot venues: the shorter interval).
     besttime_typical_refresh_days: int = Field(default=14, ge=1, le=60)

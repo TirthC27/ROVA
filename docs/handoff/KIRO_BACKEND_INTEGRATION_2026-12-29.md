@@ -1,12 +1,17 @@
-# Backend integration notes for Kiro (Android), 2026-12-29
+# Backend integration notes for Kiro (Android), 2026-12-29 (updated for batch 2)
 
 From the backend P0 batch (`docs/backend/performance/P0_BATCH_2026-12-29.md`) and the architecture audit
 (`docs/audit/BACKEND_ARCHITECTURE_AUDIT_2026-12-29.md`). The backend lane changed no Android file. Everything below is
 for Kiro Local to decide and implement; physical-device measurement stays with Kiro Local.
 
-Branches: the backend batch is stacked on PR #11 (`fix/sprint4-5-validation-defects`, contract **0.12.0**). PR #11
-already carries its own Android changes (consent generation, contract pin). This batch adds **no contract change**:
-the 0.12.0 OpenAPI hash is unchanged (`4a1a37e3…`).
+Branches: batch 1 (`backend/p0-connection-lifecycle`, PR #13) is stacked on PR #11 (contract 0.12.0); batch 2
+(`backend/perf-batch2`) is stacked on batch 1 and publishes **contract 0.13.0** (additive). PR #11 carries its own
+Android changes (consent generation, contract pin).
+
+**Action for Kiro Local when batch 2 merges:** `android/contract/CONTRACT_PIN` pins `../contracts/openapi.yaml`, so
+the Android build fails (`verifyContractPin`) until the pin is updated to 0.13.0 and the new SHA-256 from
+`contracts/openapi.sha256`. The app keeps working against a 0.13.0 server without any other change
+(`RovaJson.ignoreUnknownKeys = true`).
 
 ## 1. Behaviour changes the app must handle
 
@@ -47,11 +52,27 @@ itself. OkHttp allows 5 concurrent requests per host by default, so the rest que
 Cause: `QuietAlternative.primary_photo_url` has no attribution (CC-20), so the app fetches details to find a credited
 photo.
 
-**Proposed backend change (not implemented, needs approval):** contract 0.13.0, additive: `QuietAlternative.primary_photo`
-of the existing `Photo` type (with `attribution`), `null` when no credited photo exists. `primary_photo_url` stays for
-older clients. Expected effect: 4 requests per cold tab open (explore + 3 pages) instead of up to 13, to be measured after client integration. Client migration once the
-backend ships it: read `primary_photo` and remove the `withPhotos` detail calls; keep reading `primary_photo_url` as a
-fallback until the pinned contract is 0.13.0.
+**Implemented in batch 2 (contract 0.13.0, additive):** `QuietAlternative.primary_photo`, of the existing `Photo`
+type, `null` when the place has no photo. It is the same object `GET /destinations/{id}` returns as `primary_photo`
+(position-first photo with its licence attribution). `primary_photo_url` is unchanged.
+
+```json
+"primary_photo": {
+  "id": "bc6202da-78b1-43cd-b0d9-6eb4e7478147",
+  "url": "https://example.test/photo.jpg",
+  "thumbnail_url": null, "width": null, "height": null,
+  "author": "TEST author",
+  "attribution": {"source_name": "…", "license_name": "CC BY-SA 4.0", "license_url": null, "text": "…",
+                  "source_url": null, "attribution_url": null, "license_notice": null, "database_url": null}
+}
+```
+
+Client migration (Kiro): map `primary_photo` to the alternative's credited photo and delete the `withPhotos` detail
+calls in `QuietNearbyViewModel`; fall back to "photo unavailable" when it is `null` (do not fall back to a detail
+read). Show the attribution with the image, as on the detail screen. Expected effect: 4 requests per cold tab open
+instead of up to 13. **Not achieved until the client change ships; please measure it on a device** (OkHttp event
+listener or request log) and report the count. Payload cost: about 160 bytes per alternative with a photo
+(measured, 10 alternatives: 8.9 → 10.5 KB uncompressed). No provider call is made for photos.
 
 Also recommended (client only): load the second and third carousel pages when the user swipes, with `fetch=cache`
 (already cache-only), instead of prefetching both.
@@ -63,17 +84,18 @@ screens and make every request as slow as its slowest part.
 
 ## 4. Search
 
-Measured on the restored catalogue (1.2 M venues): a 2-character search costs about 0.5-0.9 s of database time
-(`be`: 181,354 trigram candidates), against 44-160 ms for 4 or more characters. The app searches from 2 characters with a
-300 ms debounce (`SearchViewModel.MIN_QUERY = 2`). Suggestions for Kiro:
+**Behaviour change in batch 2:** queries under 3 characters (after trimming) match name **prefixes** only. From 3
+characters search is unchanged (trigram similarity plus prefix, so misspellings and words inside names still match).
+Exact short names ("LA", "Go!") are still found and ranked first. What disappears for 2-letter queries are fuzzy
+matches that do not start with the query, mostly abbreviations ("1st St." for "st"). No contract change.
 
-* Start searching at 3 characters, or treat 1-2 characters as "type more" (product decision).
-* Keep `collectLatest` cancellation (already in place) so abandoned queries are dropped on the client.
-* Send `lat`/`lon` when the user has granted location. A planned backend change may use it to bound short queries to the
-  area.
+Measured on the 1.2 M-venue catalogue (1 worker): 2-character search p50 762 → 138 ms, p95 1,339 → 382 ms. Queries of
+3-4 characters still take 0.2-0.8 s, so:
 
-The backend may later switch queries under 3 characters to prefix-only matching. That would be announced as a contract
-note, because results change slightly.
+* Keep the 300 ms debounce and `collectLatest` cancellation (already in place).
+* Do not search on every keystroke below 2 characters (already the case, `MIN_QUERY = 2`); 2 is fine now.
+* Send `lat`/`lon` when the user has granted location; results near the user rank higher.
+* Treat `503 service_busy` on search like any transient error: keep the previous results visible.
 
 ## 5. Cancellation and timeouts
 
@@ -84,7 +106,16 @@ note, because results change slightly.
 * Retries: at most one automatic retry for idempotent GETs on `503`, honouring `Retry-After`; none for `fetch=demand`
   (the server already coalesces and caches it); mutations only with the existing `Idempotency-Key`.
 
-## 6. Authentication
+## 6. Authentication and paid lookups
+
+* Paid crowd lookups (`fetch=demand`) need a signed-in user (since 0.12.0). Anonymous users get cached or typical data
+  and `unavailable` with a reason, never a fabricated level.
+* Allowances (12 paid lookups per account per day, 30 per address per hour) are now counted across every server
+  process and survive restarts. Over the allowance: `reason: request_limited`.
+* A server-wide cap on provider calls in flight (8) means a paid lookup may answer from the cache when many users
+  request uncached data at the same moment; the provider result is cached for the next request.
+* A venue whose last paid call could not be confirmed answers `reason: provider_outage` until an operator reconciles it.
+
 
 * Access tokens last 15 minutes; refresh is single-flight in `TokenRefreshCoordinator` (good, unchanged).
 * Every authenticated request costs the server two database queries for the session check. Do not add an
@@ -108,6 +139,6 @@ Recorded for Kiro Local; the backend lane will not change them. Details and line
 
 ## 8. Backward compatibility
 
-* Nothing in this batch breaks a 0.12.0 client. New error code `service_busy` uses the existing error envelope and 503
-  status, which the app already treats as transient.
+* Nothing in batch 1 or 2 breaks a 0.12.0 client: `service_busy` uses the existing error envelope and 503 status, and
+  `primary_photo` is an optional new field. Only the contract pin must move to 0.13.0 for the Android build.
 * Server first, then app, as for PR #11 (migrations `0014`, `0015`).

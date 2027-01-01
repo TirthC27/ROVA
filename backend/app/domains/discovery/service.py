@@ -12,10 +12,12 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
+from app.core import refcache
 from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.geo import bbox_envelope, distance_m, lat_expr, lon_expr, within_radius
 from app.core.models import DataSource
+from app.core.refcache import CategoryRef, DataSourceRef
 from app.core.schemas import Freshness, GeoPoint
 from app.domains.crowds.engine import conditions_for
 from app.domains.discovery.models import (
@@ -51,14 +53,15 @@ def freshness(as_of: datetime | None = None, max_age: int = DISCOVERY_MAX_AGE) -
     )
 
 
-async def category_map(session: AsyncSession) -> dict[str, DestinationCategory]:
-    return {c.code: c for c in (await session.scalars(select(DestinationCategory))).all()}
+async def category_map(session: AsyncSession) -> dict[str, CategoryRef]:
+    """Process-local snapshot (app/core/refcache.py): read from the database at most once per TTL."""
+    return await refcache.cache.categories(session)
 
 
-async def sources_map(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, DataSource]:
+async def sources_map(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, DataSourceRef]:
     if not ids:
         return {}
-    return {s.id: s for s in (await session.scalars(select(DataSource).where(DataSource.id.in_(ids)))).all()}
+    return await refcache.cache.sources(session, set(ids))
 
 
 # ODbL 4.3 notice for Produced Works (API responses, app screens) that contain content from an ODbL database.
@@ -90,8 +93,8 @@ def attribution(src: DataSource, source_url: str | None = None) -> Attribution:
     )
 
 
-async def _osm_source(session: AsyncSession) -> DataSource | None:
-    return await session.scalar(select(DataSource).where(DataSource.key == OSM_SOURCE["key"]))
+async def _osm_source(session: AsyncSession) -> DataSourceRef | None:
+    return await refcache.cache.source_by_key(session, OSM_SOURCE["key"])
 
 
 async def attributions_for(
@@ -221,29 +224,34 @@ async def summaries(session: AsyncSession, rows: list[Any], with_crowd: bool = T
     return out
 
 
+def open_now(d: Any, now: datetime | None = None) -> bool | None:
+    """Whether verified weekly hours say the place is open now; None when unknown. Reads the stored dicts directly
+    (no response objects), so ranking 200 candidates stays cheap. `d` needs opening_hours, hours_verified_at and
+    timezone."""
+    if not d.opening_hours or d.hours_verified_at is None or not d.timezone:
+        return None
+    lt = (now or utcnow()).astimezone(ZoneInfo(d.timezone))
+    hm, wd = lt.strftime("%H:%M"), lt.weekday()
+    for h in d.opening_hours:
+        day, o, c = h["day"], h["open"], h["close"]
+        if c > o:
+            if day == wd and o <= hm < c:
+                return True
+        elif (day == wd and hm >= o) or (day == (wd - 1) % 7 and hm < c):  # crosses midnight
+            return True
+    return False
+
+
 def opening_hours(d: Destination, src_name: str | None, now: datetime | None = None) -> OpeningHours:
     if not d.opening_hours or d.hours_verified_at is None:
         return OpeningHours(
             status="unknown", timezone=d.timezone, weekly=[], open_now=None, verified_at=None, source_name=None
         )
-    weekly = [WeeklyHours(**h) for h in d.opening_hours]
-    open_now: bool | None = None
-    if d.timezone:
-        lt = (now or utcnow()).astimezone(ZoneInfo(d.timezone))
-        hm = lt.strftime("%H:%M")
-        open_now = False
-        for h in weekly:
-            if h.close > h.open:
-                if h.day == lt.weekday() and h.open <= hm < h.close:
-                    open_now = True
-            else:  # crosses midnight
-                if (h.day == lt.weekday() and hm >= h.open) or (h.day == (lt.weekday() - 1) % 7 and hm < h.close):
-                    open_now = True
     return OpeningHours(
         status="verified",
         timezone=d.timezone,
-        weekly=weekly,
-        open_now=open_now,
+        weekly=[WeeklyHours(**h) for h in d.opening_hours],
+        open_now=open_now(d, now),
         verified_at=d.hours_verified_at,
         source_name=src_name,
     )
@@ -444,6 +452,16 @@ async def nearby(
     return list((await session.execute(q.order_by(dist, Destination.id).limit(limit))).all())
 
 
+async def destinations_by_ids(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, Destination]:
+    """Full entities (polygons deferred), for the few places a paid provider match needs."""
+    if not ids:
+        return {}
+    rows = await session.scalars(
+        select(Destination).where(Destination.id.in_(ids)).options(defer(Destination.boundary))
+    )
+    return {d.id: d for d in rows.all()}
+
+
 async def favourite_counts(session: AsyncSession, dest_ids: list[uuid.UUID], min_cohort: int) -> dict[uuid.UUID, int]:
     """Distinct users who saved or left a community footprint; only counts >= min_cohort are returned."""
     from app.domains.engagement.models import Footprint, WishlistItem
@@ -478,10 +496,17 @@ async def place_center(session: AsyncSession, place_id: uuid.UUID) -> tuple[Plac
     return (row[0], row[1], row[2]) if row else None
 
 
+FUZZY_MIN_LENGTH = 3
+
+
 async def search(
     session: AsyncSession, q: str, lat: float | None, lon: float | None, kind: str, limit: int, offset: int
 ) -> list[tuple[str, Any, float]]:
     ql = q.lower().strip()
+    # Queries under FUZZY_MIN_LENGTH characters match by name prefix only. Trigram similarity of a 1-2 character
+    # query matched 20k-180k names per request (0.4-1.1 s of database time, BATCH2 report) and its extra results were
+    # mostly abbreviations ("1st St." for "st"). Exact and prefix matches, ranked as before, are kept.
+    fuzzy = len(ql) >= FUZZY_MIN_LENGTH
     like = func.lower(Destination.name).like(f"{_esc(ql)}%", escape="\\")
     results: list[tuple[str, Any, float]] = []
     if kind in ("all", "place"):
@@ -490,7 +515,7 @@ async def search(
         rows = (
             await session.execute(
                 select(Place, lat_expr(Place.location), lon_expr(Place.location), sim.label("score"))
-                .where(or_(func.lower(Place.name).op("%")(ql), plike))
+                .where(or_(func.lower(Place.name).op("%")(ql), plike) if fuzzy else plike)
                 .order_by(sim.desc(), Place.population.desc().nulls_last(), Place.id)
                 .limit(limit + offset)
             )
@@ -501,7 +526,7 @@ async def search(
         dq = (
             base_query(lat, lon)
             .add_columns(sim.label("score"))
-            .where(or_(func.lower(Destination.name).op("%")(ql), like))
+            .where(or_(func.lower(Destination.name).op("%")(ql), like) if fuzzy else like)
         )
         rows = (await session.execute(dq.order_by(sim.desc(), Destination.id).limit(limit + offset))).all()
         for r in rows:

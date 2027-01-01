@@ -50,7 +50,7 @@ os.environ.update(
 import httpx  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
-from app.core import ratelimit  # noqa: E402
+from app.core import ratelimit, refcache  # noqa: E402
 from app.core.db import dispose_engine, get_sessionmaker  # noqa: E402
 from app.domains.auth import google  # noqa: E402
 
@@ -152,7 +152,9 @@ def migrated_db() -> None:
 async def clean_db() -> AsyncIterator[None]:
     google.set_jwks(StaticJwks(GOOGLE_KEY, GOOGLE_KID))
     ratelimit.reset_memory_store()
+    refcache.cache.reset()  # tables are truncated between tests
     yield
+    refcache.cache.reset()
     async with get_sessionmaker()() as s:
         rows = (
             await s.execute(

@@ -16,7 +16,8 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select, update
+from sqlalchemy import String, func, literal, select, update
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session, utcnow
@@ -54,9 +55,15 @@ async def _principal_from_token(session: AsyncSession, token: str) -> Principal:
         uid, sid = uuid.UUID(claims["sub"]), uuid.UUID(claims["sid"])
     except ValueError as exc:
         raise unauthorized("invalid_token", "The access token is invalid.") from exc
+    # One round trip: session state, account status and roles (an empty array when the user has none).
+    roles_q = (
+        select(func.coalesce(func.array_agg(UserRole.role), literal([], ARRAY(String))))
+        .where(UserRole.user_id == uid)
+        .scalar_subquery()
+    )
     row = (
         await session.execute(
-            select(AuthSession.revoked_at, User.status)
+            select(AuthSession.revoked_at, User.status, roles_q.label("roles"))
             .join(User, User.id == AuthSession.user_id)
             .where(AuthSession.id == sid, AuthSession.user_id == uid)
         )
@@ -65,8 +72,7 @@ async def _principal_from_token(session: AsyncSession, token: str) -> Principal:
         raise unauthorized("session_revoked", "This session has ended. Please sign in again.")
     if row.status != "active":
         raise forbidden("account_suspended", "This account is suspended.")
-    roles = set((await session.scalars(select(UserRole.role).where(UserRole.user_id == uid))).all())
-    return Principal(user_id=uid, session_id=sid, roles=roles)
+    return Principal(user_id=uid, session_id=sid, roles=set(row.roles or ()))
 
 
 async def current_user(

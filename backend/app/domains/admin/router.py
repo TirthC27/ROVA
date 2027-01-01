@@ -504,6 +504,9 @@ async def register_source(body: SourceIn, p: AdminUser, session: DB, request: Re
         details={"key": body.key},
     )
     await session.commit()
+    from app.core import refcache
+
+    refcache.cache.invalidate()  # this process at once; others within ROVA_REFERENCE_CACHE_SECONDS
     return Ok(id=str(sid))
 
 
@@ -865,6 +868,105 @@ async def besttime_usage(_: AdminUser, session: DB) -> dict[str, Any]:
     from app.domains.crowds.besttime.report import usage_report
 
     return await usage_report(session)
+
+
+@router.get("/metrics", responses=E, operation_id="adminMetrics")
+async def admin_metrics(_: AdminUser, session: DB) -> dict[str, Any]:
+    """Database-wide operating state (the same from every API process) plus this process's interval metrics.
+
+    Connections by application and state; the ten slowest statements by mean time from `pg_stat_statements` when the
+    extension is loaded (`null` otherwise); job queue depth, oldest queued age and dead jobs; BestTime credits used
+    today and this month against the limits, provider calls in flight and the reconciliation backlog."""
+    from app.core import metrics
+    from app.domains.crowds.besttime import credits as bt_credits
+
+    conns = (
+        await session.execute(
+            text(
+                "select coalesce(application_name, ''), coalesce(state, ''), count(*) from pg_stat_activity "
+                "where datname = current_database() group by 1, 2 order by 1, 2"
+            )
+        )
+    ).all()
+    slow = None
+    if await session.scalar(text("select count(*) from pg_extension where extname = 'pg_stat_statements'")):
+        try:
+            async with session.begin_nested():
+                rows = (
+                    await session.execute(
+                        text(
+                            "select left(query, 200), calls, round(mean_exec_time::numeric, 2), "
+                            "round(max_exec_time::numeric, 2) from pg_stat_statements "
+                            "where dbid = (select oid from pg_database where datname = current_database()) "
+                            "order by mean_exec_time desc limit 10"
+                        )
+                    )
+                ).all()
+            slow = [{"query": q, "calls": c, "mean_ms": float(m), "max_ms": float(x)} for q, c, m, x in rows]
+        except Exception:  # noqa: BLE001 - not preloaded: the view exists but cannot be read
+            slow = None
+    jobs = (await session.execute(text("select status, count(*), min(run_at) from jobs group by status"))).all()
+    oldest = await session.scalar(
+        text("select extract(epoch from now() - min(run_at)) from jobs where status = 'queued' and run_at <= now()")
+    )
+    budget = await bt_credits.budget_state(session)
+    in_flight = await session.scalar(
+        text(
+            "select count(*) from besttime_usage where status = 'reserved' "
+            "and created_at > now() - make_interval(secs => :ttl)"
+        ),
+        {"ttl": bt_credits.flight_ttl_seconds()},
+    )
+    holds = {k: v for k, v in (await bt_credits.held_summary(session)).items() if k != "rows"}
+    return {
+        "database": {"connections": [{"application": a, "state": st, "count": n} for a, st, n in conns]},
+        "slow_statements": slow,
+        "jobs": {
+            "by_status": {st: n for st, n, _ in jobs},
+            "oldest_queued_age_seconds": round(float(oldest)) if oldest is not None else None,
+        },
+        "besttime": {"budget": budget, "calls_in_flight": int(in_flight or 0), "holds": holds},
+        "process": metrics.registry.snapshot(metrics.process_gauges()),
+    }
+
+
+@router.get("/besttime/holds", responses=E, operation_id="adminBestTimeHolds")
+async def besttime_holds(_: AdminUser, session: DB) -> dict[str, Any]:
+    """Paid calls with an undetermined charge that each hold their venue on cached data: count, oldest age, credits at
+    stake and the rows. Nothing is released automatically (founder decision 2026-12-29)."""
+    from app.domains.crowds.besttime import credits as bt_credits
+
+    return await bt_credits.held_summary(session)
+
+
+class HoldResolution(ApiModel):
+    credits: int = Field(ge=0, le=10, description="Confirmed charge for this call, from the BestTime dashboard")
+
+
+@router.post(
+    "/besttime/holds/{usage_id}/resolve", response_model=Ok, responses=E, operation_id="adminResolveBestTimeHold"
+)
+async def resolve_besttime_hold(usage_id: int, body: HoldResolution, p: AdminUser, session: DB, request: Request) -> Ok:
+    """Record what one held call really cost (0 to its reserved credits), which releases its venue. Same rule as
+    `scripts/besttime_reconcile.py resolve`; audited."""
+    from app.domains.crowds.besttime import credits as bt_credits
+
+    if not await bt_credits.resolve(session, usage_id, body.credits):
+        raise ApiError(
+            409,
+            "hold_not_resolvable",
+            "Not an unresolved call older than 10 minutes, or the credits are outside 0..reserved.",
+        )
+    audit.record(
+        session,
+        actor_type="user",
+        actor_id=p.user_id,
+        action="besttime.hold_resolved",
+        request_id=_rid(request),
+        details={"usage_id": usage_id, "credits": body.credits},
+    )
+    await session.commit()
+    return Ok(id=str(usage_id))
 
 
 @router.post(

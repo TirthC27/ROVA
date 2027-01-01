@@ -31,6 +31,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
+from app.core import metrics
 from app.core.config import get_settings
 from app.core.db import get_sessionmaker, utcnow
 from app.core.errors import ApiError
@@ -106,7 +107,7 @@ def get_client() -> Any:
     return _client
 
 
-# --- Circuit breaker (per process) -------------------------------------------------------------------------------
+# --- Circuit breaker (per process, plus a shared check from the ledger) ---------------------------------------------
 
 
 class Circuit:
@@ -135,6 +136,31 @@ class Circuit:
 
 
 circuit = Circuit()
+
+# Outcomes that open the circuit (Circuit.failure is not called for bad_request).
+_TRIPPING = ("error_server", "error_timeout", "error_network", "error_malformed", "error_rate_limited", "error_auth")
+
+
+async def _shared_circuit_open(session: AsyncSession) -> bool:
+    """Circuit state shared by every API process, read from the ledger: open when the last `threshold` completed calls
+    of any process, all within the open window, failed in a way that trips the circuit. One indexed read per paid call
+    (rare path); a positive answer also opens this process's circuit, so it is not re-read for the window."""
+    s = get_settings()
+    since = utcnow() - timedelta(seconds=s.besttime_circuit_open_seconds)
+    outcomes = (
+        await session.scalars(
+            select(BestTimeUsage.outcome)
+            .where(BestTimeUsage.created_at >= since, BestTimeUsage.status != "reserved")
+            .order_by(BestTimeUsage.id.desc())
+            .limit(s.besttime_circuit_failure_threshold)
+        )
+    ).all()
+    if len(outcomes) < s.besttime_circuit_failure_threshold or not all(o in _TRIPPING for o in outcomes):
+        return False
+    circuit.open_until = time.monotonic() + s.besttime_circuit_open_seconds
+    return True
+
+
 _sem: asyncio.Semaphore | None = None
 _local: dict[str, asyncio.Future] = {}
 _OWNER = f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
@@ -274,13 +300,20 @@ def _end_of_hour(now: datetime) -> datetime:
 
 
 async def _attribution_source(session: AsyncSession) -> Any:
+    from app.core import refcache
     from app.core.models import DataSource
 
+    src = await refcache.cache.source_by_key(session, SOURCE["key"])
+    if src is not None:
+        return src
+    # First use on this database: create the row and read it back on this session. The cache may still hold a
+    # snapshot taken by a concurrent request before the row existed, so it is not consulted here.
     query = select(DataSource).where(DataSource.key == SOURCE["key"])
     src = await session.scalar(query)
-    if src is None:  # first use on this database
+    if src is None:
         await session.execute(insert(DataSource).values(**SOURCE).on_conflict_do_nothing(index_elements=["key"]))
         src = await session.scalar(query)
+    refcache.cache.invalidate()
     return src
 
 
@@ -424,6 +457,38 @@ async def _close(session: AsyncSession, usage_id: int, **record: Any) -> None:
         log.exception("besttime_completion_write_failed", extra={"usage_id": usage_id})
 
 
+async def _reserve_when_free(
+    session: AsyncSession,
+    op: credits.Operation,
+    trigger: str,
+    dest: Destination | None,
+    provider_venue_id: str | None,
+    deadline: float | None,
+) -> int:
+    """Reserve credits, waiting (without a transaction) while the global in-flight limit is reached. Gives up with
+    DeadlineReached, nothing sent, at the request deadline or after the single-flight wait when there is none."""
+    s = get_settings()
+    give_up = deadline if deadline is not None else time.monotonic() + s.besttime_singleflight_wait_seconds
+    pause = _POLL_FIRST_S
+    while True:
+        try:
+            return await credits.reserve(
+                session,
+                op,
+                trigger=trigger,
+                destination_id=dest.id if dest else None,
+                provider_venue_id=provider_venue_id,
+                country_code=dest.country_code if dest else None,
+            )
+        except credits.ProviderBusy:
+            left = give_up - time.monotonic()
+            if left <= 0:
+                log.info("besttime_provider_busy", extra={"error_code": op})
+                raise DeadlineReached from None
+            await asyncio.sleep(min(pause, left))
+            pause = min(pause * 1.5, _POLL_MAX_S)
+
+
 async def _billable(
     session: AsyncSession,
     op: credits.Operation,
@@ -440,21 +505,14 @@ async def _billable(
     DeadlineReached (nothing sent) or BestTimeError (after accounting). A call that has started is never cancelled for
     the deadline. If `save` fails the reservation is left open on purpose."""
     async with _provider_slot(session, deadline):
-        if not circuit.allow():
+        if not circuit.allow() or await _shared_circuit_open(session):
             await credits.count(session, op, "blocked_circuit")
             raise BestTimeError("server", "circuit open", charged=False)
         cost = credits.COSTS[op].reserve
         if budget is not None and budget.spent + cost > budget.limit:
             await credits.count(session, op, "blocked_budget")
             raise credits.BudgetExceeded("request", budget.spent, budget.limit)
-        usage_id = await credits.reserve(
-            session,
-            op,
-            trigger=trigger,
-            destination_id=dest.id if dest else None,
-            provider_venue_id=provider_venue_id,
-            country_code=dest.country_code if dest else None,
-        )
+        usage_id = await _reserve_when_free(session, op, trigger, dest, provider_venue_id, deadline)
         if budget is not None:
             budget.spent += cost
         t0 = time.monotonic()
@@ -471,6 +529,7 @@ async def _billable(
                 duration_ms=round((time.monotonic() - t0) * 1000),
                 failure_reason=err.kind,
             )
+            metrics.registry.inc(f"provider_{op}_error_{err.kind}"[:48])
             if err.kind != "bad_request":
                 circuit.failure(err)
             raise
@@ -488,6 +547,8 @@ async def _billable(
             raise
     circuit.success()
     outcome = getattr(result, "outcome", None) or ("ok" if getattr(result, "available", True) else "live_unavailable")
+    metrics.registry.provider_calls.observe((time.monotonic() - t0) * 1000)
+    metrics.registry.inc(f"provider_{op}_{outcome}"[:48])
     venue = getattr(result, "venue", None)
     duration_ms = getattr(result, "latency_ms", None) or round((time.monotonic() - t0) * 1000)
     saved = await save(result)
@@ -1213,6 +1274,7 @@ async def purge(session: AsyncSession, now: datetime | None = None) -> dict[str,
         "inflight_deleted": d.rowcount or 0,
         "reservations_expired": expired,
         "held_unreconciled": await credits.held_count(session, now),
+        "held_summary": {k: v for k, v in (await credits.held_summary(session, now)).items() if k != "rows"},
     }
 
 

@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import ConfigDict, Field
 
-from app.core.schemas import ApiModel, Attribution, Freshness, GeoPoint, Latitude, Longitude, attributions_field
+from app.core.schemas import ApiModel, Attribution, Freshness, GeoPoint, Latitude, Longitude, Photo, attributions_field
 
 CrowdLevel = Literal["low", "moderate", "high"]
 Confidence = Literal["low", "medium", "high"]
@@ -204,7 +204,16 @@ class QuietAlternative(ApiModel):
     )
     reasons: list[QuietReason]
     score: float
-    primary_photo_url: str | None
+    primary_photo_url: str | None = Field(
+        description="Thumbnail (or full) URL of the primary photo, without attribution. Kept for clients before "
+        "0.13.0; prefer `primary_photo`."
+    )
+    primary_photo: Photo | None = Field(
+        default=None,
+        description="Since 0.13.0: the destination's primary photo with its licence attribution, the same object "
+        "`GET /destinations/{id}` returns as `primary_photo`. Null when the place has no photo. Show the attribution "
+        "with the image. No provider call is made for it.",
+    )
 
 
 class QuietNearbyResponse(ApiModel):

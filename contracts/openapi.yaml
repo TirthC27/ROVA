@@ -23,7 +23,7 @@ info:
     * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 
     '
-  version: 0.12.0
+  version: 0.13.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -6214,6 +6214,174 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       security:
       - BearerAuth: []
+  /api/v1/internal/admin/metrics:
+    get:
+      tags:
+      - internal-admin
+      summary: Admin Metrics
+      description: 'Database-wide operating state (the same from every API process) plus this process''s interval metrics.
+
+
+        Connections by application and state; the ten slowest statements by mean time from `pg_stat_statements` when the
+
+        extension is loaded (`null` otherwise); job queue depth, oldest queued age and dead jobs; BestTime credits used
+
+        today and this month against the limits, provider calls in flight and the reconciliation backlog.'
+      operationId: adminMetrics
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Adminmetrics
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+  /api/v1/internal/admin/besttime/holds:
+    get:
+      tags:
+      - internal-admin
+      summary: Besttime Holds
+      description: 'Paid calls with an undetermined charge that each hold their venue on cached data: count, oldest age, credits
+        at
+
+        stake and the rows. Nothing is released automatically (founder decision 2026-12-29).'
+      operationId: adminBestTimeHolds
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Adminbesttimeholds
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+  /api/v1/internal/admin/besttime/holds/{usage_id}/resolve:
+    post:
+      tags:
+      - internal-admin
+      summary: Resolve Besttime Hold
+      description: 'Record what one held call really cost (0 to its reserved credits), which releases its venue. Same rule
+        as
+
+        `scripts/besttime_reconcile.py resolve`; audited.'
+      operationId: adminResolveBestTimeHold
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: usage_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Usage Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldResolution'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ok'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
   /api/v1/internal/admin/besttime/reconcile:
     post:
       tags:
@@ -8402,6 +8570,18 @@ components:
       - price
       - created_at
       title: History
+    HoldResolution:
+      properties:
+        credits:
+          type: integer
+          maximum: 10.0
+          minimum: 0.0
+          title: Credits
+          description: Confirmed charge for this call, from the BestTime dashboard
+      type: object
+      required:
+      - credits
+      title: HoldResolution
     IngestIn:
       properties:
         bbox:
@@ -10549,6 +10729,15 @@ components:
           - type: string
           - type: 'null'
           title: Primary Photo Url
+          description: Thumbnail (or full) URL of the primary photo, without attribution. Kept for clients before 0.13.0;
+            prefer `primary_photo`.
+        primary_photo:
+          anyOf:
+          - $ref: '#/components/schemas/Photo'
+          - type: 'null'
+          description: 'Since 0.13.0: the destination''s primary photo with its licence attribution, the same object `GET
+            /destinations/{id}` returns as `primary_photo`. Null when the place has no photo. Show the attribution with the
+            image. No provider call is made for it.'
       type: object
       required:
       - destination_id

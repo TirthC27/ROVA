@@ -1491,3 +1491,14 @@ calls were official price pages (§ 14.3.9).
   > 100 ms in `pg_stat_statements`; `besttime_unreconciled_holds` > 0.
 * **Expenses:** none.
 
+### 16.7 Backend batch 2 (2026-12-29, branch `backend/perf-batch2`, not merged)
+
+* **Services:** none added. BestTime: 0 requests, 0 credits.
+* **Measured (sandbox):** API CPU per request −35 to −40 % on the crowd mix (≈ 6 ms), −21 % on the read mix
+  (≈ 15 ms); 1 worker serves 155-173 req/s of the crowd mix. Search dominates database CPU (≈ 0.29 s per search).
+  Details: `docs/backend/performance/BATCH2_2026-12-29.md`.
+* **Sizing:** launch layout 2 vCPU / 8 GiB with the refresh on a temporary instance ≈ $56.8-57.8/month including
+  snapshots (§ 11 of the batch 2 report), against ≈ $70.3-70.8 for 16 GiB with the refresh on the host. Upgrade
+  triggers listed there.
+* **Expenses:** none.
+

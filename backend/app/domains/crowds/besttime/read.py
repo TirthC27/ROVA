@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import case, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -66,35 +66,61 @@ class WeekHour:
     value: int | None  # None = the typical week shows the venue closed at this hour
 
 
-def week_hour(v: BestTimeVenue, now: datetime) -> WeekHour | None:
-    """What the cached typical week says about the current local hour. None when unknown. Never a request."""
+CLOSED = -1  # `week_hours` cell: the typical week shows the venue closed at this hour
+
+
+def week_hours_from_json(week: dict[str, Any] | None) -> list[int | None] | None:
+    """Python twin of the SQL function `besttime_week_hours` (migration 0016); a test keeps them identical. Used only
+    for venue objects whose generated column has not been read from the database (built in memory)."""
+    days = (week or {}).get("days")
+    if not isinstance(days, list | tuple) or len(days) != 7:
+        return None
+    out: list[int | None] = []
+    for day in days:
+        hours = day.get("hours") if isinstance(day, dict) else None
+        usable = isinstance(hours, list | tuple) and len(hours) == 24 and any(h is not None for h in hours)
+        open_24h = isinstance(day, dict) and day.get("open_24h") is True
+        for i in range(24):
+            h = hours[i] if usable else None
+            if not usable:
+                out.append(None)
+            elif isinstance(h, int | float) and not isinstance(h, bool):
+                out.append(max(min(round(h), 32767), 0))
+            elif h is None and not open_24h:
+                out.append(CLOSED)
+            else:
+                out.append(None)
+    return out
+
+
+def week_hour(v: Any, now: datetime) -> WeekHour | None:
+    """What the cached typical week says about the current local hour. None when unknown. Never a request.
+
+    `v` is a BestTimeVenue or a projected row with the same attribute names. Reads the derived `week_hours` (one
+    array element) instead of decoding the stored week JSON."""
     tz = zone(v.timezone)
-    if not v.week or v.forecast_status != "ok" or tz is None or v.week_fetched_at is None:
+    if v.forecast_status != "ok" or tz is None or v.week_fetched_at is None:
         return None
     if v.week_fetched_at < now - timedelta(days=get_settings().besttime_typical_stale_days):
         return None
-    days = v.week.get("days") or []
-    if len(days) != 7:
+    hours = getattr(v, "week_hours", None)
+    if hours is None:
+        hours = week_hours_from_json(getattr(v, "week", None))
+    if not hours or len(hours) != 168:
         return None
     local = now.astimezone(tz)
-    day = days[local.weekday()]
-    hours = day.get("hours") or []
-    if len(hours) != 24 or all(h is None for h in hours):
-        return None  # no hourly information: unknown
-    value = hours[local.hour]
-    if value is None and day.get("open_24h"):
+    value = hours[local.weekday() * 24 + local.hour]
+    if value is None:
         return None
     start, end = hour_window(now, tz)
-    return WeekHour(start, end, value)
+    return WeekHour(start, end, None if value == CLOSED else value)
 
 
 def _iso(v: str | None) -> datetime | None:
     return datetime.fromisoformat(v) if v else None
 
 
-def live_condition(
-    dest_id: uuid.UUID, m: BestTimeMapping, v: BestTimeVenue | None, now: datetime
-) -> CrowdCondition | None:
+def live_condition(dest_id: uuid.UUID, m: Any, v: Any | None, now: datetime) -> CrowdCondition | None:
     """Contract condition from the shared cache (live reading, else typical week), or None when BestTime has
     nothing to say. A level is only set from a live reading; the typical week is reported in `typical`."""
     if m.state != "matched" or v is None:
@@ -167,22 +193,37 @@ def _unavailable(
 
 
 async def cached_live(session: AsyncSession, dest_ids: list[uuid.UUID]) -> dict[uuid.UUID, CrowdCondition]:
+    """Column projection, no ORM objects: only what `live_condition` reads. The typical week comes from the derived
+    `week_hours`, and an expired live payload is not even transferred (both checked against the same `now`)."""
     if not dest_ids:
         return {}
     now = utcnow()
+    v = BestTimeVenue
     rows = (
         await session.execute(
-            select(BestTimeMapping, BestTimeVenue)
-            .outerjoin(BestTimeVenue, BestTimeVenue.venue_id == BestTimeMapping.besttime_venue_id)
+            select(
+                BestTimeMapping.destination_id,
+                BestTimeMapping.state,
+                v.venue_id,
+                v.timezone,
+                v.forecast_status,
+                v.week_fetched_at,
+                v.week_hours,
+                case((v.live_valid_until > now, v.live), else_=None).label("live"),
+                v.live_available,
+                v.live_level,
+                v.live_fetched_at,
+                v.live_valid_until,
+            )
+            .outerjoin(v, v.venue_id == BestTimeMapping.besttime_venue_id)
             .where(BestTimeMapping.destination_id.in_(dest_ids))
-            .execution_options(populate_existing=True)
         )
     ).all()
     out: dict[uuid.UUID, CrowdCondition] = {}
-    for m, v in rows:
-        c = live_condition(m.destination_id, m, v, now)
+    for r in rows:
+        c = live_condition(r.destination_id, r, r if r.venue_id is not None else None, now)
         if c is not None:
-            out[m.destination_id] = c
+            out[r.destination_id] = c
     return out
 
 

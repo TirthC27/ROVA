@@ -90,6 +90,14 @@ class Unresolved(Exception):
     """An earlier paid call for this venue may have been charged and is not reconciled. Nothing was sent."""
 
 
+class ProviderBusy(Exception):
+    """The global number of provider calls in flight (all API processes) is at its limit. Nothing was reserved."""
+
+    def __init__(self, in_flight: int) -> None:
+        super().__init__(f"{in_flight} provider calls in flight")
+        self.in_flight = in_flight
+
+
 _EXPIRED = "reservation_expired"
 # `reserved`: no recorded outcome. `unknown`: finished or expired without knowing whether it was charged.
 _OPEN = BestTimeUsage.status.in_(("reserved", "unknown"))
@@ -163,6 +171,40 @@ async def held_count(session: AsyncSession, now: datetime | None = None) -> int:
         (BestTimeUsage.status == "reserved") & (BestTimeUsage.created_at < cutoff)
     )
     return int(await session.scalar(select(func.count()).where(stuck)) or 0)
+
+
+async def held_summary(session: AsyncSession, now: datetime | None = None) -> dict:
+    """Operator view of calls whose charge is undetermined and no longer in flight (each holds its venue): count,
+    oldest age, credits at stake (reserved, still counted against every budget), per operation, and the rows."""
+    now = now or utcnow()
+    cutoff = now - timedelta(seconds=flight_ttl_seconds())
+    stuck = (BestTimeUsage.status == "unknown") | (
+        (BestTimeUsage.status == "reserved") & (BestTimeUsage.created_at < cutoff)
+    )
+    rows = (await session.scalars(select(BestTimeUsage).where(stuck).order_by(BestTimeUsage.id))).all()
+    by_op: dict[str, int] = {}
+    for r in rows:
+        by_op[r.operation] = by_op.get(r.operation, 0) + 1
+    return {
+        "held": len(rows),
+        "oldest_age_seconds": round((now - rows[0].created_at).total_seconds()) if rows else None,
+        "credits_at_stake": sum(r.reserved_credits for r in rows),
+        "by_operation": by_op,
+        "rows": [
+            {
+                "id": r.id,
+                "operation": r.operation,
+                "status": r.status,
+                "reason": r.failure_reason,
+                "reserved_credits": r.reserved_credits,
+                "created_at": r.created_at.isoformat(),
+                "age_seconds": round((now - r.created_at).total_seconds()),
+                "destination_id": str(r.destination_id) if r.destination_id else None,
+                "provider_venue_id": r.provider_venue_id,
+            }
+            for r in rows
+        ],
+    }
 
 
 async def unresolved(session: AsyncSession) -> list[BestTimeUsage]:
@@ -308,6 +350,15 @@ async def reserve(
             await session.commit()  # read-only so far; ends the transaction and releases the lock
             await count(session, op, "blocked_budget")
             raise BudgetExceeded(scope, v["used"], v["limit"])
+    in_flight = await session.scalar(
+        select(func.count()).where(
+            BestTimeUsage.status == "reserved",
+            BestTimeUsage.created_at > now - timedelta(seconds=flight_ttl_seconds()),
+        )
+    )
+    if (in_flight or 0) >= get_settings().besttime_global_max_in_flight:
+        await session.commit()  # releases the lock; nothing reserved, nothing sent
+        raise ProviderBusy(int(in_flight or 0))
     row_id = (
         await session.execute(
             insert(BestTimeUsage)

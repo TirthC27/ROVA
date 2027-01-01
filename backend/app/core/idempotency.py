@@ -45,6 +45,11 @@ async def run_idempotent(
     raw = body.model_dump(mode="json") if isinstance(body, BaseModel) else (body or {})
     req_hash = sha256(json.dumps({"m": request.method, "p": request.url.path, "b": raw}, sort_keys=True))
 
+    # The key row needs its own committed transaction. If the request session still holds a connection from the
+    # authentication read, end that read first, so this request never holds two pooled connections at once (two per
+    # request can starve the pool under a burst). Pending ORM changes are left alone.
+    if session.in_transaction() and not (session.new or session.dirty or session.deleted):
+        await session.commit()
     sm = get_sessionmaker()
     async with sm() as s2:
         res = await s2.execute(

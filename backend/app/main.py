@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -9,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.core import metrics
 from app.core.bodylimit import BodyLimitMiddleware
 from app.core.config import get_settings
 from app.core.db import dispose_engine, get_sessionmaker
@@ -32,7 +34,7 @@ from app.domains.support.router import router as support_router
 from app.domains.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
-CONTRACT_VERSION = "0.12.0"
+CONTRACT_VERSION = "0.13.0"
 
 DESCRIPTION = """
 ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
@@ -53,7 +55,11 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
     async with get_sessionmaker()() as session:
         await ensure_mode(session)  # refuses to start on a demo/live mismatch or demo artefacts in live
+    interval = get_settings().metrics_interval_seconds
+    emitter = asyncio.create_task(metrics.emit_forever(interval)) if interval > 0 else None
     yield
+    if emitter is not None:
+        emitter.cancel()
     await drain_late_fetches()  # let started provider calls record their outcome
     await dispose_engine()
 
