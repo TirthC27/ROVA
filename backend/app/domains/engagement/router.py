@@ -256,7 +256,7 @@ async def create_footprint(
                 raise ApiError(
                     422, "location_not_verified", "Only location-verified footprints can be shared with the community."
                 )
-            if not await has_consent(session, p.user_id, "community_sharing"):
+            if not await has_consent(session, p.user_id, "community_sharing", lock=True):
                 raise forbidden("consent_required", "Community sharing consent is required.")
         fp = FootprintRow(
             user_id=p.user_id,
@@ -309,7 +309,8 @@ async def my_footprints(p: CurrentUser, session: DB, limit: Limit = 20, cursor: 
 
 
 async def _own(session: AsyncSession, fid: uuid.UUID, user_id: uuid.UUID) -> FootprintRow:
-    fp = await session.get(FootprintRow, fid)
+    """The caller's footprint, locked: only the owner's edit and delete paths use this."""
+    fp = await session.get(FootprintRow, fid, with_for_update=True)
     if fp is None or fp.user_id != user_id:
         raise not_found("footprint")
     return fp
@@ -317,9 +318,17 @@ async def _own(session: AsyncSession, fid: uuid.UUID, user_id: uuid.UUID) -> Foo
 
 @router.patch("/footprints/{footprint_id}", response_model=Footprint, responses=E, operation_id="updateFootprint")
 async def update_footprint(footprint_id: uuid.UUID, body: FootprintUpdate, p: CurrentUser, session: DB) -> Footprint:
+    # Consent is locked before any footprint row, the same order a revocation takes them in.
+    consented = bool(body.share_with_community) and await has_consent(
+        session, p.user_id, "community_sharing", lock=True
+    )
     fp = await _own(session, footprint_id, p.user_id)
+    old_photo = None
     if "photo_upload_id" in body.model_fields_set:
-        fp.photo_upload_id = await media.claim_for(session, body.photo_upload_id, p.user_id, "footprint")
+        new_photo = await media.claim_for(session, body.photo_upload_id, p.user_id, "footprint")
+        if fp.photo_upload_id != new_photo:
+            old_photo = await media.discard(session, fp.photo_upload_id, post_id=fp.id)
+        fp.photo_upload_id = new_photo
     if body.experience_tags is not None:
         fp.experience_tags = list(dict.fromkeys(body.experience_tags))
     if "review" in body.model_fields_set:
@@ -328,12 +337,13 @@ async def update_footprint(footprint_id: uuid.UUID, body: FootprintUpdate, p: Cu
         if body.share_with_community:
             if not fp.location_verified:
                 raise ApiError(422, "location_not_verified", "Only verified footprints can be shared.")
-            if not await has_consent(session, p.user_id, "community_sharing"):
+            if not consented:
                 raise forbidden("consent_required", "Community sharing consent is required.")
         fp.visibility = "community" if body.share_with_community else "private"
     await session.flush()
     out = (await _footprint_out(session, [fp]))[0]
     await session.commit()
+    media.remove_file(old_photo)
     return out
 
 
@@ -350,8 +360,10 @@ async def delete_footprint(footprint_id: uuid.UUID, p: CurrentUser, session: DB)
     entry = await session.scalar(select(PointsLedgerEntry).where(PointsLedgerEntry.idempotency_key == key))
     if entry is not None and entry.source_id == str(fp.id):
         await points.reverse(session, key, "footprint deleted by user")
+    photo = await media.discard(session, fp.photo_upload_id, post_id=fp.id)
     await session.delete(fp)
     await session.commit()
+    media.remove_file(photo)
     return Response(status_code=204)
 
 
