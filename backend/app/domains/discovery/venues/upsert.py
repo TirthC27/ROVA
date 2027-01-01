@@ -8,6 +8,9 @@ disappear from the source are marked `inactive` (`inactive_reason = source_remov
 complete, successful run, and only if the change is below a safety threshold. Venues an administrator
 deactivated (status inactive without a source reason) are never reactivated by an import.
 
+Opening hours: OpenStreetMap values are stored without `hours_verified_at`, so they are served as `unknown` until a
+person reviews them (T07, FINDING-1006). Reviewed editorial hours keep their date.
+
 Editorial content: every write below keeps the columns of the fields named in `destinations.editorial_fields`
 (discovery/editorial.py) and keeps updating all others. A record of another source keeps its own
 (source_id, source_ref) after it is linked to an OSM object, so a re-import of that source still finds it.
@@ -219,7 +222,7 @@ def _select(run: int, osm_src: Any, bsrc: Any, lo: int, hi: int) -> str:
           '{osm_src}'::uuid, x.osm_type || '/' || x.osm_id,
           'https://www.openstreetmap.org/' || x.osm_type || '/' || x.osm_id,
           x.hours, CASE WHEN x.hours IS NOT NULL THEN '{osm_src}'::uuid END,
-          CASE WHEN x.hours IS NOT NULL THEN now() END,
+          NULL::timestamptz, -- hours_verified_at: nobody reviewed imported hours (T07, FINDING-1006)
           CASE WHEN x.category IN ('beach','nature_reserve') THEN 400 ELSE 200 END, 'active',
           x.osm_type, x.osm_id, x.version, x.subcategory, x.alt_names,
           x.localized, x.region, x.locality, x.website, x.hours_raw, geography(x.boundary), x.b_type, x.b_conf,
@@ -348,7 +351,7 @@ async def write_destinations(
           website = coalesce(d.website, x.website), opening_hours_raw = x.hours_raw,
           opening_hours = {filled("opening_hours", "x.hours")},
           hours_source_id = {filled("hours_source_id", f"'{osm_src}'::uuid")},
-          hours_verified_at = {filled("hours_verified_at", "now()")},
+          hours_verified_at = {filled("hours_verified_at", "NULL::timestamptz")},
           boundary = geography(x.boundary), boundary_type = x.b_type, boundary_confidence = x.b_conf,
           boundary_source_ref = x.b_ref, boundary_flags = nullif(x.flags, '{{}}'), boundary_area_m2 = x.area_m2,
           boundary_updated_at = CASE WHEN d.content_hash IS DISTINCT FROM x.content_hash THEN now()

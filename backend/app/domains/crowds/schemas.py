@@ -193,13 +193,19 @@ class QuietAlternative(ApiModel):
     name: str
     category: str
     location: GeoPoint
-    distance_m: float
-    distance_from_origin_m: float | None
+    distance_m: float = Field(
+        description="Straight-line (not travel) distance in metres from the `lat`/`lon` of the request; from the "
+        "origin destination when the request sent no position."
+    )
+    distance_from_origin_m: float | None = Field(
+        description="Straight-line (not travel) distance in metres from the origin destination; null without one."
+    )
     crowd: CrowdCondition
     verification: Literal["verified_quieter", "verified_low", "unverified"] = Field(
-        description="verified_quieter: both the origin and this place have current evidence and this one is "
-        "lower. verified_low: no comparable origin evidence, but this place currently has evidence "
-        "of a low crowd. unverified: no current crowd evidence; offered as a discovery alternative "
+        description="verified_quieter: both the origin and this place have current authorized-source readings and "
+        "this one is lower. verified_low: nothing comparable for the origin, but this place currently has evidence "
+        "of a low crowd (BestTime and ROVA contributor levels are relative to each place's own history and are never "
+        "compared between places). unverified: no current crowd evidence; offered as a discovery alternative "
         "only, with no claim that it is quieter."
     )
     reasons: list[QuietReason]

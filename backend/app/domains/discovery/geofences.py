@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.models import DataSource
 from app.core.schemas import GeoPoint
+from app.domains.crowds import attribution as crowd_rules
 from app.domains.discovery import publication
 from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.discovery.schemas import GeofenceCellResponse, GeofenceVenue, MonitoringCircle, PresencePolicy
@@ -29,13 +30,10 @@ METRES_PER_DEGREE = 111_320
 FULL_GEOMETRY_MAX_POINTS = 64
 
 # Cheap column filters come first; the radius cut walks every vertex and is applied to the survivors.
-_ELIGIBLE = """
-    d.status = 'active' AND d.crowd_contribution_eligible
-    AND (d.boundary_type = 'mapped' AND d.boundary_confidence IN ('high', 'medium')
-         OR d.boundary_type = 'associated' AND d.boundary_confidence = 'medium' AND CAST(:associated AS boolean))
-    AND ST_IsValid(d.boundary::geometry)
-    AND d.category <> ALL(CAST(:disabled_categories AS text[]))
-    AND d.id <> ALL(CAST(:disabled_ids AS uuid[]))
+# Sensitive, disabled and reviewed non-visitor places are excluded by the rules shared with fix attribution.
+_ELIGIBLE = f"""
+    d.status = 'active' AND {crowd_rules.CONTRIBUTION_SQL}
+    AND {crowd_rules.POLYGON_SQL}
 """
 # Greatest geodesic distance from the centroid to any vertex, plus 50 m, at least 100 m. The farthest vertex is on
 # the convex hull, so only hull vertices are measured. OFFSET 0 keeps the centroid and hull computed once per venue.
@@ -96,14 +94,8 @@ CELL_SQL = _cell_sql(_ELIGIBLE)
 
 
 # Changes whenever a row that a cell body is built from is added, updated or removed (xmin is the row version).
+# The publication row is included: publishing, withdrawing or marking a venue not for visitors changes the cell.
 FINGERPRINT_SQL = text("""
-    SELECT md5(coalesce(string_agg(d.id::text || ':' || d.xmin::text, ',' ORDER BY d.id), ''))
-           || coalesce((SELECT s.xmin::text FROM data_sources s WHERE s.key = :source_key), '')
-    FROM destinations d
-    WHERE ST_Intersects(d.location, ST_MakeEnvelope(:min_lon, :min_lat, :max_lon, :max_lat, 4326)::geography)
-""")
-# With the publication filter on, publishing or withdrawing a venue changes the fingerprint too.
-PUBLISHED_FINGERPRINT_SQL = text("""
     SELECT md5(coalesce(string_agg(d.id::text || ':' || d.xmin::text || ':' || coalesce(dp.xmin::text, ''), ','
                                    ORDER BY d.id), ''))
            || coalesce((SELECT s.xmin::text FROM data_sources s WHERE s.key = :source_key), '')
@@ -124,12 +116,7 @@ _cell_cache: OrderedDict[str, tuple[tuple[str, ...], CellPayload]] = OrderedDict
 
 def _eligibility_params() -> dict[str, Any]:
     s = get_settings()
-    return {
-        "associated": s.presence_associated_enabled,
-        "disabled_categories": s.presence_disabled_categories,
-        "disabled_ids": s.presence_disabled_venue_ids,
-        "max_radius": s.presence_max_monitor_radius_m,
-    }
+    return {**crowd_rules.contribution_params(), "max_radius": s.presence_max_monitor_radius_m}
 
 
 async def venue_eligibility(session: AsyncSession, venue_id: uuid.UUID) -> tuple[bool, str | None] | None:
@@ -184,8 +171,7 @@ async def cell_payload(session: AsyncSession, cell: str) -> CellPayload:
     """
     params = cell_params(cell)
     filtered = publication.publication_filter_enabled()
-    query = PUBLISHED_FINGERPRINT_SQL if filtered else FINGERPRINT_SQL
-    fingerprint = await session.scalar(query, {**params, "source_key": OSM_SOURCE["key"]})
+    fingerprint = await session.scalar(FINGERPRINT_SQL, {**params, "source_key": OSM_SOURCE["key"]})
     key = (
         str(fingerprint),
         repr(params),

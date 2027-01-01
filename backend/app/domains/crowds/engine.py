@@ -2,9 +2,9 @@
 
 Methodology (docs/backend/CROWD_METHODOLOGY.md):
 * Only fixes from users with a current unified location authorization are accepted. A fix is matched to
-  the nearest active destination
-  geofence; unmatched fixes are discarded, never stored. No coordinates or user ids are stored, only a
-  per-day keyed contributor hash used to count distinct contributors per window.
+  a destination by `attribution.destination_for_fix`; unmatched and uncertain fixes are discarded, never
+  stored. Sensitive destinations take none. No coordinates or user ids are stored, only a per-day keyed
+  contributor hash used to count distinct contributors per window, at one destination per window.
 * Aggregates count distinct contributors per destination per window. Counts below the minimum cohort
   (ROVA_CROWD_MIN_COHORT, default 10) are suppressed (stored as NULL) and never published.
 * The level is *relative busyness for that place*: the percentile of the current distinct-contributor
@@ -28,8 +28,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.errors import ApiError
-from app.core.geo import point
 from app.core.security import keyed_hash
+from app.domains.crowds import attribution
 from app.domains.crowds.models import (
     CrowdAggregate,
     CrowdAlertSubscription,
@@ -64,18 +64,14 @@ async def ingest_observations(session: AsyncSession, user_id: uuid.UUID, batch: 
     secret = await location.require_current_secret(session)
     now = utcnow()
     accepted = discarded = 0
-    for obs in batch.observations:
+    counted: set[tuple[uuid.UUID, datetime]] = set()  # stored by this batch
+    # Oldest first (naive times are discarded below), so the latest fix of a window is the one that stays.
+    for obs in sorted(batch.observations, key=lambda o: o.observed_at.timestamp()):
         t = obs.observed_at
         if t.tzinfo is None or not (now - MAX_OBS_AGE <= t <= now + MAX_OBS_FUTURE) or obs.accuracy_m > 100:
             discarded += 1
             continue
-        pt = point(obs.lat, obs.lon)
-        dest_id = await session.scalar(
-            select(Destination.id)
-            .where(publication.eligible(), func.ST_DWithin(Destination.location, pt, Destination.geofence_radius_m))
-            .order_by(func.ST_Distance(Destination.location, pt))
-            .limit(1)
-        )
+        dest_id = await attribution.destination_for_fix(session, obs.lat, obs.lon, obs.accuracy_m)
         if dest_id is None:
             discarded += 1
             continue
@@ -91,6 +87,22 @@ async def ingest_observations(session: AsyncSession, user_id: uuid.UUID, batch: 
             discarded += 1
         else:
             accepted += 1
+            counted.add((dest_id, ws))
+        # One place per contributor and window, as for presence records: moving on replaces the earlier place.
+        left = await session.scalars(
+            delete(CrowdObservation)
+            .where(
+                CrowdObservation.window_start == ws,
+                CrowdObservation.contributor_hash == h,
+                CrowdObservation.destination_id != dest_id,
+            )
+            .returning(CrowdObservation.destination_id)
+        )
+        for previous in left:
+            if (previous, ws) in counted:
+                counted.remove((previous, ws))
+                accepted -= 1
+                discarded += 1
     await session.commit()
     return ObservationResult(accepted=accepted, discarded=discarded)
 
@@ -114,6 +126,9 @@ async def aggregate_window(session: AsyncSession, window_start: datetime) -> int
             .group_by(CrowdObservation.destination_id)
         )
     ).all()
+    # Excluded since the fixes arrived (sensitive, not for visitors, disabled): no aggregate is written.
+    allowed = await attribution.contribution_ids(session, [dest_id for dest_id, _ in counts])
+    counts = [row for row in counts if row[0] in allowed]
     for dest_id, n in counts:
         count = int(n) if n >= k else None
         level = None
@@ -223,10 +238,13 @@ async def refresh_conditions(session: AsyncSession, now: datetime | None = None)
         ).all()
         baseline_sizes = {d: int(c) for d, c in rows}
 
+    # A contributor sample aggregated before a destination was excluded must not be published.
+    allowed = set(latest_agg) if s.is_demo else await attribution.contribution_ids(session, latest_agg)
+
     for dest_id in set(latest_reading) | set(latest_agg):
         values: dict
         r = latest_reading.get(dest_id)
-        a = latest_agg.get(dest_id)
+        a = latest_agg.get(dest_id) if dest_id in allowed else None
         if r is not None and _source_level(r) is not None:
             values = dict(
                 status="observed",
@@ -284,7 +302,14 @@ async def purge_observations(session: AsyncSession, now: datetime | None = None)
     now = now or utcnow()
     cutoff = now - timedelta(hours=get_settings().crowd_observation_retention_hours)
     res = await session.execute(delete(CrowdObservation).where(CrowdObservation.received_at < cutoff))
-    return res.rowcount or 0
+    # Fixes held for a destination that no longer takes crowd data are not kept for the rest of the window.
+    held = set(await session.scalars(select(CrowdObservation.destination_id).distinct()))
+    excluded = held - await attribution.contribution_ids(session, held)
+    removed = 0
+    if excluded:
+        gone = await session.execute(delete(CrowdObservation).where(CrowdObservation.destination_id.in_(excluded)))
+        removed = gone.rowcount or 0
+    return (res.rowcount or 0) + removed
 
 
 # --- Reads ------------------------------------------------------------------------------------
@@ -311,6 +336,21 @@ def unavailable(dest_id: uuid.UUID, reason: str) -> CrowdConditionOut:
 
 
 OPERATOR_BASES = ("authorized_source", "simulated")
+
+
+async def has_operator_reading(session: AsyncSession, dest_id: uuid.UUID) -> bool:
+    """A current reading that `conditions_for` ranks above any BestTime data."""
+    return (
+        await session.scalar(
+            select(CrowdCondition.destination_id).where(
+                CrowdCondition.destination_id == dest_id,
+                CrowdCondition.basis.in_(OPERATOR_BASES),
+                CrowdCondition.status.in_(("observed", "estimated")),
+                CrowdCondition.valid_until > utcnow(),
+            )
+        )
+        is not None
+    )
 
 
 async def conditions_for(session: AsyncSession, dest_ids: list[uuid.UUID]) -> dict[uuid.UUID, CrowdConditionOut]:

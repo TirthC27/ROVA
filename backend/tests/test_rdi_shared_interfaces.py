@@ -15,6 +15,7 @@ from sqlalchemy.dialects.postgresql import insert
 from app.core.config import Settings, get_settings
 from app.core.db import utcnow
 from app.core.models import DataSource
+from app.domains.crowds import attribution
 from app.domains.discovery import editorial, publication
 from app.domains.discovery.models import Destination, DestinationDuplicateReview, DestinationPublication
 from app.domains.discovery.publication import PublicationError, PublicationStatus
@@ -64,6 +65,12 @@ def test_filter_is_off_by_default() -> None:
     assert "destination_publication" not in publication.eligible_sql()
     with pytest.raises(ValueError):
         publication.eligible_sql("d; drop table x")
+
+
+async def test_a_fix_is_attributed_to_the_destination_whose_radius_holds_it(session) -> None:  # noqa: ANN001
+    dest = await _destination(session)
+    assert await attribution.destination_for_fix(session, 10, 10, 20) == dest
+    assert await attribution.destination_for_fix(session, 10.01, 10, 20) is None
 
 
 async def test_without_the_filter_eligibility_is_the_active_status(session) -> None:  # noqa: ANN001
@@ -203,6 +210,7 @@ def test_migration_chain_is_linear_and_leaves_0018_free() -> None:
     cfg = Config(str(backend / "alembic.ini"))
     cfg.set_main_option("script_location", str(backend / "migrations"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["rd03"]
+    heads = script.get_heads()  # one head; Batch 2 may append rd04-rd06 after rd03
+    assert len(heads) == 1 and heads[0] in {"rd03", "rd04", "rd05", "rd06"}
     assert script.get_revision("rd01").down_revision == "0017"
     assert "0018" not in {r.revision for r in script.walk_revisions()}

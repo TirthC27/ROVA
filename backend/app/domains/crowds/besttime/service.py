@@ -48,6 +48,7 @@ from app.domains.crowds.besttime.models import (
 from app.domains.crowds.besttime.read import cached_live, level_for, week_hour
 from app.domains.crowds.besttime.types import (
     BestTimeError,
+    ForecastQuery,
     ForecastResult,
     LiveReading,
     MatchDecision,
@@ -583,6 +584,23 @@ async def _backed_off(session: AsyncSession, op: str, venue_ids: list[str]) -> s
     return set(rows.all())
 
 
+async def _no_new_week(session: AsyncSession, venue_id: str) -> bool:
+    """BestTime recently answered a week refresh of this venue with no forecast. That answer is billed and leaves
+    the cached week as it was, so asking again on the next demand would only pay again."""
+    since = utcnow() - timedelta(days=get_settings().besttime_unsupported_cooldown_days)
+    row = await session.scalar(
+        select(BestTimeUsage.id)
+        .where(
+            BestTimeUsage.operation == "forecast_refresh",
+            BestTimeUsage.provider_venue_id == venue_id,
+            BestTimeUsage.outcome.in_(("forecast_unavailable", "not_found")),
+            BestTimeUsage.created_at >= since,
+        )
+        .limit(1)
+    )
+    return row is not None
+
+
 # --- Persistence -----------------------------------------------------------------------------------------------------
 
 
@@ -740,7 +758,12 @@ def _error_reason(err: BestTimeError) -> str:
 
 
 async def _match(
-    session: AsyncSession, dest: Destination, m: BestTimeMapping, demand: Demand, out: Outcome
+    session: AsyncSession,
+    dest: Destination,
+    m: BestTimeMapping,
+    demand: Demand,
+    out: Outcome,
+    aliases: Aliases | None = None,
 ) -> BestTimeVenue | None:
     """Match the destination to a provider venue. Returns the cached venue when it ends up matched."""
     s = get_settings()
@@ -764,12 +787,18 @@ async def _match(
         out.mapping_state = "unmapped"
         out.live_reason = out.week_reason = "insufficient_information"
         return None
+    reused = False
 
     async def run() -> str:
+        nonlocal reused
         # Re-check as leader: another request may have finished the match after our cache read (no second charge).
         await _end_tx(session)
         m_now = await session.get(BestTimeMapping, dest.id, populate_existing=True)
         if m_now is not None and (m_now.attempts > seen_attempts or m_now.state == "matched"):
+            await credits.count(session, "forecast_new", "deduplicated")
+            return "deduplicated"
+        if aliases and await _reuse_alias_answer(session, dest, q, demand):
+            reused = True
             await credits.count(session, "forecast_new", "deduplicated")
             return "deduplicated"
         if await credits.held(session, "forecast_new", destination_id=dest.id, provider_venue_id=None):
@@ -868,9 +897,16 @@ async def _match(
             )
             return _error_reason(err)
 
-    result, dedup = await single_flight(session, f"match:{dest.id}", run, "forecast_new")
-    (out.deduplicated if dedup else out.calls).append("forecast_new")
+    # Two records of one place (aliases with the same name) share the marker, so concurrent requests for them pay for
+    # one match. `held()` looks the marker up by the row's own destination; it only needs it for a second operation on
+    # an already matched destination.
+    flight = min([dest.id, *(a.destination_id for a in aliases or [] if a.same_name)])
+    result, dedup = await single_flight(session, f"match:{flight}", run, "forecast_new")
+    if not reused:
+        (out.deduplicated if dedup else out.calls).append("forecast_new")
     m, venue = (await mappings_for(session, [dest.id]))[dest.id]
+    if dedup and aliases and m.state != "matched" and await _reuse_alias_answer(session, dest, q, demand):
+        m, venue = (await mappings_for(session, [dest.id]))[dest.id]
     out.mapping_state = m.state
     out.venue_id = m.besttime_venue_id
     if m.state != "matched":
@@ -924,39 +960,97 @@ async def _check_shared(
     return decision
 
 
-async def reuse_alias_mapping(session: AsyncSession, dest: Destination, points: Points | None = None) -> bool:
-    """Free alias reuse: if a nearby destination that is the same real place is already matched, share its
-    BestTime venue without any provider call. Returns True when a mapping was created."""
+ALIAS_SCAN_M = 3000
+
+
+@dataclass(frozen=True)
+class Alias:
+    destination_id: uuid.UUID
+    mapping: BestTimeMapping | None
+    same_name: bool  # identical normalised name, so a match for either would ask BestTime about the same words
+
+
+Aliases = list[Alias]
+
+
+async def aliases_of(session: AsyncSession, dest: Destination, points: Points | None = None) -> Aliases:
+    """Nearby destinations that are the same real place as `dest`, with their mappings (matched ones first)."""
     rv = await rova_venue(session, dest, points)
     rows = (
         await session.execute(
-            select(
-                Destination,
-                BestTimeMapping.besttime_venue_id,
-                lat_expr(Destination.location),
-                lon_expr(Destination.location),
+            select(Destination, BestTimeMapping, lat_expr(Destination.location), lon_expr(Destination.location))
+            .outerjoin(BestTimeMapping, BestTimeMapping.destination_id == Destination.id)
+            .where(Destination.id != dest.id, func.ST_DWithin(Destination.location, dest.location, ALIAS_SCAN_M))
+            .order_by(
+                (BestTimeMapping.state == "matched").desc().nulls_last(),
+                func.ST_Distance(Destination.location, dest.location),
+                Destination.id,
             )
-            .join(BestTimeMapping, BestTimeMapping.destination_id == Destination.id)
-            .where(
-                BestTimeMapping.state == "matched",
-                Destination.id != dest.id,
-                func.ST_DWithin(Destination.location, dest.location, 3000),
-            )
-            .limit(20)
+            .limit(50)
             .options(defer(Destination.boundary))
+            .execution_options(populate_existing=True)
         )
     ).all()
-    for o, venue_id, lat, lon in rows:
-        if matching.are_aliases(rv, _rova_venue(o, lat, lon)):
+    own = matching.name_keys((rv.name, *rv.alt_names, *rv.localized_names.values()))
+    out = []
+    for o, m, lat, lon in rows:
+        other = _rova_venue(o, lat, lon)
+        if matching.are_aliases(rv, other):
+            theirs = matching.name_keys((other.name, *other.alt_names, *other.localized_names.values()))
+            out.append(Alias(o.id, m, bool(own & theirs)))
+    return out
+
+
+async def _reuse_match(session: AsyncSession, dest: Destination, aliases: Aliases) -> bool:
+    for alias in aliases:
+        m = alias.mapping
+        if m is not None and m.state == "matched":
             await _set_mapping(
                 session,
                 dest.id,
                 state="matched",
-                besttime_venue_id=venue_id,
+                besttime_venue_id=m.besttime_venue_id,
                 matched_at=utcnow(),
                 match_reasons=["alias_of_mapped_destination"],
-                match_checks={"alias_of": str(o.id)},
+                match_checks={"alias_of": str(alias.destination_id)},
                 retry_after=None,
+            )
+            return True
+    return False
+
+
+async def reuse_alias_mapping(session: AsyncSession, dest: Destination, points: Points | None = None) -> bool:
+    """Free alias reuse: if a nearby destination that is the same real place is already matched, share its
+    BestTime venue without any provider call. Returns True when a mapping was created."""
+    return await _reuse_match(session, dest, await aliases_of(session, dest, points))
+
+
+async def _reuse_alias_answer(session: AsyncSession, dest: Destination, q: ForecastQuery, demand: Demand) -> bool:
+    """Take over what an alias already learned, free: its venue, or the provider's negative answer to the very query
+    this destination would send, until the alias's cooldown ends. Returns True when the mapping was written."""
+    aliases = await aliases_of(session, dest, demand.points)
+    if await _reuse_match(session, dest, aliases):
+        return True
+    now = utcnow()
+    asked = (q.name[:256], q.address[:1024])
+    for alias in aliases:
+        m = alias.mapping
+        if (
+            m is not None
+            and m.state in ("unsupported", "ambiguous")
+            and m.retry_after is not None
+            and m.retry_after > now
+            and (m.query_name, m.query_address) == asked
+        ):
+            await _set_mapping(
+                session,
+                dest.id,
+                state=m.state,
+                retry_after=m.retry_after,
+                last_error="alias_of_unmatched_destination",
+                match_checks={"alias_of": str(alias.destination_id)},
+                query_name=asked[0],
+                query_address=asked[1],
             )
             return True
     return False
@@ -989,6 +1083,9 @@ async def _refresh_week(
         if await _backed_off(session, "forecast_refresh", [vid]):
             out.backoff = True
             return "provider_outage"
+        if await _no_new_week(session, vid):
+            await credits.count(session, "forecast_refresh", "blocked_cooldown")
+            return "forecast_unavailable"
         if await credits.held(session, "forecast_refresh", destination_id=dest.id, provider_venue_id=vid):
             out.backoff = True
             return "provider_outage"
@@ -1131,7 +1228,8 @@ async def ensure_fresh(session: AsyncSession, dest: Destination, demand: Demand)
             out.live_reason = out.week_reason = reason
             return out
         # An incorrect match is never reattached automatically; an ambiguous one may still reuse a validated alias.
-        if m.state != "invalidated" and await reuse_alias_mapping(session, dest, demand.points):
+        aliases = await aliases_of(session, dest, demand.points) if m.state != "invalidated" else []
+        if await _reuse_match(session, dest, aliases):
             m, venue = await _load_mapping(session, dest.id)
             out.mapping_state, out.venue_id = m.state, m.besttime_venue_id
         elif m.state in ("ambiguous", "invalidated") and not await _query_changed(session, dest, m, demand.points):
@@ -1140,7 +1238,7 @@ async def ensure_fresh(session: AsyncSession, dest: Destination, demand: Demand)
             out.live_reason = out.week_reason = "ambiguous_match" if m.state == "ambiguous" else "no_reliable_match"
             return out
         else:
-            venue = await _match(session, dest, m, demand, out)
+            venue = await _match(session, dest, m, demand, out, aliases)
             if out.mapping_state != "matched":
                 return out
     if venue is None:

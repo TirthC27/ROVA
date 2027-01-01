@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from collections import OrderedDict
 from collections.abc import Iterable
 from datetime import datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import Select, and_, func, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
@@ -228,15 +229,44 @@ async def summaries(session: AsyncSession, rows: list[Any], with_crowd: bool = T
     return out
 
 
-def open_now(d: Any, now: datetime | None = None) -> bool | None:
-    """Whether verified weekly hours say the place is open now; None when unknown. Reads the stored dicts directly
-    (no response objects), so ranking 200 candidates stays cheap. `d` needs opening_hours, hours_verified_at and
-    timezone."""
-    if not d.opening_hours or d.hours_verified_at is None or not d.timezone:
+_TIME_OF_DAY = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
+
+
+def _valid_period(h: Any) -> bool:
+    try:
+        day, o, c = h["day"], h["open"], h["close"]
+        return (
+            day in range(7)
+            and o != c
+            and _TIME_OF_DAY.fullmatch(o) is not None
+            and (c == "24:00" or _TIME_OF_DAY.fullmatch(c) is not None)
+        )
+    except (KeyError, TypeError):
+        return False
+
+
+def _reviewed_hours(d: Any) -> list[dict[str, Any]] | None:
+    """Weekly hours that may be served. None (unknown) when nobody reviewed them (`hours_verified_at` is null,
+    T07/FINDING-1006) or any period is invalid."""
+    if not d.opening_hours or d.hours_verified_at is None or not all(map(_valid_period, d.opening_hours)):
         return None
-    lt = (now or utcnow()).astimezone(ZoneInfo(d.timezone))
+    return d.opening_hours
+
+
+def open_now(d: Any, now: datetime | None = None) -> bool | None:
+    """Whether verified weekly hours say the place is open now, in the destination's time zone; None when unknown.
+    Reads the stored dicts directly (no response objects), so ranking 200 candidates stays cheap. `d` needs
+    opening_hours, hours_verified_at and timezone."""
+    weekly = _reviewed_hours(d)
+    if weekly is None or not d.timezone:
+        return None
+    try:
+        zone = ZoneInfo(d.timezone)
+    except (ZoneInfoNotFoundError, ValueError):
+        return None
+    lt = (now or utcnow()).astimezone(zone)
     hm, wd = lt.strftime("%H:%M"), lt.weekday()
-    for h in d.opening_hours:
+    for h in weekly:
         day, o, c = h["day"], h["open"], h["close"]
         if c > o:
             if day == wd and o <= hm < c:
@@ -247,14 +277,15 @@ def open_now(d: Any, now: datetime | None = None) -> bool | None:
 
 
 def opening_hours(d: Destination, src_name: str | None, now: datetime | None = None) -> OpeningHours:
-    if not d.opening_hours or d.hours_verified_at is None:
+    weekly = _reviewed_hours(d)
+    if weekly is None:
         return OpeningHours(
             status="unknown", timezone=d.timezone, weekly=[], open_now=None, verified_at=None, source_name=None
         )
     return OpeningHours(
         status="verified",
         timezone=d.timezone,
-        weekly=[WeeklyHours(**h) for h in d.opening_hours],
+        weekly=[WeeklyHours(**h) for h in weekly],
         open_now=open_now(d, now),
         verified_at=d.hours_verified_at,
         source_name=src_name,

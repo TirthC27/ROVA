@@ -202,7 +202,11 @@ async def test_quiet_nearby_verified_and_unverified(client, session):
     body = r.json()
     alts = {a["destination_id"]: a for a in body["alternatives"]}
     assert str(busier) not in alts, "never recommend a busier place"
-    assert alts[str(quieter)]["verification"] == "verified_quieter"
+    # Contributor levels are relative to each venue's own history: low now, never "quieter than" (FINDING-1004).
+    assert alts[str(quieter)]["verification"] == "verified_low"
+    texts = [r["text"] for r in alts[str(quieter)]["reasons"] if r["code"] == "less_crowded"]
+    assert texts == ["Low compared with this place's own usual level (estimate from ROVA participants)"]
+    assert all(a["verification"] != "verified_quieter" for a in body["alternatives"])
     assert alts[str(unknown)]["verification"] == "unverified"
     assert alts[str(unknown)]["crowd"]["status"] == "unavailable"
     assert {r["code"] for r in alts[str(unknown)]["reasons"]} >= {"unverified_crowd"}

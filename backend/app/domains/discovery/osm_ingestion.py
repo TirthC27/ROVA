@@ -66,6 +66,8 @@ def parse_opening_hours(value: str | None) -> list[dict[str, Any]] | None:
                 ranges = []
                 for tr in times.split(","):
                     o, c = tr.split("-")
+                    if o >= "24:00" or c > "24:00":  # not a time of day, e.g. 24:30
+                        return None
                     c = "23:59" if c == "24:00" else c
                     if c == o:
                         return None

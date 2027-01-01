@@ -145,7 +145,7 @@ for name in rova_catalogue_2026-12-26.dump rova_catalogue_2026-12-26.dump.sha256
 done
 sha256sum -c rova_catalogue_2026-12-26.dump.sha256 && cd /projects/sandbox/ROVA/backend
 
-# 3. Restore into an EMPTY database, migrate to head and verify against the baseline checksums (about 150 s).
+# 3. Restore into an EMPTY database, verify against the baseline checksums and migrate to head (about 150 s).
 scripts/with_local_pg.sh scripts/restore_catalogue.sh /projects/sandbox/.runtime/backup/rova_catalogue_2026-12-26.dump rova
 ```
 
@@ -153,10 +153,14 @@ scripts/with_local_pg.sh scripts/restore_catalogue.sh /projects/sandbox/.runtime
 
 1. Checks the sha256 against the committed `<dump name>.sha256` (it refuses a dump without one).
 2. Refuses a non-empty target.
-3. Runs `alembic upgrade head`.
+3. Runs `alembic upgrade 0017`, the schema the baseline checksums were taken at.
 4. Restores with `pg_restore --data-only --single-transaction --disable-triggers`.
 5. Resets the sequences and runs `VACUUM ANALYZE`.
 6. Compares `verify_catalogue.sql` with `source_checksums.txt`. It exits non-zero on any mismatch.
+7. Runs `alembic upgrade head`, so data migrations also apply to the restored rows (`rd04` makes imported,
+   unreviewed opening hours `unknown`).
+
+A manual restore must keep this order: load at `0017`, then upgrade to head.
 
 Tested on 2026-12-26 with the copy downloaded from the release: checksum ok, "catalogue identical to the baseline"
 in 176 s, 1,199,311 active venues. The scratch database was dropped afterwards (§ 2).

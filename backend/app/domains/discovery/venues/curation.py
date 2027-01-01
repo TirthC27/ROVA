@@ -42,6 +42,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import utcnow
 from app.core.models import DataSource
 from app.domains.discovery import editorial, publication
+from app.domains.discovery.ingestion import SOURCES as INGESTION_SOURCES
 from app.domains.discovery.publication import PublicationError, PublicationStatus
 from app.domains.discovery.venues import hygiene
 from app.domains.discovery.venues.classify import name_key
@@ -87,6 +88,12 @@ MAX_LEN = {
     "closure_or_season_rule": 500, "geo_checked_by": 120, "content_reviewed_by": 120, "review_note": 1000,
 }  # fmt: skip
 URL_COLUMNS = ("photo_url", "photo_thumbnail_url", "photo_license_url", "photo_source_page_url")
+COMMONS_SOURCE = "wikimedia-commons"
+COMMONS = INGESTION_SOURCES[COMMONS_SOURCE]
+# Licences that do not allow commercial reuse or modification (thumbnails and crops), or grant no reuse at all.
+UNUSABLE_LICENCE = re.compile(
+    r"(?<![a-z])(nc|nd)(?![a-z])|non[- ]?commercial|no[- ]?deriv|all rights reserved|fair use", re.IGNORECASE
+)
 BESTTIME_STATES = {"not_tested": None, "mapped": "matched", "unmapped": "unmapped", "unsupported": "unsupported"}
 
 # table -> (key column, columns of a pre/post image). Table and column names are code constants, never input.
@@ -332,7 +339,8 @@ def _validate(row: Row) -> None:
             if url.scheme != "https" or not url.hostname or url.username or url.password:
                 row.error("invalid_url", f"{column} must be an https URL without credentials")
     for a, b in (("geo_checked_by", "geo_checked_at"), ("content_reviewed_by", "content_reviewed_at"),
-                 ("lat", "lon"), ("osm_type", "osm_id"), ("editorial_source_key", "editorial_source_ref")):  # fmt: skip
+                 ("lat", "lon"), ("osm_type", "osm_id"), ("editorial_source_key", "editorial_source_ref"),
+                 ("photo_width", "photo_height")):  # fmt: skip
         if (a in c) != (b in c):
             row.error("incomplete", f"{a} and {b} go together")
     if any(len(n) > 200 for n in v.get("alt_names_add", [])):
@@ -391,6 +399,8 @@ def _validate_content(row: Row) -> None:
     if "lat" in row.values and "lon" in row.values:
         for problem in hygiene.coordinate_problems(row.values["lat"], row.values["lon"]):
             row.error(problem.code, problem.detail)
+    if UNUSABLE_LICENCE.search(c.get("photo_license_name", "")):
+        row.error("licence_not_reusable", "a photograph needs a licence that allows commercial use and modification")
     if "country_code" in c and not re.fullmatch(r"[A-Z]{2}", c["country_code"]):
         row.error("invalid_value", "country_code must be two capital letters")
     if "timezone" in c and c["timezone"] not in _timezones():
@@ -486,8 +496,9 @@ async def _begin(session: AsyncSession, read_only: bool = False) -> None:
 
 
 async def register_sources(session: AsyncSession) -> None:
-    """The three editorial `data_sources` rows; repeatable, existing rows are left as they are."""
-    for key, values in EDITORIAL_SOURCES.items():
+    """The three editorial `data_sources` rows and Wikimedia Commons (so a Commons photograph is credited to it);
+    repeatable, existing rows are left as they are."""
+    for key, values in (EDITORIAL_SOURCES | {COMMONS_SOURCE: COMMONS}).items():
         await session.execute(insert(DataSource).values(key=key, **values).on_conflict_do_nothing())
 
 
@@ -930,7 +941,11 @@ class _Writer:
         source, ref, ident = await self._photo_row(row, dest)
         values = {column: v[cell] for cell, column in PHOTO_DB.items() if cell in v}
         if ident is None:
-            needed = ("photo_url", "photo_author", "photo_license_name", "photo_attribution_text")
+            needed = ["photo_url", "photo_author", "photo_license_name", "photo_attribution_text"]
+            if v.get("photo_license_name", "").upper().startswith("CC BY"):
+                needed.append("photo_license_url")  # the licence requires a link to itself
+            if v["photo_source_key"] == COMMONS_SOURCE:
+                needed.append("photo_source_page_url")  # the file page is the licence evidence
             if missing := [n for n in needed if n not in v]:
                 raise RowError("missing_licence_data", f"a new photo needs {', '.join(missing)}")
             if "position" not in values:

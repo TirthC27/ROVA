@@ -20,7 +20,6 @@ from app.core.errors import ApiError, conflict, not_found
 from app.core.security import keyed_hash
 from app.domains.crowds.models import PresenceEvent, VenuePresence
 from app.domains.crowds.schemas import CommunityPresence, PresenceEventIn, PresenceEventResult
-from app.domains.discovery import publication
 from app.domains.discovery.geofences import venue_eligibility
 from app.domains.users import location
 
@@ -117,22 +116,37 @@ async def ingest(session: AsyncSession, user_id: uuid.UUID, event: PresenceEvent
     return await result("accepted")
 
 
-async def community(session: AsyncSession, destination_id: uuid.UUID) -> CommunityPresence:
-    """Thresholded, banded view of unexpired records. Never exact counts, identities or per-user times."""
+def _insufficient(destination_id: uuid.UUID, reason: str) -> CommunityPresence:
     s = get_settings()
-    out = CommunityPresence(
+    return CommunityPresence(
         destination_id=destination_id,
         status="insufficient_data",
-        reason="display_disabled",
+        reason=reason,  # type: ignore[arg-type]
         contributor_band=None,
         freshness=None,
         window_seconds=s.presence_fresh_seconds + s.presence_grace_seconds,
         as_of=None,
     )
-    if not s.presence_public_enabled:
-        return out
-    if publication.publication_filter_enabled() and not await publication.is_eligible(session, destination_id):
-        out.reason = "below_threshold"  # the same answer as for an unknown id
+
+
+async def community(session: AsyncSession, destination_id: uuid.UUID) -> CommunityPresence:
+    """The public view: `signal` only while public display is on."""
+    if not get_settings().presence_public_enabled:
+        return _insufficient(destination_id, "display_disabled")
+    return await signal(session, destination_id)
+
+
+async def signal(session: AsyncSession, destination_id: uuid.UUID) -> CommunityPresence:
+    """Thresholded, banded view of unexpired records. Never exact counts, identities or per-user times.
+
+    It describes participating users only, not how many people are there. Computed whether or not public display is
+    on, so it can be verified without publishing; `community` is the only caller that serves it. A venue that no
+    longer accepts presence (sensitive, not for visitors, disabled, unpublished, unknown) reads `below_threshold`,
+    so records made before the exclusion are not shown."""
+    s = get_settings()
+    out = _insufficient(destination_id, "below_threshold")
+    venue = await venue_eligibility(session, destination_id)
+    if venue is None or not venue[0]:
         return out
     now = utcnow()
     k = max(MIN_PUBLIC_COHORT, s.crowd_min_cohort)
@@ -146,7 +160,6 @@ async def community(session: AsyncSession, destination_id: uuid.UUID) -> Communi
         )
     ).one()
     if total < k:
-        out.reason = "below_threshold"
         return out
     out.status, out.reason = "available", None
     out.contributor_band = "100+" if total >= 100 else "25-99" if total >= 25 else "10-24"

@@ -13,13 +13,17 @@
 
 1. **Authorization**: fixes are accepted only from users whose unified location authorization is `granted` under the current disclosure version (AUTHENTICATION.md). Contribution is automatic while location is authorized; revoking location stops it and deletes retained raw fixes. _(Superseded 2026-12-17: the separate optional `location_contribution` consent.)_
 2. **Validation**: fixes older than 10 min, more than 1 min in the future, or with accuracy worse than 100 m are discarded.
-3. **Minimisation**: each fix is matched to the nearest active destination whose geofence contains it. Sprint 3 disables
+3. **Minimisation**: each fix is matched to one publicly eligible destination, or to none when that is uncertain. A
+   usable boundary must hold the whole accuracy circle (the smallest containing one wins; it is uncertain if the next is
+   under 1.5 times its area); without a boundary match, exactly one geofence radius must hold it. Religious sites,
+   memorials and places reviewed as `private_residence` or `not_visitor` take no crowd data. Sprint 3 disables
    this coordinate route by default (`LEGACY_COORDINATE_OBSERVATIONS_ENABLED=false`, 503 when off). Venue presence
    (section below) replaces it for the app. Unmatched
    fixes are discarded and never stored. What is stored is `(destination, 15-min window, HMAC(secret, user id, date))`.
    There are no coordinates and no user id. The hash changes every day, so contributors cannot be linked
    across days. The row is deleted after 48 h.
-4. **De-duplication**: the unique key `(destination, window, hash)` counts each contributor once per window.
+4. **De-duplication**: the unique key `(destination, window, hash)` counts each contributor once per window,
+   at one destination per window (the latest fix wins).
    Rate limit: 60 fixes per user per hour.
 5. **Aggregation** (every 5 min, last two completed windows): distinct contributors per destination and window.
    **Counts below k = 10 are suppressed** (stored as NULL, never published). Sprint 3 raised k from 5 to 10
@@ -75,7 +79,9 @@ Presence is a separate input from the window pipeline above. It is specified in 
 
 See `app/domains/crowds/quiet.py`. In short:
 
-* `verified_quieter`: both places have current evidence and the alternative's level is lower.
+* `verified_quieter`: both places have a current authorized-source reading and the alternative's level is lower.
+  Contributor, BestTime and demo levels are relative to each place, so they are not compared between places and give
+  at most `verified_low`.
 * `verified_low`: there is no origin evidence, but the alternative has current low evidence.
 * `unverified`: the alternative has no current evidence. It is shown only as a nearby alternative, with reason
   `unverified_crowd` and no "less crowded" claim.

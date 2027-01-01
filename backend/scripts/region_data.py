@@ -97,7 +97,9 @@ async def cmd_verify(region: str) -> dict:
                 )
             ).all()
         )
-        with_hours = await s.scalar(text("select count(*) from destinations where opening_hours is not null"))
+        with_hours = await s.scalar(
+            text("select count(*) from destinations where opening_hours is not null and hours_verified_at is not null")
+        )
         photos = (
             await s.execute(
                 text("""

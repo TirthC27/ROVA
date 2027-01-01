@@ -207,7 +207,7 @@ async def load_open_data(session: AsyncSession) -> dict[str, uuid.UUID]:
             geofence_radius_m=400 if it["category"] in ("beach", "nature_reserve", "river") else 200,
             opening_hours=hours,
             hours_source_id=hours_src if hours else None,
-            hours_verified_at=utcnow() if hours else None,
+            hours_verified_at=None,  # nobody reviewed the snapshot's hours (T07, FINDING-1006)
         )
         session.add(dest)
         await session.flush()
