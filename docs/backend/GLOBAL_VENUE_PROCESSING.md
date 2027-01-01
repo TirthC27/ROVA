@@ -16,6 +16,9 @@ From `backend/`, with `ROVA_DATABASE_URL` set to the disposable database (restor
 - The connection pool needs at least 6 connections (the spatial stage runs batches in parallel).
 - The spatial stage covers the whole catalogue, took about 28 minutes on 8 CPUs, and needs about 6 GB in the
   database. It resumes after the last committed step, so an interrupted run is repeated with `--resume`.
+  Its tables are unlogged: after a PostgreSQL crash they are emptied and built again.
+- Full run of 1,199,311 records (8 CPUs): about 9 minutes with the spatial tables already built; peak memory
+  4.9 GB PostgreSQL and 1.4 GB Python (PSS), 1 GB PostgreSQL temporary files, about 1 GB of output.
 - A changed input, rule, code or chunk size invalidates completed partitions. The spatial tables are rebuilt only
   when the input or the spatial rules and code change.
 
