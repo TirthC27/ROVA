@@ -15,6 +15,7 @@ from app.domains.crowds.schemas import PresenceEventIn
 from app.domains.users import location
 from tests import factories as f
 from tests.conftest import sign_in
+from tests.test_batch2_deletion import finish_deletion
 from tests.test_geofences import venue
 from tests.test_presence import (
     AUTH,
@@ -195,6 +196,7 @@ async def test_09_account_change_keeps_generations_apart(client, session, clock)
     # Delete and sign in again with the same Google identity: a new account, and the old token is dead.
     assert (await client.post("/api/v1/me/delete", json={"confirm": "DELETE"}, headers=a["headers"])).status_code == 200
     assert (await client.post(URL, json=queued_by_a, headers=a["headers"])).status_code == 401
+    await finish_deletion()  # the same identity is a new account only after permanent deletion
     again = await sign_in(client, "c7004-acct-a")
     assert again["user"]["id"] != a["user"]["id"]
     await refused(client, again, queued_by_a, "location_authorization_required")

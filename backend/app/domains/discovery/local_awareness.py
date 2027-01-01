@@ -44,6 +44,8 @@ from app.domains.discovery.schemas import (
 from app.domains.discovery.schemas import LocalAwarenessCategory as CategoryOut
 from app.domains.discovery.service import freshness
 from app.domains.media import service as media
+from app.domains.users.deletion import is_leaving
+from app.domains.users.lifecycle import DELETION_STATES
 from app.domains.users.models import User
 from app.domains.users.service import has_consent
 
@@ -158,6 +160,7 @@ async def feed(
         raise ApiError(422, "unknown_category", "Unknown Local Awareness category.")
     now = utcnow()
     q = _select().where(LocalAwarenessReport.status == "published", LocalAwarenessReport.valid_until > now)
+    q = q.where(User.status.not_in(DELETION_STATES))  # hidden while the author's account is being deleted
     if place_id:
         place = (
             await session.execute(
@@ -283,7 +286,7 @@ async def create(
 
 async def _get_visible(session: DB, report_id: uuid.UUID) -> LocalAwarenessReport:
     rep = await session.get(LocalAwarenessReport, report_id, with_for_update=True)
-    if rep is None or rep.status != "published":
+    if rep is None or rep.status != "published" or await is_leaving(session, rep.author_user_id):
         raise not_found("report")
     return rep
 

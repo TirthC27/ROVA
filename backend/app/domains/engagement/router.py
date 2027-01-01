@@ -40,6 +40,8 @@ from app.domains.engagement.schemas import (
     WishlistPage,
 )
 from app.domains.media import service as media
+from app.domains.users.deletion import is_leaving
+from app.domains.users.lifecycle import DELETION_STATES, user_has_status
 from app.domains.users.service import has_consent
 
 router = APIRouter(tags=["wishlist-footprints"])
@@ -433,6 +435,7 @@ async def community(
             FootprintRow.visibility == "community",
             FootprintRow.moderation_status == "visible",
             Destination.status == "active",
+            ~user_has_status(FootprintRow.user_id, *DELETION_STATES),
         )
     )
     if destination_id:
@@ -516,6 +519,7 @@ async def community_summary(destination_id: uuid.UUID, session: DB) -> Community
             FootprintRow.destination_id == destination_id,
             FootprintRow.visibility == "community",
             FootprintRow.moderation_status == "visible",
+            ~user_has_status(FootprintRow.user_id, *DELETION_STATES),
         )
         .subquery()
     )
@@ -542,6 +546,8 @@ async def community_summary(destination_id: uuid.UUID, session: DB) -> Community
 async def _react(session: AsyncSession, fid: uuid.UUID, user_id: uuid.UUID, kind: str, add: bool) -> ReactionCounts:
     fp = await session.get(FootprintRow, fid, with_for_update=True)
     if fp is None or fp.visibility != "community" or fp.moderation_status != "visible":
+        raise not_found("footprint")
+    if await is_leaving(session, fp.user_id):
         raise not_found("footprint")
     if fp.user_id == user_id:
         raise forbidden("cannot_react_own", "You cannot react to your own footprint.")
@@ -621,6 +627,8 @@ FLAGS_TO_HIDE = 3
 async def flag_footprint(footprint_id: uuid.UUID, body: FootprintFlagRequest, p: CurrentUser, session: DB) -> Response:
     fp = await session.get(FootprintRow, footprint_id, with_for_update=True)
     if fp is None or fp.visibility != "community" or fp.moderation_status != "visible":
+        raise not_found("footprint")
+    if await is_leaving(session, fp.user_id):
         raise not_found("footprint")
     res = await session.execute(
         insert(FootprintFlag)

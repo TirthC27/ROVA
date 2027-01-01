@@ -11,6 +11,7 @@ from PIL import Image
 from app.core.config import get_settings
 from tests import factories as f
 from tests.conftest import consent, sign_in
+from tests.test_batch2_deletion import finish_deletion
 
 COLA = (15.0469, 73.9750)
 
@@ -322,6 +323,7 @@ async def test_photo_upload_strips_exif_and_moderation(client, session):
     assert (
         await client.post("/api/v1/me/delete", json={"confirm": "DELETE"}, headers=owner["headers"])
     ).status_code == 200
+    await finish_deletion()
     assert not local_path(key).exists()
     assert await f.raw(session, "select count(*) from media_uploads") == [(0,)]
     _ = uuid

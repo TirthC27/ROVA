@@ -21,6 +21,7 @@ from app.domains.crowds.models import CrowdAggregate
 from app.domains.discovery import ingestion as _ingestion  # noqa: F401  (registers ingest_wikidata)
 from app.domains.discovery.models import Destination
 from app.domains.notifications import service as _notifications  # noqa: F401  (registers push_send)
+from app.domains.users import deletion as _deletion  # noqa: F401  (registers account_cleanup, media_file_delete)
 from app.domains.users.models import RefreshToken, UsedIdToken
 
 log = logging.getLogger("rova.tasks")

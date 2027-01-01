@@ -16,7 +16,8 @@ from app.domains.notifications.models import (
     PushDelivery,
     PushToken,
 )
-from app.domains.users.models import UserConsent
+from app.domains.users.lifecycle import DELETION_STATES
+from app.domains.users.models import User, UserConsent
 
 # Deep links the Android app must handle (docs/backend/API_ROUTES.md#deep-links).
 DEEP_LINK_PREFIXES = (
@@ -54,6 +55,8 @@ async def create_notification(
     Returns False when suppressed by preference or deduplicated."""
     if deep_link is not None and not deep_link.startswith(DEEP_LINK_PREFIXES):
         raise ValueError(f"unsupported deep link {deep_link}")
+    if await session.scalar(select(User.status).where(User.id == user_id)) in DELETION_STATES:
+        return False  # no background processing for an account scheduled for deletion
     prefs = await ensure_prefs(session, user_id)
     if preference and not getattr(prefs, preference):
         return False

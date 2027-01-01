@@ -32,6 +32,7 @@ from app.domains.maps.router import router as maps_router
 from app.domains.media.router import router as media_router
 from app.domains.notifications.router import router as notifications_router
 from app.domains.support.router import router as support_router
+from app.domains.users.recovery import router as recovery_router
 from app.domains.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
@@ -93,6 +94,7 @@ def create_app() -> FastAPI:
         demo_router,
         auth_router,
         users_router,
+        recovery_router,
         discovery_router,
         local_awareness_router,
         crowds_router,

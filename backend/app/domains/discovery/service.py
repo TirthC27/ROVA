@@ -467,6 +467,7 @@ async def destinations_by_ids(session: AsyncSession, ids: list[uuid.UUID]) -> di
 async def favourite_counts(session: AsyncSession, dest_ids: list[uuid.UUID], min_cohort: int) -> dict[uuid.UUID, int]:
     """Distinct users who saved or left a community footprint; only counts >= min_cohort are returned."""
     from app.domains.engagement.models import Footprint, WishlistItem
+    from app.domains.users.lifecycle import DELETION_STATES, user_has_status
 
     if not dest_ids:
         return {}
@@ -482,6 +483,7 @@ async def favourite_counts(session: AsyncSession, dest_ids: list[uuid.UUID], min
     rows = (
         await session.execute(
             select(u.c.d, func.count(func.distinct(u.c.u)))
+            .where(~user_has_status(u.c.u, *DELETION_STATES))
             .group_by(u.c.d)
             .having(func.count(func.distinct(u.c.u)) >= min_cohort)
         )
