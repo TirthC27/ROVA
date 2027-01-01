@@ -137,12 +137,13 @@ async def set_consent(
 async def export_user_data(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
     """Machine-readable export of personal data held for this user."""
     from app.domains.billing.models import Entitlement, Purchase
-    from app.domains.creators.models import CreatorApplication, PointsLedgerEntry
+    from app.domains.creators.models import CreatorApplication, PointsLedgerEntry, ReferralAttribution
     from app.domains.crowds.models import CrowdAlertSubscription
     from app.domains.discovery.models import LocalAwarenessReport
     from app.domains.engagement.models import Footprint, WishlistItem
     from app.domains.notifications.models import Notification, NotificationPreferences
     from app.domains.support.models import SupportRequest
+    from app.domains.users.models import AccountEligibility, PolicyRecord
 
     def rows(objs: Any, fields: list[str]) -> list[dict[str, Any]]:
         return [{f: getattr(o, f) for f in fields} for o in objs]
@@ -153,6 +154,17 @@ async def export_user_data(session: AsyncSession, user_id: uuid.UUID) -> dict[st
     me = await build_me(session, user_id)
     return {
         "profile": me.model_dump(mode="json"),
+        "age_eligibility": rows(
+            await all_of(AccountEligibility, AccountEligibility.user_id == user_id), ["confirmed_at", "minimum_age"]
+        ),
+        "policy_records": rows(
+            await all_of(PolicyRecord, PolicyRecord.user_id == user_id),
+            ["document", "version", "action", "recorded_at", "flow"],
+        ),
+        "referral": rows(
+            await all_of(ReferralAttribution, ReferralAttribution.referred_user_id == user_id),
+            ["attributed_at", "status", "source"],
+        ),
         "wishlist": rows(
             await all_of(WishlistItem, (WishlistItem.user_id == user_id) & WishlistItem.deleted_at.is_(None)),
             ["destination_id", "created_at"],

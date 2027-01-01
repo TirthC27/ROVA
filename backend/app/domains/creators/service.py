@@ -66,6 +66,11 @@ async def approve(
 ) -> Creator:
     from app.domains.notifications.service import create_notification
 
+    applicant = await session.scalar(select(CreatorApplication.user_id).where(CreatorApplication.id == application_id))
+    if applicant is None:
+        raise not_found("application")
+    # Before the application row lock: an account that is being deleted (or suspended) gets no creator benefits.
+    await lifecycle.require_active(session, applicant)
     app_row = await session.get(CreatorApplication, application_id, with_for_update=True)
     if app_row is None:
         raise not_found("application")
@@ -293,6 +298,7 @@ async def active_paying_subscribers(session: AsyncSession, creator_id: uuid.UUID
             .where(
                 ReferralAttribution.creator_id == creator_id,
                 ReferralAttribution.status == "converted",
+                ~lifecycle.user_has_status(ReferralAttribution.referred_user_id, *lifecycle.DELETION_STATES),
                 Entitlement.source == "subscription",
                 Entitlement.is_paid.is_(True),
                 current_clause(now),

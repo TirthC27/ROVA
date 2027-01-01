@@ -3,27 +3,15 @@
 openapi: 3.1.0
 info:
   title: ROVA API
-  description: '
-
-    ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
-
-
-    * JSON; UUID ids; UTC ISO 8601 timestamps; WGS84 lat/lon; money as integer minor units + ISO 4217 currency.
-
-    * Cursor pagination via opaque `cursor` / `next_cursor`.
-
-    * `Authorization: Bearer <access token>` from `/auth/google` or `/auth/refresh`.
-
-    * Errors: `{code, message, request_id, field_errors}`.
-
-    * Retried mutations accept `Idempotency-Key`.
-
-    * Crowd data is `observed | estimated | predicted | unavailable`; unavailable never means quiet.
-
-    * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
-
-    '
-  version: 0.14.0
+  description: "\nROVA backend API. Conventions (docs/backend/API_ROUTES.md):\n\n* JSON; UUID ids; UTC ISO 8601 timestamps;\
+    \ WGS84 lat/lon; money as integer minor units + ISO 4217 currency.\n* Cursor pagination via opaque `cursor` / `next_cursor`.\n\
+    * `Authorization: Bearer <access token>` from `/auth/google` or `/auth/refresh`.\n* Accounts are for adults (18+). The\
+    \ first `/auth/google` sign-in needs `registration` (date of birth and the\n  Terms and Privacy versions shown, from `GET\
+    \ /auth/policies`).\n* `POST /me/delete` deactivates at once; `/auth/account/restore` restores within 30 days, then data\
+    \ is deleted.\n* Errors: `{code, message, request_id, field_errors}`.\n* Retried mutations accept `Idempotency-Key`.\n\
+    * Crowd data is `observed | estimated | predicted | unavailable`; unavailable never means quiet.\n* Every response carries\
+    \ `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.\n"
+  version: 0.15.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -83,7 +71,15 @@ paths:
       summary: Exchange a Google ID token for a ROVA session
       description: 'Google is the only sign-in method. The ID token is verified server-side (signature, issuer, approved
 
-        audience, expiry, subject) and may be exchanged only once. Creates the account on first sign-in.'
+        audience, expiry, subject) and may be exchanged only once. Creates the account on first sign-in, which needs
+
+        `registration`: 422 `registration_required`, `date_of_birth_required`, `date_of_birth_invalid`,
+
+        `date_of_birth_in_future`, `terms_version_required`, `terms_version_outdated`, `privacy_version_required` or
+
+        `privacy_version_outdated`; 403 `age_requirement_not_met`; 503 `registration_policy_not_configured`. A refused
+
+        registration creates nothing and leaves the ID token usable.'
       operationId: signInWithGoogle
       requestBody:
         content:
@@ -116,12 +112,123 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '422':
-          description: Validation Error
+        '403':
+          description: Forbidden
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HTTPValidationError'
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/policies:
+    get:
+      tags:
+      - auth
+      summary: Terms and Privacy to link beside account creation, and the age rule
+      operationId: getSignUpPolicies
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignUpPolicies'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/registration:
+    get:
+      tags:
+      - auth
+      summary: Whether this account has confirmed eligibility, and which Terms version it accepted
+      operationId: getRegistrationStatus
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationStatus'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+    post:
+      tags:
+      - auth
+      summary: Confirm eligibility for an account created before it was required
+      description: 'Same values, checks and error codes as a new registration. An already confirmed account is returned unchanged:
+
+        nothing is re-accepted.'
+      operationId: completeRegistration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationDetails'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationStatus'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
   /api/v1/auth/refresh:
     post:
       tags:
@@ -250,6 +357,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '422':
           description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
           content:
             application/json:
               schema:
@@ -397,7 +510,11 @@ paths:
     post:
       tags:
       - profile
-      summary: Permanently delete my account and personal data
+      summary: Deactivate my account and schedule its permanent deletion
+      description: 'Takes effect at once: every session of the account ends, its content is hidden, location authorization
+        is
+
+        withdrawn and push stops. The account can be restored for 30 days with POST /auth/account/restore.'
       operationId: deleteAccount
       requestBody:
         content:
@@ -494,6 +611,68 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       security:
       - BearerAuth: []
+  /api/v1/auth/account/restore:
+    post:
+      tags:
+      - auth
+      summary: Cancel a scheduled account deletion and sign in
+      description: 'Ownership is proven with a fresh Google ID token. Allowed strictly before the recovery deadline, otherwise
+
+        403 `account_recovery_expired`; 404 `account_not_found` if there is no account (never creates one). Content
+
+        returns with its previous visibility. Location authorization stays withdrawn and push devices must register
+
+        again. A moderation suspension is kept. For an account that is not scheduled for deletion this signs in.'
+      operationId: restoreAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreAccountRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestoreAccountResult'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/explore:
     get:
       tags:
@@ -4329,6 +4508,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Service Unavailable
+  /api/v1/creators/applications/{application_id}:
+    patch:
+      tags:
+      - creators
+      summary: Add, replace or remove the social handles of a pending application
+      operationId: updateCreatorApplication
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Application Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandlesUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
   /api/v1/creators/applications/{application_id}/withdraw:
     post:
       tags:
@@ -4401,7 +4651,14 @@ paths:
       summary: Apply a creator's referral code to my account
       description: 'Allowed once, within the referral window after sign-up, before any paid purchase. Creators cannot use
 
-        codes. The creator earns 10 points only when this account makes a verified paid purchase.'
+        codes. The creator earns 10 points only when this account makes a verified paid purchase.
+
+
+        A confirmed referral is never replaced: a repeated submission answers 409 `referral_already_applied`, which a
+
+        client retrying after a lost response should treat as done. Also the way to submit the user''s choice after
+
+        registration reported a `conflict` between the typed and the link code.'
       operationId: applyReferralCode
       security:
       - BearerAuth: []
@@ -6617,6 +6874,17 @@ components:
       - reviewed_at
       title: Application
     ApplicationCreate:
+      anyOf:
+      - properties:
+          instagram_handle:
+            type: string
+        required:
+        - instagram_handle
+      - properties:
+          x_handle:
+            type: string
+        required:
+        - x_handle
       properties:
         full_name:
           type: string
@@ -6630,16 +6898,17 @@ components:
         instagram_handle:
           anyOf:
           - type: string
-            pattern: ^@?[A-Za-z0-9._]{1,30}$|^https://(www\.)?(instagram\.com|x\.com|twitter\.com)/[A-Za-z0-9._]{1,30}/?$
+            pattern: ^(@?[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*|https://(www\.)?instagram\.com/[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*/?)$
           - type: 'null'
           title: Instagram Handle
-          description: '@username or profile link'
+          description: Instagram @username or profile link; blank or null means none
         x_handle:
           anyOf:
           - type: string
-            pattern: ^@?[A-Za-z0-9._]{1,30}$|^https://(www\.)?(instagram\.com|x\.com|twitter\.com)/[A-Za-z0-9._]{1,30}/?$
+            pattern: ^(@?[A-Za-z0-9_]{1,15}|https://(www\.)?(x|twitter)\.com/[A-Za-z0-9_]{1,15}/?)$
           - type: 'null'
           title: X Handle
+          description: X @username or profile link; blank or null means none
         audience_range:
           type: string
           enum:
@@ -6663,6 +6932,7 @@ components:
       - audience_range
       - accepted_terms_version
       title: ApplicationCreate
+      description: At least one of `instagram_handle` or `x_handle` is required; either one alone is enough.
     AssetIn:
       properties:
         role:
@@ -7374,6 +7644,21 @@ components:
           type: boolean
           const: true
           title: Deleted
+          description: The request was accepted and the account is deactivated. Personal data is permanently deleted after
+            `recovery_deadline`, not before.
+        status:
+          type: string
+          const: pending_deletion
+          title: Status
+        requested_at:
+          type: string
+          format: date-time
+          title: Requested At
+        recovery_deadline:
+          type: string
+          format: date-time
+          title: Recovery Deadline
+          description: 30 days after `requested_at`. Restore before this instant with POST /auth/account/restore.
         subscription_notice:
           anyOf:
           - type: string
@@ -7383,6 +7668,9 @@ components:
       type: object
       required:
       - deleted
+      - status
+      - requested_at
+      - recovery_deadline
       - subscription_notice
       title: DeleteAccountResult
     DemoAccountInfo:
@@ -8462,6 +8750,12 @@ components:
           - type: 'null'
           title: Device Label
           description: Optional user-visible device name, e.g. 'Pixel 9'.
+        registration:
+          anyOf:
+          - $ref: '#/components/schemas/Registration'
+          - type: 'null'
+          description: Required to create an account (else 422 `registration_required`; resend the same ID token with it).
+            Ignored for an existing account.
       type: object
       required:
       - id_token
@@ -8496,6 +8790,28 @@ components:
           title: Detail
       type: object
       title: HTTPValidationError
+    HandlesUpdate:
+      properties:
+        instagram_handle:
+          anyOf:
+          - type: string
+            pattern: ^(@?[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*|https://(www\.)?instagram\.com/[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*/?)$
+          - type: 'null'
+          title: Instagram Handle
+          description: Instagram @username or profile link; blank or null means none
+        x_handle:
+          anyOf:
+          - type: string
+            pattern: ^(@?[A-Za-z0-9_]{1,15}|https://(www\.)?(x|twitter)\.com/[A-Za-z0-9_]{1,15}/?)$
+          - type: 'null'
+          title: X Handle
+          description: X @username or profile link; blank or null means none
+      type: object
+      title: HandlesUpdate
+      description: 'A change to the handles of a pending application. An omitted field keeps its value; null or blank removes
+        it.
+
+        The application must still have at least one of `instagram_handle` or `x_handle` afterwards.'
     HeatCell:
       properties:
         destination_id:
@@ -10217,6 +10533,26 @@ components:
       - plans
       - billing_account_id
       title: PlansResponse
+    PolicyDocument:
+      properties:
+        version:
+          type: string
+          title: Version
+        url:
+          type: string
+          title: Url
+        effective_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Effective Date
+      type: object
+      required:
+      - version
+      - url
+      - effective_date
+      title: PolicyDocument
     PredictionResponse:
       properties:
         destination_id:
@@ -10877,6 +11213,14 @@ components:
           minLength: 6
           pattern: ^[A-Za-z0-9-]+$
           title: Code
+        source:
+          type: string
+          enum:
+          - manual
+          - install
+          title: Source
+          description: '`install` when the code came from an App Link or Play Install Referrer.'
+          default: manual
       type: object
       required:
       - code
@@ -10908,11 +11252,32 @@ components:
       - converted_at
       title: ReferralItem
       description: 'Anonymous: referred users are never identified to creators.'
+    ReferralOutcome:
+      properties:
+        status:
+          type: string
+          enum:
+          - attributed
+          - invalid_code
+          - self_referral
+          - conflict
+          - not_eligible
+          - already_attributed
+          - unavailable
+          title: Status
+      type: object
+      required:
+      - status
+      title: ReferralOutcome
     ReferralStats:
       properties:
         referral_code:
           type: string
           title: Referral Code
+        referral_link:
+          type: string
+          title: Referral Link
+          description: Shareable link carrying the code.
         joined:
           type: integer
           title: Joined
@@ -10936,6 +11301,7 @@ components:
       type: object
       required:
       - referral_code
+      - referral_link
       - joined
       - subscribed
       - active_paying_subscribers
@@ -11031,6 +11397,125 @@ components:
       - items
       - next_cursor
       title: RegionPage
+    Registration:
+      properties:
+        date_of_birth:
+          anyOf:
+          - type: string
+            maxLength: 32
+          - type: 'null'
+          title: Date Of Birth
+          description: YYYY-MM-DD, required. The server computes eligibility (18+) and does not store the date. Any age or
+            adult flag sent by a client is ignored.
+        terms_version:
+          anyOf:
+          - type: string
+            maxLength: 32
+          - type: 'null'
+          title: Terms Version
+          description: 'Required: version of the Terms linked beside the registration action (GET /auth/policies).'
+        privacy_version:
+          anyOf:
+          - type: string
+            maxLength: 32
+          - type: 'null'
+          title: Privacy Version
+          description: 'Required: version of the Privacy Policy linked beside the action.'
+        referral:
+          anyOf:
+          - $ref: '#/components/schemas/RegistrationReferral'
+          - type: 'null'
+          description: Optional referral codes; an invalid one never blocks registration.
+      type: object
+      title: Registration
+    RegistrationDetails:
+      properties:
+        date_of_birth:
+          anyOf:
+          - type: string
+            maxLength: 32
+          - type: 'null'
+          title: Date Of Birth
+          description: YYYY-MM-DD, required. The server computes eligibility (18+) and does not store the date. Any age or
+            adult flag sent by a client is ignored.
+        terms_version:
+          anyOf:
+          - type: string
+            maxLength: 32
+          - type: 'null'
+          title: Terms Version
+          description: 'Required: version of the Terms linked beside the registration action (GET /auth/policies).'
+        privacy_version:
+          anyOf:
+          - type: string
+            maxLength: 32
+          - type: 'null'
+          title: Privacy Version
+          description: 'Required: version of the Privacy Policy linked beside the action.'
+      type: object
+      title: RegistrationDetails
+      description: 'What the registration screen collects. Fields are optional in the schema so that each missing or wrong
+        value
+
+        is answered with its own error code.'
+    RegistrationReferral:
+      properties:
+        manual_code:
+          anyOf:
+          - type: string
+            maxLength: 512
+          - type: 'null'
+          title: Manual Code
+          description: Code typed by the user.
+        install_code:
+          anyOf:
+          - type: string
+            maxLength: 512
+          - type: 'null'
+          title: Install Code
+          description: Code from an App Link or Play Install Referrer.
+        selected:
+          anyOf:
+          - type: string
+            enum:
+            - manual
+            - install
+          - type: 'null'
+          title: Selected
+          description: The user's choice when the two codes differ.
+      type: object
+      title: RegistrationReferral
+    RegistrationStatus:
+      properties:
+        registration_required:
+          type: boolean
+          title: Registration Required
+          description: 'True for an account without confirmed 18+ eligibility: send POST /auth/registration.'
+        eligibility_confirmed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Eligibility Confirmed At
+        terms_version_accepted:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Terms Version Accepted
+          description: Null if this account never accepted Terms in the app.
+        terms_accepted_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Terms Accepted At
+      type: object
+      required:
+      - registration_required
+      - eligibility_confirmed_at
+      - terms_version_accepted
+      - terms_accepted_at
+      title: RegistrationStatus
     RequestOrder:
       properties:
         code:
@@ -11071,6 +11556,87 @@ components:
       - price
       - conditions
       title: RequestOrder
+    RestoreAccountRequest:
+      properties:
+        id_token:
+          type: string
+          maxLength: 4096
+          minLength: 20
+          title: Id Token
+          description: Google ID token from Android Credential Manager (single use).
+        device_label:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Device Label
+          description: Optional user-visible device name, e.g. 'Pixel 9'.
+        registration:
+          anyOf:
+          - $ref: '#/components/schemas/Registration'
+          - type: 'null'
+          description: Required to create an account (else 422 `registration_required`; resend the same ID token with it).
+            Ignored for an existing account.
+        confirm:
+          type: string
+          const: RESTORE
+          title: Confirm
+          description: Must be the literal string RESTORE.
+      type: object
+      required:
+      - id_token
+      - confirm
+      title: RestoreAccountRequest
+    RestoreAccountResult:
+      properties:
+        token_type:
+          type: string
+          title: Token Type
+          default: Bearer
+        access_token:
+          type: string
+          title: Access Token
+        access_expires_at:
+          type: string
+          format: date-time
+          title: Access Expires At
+        refresh_token:
+          type: string
+          title: Refresh Token
+          description: Opaque, single use. Rotated on every refresh; store securely.
+        refresh_expires_at:
+          type: string
+          format: date-time
+          title: Refresh Expires At
+        is_new_user:
+          type: boolean
+          title: Is New User
+        user:
+          $ref: '#/components/schemas/Me'
+        registration_required:
+          type: boolean
+          title: Registration Required
+          description: 'An existing account without confirmed 18+ eligibility: show the registration step and send POST /auth/registration.'
+          default: false
+        referral:
+          anyOf:
+          - $ref: '#/components/schemas/ReferralOutcome'
+          - type: 'null'
+          description: Result for the codes sent with a new registration; null if none were sent.
+        restored:
+          type: boolean
+          title: Restored
+          description: False when the account was not scheduled for deletion.
+      type: object
+      required:
+      - access_token
+      - access_expires_at
+      - refresh_token
+      - refresh_expires_at
+      - is_new_user
+      - user
+      - restored
+      title: RestoreAccountResult
     RewardReview:
       properties:
         status:
@@ -11220,6 +11786,16 @@ components:
           title: Is New User
         user:
           $ref: '#/components/schemas/Me'
+        registration_required:
+          type: boolean
+          title: Registration Required
+          description: 'An existing account without confirmed 18+ eligibility: show the registration step and send POST /auth/registration.'
+          default: false
+        referral:
+          anyOf:
+          - $ref: '#/components/schemas/ReferralOutcome'
+          - type: 'null'
+          description: Result for the codes sent with a new registration; null if none were sent.
       type: object
       required:
       - access_token
@@ -11229,6 +11805,35 @@ components:
       - is_new_user
       - user
       title: SignInResponse
+    SignUpPolicies:
+      properties:
+        terms:
+          $ref: '#/components/schemas/PolicyDocument'
+        privacy:
+          $ref: '#/components/schemas/PolicyDocument'
+        notice:
+          type: string
+          title: Notice
+          description: Approved text to show beside the account creation action, with both links.
+        acceptance_mechanism:
+          type: string
+          title: Acceptance Mechanism
+        minimum_age:
+          type: integer
+          title: Minimum Age
+        age_reference_time_zone:
+          type: string
+          title: Age Reference Time Zone
+          description: Age is completed years on today's date in this time zone.
+      type: object
+      required:
+      - terms
+      - privacy
+      - notice
+      - acceptance_mechanism
+      - minimum_age
+      - age_reference_time_zone
+      title: SignUpPolicies
     SourceIn:
       properties:
         key:

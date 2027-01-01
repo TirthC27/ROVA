@@ -17,6 +17,7 @@ from app.core.ratelimit import Limit, by_ip
 from app.domains.auth import service as auth
 from app.domains.auth.google import verify_google_id_token
 from app.domains.auth.schemas import GoogleSignInRequest, SignInResponse
+from app.domains.users import eligibility
 from app.domains.users.lifecycle import DELETING, PENDING_DELETION
 from app.domains.users.models import AuthIdentity, User
 from app.domains.users.service import build_me
@@ -78,5 +79,12 @@ async def restore_account(body: RestoreAccountRequest, session: DB, request: Req
     identity.last_login_at = utcnow()
     tokens = await auth.create_session(session, user_id, body.device_label)
     me = await build_me(session, user_id)
+    registration_required = await eligibility.confirmed(session, user_id) is None
     await session.commit()
-    return RestoreAccountResult(**tokens.model_dump(), is_new_user=False, user=me, restored=restored)
+    return RestoreAccountResult(
+        **tokens.model_dump(),
+        is_new_user=False,
+        user=me,
+        restored=restored,
+        registration_required=registration_required,
+    )

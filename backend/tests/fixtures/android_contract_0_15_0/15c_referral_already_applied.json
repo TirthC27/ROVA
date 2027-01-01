@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "op": "POST /api/v1/creators/referrals",
+  "request": {
+    "path": "/api/v1/creators/referrals",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": {
+      "code": "ROVA-SYNTH2",
+      "source": "install"
+    }
+  },
+  "status": 409,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "code": "referral_already_applied",
+    "message": "A referral code has already been applied to this account.",
+    "request_id": "fixture-request-0001",
+    "field_errors": null
+  }
+}

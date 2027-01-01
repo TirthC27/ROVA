@@ -1,5 +1,5 @@
 """Referral attribution and lifecycle (Batch 2, FINDING-2002): manual and install codes, the registration hand-off,
-integrity under retries, concurrency and account lifecycle states, and migration 0022."""
+integrity under retries, concurrency and account lifecycle states, and migration 0021."""
 
 from __future__ import annotations
 
@@ -340,11 +340,11 @@ async def test_no_trip_eligibility_for_a_creator_pending_deletion(session, monke
     assert await service.evaluate_rewards(session) == 0
 
 
-# --- Migration 0022 ----------------------------------------------------------------------------
+# --- Migration 0021 ----------------------------------------------------------------------------
 
 
-async def test_0022_keeps_existing_attributions_and_round_trips(db):  # noqa: F811
-    db.alembic("upgrade", "0018")
+async def test_0021_keeps_existing_attributions_and_round_trips(db):  # noqa: F811
+    db.alembic("upgrade", "0020")
     await db.sql("INSERT INTO users (id) VALUES (:a), (:b)", params={"a": uuid.UUID(int=1), "b": uuid.UUID(int=2)})
     await db.sql(
         "INSERT INTO creator_applications (id, user_id, full_name, contact_email, instagram_handle, audience_range,"
@@ -361,7 +361,7 @@ async def test_0022_keeps_existing_attributions_and_round_trips(db):  # noqa: F8
     )
     db.alembic("upgrade", "head")
     assert await db.scalar("SELECT source FROM referral_attributions") is None
-    db.alembic("downgrade", "0018")
+    db.alembic("downgrade", "0020")
     db.alembic("upgrade", "head")
     db.alembic("check")
     assert await db.scalar("SELECT count(*) FROM referral_attributions") == 1

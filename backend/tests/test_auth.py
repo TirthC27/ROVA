@@ -7,6 +7,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from tests.conftest import REGISTRATION, google_token, sign_in
+from tests.test_batch2_deletion import finish_deletion
 
 URL = "/api/v1/auth/google"
 
@@ -135,6 +136,8 @@ async def test_account_deletion_removes_personal_data(client, session):
     u = await sign_in(client, "gina")
     r = await client.post("/api/v1/me/delete", json={"confirm": "DELETE"}, headers=u["headers"])
     assert r.status_code == 200 and r.json()["deleted"] is True
+    assert (await client.get("/api/v1/me", headers=u["headers"])).status_code == 401  # at once
+    await finish_deletion()  # the data goes after the recovery period
     assert await raw(session, "select 1 from users where id = :i", i=u["user"]["id"]) == []
     assert await raw(session, "select 1 from auth_identities") == []
     audit = await raw(session, "select action from audit_events where target_id = :i", i=u["user"]["id"])

@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "op": "POST /api/v1/creators/referrals",
+  "request": {
+    "path": "/api/v1/creators/referrals",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": {
+      "code": "ROVA-SYNTH2",
+      "source": "install"
+    }
+  },
+  "status": 201,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "status": "joined",
+    "attributed_at": "2027-01-01T03:15:00.000000Z"
+  }
+}

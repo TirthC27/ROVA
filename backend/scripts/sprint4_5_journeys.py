@@ -100,7 +100,12 @@ class Run:
 
     async def sign_in(self, sub: str) -> dict:
         token = (await self.test("id_token", sub=sub))["id_token"]
-        r = await self.call("POST", f"{API}/auth/google", json={"id_token": token})
+        registration = {  # a synthetic adult; versions as configured by the harness
+            "date_of_birth": "1990-01-01",
+            "terms_version": "test-terms-v1",
+            "privacy_version": "test-privacy-v1",
+        }
+        r = await self.call("POST", f"{API}/auth/google", json={"id_token": token, "registration": registration})
         r.raise_for_status()
         body = r.json()
         return {

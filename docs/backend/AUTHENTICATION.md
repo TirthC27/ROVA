@@ -2,13 +2,14 @@
 
 ## Sign-in (Google only)
 
-There is no password, registration, recovery or email login route. The contract tests assert that.
+There is no password or email login route, and no password recovery. The contract tests assert that.
 
 ```
 Android Credential Manager (GetGoogleIdOption, serverClientId = ROVA_GOOGLE_OAUTH_CLIENT_IDS[0])
    -> Google ID token
-POST /api/v1/auth/google {id_token, device_label?}
-   -> {access_token (15 min), refresh_token (60 days, single use), user, is_new_user}
+POST /api/v1/auth/google {id_token, device_label?, registration?}
+   -> {access_token (15 min), refresh_token (60 days, single use), user, is_new_user,
+       registration_required, referral}
 ```
 
 The server verifies the ID token (`app/domains/auth/google.py`):
@@ -25,6 +26,16 @@ The server verifies the ID token (`app/domains/auth/google.py`):
 
 If `ROVA_GOOGLE_OAUTH_CLIENT_IDS` is empty, the server returns `503 google_sign_in_not_configured`.
 
+## Registration (18+, Terms and Privacy)
+
+The first sign-in creates the account and needs `registration {date_of_birth, terms_version, privacy_version,
+referral?}`. `GET /auth/policies` gives the documents and the notice to show beside the action. The server computes
+completed years on today's date in `Asia/Kolkata` (29 February birthdays complete a year on 1 March in other
+years); the date of birth is not stored or logged. A refusal creates nothing and leaves the ID token usable. Stored:
+`account_eligibility`, and `policy_records` (Terms `accepted`, Privacy `presented`). Accounts that already existed
+have neither: sign-in reports `registration_required` and `POST /auth/registration` completes them. Nothing is
+backfilled. This is self-declared eligibility, not age verification. Registration grants no consent or permission.
+
 ## Demo sign-in (demo environment only)
 
 `POST /auth/demo {"account": "traveller"|"plus"|"creator"|"newcomer"|"admin"}` issues a normal ROVA session for a
@@ -40,7 +51,10 @@ otherwise identical. See docs/DEMO_AND_LIVE_MODES.md.
 * **Refresh token**: 256-bit opaque random value, stored as SHA-256, single use. `POST /auth/refresh` rotates it.
   Presenting an already-rotated token revokes the whole session (`401 refresh_token_reused`); the app must return to sign-in.
 * **Logout**: `POST /auth/logout` revokes the session and invalidates push tokens registered from that session.
-* **Account deletion**: `POST /me/delete {"confirm":"DELETE"}`. See DATABASE_SCHEMA.md for what is retained.
+* **Account deletion**: `POST /me/delete {"confirm":"DELETE"}` ends every session at once and schedules permanent
+  deletion 30 days later. During that time sign-in answers `403 account_pending_deletion`;
+  `POST /auth/account/restore {id_token, confirm:"RESTORE"}` restores the account strictly before the deadline.
+  Location authorization stays withdrawn. See DATABASE_SCHEMA.md for what is retained.
 
 ### Android client rules
 

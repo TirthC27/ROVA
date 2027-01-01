@@ -97,6 +97,11 @@ class Harness:
                 "ROVA_BESTTIME_BASE_URL": f"{self.provider_url}/api/v1",
                 "ROVA_BESTTIME_TIMEOUT_SECONDS": "3",
                 "SPRINT45_DSN": self.dsn,
+                # Synthetic policy configuration, not legal documents.
+                "ROVA_TERMS_URL": "https://example.test/terms",
+                "ROVA_TERMS_VERSION": "test-terms-v1",
+                "ROVA_PRIVACY_URL": "https://example.test/privacy",
+                "ROVA_PRIVACY_VERSION": "test-privacy-v1",
             }
         )
         if self.mode == "live":

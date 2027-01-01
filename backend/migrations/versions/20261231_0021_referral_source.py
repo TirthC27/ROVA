@@ -5,8 +5,8 @@ Existing rows stay null: their source was never recorded. Downgrade drops the co
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0022"
-down_revision = "0018"
+revision = "0021"
+down_revision = "0020"
 
 CONSTRAINT = "ck_referral_attributions_source"
 

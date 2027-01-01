@@ -1,8 +1,10 @@
-"""FINDING-7005: executable contract 0.14.0 evidence for the Android owner.
+"""FINDING-7005: executable contract 0.15.0 evidence for the Android owner.
 
-Every file in tests/fixtures/android_contract_0_14_0/ is a response of the real application (routers, Pydantic
+Every file in tests/fixtures/android_contract_0_15_0/ is a response of the real application (routers, Pydantic
 models, FastAPI serialization, ETag/gzip middleware) over disposable synthetic TEST data. Values that differ between
-runs (ids, timestamps, cursors) are replaced by fixed ones in order of first appearance; nothing else is edited.
+runs (ids, timestamps, cursors) are replaced by fixed ones in order of first appearance, tokens and e-mail addresses
+by placeholders, and creator referral codes are fixed; nothing else is edited. The 0.14.0 directory is the frozen
+evidence of the previous version: files 01-11 must stay identical to it except for the referral statistics.
 
 Regenerate after changing any serialized response, from backend/:
     ROVA_REGEN_FIXTURES=1 python -m pytest -q tests/test_batch1_contract_fixtures.py
@@ -24,15 +26,25 @@ import httpx
 import pytest
 import yaml
 
-from app.core import httpcache
+from app.core import httpcache, ratelimit
+from app.core.db import set_clock
+from app.domains.creators import service as creator_service
 from app.domains.notifications.models import Notification
 from tests import factories as f
-from tests.conftest import authorize_location, consent, sign_in
+from tests.conftest import REGISTRATION, authorize_location, consent, google_token, sign_in
 from tests.test_billing_creators import _approved_creator, _publish_terms
 from tests.test_geofences import venue
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "fixtures" / "android_contract_0_14_0"
+OUT = Path(__file__).parent / "fixtures" / "android_contract_0_15_0"
+PREVIOUS = OUT.with_name("android_contract_0_14_0")
+PLACEHOLDERS = {
+    "access_token": "synthetic-access-token",
+    "refresh_token": "synthetic-refresh-token",
+    "id_token": "synthetic-google-id-token",
+    "email": "synthetic@rova.invalid",
+    "contact_email": "synthetic@rova.invalid",
+}
 GENERATOR = "ROVA_REGEN_FIXTURES=1 python -m pytest -q tests/test_batch1_contract_fixtures.py"
 RID = {"X-Request-ID": "fixture-request-0001"}
 # Far apart, so each scenario has its own neighbourhood.
@@ -58,11 +70,18 @@ class Normalizer:
 
     def __call__(self, value: Any, key: str = "") -> Any:
         if isinstance(value, dict):
-            return {k: self(v, k) for k, v in value.items()}
+            out = {k: self(v, k) for k, v in value.items()}
+            if "recovery_deadline" in out and "requested_at" in out:  # keep the real 30-day relation readable
+                deadline = datetime.fromisoformat(out["requested_at"]) + timedelta(days=30)
+                fraction = ".000000" if "." in out["requested_at"] else ""
+                out["recovery_deadline"] = deadline.strftime("%Y-%m-%dT%H:%M:%S") + fraction + "Z"
+            return out
         if isinstance(value, list):
             return [self(v, key) for v in value]
         if not isinstance(value, str):
             return value
+        if key in PLACEHOLDERS:
+            return PLACEHOLDERS[key]
         if key in ("next_cursor", "cursor"):  # base64url JSON holding a timestamp and an id
             try:
                 inner = json.loads(base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)))
@@ -311,6 +330,8 @@ async def generate(client: httpx.AsyncClient, session) -> dict[str, dict]:  # no
         params={"cursor": "not-a-cursor"},
     )
 
+    await _generate_batch2(rec, session, creator)
+
     contract = yaml.safe_load((ROOT / "contracts" / "openapi.yaml").read_text())
     rec.docs["manifest"] = {
         "synthetic": True,
@@ -322,11 +343,125 @@ async def generate(client: httpx.AsyncClient, session) -> dict[str, dict]:  # no
     return rec.docs
 
 
+async def _generate_batch2(rec: Recorder, session, creator: dict) -> None:  # noqa: ANN001
+    """12-15: registration, account deletion and recovery, creator handles and referrals (0.15.0)."""
+    ratelimit.reset_memory_store()  # the scenarios above already used part of the per-address sign-in limit
+    google_op, google_url = "POST /api/v1/auth/google", "/api/v1/auth/google"
+    [(code,)] = await f.raw(session, "select referral_code from creators where user_id = :u", u=creator["user"]["id"])
+
+    def sign_up(sub: str, **registration) -> dict:
+        return {"id_token": google_token(sub), "registration": {**REGISTRATION, **registration}}
+
+    async def headers_of(r: httpx.Response) -> dict:
+        return {"user": r.json()["user"], "headers": {"Authorization": f"Bearer {r.json()['access_token']}"}}
+
+    await rec("12a_sign_up_policies", "GET /api/v1/auth/policies", "/api/v1/auth/policies")
+    for name, status, body in (
+        ("12b_error_registration_required", 422, {"id_token": google_token("fixture-new")}),
+        ("12c_error_age_requirement_not_met", 403, sign_up("fixture-new", date_of_birth="2020-01-01")),
+        ("12d_error_date_of_birth_invalid", 422, sign_up("fixture-new", date_of_birth="1990-02-30")),
+        ("12e_error_terms_version_outdated", 422, sign_up("fixture-new", terms_version="test-terms-v0")),
+    ):
+        await rec(name, google_op, google_url, status=status, body=body)
+    r = await rec(
+        "12f_registration_with_referral",
+        google_op,
+        google_url,
+        body=sign_up("fixture-new", referral={"install_code": code}),
+    )
+    assert r.json()["referral"] == {"status": "attributed"}
+    new = await headers_of(r)
+    await rec("12g_registration_status", "GET /api/v1/auth/registration", "/api/v1/auth/registration", user=new)
+    r = await rec(
+        "12h_registration_referral_conflict",
+        google_op,
+        google_url,
+        body=sign_up("fixture-conflict", referral={"manual_code": "ROVA-OTHER2", "install_code": code}),
+    )
+    assert r.json()["referral"] == {"status": "conflict"}
+    undecided = await headers_of(r)
+
+    apply_op, apply_url = "POST /api/v1/creators/referrals", "/api/v1/creators/referrals"
+    await rec(
+        "15a_referral_invalid_code",
+        apply_op,
+        apply_url,
+        status=404,
+        user=undecided,
+        body={"code": "ROVA-OTHER2", "source": "manual"},
+    )
+    chosen = {"code": code, "source": "install"}
+    await rec("15b_referral_applied", apply_op, apply_url, status=201, user=undecided, body=chosen)
+    await rec("15c_referral_already_applied", apply_op, apply_url, status=409, user=undecided, body=chosen)
+
+    applications = "/api/v1/creators/applications"
+    application = {
+        "full_name": "TEST Applicant",
+        "contact_email": "applicant@example.com",
+        "audience_range": "1k_10k",
+        "accepted_terms_version": "2026-12",
+    }
+    await rec(
+        "14a_error_application_without_handle",
+        f"POST {applications}",
+        applications,
+        status=422,
+        user=new,
+        body=application,
+    )
+    r = await rec(
+        "14b_application_instagram_only",
+        f"POST {applications}",
+        applications,
+        status=201,
+        user=new,
+        body={**application, "instagram_handle": "@Test.Applicant"},
+    )
+    url = f"{applications}/{r.json()['id']}"
+    await rec(
+        "14c_application_handle_added",
+        f"PATCH {applications}/{{application_id}}",
+        url,
+        user=new,
+        body={"x_handle": "test_applicant"},
+    )
+
+    delete_op, delete_url = "POST /api/v1/me/delete", "/api/v1/me/delete"
+    restore_op, restore_url = "POST /api/v1/auth/account/restore", "/api/v1/auth/account/restore"
+
+    def restore(sub: str) -> dict:
+        return {"id_token": google_token(sub), "confirm": "RESTORE"}
+
+    await rec("13a_delete_account", delete_op, delete_url, user=new, body={"confirm": "DELETE"})
+    await rec(
+        "13b_error_account_pending_deletion",
+        google_op,
+        google_url,
+        status=403,
+        body={"id_token": google_token("fixture-new")},
+    )
+    await rec("13c_restore_account", restore_op, restore_url, body=restore("fixture-new"))
+    set_clock(lambda: datetime.now(UTC) - timedelta(days=31))
+    r = await rec.client.post(delete_url, json={"confirm": "DELETE"}, headers=undecided["headers"])
+    set_clock(None)
+    assert r.status_code == 200, r.text
+    await rec(
+        "13d_error_recovery_expired",
+        restore_op,
+        restore_url,
+        status=403,
+        body=restore("fixture-conflict"),
+    )
+    await rec("13e_error_account_not_found", restore_op, restore_url, status=404, body=restore("fixture-nobody"))
+
+
 def render(doc: dict) -> str:
     return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
 
 
-async def test_fixtures_match_the_application(client, session):
+async def test_fixtures_match_the_application(client, session, monkeypatch):
+    codes = (f"ROVA-SYNTH{n}" for n in range(2, 10))
+    monkeypatch.setattr(creator_service, "new_referral_code", lambda: next(codes))
     docs = await generate(client, session)
     if os.environ.get("ROVA_REGEN_FIXTURES") == "1":
         OUT.mkdir(parents=True, exist_ok=True)
@@ -343,8 +478,17 @@ def test_fixtures_carry_no_credentials_or_real_contact_data():
     text = "".join(p.read_text() for p in sorted(OUT.glob("*.json")))
     assert text, "fixtures missing"
     assert not re.search(r"eyJ[\w-]+\.[\w-]+\.[\w-]+", text), "JWT"
-    for needle in ("Bearer ", "access_token", "refresh_token", "@example", "@gmail"):
+    for needle in ("Bearer ", "@example", "@gmail"):
         assert needle not in text, needle
+    for key, value in re.findall(r'"(access_token|refresh_token|id_token)": "([^"]*)"', text):
+        assert value == PLACEHOLDERS[key], key
+
+
+def test_unrelated_0_14_0_responses_are_unchanged():
+    changed = {"manifest", "10d_referrals_page1", "10d_referrals_page2"}  # referral_link and random codes
+    for old in PREVIOUS.glob("*.json"):
+        if old.stem not in changed:
+            assert (OUT / old.name).read_text() == old.read_text(), old.stem
 
 
 @pytest.mark.parametrize(

@@ -63,8 +63,12 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 
 | Table | Key columns | Constraints / notes |
 |---|---|---|
-| `users` | id, display_name, status (active/suspended), market (IN/INTL display hint), onboarding_completed_at | No email/password stored here |
+| `users` | id, display_name, status (active/suspended/pending_deletion/deleting), market (IN/INTL display hint), onboarding_completed_at | No email/password stored here |
 | `auth_identities` | user_id, provider (`google` only), subject, email, email_verified | `UNIQUE(provider, subject)` prevents duplicate accounts on concurrent first sign-in |
+| `account_eligibility` | user_id PK, confirmed_at, minimum_age, reference_time_zone | Migration 0019. Self-declared 18+ result; the date of birth is not stored. No row = unresolved (older accounts) |
+| `policy_records` | (user_id, document, version) PK, action, recorded_at, flow, mechanism, policy_url | Migration 0019. `terms`/`accepted`, `privacy`/`presented`; written only by the registration action, never backfilled |
+| `account_deletions` | user_id PK (no FK: tombstone), requested_at, deadline_at, previous_status, completed_at, attempts, last_error | Migration 0020. One row per scheduled deletion; export it off the database (`python -m app.domains.users.deletion ledger`) and `reconcile` after a backup restore |
+| `referral_attributions.source` | manual / install / null | Migration 0021. Client-reported; null for earlier rows |
 | `auth_sessions` | user_id, device_label, revoked_at, revoke_reason | Partial index on active sessions |
 | `refresh_tokens` | session_id, token_hash (SHA-256, unique), expires_at, used_at | Raw tokens never stored. `used_at` set on rotation; reuse => session revoked |
 | `used_id_tokens` | token_hash (PK), expires_at | One-time Google ID token use; purged after expiry |
@@ -170,8 +174,8 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 
 | Data | Rule |
 |---|---|
-| Account deletion (`POST /me/delete`) | Hard delete of `users` row; cascades identities, sessions, tokens, preferences, consents, roles, wishlist, footprints (+reactions), Local Awareness posts/votes/flags, alerts, notifications, push tokens, entitlements, creator records, referrals, points ledger (append-only trigger bypassed only inside this transaction via `SET LOCAL rova.ledger_maintenance`) |
-| Kept after deletion | `purchases`/`billing_events` with `user_id = NULL` (financial records); `audit_events` row recording the deletion (UUID only); `audit_events` rows of action `location_authorization.updated` (every consent change, keyed by the account UUID) are kept, not deleted; `support_requests` with `user_id = NULL` |
+| Account deletion (`POST /me/delete`) | Deactivated at once (`users.status = pending_deletion`, sessions and push tokens revoked, location withdrawn, content hidden). Restorable for 30 days. Then the `account_cleanup` job hard-deletes the `users` row, which cascades identities, sessions, tokens, preferences, consents, eligibility and policy records, roles, wishlist, footprints (+reactions), Local Awareness posts/votes/flags, alerts, notifications, push tokens, entitlements, creator records, referrals and points ledger (append-only trigger bypassed only inside this transaction via `SET LOCAL rova.ledger_maintenance`); support requests and idempotency keys are deleted in the same transaction; photo files by job `media_file_delete` |
+| Kept after deletion | `purchases`/`billing_events` with `user_id = NULL` (financial records); `account_deletions` tombstone (account UUID and timestamps); `audit_events` rows, keyed by the account UUID, including `location_authorization.updated` (every consent change) |
 | Crowd observations | 48 h (`ROVA_CROWD_OBSERVATION_RETENTION_HOURS`), hourly purge job |
 | Crowd aggregates | 400 days (seasonal models) |
 | Idempotency keys | 48 h |

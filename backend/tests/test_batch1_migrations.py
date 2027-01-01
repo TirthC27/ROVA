@@ -192,7 +192,7 @@ ONCE = {"column": 1, "trigger": 1, "functions": 2}
 
 
 async def assert_head(db: Scratch) -> None:
-    assert await db.version() == "0018"
+    assert await db.version() == "0021"
     assert await objects_0016(db) == ONCE
     assert await db.scalar(f"select indisvalid from pg_index where indexrelid = '{GIST}'::regclass")  # noqa: S608
     assert await db.scalar("select count(*) from pg_extension where extname in ('postgis', 'pg_trgm')") == 2
@@ -201,13 +201,14 @@ async def assert_head(db: Scratch) -> None:
     db.alembic("check")  # the schema matches the models
 
 
-def test_migration_graph_is_one_linear_chain_to_0018():
+def test_migration_graph_is_one_linear_chain_to_0021():
     config = Config()
     config.set_main_option("script_location", str(BACKEND / "migrations"))
     script = ScriptDirectory.from_config(config)
-    assert script.get_heads() == ["0018"]
-    chain = [(r.revision, r.down_revision) for r in script.iterate_revisions("0018", "0013")]
-    assert chain == [("0018", "0017"), ("0017", "0016"), ("0016", "0015"), ("0015", "0014"), ("0014", "0013")]
+    assert script.get_heads() == ["0021"]
+    chain = [(r.revision, r.down_revision) for r in script.iterate_revisions("0021", "0013")]
+    numbers = range(21, 13, -1)
+    assert chain == [(f"{n:04d}", f"{n - 1:04d}") for n in numbers]
 
 
 async def test_fresh_database_upgrades_to_head(db):

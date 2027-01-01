@@ -82,7 +82,7 @@ class ReferralAttribution(Base):
     id: Mapped[uuid.UUID] = uuid_pk()
     creator_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("creators.id", ondelete="CASCADE"), index=True)
     referred_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
-    # How the code arrived, as reported by the client (never proof for a reward). Null before 0022.
+    # How the code arrived, as reported by the client (never proof for a reward). Null before 0021.
     source: Mapped[str | None] = mapped_column(String(12))
     status: Mapped[str] = mapped_column(String(12), default="joined", server_default="joined")
     attributed_at: Mapped[datetime] = created_at_col()

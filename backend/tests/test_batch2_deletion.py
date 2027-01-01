@@ -627,7 +627,7 @@ async def test_reconcile_after_a_backup_restore(client, session):
 async def test_0020_downgrade_and_upgrade(db):  # noqa: F811
     db.alembic("upgrade", "head")
     await db.sql("INSERT INTO users (id, status) VALUES (gen_random_uuid(), 'pending_deletion')")
-    db.alembic("downgrade", "0018")
+    db.alembic("downgrade", "0019")
     assert [r[0] for r in await db.sql("SELECT status FROM users")] == ["suspended"]
     assert await db.scalar("select to_regclass('account_deletions')") is None
     db.alembic("upgrade", "head")

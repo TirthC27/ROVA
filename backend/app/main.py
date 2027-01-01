@@ -36,7 +36,7 @@ from app.domains.users.recovery import router as recovery_router
 from app.domains.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
-CONTRACT_VERSION = "0.14.0"
+CONTRACT_VERSION = "0.15.0"
 
 DESCRIPTION = """
 ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
@@ -44,6 +44,9 @@ ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
 * JSON; UUID ids; UTC ISO 8601 timestamps; WGS84 lat/lon; money as integer minor units + ISO 4217 currency.
 * Cursor pagination via opaque `cursor` / `next_cursor`.
 * `Authorization: Bearer <access token>` from `/auth/google` or `/auth/refresh`.
+* Accounts are for adults (18+). The first `/auth/google` sign-in needs `registration` (date of birth and the
+  Terms and Privacy versions shown, from `GET /auth/policies`).
+* `POST /me/delete` deactivates at once; `/auth/account/restore` restores within 30 days, then data is deleted.
 * Errors: `{code, message, request_id, field_errors}`.
 * Retried mutations accept `Idempotency-Key`.
 * Crowd data is `observed | estimated | predicted | unavailable`; unavailable never means quiet.

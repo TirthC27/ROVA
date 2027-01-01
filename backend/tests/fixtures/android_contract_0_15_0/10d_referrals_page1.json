@@ -1,0 +1,37 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/creators/referrals",
+  "request": {
+    "path": "/api/v1/creators/referrals",
+    "params": {
+      "limit": 2
+    },
+    "headers": {},
+    "authenticated": true,
+    "body": null
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "referral_code": "ROVA-SYNTH2",
+    "referral_link": "https://its-rova.app/r/ROVA-SYNTH2",
+    "joined": 3,
+    "subscribed": 0,
+    "active_paying_subscribers": 0,
+    "items": [
+      {
+        "status": "joined",
+        "attributed_at": "2027-01-01T02:25:00.000000Z",
+        "converted_at": null
+      },
+      {
+        "status": "joined",
+        "attributed_at": "2027-01-01T02:30:00.000000Z",
+        "converted_at": null
+      }
+    ],
+    "next_cursor": "eyJ0IjoiMjAyNy0wMS0wMVQwMjozMDowMC4wMDAwMDArMDA6MDAiLCJpZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAyMSJ9"
+  }
+}
