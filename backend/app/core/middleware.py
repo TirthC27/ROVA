@@ -7,8 +7,10 @@ import logging
 import re
 import sys
 import time
+import traceback
 import uuid
 
+from sqlalchemy.exc import DBAPIError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core import metrics
@@ -42,8 +44,24 @@ class JsonFormatter(logging.Formatter):
             if k in ("request_id", "method", "path", "status", "duration_ms", "job", "job_id", "error_code", "metrics"):
                 data[k] = v
         if record.exc_info:
-            data["exc"] = self.formatException(record.exc_info)
+            data["exc"] = _database_error(record.exc_info[1]) or self.formatException(record.exc_info)
         return json.dumps(data, default=str)
+
+
+def _database_error(exc: BaseException | None) -> str | None:
+    """A traceback without messages if a database error is in the chain, else None. PostgreSQL quotes column values
+    in its error DETAIL ("Failing row contains (...)"), which `hide_parameters` does not cover (FINDING-4506)."""
+    chain: list[BaseException] = []
+    while exc is not None and exc not in chain:
+        chain.append(exc)
+        exc = exc.__cause__ or (None if exc.__suppress_context__ else exc.__context__)
+    if not any(isinstance(e, DBAPIError) or hasattr(e, "sqlstate") for e in chain):
+        return None
+    parts = []
+    for e in reversed(chain):
+        facts = [f"{k}={v}" for k in ("sqlstate", "constraint_name") if (v := getattr(e, k, None))]
+        parts.append("".join(traceback.format_tb(e.__traceback__)) + " ".join([type(e).__name__, *facts]))
+    return "\n".join(parts)
 
 
 def configure_logging(level: str) -> None:
@@ -53,6 +71,10 @@ def configure_logging(level: str) -> None:
     root.handlers[:] = [handler]
     root.setLevel(level)
     logging.getLogger("uvicorn.access").disabled = True
+    # After an unhandled error the server logs the exception again, with its own handler and the driver's message.
+    server = logging.getLogger("uvicorn")
+    server.handlers.clear()
+    server.propagate = True
 
 
 class RequestContextMiddleware:
