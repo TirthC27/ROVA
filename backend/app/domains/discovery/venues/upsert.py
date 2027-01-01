@@ -2,11 +2,17 @@
 
 Stable ids: every staged venue group (primary object + merged duplicates) is resolved to an existing
 destination through `destination_osm_refs` first, then through an existing Wikidata destination
-(`wikidata=` tag), then through a nearby non-OSM destination with the same name key; only otherwise is a new
-id created. Unchanged rows (same content hash) are only stamped as seen. Rows are never deleted: venues that
+(`wikidata=` tag), then through a nearby non-OSM destination with the same name key, then through a withdrawn
+venue whose OSM object is gone; only otherwise is a new id created.
+Unchanged rows (same content hash) are only stamped as seen. Rows are never deleted: venues that
 disappear from the source are marked `inactive` (`inactive_reason = source_removed` or `merged`) after a
 complete, successful run, and only if the change is below a safety threshold. Venues an administrator
 deactivated (status inactive without a source reason) are never reactivated by an import.
+
+Withdrawal (FIX B): `inactive` without a source reason, a publication that is `unpublished` or `rejected`, or a
+review as `publication.EXCLUDED_SUITABILITY` is an editorial decision, kept on the destination id. `source_removed`
+alone is not one. So that a refresh cannot add a public copy, a hidden non-OSM record is still matched by name, and
+a venue OSM has re-created under a new object id (a node redrawn as a way) keeps its destination id.
 
 Opening hours: OpenStreetMap values are stored without `hours_verified_at`, so they are served as `unknown` until a
 person reviews them (T07, FINDING-1006). Reviewed editorial hours keep their date.
@@ -34,11 +40,11 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.core.config import get_settings
 from app.core.models import DataSource
+from app.domains.discovery import publication
 from app.domains.discovery.editorial import keep_sql
 from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.discovery.venues.classify import name_key
 from app.domains.discovery.venues.config import Country, Rules
-from app.domains.discovery.venues.curation_contract import EDITORIAL_SOURCE
 from app.domains.discovery.venues.staging import DEG_M, _rows, _x, t
 from app.domains.maps.osm_regions import OSM_SOURCE as OSM_BOUNDARY_SOURCE
 
@@ -62,6 +68,48 @@ async def source_ids(conn: AsyncConnection) -> tuple[Any, Any, Any]:
         await conn.execute(insert(DataSource).values(**src).on_conflict_do_nothing())
     ids = dict((await conn.execute(select(DataSource.key, DataSource.id))).all())
     return ids[OSM_SOURCE["key"]], ids[OSM_BOUNDARY_SOURCE["key"]], ids.get("wikidata")
+
+
+async def _link_by_name(
+    conn: AsyncConnection, run: int, rules: Rules, link_kind: str, records: list[tuple], by_area: bool = False
+) -> int:
+    """Give each still unmatched group the id of a record with the same name key and a compatible category nearby.
+    A record is (id, name keys, category, lon, lat, boundary WKB or None, hidden). With `by_area`, a boundary that
+    contains the other side's point also counts as nearby. An active record wins over a hidden one."""
+    if not records:
+        return 0
+    v = t(run, "v")
+    await _x(
+        conn,
+        "CREATE TEMP TABLE IF NOT EXISTS _xsrc (id uuid, keys text[], category text, geom geometry, "
+        "area geometry, hidden boolean) ON COMMIT DROP",
+    )
+    await _x(conn, "TRUNCATE _xsrc")
+    raw = await conn.get_raw_connection()
+    await raw.driver_connection.executemany(  # type: ignore[union-attr]
+        "INSERT INTO _xsrc VALUES ($1, $2, $3, ST_SetSRID(ST_MakePoint($4, $5), 4326), ST_GeomFromWKB($6, 4326), $7)",
+        [(i, [k for k in keys if k], *rest) for i, keys, *rest in records],
+    )
+    return await _x(
+        conn,
+        f"""
+        UPDATE {v} x SET dest_id = d.id, link_kind = :kind FROM (
+          SELECT DISTINCT ON (m.sid) m.sid, m.id FROM (
+            SELECT DISTINCT ON (o.id) o.id, o.hidden, x.sid, ST_Distance(o.geom, x.rep) AS dist FROM _xsrc o
+            JOIN {v} x ON x.reject IS NULL AND x.primary_sid IS NULL AND x.dest_id IS NULL
+              AND o.keys && x.name_keys
+              AND ((ST_DWithin(o.geom, x.rep, :deg) AND ST_DWithin(geography(o.geom), geography(x.rep), :r))
+                   OR (CAST(:by_area AS boolean) AND (ST_Covers(o.area, x.rep) OR ST_Covers(x.boundary, o.geom))))
+            JOIN {t(run, "compat")} c ON c.a = o.category AND c.b = x.category
+            WHERE NOT EXISTS (SELECT 1 FROM {v} y WHERE y.dest_id = o.id)
+            ORDER BY o.id, ST_Distance(o.geom, x.rep)) m
+          ORDER BY m.sid, m.hidden, m.dist) d
+        WHERE x.sid = d.sid""",
+        kind=link_kind,
+        by_area=by_area,
+        r=rules.cross_source_radius_m,
+        deg=rules.cross_source_radius_m / DEG_M,
+    )
 
 
 async def resolve_ids(conn: AsyncConnection, run: int, rules: Rules, osm_src: Any, wd_src: Any, st: Counter) -> None:
@@ -102,44 +150,56 @@ async def resolve_ids(conn: AsyncConnection, run: int, rules: Rules, osm_src: An
               AND NOT EXISTS (SELECT 1 FROM {v} y WHERE y.dest_id = d.id)""",
             wd=wd_src,
         )
-    # (c) Nearby non-OSM destination with the same normalized name and a compatible category.
+    # (c) Nearby non-OSM destination with the same normalized name and a compatible category. Hidden ones count
+    # (drafts, withdrawn or deactivated records), except a record whose import was rolled back.
     others = await _rows(
         conn,
-        # Inactive records count only when they are editorial drafts (inactive until published).
         """
-        SELECT id, name, category, ST_X(location::geometry), ST_Y(location::geometry) FROM destinations d
+        SELECT id, name, category, ST_X(location::geometry), ST_Y(location::geometry), status <> 'active'
+        FROM destinations d
         WHERE source_id <> :osm AND osm_type IS NULL AND (status = 'active' OR (inactive_reason IS NULL
-          AND EXISTS (SELECT 1 FROM destination_publication p JOIN data_sources s ON s.id = d.source_id
-                      WHERE p.destination_id = d.id AND s.key = :editorial AND p.status IN ('draft','in_review'))))""",
+          AND NOT coalesce((SELECT b.status = 'rolled_back' FROM curation_changes c
+                            JOIN curation_batches b ON b.id = c.batch_id
+                            WHERE c.table_name = 'destination_publication' AND c.row_key = d.id
+                            ORDER BY c.id DESC LIMIT 1), false)))""",
         osm=osm_src,
-        editorial=EDITORIAL_SOURCE,
     )
-    if others:
-        await _x(
-            conn,
-            "CREATE TEMP TABLE IF NOT EXISTS _xsrc (id uuid, key text, category text, geom geometry) ON COMMIT DROP",
-        )
-        await _x(conn, "TRUNCATE _xsrc")
-        raw = await conn.get_raw_connection()
-        await raw.driver_connection.executemany(  # type: ignore[union-attr]
-            "INSERT INTO _xsrc VALUES ($1, $2, $3, ST_SetSRID(ST_MakePoint($4, $5), 4326))",
-            [(o[0], name_key(o[1], rules.stopwords), o[2], o[3], o[4]) for o in others],
-        )
-        st["linked_cross_source"] = await _x(
-            conn,
-            f"""
-            UPDATE {v} x SET dest_id = d.id, link_kind = 'cross_source' FROM (
-              SELECT DISTINCT ON (o.id) o.id, x.sid FROM _xsrc o
-              JOIN {v} x ON x.reject IS NULL AND x.primary_sid IS NULL AND x.dest_id IS NULL
-                AND o.key = ANY(x.name_keys) AND ST_DWithin(o.geom, x.rep, :deg)
-                AND ST_DWithin(geography(o.geom), geography(x.rep), :r)
-              JOIN {t(run, "compat")} c ON c.a = o.category AND c.b = x.category
-              WHERE NOT EXISTS (SELECT 1 FROM {v} y WHERE y.dest_id = o.id)
-              ORDER BY o.id, ST_Distance(o.geom, x.rep)) d
-            WHERE x.sid = d.sid""",
-            r=rules.cross_source_radius_m,
-            deg=rules.cross_source_radius_m / DEG_M,
-        )
+    st["linked_cross_source"] = await _link_by_name(
+        conn,
+        run,
+        rules,
+        "cross_source",
+        [(i, [name_key(n, rules.stopwords)], cat, lon, lat, None, hidden) for i, n, cat, lon, lat, hidden in others],
+    )
+    # (d) A withdrawn venue none of whose OSM objects is in this extract: a new object with its name and category at
+    # the same place is the same venue. Linked as `osm_ref`, so it is written like any other known venue and stays
+    # withdrawn. A merged record has a survivor and an ordinary source removal gets a new id: neither is matched.
+    withdrawn = await _rows(
+        conn,
+        f"""
+        SELECT d.id, d.name, d.alt_names, d.category, ST_X(d.location::geometry), ST_Y(d.location::geometry),
+          ST_AsBinary(d.boundary::geometry)
+        FROM destinations d LEFT JOIN destination_publication p ON p.destination_id = d.id
+        WHERE d.osm_type IS NOT NULL AND d.inactive_reason IS DISTINCT FROM 'merged'
+          AND ((d.status = 'inactive' AND d.inactive_reason IS NULL) OR p.status = ANY(:statuses)
+               OR p.visitor_suitability = ANY(:suitability))
+          AND NOT EXISTS (SELECT 1 FROM destination_osm_refs r
+                          JOIN {v} x ON x.osm_type = r.osm_type AND x.osm_id = r.osm_id AND {live}
+                          WHERE r.destination_id = d.id)""",
+        statuses=[publication.PublicationStatus.UNPUBLISHED.value, publication.PublicationStatus.REJECTED.value],
+        suitability=[s.value for s in publication.EXCLUDED_SUITABILITY],
+    )
+    st["linked_withdrawn"] = await _link_by_name(
+        conn,
+        run,
+        rules,
+        "osm_ref",
+        [
+            (i, [name_key(n, rules.stopwords) for n in [name, *(alt or [])]], cat, lon, lat, area, True)
+            for i, name, alt, cat, lon, lat, area in withdrawn
+        ],
+        by_area=True,
+    )
     st["linked_wikidata"] = int((await _rows(conn, f"SELECT count(*) FROM {v} WHERE link_kind = 'wikidata'"))[0][0])
     await _x(
         conn,
