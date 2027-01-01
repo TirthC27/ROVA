@@ -8,10 +8,11 @@ pretending to succeed.
 from __future__ import annotations
 
 import uuid
+from datetime import date
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Csv = Annotated[list[str], NoDecode]
@@ -64,6 +65,38 @@ class Settings(BaseSettings):
     google_oauth_client_ids: Csv = Field(default_factory=list)
     google_jwks_url: str = "https://www.googleapis.com/oauth2/v3/certs"
     google_issuers: Csv = Field(default_factory=lambda: ["https://accounts.google.com", "accounts.google.com"])
+
+    # --- Terms and Privacy shown next to account creation (app/domains/users/policies.py) ---------
+    # Owner-approved published documents and their version ids. URL and version of both are required before a live
+    # server can create accounts; demo mode has DEMO version ids. Effective dates are YYYY-MM-DD.
+    terms_url: str | None = None
+    terms_version: str | None = Field(default=None, max_length=32)
+    terms_effective_date: date | None = None
+    privacy_url: str | None = None
+    privacy_version: str | None = Field(default=None, max_length=32)
+    privacy_effective_date: date | None = None
+
+    @field_validator(
+        "terms_url",
+        "terms_version",
+        "terms_effective_date",
+        "privacy_url",
+        "privacy_version",
+        "privacy_effective_date",
+        mode="before",
+    )
+    @classmethod
+    def _policy_value(cls, v: object, info: ValidationInfo) -> object:
+        if isinstance(v, str):
+            v = v.strip()
+            if not v:
+                return None
+            name = f"ROVA_{(info.field_name or '').upper()}"
+            if v.lower().startswith("pending"):
+                raise ValueError(f"{name} is a placeholder, not an approved policy value")
+            if name.endswith("_URL") and not v.startswith("https://"):
+                raise ValueError(f"{name} must be an https:// URL")
+        return v
 
     # --- Offline entitlement proof (Ed25519, PEM) ---------------------------------------------
     entitlement_signing_key_pem: SecretStr = SecretStr("")
@@ -255,6 +288,10 @@ class Settings(BaseSettings):
             raise ValueError("ROVA_MODE=demo is not allowed when ROVA_ENVIRONMENT=production")
         if self.mode == "live" and (self.location_disclosure_version or "").upper().startswith("DEMO"):
             raise ValueError("A DEMO location disclosure version cannot be used in live mode")
+        if self.mode == "live" and any(
+            (v or "").upper().startswith("DEMO") for v in (self.terms_version, self.privacy_version)
+        ):
+            raise ValueError("A DEMO Terms or Privacy version cannot be used in live mode")
         if (self.s3_region or "").strip().lower() == "auto" and not (self.s3_endpoint_url or "").strip():
             # Region "auto" is Cloudflare R2; without an endpoint the AWS fallback host would be bogus.
             raise ValueError(
@@ -287,6 +324,10 @@ class Settings(BaseSettings):
 
         need("auth", bool(self.google_oauth_client_ids), "ROVA_GOOGLE_OAUTH_CLIENT_IDS")
         need("auth", len(self.jwt_signing_key.get_secret_value()) >= 32, "ROVA_JWT_SIGNING_KEY")
+        for document in ("terms", "privacy"):
+            for field in ("url", "version", "effective_date"):
+                if not (self.is_demo and field != "effective_date"):
+                    need("auth", bool(getattr(self, f"{document}_{field}")), f"ROVA_{document}_{field}".upper())
         need(
             "entitlements",
             bool(self.entitlement_signing_key_pem.get_secret_value()),
