@@ -15,7 +15,10 @@ Works against ROVA_DATABASE_URL. Take a database backup before applying to a sha
   ROVA_CURATION_PHOTO_HOSTS (comma-separated).
 * Recovery files go to --recovery-dir or ROVA_CURATION_RECOVERY_DIR (default ~/.rova/curation-recovery), owner
   readable only. A directory Git would pick up is refused.
-* Records created here stay inactive until a row publishes them.
+* Records created here stay inactive until a row publishes them, and become inactive again when a row unpublishes or
+  rejects them.
+* Editing a published record does not withdraw it. Any publication blockers it then has are listed in the row's
+  warnings.
 
 Exit status: 0 done, 1 invalid rows, mismatches or rollback conflicts (nothing written), 2 the command could not run.
 """

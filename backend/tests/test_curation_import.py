@@ -17,6 +17,7 @@ import pytest
 from sqlalchemy import text
 
 from app.core.db import get_sessionmaker
+from app.domains.discovery import publication
 from app.domains.discovery.venues import curation, hygiene
 from app.domains.discovery.venues.curation_contract import CURATION_LOCK_KEY, TEMPLATE_COLUMNS
 from tests import factories as f
@@ -597,6 +598,65 @@ async def test_parent_and_duplicate_columns_record_review_pairs(session, tmp_pat
     await session.rollback()
     assert (await run(data, tmp_path / "r"))["status"] == "no_changes"
     assert (await verify(data))["status"] == "ok"
+
+
+@pytest.mark.parametrize("target", ["unpublished", "rejected"])
+async def test_withdrawing_a_created_record_makes_it_inactive_again(
+    client,  # noqa: ANN001
+    session,  # noqa: ANN001
+    tmp_path,
+    no_blockers,
+    target,
+) -> None:
+    recovery = tmp_path / "r"
+    publish = sheet(new_record(publication_status="published"))
+    ident = uuid.UUID((await run(publish, recovery))["rows"][0]["destination_id"])
+    assert (await client.get(f"/api/v1/destinations/{ident}")).status_code == 200
+
+    withdraw = sheet(new_record(publication_status=target))
+    result = await run(withdraw, recovery)
+    assert result["status"] == "applied", result
+    assert (await one(session, ident))["status"] == "inactive"
+    assert (await client.get(f"/api/v1/destinations/{ident}")).status_code == 404  # the filter is off
+    assert (await run(withdraw, recovery))["status"] == "no_changes"
+
+    # Rolling the withdrawal back publishes it again; publishing through the import still works afterwards.
+    assert (await rollback(result["batch_id"]))["status"] == "rolled_back"
+    assert (await one(session, ident))["status"] == "active"
+    assert await f.raw(session, "select status from destination_publication") == [("published",)]
+    await session.rollback()
+    assert (await client.get(f"/api/v1/destinations/{ident}")).status_code == 200
+    assert (await run(withdraw, recovery))["status"] == "applied"
+    assert (await run(publish, recovery))["status"] == "applied"
+    assert (await one(session, ident))["status"] == "active"
+
+
+async def test_withdrawal_repairs_an_active_draft_but_not_a_catalogue_venue(session, tmp_path, no_blockers) -> None:  # noqa: ANN001
+    recovery = tmp_path / "r"
+    publish = sheet(new_record(publication_status="published"))
+    ident = uuid.UUID((await run(publish, recovery))["rows"][0]["destination_id"])
+    # Withdrawn without the import: the record stays active until a withdrawal row is applied.
+    await publication.set_status(session, ident, publication.PublicationStatus.UNPUBLISHED, "OPS")
+    await session.commit()
+    withdraw = sheet(new_record(publication_status="unpublished"))
+    assert (await run(withdraw, recovery))["status"] == "applied"
+    assert (await one(session, ident))["status"] == "inactive"
+
+    # Once a refresh has linked an OSM object, the record is a catalogue venue and stays active.
+    assert (await run(publish, recovery))["status"] == "applied"
+    await f.raw(
+        session,
+        "INSERT INTO destination_osm_refs (osm_type, osm_id, destination_id, role) VALUES ('node', 7, :d, 'primary')",
+        d=ident,
+    )
+    await session.commit()
+    assert (await run(withdraw, recovery))["status"] == "applied"
+    assert (await one(session, ident))["status"] == "active"
+    # A catalogue record the import did not create is never deactivated.
+    other = await venue(session, "Synthetic Gardens")
+    row = update(other, "Synthetic Gardens", publication_status="unpublished", **REVIEW)
+    assert (await run(sheet(row), recovery))["status"] == "applied"
+    assert (await one(session, other))["status"] == "active"
 
 
 async def test_rollback_restores_the_previous_state(client, session, tmp_path, no_blockers) -> None:  # noqa: ANN001

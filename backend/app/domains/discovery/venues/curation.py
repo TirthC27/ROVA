@@ -989,8 +989,25 @@ class _Writer:
 
     async def publish(self, row: Row, dest: uuid.UUID, target: str) -> None:
         before = await _snapshot(self.session, "destination_publication", dest, lock=True)
-        if before["status"] == target:
-            return
+        if before["status"] != target:
+            await self._change_status(row, dest, before, target)
+        # Also when the status already matches: a record withdrawn outside an import can still be active.
+        if target in (PublicationStatus.UNPUBLISHED, PublicationStatus.REJECTED):
+            await self._set_own_status(row, dest, "active", "inactive")
+
+    async def _set_own_status(self, row: Row, dest: uuid.UUID, old: str, new: str) -> None:
+        """A record this import created is active only while published: with the publication filter off, an active
+        record is public. One that a refresh has since linked to OSM is also a catalogue venue and is not hidden."""
+        sql = (
+            "SELECT 1 FROM destinations d JOIN data_sources s ON s.id = d.source_id WHERE d.id = :i "
+            "AND s.key = :k AND d.status = :old AND d.inactive_reason IS NULL"
+        )
+        if new == "inactive":
+            sql += " AND NOT EXISTS (SELECT 1 FROM destination_osm_refs r WHERE r.destination_id = d.id)"
+        if await _scalar(self.session, sql, i=dest, k=EDITORIAL_SOURCE, old=old):
+            await self.update(row, "destinations", dest, {"status": new})
+
+    async def _change_status(self, row: Row, dest: uuid.UUID, before: dict[str, Any], target: str) -> None:
         demotion = target in ("draft", "in_review") and before["status"] not in ("draft", "in_review")
         if demotion and not await self._rolled_back(dest):
             row.warnings.append(
@@ -999,16 +1016,7 @@ class _Writer:
             )
             return
         if target == PublicationStatus.PUBLISHED:
-            # A record this import created stays inactive until it is published.
-            own = await _scalar(
-                self.session,
-                "SELECT 1 FROM destinations d JOIN data_sources s ON s.id = d.source_id WHERE d.id = :i "
-                "AND s.key = :k AND d.status = 'inactive' AND d.inactive_reason IS NULL",
-                i=dest,
-                k=EDITORIAL_SOURCE,
-            )
-            if own:
-                await self.update(row, "destinations", dest, {"status": "active"})
+            await self._set_own_status(row, dest, "inactive", "active")
         self.touched.setdefault(("destination_publication", str(dest)), before)
         self.session.expire_all()
         try:
@@ -1019,6 +1027,21 @@ class _Writer:
         for column in ("status", "published_at", "unpublished_at"):
             if before[column] != after[column]:
                 await self._note(row, "destination_publication", dest, column, before[column], after[column])
+
+    async def warn_blockers(self, rows: list[Row]) -> None:
+        """Publication blockers run only on publishing, so report them for published records this file edited or
+        listed as possible duplicates. The records stay published: withdrawing one is the reviewer's decision."""
+        self.session.expire_all()
+        published = "SELECT 1 FROM destination_publication WHERE destination_id = :i AND status = 'published'"
+        for row in rows:
+            if row.errors or not row.changes:
+                continue
+            for ident in (row.destination_id, *row.values.get("duplicate_ids_to_review", [])):
+                if not await _scalar(self.session, published, i=ident):
+                    continue
+                if blockers := await hygiene.publication_blockers(self.session, ident):
+                    found = "; ".join(f"{b.code}: {b.detail}" for b in blockers)
+                    row.warnings.append(f"{ident} stays published but has publication blockers: {found}"[:500])
 
     async def images(self) -> list[dict[str, Any]]:
         out = []
@@ -1153,6 +1176,7 @@ async def run_import(
                 await _guarded(
                     session, row, lambda row=row, dest=dest, target=target: writer.publish(row, dest, target)
                 )
+        await writer.warn_blockers(rows)
         images = await writer.images()
         failed = any(r.errors for r in rows)
         summary = _summary(rows)
@@ -1457,8 +1481,16 @@ async def rollback(session: AsyncSession, batch_id: uuid.UUID, *, actor: str, dr
             )
         ).all()
         created = {c.row_key for c in changes if c.table_name == "destinations" and c.pre_image is None}
-        # Destinations last: their photos and publication records are undone first.
-        for change in sorted(changes, key=lambda c: c.table_name == "destinations"):
+
+        # Destinations last: their photos and publication records are undone first. One the batch deactivated goes
+        # first instead, because publishing it again needs it active.
+        def order(change: Any) -> int:
+            if change.table_name != "destinations":
+                return 1
+            before = (change.pre_image or {}).get("status")
+            return 0 if (before, change.post_image.get("status")) == ("active", "inactive") else 2
+
+        for change in sorted(changes, key=order):
             if columns := await _restore(session, change, created, actor):
                 conflicts.append({"table": change.table_name, "row_key": str(change.row_key), "columns": columns})
         if not conflicts:
