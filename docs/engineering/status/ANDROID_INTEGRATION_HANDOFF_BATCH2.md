@@ -1,6 +1,7 @@
 # Android integration handoff: backend batch 2
 
-Branch `backend/account-lifecycle-batch2`. Contract **0.15.0**, `contracts/openapi.sha256` =
+Final branch `backend/account-lifecycle-batch2` (code verified at `c00e48b`; draft PR against
+`integration/backend-0.14.0`). Contract **0.15.0**, `contracts/openapi.sha256` =
 `43860176a2752dec9adc40bea80171c770dc3cbb0891d091424620eb996beb4b`. Android main pins 0.11.0. Nothing here has been
 run against an Android build or a device. Batch 1's handoff still applies (`consent_generation`, authenticated image
 requests).
@@ -120,4 +121,7 @@ restore request/response. Extend: sign-in request (`registration`) and response 
 5. Creator form: Instagram only and X only submit; neither is blocked; server field errors show correctly.
 6. Referral: manual, App Link, install referrer, conflict choice, invalid code still registers.
 7. Sign out keeps the manual area and shows none of the previous user's data.
-8. Re-pin 0.15.0 and run the contract conformance test.
+8. Re-pin 0.15.0 and run the contract conformance test. Expect `everyRequestSchemaRoundTripsThroughItsDto` to fail
+   until `SchemaSamples.kt` handles the root-level `anyOf` on `ApplicationCreate` (the at-least-one-handle rule): it
+   currently sends the string `"any"` instead of an object. Each `anyOf` variant only requires one handle field (as a string) of the
+   same object, so the sample should be that object with `instagram_handle` set. The other expected failures are the 0.15.0 DTO fields and Retrofit methods listed above.

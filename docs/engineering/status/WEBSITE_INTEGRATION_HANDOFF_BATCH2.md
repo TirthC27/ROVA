@@ -1,7 +1,8 @@
 # Website integration handoff: backend batch 2
 
-Contract 0.15.0. Nothing below has been built or deployed; no website or Cloudflare setting was changed. Automatic
-attribution is unproven until the website and Android are verified end to end.
+Final branch `backend/account-lifecycle-batch2` (code verified at `c00e48b`). Contract 0.15.0, `contracts/openapi.sha256`
+= `43860176a2752dec9adc40bea80171c770dc3cbb0891d091424620eb996beb4b`. Nothing below has been built or deployed; no
+website or Cloudflare setting was changed. Automatic attribution is unproven until the website and Android are verified end to end.
 
 ## Referral link
 
