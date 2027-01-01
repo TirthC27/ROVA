@@ -804,3 +804,30 @@ was removed.
 * **Consequences**: Android sends `fetch=demand` for one destination when Crowd Insights opens and for the Quiet Nearby hero only.
   Typical week stays free and predictions stay Plus. Negative-cache and live-backoff rules reuse existing columns and tables.
   Provider data retention is unchanged, and the 30-day typical-week figure is a planning target only.
+
+### ADR-B035: Connection lifecycle limits; application pooling stays, no PgBouncer
+* **Status**: Accepted and implemented (2026-12-29, branch `backend/p0-connection-lifecycle`, stacked on PR #11, not merged).
+* **Decision**: Keep SQLAlchemy's per-process pool (10 + 10). Bound it instead of growing it: `pool_timeout` 10 s with a
+  retryable `503 service_busy`, `idle_in_transaction_session_timeout` 90 s on API sessions, and the statement and command
+  timeouts from PR #11. Code that waits (single-flight followers, provider calls) holds no open transaction. Code that needs
+  a counter write while it owns a connection uses that connection, never a second pooled one. Operator CLI paths that scan
+  the whole catalogue lift the API timeouts on their own connection (`db.lift_timeouts`).
+* **Why**: Measured on the restored catalogue (`docs/backend/performance/P0_BATCH_2026-12-29.md`): a cross-process
+  follower held one connection idle in a transaction for its whole wait (up to 25 s). Steady connection demand is a few
+  per worker by Little's law; the pool is sized for burst concurrency. A second checkout while holding one starved the pool
+  at 50 and 100 concurrent cold requests in tests. PgBouncer solves cross-host connection multiplication, which ROVA does
+  not have.
+* **Trade-off**: Under overload, clients receive 503 after 10 s instead of waiting up to 30 s. The idle timeout terminates a
+  session that pauses inside a transaction for more than 90 s.
+* **Revisit**: more than one API host, or pool checkout wait p95 above 5 ms in production metrics.
+
+### ADR-B036: Paid-provider trigger allowances are counted in PostgreSQL
+* **Status**: Accepted and implemented (2026-12-29, migration `0015`, same branch).
+* **Decision**: The per-account (12 per day) and per-address (30 per hour) BestTime trigger allowances are fixed-window rows
+  in `trigger_counters`, keyed by an HMAC of the subject. They are written only when a paid call may follow. A trigger that
+  cannot be counted is not paid for. General request limits (sign-in, geofence cells) stay in memory or Redis.
+* **Why**: In memory, N API processes allowed N times the allowance and a restart reset it (DEF-02 residual in PR #11). The
+  write volume is that of paid calls (bounded by the credit budget), so PostgreSQL handles it without Redis.
+* **Trade-off**: Three statements per paid call (savepoint, one upsert for both subjects, release). The 30-per-hour address
+  limit stores a keyed hash of the address for at most one window plus one housekeeping hour.
+

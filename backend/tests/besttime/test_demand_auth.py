@@ -131,3 +131,39 @@ async def test_quiet_nearby_and_retries_cannot_bypass_the_account_limit(client, 
     anonymous = {"Authorization": ""}
     assert (await _demand(client, cached, headers=anonymous))["items"][0]["status"] == "estimated"
     assert len(fake.calls) == default
+
+
+async def test_account_allowance_survives_restart_and_other_workers(client, session, monkeypatch, fake):  # noqa: ANN001, F811
+    """DEF-02: the per-account trigger allowance is counted in PostgreSQL, not per process."""
+    from app.core import ratelimit
+    from app.core.models import TriggerCounter
+
+    s = get_settings()
+    monkeypatch.setattr(s, "besttime_user_daily_triggers", 2)
+    monkeypatch.setattr(s, "rate_limit_enabled", True)
+    provider = OwnVenueClient(delay=0.01)
+    service.set_client(provider)
+    ids = [await _dest(session, f"{n} Fort", GOA[0] + 0.0003 * i, GOA[1]) for i, n in enumerate(NAMES[:4])]
+    for d in ids[:2]:
+        await _demand(client, d)
+    paid = len(provider.calls)
+    assert paid > 0
+    ratelimit.reset_memory_store()  # a restart, or the next request landing on another worker
+    service.reset_state()
+    service.set_client(provider)
+    item = (await _demand(client, ids[2]))["items"][0]
+    assert item["reason"] == "request_limited" and len(provider.calls) == paid
+    await session.rollback()
+    rows = (await session.scalars(select(TriggerCounter))).all()
+    assert rows and all(len(r.subject_hash) == 32 for r in rows)  # keyed hashes only, no raw ids or addresses
+
+
+async def test_uncountable_trigger_is_not_paid_for(client, session, monkeypatch, fake):  # noqa: ANN001, F811
+    """Fail closed: if the counter cannot be written, no provider call is made."""
+    from tests.besttime.test_ledger_recovery import db_fault
+
+    monkeypatch.setattr(get_settings(), "rate_limit_enabled", True)
+    did = await _dest(session)
+    async with db_fault(session, "trigger_counters", "insert"):
+        item = (await _demand(client, did))["items"][0]
+    assert fake.calls == [] and item["status"] == "unavailable"

@@ -154,6 +154,7 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `idempotency_keys` | `UNIQUE(scope, key)`; purged after 48 h |
 | `service_api_keys` | SHA-256 hashed keys, scopes, optional bound data source |
 | `jobs` | Durable queue; `UNIQUE(dedupe_key)` |
+| `trigger_counters` | Migration 0015 (ADR-B036). Fixed-window counts of paid-provider triggers per account and per address. PK `(subject_hash, window_start)`; `subject_hash` is an HMAC, never a raw id or address; deleted by hourly housekeeping after `expires_at` |
 
 ### Consent audit records (`audit_events`, `location_authorization.updated`)
 
@@ -175,6 +176,7 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | Used ID tokens | Until token expiry |
 | Refresh tokens | 7 days after expiry |
 | Succeeded jobs | 7 days |
+| Trigger counters | Until the end of their window (1 h per address, 1 day per account), then the next hourly housekeeping run |
 | Local Awareness posts | Hidden from feeds after `valid_until` (30 days); deleted with the account |
 
 ## Error codes raised by the database

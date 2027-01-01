@@ -203,3 +203,34 @@ async def test_unknown_charge_holds_other_operations_even_beside_a_live_marker(s
     async with get_sessionmaker()() as s:
         with pytest.raises(credits.Unresolved):
             await credits.reserve(s, "forecast_refresh", trigger="typical_week", provider_venue_id="ven_1")
+
+
+async def _marker(session, key: str, taken_ago: timedelta) -> None:  # noqa: ANN001
+    """A live single-flight marker that a request took `taken_ago` (markers expire one flight TTL after taking)."""
+    ttl = timedelta(seconds=credits.flight_ttl_seconds())
+    session.add(BestTimeInflight(key=key, owner="other", expires_at=datetime.now(UTC) - taken_ago + ttl))
+    await session.commit()
+
+
+async def test_stale_reservation_holds_other_operations_under_a_later_marker(session, fake):  # noqa: ANN001, F811
+    """DEF-01 race: a stale `reserved` live row must not look "in flight" because a later request took the venue's
+    live marker. Before the fix, `held()` skipped it and a forecast refresh could be paid for."""
+    await credits.reserve(session, "live", trigger="destination_view", provider_venue_id="ven_RACE")
+    await age(session, timedelta(minutes=10))
+    await _marker(session, "live:ven_RACE", timedelta(seconds=1))
+    assert await credits.held(session, "forecast_refresh", destination_id=None, provider_venue_id="ven_RACE")
+
+
+async def test_reservation_of_the_call_in_flight_does_not_hold_other_operations(session, fake):  # noqa: ANN001, F811
+    await _marker(session, "live:ven_LIVE", timedelta(seconds=1))
+    await credits.reserve(session, "live", trigger="destination_view", provider_venue_id="ven_LIVE")
+    assert not await credits.held(session, "forecast_refresh", destination_id=None, provider_venue_id="ven_LIVE")
+    assert await credits.held(session, "live", destination_id=None, provider_venue_id="ven_LIVE")
+
+
+async def test_housekeeping_reports_unreconciled_holds(session, fake):  # noqa: ANN001, F811
+    await credits.reserve(session, "live", trigger="destination_view", provider_venue_id="ven_OLD")
+    await age(session, timedelta(minutes=10))
+    await credits.reserve(session, "live", trigger="destination_view", provider_venue_id="ven_NOW")  # in flight
+    out = await service.purge(session)
+    assert out["held_unreconciled"] == 1  # the old row, whether still `reserved` or expired to `unknown`

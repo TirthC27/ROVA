@@ -1477,3 +1477,17 @@ calls were official price pages (§ 14.3.9).
    per month for each month of added ledger. RDS prices are not verified.
 4. **Projections and sandbox benchmarks.** Projections are in `crowd-intelligence/COST_RESULTS_SPRINT4.md`. Sandbox benchmark
    results are in `crowd-intelligence/BENCHMARK_RESULTS.md` (mock provider, measured locally). No BestTime credit was used.
+
+### 16.6 Backend P0 batch (2026-12-29, branch `backend/p0-connection-lifecycle`, not merged)
+
+* **Services:** none added. PostgreSQL 16.10 + PostGIS 3.4.3 and py-spy were installed in the sandbox only (founder
+  authorization 2026-12-29). No paid call, account or cloud resource. BestTime: 0 requests, 0 credits (mock provider).
+* **Measured resource use (sandbox):** API worker RSS 152-172 MB; 1 worker saturates one CPU at about 100 req/s on the
+  crowd mix, 2 workers 110-165 req/s; peak database connections 21 (1 worker) and 41 (2 workers). Details:
+  `docs/backend/performance/P0_BATCH_2026-12-29.md`.
+* **Sizing (estimate):** with the venue refresh on a temporary instance, 2 vCPU / 8 GiB suffices (≈ 5.2 GB needed);
+  16 GiB is justified only when the refresh runs on the API host. Difference ≈ $13/month at § 14.3.5 prices.
+* **Scaling triggers added:** pool checkout wait p95 > 5 ms or any `service_busy` 503 at normal load; search mean time
+  > 100 ms in `pg_stat_statements`; `besttime_unreconciled_holds` > 0.
+* **Expenses:** none.
+

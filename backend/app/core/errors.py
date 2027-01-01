@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from sqlalchemy.exc import DisconnectionError as SQLAlchemyDisconnectionError
 from sqlalchemy.exc import InterfaceError as SQLAlchemyInterfaceError
 from sqlalchemy.exc import OperationalError as SQLAlchemyOperationalError
+from sqlalchemy.exc import TimeoutError as SQLAlchemyPoolTimeout
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 log = logging.getLogger("rova.errors")
@@ -119,6 +120,17 @@ def install_error_handlers(app: FastAPI) -> None:
             _body(request, "database_unavailable", "The service is temporarily unavailable. Try again shortly."),
             status_code=503,
             headers={"Retry-After": "5", "Connection": "close"},
+        )
+
+    @app.exception_handler(SQLAlchemyPoolTimeout)
+    async def _pool_exhausted(request: Request, exc: Exception) -> JSONResponse:
+        # Every pooled connection stayed busy for ROVA_DB_POOL_TIMEOUT_SECONDS (P0-4): shed load with a short,
+        # retryable 503 instead of queueing until the client times out. The database itself is healthy.
+        log.warning("db_pool_exhausted", extra={"request_id": _rid(request), "error_class": type(exc).__name__})
+        return JSONResponse(
+            _body(request, "service_busy", "The service is busy. Try again shortly."),
+            status_code=503,
+            headers={"Retry-After": "2"},
         )
 
     @app.exception_handler(Exception)

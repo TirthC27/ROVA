@@ -35,7 +35,7 @@ from app.core.config import get_settings
 from app.core.db import get_sessionmaker, utcnow
 from app.core.errors import ApiError
 from app.core.geo import lat_expr, lon_expr
-from app.core.ratelimit import Limit, enforce
+from app.core.ratelimit import Limit, enforce_persistent
 from app.domains.crowds.besttime import credits, matching
 from app.domains.crowds.besttime.models import (
     BestTimeDemand,
@@ -347,11 +347,18 @@ async def _end_tx(session: AsyncSession) -> None:
         await session.rollback()
 
 
+_POLL_FIRST_S = 0.1  # cross-process follower: first poll of the leader's marker
+_POLL_MAX_S = 1.0  # longest pause between polls
+
+
 async def _marker_gone(session: AsyncSession, key: str) -> bool:
+    """One short read-only transaction per poll. The transaction is ended before the caller sleeps, so a waiting
+    follower returns its connection to the pool between polls instead of sitting idle in a transaction (P0-4)."""
     await _end_tx(session)
     n = await session.scalar(
         select(func.count()).where(BestTimeInflight.key == key, BestTimeInflight.expires_at > utcnow())
     )
+    await _end_tx(session)
     return not n
 
 
@@ -371,7 +378,7 @@ async def single_flight(
     fut = asyncio.get_running_loop().create_future()
     _local[key] = fut
     try:
-        if await _acquire(session, key, s.besttime_timeout_seconds * 2 + 5):
+        if await _acquire(session, key, credits.flight_ttl_seconds()):
             try:
                 result = await run()
             finally:
@@ -380,8 +387,12 @@ async def single_flight(
             return result, False
         deadline = time.monotonic() + s.besttime_singleflight_wait_seconds
         result = "pending"
-        while time.monotonic() < deadline:
-            await asyncio.sleep(0.2)
+        pause = _POLL_FIRST_S
+        while (left := deadline - time.monotonic()) > 0:
+            # Capped backoff: a short provider call is noticed within about 0.1-0.3 s, while a long one (forecasts take
+            # up to 19 s) costs about one short query per second instead of five.
+            await asyncio.sleep(min(pause, left))
+            pause = min(pause * 1.5, _POLL_MAX_S)
             if await _marker_gone(session, key):
                 result = "deduplicated"
                 break
@@ -631,16 +642,26 @@ async def demand_7d(session: AsyncSession, dest_id: uuid.UUID) -> int:
 # --- Abuse limits (only checked right before a possible paid call) -------------------------------------------------
 
 
-async def _abuse_ok(demand: Demand) -> bool:
+async def _abuse_ok(session: AsyncSession, demand: Demand) -> bool:
     if not demand.enforce_abuse_limits:
         return True
     s = get_settings()
     try:
+        # Counted in PostgreSQL, so the allowance holds across API processes and restarts (DEF-02). Only reached when
+        # a paid call may follow, never for cache hits, so the extra round trip is rare.
+        # Same connection as the caller, after ending its read transaction (no second pooled connection).
+        await _end_tx(session)
+        hits = []
         if demand.user_id is not None:
-            await enforce(Limit("besttime_user", s.besttime_user_daily_triggers, 86_400), str(demand.user_id))
+            hits.append((Limit("besttime_user", s.besttime_user_daily_triggers, 86_400), str(demand.user_id)))
         if demand.ip:
-            await enforce(Limit("besttime_ip", s.besttime_ip_hourly_triggers, 3_600), demand.ip)
+            hits.append((Limit("besttime_ip", s.besttime_ip_hourly_triggers, 3_600), demand.ip))
+        await enforce_persistent(session, hits)
     except ApiError:
+        return False
+    except Exception:  # noqa: BLE001 - an uncountable trigger is not paid for (fail closed)
+        log.warning("besttime_trigger_count_failed", exc_info=True)
+        await _end_tx(session)
         return False
     return True
 
@@ -692,7 +713,7 @@ async def _match(
         if await credits.held(session, "forecast_new", destination_id=dest.id, provider_venue_id=None):
             out.backoff = True
             return "provider_outage"
-        if not await _abuse_ok(demand):
+        if not await _abuse_ok(session, demand):
             return "request_limited"
         common = {
             "attempts": BestTimeMapping.attempts + 1,
@@ -909,7 +930,7 @@ async def _refresh_week(
         if await credits.held(session, "forecast_refresh", destination_id=dest.id, provider_venue_id=vid):
             out.backoff = True
             return "provider_outage"
-        if not await _abuse_ok(demand):
+        if not await _abuse_ok(session, demand):
             return "request_limited"
 
         async def save(res: ForecastResult) -> str:
@@ -977,7 +998,7 @@ async def _refresh_live(
         if await credits.held(session, "live", destination_id=dest.id, provider_venue_id=vid):
             out.backoff = True
             return "provider_outage"
-        if not await _abuse_ok(demand):
+        if not await _abuse_ok(session, demand):
             return "request_limited"
 
         async def save(r: LiveReading) -> str:
@@ -1191,6 +1212,7 @@ async def purge(session: AsyncSession, now: datetime | None = None) -> dict[str,
         "demand_deleted": c.rowcount or 0,
         "inflight_deleted": d.rowcount or 0,
         "reservations_expired": expired,
+        "held_unreconciled": await credits.held_count(session, now),
     }
 
 
