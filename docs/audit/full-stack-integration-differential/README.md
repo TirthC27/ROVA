@@ -21,6 +21,7 @@ Start with `DIFFERENTIAL_AUDIT_REPORT.md`. The baseline audit (21b66d1) is prese
 | `SEEDING_READINESS.json` | Seeding requirements and migration dependencies |
 | `MERGE_SEQUENCE.json` | Merge order and conflicts |
 | `IMPLEMENTATION_ROADMAP.json` | Phases and task status |
+| `handoffs/IMPLEMENTATION_HANDOFF_0.14.0.md` | Implementation handoff for contract 0.14.0 and Baseline B launch blockers |
 | `VERIFICATION_LIMITATIONS.json` | Limitations and stash-dependent conclusions |
 | `SOURCE_RECONCILIATION.json` | Verified refs |
 | `DISPUTED_CONCLUSIONS.json` | Disagreements and how they were decided |
