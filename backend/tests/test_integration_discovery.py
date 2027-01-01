@@ -20,7 +20,7 @@ from app.core.db import utcnow
 from app.domains.crowds.models import CrowdCondition
 from app.domains.discovery import service as discovery
 from tests import factories as f
-from tests.conftest import sign_in
+from tests.conftest import consent, sign_in
 from tests.fixtures.integration.api import get, send
 from tests.fixtures.integration.netguard import netguard  # noqa: F401  (autouse fixture)
 from tests.fixtures.integration.world import (
@@ -33,6 +33,7 @@ from tests.fixtures.integration.world import (
     publish,
     set_hours,
 )
+from tests.test_engagement import fix
 from tests.test_geofences import CELL, LAT, LON, ids
 
 NEAR = {"lat": LAT, "lon": LON, "radius_m": 5000}
@@ -233,8 +234,18 @@ async def test_uploaded_photo_retrieval_is_private_until_approved(client, sessio
     assert (await client.get(path)).status_code == 404
     await f.raw(session, "UPDATE media_uploads SET status = 'approved'")
     await session.commit()
+    assert (await client.get(path)).status_code == 404  # approved, but no public post shows it (FINDING-1501)
+    world = await build(session)
+    await consent(client, owner, "community_sharing")
+    r = await client.post(
+        "/api/v1/footprints",
+        json={"destination_id": world.shown, **fix(LAT, LON), "photo_upload_id": path.rsplit("/", 1)[1],
+              "share_with_community": True},
+        headers=owner["headers"],
+    )  # fmt: skip
+    assert r.status_code == 201, r.text
     public = await client.get(path)
-    assert public.status_code == 200 and public.headers["cache-control"] == "public, max-age=86400"
+    assert public.status_code == 200 and public.headers["cache-control"] == "private, no-store"
     assert Image.open(io.BytesIO(public.content)).size == (128, 96)
     await f.raw(session, "UPDATE media_uploads SET status = 'removed'")
     await session.commit()
