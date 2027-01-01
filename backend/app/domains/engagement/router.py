@@ -22,6 +22,7 @@ from app.domains.creators.models import Creator, PointsLedgerEntry
 from app.domains.discovery import publication, visit_verification
 from app.domains.discovery import service as discovery
 from app.domains.discovery.models import Destination
+from app.domains.discovery.schemas import DestinationSummary
 from app.domains.engagement.models import Footprint as FootprintRow
 from app.domains.engagement.models import FootprintFlag, FootprintReaction, WishlistItem
 from app.domains.engagement.schemas import (
@@ -67,15 +68,23 @@ async def _summaries(session: AsyncSession, ids: list[uuid.UUID]) -> dict:
     return {s.id: s for s in await discovery.summaries(session, list(rows))}
 
 
-async def _history_summaries(session: AsyncSession, ids: list[uuid.UUID]) -> dict:
-    """Summaries for the caller's own footprints. A footprint stays listed when its destination is withdrawn or
-    deactivated; that destination then shows what it is and where, without its photo or crowd data."""
+async def _history_summaries(
+    session: AsyncSession, ids: list[uuid.UUID], *, withdrawn: bool = True
+) -> dict[uuid.UUID, DestinationSummary]:
+    """Summaries for the caller's own records, which outlive a destination's deactivation (FINDING-1001) and, for
+    footprints, its withdrawal from publication. Such a destination keeps only what identifies the place: no photo,
+    crowd, boundary or Hidden Gem flag. `withdrawn=False` (saved places) leaves a withdrawn destination that is
+    still active without a summary. Never use this for public responses."""
     sums = await _summaries(session, ids)
-    hidden = [i for i in ids if i not in sums]
-    if hidden:
-        rows = (await session.execute(discovery.base_query(public=False).where(Destination.id.in_(hidden)))).all()
+    missing = [i for i in ids if i not in sums]
+    if missing:
+        q = discovery.base_query(public=False).where(Destination.id.in_(missing))
+        if not withdrawn:
+            q = q.where(Destination.status != "active")
+        rows = (await session.execute(q)).all()
+        hidden = {"primary_photo": None, "is_hidden_gem": False, "boundary_type": "none"}
         for s in await discovery.summaries(session, list(rows), with_crowd=False):
-            sums[s.id] = s.model_copy(update={"primary_photo": None})
+            sums[s.id] = s.model_copy(update=hidden)
     return sums
 
 
@@ -110,7 +119,8 @@ async def get_wishlist(
     if len(rows) > limit:
         rows = rows[:limit]
         nxt = encode_cursor({"t": rows[-1].updated_at.isoformat(), "id": str(rows[-1].destination_id)})
-    sums = await _summaries(session, [r.destination_id for r in rows if r.deleted_at is None])
+    saved = [r.destination_id for r in rows if r.deleted_at is None]
+    sums = await _history_summaries(session, saved, withdrawn=False)
     items = [
         WishlistEntry(
             destination_id=r.destination_id,
@@ -179,16 +189,9 @@ async def unsave(destination_id: uuid.UUID, p: CurrentUser, session: DB) -> Resp
 async def _footprint_out(session: AsyncSession, rows: list[FootprintRow]) -> list[Footprint]:
     sums = await _history_summaries(session, list({r.destination_id for r in rows}))
     photos = await media.uploads_by_id(session, {r.photo_upload_id for r in rows})
-    keys = [f"footprint:{r.user_id}:{r.destination_id}" for r in rows]
-    earned: dict[str, tuple[int, str]] = {}
-    if keys:
-        for e in (
-            await session.scalars(select(PointsLedgerEntry).where(PointsLedgerEntry.idempotency_key.in_(keys)))
-        ).all():
-            earned[e.idempotency_key] = (e.delta, e.source_id)
+    earned = {e.source_id: e.delta for e in await _awards(session, rows)}
     out = []
     for r in rows:
-        e = earned.get(f"footprint:{r.user_id}:{r.destination_id}")
         out.append(
             Footprint(
                 id=r.id,
@@ -200,13 +203,26 @@ async def _footprint_out(session: AsyncSession, rows: list[FootprintRow]) -> lis
                 review=r.review,
                 sticker_id=r.sticker_id,
                 photo_url=media.photo_url(photos.get(r.photo_upload_id), r.user_id),
-                points_awarded=e[0] if e and e[1] == str(r.id) else 0,
+                points_awarded=earned.get(str(r.id), 0),
                 same_experience_count=r.same_experience_count,
                 helpful_count=r.helpful_count,
                 created_at=r.created_at,
             )
         )
     return out
+
+
+async def _awards(session: AsyncSession, rows: list[FootprintRow]) -> list[PointsLedgerEntry]:
+    """The point each of these footprints earned. Looked up by footprint, not by the destination in the
+    idempotency key: a destination merge moves footprints and the ledger is append-only."""
+    if not rows:
+        return []
+    q = select(PointsLedgerEntry).where(
+        PointsLedgerEntry.user_id.in_({r.user_id for r in rows}),
+        PointsLedgerEntry.reason == "qualifying_footprint",
+        PointsLedgerEntry.source_id.in_([str(r.id) for r in rows]),
+    )
+    return list((await session.scalars(q)).all())
 
 
 async def _maybe_award(session: AsyncSession, fp: FootprintRow) -> None:
@@ -224,6 +240,12 @@ async def _maybe_award(session: AsyncSession, fp: FootprintRow) -> None:
         )
     )
     if (today or 0) >= DAILY_FOOTPRINT_POINT_CAP:
+        return
+    # A footprint moved here by a destination merge may already have earned this place's point under the old id.
+    here = select(FootprintRow).where(
+        FootprintRow.user_id == fp.user_id, FootprintRow.destination_id == fp.destination_id
+    )
+    if await _awards(session, list((await session.scalars(here)).all())):
         return
     await points.award(
         session,
@@ -269,7 +291,7 @@ async def create_footprint(
                 raise ApiError(
                     422, "location_not_verified", "Only location-verified footprints can be shared with the community."
                 )
-            if not await has_consent(session, p.user_id, "community_sharing"):
+            if not await has_consent(session, p.user_id, "community_sharing", lock=True):
                 raise forbidden("consent_required", "Community sharing consent is required.")
         fp = FootprintRow(
             user_id=p.user_id,
@@ -322,7 +344,8 @@ async def my_footprints(p: CurrentUser, session: DB, limit: Limit = 20, cursor: 
 
 
 async def _own(session: AsyncSession, fid: uuid.UUID, user_id: uuid.UUID) -> FootprintRow:
-    fp = await session.get(FootprintRow, fid)
+    """The caller's footprint, locked: only the owner's edit and delete paths use this."""
+    fp = await session.get(FootprintRow, fid, with_for_update=True)
     if fp is None or fp.user_id != user_id:
         raise not_found("footprint")
     return fp
@@ -330,9 +353,17 @@ async def _own(session: AsyncSession, fid: uuid.UUID, user_id: uuid.UUID) -> Foo
 
 @router.patch("/footprints/{footprint_id}", response_model=Footprint, responses=E, operation_id="updateFootprint")
 async def update_footprint(footprint_id: uuid.UUID, body: FootprintUpdate, p: CurrentUser, session: DB) -> Footprint:
+    # Consent is locked before any footprint row, the same order a revocation takes them in.
+    consented = bool(body.share_with_community) and await has_consent(
+        session, p.user_id, "community_sharing", lock=True
+    )
     fp = await _own(session, footprint_id, p.user_id)
+    old_photo = None
     if "photo_upload_id" in body.model_fields_set:
-        fp.photo_upload_id = await media.claim_for(session, body.photo_upload_id, p.user_id, "footprint")
+        new_photo = await media.claim_for(session, body.photo_upload_id, p.user_id, "footprint")
+        if fp.photo_upload_id != new_photo:
+            old_photo = await media.discard(session, fp.photo_upload_id, post_id=fp.id)
+        fp.photo_upload_id = new_photo
     if body.experience_tags is not None:
         fp.experience_tags = list(dict.fromkeys(body.experience_tags))
     if "review" in body.model_fields_set:
@@ -341,12 +372,13 @@ async def update_footprint(footprint_id: uuid.UUID, body: FootprintUpdate, p: Cu
         if body.share_with_community:
             if not fp.location_verified:
                 raise ApiError(422, "location_not_verified", "Only verified footprints can be shared.")
-            if not await has_consent(session, p.user_id, "community_sharing"):
+            if not consented:
                 raise forbidden("consent_required", "Community sharing consent is required.")
         fp.visibility = "community" if body.share_with_community else "private"
     await session.flush()
     out = (await _footprint_out(session, [fp]))[0]
     await session.commit()
+    media.remove_file(old_photo)
     return out
 
 
@@ -359,12 +391,15 @@ async def update_footprint(footprint_id: uuid.UUID, body: FootprintUpdate, p: Cu
 )
 async def delete_footprint(footprint_id: uuid.UUID, p: CurrentUser, session: DB) -> Response:
     fp = await _own(session, footprint_id, p.user_id)
-    key = f"footprint:{fp.user_id}:{fp.destination_id}"
-    entry = await session.scalar(select(PointsLedgerEntry).where(PointsLedgerEntry.idempotency_key == key))
-    if entry is not None and entry.source_id == str(fp.id):
-        await points.reverse(session, key, "footprint deleted by user")
+    # Lock order: footprint, then photo, then user. Creating a footprint share-locks the photo (`claim_for`) and
+    # then takes KEY SHARE on the user row through its foreign key; reversing a point first (user FOR UPDATE)
+    # and discarding the photo second would deadlock with it.
+    photo = await media.discard(session, fp.photo_upload_id, post_id=fp.id)
+    for entry in await _awards(session, [fp]):
+        await points.reverse(session, entry.idempotency_key, "footprint deleted by user")
     await session.delete(fp)
     await session.commit()
+    media.remove_file(photo)
     return Response(status_code=204)
 
 
@@ -459,6 +494,7 @@ async def community(
             my_reactions=sorted(mine.get(r.id, [])),
         )
         for r in rows
+        if r.destination_id in sums  # deactivated since the query above: never publish it from history
     ]
     return CommunityFootprintPage(
         items=items,

@@ -34,12 +34,13 @@ async def consent_map(session: AsyncSession, user_id: uuid.UUID) -> dict[str, Us
     return {r.purpose: r for r in rows}
 
 
-async def has_consent(session: AsyncSession, user_id: uuid.UUID, purpose: str) -> bool:
-    return bool(
-        await session.scalar(
-            select(UserConsent.granted).where(UserConsent.user_id == user_id, UserConsent.purpose == purpose)
-        )
-    )
+async def has_consent(session: AsyncSession, user_id: uuid.UUID, purpose: str, *, lock: bool = False) -> bool:
+    """`lock` holds the consent row (FOR SHARE) until commit: use it before publishing something that depends on the
+    consent, so that a concurrent revocation runs entirely before (and is seen) or after (and covers it)."""
+    q = select(UserConsent.granted).where(UserConsent.user_id == user_id, UserConsent.purpose == purpose)
+    if lock:
+        q = q.with_for_update(read=True)
+    return bool(await session.scalar(q))
 
 
 async def build_me(session: AsyncSession, user_id: uuid.UUID) -> Me:
@@ -231,7 +232,7 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID, request_id: 
         )
     )
     from app.core.models import MediaUpload
-    from app.core.storage import local_path
+    from app.domains.media.service import remove_file
 
     media_keys = list(
         (await session.scalars(select(MediaUpload.storage_key).where(MediaUpload.owner_user_id == user_id))).all()
@@ -252,5 +253,5 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID, request_id: 
     await session.execute(delete(User).where(User.id == user_id))
     await session.commit()
     for key in media_keys:  # photo files are personal data: remove them after the rows are gone
-        local_path(key).unlink(missing_ok=True)
+        remove_file(key)
     return renewing

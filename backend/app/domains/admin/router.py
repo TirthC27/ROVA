@@ -762,9 +762,10 @@ async def media_file(media_id: uuid.UUID, _: ReviewerUser, session: DB) -> FileR
     from app.core.models import MediaUpload
 
     m = await session.get(MediaUpload, media_id)
-    if m is None:
+    path = local_path(m.storage_key) if m is not None else None
+    if path is None or not path.is_file():  # a removed photo keeps its row after the file is deleted
         raise not_found("photo")
-    return FileResponse(local_path(m.storage_key), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 @router.post("/media/{media_id}", response_model=Ok, responses=E, operation_id="adminModerateMedia")
@@ -776,6 +777,13 @@ async def moderate_media(
     m = await session.get(MediaUpload, media_id, with_for_update=True)
     if m is None:
         raise not_found("photo")
+    if m.status == "removed":
+        # Owner direction (Batch 1): permanent deletion is final. Moderation cannot approve or reject a removed
+        # photo back into a state that `claim_for` or serving would accept; its file may already be gone.
+        # Rejection stays a separate, reversible moderation state.
+        if body.action == "remove":
+            return Ok()
+        raise conflict("photo_removed", "This photo was permanently removed and cannot be restored.")
     m.status = {"approve": "approved", "reject": "rejected", "remove": "removed"}[body.action]
     m.reviewed_at, m.reviewer_user_id = utcnow(), p.user_id
     audit.record(

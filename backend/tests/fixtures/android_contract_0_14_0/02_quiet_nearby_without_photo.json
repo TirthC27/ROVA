@@ -1,0 +1,104 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/quiet-nearby",
+  "request": {
+    "path": "/api/v1/quiet-nearby",
+    "params": {
+      "destination_id": "00000000-0000-4000-8000-000000000004"
+    },
+    "headers": {},
+    "authenticated": false,
+    "body": null
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "origin": {
+      "lat": 13.0,
+      "lon": 74.8
+    },
+    "origin_destination_id": "00000000-0000-4000-8000-000000000004",
+    "origin_crowd": {
+      "destination_id": "00000000-0000-4000-8000-000000000004",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+    },
+    "alternatives": [
+      {
+        "destination_id": "00000000-0000-4000-8000-000000000005",
+        "name": "TEST Bare Beach",
+        "category": "beach",
+        "location": {
+          "lat": 13.01,
+          "lon": 74.8
+        },
+        "distance_m": 1106.3,
+        "distance_from_origin_m": 1106.3,
+        "crowd": {
+          "destination_id": "00000000-0000-4000-8000-000000000005",
+          "status": "unavailable",
+          "level": null,
+          "basis": null,
+          "estimated_visitors": null,
+          "confidence": null,
+          "reason": "no_recent_data",
+          "as_of": null,
+          "valid_until": null,
+          "source": null,
+          "relative_busyness": null,
+          "retrieved_at": null,
+          "typical": null
+        },
+        "verification": "unverified",
+        "reasons": [
+          {
+            "code": "unverified_crowd",
+            "text": "No current crowd data; shown as a nearby alternative only"
+          },
+          {
+            "code": "nearby",
+            "text": "1.1 km away"
+          },
+          {
+            "code": "similar_category",
+            "text": "Also a beach"
+          }
+        ],
+        "score": 0.5216,
+        "primary_photo_url": null,
+        "primary_photo": null
+      }
+    ],
+    "availability": "unverified_only",
+    "freshness": {
+      "generated_at": "2027-01-01T00:10:00.000000Z",
+      "as_of": null,
+      "stale_after": "2027-01-01T00:15:00.000000Z",
+      "max_age_seconds": 120
+    },
+    "attributions": [
+      {
+        "source_name": "TEST source test-fixture",
+        "license_name": "TEST-ONLY",
+        "license_url": null,
+        "text": "TEST attribution test-fixture",
+        "source_url": null,
+        "attribution_url": null,
+        "license_notice": null,
+        "database_url": null
+      }
+    ]
+  }
+}

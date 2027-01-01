@@ -1,0 +1,71 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/destinations/{destination_id}/boundary",
+  "request": {
+    "path": "/api/v1/destinations/00000000-0000-4000-8000-000000000007/boundary",
+    "params": null,
+    "headers": {
+      "Accept-Encoding": "identity"
+    },
+    "authenticated": false,
+    "body": null
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "cache-control": "public, max-age=3600",
+    "etag": "W/\"d326b1090f1201215418bdf61284ca14\""
+  },
+  "body": {
+    "destination_id": "00000000-0000-4000-8000-000000000007",
+    "boundary": {
+      "type": "mapped",
+      "confidence": "high",
+      "source_ref": null,
+      "source_url": null,
+      "area_m2": null,
+      "flags": [],
+      "updated_at": null
+    },
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            73.749,
+            15.554
+          ],
+          [
+            73.751,
+            15.554
+          ],
+          [
+            73.751,
+            15.556
+          ],
+          [
+            73.749,
+            15.556
+          ],
+          [
+            73.749,
+            15.554
+          ]
+        ]
+      ]
+    },
+    "detail": "simplified",
+    "tolerance_m": 5.0,
+    "vertex_count": 5,
+    "attribution": {
+      "source_name": "TEST source test-fixture",
+      "license_name": "TEST-ONLY",
+      "license_url": null,
+      "text": "TEST attribution test-fixture",
+      "source_url": null,
+      "attribution_url": null,
+      "license_notice": null,
+      "database_url": null
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/footprints",
+  "request": {
+    "path": "/api/v1/footprints",
+    "params": {
+      "limit": 2,
+      "cursor": "eyJ0IjoiMjAyNy0wMS0wMVQwMTo1NTowMC4wMDAwMDArMDA6MDAiLCJpZCI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAxNiJ9"
+    },
+    "headers": {},
+    "authenticated": true,
+    "body": null
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000017",
+        "destination": {
+          "id": "00000000-0000-4000-8000-000000000012",
+          "name": "TEST Saved 0",
+          "category": "beach",
+          "category_label": "Beach",
+          "subcategory": null,
+          "boundary_type": "none",
+          "location": {
+            "lat": 12.0,
+            "lon": 75.0
+          },
+          "place": null,
+          "country_code": "IN",
+          "distance_m": null,
+          "primary_photo": null,
+          "is_hidden_gem": false,
+          "crowd": {
+            "destination_id": "00000000-0000-4000-8000-000000000012",
+            "status": "unavailable",
+            "level": null,
+            "basis": null,
+            "estimated_visitors": null,
+            "confidence": null,
+            "reason": "no_recent_data",
+            "as_of": null,
+            "valid_until": null,
+            "source": null,
+            "relative_busyness": null,
+            "retrieved_at": null,
+            "typical": null
+          }
+        },
+        "visited_at": "2027-01-01T02:00:00.000000Z",
+        "location_verified": true,
+        "visibility": "private",
+        "experience_tags": [],
+        "review": "TEST review 0",
+        "sticker_id": null,
+        "photo_url": null,
+        "points_awarded": 0,
+        "same_experience_count": 0,
+        "helpful_count": 0,
+        "created_at": "2027-01-01T02:05:00.000000Z"
+      }
+    ],
+    "next_cursor": null
+  }
+}
