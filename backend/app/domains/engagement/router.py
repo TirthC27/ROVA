@@ -21,10 +21,13 @@ from app.domains.creators import points
 from app.domains.creators.models import Creator, PointsLedgerEntry
 from app.domains.discovery import publication, visit_verification
 from app.domains.discovery import service as discovery
-from app.domains.discovery.models import Destination
+from app.domains.discovery.models import Destination, DestinationPublication
+from app.domains.discovery.schemas import DestinationSummary
+from app.domains.discovery.venues.hygiene import VisitorSuitability
 from app.domains.engagement.models import Footprint as FootprintRow
 from app.domains.engagement.models import FootprintFlag, FootprintReaction, WishlistItem
 from app.domains.engagement.schemas import (
+    Availability,
     CommunityFootprint,
     CommunityFootprintPage,
     CommunitySummary,
@@ -67,16 +70,81 @@ async def _summaries(session: AsyncSession, ids: list[uuid.UUID]) -> dict:
     return {s.id: s for s in await discovery.summaries(session, list(rows))}
 
 
-async def _history_summaries(session: AsyncSession, ids: list[uuid.UUID]) -> dict:
-    """Summaries for the caller's own footprints. A footprint stays listed when its destination is withdrawn or
-    deactivated; that destination then shows what it is and where, without its photo or crowd data."""
+async def _history_summaries(
+    session: AsyncSession, ids: list[uuid.UUID], *, withdrawn: bool = True
+) -> dict[uuid.UUID, DestinationSummary]:
+    """Summaries for the caller's own records, which outlive a destination's deactivation (FINDING-1001) and, for
+    footprints, its withdrawal from publication. Such a destination keeps only what identifies the place: no photo,
+    crowd, boundary or Hidden Gem flag. `withdrawn=False` (saved places) leaves a withdrawn destination that is
+    still active without a summary. Never use this for public responses."""
     sums = await _summaries(session, ids)
-    hidden = [i for i in ids if i not in sums]
-    if hidden:
-        rows = (await session.execute(discovery.base_query(public=False).where(Destination.id.in_(hidden)))).all()
+    missing = [i for i in ids if i not in sums]
+    if missing:
+        q = discovery.base_query(public=False).where(Destination.id.in_(missing))
+        if not withdrawn:
+            q = q.where(Destination.status != "active")
+        rows = (await session.execute(q)).all()
+        hidden = {"primary_photo": None, "is_hidden_gem": False, "boundary_type": "none"}
         for s in await discovery.summaries(session, list(rows), with_crowd=False):
-            sums[s.id] = s.model_copy(update={"primary_photo": None})
+            sums[s.id] = s.model_copy(update=hidden)
     return sums
+
+
+async def _saved_states(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, tuple[Availability, bool]]:
+    """For each destination a user saved: what it is now, and whether its details are withheld. Only a confirmed
+    private residence is withheld here; what else a summary may show is `_history_summaries`.
+
+    `merged` is a recorded merge. `withdrawn` is a person's decision (unpublished, rejected, deactivated, private
+    residence). `temporarily_unavailable` can end without anyone reversing a decision: the source stopped listing the
+    place (a later refresh reactivates it), or it is not published yet."""
+    if not ids:
+        return {}
+    served = await publication.eligible_ids(session, ids)
+    rows = await session.execute(
+        select(
+            Destination.id,
+            Destination.status,
+            Destination.inactive_reason,
+            DestinationPublication.status.label("published"),
+            DestinationPublication.visitor_suitability,
+        )
+        .outerjoin(DestinationPublication, DestinationPublication.destination_id == Destination.id)
+        .where(Destination.id.in_(ids))
+    )
+    out: dict[uuid.UUID, tuple[Availability, bool]] = {}
+    for r in rows:
+        private = r.visitor_suitability == VisitorSuitability.PRIVATE_RESIDENCE
+        state: Availability
+        if r.inactive_reason == "merged":
+            state = "merged"
+        elif private:
+            state = "withdrawn"
+        elif r.id in served:
+            state = "available"
+        elif r.published in (publication.PublicationStatus.UNPUBLISHED, publication.PublicationStatus.REJECTED):
+            state = "withdrawn"
+        elif r.status == "active" or r.inactive_reason == "source_removed":
+            state = "temporarily_unavailable"
+        else:
+            state = "withdrawn"
+        out[r.id] = (state, private)
+    return out
+
+
+async def _wishlist_entries(session: AsyncSession, rows: list[WishlistItem]) -> list[WishlistEntry]:
+    states = await _saved_states(session, [r.destination_id for r in rows])
+    shown = [r.destination_id for r in rows if r.deleted_at is None and not states[r.destination_id][1]]
+    sums = await _history_summaries(session, shown, withdrawn=False)
+    return [
+        WishlistEntry(
+            destination_id=r.destination_id,
+            saved=r.deleted_at is None,
+            updated_at=r.updated_at,
+            destination=sums.get(r.destination_id),
+            availability=states[r.destination_id][0],
+        )
+        for r in rows
+    ]
 
 
 # --- Wishlist ---------------------------------------------------------------------------------
@@ -110,17 +178,7 @@ async def get_wishlist(
     if len(rows) > limit:
         rows = rows[:limit]
         nxt = encode_cursor({"t": rows[-1].updated_at.isoformat(), "id": str(rows[-1].destination_id)})
-    sums = await _summaries(session, [r.destination_id for r in rows if r.deleted_at is None])
-    items = [
-        WishlistEntry(
-            destination_id=r.destination_id,
-            saved=r.deleted_at is None,
-            updated_at=r.updated_at,
-            destination=sums.get(r.destination_id),
-        )
-        for r in rows
-    ]
-    return WishlistPage(items=items, next_cursor=nxt, sync_token=now)
+    return WishlistPage(items=await _wishlist_entries(session, rows), next_cursor=nxt, sync_token=now)
 
 
 @router.put(
@@ -145,10 +203,7 @@ async def save(destination_id: uuid.UUID, p: CurrentUser, session: DB) -> Wishli
     await session.commit()
     item = await session.get(WishlistItem, (p.user_id, destination_id), populate_existing=True)
     assert item is not None
-    sums = await _summaries(session, [destination_id])
-    return WishlistEntry(
-        destination_id=destination_id, saved=True, updated_at=item.updated_at, destination=sums.get(destination_id)
-    )
+    return (await _wishlist_entries(session, [item]))[0]
 
 
 @router.delete(

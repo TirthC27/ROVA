@@ -562,8 +562,8 @@ async def evaluate_alerts(session: AsyncSession, now: datetime | None = None) ->
     from app.domains.users.models import UserConsent
 
     now = now or utcnow()
-    # A withdrawn destination sends no alert; the subscription itself is kept.
-    visible = (publication.eligible(),) if publication.publication_filter_enabled() else ()
+    # A destination that cannot be opened (inactive, merged or withdrawn) sends no alert: its deep link would lead
+    # nowhere. The subscription itself is kept, and is never moved to another destination.
     rows = (
         await session.execute(
             select(CrowdAlertSubscription, CrowdCondition, Destination.name)
@@ -581,7 +581,7 @@ async def evaluate_alerts(session: AsyncSession, now: datetime | None = None) ->
                 CrowdCondition.status.in_(("observed", "estimated")),
                 CrowdCondition.valid_until > now,
                 CrowdCondition.level == CrowdAlertSubscription.trigger_level,
-                *visible,
+                publication.eligible(),
             )
         )
     ).all()

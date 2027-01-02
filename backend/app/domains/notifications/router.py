@@ -13,6 +13,7 @@ from app.core.db import utcnow
 from app.core.deps import DB, CurrentUser
 from app.core.errors import ErrorResponse, not_found
 from app.core.schemas import ApiModel, cursor_time, cursor_uuid, decode_cursor, encode_cursor
+from app.domains.discovery import publication
 from app.domains.notifications.models import Notification as NotificationRow
 from app.domains.notifications.models import PushToken
 from app.domains.notifications.service import ensure_prefs
@@ -65,6 +66,23 @@ class PushTokenIn(ApiModel):
     platform: Literal["android"] = "android"
 
 
+_DESTINATION_LINK = "rova://destinations/"
+
+
+async def _items(session: DB, rows: list[NotificationRow]) -> list[NotificationOut]:
+    """A stored notification keeps its text; its link is left out while that destination cannot be opened."""
+    linked = {
+        r.id: uuid.UUID(r.deep_link.removeprefix(_DESTINATION_LINK))
+        for r in rows
+        if r.deep_link and r.deep_link.startswith(_DESTINATION_LINK)
+    }
+    open_ids = await publication.eligible_ids(session, set(linked.values()))
+    items = [NotificationOut.model_validate(r) for r in rows]
+    return [
+        i if i.id not in linked or linked[i.id] in open_ids else i.model_copy(update={"deep_link": None}) for i in items
+    ]
+
+
 @router.get("/notifications", response_model=NotificationPage, responses=E, operation_id="listNotifications")
 async def list_notifications(
     p: CurrentUser,
@@ -98,9 +116,7 @@ async def list_notifications(
     unread = await session.scalar(
         select(func.count()).where(NotificationRow.user_id == p.user_id, NotificationRow.read_at.is_(None))
     )
-    return NotificationPage(
-        items=[NotificationOut.model_validate(r) for r in rows], next_cursor=nxt, unread_count=int(unread or 0)
-    )
+    return NotificationPage(items=await _items(session, rows), next_cursor=nxt, unread_count=int(unread or 0))
 
 
 @router.post("/notifications/{notification_id}/read", status_code=204, responses=E, operation_id="markNotificationRead")

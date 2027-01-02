@@ -86,9 +86,8 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
         else {}
     )
     linked = [r[0].destination_id for r in rows if r[0].destination_id]
-    visible = None  # None: no filtering of the destination links
-    if publication.publication_filter_enabled():
-        visible = await publication.eligible_ids(session, linked)
+    # A post keeps its own content and location; the link is left out while its destination cannot be opened.
+    visible = await publication.eligible_ids(session, linked)
     out = []
     for rep, lat, lon, name in rows:
         pl = places.get(rep.place_id) if rep.place_id else None
@@ -106,7 +105,7 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
                 )
                 if pl
                 else None,
-                destination_id=rep.destination_id if visible is None or rep.destination_id in visible else None,
+                destination_id=rep.destination_id if rep.destination_id in visible else None,
                 sticker_id=rep.sticker_id,
                 photo_url=media.photo_url(photos.get(rep.photo_upload_id), viewer),
                 author=LocalAwarenessAuthor(display_name=name),

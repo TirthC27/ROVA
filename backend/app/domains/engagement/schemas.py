@@ -14,12 +14,21 @@ ExperienceTag = Literal[
     "peaceful", "hidden_gem", "worth_visiting", "overcrowded", "difficult_to_reach", "beautiful_views"
 ]
 
+Availability = Literal["available", "temporarily_unavailable", "withdrawn", "merged"]
+
 
 class WishlistEntry(ApiModel):
     destination_id: uuid.UUID
     saved: bool = Field(description="False = tombstone (removed); only returned in `since` sync responses.")
     updated_at: datetime
-    destination: DestinationSummary | None = Field(description="Null for tombstones.")
+    destination: DestinationSummary | None = Field(
+        description="Null for tombstones, and for a saved place whose details are withheld; see `availability`."
+    )
+    availability: Availability | None = Field(
+        default=None,
+        description="What the destination is now; `saved` says whether the entry exists. Show anything but "
+        "`available` as 'This destination is currently unavailable.'",
+    )
 
 
 class WishlistPage(ApiModel):

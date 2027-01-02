@@ -11915,7 +11915,19 @@ components:
           anyOf:
           - $ref: '#/components/schemas/DestinationSummary'
           - type: 'null'
-          description: Null for tombstones.
+          description: Null for tombstones, and for a saved place whose details are withheld; see `availability`.
+        availability:
+          anyOf:
+          - type: string
+            enum:
+            - available
+            - temporarily_unavailable
+            - withdrawn
+            - merged
+          - type: 'null'
+          title: Availability
+          description: What the destination is now; `saved` says whether the entry exists. Show anything but `available` as
+            'This destination is currently unavailable.'
       type: object
       required:
       - destination_id
