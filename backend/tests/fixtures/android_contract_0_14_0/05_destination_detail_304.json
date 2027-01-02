@@ -1,0 +1,19 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/destinations/{destination_id}",
+  "request": {
+    "path": "/api/v1/destinations/00000000-0000-4000-8000-000000000002",
+    "params": null,
+    "headers": {
+      "If-None-Match": "W/\"1377d0591782df5248ec46c53ba25f2a\""
+    },
+    "authenticated": false,
+    "body": null
+  },
+  "status": 304,
+  "headers": {
+    "cache-control": "private, max-age=300, must-revalidate",
+    "etag": "W/\"1377d0591782df5248ec46c53ba25f2a\""
+  },
+  "body": null
+}
