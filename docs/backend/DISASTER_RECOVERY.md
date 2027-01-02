@@ -32,6 +32,16 @@ Put the mirror on the off-VM mount. Without it, deletions since the last `ledger
 copies are never pruned. A copy counts as evidence only if it carries the `.initialised` file written by
 `create` / `ledger-sync`, so an empty new disk is treated as **missing**, not as "no deletions".
 
+### Independent storage identity (review NB-2)
+
+The mirror and the off-site directory each hold `.rova-storage-id`, whose content must equal
+`ROVA_INDEPENDENT_STORAGE_ID`, and (unless `ROVA_INDEPENDENT_STORAGE_REQUIRE_SEPARATE_DEVICE=false`) must be on a
+different filesystem from the storage directory. A location that is missing, disconnected, unidentified, wrong or
+local is never written: the API and worker refuse to start in production, a permanent deletion waits and retries,
+`create` and `ledger-sync` fail with `mirror_storage_<code>` or `offsite_storage_<code>`, and a restore treats the
+location as a lost copy. If no usable copy is left, the service stays in restricted mode (`ledger_missing`). There
+is no override: mount or recover a copy and run `reconcile <id> --ledger <copy>`.
+
 ## Schedule and checks
 
 `rova-backup.timer` (daily 02:30 UTC) and `rova-ledger-sync.timer` (every 15 min). A backup refuses to start below

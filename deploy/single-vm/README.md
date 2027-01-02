@@ -16,6 +16,18 @@ has been measured; size the VM and the limits from your own load test.
        mkdir -p /var/lib/rova/{pg,storage,backups,caddy/data,caddy/config} /mnt/rova-offsite/{backups,ledger-mirror}
        chown 10001 /var/lib/rova/storage /var/lib/rova/backups /mnt/rova-offsite/ledger-mirror
 
+   With the off-VM storage **mounted**, write its identity file into both off-site directories and put the same
+   value in `ROVA_INDEPENDENT_STORAGE_ID`. Writing it while the storage is not mounted defeats the check.
+
+       findmnt /mnt/rova-offsite   # must show the off-VM filesystem
+       id=$(uuidgen); for d in backups ledger-mirror; do echo "$id" > /mnt/rova-offsite/$d/.rova-storage-id; done
+       chmod 644 /mnt/rova-offsite/*/.rova-storage-id
+
+   The API and worker refuse to start, backups and `ledger-sync` fail, and permanent deletions wait, whenever a
+   location is missing, disconnected, lacks the file, holds another id, or is on the local filesystem. Compose
+   never creates a missing host directory (`create_host_path: false`). The state is reported as
+   `deletion_ledger.mirror_storage` and `deletion_ledger.host_storage_check` in `/internal/admin/metrics`.
+
 4. Copy `rova.env.example` to `/etc/rova/rova.env` and `backup-host.env.example` to `/etc/rova/backup-host.env`
    (both `chmod 600`) and replace every `<...>`. Generate secrets on the host; keep a copy in a secret manager,
    not in this repository and not with the backups.

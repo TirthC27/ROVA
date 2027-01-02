@@ -18,6 +18,7 @@ import argparse
 import asyncio
 import logging
 import os
+import re
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -37,8 +38,15 @@ log = logging.getLogger("rova.config")
 
 CONNECT_TIMEOUT_SECONDS = 10.0
 LOCAL_HOSTS = {"", "localhost", "127.0.0.1", "::1", "0.0.0.0"}  # noqa: S104 - matched, never bound
-# Markers of a value copied from a template or made up for development. "test-" is applied to secrets only.
-PLACEHOLDER_MARKERS = ("changeme", "change-me", "change_me", "replace", "placeholder", "<", ">", "xxx", "your-")
+# A value copied from a template or made up for development. Matching is by whole token (letters and digits between
+# separators), never by substring, so a random secret is not rejected because "xxx" or "your-" happens to occur
+# inside it (review NB-3). Template values use <...>; words below count only as a whole token; "test-" and "test_"
+# count only as a prefix, and only for secrets.
+_TEMPLATE = re.compile(r"<[^<>]*>")
+_TOKEN_SPLIT = re.compile(r"[^a-z0-9]+")
+PLACEHOLDER_TOKENS = frozenset({"changeme", "placeholder", "replace", "replaceme", "your", "todo", "tbd", "dummy"})
+_PLACEHOLDER_PAIRS = frozenset({("change", "me"), ("set", "me"), ("fill", "me")})
+_FILLER = re.compile(r"x{3,}")
 BUDGET_LIMITS = (
     "besttime_forecast_daily_limit",
     "besttime_forecast_monthly_limit",
@@ -66,7 +74,24 @@ def _env(field: str) -> str:
 
 def _placeholder(value: str, *, secret: bool = False) -> bool:
     v = value.strip().lower()
-    return any(m in v for m in PLACEHOLDER_MARKERS) or (secret and "test-" in v)
+    if not v or _TEMPLATE.search(v):
+        return bool(v)
+    tokens = [t for t in _TOKEN_SPLIT.split(v) if t]
+    if any(t in PLACEHOLDER_TOKENS or _FILLER.fullmatch(t) for t in tokens):
+        return True
+    if any(pair in _PLACEHOLDER_PAIRS for pair in zip(tokens, tokens[1:], strict=False)):
+        return True
+    return secret and v.startswith(("test-", "test_"))
+
+
+def _leading_placeholder(value: str) -> bool:
+    """For structured secrets (PEM, JSON), which legitimately contain arbitrary words: only a template or a
+    placeholder word at the very start counts."""
+    v = value.strip().lower()
+    if v.startswith("<"):
+        return True
+    first = next((t for t in _TOKEN_SPLIT.split(v) if t), "")
+    return first in PLACEHOLDER_TOKENS or first == "change" or bool(_FILLER.fullmatch(first))
 
 
 def _placeholder_host(host: str) -> bool:
@@ -171,7 +196,7 @@ def check(settings: Settings, environ: Mapping[str, str] | None = None) -> list[
     ):
         value = getattr(s, field).get_secret_value()
         # Structured values (PEM, JSON) legitimately contain arbitrary words, so only a leading marker counts.
-        if value and value.strip().lower().startswith(("<", "changeme", "change-me", "replace", "placeholder", "xxx")):
+        if value and _leading_placeholder(value):
             fatal(_env(field), "secret_placeholder", "The secret is a placeholder")
 
     # --- Authentication ---------------------------------------------------------------------------
@@ -234,6 +259,21 @@ def check(settings: Settings, environ: Mapping[str, str] | None = None) -> list[
         value = getattr(s, field)
         if value and any(_inside(value, p) for p in (s.local_storage_dir, s.backup_dir) if p):
             fatal(_env(field), "recovery_not_independent", "Must be outside the storage and local backup directories")
+    storage_id = (s.independent_storage_id or "").strip()
+    if not storage_id:
+        fatal(
+            "ROVA_INDEPENDENT_STORAGE_ID",
+            "independent_storage_id_missing",
+            "Without it an unmounted off-VM directory cannot be told from the real storage",
+        )
+    elif _placeholder(storage_id):
+        fatal("ROVA_INDEPENDENT_STORAGE_ID", "independent_storage_id_placeholder", "Not the id written on the storage")
+    if not s.independent_storage_require_separate_device:
+        warn(
+            "ROVA_INDEPENDENT_STORAGE_REQUIRE_SEPARATE_DEVICE",
+            "independent_storage_device_check_off",
+            "Off-VM locations on the local filesystem are accepted",
+        )
     if s.recovery_restricted:
         warn("ROVA_RECOVERY_RESTRICTED", "recovery_restricted_forced", "The public API answers 503")
 
@@ -273,8 +313,28 @@ def check(settings: Settings, environ: Mapping[str, str] | None = None) -> list[
     return [Problem(p.key, "warning", p.code, p.message) for p in found]
 
 
+def check_storage(settings: Settings) -> list[Problem]:
+    """The independent-storage checks that look at the filesystem (review NB-2). The API and worker see the ledger
+    mirror; the off-site backup location is checked by the host backup tooling, which is the only one to mount it.
+    Fatal in production only."""
+    from app.ops import storage
+
+    state = storage.mirror_state(settings)
+    if state.usable or state.code == "not_configured":  # not configured is reported by check()
+        return []
+    severity: Literal["fatal", "warning"] = "fatal" if settings.is_production else "warning"
+    return [
+        Problem(
+            "ROVA_DELETION_LEDGER_MIRROR_DIR",
+            severity,
+            f"ledger_mirror_{state.code}",
+            "The ledger mirror is not the mounted independent storage; no copy is written to local disk instead",
+        )
+    ]
+
+
 def enforce_startup(settings: Settings, component: Literal["api", "worker"]) -> list[Problem]:
-    problems = check(settings)
+    problems = check(settings) + check_storage(settings)
     for p in problems:
         level = logging.ERROR if p.severity == "fatal" else logging.WARNING
         log.log(level, "config problem (%s): %s %s %s", component, p.severity, p.key, p.code)
@@ -328,7 +388,7 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:  # noqa: BLE001 - the message may quote a value
         print(f"fatal settings {type(exc).__name__}")
         return 1
-    problems = check(settings)
+    problems = check(settings) + check_storage(settings)
     if args.connect:
         problems += [p for p in asyncio.run(check_database(settings)) if p not in problems]
     for p in problems:

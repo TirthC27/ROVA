@@ -51,6 +51,7 @@ from app.domains.users import location, service
 from app.domains.users.lifecycle import DELETING, DELETION_STATES, PENDING_DELETION
 from app.domains.users.models import LOCATION_PURPOSE, AuthSession, User, UserConsent
 from app.ops import status as ops_status
+from app.ops import storage as independent_storage
 
 RECOVERY_PERIOD = timedelta(days=30)
 CLEANUP_BATCH = 50  # accounts per run, one transaction each
@@ -195,7 +196,7 @@ async def cleanup_due(session: AsyncSession, limit: int = CLEANUP_BATCH) -> tupl
 @jobs.handler("account_cleanup")
 async def account_cleanup(session: AsyncSession, _: dict[str, Any]) -> None:
     # Catches accounts that a database restore brought back, if the operator has not run `reconcile`.
-    read = await asyncio.to_thread(read_ledger, ledger_dirs())
+    read = await asyncio.to_thread(read_own_ledger)
     report_ledger(read)
     await reconcile(session, read.entries)
     _deleted, failed = await cleanup_due(session)
@@ -227,9 +228,22 @@ def ledger_dirs() -> list[Path]:
 
 def preserve(entry: dict[str, Any]) -> None:
     """Durably write one ledger entry outside the database, to every configured directory. Raises if any of them
-    cannot be written."""
+    cannot be written, including a mirror that fails its independent-storage identity check (review NB-2): an empty
+    local directory where the mount should be must never silently receive the copy."""
+    independent_storage.require("mirror", get_settings())
     for directory in ledger_dirs():
         write_entry(directory, entry)
+
+
+def read_own_ledger() -> LedgerRead:
+    """The ledger copies this process can see. A mirror that fails its identity check is not read and counts as a
+    missing source, so monitoring reports it."""
+    s = get_settings()
+    mirror = s.deletion_ledger_mirror_dir
+    if mirror and not independent_storage.mirror_state(s).usable:
+        read = read_ledger([d for d in ledger_dirs() if d != Path(mirror)])
+        return LedgerRead(read.entries, read.corrupt, [*read.missing_dirs, mirror])
+    return read_ledger(ledger_dirs())
 
 
 def write_entry(directory: Path, entry: dict[str, Any]) -> bool:
@@ -340,7 +354,7 @@ def report_ledger(read: LedgerRead) -> None:
 
 
 def preserved_entries() -> list[dict[str, Any]]:
-    return read_ledger(ledger_dirs()).entries
+    return read_own_ledger().entries
 
 
 async def ledger(session: AsyncSession) -> list[dict[str, Any]]:
@@ -380,10 +394,13 @@ async def _main(command: str, paths: list[str]) -> None:
             if paths:
                 sources = [Path(p) for p in paths]
             elif local_path(LEDGER_DIR).is_dir():
-                sources = ledger_dirs()
+                sources = None
             else:  # never report success against a missing or wrongly configured storage directory
                 raise SystemExit(f"no preserved ledger at {local_path(LEDGER_DIR)}")
-            read = await asyncio.to_thread(read_ledger, sources)
+            if sources is None:
+                read = await asyncio.to_thread(read_own_ledger)
+            else:
+                read = await asyncio.to_thread(read_ledger, sources)
             # Every readable entry is applied even if something else is wrong: replaying only ever removes access.
             sys.stdout.write(f"scheduled={await reconcile(session, read.entries)}\n")
             if read.missing_dirs or read.unrecovered:

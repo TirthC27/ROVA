@@ -40,7 +40,7 @@ from sqlalchemy.pool import NullPool
 from app.core.config import Settings, get_settings
 from app.core.db import dispose_engine, get_sessionmaker
 from app.domains.users import deletion
-from app.ops import status
+from app.ops import status, storage
 
 BACKEND = Path(__file__).resolve().parents[2]
 ARTIFACTS = ("db.dump", "media.tar", "ledger.jsonl", "config-refs.json")
@@ -107,8 +107,27 @@ def _offsite_ledger(s: Settings) -> Path | None:
 
 
 def _all_ledger_dirs(s: Settings) -> list[Path]:
+    """Every ledger copy that may be read or written. A mirror or off-site location that fails its identity check
+    (an empty local directory where the mount should be, the wrong storage, a disconnected mount) is left out, so it
+    can neither count as a surviving copy nor receive entries meant for independent storage (review NB-2)."""
     offsite = _offsite_ledger(s)
-    return [*deletion.ledger_dirs(), *([offsite] if offsite else [])]
+    dirs = deletion.ledger_dirs()
+    if s.deletion_ledger_mirror_dir and not storage.mirror_state(s).usable:
+        dirs = [d for d in dirs if d != Path(s.deletion_ledger_mirror_dir)]
+    if offsite and storage.offsite_state(s).usable:
+        dirs.append(offsite)
+    return dirs
+
+
+def _check_independent_storage(s: Settings) -> None:
+    """Record the state of both independent locations for monitoring, then refuse to continue if either is
+    configured and unusable. Never creates or repairs a location."""
+    mirror, offsite = storage.mirror_state(s), storage.offsite_state(s)
+    status.write_storage_status(s, mirror=mirror.code, offsite=offsite.code, checked_at=datetime.now(UTC))
+    _hand_over(status.storage_status_path(s))
+    for which, state in (("mirror", mirror), ("offsite", offsite)):
+        if state.code != "not_configured" and not state.usable:
+            raise BackupError(f"{which}_storage_{state.code}", f"independent {which} storage failed its identity check")
 
 
 def _write_back(entries: list[dict[str, Any]]) -> None:
@@ -201,6 +220,7 @@ async def create() -> Path:
             usage = shutil.disk_usage(root)
             if usage.free * 100 < usage.total * s.backup_min_free_disk_percent:
                 raise BackupError("low_disk", f"less than {s.backup_min_free_disk_percent}% free in ROVA_BACKUP_DIR")
+            _check_independent_storage(s)
             offsite = Path(s.backup_offsite_dir) if s.backup_offsite_dir else None
             if offsite and not offsite.is_dir():
                 raise BackupError("offsite_unavailable", "ROVA_BACKUP_OFFSITE_DIR is not a directory (not mounted?)")
@@ -314,6 +334,7 @@ async def ledger_sync() -> int:
     with _exclusive():
         _require_unrestricted()
         s = get_settings()
+        _check_independent_storage(s)
         if s.backup_offsite_dir and not os.path.isdir(s.backup_offsite_dir):  # noqa: ASYNC240
             raise BackupError("offsite_unavailable", "ROVA_BACKUP_OFFSITE_DIR is not a directory (not mounted?)")
         ledger = deletion.read_ledger([d for d in _all_ledger_dirs(s) if d.is_dir()])
@@ -361,7 +382,10 @@ async def _apply_ledger(backup: Path, extra: Sequence[Path]) -> int:
     import app.models  # noqa: F401  (registers every table for the ORM)
 
     s = get_settings()
-    directories = _all_ledger_dirs(s)
+    mirror, offsite = storage.mirror_state(s), storage.offsite_state(s)
+    status.write_storage_status(s, mirror=mirror.code, offsite=offsite.code, checked_at=datetime.now(UTC))
+    _hand_over(status.storage_status_path(s))
+    directories = _all_ledger_dirs(s)  # an unusable location counts as a lost copy: restricted mode decides
     # Copies that outlive the database backup. An unmarked directory is read, but does not prove anything.
     independent = [d for d in directories if (d / deletion.LEDGER_MARKER).is_file()]
     absent = [p for p in extra if not p.exists()]
@@ -377,11 +401,19 @@ async def _apply_ledger(backup: Path, extra: Sequence[Path]) -> int:
     behind = {e["user_id"] for e in deletion.read_ledger([exported]).entries if e["completed_at"]} - held
     behind -= {Path(c).stem for c in deletion.read_ledger(independent).corrupt}
     deletion.report_ledger(union)
-    detail = {"scheduled": scheduled, "corrupt": len(damaged), "behind_backup": len(behind)}
+    # A configured independent location that is disconnected, unidentified or local may hold deletions no other
+    # copy has: never lift the restriction while one is in that state (review NB-2).
+    unusable = [st.code for st in (mirror, offsite) if st.code != "not_configured" and not st.usable]
+    detail = {
+        "scheduled": scheduled,
+        "corrupt": len(damaged),
+        "behind_backup": len(behind),
+        "unusable_storage": len(unusable),
+    }
     if damaged:
         _set_marker("ledger_corrupt", detail)
         raise BackupError("ledger_corrupt", f"{len(damaged)} damaged ledger entries with no good copy")
-    if not independent or absent or behind:
+    if not independent or absent or behind or unusable:
         _set_marker("ledger_missing", detail)
         raise BackupError(
             "ledger_missing",

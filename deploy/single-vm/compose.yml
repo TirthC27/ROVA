@@ -60,10 +60,21 @@ services:
     environment:
       # Only the proxy network may set X-Forwarded-For.
       FORWARDED_ALLOW_IPS: 172.30.1.0/24
+    # Long syntax with create_host_path: false, so a missing host directory stops the container instead of Docker
+    # silently creating an empty one on the local disk (review NB-2). An empty mount point that exists but is not
+    # mounted is caught by the identity file check at startup (ROVA_INDEPENDENT_STORAGE_ID).
     volumes:
-      - /var/lib/rova/storage:/var/lib/rova/storage
-      - ${ROVA_DELETION_LEDGER_MIRROR_DIR:?set the ledger mirror directory}:${ROVA_DELETION_LEDGER_MIRROR_DIR}
-      - /var/lib/rova/backups:/var/lib/rova/backups:ro  # backup status for monitoring; dumps are root-only files
+      - {type: bind, source: /var/lib/rova/storage, target: /var/lib/rova/storage, bind: {create_host_path: false}}
+      - type: bind
+        source: ${ROVA_DELETION_LEDGER_MIRROR_DIR:?set the ledger mirror directory}
+        target: ${ROVA_DELETION_LEDGER_MIRROR_DIR}
+        bind: {create_host_path: false}
+      # Backup status for monitoring; dumps are root-only files.
+      - type: bind
+        source: /var/lib/rova/backups
+        target: /var/lib/rova/backups
+        read_only: true
+        bind: {create_host_path: false}
     networks: [edge, data]
     healthcheck:
       test:
@@ -86,8 +97,11 @@ services:
     deploy:
       replicas: ${ROVA_WORKER_PROCESSES:-1}  # each process runs one job at a time
     volumes:
-      - /var/lib/rova/storage:/var/lib/rova/storage
-      - ${ROVA_DELETION_LEDGER_MIRROR_DIR}:${ROVA_DELETION_LEDGER_MIRROR_DIR}
+      - {type: bind, source: /var/lib/rova/storage, target: /var/lib/rova/storage, bind: {create_host_path: false}}
+      - type: bind
+        source: ${ROVA_DELETION_LEDGER_MIRROR_DIR:?set the ledger mirror directory}
+        target: ${ROVA_DELETION_LEDGER_MIRROR_DIR}
+        bind: {create_host_path: false}
     networks: [data]
     healthcheck:
       test: ["CMD", "python", "-m", "app.workers.health"]

@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     backup_pg_host: str | None = None  # host override used with the prefix, e.g. localhost inside the db container
     # Second durable copy of the account deletion ledger, written synchronously when set.
     deletion_ledger_mirror_dir: str | None = None
+    # Identity of the independent storage (review NB-2): the content of `.rova-storage-id` in the ledger mirror and
+    # off-site backup directories. Required in production; unset = not identity-checked. Not a secret.
+    independent_storage_id: str | None = None
+    # Refuse an independent location on the same filesystem as the local storage directory.
+    independent_storage_require_separate_device: bool = True
     # Operator force-switch into restricted recovery mode.
     recovery_restricted: bool = False
 
@@ -349,6 +354,7 @@ class Settings(BaseSettings):
         "backup_offsite_dir",
         "backup_pg_host",
         "deletion_ledger_mirror_dir",
+        "independent_storage_id",
         "db_max_connections",
         "besttime_forecast_daily_limit",
         "besttime_forecast_monthly_limit",
