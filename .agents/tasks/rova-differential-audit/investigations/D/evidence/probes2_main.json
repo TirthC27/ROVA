@@ -1,0 +1,11 @@
+[
+ {
+  "probe": "account_delete_retained_free_text",
+  "support_status": 201,
+  "footprint_status": 201,
+  "delete_status": 200,
+  "support_rows_left_with_email_and_message": 1,
+  "idempotency_rows_left": 1,
+  "idempotency_body_has_review": 1
+ }
+]

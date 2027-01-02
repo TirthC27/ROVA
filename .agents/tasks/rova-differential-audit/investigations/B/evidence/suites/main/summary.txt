@@ -1,0 +1,7 @@
+ruff rc=0 seconds=0
+openapi_check rc=0 seconds=4
+apidocs_check rc=0 seconds=4
+alembic rc=0 seconds=12
+pytest rc=0 seconds=639
+postgres stopped; data directory removed
+worktree HEAD 63bcb0e525d6ff1c9c148ea19a058875fc01ead7

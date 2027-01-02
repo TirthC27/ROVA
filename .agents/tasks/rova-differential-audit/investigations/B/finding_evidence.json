@@ -1,0 +1,1287 @@
+[
+ {
+  "finding_id": "FINDING-1000",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "ALREADY RESOLVED",
+  "resolution_location": "PR #11",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p01..test_p04",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "main: page 1 = 200, page 2 = 500 internal_error for /wishlist, /footprints, /notifications, /creators/referrals; /creators/rewards control 200"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "85-90, 291-296",
+    "command": "git show 63bcb0e:backend/app/domains/engagement/router.py | grep -n / sed -n (read-only)",
+    "result": "cursor value c['t'] compared with the timestamp column without parsing (unchanged from baseline)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/notifications/router.py",
+    "lines": "79-84",
+    "command": "git show 63bcb0e:backend/app/domains/notifications/router.py | grep -n / sed -n (read-only)",
+    "result": "same pattern"
+   },
+   {
+    "ref": "0159176",
+    "path": "backend/app/core/schemas.py",
+    "lines": "102-125",
+    "command": "git show 0159176:backend/app/core/schemas.py | grep -n / sed -n (read-only)",
+    "result": "cursor_time/cursor_uuid/cursor_int added: parse ISO timestamp, UUID and int, else 400 invalid_cursor"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "89-90, 295",
+    "command": "git show 68cbe70:backend/app/domains/engagement/router.py | grep -n / sed -n (read-only)",
+    "result": "wishlist and my-footprints use cursor_time(c)/cursor_uuid(c)"
+   },
+   {
+    "ref": "0159176",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p01..test_p04",
+    "command": "bash scratch/B/run_probes.sh pr11 0159176 (probe copied into a disposable detached worktree diffaudit-b-pr11; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "page 2 = 200 for all four endpoints; identical on pr13, pr14, pr15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/tests/test_cursor_validation.py",
+    "lines": "n/a (junit testcases)",
+    "command": "bash scratch/B/run_ref.sh pr15 68cbe70 (pytest -p no:cacheprovider -q -rfEs -W default)",
+    "result": "24 passed on #11, #13, #14 and #15"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "Fixed by #11 commit set (cursor helpers); commit messages do not name FINDING-1000, the code and probes prove it. Not on main."
+ },
+ {
+  "finding_id": "FINDING-1001",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p07",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "GET /footprints = 500 after the visited destination is set inactive; GET /wishlist = 200"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p07",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "unchanged: 500 on #11, #13, #14 and #15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "62-66, 167, 182",
+    "command": "git show 68cbe70:backend/app/domains/engagement/router.py | grep -n / sed -n (read-only)",
+    "result": "_summaries() uses discovery.base_query() (active destinations); _footprint_out indexes sums[r.destination_id] without a fallback"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "n/a",
+    "command": "git diff --numstat 21b66d1 0159176; 0159176 2d9e6a3; 2d9e6a3 a3d7320; a3d7320 68cbe70 -- backend/app/domains/engagement/router.py",
+    "result": "#11 +8/-7 (cursor helpers only); no change in #13-#15"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "No branch on the stack addresses deactivated destinations. Overlaps FINDING-1508 (D)."
+ },
+ {
+  "finding_id": "FINDING-1003",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p21",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "legacy coordinate observations default = false (prediction pipeline has no input in live)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p21",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "same on #11-#15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/engine.py",
+    "lines": "387 (train_destination)",
+    "command": "git show 68cbe70:backend/app/domains/crowds/engine.py | grep -n / sed -n (read-only)",
+    "result": "training path unchanged; #15 changed only unavailable() (lines 294-311)"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/billing/service.py",
+    "lines": "n/a",
+    "command": "git diff --numstat 21b66d1 0159176; 0159176 2d9e6a3; 2d9e6a3 a3d7320; a3d7320 68cbe70 -- backend/app/domains/billing/service.py",
+    "result": "no change on any stack increment (entitlement features unchanged)"
+   }
+  ],
+  "stash_dependent": true,
+  "stash_note": "b9abaf9 backend has no legacy_coordinate_observations_enabled setting (probe p21 errored with KeyError), so the older observation pipeline may behave differently there; not authoritative.",
+  "scope_note": "",
+  "notes": "Product decision (remove predictions from Plus copy or provide a source) remains open on both baselines."
+ },
+ {
+  "finding_id": "FINDING-1004",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p09",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "verification = verified_quieter, reason 'Low crowd now vs moderate at your selected place' for two rova_contributor_sample levels"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p09",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical result on #11, #13, #14 and #15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/quiet.py",
+    "lines": "154-162",
+    "command": "git show 68cbe70:backend/app/domains/crowds/quiet.py | grep -n / sed -n (read-only)",
+    "result": "comparable = o_ok and 'provider_live' not in (...): contributor-relative levels still compared across venues; #14/#15 refactored rank() (column projection, deferred object build) without changing the rule"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "None of #11-#15 mentions or fixes verified_quieter. Becomes higher-severity if contributor data is enabled (baseline note)."
+ },
+ {
+  "finding_id": "FINDING-1005",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p20",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "provider_live level=low published; evaluate_alerts created 0 alerts"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p20",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/engine.py",
+    "lines": "494 (evaluate_alerts)",
+    "command": "git show 68cbe70:backend/app/domains/crowds/engine.py | grep -n / sed -n (read-only)",
+    "result": "still evaluates crowd_conditions rows only"
+   }
+  ],
+  "stash_dependent": true,
+  "stash_note": "b9abaf9 backend has no BestTime module (probe p20 errored: relation besttime_venues does not exist); the finding does not apply to that historical backend.",
+  "scope_note": "",
+  "notes": "Product decision: hide alerts or evaluate cached provider_live readings."
+ },
+ {
+  "finding_id": "FINDING-1006",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/discovery/venues/upsert.py",
+    "lines": "193, 212",
+    "command": "git show 63bcb0e:backend/app/domains/discovery/venues/upsert.py | grep -n / sed -n (read-only)",
+    "result": "hours_verified_at = CASE WHEN x.hours IS NOT NULL THEN now() END (import time)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/venues/upsert.py",
+    "lines": "193, 212, 276-277",
+    "command": "git show 68cbe70:backend/app/domains/discovery/venues/upsert.py | grep -n / sed -n (read-only)",
+    "result": "byte-identical to main (no change on any increment)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/service.py",
+    "lines": "229-245, 247-260",
+    "command": "git show 68cbe70:backend/app/domains/discovery/service.py | grep -n / sed -n (read-only)",
+    "result": "open_now() and opening_hours() still treat any hours_verified_at as verified; status='verified' at line 253"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/quiet.py",
+    "lines": "146-149, 205",
+    "command": "git show 68cbe70:backend/app/domains/crowds/quiet.py | grep -n / sed -n (read-only)",
+    "result": "Quiet Nearby excludes 'closed' and adds 'Open now (verified hours)' from the same field"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend has no venue pipeline (backend/app/domains/discovery/venues/upsert.py absent); not evaluated there.",
+  "scope_note": "",
+  "notes": "Static verification; no commit on the stack mentions opening hours. Contract change (status 'listed') needs Android agreement."
+ },
+ {
+  "finding_id": "FINDING-1007",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p18",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "fix inside the boundary polygon, 600 m from the point: 201 with location_verified=false"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p18",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/engagement/router.py",
+    "lines": "253",
+    "command": "git show 68cbe70:backend/app/domains/engagement/router.py | grep -n / sed -n (read-only)",
+    "result": "verified = dist <= d.geofence_radius_m + accuracy (point radius only)"
+   }
+  ],
+  "stash_dependent": true,
+  "stash_note": "b9abaf9 backend has no destination boundary column (probe p18 errored); the finding does not apply to that historical backend.",
+  "scope_note": "shared with F (footprints)",
+  "notes": "Overlaps community footprints (F)."
+ },
+ {
+  "finding_id": "FINDING-1009",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p15",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "export keys: creator_applications, crowd_alerts, entitlements, footprints, local_awareness_reports, notification_preferences, notifications, points_ledger, profile, purchases, support_requests, wishlist (no reward orders, media, votes, reactions, flags)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p15",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical key set on #11-#15"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/users/service.py",
+    "lines": "n/a",
+    "command": "git diff --numstat 21b66d1 0159176; 0159176 2d9e6a3; 2d9e6a3 a3d7320; a3d7320 68cbe70 -- backend/app/domains/users/service.py",
+    "result": "no change on any increment"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1010",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "ALREADY RESOLVED",
+  "resolution_location": "PR #11",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p19",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "anonymous GET /crowds/conditions?fetch=demand: 200 and the fake provider received forecast_new"
+   },
+   {
+    "ref": "0159176",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p19",
+    "command": "bash scratch/B/run_probes.sh pr11 0159176 (probe copied into a disposable detached worktree diffaudit-b-pr11; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "anonymous demand: 200, fake provider calls = [] (cache only); identical on #13, #14, #15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/router.py",
+    "lines": "202, 247, 563",
+    "command": "git show 68cbe70:backend/app/domains/crowds/router.py | grep -n / sed -n (read-only)",
+    "result": "fetch == 'demand' and p is not None (conditions, typical-week, quiet-nearby)"
+   },
+   {
+    "ref": "0159176",
+    "path": "contracts/openapi.yaml",
+    "lines": "fetch parameter descriptions",
+    "command": "git show 0159176:contracts/openapi.yaml | grep -n / sed -n (read-only)",
+    "result": "0.12.0 documents 'Fetching needs a signed-in caller; anonymous requests get cached data'"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/tests/besttime/test_demand_auth.py",
+    "lines": "n/a (junit testcases)",
+    "command": "bash scratch/B/run_ref.sh pr15 68cbe70 (pytest -p no:cacheprovider -q -rfEs -W default)",
+    "result": "4 passed on #11, 6 passed on #13-#15"
+   }
+  ],
+  "stash_dependent": true,
+  "stash_note": "b9abaf9 backend has no BestTime integration (module app.domains.crowds.besttime absent), so there is no paid call to protect there.",
+  "scope_note": "shared with E (paid provider); included because the brief names it",
+  "notes": "Commit d91f453 (DEF-02). The signed-out behaviour change (cache-only) was raised as a product decision in PR #12 (P0-3); the Sprint 4.5 resolution report records founder approval only for the per-account limit 12/day. Owner should confirm the signed-out behaviour. Classification of paid-provider risk overall belongs to E."
+ },
+ {
+  "finding_id": "FINDING-1011",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "ALREADY RESOLVED",
+  "resolution_location": "PR #11",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/Dockerfile",
+    "lines": "20",
+    "command": "git show 63bcb0e:backend/Dockerfile | grep -n / sed -n (read-only)",
+    "result": "CMD ... --proxy-headers --forwarded-allow-ips=*"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "harness/J/xff_probe.py",
+    "lines": "n/a",
+    "command": "python xff_probe.py (uvicorn 0.58.0 ProxyHeadersMiddleware with trusted_hosts='*', as main's CMD configures)",
+    "result": "request.client.host = 203.0.113.77 (the client-chosen first X-Forwarded-For entry)"
+   },
+   {
+    "ref": "0159176",
+    "path": "backend/Dockerfile",
+    "lines": "22-23",
+    "command": "git show 0159176:backend/Dockerfile | grep -n / sed -n (read-only)",
+    "result": "ENV FORWARDED_ALLOW_IPS=\"\"; CMD without --forwarded-allow-ips"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/tests/test_forwarded_headers.py",
+    "lines": "n/a (junit testcases)",
+    "command": "bash scratch/B/run_ref.sh pr15 68cbe70 (pytest -p no:cacheprovider -q -rfEs -W default)",
+    "result": "7 passed on #11-#15 (uvicorn.Config with the image default: forged headers ignored for peers 203.0.113.9, 127.0.0.1, 10.0.0.5)"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 Dockerfile still has --forwarded-allow-ips=*; same as main.",
+  "scope_note": "",
+  "notes": "Commit ffb8c55 (DEF-03). Container image not built (no container runtime). Deployment requirement: behind a reverse proxy FORWARDED_ALLOW_IPS must name the proxy, otherwise every client shares the proxy's address in all per-IP limits (documented in #11 resolution report and #15 PRODUCTION_READINESS: FORWARDED_ALLOW_IPS=127.0.0.1 behind Caddy)."
+ },
+ {
+  "finding_id": "FINDING-1012",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p11",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "5 matches, limit 2: 5 returned, 4 unique, nearest never returned"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p11",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/service.py",
+    "lines": "536-592, 595-632",
+    "command": "git show 68cbe70:backend/app/domains/discovery/service.py | grep -n / sed -n (read-only)",
+    "result": "_ranked_destination_ids ranks top limit+offset by similarity only; prefix and proximity boosts applied after, then results[offset:offset+limit] re-sliced (line 632)"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "#14 (prefix-only under 3 chars) and #15 (GiST KNN/GIN, ranking cache) change performance, not the paging defect."
+ },
+ {
+  "finding_id": "FINDING-1013",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "PR #11",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p10",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "malformed cursors: 500 without X-ROVA-Mode/X-Request-Id on /search, /destinations, /footprints/community, /wishlist; negative search offset = 200"
+   },
+   {
+    "ref": "0159176",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p10",
+    "command": "bash scratch/B/run_probes.sh pr11 0159176 (probe copied into a disposable detached worktree diffaudit-b-pr11; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "all cases 400 invalid_cursor with both headers (also on #13-#15)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i10_doc_unhandled_error_log_content",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "a remaining unhandled 500 still has response_has_request_id_header=false"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/errors.py",
+    "lines": "141",
+    "command": "git show 68cbe70:backend/app/core/errors.py | grep -n / sed -n (read-only)",
+    "result": "_unhandled handler unchanged; request middleware headers not added to 500 responses"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "Cursor half resolved in #11; the 500-header half is still valid on both baselines."
+ },
+ {
+  "finding_id": "FINDING-1014",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p14, test_p17",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "unknown destination_id on POST /local-awareness = 500; admin PATCH null = 500; grant to unknown user = 500"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p14, test_p17",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1016",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/media/service.py",
+    "lines": "62-90",
+    "command": "git show 68cbe70:backend/app/domains/media/service.py | grep -n / sed -n (read-only)",
+    "result": "store_upload writes local_path(key) only"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/media/service.py",
+    "lines": "n/a",
+    "command": "git diff --numstat 21b66d1 0159176; 0159176 2d9e6a3; 2d9e6a3 a3d7320; a3d7320 68cbe70 -- backend/app/domains/media/service.py",
+    "result": "no change on any increment"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/maps/router.py",
+    "lines": "287",
+    "command": "git show 68cbe70:backend/app/domains/maps/router.py | grep -n / sed -n (read-only)",
+    "result": "storage_backend is consulted for map packages only"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 media service also writes locally; same conclusion.",
+  "scope_note": "",
+  "notes": "Static verification."
+ },
+ {
+  "finding_id": "FINDING-1017",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/admin/router.py",
+    "lines": "#14 +102 lines",
+    "command": "git show 68cbe70:backend/app/domains/admin/router.py | grep -n / sed -n (read-only)",
+    "result": "new admin routes: GET /internal/admin/besttime/holds, POST .../holds/{usage_id}/resolve, GET /internal/admin/metrics (operations for paid-call reconciliation and metrics only)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/models.py",
+    "lines": "107",
+    "command": "git show 68cbe70:backend/app/core/models.py | grep -n / sed -n (read-only)",
+    "result": "ServiceApiKey model; no code outside tests creates a key; role rows created only by backend/app/demo/seed.py"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/support/router.py",
+    "lines": "83",
+    "command": "git show 68cbe70:backend/app/domains/support/router.py | grep -n / sed -n (read-only)",
+    "result": "support requests are only inserted"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "The stack adds operator tooling for BestTime holds (also scripts/besttime_reconcile.py in #11) but no moderation, support, admin bootstrap or key-issuance path."
+ },
+ {
+  "finding_id": "FINDING-1018",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "docs/BLOCKERS.md",
+    "lines": "B-01..B-07, B-13, B-18, B-31 rows",
+    "command": "git show 63bcb0e:docs/BLOCKERS.md | grep -n / sed -n (read-only)",
+    "result": "open"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "docs/BLOCKERS.md",
+    "lines": "same rows",
+    "command": "git show 68cbe70:docs/BLOCKERS.md | grep -n / sed -n (read-only)",
+    "result": "byte-identical to main (git diff --stat empty)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "docs/backend/PRODUCTION_READINESS_2026-12-30.md",
+    "lines": "1-8",
+    "command": "git show 68cbe70:docs/backend/PRODUCTION_READINESS_2026-12-30.md | grep -n / sed -n (read-only)",
+    "result": "'the code is ready for a staging deployment; production is not ready' (no host, TLS, backups, alerting or production secrets)"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "Owner actions; additionally FORWARDED_ALLOW_IPS must be set at deployment for Baseline B (see FINDING-1011)."
+ },
+ {
+  "finding_id": "FINDING-1019",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p16",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "first refresh 200; retry with the same token 401 refresh_token_reused; new access token then 401 session_revoked"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p16",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/auth/service.py",
+    "lines": "n/a",
+    "command": "git diff --numstat 21b66d1 0159176; 0159176 2d9e6a3; 2d9e6a3 a3d7320; a3d7320 68cbe70 -- backend/app/domains/auth/service.py",
+    "result": "no change on any increment"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "Documented single-use rotation; product decision on a grace window still open."
+ },
+ {
+  "finding_id": "FINDING-1022",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/router.py",
+    "lines": "712-740",
+    "command": "git show 68cbe70:backend/app/domains/crowds/router.py | grep -n / sed -n (read-only)",
+    "result": "ingest_readings rejects only rows with neither visitor_count nor level (line 727)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/engine.py",
+    "lines": "171-178",
+    "command": "git show 68cbe70:backend/app/domains/crowds/engine.py | grep -n / sed -n (read-only)",
+    "result": "_source_level needs visitor_count and capacity, else None, so the reading is never published"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 crowds/router.py also defines ingest_readings (line 390); not re-checked in detail.",
+  "scope_note": "",
+  "notes": "Static verification; logic byte-identical to main."
+ },
+ {
+  "finding_id": "FINDING-1023",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "lines": "179-188",
+    "command": "git show 68cbe70:backend/app/domains/discovery/local_awareness.py | grep -n / sed -n (read-only)",
+    "result": "free/anonymous five-entry allowance applied before the category filter; response has no truncation flag"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "lines": "n/a",
+    "command": "git diff --numstat 21b66d1 0159176; 0159176 2d9e6a3; 2d9e6a3 a3d7320; a3d7320 68cbe70 -- backend/app/domains/discovery/local_awareness.py",
+    "result": "#11 +2/-1 (openapi_extra optional-auth marker only)"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "Product decision (add limited_by_plan) open. Side observation: this endpoint answers malformed cursors with 422 invalid_cursor while other cursor endpoints use 400 (line 195 on #15)."
+ },
+ {
+  "finding_id": "FINDING-1025",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "n/a",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "lines": "3",
+    "command": "git show 68cbe70:backend/app/domains/discovery/local_awareness.py | grep -n / sed -n (read-only)",
+    "result": "'This is not Local Experiences and has no booking'; no Local Experiences route in the 0.14.0 contract"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "Scope decision for the product owner; no code change expected."
+ },
+ {
+  "finding_id": "FINDING-1026",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "contracts/openapi.yaml",
+    "lines": "paths",
+    "command": "git show 68cbe70:contracts/openapi.yaml | grep -c '^  /api/v1/categories'",
+    "result": "0 (no categories endpoint in 0.11.0 or 0.14.0)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/service.py",
+    "lines": "536-592",
+    "command": "git show 68cbe70:backend/app/domains/discovery/service.py | grep -n / sed -n (read-only)",
+    "result": "search ranks lower(Destination.name) only; alt_names/localized_names are output fields (lines 359-360), not searched"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "#15's search rewrite keeps name-only matching."
+ },
+ {
+  "finding_id": "FINDING-1027",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/notifications/models.py",
+    "lines": "56-58",
+    "command": "git show 68cbe70:backend/app/domains/notifications/models.py | grep -n / sed -n (read-only)",
+    "result": "community_activity and subscription_updates toggles exist"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app",
+    "lines": "n/a",
+    "command": "git grep -n 'community_activity\\|subscription_updates' 68cbe70 -- backend/app",
+    "result": "only models, router schema and export; no producer"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/creators/service.py",
+    "lines": "n/a",
+    "command": "git diff --numstat 21b66d1 0159176; 0159176 2d9e6a3; 2d9e6a3 a3d7320; a3d7320 68cbe70 -- backend/app/domains/creators/service.py",
+    "result": "no change on any increment (reject sends no notification)"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "shared with F (creator rejection)",
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-1501",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p22",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "anonymous GET /media/{id} after consent revoke = 200 and after footprint delete = 200 (Cache-Control public, max-age=86400)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p22",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   },
+   {
+    "ref": "all",
+    "path": "backend/app/domains/media/service.py",
+    "lines": "cab2a85 and b9abaf9: 122-147 (discard, remove_file)",
+    "command": "git grep -c 'async def discard' <ref> -- backend/app/domains/media/service.py for 63bcb0e 21b66d1 9302111 0159176 2d9e6a3 a3d7320 68cbe70 b9abaf9 00106ad cab2a85 6a19585 18f170a",
+    "result": "present only in cab2a85, 6a19585, 18f170a and b9abaf9; absent on main, 9302111 and every stack head (9302111 restored backend/ from main, dropping it)"
+   },
+   {
+    "ref": "b9abaf9",
+    "path": "harness/B/test_agentb_probes.py",
+    "lines": "test_p22",
+    "command": "bash scratch/B/run_probes.sh snap b9abaf9 (probe copied into a disposable detached worktree diffaudit-b-snap; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "b9abaf9 backend: after delete 404, after consent revoke still 200"
+   }
+  ],
+  "stash_dependent": true,
+  "stash_note": "Under the b9abaf9 backend (which carries cab2a85's discard()/remove_file()) deletion is fixed but revocation is not, so the finding would be PARTIALLY RESOLVED there. That backend is historical, not authoritative.",
+  "scope_note": "",
+  "notes": "The cab2a85 photo-deletion fix exists nowhere on main or the PR stack. Its three hunks (media/service.py +27, engagement/router.py, local_awareness.py) would need to be re-applied, plus a revocation path."
+ },
+ {
+  "finding_id": "FINDING-1506",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/router.py",
+    "lines": "121",
+    "command": "git show 68cbe70:backend/app/domains/discovery/router.py | grep -n / sed -n (read-only)",
+    "result": "explore: service.nearby(session, olat, olon, radius_m, 200)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/quiet.py",
+    "lines": "34, 78-88",
+    "command": "git show 68cbe70:backend/app/domains/crowds/quiet.py | grep -n / sed -n (read-only)",
+    "result": "CANDIDATE_LIMIT = 200 nearest, ordered by distance, before ranking"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "shared with D/E",
+  "notes": "#14 changed quiet.candidates to a column projection with the same limit. Static verification."
+ },
+ {
+  "finding_id": "FINDING-1509",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/users/service.py",
+    "lines": "209-256",
+    "command": "git show 68cbe70:backend/app/domains/users/service.py | grep -n / sed -n (read-only)",
+    "result": "delete_account unchanged on every increment: support_requests kept (SET NULL), idempotency rows not deleted"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/idempotency.py",
+    "lines": "51-52",
+    "command": "git show 68cbe70:backend/app/core/idempotency.py | grep -n / sed -n (read-only)",
+    "result": "#14 adds only an early commit of the authentication read"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "shared with D",
+  "notes": "Static verification (baseline runtime test TEST-1510 not re-run by B)."
+ },
+ {
+  "finding_id": "FINDING-1521",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app, backend/scripts",
+    "lines": "n/a",
+    "command": "git grep -n 'SupportRequest\\b' 68cbe70 -- backend/app backend/scripts",
+    "result": "only support/router.py:83 (insert) and users/service.py:144,203 (export)"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-2013",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/support/router.py",
+    "lines": "51",
+    "command": "git show 68cbe70:backend/app/domains/support/router.py | grep -n / sed -n (read-only)",
+    "result": "help_topics list of codes unchanged"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/support/src/main/kotlin/com/rova/feature/support/HelpSupportScreen.kt",
+    "lines": "209-229",
+    "command": "git show 63bcb0e:android/feature/support/src/main/kotlin/com/rova/feature/support/HelpSupportScreen.kt | grep -n / sed -n (read-only)",
+    "result": "main restyled the search box (RovaSearchPill); topics still rendered as inert Text rows"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "Product/content decision."
+ },
+ {
+  "finding_id": "FINDING-3501",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/quiet.py",
+    "lines": "78-91, 125-225",
+    "command": "git show 68cbe70:backend/app/domains/crowds/quiet.py | grep -n / sed -n (read-only)",
+    "result": "candidates and rank have no same-name/proximity de-duplication"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "shared with D",
+  "notes": "Static verification; the baseline demo-fixture sweep was not re-run. Root cause also in catalogue duplicates (D)."
+ },
+ {
+  "finding_id": "FINDING-3502",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/router.py",
+    "lines": "69, 94, 121",
+    "command": "git show 68cbe70:backend/app/domains/discovery/router.py | grep -n / sed -n (read-only)",
+    "result": "place_id resolved to service.place_center and the 25 km radius"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "contracts/openapi.yaml",
+    "lines": "/api/v1/quiet-nearby parameters",
+    "command": "python yaml parse of 68cbe70 contract",
+    "result": "parameters: destination_id, lat, lon, radius_m, limit, fetch (no place_id)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CommonMappers.kt",
+    "lines": "195-206",
+    "command": "git show 63bcb0e:android/core/network/src/main/kotlin/com/rova/core/network/mapper/CommonMappers.kt | grep -n / sed -n (read-only)",
+    "result": "AreaQuery.withPlace / pointOnly unchanged on main"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "shared with C (contract addition place_id)",
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-4500",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+    "lines": "115-130",
+    "command": "git show 63bcb0e:android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt | grep -n / sed -n (read-only)",
+    "result": "unchanged since baseline: sends the server's required_disclosure_version"
+   },
+   {
+    "ref": "0159176",
+    "path": "backend/app/domains/users/schemas.py",
+    "lines": "70-74",
+    "command": "git show 0159176:backend/app/domains/users/schemas.py | grep -n / sed -n (read-only)",
+    "result": "#11 adds consent_generation only; no disclosure text or hash"
+   },
+   {
+    "ref": "0159176",
+    "path": "backend/app/domains/users/location.py",
+    "lines": "244-267",
+    "command": "git show 0159176:backend/app/domains/users/location.py | grep -n / sed -n (read-only)",
+    "result": "#11 increments generation on withdrawal; version/text binding unchanged"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "#11's consent-generation work is a different defect (DEF-04)."
+ },
+ {
+  "finding_id": "FINDING-4503",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i11_doc_refresh_rate_limit_shared_per_ip",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "60 x 401 then 429 from attempt 61; a valid user's refresh from the same address 429"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i11_doc_refresh_rate_limit_shared_per_ip",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/auth/router.py",
+    "lines": "23, 43",
+    "command": "git show 68cbe70:backend/app/domains/auth/router.py | grep -n / sed -n (read-only)",
+    "result": "by_ip(Limit('auth_google', 20, 60)), by_ip(Limit('auth_refresh', 60, 60))"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "Baseline B fixes the forged-header part (FINDING-1011) but per-IP keying remains; behind a proxy without FORWARDED_ALLOW_IPS all users would share one bucket."
+ },
+ {
+  "finding_id": "FINDING-4504",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i07_account_deletion_and_retry_after_lost_response",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "first delete 200; retry 401 session_revoked; refresh 401 invalid_refresh_token"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i07_account_deletion_and_retry_after_lost_response",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+    "lines": "197-215",
+    "command": "git show 63bcb0e:android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt | grep -n / sed -n (read-only)",
+    "result": "unchanged since baseline (DELETE_FAILED on non-offline failure)"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-4505",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i08_doc_idempotent_retry_with_new_fix",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "retry with new fix 422 idempotency_key_reused; same body 201 replayed; edit + new key = second row"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i08_doc_idempotent_retry_with_new_fix",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "lines": "385, 466, 470-497",
+    "command": "git show 63bcb0e:android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt | grep -n / sed -n (read-only)",
+    "result": "key kept across retries while a fresh fix is taken (unchanged since baseline)"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "shared with A/F",
+  "notes": "Android-side fix recommended by the baseline; backend unchanged."
+ },
+ {
+  "finding_id": "FINDING-4506",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "ALREADY RESOLVED",
+  "resolution_location": "PR #11",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i10_doc_unhandled_error_log_content",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "500 log record contains SQL parameters, tip title, body, label, user id and snapped coordinate"
+   },
+   {
+    "ref": "0159176",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i10_doc_unhandled_error_log_content",
+    "command": "bash scratch/B/run_probes.sh pr11 0159176 (probe copied into a disposable detached worktree diffaudit-b-pr11; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "log_has_sql_parameters=false, no title/body/label/user id/coordinate; identical on #13-#15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/db.py",
+    "lines": "64, 115",
+    "command": "git show 68cbe70:backend/app/core/db.py | grep -n / sed -n (read-only)",
+    "result": "create_async_engine(..., hide_parameters=True); timeout errors re-raised with hide_parameters=True"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "Acceptance criterion met on #11-#15. JsonFormatter.REDACT_KEYS is still unused (cleanup, not a privacy leak in this probe)."
+ },
+ {
+  "finding_id": "FINDING-4507",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i03_suspended_account",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "API 403 account_suspended; refresh 401 account_suspended; new Google sign-in 200 signed_in"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i03_suspended_account",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/auth/service.py",
+    "lines": "n/a",
+    "command": "git diff --numstat 21b66d1 0159176; 0159176 2d9e6a3; 2d9e6a3 a3d7320; a3d7320 68cbe70 -- backend/app/domains/auth/service.py",
+    "result": "no change on any increment"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-4511",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "ALREADY RESOLVED",
+  "resolution_location": "PR #11",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/I/nodb_probes.py",
+    "lines": "n1",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (nodb step, database URL on a closed port)",
+    "result": "GET /me, /destinations/{id}, /explore = 500 internal_error, no X-Request-ID/X-ROVA-Mode/Retry-After; log mentions DB host:port 3 times"
+   },
+   {
+    "ref": "0159176",
+    "path": "harness/I/nodb_probes.py",
+    "lines": "n1",
+    "command": "bash scratch/B/run_probes.sh pr11 0159176 (nodb step)",
+    "result": "503 database_unavailable with Retry-After 5, X-Request-ID and X-ROVA-Mode; log mentions DB host:port 0 times; identical on #13-#15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/errors.py",
+    "lines": "115-125",
+    "command": "git show 68cbe70:backend/app/core/errors.py | grep -n / sed -n (read-only)",
+    "result": "OperationalError/InterfaceError/DisconnectionError -> 503 database_unavailable, Retry-After 5"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/tests/test_db_outage.py",
+    "lines": "n/a (junit testcases)",
+    "command": "bash scratch/B/run_ref.sh pr15 68cbe70 (pytest -p no:cacheprovider -q -rfEs -W default)",
+    "result": "6 passed on #11-#15"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "#11 report keeps a residual (DEF-13/14): a stalled database hit during pool pre-ping can still answer 500 after ~27 s. #13 adds pool/idle-transaction bounds. Deployment health check must use /readyz (not deployed)."
+ },
+ {
+  "finding_id": "FINDING-4513",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "none",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i09_doc_in_progress_idempotency_key",
+    "command": "bash scratch/B/run_probes.sh main 63bcb0e (probe copied into a disposable detached worktree diffaudit-b-main; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "two retries 409 idempotency_in_progress, Retry-After absent"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "harness/I/test_agenti_probes.py",
+    "lines": "test_i09_doc_in_progress_idempotency_key",
+    "command": "bash scratch/B/run_probes.sh pr15 68cbe70 (probe copied into a disposable detached worktree diffaudit-b-pr15; PostgreSQL 16 + PostGIS 3.4 on 127.0.0.1:55442; providers disabled)",
+    "result": "identical on #11-#15"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/idempotency.py",
+    "lines": "73",
+    "command": "git show 68cbe70:backend/app/core/idempotency.py | grep -n / sed -n (read-only)",
+    "result": "409 with no expiry of in-progress rows"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": ""
+ },
+ {
+  "finding_id": "FINDING-5501",
+  "proposed_classification": "STILL VALID",
+  "baseline_a_classification": "STILL VALID",
+  "baseline_b_classification": "STILL VALID",
+  "resolution_location": "n/a",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt",
+    "lines": "36",
+    "command": "git show 63bcb0e:android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt | grep -n / sed -n (read-only)",
+    "result": "PLUS_FEATURES = CROWD_PREDICTIONS, HIDDEN_GEMS, TERRAIN_3D (unchanged since baseline)"
+   },
+   {
+    "ref": "63bcb0e..68cbe70",
+    "path": "backend/app/domains/billing/service.py",
+    "lines": "n/a",
+    "command": "git diff --numstat 21b66d1 0159176; 0159176 2d9e6a3; 2d9e6a3 a3d7320; a3d7320 68cbe70 -- backend/app/domains/billing/service.py",
+    "result": "no change on any increment"
+   }
+  ],
+  "stash_dependent": false,
+  "stash_note": "b9abaf9 backend probe gives the same defective result; conclusion unchanged under the historical snapshot backend.",
+  "scope_note": "",
+  "notes": "Product decision; depends on FINDING-1003 (still valid) and FINDING-506 (A). Hidden Gems remains UNDER DEVELOPMENT - INTENTIONALLY DEFERRED and is not counted."
+ }
+]

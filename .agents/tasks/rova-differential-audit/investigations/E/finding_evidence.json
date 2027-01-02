@@ -1,0 +1,790 @@
+[
+ {
+  "finding_id": "FINDING-1002",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/core/config.py",
+    "lines": "107",
+    "command": "static read (sed/grep)",
+    "result": "besttime_enabled: bool = False (backend byte-identical to 21b66d1)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "lines": "125",
+    "command": "static read (sed/grep)",
+    "result": "besttime_enabled: bool = False on #15 head"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/router.py",
+    "lines": "202-208, 563",
+    "command": "static read (sed/grep)",
+    "result": "demand paths still the only BestTime producers; now also require a signed-in caller"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/tests/besttime/test_agenth_perf.py (baseline harness H, copied into own worktree)",
+    "lines": "H09",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -p no:cacheprovider -q -rA tests/besttime/test_agenth_perf.py (TEST-E-09)",
+    "result": "test_h09_non_demand_paths_make_no_paid_calls PASS on main and #15: non-demand paths make 0 provider calls"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Product/budget decision, not a code defect. In Baseline B anonymous callers can no longer cause any provider reading, so for signed-out users the only current-reading producer disappears entirely; current readings still need BestTime enabled with keys and an approved budget, or an authorized source. Neither baseline changes the default-off configuration."
+ },
+ {
+  "finding_id": "FINDING-1005",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "tests/test_agentb_probes.py::test_p20 (baseline harness B)",
+    "lines": "p20",
+    "command": "bash scratch/E/run.sh main -- python -m pytest -p no:cacheprovider -q -rA tests/test_agentb_probes.py tests/test_agenti_probes.py -k 'p09 or p10 or p11 or p19 or p20 or i09 or i11 or i12' (TEST-E-06)",
+    "result": "published level=low basis=provider_live; alerts_created=0"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "tests/test_agentb_probes.py::test_p20",
+    "lines": "p20",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -p no:cacheprovider -q -rA tests/test_agentb_probes.py tests/test_agenti_probes.py -k 'p09 or p10 or p11 or p19 or p20 or i09 or i11 or i12' (TEST-E-07)",
+    "result": "published level=low basis=provider_live; alerts_created=0 (unchanged)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Runtime-reproduced on both heads with a fake provider (no network). #15 touched engine.py but evaluate_alerts still reads only crowd_conditions."
+ },
+ {
+  "finding_id": "FINDING-1010",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "PR #11",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "ALREADY RESOLVED",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/crowds/router.py",
+    "lines": "191-201, 234-245, 470-505",
+    "command": "static read (sed/grep)",
+    "result": "fetch=demand calls ensure_fresh with user_id=p.user_id if p else None (unchanged)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "tests/test_agentb_probes.py::test_p19",
+    "lines": "p19",
+    "command": "bash scratch/E/run.sh main -- python -m pytest -p no:cacheprovider -q -rA tests/test_agentb_probes.py tests/test_agenti_probes.py -k 'p09 or p10 or p11 or p19 or p20 or i09 or i11 or i12' (TEST-E-06)",
+    "result": "anonymous GET /crowds/conditions?fetch=demand: 200, fake provider called ['forecast_new']"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/router.py",
+    "lines": "202, 247, 563",
+    "command": "static read (sed/grep)",
+    "result": "demand path gated on `p is not None` (commit d91f453, PR #11)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "tests/test_agentb_probes.py::test_p19",
+    "lines": "p19",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -p no:cacheprovider -q -rA tests/test_agentb_probes.py tests/test_agenti_probes.py -k 'p09 or p10 or p11 or p19 or p20 or i09 or i11 or i12' (TEST-E-07)",
+    "result": "anonymous demand: 200, fake provider calls [] (probe asserts the old behaviour, so it FAILS: defect gone)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/tests/besttime/test_demand_auth.py",
+    "lines": "all",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -q -p no:cacheprovider -rfE tests",
+    "result": "PASS inside full suite (685 passed, 5 skipped)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Fixed in PR #11 (d91f453 DEF-02, 547164a) and carried to #13/#14/#15. Behaviour change for signed-out users (cache-only) needs product sign-off; Android main does not need changes to keep working (it still sends fetch=demand and receives cached data)."
+ },
+ {
+  "finding_id": "FINDING-1011",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "PR #11",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "ALREADY RESOLVED",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/Dockerfile",
+    "lines": "20",
+    "command": "static read (sed/grep)",
+    "result": "CMD ... --proxy-headers --forwarded-allow-ips=*"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/Dockerfile",
+    "lines": "22-23",
+    "command": "static read (sed/grep)",
+    "result": "ENV FORWARDED_ALLOW_IPS=\"\"; CMD without --forwarded-allow-ips (commit ffb8c55, PR #11)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/tests/test_forwarded_headers.py",
+    "lines": "all",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -q -p no:cacheprovider -rfE tests",
+    "result": "PASS on #11 targeted run (177 passed) and #15 full suite"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/ratelimit.py",
+    "lines": "client_ip",
+    "command": "static read (sed/grep)",
+    "result": "reads request.client.host only"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Code fix is complete in Baseline B. Deployment must still set FORWARDED_ALLOW_IPS to the real proxy range, otherwise every client behind the proxy shares one per-IP bucket (see FINDING-4503). uvicorn 0.58.0 from uv.lock (identical lock on all refs)."
+ },
+ {
+  "finding_id": "FINDING-1012",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "tests/test_agentb_probes.py::test_p11",
+    "lines": "p11",
+    "command": "bash scratch/E/run.sh main -- python -m pytest -p no:cacheprovider -q -rA tests/test_agentb_probes.py tests/test_agenti_probes.py -k 'p09 or p10 or p11 or p19 or p20 or i09 or i11 or i12' (TEST-E-06)",
+    "result": "5 rows, 4 unique, nearest never returned"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "tests/test_agentb_probes.py::test_p11",
+    "lines": "p11",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -p no:cacheprovider -q -rA tests/test_agentb_probes.py tests/test_agenti_probes.py -k 'p09 or p10 or p11 or p19 or p20 or i09 or i11 or i12' (TEST-E-07)",
+    "result": "5 rows, 4 unique, nearest never returned (identical)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/service.py",
+    "lines": "595-632",
+    "command": "static read (sed/grep)",
+    "result": "search still fetches limit+offset per kind, re-scores in Python and slices; #14 prefix-only and #15 GIN/KNN ranking cache change candidate selection, not the paging defect"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Perf batches #14/#15 change the search query plan but do not fix pagination correctness."
+ },
+ {
+  "finding_id": "FINDING-1506",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/crowds/quiet.py",
+    "lines": "57",
+    "command": "static read (sed/grep)",
+    "result": "discovery.nearby(..., 200)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/discovery/router.py",
+    "lines": "110",
+    "command": "static read (sed/grep)",
+    "result": "service.nearby(session, olat, olon, radius_m, 200)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/quiet.py",
+    "lines": "34, 87",
+    "command": "static read (sed/grep)",
+    "result": "CANDIDATE_LIMIT = 200; .limit(CANDIDATE_LIMIT)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/discovery/router.py",
+    "lines": "121",
+    "command": "static read (sed/grep)",
+    "result": "service.nearby(session, olat, olon, radius_m, 200)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Static only: baseline TEST-1513 (220-destination fixture) was not re-run. #14/#15 rewrote Quiet Nearby ranking as a column projection but kept the 200-nearest candidate window."
+ },
+ {
+  "finding_id": "FINDING-2500",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "PR #14",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "REQUIRES COMBINED IMPLEMENTATION",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/crowds/schemas.py",
+    "lines": "194",
+    "command": "static read (sed/grep)",
+    "result": "QuietAlternative has primary_photo_url only"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt",
+    "lines": "148",
+    "command": "static read (sed/grep)",
+    "result": "QuietAlternativeDto reads primary_photo_url only"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "357-368",
+    "command": "static read (sed/grep)",
+    "result": "creditedPhoto() fetches destination detail per alternative without a credited photo"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/schemas.py",
+    "lines": "207-211",
+    "command": "static read (sed/grep)",
+    "result": "primary_photo: Photo | None added (b2640e3, PR #14, contract 0.13.0)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/tests/test_quiet_nearby_photos.py",
+    "lines": "all",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -q -p no:cacheprovider -rfE tests",
+    "result": "PASS (#14 targeted 203 passed; #15 full suite)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Backend half exists on #14; Android main (contract 0.11.0) does not decode primary_photo, so the detail fan-out stays until the Android DTO/mapper is updated after the stack is merged."
+ },
+ {
+  "finding_id": "FINDING-4000",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "PR #11",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "PARTIALLY RESOLVED",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "242, 267, 294-302",
+    "command": "static read (sed/grep)",
+    "result": "runLoad awaits observeExplore(...).last() and then crowd.quietNearby(area, hero, fetch) before the first content publish"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "tests/besttime/test_agenth_perf.py::test_h06",
+    "lines": "H06",
+    "command": "bash scratch/E/run.sh main -- python -m pytest -p no:cacheprovider -q -rA tests/besttime/test_agenth_perf.py (TEST-E-08)",
+    "result": "fake 0.4 s/call: quiet-nearby demand 200, 8 sequential provider calls, 3,512 ms; repeat same hour 16 ms"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/router.py",
+    "lines": "449-460, 543, 563-578",
+    "command": "static read (sed/grep)",
+    "result": "response deadline: quiet_nearby_deadline_seconds; provider work continues in a task and is never cancelled (1cf5adf, PR #11 DEF-05)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "lines": "171",
+    "command": "static read (sed/grep)",
+    "result": "quiet_nearby_deadline_seconds default 18.0 (< Android READ_TIMEOUT 30 s)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "tests/besttime/test_agenth_perf.py::test_h06",
+    "lines": "H06",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -p no:cacheprovider -q -rA tests/besttime/test_agenth_perf.py (TEST-E-09)",
+    "result": "fake 0.4 s/call: 8 sequential calls, 3,550 ms (enrichment still sequential)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/tests/besttime/test_quiet_deadline.py",
+    "lines": "all",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -q -p no:cacheprovider -rfE tests",
+    "result": "PASS in full suite"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Baseline A: unchanged backend, and Android main still renders only after the demand response. Baseline B: the server answers within ~18 s (commit message reports p99 24.5 s at 2,000 ms provider latency under load, NOT reproduced here), so the 30 s client timeout is no longer reached in the measured cases, but first content still waits for the demand response and enrichment is still sequential. Android-side fix (cache-first render, background demand) is not on main."
+ },
+ {
+  "finding_id": "FINDING-4001",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/core/config.py",
+    "lines": "129-136",
+    "command": "static read (sed/grep)",
+    "result": "forecast 50/day, total 200/month, user 30/day, IP 30/hour"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "tests/besttime/test_agenth_perf.py::test_h03a/h03b",
+    "lines": "H03a/H03b",
+    "command": "bash scratch/E/run.sh main -- python -m pytest -p no:cacheprovider -q -rA tests/besttime/test_agenth_perf.py (TEST-E-08)",
+    "result": "with harness limits user/IP=30: open 16+ request_limited; shared budget: first budget_limited open = 17"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "tests/besttime/test_agenth_perf.py::test_h03a/h03b",
+    "lines": "H03a/H03b",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -p no:cacheprovider -q -rA tests/besttime/test_agenth_perf.py (TEST-E-09)",
+    "result": "identical results (harness fixture sets user limit 30, not the new default)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "lines": "153-163",
+    "command": "static read (sed/grep)",
+    "result": "forecast 50/day, total 200/month unchanged; besttime_user_daily_triggers default 12 (was 30, d91f453)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/besttime/service.py",
+    "lines": "706-727, 777, 994, 1062",
+    "command": "static read (sed/grep)",
+    "result": "_abuse_ok counts one trigger per billable operation in PostgreSQL (cd9341c, PR #13)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Budget remains the validation allowance in both baselines. In Baseline B the per-account allowance is tighter: 12 triggers/day counted per billable call means a first-time crowd sheet uses 2 and one cold Quiet Nearby demand up to 8 (8 calls measured in H06), i.e. about 6 first-time lookups per account per day. That number is derived statically; the default 12 was not exercised by the harness. Counts are now shared across processes (PostgreSQL), which removes the per-process undercount."
+ },
+ {
+  "finding_id": "FINDING-4002",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/domains/crowds/besttime/service.py",
+    "lines": "566-572",
+    "command": "static read (sed/grep)",
+    "result": "record_demand increments per request"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "tests/besttime/test_agenth_perf.py::test_h04",
+    "lines": "H04",
+    "command": "bash scratch/E/run.sh main -- python -m pytest -p no:cacheprovider -q -rA tests/besttime/test_agenth_perf.py (TEST-E-08)",
+    "result": "60 opens by one user -> besttime_demand_daily 60 (threshold 50); provider calls forecast_new 1, live 2"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/besttime/service.py",
+    "lines": "684-690",
+    "command": "static read (sed/grep)",
+    "result": "record_demand unchanged"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "tests/besttime/test_agenth_perf.py::test_h04",
+    "lines": "H04",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -p no:cacheprovider -q -rA tests/besttime/test_agenth_perf.py (TEST-E-09)",
+    "result": "identical: 60 recorded"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "No commit in #11..#15 changes record_demand (git log -S record_demand: none)."
+ },
+ {
+  "finding_id": "FINDING-4003",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "docs/backend/besttime/README.md",
+    "lines": "164",
+    "command": "static read (sed/grep)",
+    "result": "BESTTIME_TIMEOUT_SECONDS default 20"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "backend/app/core/config.py",
+    "lines": "111",
+    "command": "static read (sed/grep)",
+    "result": "besttime_timeout_seconds default 40.0"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "docs/backend/besttime/README.md",
+    "lines": "168",
+    "command": "static read (sed/grep)",
+    "result": "still 20"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "lines": "129",
+    "command": "static read (sed/grep)",
+    "result": "still 40.0"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "lines": "28",
+    "command": "static read (sed/grep)",
+    "result": "READ_TIMEOUT 30 s"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Baseline B bounds Quiet Nearby by an 18 s deadline but the crowd sheet demand path has none (see NEW-E-001)."
+ },
+ {
+  "finding_id": "FINDING-4503",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "PR #11 (partial)",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "PARTIALLY RESOLVED",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "tests/test_agenti_probes.py::test_i11",
+    "lines": "i11",
+    "command": "bash scratch/E/run.sh main -- python -m pytest -p no:cacheprovider -q -rA tests/test_agentb_probes.py tests/test_agenti_probes.py -k 'p09 or p10 or p11 or p19 or p20 or i09 or i11 or i12' (TEST-E-06)",
+    "result": "60x401 then 429 at request 61, Retry-After 60; valid user's refresh from same IP -> 429"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "tests/test_agenti_probes.py::test_i11",
+    "lines": "i11",
+    "command": "bash scratch/E/run.sh pr15 -- python -m pytest -p no:cacheprovider -q -rA tests/test_agentb_probes.py tests/test_agenti_probes.py -k 'p09 or p10 or p11 or p19 or p20 or i09 or i11 or i12' (TEST-E-07)",
+    "result": "identical: valid user's refresh from same IP -> 429"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/Dockerfile",
+    "lines": "22-23",
+    "command": "static read (sed/grep)",
+    "result": "forged X-Forwarded-For no longer chooses the bucket"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Baseline B removes the remote-forgery half (via FINDING-1011 fix); limits are still keyed only by IP, so co-located clients can still block a user's refresh."
+ },
+ {
+  "finding_id": "FINDING-4511",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "PR #11",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "ALREADY RESOLVED",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "nodb_probes.py (baseline harness I, n1)",
+    "lines": "n1",
+    "command": "bash scratch/E/run.sh main --no-db -- python nodb_probes.py (TEST-E-10)",
+    "result": "GET /me, /destinations/{id}, /explore -> 500 internal_error, no X-Request-ID/X-ROVA-Mode/Retry-After; log mentions DB host:port 3 times"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "nodb_probes.py n1",
+    "lines": "n1",
+    "command": "bash scratch/E/run.sh pr15 --no-db -- python nodb_probes.py (TEST-E-11)",
+    "result": "-> 503 database_unavailable with Retry-After 5, X-Request-ID and X-ROVA-Mode present; DB host:port not in log"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Mapping introduced by 335dd70 (PR #11, git log -S database_unavailable); verified at runtime on the #15 head only (not on #11 itself)."
+ },
+ {
+  "finding_id": "FINDING-514",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_A_classification": "PARTIALLY RESOLVED",
+  "baseline_B_classification": "PARTIALLY RESOLVED",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "lines": "81-82",
+    "command": "static read (sed/grep)",
+    "result": "currentLevelAt: null validUntil is never current"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt",
+    "lines": "54-61, 88-91",
+    "command": "static read (sed/grep)",
+    "result": "produceState timers drop the level at valid_until"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt",
+    "lines": "161-172",
+    "command": "static read (sed/grep)",
+    "result": "evaluateCrowd re-evaluates at the earliest valid_until"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "lines": "131-135",
+    "command": "static read (sed/grep)",
+    "result": "displayState still returns Live/Rova for a usable condition with validUntil == null"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "whole file",
+    "command": "static read (sed/grep)",
+    "result": "no ON_RESUME revalidation (grep ON_RESUME/Lifecycle.Event: none in quietnearby/destination/explore except MapDiscovery repeatOnLifecycle)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "On-screen expiry is now enforced by timers; there is still no resume-driven data revalidation, and displayState/currentLevelAt disagree for null valid_until. Static only: Android SDK absent, unit tests not run."
+ },
+ {
+  "finding_id": "FINDING-515",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt",
+    "lines": "446-448",
+    "command": "static read (sed/grep)",
+    "result": "HoursCard prints openNow without a freshness check"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+    "lines": "188-207",
+    "command": "static read (sed/grep)",
+    "result": "observeDestination emits the cached copy first"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "#15 adds Cache-Control max-age<=300 on GET /destinations/{id}, but Android has no OkHttp cache, and the Room copy is independent of HTTP caching."
+ },
+ {
+  "finding_id": "FINDING-522",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_A_classification": "PARTIALLY RESOLVED",
+  "baseline_B_classification": "PARTIALLY RESOLVED",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+    "lines": "108-149",
+    "command": "static read (sed/grep)",
+    "result": "new cache-first stream(): emits a valid copy and skips the request until validity ends"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DeviceAreaMemo.kt",
+    "lines": "10-58",
+    "command": "static read (sed/grep)",
+    "result": "in-memory explore memo for device areas (4 entries)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+    "lines": "69-117",
+    "command": "static read (sed/grep)",
+    "result": "observeExplore uses stream (manual area) or memo (device area)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "lines": "39-56",
+    "command": "static read (sed/grep)",
+    "result": "no OkHttp Cache; no in-flight de-duplication anywhere (grep)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Explore and Quiet Nearby now share one valid explore result (sequential reuse). Concurrent identical requests are still not shared, and other list screens still use network-first read(). CachedReadsStreamTest.kt has 12 @Test methods; not executed (no SDK)."
+ },
+ {
+  "finding_id": "FINDING-523",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "PR #14 (backend half)",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "REQUIRES COMBINED IMPLEMENTATION",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "267, 304-345, 484-485",
+    "command": "static read (sed/grep)",
+    "result": "1 hero quiet-nearby + up to 2 carousel pages (carousel take(3)), each alternative without a photo triggers creditedPhoto()"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "306-312, 362-368, 477",
+    "command": "static read (sed/grep)",
+    "result": "lookups shared per distinct place, at most 3 concurrent (MAX_PHOTO_LOOKUPS=3)"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/schemas.py",
+    "lines": "207-211",
+    "command": "static read (sed/grep)",
+    "result": "primary_photo available on #14+"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Worst case is still about 13 requests (count derived from code, not measured): the explore read may now be skipped via the memo, and lookups are de-duplicated per place. Removing the detail fan-out needs the Android 0.13+ DTO change together with the backend stack."
+ },
+ {
+  "finding_id": "FINDING-524",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_A_classification": "PARTIALLY RESOLVED",
+  "baseline_B_classification": "PARTIALLY RESOLVED",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "159-166",
+    "command": "static read (sed/grep)",
+    "result": "automatic reloads after the first successful load use fetch=CACHE"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "189-203",
+    "command": "static read (sed/grep)",
+    "result": "retry() and refresh() call load() whose default fetch is DEMAND"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt",
+    "lines": "141-148",
+    "command": "static read (sed/grep)",
+    "result": "every crowd sheet open still sends requestCondition (demand) after showing the cached value"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/router.py",
+    "lines": "202, 563",
+    "command": "static read (sed/grep)",
+    "result": "Baseline B server guards: sign-in required, one run per origin per local hour"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Client still has no age check before demand. Server guards in both baselines prevent repeat paid calls within the hour (H04/H10: duplicates made 1 forecast_new + 1 live)."
+ },
+ {
+  "finding_id": "FINDING-527",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_A_classification": "PARTIALLY RESOLVED",
+  "baseline_B_classification": "PARTIALLY RESOLVED",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationVisuals.kt",
+    "lines": "139-156",
+    "command": "static read (sed/grep)",
+    "result": "original loaded only when slot and photo are both wider than 1,280 px; otherwise thumbnail"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Phones with slots <=1,280 px now load the thumbnail; wider slots still download the original, and the server offers no width-bounded rendition. Static only."
+ },
+ {
+  "finding_id": "FINDING-535",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt",
+    "lines": "129-133",
+    "command": "static read (sed/grep)",
+    "result": "retry(): observe() (which refreshes) plus destinations.refresh()"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+    "lines": "196",
+    "command": "static read (sed/grep)",
+    "result": "observeDestination calls refresh(id)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Android-only; same in both baselines."
+ },
+ {
+  "finding_id": "FINDING-536",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+    "lines": "269",
+    "command": "static read (sed/grep)",
+    "result": "getHiddenGems(limit = PageLimits.DISCOVERY_MAX)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/call/Pagination.kt",
+    "lines": "27",
+    "command": "static read (sed/grep)",
+    "result": "DISCOVERY_MAX = 50"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "lines": "282",
+    "command": "static read (sed/grep)",
+    "result": "hero calls hiddenGems.hiddenGems(area)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Hidden Gems is UNDER DEVELOPMENT \u2014 INTENTIONALLY DEFERRED; recorded as a request-size observation only. H01 query counts for limit=50 vs limit=1 are equal (10 SQL both refs), so the cost is payload size."
+ },
+ {
+  "finding_id": "FINDING-4512",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_A_classification": "STILL VALID",
+  "baseline_B_classification": "STILL VALID",
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+    "lines": "291-296",
+    "command": "static read (sed/grep)",
+    "result": "isServableFromCache: Offline, RateLimited, Server>=500 only"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "lines": "45-46",
+    "command": "static read (sed/grep)",
+    "result": "followRedirects(false)"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Android-only; unchanged."
+ }
+]

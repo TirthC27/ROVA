@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rova.core.network.call.ErrorMappingTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-31T20:58:41.180Z" hostname="ip-10-143-120-250.us-east-1.compute.internal" time="3.273">
+  <properties/>
+  <testcase name="everyDocumentedErrorCodeMapsToRovaError" classname="com.rova.core.network.call.ErrorMappingTest" time="3.245"/>
+  <testcase name="fieldErrorsAreMappedByField" classname="com.rova.core.network.call.ErrorMappingTest" time="0.004"/>
+  <testcase name="requestIdFallsBackToTheResponseHeader" classname="com.rova.core.network.call.ErrorMappingTest" time="0.004"/>
+  <testcase name="unreachableServerIsOffline" classname="com.rova.core.network.call.ErrorMappingTest" time="0.005"/>
+  <testcase name="rateLimitedReadsRetryAfter" classname="com.rova.core.network.call.ErrorMappingTest" time="0.004"/>
+  <testcase name="undecodableSuccessBodyIsUnknownNotACrash" classname="com.rova.core.network.call.ErrorMappingTest" time="0.004"/>
+  <testcase name="clientSendsARequestIdAndTracksTheEcho" classname="com.rova.core.network.call.ErrorMappingTest" time="0.003"/>
+  <testcase name="fastApiValidationBodyIsMapped" classname="com.rova.core.network.call.ErrorMappingTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

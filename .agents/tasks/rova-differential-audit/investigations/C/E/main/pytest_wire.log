@@ -1,0 +1,13 @@
+200 GET /api/v1/destinations/{destination_id} signed in None None None 5478
+200 GET /api/v1/destinations/{destination_id} anonymous None None None 5477
+200 GET /api/v1/destinations/{destination_id}/boundary mapped None None None 596
+200 GET /api/v1/explore lat/lon None None None 4950
+200 GET /api/v1/quiet-nearby by destination None None None 3370
+200 GET /api/v1/search  None None None 4175
+200 GET /api/v1/destinations  None None None 4571
+200 GET /api/v1/crowds/conditions  None None None 881
+200 GET /api/v1/wishlist empty None None None 74
+200 GET /api/v1/me  None None None 897
+errors []
+.
+1 passed in 8.71s

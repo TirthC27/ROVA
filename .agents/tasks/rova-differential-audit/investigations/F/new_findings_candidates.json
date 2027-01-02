@@ -1,0 +1,184 @@
+[
+ {
+  "id": "NEW-F-001",
+  "title": "Creator application form requires both an Instagram and an X profile, while contract 0.11.0 to 0.14.0 and every backend branch accept either one",
+  "affectedFeature": [
+   "FEAT-021"
+  ],
+  "affectedJourney": "Apply to the Creator Programme",
+  "layer": [
+   "android-ui",
+   "android-logic",
+   "contract"
+  ],
+  "severity": "P2",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "STATICALLY VERIFIED (Android); RUNTIME VERIFIED (backend main, #11, #15, b9abaf9)",
+  "paths": [
+   "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+   "android/feature/creator/src/main/res/values/strings.xml",
+   "android/core/model/src/main/kotlin/com/rova/core/model/Plus.kt",
+   "backend/app/domains/creators/router.py",
+   "contracts/openapi.yaml"
+  ],
+  "lineNumbers": [
+   {
+    "path": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+    "start": 131,
+    "end": 151
+   },
+   {
+    "path": "android/feature/creator/src/main/res/values/strings.xml",
+    "start": 48,
+    "end": 48
+   },
+   {
+    "path": "android/core/model/src/main/kotlin/com/rova/core/model/Plus.kt",
+    "start": 133,
+    "end": 134
+   },
+   {
+    "path": "backend/app/domains/creators/router.py",
+    "start": 43,
+    "end": 62
+   }
+  ],
+  "symbol": [
+   "CreatorApplicationForm.errors",
+   "CreatorApplicationForm.isHandle",
+   "ApplicationField.SOCIAL_REQUIRED",
+   "ApplicationCreate._one_social"
+  ],
+  "expectedBehaviour": "The form follows the published contract (0.11.0 on main, unchanged through 0.14.0): instagram_handle and x_handle are optional and nullable, and the backend requires at least one.",
+  "observedBehaviour": "errors() adds INSTAGRAM and X when either is empty and SOCIAL_REQUIRED when either is blank, so Submit stays disabled unless both are given; the copy says 'Both profiles are required.' The X field also uses X's 15-character rule. These are exactly the rules of the historical b9abaf9 backend (both required, platform-specific patterns): the Android rule agreed with b9abaf9 on 50 of 52 corpus checks (the 2 others differ only by surrounding whitespace that Android trims) and with main/#11/#15 on 31 of 52. Runtime: main, #11 and #15 return 201 for Instagram-only and X-only applications; b9abaf9 returns 422 for both. Commit 5f7bb2b made the DTO optional again but its message states 'The creator form still asks for both profiles.'",
+  "rootCause": "The UI refresh implemented the unpublished local backend rule (b9abaf9) and only the DTO was returned to the contract.",
+  "userImpact": "Creators active on only one of the two platforms cannot apply, although the server would accept them.",
+  "technicalImpact": "The client is stricter than the contract; Android unit test formValidationFollowsContract asserts the stricter rule.",
+  "dataIntegrityImpact": "None.",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "FINDING-1024 (applications refused until terms are published)",
+   "product decision: one or both profiles"
+  ],
+  "recommendedResolution": "Product owner decides the rule. If 'at least one': relax errors() to require at least one valid handle and update strings and tests. If 'both': change the backend and contract (as in b9abaf9) in a new contract version first.",
+  "alternativeResolution": "Keep both required in the UI and document it as a deliberate product rule in the contract description.",
+  "recommendedOwner": "Product owner + Android",
+  "regressionTests": [
+   "Form accepts Instagram-only and X-only",
+   "Mapper sends null for the blank handle",
+   "Backend 201 for each single-handle case"
+  ],
+  "acceptanceCriteria": "Android form and backend accept the same handle combinations, pinned by a contract test.",
+  "complexity": "S",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "differs_if_b9abaf9_backend_used": true,
+  "notes": "Under the b9abaf9 backend the mismatch disappears; that backend is historical and not authoritative (Addendum 1)."
+ },
+ {
+  "id": "NEW-F-002",
+  "title": "Account data export leaves out the name and contact email the user gave in a creator application",
+  "affectedFeature": [
+   "FEAT-021",
+   "FEAT-017"
+  ],
+  "affectedJourney": "Export my data",
+  "layer": [
+   "backend-service"
+  ],
+  "severity": "P3",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "RUNTIME VERIFIED (main, #11, #15)",
+  "paths": [
+   "backend/app/domains/users/service.py"
+  ],
+  "lineNumbers": [
+   {
+    "path": "backend/app/domains/users/service.py",
+    "start": 195,
+    "end": 198
+   }
+  ],
+  "symbol": [
+   "export_data creator_applications"
+  ],
+  "expectedBehaviour": "GET /me/export returns all personal data the user submitted, including full_name and contact_email from creator applications.",
+  "observedBehaviour": "creator_applications export columns are id, status, instagram_handle, x_handle, audience_range, submitted_at. Runtime f07: after a 201 application, neither the submitted full name nor the contact email appears anywhere in the export JSON. The creators row (referral code, status) is not exported either.",
+  "rootCause": "Column allow-list in export omits the fields.",
+  "userImpact": "Incomplete access-request response.",
+  "technicalImpact": "Privacy compliance gap.",
+  "dataIntegrityImpact": "None.",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "FINDING-1009 (same class: export omissions)"
+  ],
+  "recommendedResolution": "Add full_name, contact_email, reviewed_at to the export and include the creators row.",
+  "alternativeResolution": "Merge into FINDING-1009 during consolidation.",
+  "recommendedOwner": "Backend",
+  "regressionTests": [
+   "Export contains every creator_applications column that holds user input"
+  ],
+  "acceptanceCriteria": "Export test asserts the fields.",
+  "complexity": "XS",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "differs_if_b9abaf9_backend_used": false,
+  "notes": "Candidate duplicate-extension of FINDING-1009."
+ },
+ {
+  "id": "NEW-F-003",
+  "title": "Backend accepts any platform's link in either handle field and stores only the username",
+  "affectedFeature": [
+   "FEAT-021"
+  ],
+  "affectedJourney": "Apply to the Creator Programme; reviewer checks the applicant's profiles",
+  "layer": [
+   "backend-api"
+  ],
+  "severity": "P3",
+  "confidence": "CONFIRMED",
+  "verificationStatus": "RUNTIME VERIFIED (pydantic model of main, #11, #15)",
+  "paths": [
+   "backend/app/domains/creators/router.py"
+  ],
+  "lineNumbers": [
+   {
+    "path": "backend/app/domains/creators/router.py",
+    "start": 40,
+    "end": 62
+   }
+  ],
+  "symbol": [
+   "_HANDLE",
+   "ApplicationCreate._normalise"
+  ],
+  "expectedBehaviour": "instagram_handle accepts only Instagram names/links and x_handle only X/Twitter ones, with each platform's name rules.",
+  "observedBehaviour": "One shared pattern allows instagram.com, x.com and twitter.com links in both fields; _normalise keeps only the last path segment. Corpus: instagram_handle 'https://x.com/asha_r' accepted and stored as 'asha_r'; x_handle 'https://instagram.com/asha' stored as 'asha'; '.asha', 'asha.', '@a..b' and 16 to 30-character X names accepted. 19 values the Android form rejects are accepted by main/#11/#15.",
+  "rootCause": "Single permissive regex for both fields.",
+  "userImpact": "A reviewer may look up the wrong account on the wrong platform; Android users are not affected because the form is stricter.",
+  "technicalImpact": "Unvalidated data for non-Android clients.",
+  "dataIntegrityImpact": "Low: wrong platform attribution of a username.",
+  "performanceImpact": "None.",
+  "infraCostImpact": "None.",
+  "dependencies": [
+   "NEW-F-001"
+  ],
+  "recommendedResolution": "Per-field patterns (as in b9abaf9) in a new contract version, decided together with NEW-F-001.",
+  "alternativeResolution": "Store the full URL as given.",
+  "recommendedOwner": "Backend + contract owner",
+  "regressionTests": [
+   "Cross-platform links rejected per field"
+  ],
+  "acceptanceCriteria": "Per-field validation pinned by tests.",
+  "complexity": "XS",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "differs_if_b9abaf9_backend_used": true,
+  "notes": "b9abaf9 already has per-field patterns (0 backend-only acceptances in the corpus)."
+ }
+]

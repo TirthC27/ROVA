@@ -1,0 +1,13 @@
+captured 144 errors 0
+.{"ts": "2026-12-31T20:35:55+0000", "level": "WARNING", "logger": "rova.db", "msg": "slow_statement", "duration_ms": 863.8, "error_code": "TRUNCATE public.data_sources, public.places, public.plan_provider_products, public.purchases, public.points_ledger, public.audit_events, public.idempotency_keys, public.jobs, public.used_id_tokens, public.auth_identities, public.users, public.auth_sessions, public.creator_applications, public.notifi"}
+{"documentedVersion": "0.13.0", "generatedVersion": "0.13.0", "differences": []}
+{'operation': 'getWishlist', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'listMyFootprints', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'listNotifications', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'getCommunityFootprints', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'getLocalAwareness', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'listDestinations', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+{'operation': 'search', 'page1Status': 200, 'page1Items': 1, 'nextCursorPresent': True, 'page2Status': 200, 'page2Code': None, 'page2Items': 1}
+.{"ts": "2026-12-31T20:35:57+0000", "level": "WARNING", "logger": "rova.db", "msg": "slow_statement", "duration_ms": 701.4, "error_code": "TRUNCATE public.data_sources, public.places, public.plan_provider_products, public.audit_events, public.idempotency_keys, public.used_id_tokens, public.auth_identities, public.creator_applications, public.support_requests, public.service_api_keys, public.user_consents, public.map_regions, public.pus"}
+
+2 passed in 12.90s

@@ -1,0 +1,290 @@
+{
+ "snapshotSha": "68cbe7066c9447a27caf8f0f661b6d67c69d3500",
+ "label": "pr15",
+ "ranAtUtc": "2026-12-31T20:47:11.462746+00:00",
+ "probes": {
+  "P-CG": {
+   "grant_A": {
+    "status": "granted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "consent_generation": 1
+   },
+   "grant_W": {
+    "status": "granted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "consent_generation": 1
+   },
+   "withdraw_W": {
+    "status": "revoked",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "consent_generation": 2
+   },
+   "regrant_W": {
+    "status": "granted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "consent_generation": 2
+   },
+   "auth_after_regrant_W": {
+    "status": "granted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "consent_generation": 2
+   },
+   "event_A_without_field": {
+    "status": "accepted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "consent_generation": 1
+   },
+   "event_W_without_field_after_regrant": {
+    "status": "stale",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "consent_generation": 2
+   },
+   "event_W_with_current_generation": {
+    "status": "accepted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "consent_generation": 2
+   },
+   "presence_count_d4": {
+    "status": "insufficient_data",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   }
+  },
+  "P-1001": {
+   "create_footprint": {
+    "status": 201,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "wishlist_put": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "footprints_before": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "next_cursor": false,
+    "items": 1
+   },
+   "wishlist_before": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "next_cursor": false,
+    "items": 1
+   },
+   "deactivate": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "footprints_after": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   },
+   "wishlist_after": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "next_cursor": false,
+    "items": 1
+   }
+  },
+  "P-1013": {
+   "search": {
+    "status": 400,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "invalid_cursor"
+   },
+   "destinations": {
+    "status": 400,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "invalid_cursor"
+   },
+   "community_footprints": {
+    "status": 400,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "invalid_cursor"
+   },
+   "wishlist": {
+    "status": 400,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "invalid_cursor"
+   },
+   "notifications": {
+    "status": 400,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "invalid_cursor"
+   },
+   "search_negative_offset": {
+    "status": 400,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "invalid_cursor"
+   }
+  },
+  "P-1014": {
+   "la_unknown_destination": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   },
+   "admin_patch_null_hidden_gem": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   },
+   "admin_grant_unknown_user": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   }
+  },
+  "P-1012": {
+   "matchingPerTrial": 5,
+   "limit": 2,
+   "trials": [
+    {
+     "word": "zephyr",
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "returned": 5,
+     "unique": 5,
+     "allFiveReturned": true,
+     "nearestFirst": true
+    },
+    {
+     "word": "quokka",
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "returned": 5,
+     "unique": 4,
+     "allFiveReturned": false,
+     "nearestFirst": true
+    },
+    {
+     "word": "marimba",
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "returned": 5,
+     "unique": 4,
+     "allFiveReturned": false,
+     "nearestFirst": true
+    },
+    {
+     "word": "tundra",
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "returned": 5,
+     "unique": 4,
+     "allFiveReturned": false,
+     "nearestFirst": true
+    },
+    {
+     "word": "saffron",
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "returned": 5,
+     "unique": 4,
+     "allFiveReturned": false,
+     "nearestFirst": true
+    }
+   ],
+   "trialsWithDuplicatesOrMissing": 4,
+   "trialsNearestNotFirst": 0
+  },
+  "P-528": {
+   "q80": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "next_cursor": false,
+    "items": 0
+   },
+   "q81": {
+    "status": 422,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "validation_failed",
+    "field_errors": [
+     [
+      "q",
+      "string_too_long"
+     ]
+    ]
+   }
+  },
+  "P-1019": {
+   "first_refresh": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "replayed_refresh": {
+    "status": 401,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "refresh_token_reused"
+   },
+   "me_with_first_successor": {
+    "status": 401,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "session_revoked"
+   }
+  }
+ },
+ "harnessErrors": []
+}

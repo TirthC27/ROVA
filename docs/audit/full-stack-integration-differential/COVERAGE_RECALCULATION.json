@@ -1,0 +1,693 @@
+{
+ "workflow": "ROVA_FULL_STACK_DIFFERENTIAL_AUDIT",
+ "step": "revalidation (round 0)",
+ "generated": "2027-01-01",
+ "method": "Start from the baseline MASTER_FEATURE_MATRIX.json rows (21b66d1); apply only the cell changes listed in cellChanges, each with evidence; recompute every figure with the baseline formulas (K/model.py, COUNTS.json). The script first reproduces the published baseline values (7/35, 18/32, 29/30, 34/35, connectedInCode 3, wiredAllLayers 26, uiOnly 4, launchBackendMissing 1) and stops if any differs.",
+ "baselines": {
+  "baseline_21b66d1": "published baseline audit",
+  "baseline_a": "Android main 63bcb0e + backend main (0.11.0)",
+  "baseline_b": "Android main 63bcb0e + backend 68cbe70 (0.14.0)"
+ },
+ "launchFeatures": 35,
+ "hiddenGems": "FEAT-011 UNDER DEVELOPMENT - INTENTIONALLY DEFERRED; excluded from every denominator.",
+ "dimensions": [
+  {
+   "dimension": "Frontend implementation",
+   "formula": "launch features (launchScope == LAUNCH; Hidden Gems FEAT-011 is DEFERRED and debug FEAT-022 NOT_APPLICABLE, so both excluded) with androidUiStatus == IMPLEMENTED and androidBusinessLogicStatus == IMPLEMENTED and androidApiClientStatus in {IMPLEMENTED, NOT_APPLICABLE} / launch features with androidUiStatus != NOT_APPLICABLE",
+   "baseline_21b66d1": {
+    "numerator": 7,
+    "denominator": 35,
+    "percent": 20
+   },
+   "baseline_a": {
+    "numerator": 8,
+    "denominator": 35,
+    "percent": 23
+   },
+   "baseline_b": {
+    "numerator": 7,
+    "denominator": 35,
+    "percent": 20
+   },
+   "numerator_rows": {
+    "baseline_21b66d1": [
+     "FEAT-002",
+     "FEAT-007",
+     "FEAT-014",
+     "FEAT-2007",
+     "FEAT-2015",
+     "FEAT-2016",
+     "FEAT-2018"
+    ],
+    "baseline_a": [
+     "FEAT-002",
+     "FEAT-007",
+     "FEAT-014",
+     "FEAT-2007",
+     "FEAT-2014",
+     "FEAT-2015",
+     "FEAT-2016",
+     "FEAT-2018"
+    ],
+    "baseline_b": [
+     "FEAT-002",
+     "FEAT-007",
+     "FEAT-014",
+     "FEAT-2014",
+     "FEAT-2015",
+     "FEAT-2016",
+     "FEAT-2018"
+    ]
+   },
+   "denominator_rows": [
+    "FEAT-001",
+    "FEAT-002",
+    "FEAT-003",
+    "FEAT-004",
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-007",
+    "FEAT-008",
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-012",
+    "FEAT-013",
+    "FEAT-014",
+    "FEAT-015",
+    "FEAT-016",
+    "FEAT-017",
+    "FEAT-018",
+    "FEAT-019",
+    "FEAT-020",
+    "FEAT-021",
+    "FEAT-2000",
+    "FEAT-2001",
+    "FEAT-2002",
+    "FEAT-2003",
+    "FEAT-2004",
+    "FEAT-2005",
+    "FEAT-2006",
+    "FEAT-2007",
+    "FEAT-2008",
+    "FEAT-2009",
+    "FEAT-2014",
+    "FEAT-2015",
+    "FEAT-2016",
+    "FEAT-2017",
+    "FEAT-2018"
+   ],
+   "limits": "Static (no Android SDK). PARTIAL counts as not complete. A: +FEAT-2014. B: +FEAT-2014, -FEAT-2007 (API client PARTIAL without consent_generation)."
+  },
+  {
+   "dimension": "Backend capability",
+   "formula": "launch features with backendEndpointStatus == IMPLEMENTED and backendBusinessLogicStatus == IMPLEMENTED / launch features with backendEndpointStatus != NOT_APPLICABLE",
+   "baseline_21b66d1": {
+    "numerator": 18,
+    "denominator": 32,
+    "percent": 56
+   },
+   "baseline_a": {
+    "numerator": 18,
+    "denominator": 32,
+    "percent": 56
+   },
+   "baseline_b": {
+    "numerator": 18,
+    "denominator": 32,
+    "percent": 56
+   },
+   "numerator_rows": {
+    "baseline_21b66d1": [
+     "FEAT-001",
+     "FEAT-003",
+     "FEAT-004",
+     "FEAT-005",
+     "FEAT-007",
+     "FEAT-009",
+     "FEAT-012",
+     "FEAT-014",
+     "FEAT-017",
+     "FEAT-019",
+     "FEAT-020",
+     "FEAT-021",
+     "FEAT-2000",
+     "FEAT-2003",
+     "FEAT-2007",
+     "FEAT-2009",
+     "FEAT-2015",
+     "FEAT-2017"
+    ],
+    "baseline_a": [
+     "FEAT-001",
+     "FEAT-003",
+     "FEAT-004",
+     "FEAT-005",
+     "FEAT-007",
+     "FEAT-009",
+     "FEAT-012",
+     "FEAT-014",
+     "FEAT-017",
+     "FEAT-019",
+     "FEAT-020",
+     "FEAT-021",
+     "FEAT-2000",
+     "FEAT-2003",
+     "FEAT-2007",
+     "FEAT-2009",
+     "FEAT-2015",
+     "FEAT-2017"
+    ],
+    "baseline_b": [
+     "FEAT-001",
+     "FEAT-003",
+     "FEAT-004",
+     "FEAT-005",
+     "FEAT-007",
+     "FEAT-009",
+     "FEAT-012",
+     "FEAT-014",
+     "FEAT-017",
+     "FEAT-019",
+     "FEAT-020",
+     "FEAT-021",
+     "FEAT-2000",
+     "FEAT-2003",
+     "FEAT-2007",
+     "FEAT-2009",
+     "FEAT-2015",
+     "FEAT-2017"
+    ]
+   },
+   "denominator_rows": [
+    "FEAT-001",
+    "FEAT-003",
+    "FEAT-004",
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-007",
+    "FEAT-008",
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-012",
+    "FEAT-013",
+    "FEAT-014",
+    "FEAT-015",
+    "FEAT-016",
+    "FEAT-017",
+    "FEAT-018",
+    "FEAT-019",
+    "FEAT-020",
+    "FEAT-021",
+    "FEAT-2000",
+    "FEAT-2001",
+    "FEAT-2002",
+    "FEAT-2003",
+    "FEAT-2004",
+    "FEAT-2005",
+    "FEAT-2006",
+    "FEAT-2007",
+    "FEAT-2008",
+    "FEAT-2009",
+    "FEAT-2015",
+    "FEAT-2017",
+    "FEAT-2018"
+   ],
+   "limits": "Backend main is byte-identical to 21b66d1, so A equals the baseline. In B, FEAT-015 and FEAT-2008 move from BROKEN to PARTIAL, which does not change the count. Server runtime probes on main and #11-#15 (B, C, D, E, F)."
+  },
+  {
+   "dimension": "API contract compatibility (operations)",
+   "formula": "Android Retrofit operations with endpoint status COMPATIBLE / compared operations (78) minus the Hidden Gems operation (GET /api/v1/explore/hidden-gems, COMPATIBLE in every ref) = 77",
+   "baseline_21b66d1": {
+    "numerator": 47,
+    "denominator": 77,
+    "percent": 61
+   },
+   "baseline_a": {
+    "numerator": 47,
+    "denominator": 77,
+    "percent": 61
+   },
+   "baseline_b": {
+    "numerator": 51,
+    "denominator": 77,
+    "percent": 66
+   },
+   "endpoint_status_counts": {
+    "baseline_21b66d1": {
+     "COMPATIBLE": 48,
+     "COMPATIBLE_WITH_SEMANTIC_ISSUES": 26,
+     "COMPATIBLE_PAGE_1_ONLY": 4,
+     "INCOMPATIBLE": 0
+    },
+    "baseline_a": {
+     "COMPATIBLE_WITH_SEMANTIC_ISSUES": 26,
+     "COMPATIBLE": 48,
+     "COMPATIBLE_PAGE_1_ONLY": 4
+    },
+    "baseline_b": {
+     "COMPATIBLE_WITH_SEMANTIC_ISSUES": 26,
+     "COMPATIBLE": 52
+    }
+   },
+   "limits": "Source: investigations/C/api_compatibility_matrix.json (real backend serializers on disposable PostgreSQL, real Android DTOs compiled on plain JVM). Structural compatibility is 78 of 78 on every ref. In B, 4 page-1-only operations are fixed and 4 operations lose the CONTRACT-2710 issue (PR #11), while POST /crowds/presence and GET /me/location-authorization gain CONTRACT-C-01."
+  },
+  {
+   "dimension": "API contract compatibility (field records, supporting figure)",
+   "formula": "field records = properties in the union of component schemas reachable from the 78 Android operations' request bodies and 2xx JSON responses (plus ErrorResponse, FieldError) and the compiled Android descriptors, joined by wire name",
+   "baseline_21b66d1": {
+    "records": 705,
+    "structurallyCompatible": 705,
+    "semanticMismatch": 19
+   },
+   "baseline_a": {
+    "records": 705,
+    "structurallyCompatible": 705,
+    "semanticMismatch": 19,
+    "changedVsBaseline": 0
+   },
+   "baseline_b": {
+    "records": 709,
+    "structurallyCompatible": 705,
+    "backendOnlyFields": 4,
+    "semanticMismatch": 19
+   },
+   "limits": "The baseline 705-field assessment still describes Baseline A exactly (0 added, removed or changed; Android descriptors identical to 21b66d1). Baseline B adds 4 backend-only fields that the 63bcb0e app ignores."
+  },
+  {
+   "dimension": "Database support",
+   "formula": "launch features with databaseSupportStatus == IMPLEMENTED / launch features with databaseSupportStatus != NOT_APPLICABLE",
+   "baseline_21b66d1": {
+    "numerator": 29,
+    "denominator": 30,
+    "percent": 97
+   },
+   "baseline_a": {
+    "numerator": 29,
+    "denominator": 30,
+    "percent": 97
+   },
+   "baseline_b": {
+    "numerator": 29,
+    "denominator": 30,
+    "percent": 97
+   },
+   "numerator_rows": {
+    "baseline_a": [
+     "FEAT-001",
+     "FEAT-003",
+     "FEAT-004",
+     "FEAT-005",
+     "FEAT-006",
+     "FEAT-007",
+     "FEAT-008",
+     "FEAT-009",
+     "FEAT-010",
+     "FEAT-012",
+     "FEAT-013",
+     "FEAT-015",
+     "FEAT-016",
+     "FEAT-017",
+     "FEAT-018",
+     "FEAT-019",
+     "FEAT-020",
+     "FEAT-021",
+     "FEAT-2000",
+     "FEAT-2001",
+     "FEAT-2003",
+     "FEAT-2004",
+     "FEAT-2005",
+     "FEAT-2006",
+     "FEAT-2007",
+     "FEAT-2009",
+     "FEAT-2015",
+     "FEAT-2017",
+     "FEAT-2018"
+    ]
+   },
+   "denominator_rows": [
+    "FEAT-001",
+    "FEAT-003",
+    "FEAT-004",
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-007",
+    "FEAT-008",
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-012",
+    "FEAT-013",
+    "FEAT-014",
+    "FEAT-015",
+    "FEAT-016",
+    "FEAT-017",
+    "FEAT-018",
+    "FEAT-019",
+    "FEAT-020",
+    "FEAT-021",
+    "FEAT-2000",
+    "FEAT-2001",
+    "FEAT-2003",
+    "FEAT-2004",
+    "FEAT-2005",
+    "FEAT-2006",
+    "FEAT-2007",
+    "FEAT-2009",
+    "FEAT-2015",
+    "FEAT-2017",
+    "FEAT-2018"
+   ],
+   "limits": "FEAT-014 stays PARTIAL (no profile fields, FINDING-1502). The stack adds only user_consents.generation, trigger_counters, besttime_venues.week_hours and one index (D). Excludes profiles/posts (not approved scope)."
+  },
+  {
+   "dimension": "Content readiness (fresh live database)",
+   "formula": "content dependencies present / 20 (DEP-3000..3020 minus DEP-3017 Hidden Gems curation)",
+   "baseline_21b66d1": {
+    "numerator": 2,
+    "denominator": 20,
+    "percent": 10
+   },
+   "baseline_a": {
+    "numerator": 2,
+    "denominator": 20,
+    "percent": 10
+   },
+   "baseline_b": {
+    "numerator": 2,
+    "denominator": 20,
+    "percent": 10
+   },
+   "numerator_rows": {
+    "baseline_a": [
+     "DEP-3018",
+     "DEP-3019"
+    ],
+    "baseline_b": [
+     "DEP-3018",
+     "DEP-3019"
+    ]
+   },
+   "limits": "No content was seeded or loaded. D: a fresh database has 0 destinations, places, data sources, users and timezone areas on main, #14 and #15. DEP-3016 (Terms, Privacy, consent version) is partly met: the Terms and Privacy pages are published outside the repository, but consent still records 'pending-b13', so it stays missing. DEP-3014 (creator terms) still missing."
+  },
+  {
+   "dimension": "Content readiness (catalogue restored)",
+   "formula": "content dependencies present or derived / 20",
+   "baseline_21b66d1": {
+    "numerator": 5,
+    "denominator": 20,
+    "percent": 25
+   },
+   "baseline_a": {
+    "numerator": 5,
+    "denominator": 20,
+    "percent": 25
+   },
+   "baseline_b": {
+    "numerator": 5,
+    "denominator": 20,
+    "percent": 25
+   },
+   "numerator_rows": {
+    "baseline_a": [
+     "DEP-3000",
+     "DEP-3001",
+     "DEP-3018",
+     "DEP-3019",
+     "DEP-3020"
+    ]
+   },
+   "limits": "Based on the baseline's committed catalogue reports; the canonical dump restore is BLOCKED (private repository), as in the baseline."
+  },
+  {
+   "dimension": "End-to-end verification",
+   "formula": "launch section-17 journeys verified end to end (Android UI through backend and back on a device or emulator) / launch section-17 journeys",
+   "baseline_21b66d1": {
+    "numerator": 0,
+    "denominator": 21,
+    "percent": 0
+   },
+   "baseline_a": {
+    "numerator": 0,
+    "denominator": 21,
+    "percent": 0
+   },
+   "baseline_b": {
+    "numerator": 0,
+    "denominator": 21,
+    "percent": 0
+   },
+   "limits": "No Android SDK, emulator or device in this sandbox (rechecked by A, C, E). Server plus Android network-layer runs exist (C harness G reproduced 35 of 37 live checks on main and pr15), which is partial evidence only."
+  },
+  {
+   "dimension": "Automated test coverage (presence of tests)",
+   "formula": "launch features with at least one mapped repository test module or file / launch features",
+   "baseline_21b66d1": {
+    "numerator": 34,
+    "denominator": 35,
+    "percent": 97
+   },
+   "baseline_a": {
+    "numerator": 34,
+    "denominator": 35,
+    "percent": 97
+   },
+   "baseline_b": {
+    "numerator": 34,
+    "denominator": 35,
+    "percent": 97
+   },
+   "missing_rows": [
+    "FEAT-2014"
+   ],
+   "supporting_counts": {
+    "androidTestAnnotations_unitSourceSets": {
+     "baseline_21b66d1": 796,
+     "63bcb0e": 967,
+     "63bcb0e_excluding_app": 952
+    },
+    "androidTestAnnotations_androidTest": {
+     "baseline_21b66d1": 13,
+     "63bcb0e": 21
+    },
+    "ownerReportedExecutedUnitTests": "1,001 tests, 0 failures, 8 skipped, excluding :app (external evidence, not reproduced)",
+    "executedInThisDifferentialAudit": "A: 79 existing tests of :core:model, :core:common, :core:network on plain JVM (pass); C/B: 59 :core:network repository tests plus the baseline Kotlin DTO harness (62 tests) on main and merged trees; no :app or feature module test ran"
+   },
+   "limits": "Presence of tests, not line or branch coverage. FEAT-2014 still has no test (no test references LegalLinks). The 967 annotation count uses the baseline formula (@Test under src/test, src/testDebug, src/testDemo of android/app, core/*, feature/*); executed counts can exceed annotations when Gradle runs a module per variant."
+  }
+ ],
+ "otherMatrixFigures": {
+  "overallIntegrationStatus_launchFeatures": {
+   "baseline_21b66d1": {
+    "PARTIALLY INTEGRATED": 14,
+    "IMPLEMENTED BUT UNVERIFIED": 4,
+    "EXTERNAL DEPENDENCY BLOCKED": 4,
+    "BROKEN INTEGRATION": 7,
+    "CONTENT MISSING": 1,
+    "FRONTEND MISSING": 5
+   },
+   "baseline_a": {
+    "PARTIALLY INTEGRATED": 14,
+    "IMPLEMENTED BUT UNVERIFIED": 5,
+    "EXTERNAL DEPENDENCY BLOCKED": 4,
+    "BROKEN INTEGRATION": 7,
+    "CONTENT MISSING": 1,
+    "FRONTEND MISSING": 4
+   },
+   "baseline_b": {
+    "PARTIALLY INTEGRATED": 16,
+    "IMPLEMENTED BUT UNVERIFIED": 5,
+    "EXTERNAL DEPENDENCY BLOCKED": 4,
+    "BROKEN INTEGRATION": 5,
+    "CONTENT MISSING": 1,
+    "FRONTEND MISSING": 4
+   },
+   "formula": "count of launch features (35) per overallIntegrationStatus"
+  },
+  "connectedInCode": {
+   "formula": "launch features with all six Android/backend/DB component statuses IMPLEMENTED (code, not runtime verified)",
+   "baseline_21b66d1": [
+    "FEAT-007",
+    "FEAT-2007",
+    "FEAT-2015"
+   ],
+   "baseline_a": [
+    "FEAT-007",
+    "FEAT-2007",
+    "FEAT-2015"
+   ],
+   "baseline_b": [
+    "FEAT-007",
+    "FEAT-2015"
+   ]
+  },
+  "wiredAllLayers": {
+   "formula": "launch features where none of the six Android/backend/DB statuses is MISSING or NOT_APPLICABLE",
+   "baseline_21b66d1": 26,
+   "baseline_a": 26,
+   "baseline_b": 26
+  },
+  "uiOnly": {
+   "formula": "launch features with Android UI present (not MISSING/NOT_APPLICABLE) and Android business logic MISSING",
+   "baseline_21b66d1": [
+    "FEAT-013",
+    "FEAT-019",
+    "FEAT-2006",
+    "FEAT-2014"
+   ],
+   "baseline_a": [
+    "FEAT-013",
+    "FEAT-019",
+    "FEAT-2006"
+   ],
+   "baseline_b": [
+    "FEAT-013",
+    "FEAT-019",
+    "FEAT-2006"
+   ]
+  },
+  "launchBackendMissing": {
+   "formula": "launch features with backendEndpointStatus or backendBusinessLogicStatus MISSING",
+   "baseline_21b66d1": [
+    "FEAT-2002"
+   ],
+   "baseline_a": [
+    "FEAT-2002"
+   ],
+   "baseline_b": [
+    "FEAT-2002"
+   ]
+  },
+  "missingFrontendIntegrations": {
+   "formula": "Android Retrofit operations with no production caller (baseline: 01-frontend/API_REQUIREMENTS.json declaredButNotReached)",
+   "baseline_21b66d1": 13,
+   "baseline_a": 12,
+   "baseline_b": 12,
+   "changed": "GET /api/v1/media/{media_id} is now reached (OwnerMediaFetcherFactory, ContributionMedia.kt:247). The other 12 have no feature or app caller of their repository method on 63bcb0e (git grep, this step); Services.kt is unchanged since 21b66d1.",
+   "still_unreached": [
+    "DELETE /api/v1/devices/push-token",
+    "GET /api/v1/creators/applications",
+    "GET /api/v1/crowds/heatmap",
+    "GET /api/v1/crowds/typical-week",
+    "GET /api/v1/destinations/{destination_id}/boundary",
+    "GET /api/v1/footprints/community/summary",
+    "GET /api/v1/maps/files/{token}",
+    "GET /api/v1/maps/terrain/manifest",
+    "GET /api/v1/me/preferences",
+    "POST /api/v1/creators/referrals",
+    "POST /api/v1/footprints/{footprint_id}/flags",
+    "PUT /api/v1/devices/push-token"
+   ]
+  }
+ },
+ "cellChanges": {
+  "baseline_a": [
+   {
+    "feature": "FEAT-005",
+    "column": "cacheCompatibility",
+    "from": "PARTIAL",
+    "to": "IMPLEMENTED",
+    "evidence": "Investigation A: Explore reads are cache-first with server-given validity (CachedReads.stream, DeviceAreaMemo) on 63bcb0e."
+   },
+   {
+    "feature": "FEAT-2014",
+    "column": "androidUiStatus",
+    "from": "PARTIAL",
+    "to": "IMPLEMENTED",
+    "evidence": "Investigation A and this step: Terms, Privacy, Refunds, Community guidelines and Contact open from sign-in and Settings (LegalLinks.kt; FINDING-502 resolved)."
+   },
+   {
+    "feature": "FEAT-2014",
+    "column": "androidBusinessLogicStatus",
+    "from": "MISSING",
+    "to": "IMPLEMENTED",
+    "evidence": "Same: link handlers exist (openUri)."
+   },
+   {
+    "feature": "FEAT-2014",
+    "column": "requiredContentAvailability",
+    "from": "MISSING",
+    "to": "AVAILABLE",
+    "evidence": "Published pages reachable at https://its-rova.app on 2027-01-01 (A TEST-A-05, re-fetched here); sources are not in the repository."
+   },
+   {
+    "feature": "FEAT-2014",
+    "column": "overallIntegrationStatus",
+    "from": "FRONTEND MISSING",
+    "to": "IMPLEMENTED BUT UNVERIFIED",
+    "evidence": "UI, logic and content present; no device run, so not verified."
+   }
+  ],
+  "baseline_b_additional": [
+   {
+    "feature": "FEAT-2007",
+    "column": "androidApiClientStatus",
+    "from": "IMPLEMENTED",
+    "to": "PARTIAL",
+    "evidence": "Investigation A/C: Android main sends no consent_generation; 0.12.0+ answers 'stale' after a withdrawal and re-grant (FINDING-7004)."
+   },
+   {
+    "feature": "FEAT-2007",
+    "column": "apiContractCompatibility",
+    "from": "COMPATIBLE",
+    "to": "SEMANTIC_ISSUES",
+    "evidence": "C matrix: POST /crowds/presence and GET /me/location-authorization are COMPATIBLE_WITH_SEMANTIC_ISSUES on pr15 (CONTRACT-C-01)."
+   },
+   {
+    "feature": "FEAT-015",
+    "column": "backendBusinessLogicStatus",
+    "from": "BROKEN",
+    "to": "PARTIAL",
+    "evidence": "PR #11 fixes cursor page 2 (FINDING-1000, B probes p01-p04); dead-row saves (FINDING-1508) remain."
+   },
+   {
+    "feature": "FEAT-015",
+    "column": "apiContractCompatibility",
+    "from": "PAGE_1_ONLY",
+    "to": "SEMANTIC_ISSUES",
+    "evidence": "C matrix: GET /wishlist COMPATIBLE_PAGE_1_ONLY on main -> COMPATIBLE_WITH_SEMANTIC_ISSUES on pr15."
+   },
+   {
+    "feature": "FEAT-015",
+    "column": "overallIntegrationStatus",
+    "from": "BROKEN INTEGRATION",
+    "to": "PARTIALLY INTEGRATED",
+    "evidence": "The page-2 failure that made it broken is fixed; FINDING-516, 517, 1508, 4516 remain."
+   },
+   {
+    "feature": "FEAT-016",
+    "column": "apiContractCompatibility",
+    "from": "PAGE_1_ONLY",
+    "to": "COMPATIBLE",
+    "evidence": "C matrix: GET /notifications COMPATIBLE on pr15; the other inbox and preference operations are COMPATIBLE."
+   },
+   {
+    "feature": "FEAT-016",
+    "column": "overallIntegrationStatus",
+    "from": "BROKEN INTEGRATION",
+    "to": "PARTIALLY INTEGRATED",
+    "evidence": "Inbox pages load on #11+; push delivery stays missing (additional status FRONTEND MISSING kept, FINDING-505)."
+   },
+   {
+    "feature": "FEAT-010",
+    "column": "apiContractCompatibility",
+    "from": "PAGE_1_ONLY",
+    "to": "SEMANTIC_ISSUES",
+    "evidence": "C matrix: GET /footprints COMPATIBLE_PAGE_1_ONLY on main -> COMPATIBLE_WITH_SEMANTIC_ISSUES on pr15. Backend logic stays BROKEN (FINDING-1001) and overall stays BROKEN INTEGRATION."
+   },
+   {
+    "feature": "FEAT-2008",
+    "column": "backendBusinessLogicStatus",
+    "from": "BROKEN",
+    "to": "PARTIAL",
+    "evidence": "Cursor pagination (FINDING-1000) and database-outage mapping (FINDING-4511) fixed by PR #11; search paging (FINDING-1012) still repeats results."
+   },
+   {
+    "feature": "FEAT-2008",
+    "column": "apiContractCompatibility",
+    "from": "PAGE_1_ONLY",
+    "to": "COMPATIBLE",
+    "evidence": "The four page-1-only operations are COMPATIBLE or semantic for other reasons on pr15; none is page-1-only."
+   }
+  ]
+ },
+ "noArbitraryReadinessPercentage": "No overall readiness percentage is reported; unknown is not counted as working."
+}

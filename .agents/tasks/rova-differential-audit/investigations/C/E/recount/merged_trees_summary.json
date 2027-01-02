@@ -1,0 +1,194 @@
+{
+ "pr11": {
+  "descriptorClassChanges": [
+   {
+    "class": "LocationAuthorization",
+    "added": [
+     "consent_generation"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   {
+    "class": "PresenceEventIn",
+    "added": [
+     "consent_generation"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   {
+    "class": "PresenceEventResult",
+    "added": [
+     "consent_generation"
+    ],
+    "removed": [],
+    "changed": []
+   }
+  ],
+  "operationsIdentical": true,
+  "recordsVsOwnBackend": {
+   "records": 708,
+   "status": {
+    "COMPATIBLE": 708
+   },
+   "nonCompatible": []
+  },
+  "decode": {
+   "main": {
+    "DECODED_AND_MAPPED": 95,
+    "ERROR_MAPPED": 35,
+    "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+    "NO_CONTENT_OK": 10,
+    "BINARY_OK": 2,
+    "NO_ANDROID_OPERATION": 1
+   },
+   "pr11": {
+    "DECODED_AND_MAPPED": 95,
+    "ERROR_MAPPED": 35,
+    "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+    "NO_CONTENT_OK": 10,
+    "BINARY_OK": 2,
+    "NO_ANDROID_OPERATION": 1
+   },
+   "pr15": {
+    "DECODED_AND_MAPPED": 95,
+    "ERROR_MAPPED": 35,
+    "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+    "NO_CONTENT_OK": 10,
+    "BINARY_OK": 2,
+    "NO_ANDROID_OPERATION": 1
+   }
+  }
+ },
+ "pr14": {
+  "descriptorClassChanges": [
+   {
+    "class": "LocationAuthorization",
+    "added": [
+     "consent_generation"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   {
+    "class": "PresenceEventIn",
+    "added": [
+     "consent_generation"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   {
+    "class": "PresenceEventResult",
+    "added": [
+     "consent_generation"
+    ],
+    "removed": [],
+    "changed": []
+   }
+  ],
+  "operationsIdentical": true,
+  "recordsVsOwnBackend": {
+   "records": 709,
+   "status": {
+    "COMPATIBLE": 708,
+    "BACKEND_ONLY_FIELD": 1
+   },
+   "nonCompatible": [
+    "QuietAlternative.primary_photo"
+   ]
+  },
+  "decode": {
+   "main": {
+    "DECODED_AND_MAPPED": 95,
+    "ERROR_MAPPED": 35,
+    "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+    "NO_CONTENT_OK": 10,
+    "BINARY_OK": 2,
+    "NO_ANDROID_OPERATION": 1
+   },
+   "pr11": {
+    "DECODED_AND_MAPPED": 95,
+    "ERROR_MAPPED": 35,
+    "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+    "NO_CONTENT_OK": 10,
+    "BINARY_OK": 2,
+    "NO_ANDROID_OPERATION": 1
+   },
+   "pr15": {
+    "DECODED_AND_MAPPED": 95,
+    "ERROR_MAPPED": 35,
+    "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+    "NO_CONTENT_OK": 10,
+    "BINARY_OK": 2,
+    "NO_ANDROID_OPERATION": 1
+   }
+  }
+ },
+ "pr15": {
+  "descriptorClassChanges": [
+   {
+    "class": "LocationAuthorization",
+    "added": [
+     "consent_generation"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   {
+    "class": "PresenceEventIn",
+    "added": [
+     "consent_generation"
+    ],
+    "removed": [],
+    "changed": []
+   },
+   {
+    "class": "PresenceEventResult",
+    "added": [
+     "consent_generation"
+    ],
+    "removed": [],
+    "changed": []
+   }
+  ],
+  "operationsIdentical": true,
+  "recordsVsOwnBackend": {
+   "records": 709,
+   "status": {
+    "COMPATIBLE": 708,
+    "BACKEND_ONLY_FIELD": 1
+   },
+   "nonCompatible": [
+    "QuietAlternative.primary_photo"
+   ]
+  },
+  "decode": {
+   "main": {
+    "DECODED_AND_MAPPED": 95,
+    "ERROR_MAPPED": 35,
+    "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+    "NO_CONTENT_OK": 10,
+    "BINARY_OK": 2,
+    "NO_ANDROID_OPERATION": 1
+   },
+   "pr11": {
+    "DECODED_AND_MAPPED": 95,
+    "ERROR_MAPPED": 35,
+    "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+    "NO_CONTENT_OK": 10,
+    "BINARY_OK": 2,
+    "NO_ANDROID_OPERATION": 1
+   },
+   "pr15": {
+    "DECODED_AND_MAPPED": 95,
+    "ERROR_MAPPED": 35,
+    "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+    "NO_CONTENT_OK": 10,
+    "BINARY_OK": 2,
+    "NO_ANDROID_OPERATION": 1
+   }
+  }
+ }
+}

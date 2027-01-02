@@ -1,0 +1,106 @@
+{
+ "main": {
+  "junit": {
+   "tests": 62,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failures": [],
+  "decode_outcomes": {
+   "DECODED_AND_MAPPED": 95,
+   "ERROR_MAPPED": 35,
+   "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+   "NO_CONTENT_OK": 10,
+   "BINARY_OK": 2,
+   "NO_ANDROID_OPERATION": 1
+  },
+  "decoded_captures": 144
+ },
+ "pr15": {
+  "junit": {
+   "tests": 62,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failures": [],
+  "decode_outcomes": {
+   "DECODED_AND_MAPPED": 95,
+   "ERROR_MAPPED": 35,
+   "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+   "NO_CONTENT_OK": 10,
+   "BINARY_OK": 2,
+   "NO_ANDROID_OPERATION": 1
+  },
+  "decoded_captures": 144
+ },
+ "merged11": {
+  "junit": {
+   "tests": 62,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  },
+  "failures": [],
+  "decode_outcomes": "not run (no captures for this backend ref)"
+ },
+ "merged14": {
+  "junit": {
+   "tests": 62,
+   "failures": 2,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failures": [
+   {
+    "class": "com.rova.core.network.contract.ContractConformanceTest",
+    "test": "pinnedContractIsCanonical060",
+    "message": "org.junit.ComparisonFailure: expected:<0.1[2].0> but was:<0.1[3].0>"
+   },
+   {
+    "class": "com.rova.core.network.contract.ContractConformanceTest",
+    "test": "requestAndResponseDtosMatchTheirSchemas",
+    "message": "java.lang.AssertionError: DTOs vs schemas, 1 problem(s):\n - QuietAlternative.primary_photo: schema property missing from DTO"
+   }
+  ],
+  "decode_outcomes": {
+   "DECODED_AND_MAPPED": 95,
+   "ERROR_MAPPED": 35,
+   "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+   "NO_CONTENT_OK": 10,
+   "BINARY_OK": 2,
+   "NO_ANDROID_OPERATION": 1
+  },
+  "decoded_captures": 144
+ },
+ "merged15": {
+  "junit": {
+   "tests": 62,
+   "failures": 2,
+   "errors": 0,
+   "skipped": 0
+  },
+  "failures": [
+   {
+    "class": "com.rova.core.network.contract.ContractConformanceTest",
+    "test": "pinnedContractIsCanonical060",
+    "message": "org.junit.ComparisonFailure: expected:<0.1[2].0> but was:<0.1[4].0>"
+   },
+   {
+    "class": "com.rova.core.network.contract.ContractConformanceTest",
+    "test": "requestAndResponseDtosMatchTheirSchemas",
+    "message": "java.lang.AssertionError: DTOs vs schemas, 1 problem(s):\n - QuietAlternative.primary_photo: schema property missing from DTO"
+   }
+  ],
+  "decode_outcomes": {
+   "DECODED_AND_MAPPED": 95,
+   "ERROR_MAPPED": 35,
+   "NOT_MODIFIED_HANDLED_BY_CONSUMER": 1,
+   "NO_CONTENT_OK": 10,
+   "BINARY_OK": 2,
+   "NO_ANDROID_OPERATION": 1
+  },
+  "decoded_captures": 144
+ }
+}

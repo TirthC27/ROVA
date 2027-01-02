@@ -1,0 +1,16 @@
+200 GET /api/v1/destinations/{destination_id} signed in gzip W/"13c6888e04f22f5d422a0e95f2b5b66f" private, max-age=300, must-revalidate 1425
+304 GET /api/v1/destinations/{destination_id} signed in; If-None-Match (the app never sends it) None W/"13c6888e04f22f5d422a0e95f2b5b66f" private, max-age=300, must-revalidate 0
+200 GET /api/v1/destinations/{destination_id} anonymous gzip W/"786edd67eacc487b9e79437dacfe4e34" private, max-age=300, must-revalidate 1425
+304 GET /api/v1/destinations/{destination_id} anonymous; If-None-Match (the app never sends it) None W/"786edd67eacc487b9e79437dacfe4e34" private, max-age=300, must-revalidate 0
+200 GET /api/v1/destinations/{destination_id}/boundary mapped None W/"7ef159c65b8de00fb1e56cbf735c30c4" public, max-age=3600 596
+200 GET /api/v1/explore lat/lon gzip None None 1361
+200 GET /api/v1/quiet-nearby by destination gzip None None 1246
+200 GET /api/v1/search  gzip None None 1103
+200 GET /api/v1/destinations  gzip None None 1230
+200 GET /api/v1/crowds/conditions  None None None 881
+200 GET /api/v1/wishlist empty None None None 74
+200 GET /api/v1/me  None None None 920
+errors []
+.{"ts": "2026-12-31T20:50:33+0000", "level": "WARNING", "logger": "rova.db", "msg": "slow_statement", "duration_ms": 1145.3, "error_code": "TRUNCATE public.data_sources, public.places, public.plan_provider_products, public.purchases, public.points_ledger, public.audit_events, public.idempotency_keys, public.jobs, public.used_id_tokens, public.auth_identities, public.users, public.auth_sessions, public.creator_applications, public.notifi"}
+
+1 passed in 8.17s

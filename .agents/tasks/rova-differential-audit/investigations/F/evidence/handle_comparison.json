@@ -1,0 +1,293 @@
+{
+ "main": {
+  "pairs": 52,
+  "agree": 31,
+  "android_accepts_backend_rejects": [
+   [
+    "instagram_handle",
+    " @asha "
+   ],
+   [
+    "x_handle",
+    " @asha "
+   ]
+  ],
+  "backend_accepts_android_rejects": [
+   [
+    "x_handle",
+    "@asha.travels"
+   ],
+   [
+    "x_handle",
+    "Asha.Travels"
+   ],
+   [
+    "x_handle",
+    "https://instagram.com/asha"
+   ],
+   [
+    "x_handle",
+    "https://www.instagram.com/asha/"
+   ],
+   [
+    "instagram_handle",
+    "https://x.com/asha_r"
+   ],
+   [
+    "instagram_handle",
+    "https://twitter.com/asha_r/"
+   ],
+   [
+    "instagram_handle",
+    "https://www.x.com/asha_r"
+   ],
+   [
+    "instagram_handle",
+    "https://x.com/asha.r"
+   ],
+   [
+    "x_handle",
+    "https://x.com/asha.r"
+   ],
+   [
+    "instagram_handle",
+    "@a..b"
+   ],
+   [
+    "x_handle",
+    "@a..b"
+   ],
+   [
+    "instagram_handle",
+    ".asha"
+   ],
+   [
+    "x_handle",
+    ".asha"
+   ],
+   [
+    "instagram_handle",
+    "asha."
+   ],
+   [
+    "x_handle",
+    "asha."
+   ],
+   [
+    "x_handle",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   [
+    "x_handle",
+    "abcdefghijklmnop"
+   ],
+   [
+    "x_handle",
+    "https://instagram.com/x.com"
+   ],
+   [
+    "x_handle",
+    "https://www.instagram.com/asha_r"
+   ]
+  ]
+ },
+ "pr11": {
+  "pairs": 52,
+  "agree": 31,
+  "android_accepts_backend_rejects": [
+   [
+    "instagram_handle",
+    " @asha "
+   ],
+   [
+    "x_handle",
+    " @asha "
+   ]
+  ],
+  "backend_accepts_android_rejects": [
+   [
+    "x_handle",
+    "@asha.travels"
+   ],
+   [
+    "x_handle",
+    "Asha.Travels"
+   ],
+   [
+    "x_handle",
+    "https://instagram.com/asha"
+   ],
+   [
+    "x_handle",
+    "https://www.instagram.com/asha/"
+   ],
+   [
+    "instagram_handle",
+    "https://x.com/asha_r"
+   ],
+   [
+    "instagram_handle",
+    "https://twitter.com/asha_r/"
+   ],
+   [
+    "instagram_handle",
+    "https://www.x.com/asha_r"
+   ],
+   [
+    "instagram_handle",
+    "https://x.com/asha.r"
+   ],
+   [
+    "x_handle",
+    "https://x.com/asha.r"
+   ],
+   [
+    "instagram_handle",
+    "@a..b"
+   ],
+   [
+    "x_handle",
+    "@a..b"
+   ],
+   [
+    "instagram_handle",
+    ".asha"
+   ],
+   [
+    "x_handle",
+    ".asha"
+   ],
+   [
+    "instagram_handle",
+    "asha."
+   ],
+   [
+    "x_handle",
+    "asha."
+   ],
+   [
+    "x_handle",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   [
+    "x_handle",
+    "abcdefghijklmnop"
+   ],
+   [
+    "x_handle",
+    "https://instagram.com/x.com"
+   ],
+   [
+    "x_handle",
+    "https://www.instagram.com/asha_r"
+   ]
+  ]
+ },
+ "pr15": {
+  "pairs": 52,
+  "agree": 31,
+  "android_accepts_backend_rejects": [
+   [
+    "instagram_handle",
+    " @asha "
+   ],
+   [
+    "x_handle",
+    " @asha "
+   ]
+  ],
+  "backend_accepts_android_rejects": [
+   [
+    "x_handle",
+    "@asha.travels"
+   ],
+   [
+    "x_handle",
+    "Asha.Travels"
+   ],
+   [
+    "x_handle",
+    "https://instagram.com/asha"
+   ],
+   [
+    "x_handle",
+    "https://www.instagram.com/asha/"
+   ],
+   [
+    "instagram_handle",
+    "https://x.com/asha_r"
+   ],
+   [
+    "instagram_handle",
+    "https://twitter.com/asha_r/"
+   ],
+   [
+    "instagram_handle",
+    "https://www.x.com/asha_r"
+   ],
+   [
+    "instagram_handle",
+    "https://x.com/asha.r"
+   ],
+   [
+    "x_handle",
+    "https://x.com/asha.r"
+   ],
+   [
+    "instagram_handle",
+    "@a..b"
+   ],
+   [
+    "x_handle",
+    "@a..b"
+   ],
+   [
+    "instagram_handle",
+    ".asha"
+   ],
+   [
+    "x_handle",
+    ".asha"
+   ],
+   [
+    "instagram_handle",
+    "asha."
+   ],
+   [
+    "x_handle",
+    "asha."
+   ],
+   [
+    "x_handle",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   [
+    "x_handle",
+    "abcdefghijklmnop"
+   ],
+   [
+    "x_handle",
+    "https://instagram.com/x.com"
+   ],
+   [
+    "x_handle",
+    "https://www.instagram.com/asha_r"
+   ]
+  ]
+ },
+ "snapshot": {
+  "pairs": 52,
+  "agree": 50,
+  "android_accepts_backend_rejects": [
+   [
+    "instagram_handle",
+    " @asha "
+   ],
+   [
+    "x_handle",
+    " @asha "
+   ]
+  ],
+  "backend_accepts_android_rejects": []
+ }
+}

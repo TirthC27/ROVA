@@ -1,0 +1,257 @@
+[
+ {
+  "check": "main_upgrade_head",
+  "rc": [
+   0,
+   ""
+  ],
+  "rev": "0013"
+ },
+ {
+  "check": "fixtures",
+  "destinations": 2,
+  "consents": 3,
+  "besttime_venues": 8
+ },
+ {
+  "check": "pr14_upgrade_from_0013_with_rows",
+  "rc": [
+   0,
+   ""
+  ],
+  "rev": "0016"
+ },
+ {
+  "check": "0014_generation_backfill",
+  "rows": [
+   [
+    "community_sharing",
+    true,
+    1
+   ],
+   [
+    "location",
+    true,
+    1
+   ],
+   [
+    "location",
+    false,
+    2
+   ]
+  ]
+ },
+ {
+  "check": "0015_trigger_counters",
+  "exists": true,
+  "pk": "PRIMARY KEY (subject_hash, window_start)"
+ },
+ {
+  "check": "0016_backfill_vs_python_twin",
+  "venues": 8,
+  "filled": 6,
+  "mismatches": [
+   {
+    "venue": "bt-half-values",
+    "first_diff_cells": [
+     0,
+     2,
+     24,
+     26,
+     48,
+     50
+    ],
+    "sql": [
+     1,
+     3,
+     1,
+     3,
+     1,
+     3
+    ],
+    "python": [
+     0,
+     2,
+     0,
+     2,
+     0,
+     2
+    ]
+   }
+  ],
+  "summary": {
+   "bt-all-null-day": [
+    168,
+    [
+     null,
+     null,
+     null
+    ]
+   ],
+   "bt-clamp": [
+    168,
+    [
+     0,
+     32767,
+     1
+    ]
+   ],
+   "bt-closed-hours": [
+    168,
+    [
+     -1,
+     -1,
+     -1
+    ]
+   ],
+   "bt-full": [
+    168,
+    [
+     0,
+     10,
+     20
+    ]
+   ],
+   "bt-half-values": [
+    168,
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "bt-null-week": null,
+   "bt-open24-nullhour": [
+    168,
+    [
+     null,
+     10,
+     20
+    ]
+   ],
+   "bt-six-days": null
+  }
+ },
+ {
+  "check": "0016_trigger_on_insert_update",
+  "null_week_updated": 168,
+  "inserted": 168,
+  "direct_write_overridden": 168
+ },
+ {
+  "check": "pr15_upgrade_from_pr14_0016_with_rows",
+  "rc": [
+   0,
+   ""
+  ],
+  "rev": "0017"
+ },
+ {
+  "check": "0017_index",
+  "valid": [
+   [
+    "ix_destinations_name_trgm_gist",
+    true,
+    "CREATE INDEX ix_destinations_name_trgm_gist ON public.destinations USING gist (((lower((name)::text) || ' '::text)) gist_trgm_ops (siglen='32'))"
+   ]
+  ]
+ },
+ {
+  "check": "pr15_alembic_check_after_stack_upgrade",
+  "rc": [
+   0,
+   ""
+  ]
+ },
+ {
+  "check": "0017_knn_plan_uses_gist",
+  "plan": [
+   "Limit  (cost=0.13..8.18 rows=2 width=20)",
+   "  ->  Index Scan using ix_destinations_name_trgm_gist on destinations  (cost=0.13..8.18 rows=2 width=20)",
+   "        Order By: ((lower((name)::text) || ' '::text) <-> 'synth'::text)"
+  ]
+ },
+ {
+  "check": "data_preserved_after_stack",
+  "destinations": 2,
+  "consents": 3,
+  "besttime": 9
+ },
+ {
+  "check": "0016_rerun_after_interrupt_pr14_code",
+  "rc": [
+   1,
+   "(Background on this error at: https://sqlalche.me/e/21/f405)"
+  ],
+  "rev": "0015",
+  "week_hours_filled": 8
+ },
+ {
+  "check": "0016_rerun_after_interrupt_pr15_code",
+  "rc": [
+   0,
+   ""
+  ],
+  "rev": "0016",
+  "week_hours_filled": 8
+ },
+ {
+  "check": "0017_rerun_after_invalid_index",
+  "rc": [
+   0,
+   ""
+  ],
+  "valid": true
+ },
+ {
+  "check": "pr15_downgrade_to_0013_with_rows",
+  "rc": [
+   0,
+   ""
+  ],
+  "rev": "0013",
+  "week_hours_col": 0,
+  "generation_col": 0,
+  "trigger_counters": false,
+  "functions_left": 0,
+  "gist_index": false,
+  "rows": [
+   2,
+   3,
+   9
+  ]
+ },
+ {
+  "check": "main_alembic_check_after_stack_downgrade",
+  "rc": [
+   0,
+   ""
+  ]
+ },
+ {
+  "check": "pr15_reupgrade_after_downgrade",
+  "rc": [
+   0,
+   ""
+  ],
+  "rev": "0017",
+  "generation": [
+   [
+    false,
+    2
+   ],
+   [
+    true,
+    1
+   ]
+  ]
+ },
+ {
+  "check": "pr15_downgrade_base_with_rows",
+  "rc": [
+   1,
+   "(Background on this error at: https://sqlalche.me/e/21/gkpj)"
+  ],
+  "rev": "0002"
+ }
+]

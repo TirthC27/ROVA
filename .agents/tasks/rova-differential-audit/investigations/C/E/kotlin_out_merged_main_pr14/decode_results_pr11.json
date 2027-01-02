@@ -1,0 +1,2752 @@
+[
+    {
+        "op": "GET /api/v1/environment",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getEnvironment",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "AppEnvironment"
+    },
+    {
+        "op": "POST /api/v1/auth/demo",
+        "note": "live mode",
+        "status": 404,
+        "androidOperation": "signInDemo",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "NotFound",
+        "errorType": "NotFound"
+    },
+    {
+        "op": "POST /api/v1/auth/google",
+        "note": "",
+        "status": 200,
+        "androidOperation": "signInWithGoogle",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "UserProfile"
+    },
+    {
+        "op": "POST /api/v1/auth/refresh",
+        "note": "",
+        "status": 200,
+        "androidOperation": "refreshSession",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "TokenPairDto"
+    },
+    {
+        "op": "POST /api/v1/auth/refresh",
+        "note": "reused refresh token",
+        "status": 401,
+        "androidOperation": "refreshSession",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "SessionExpired",
+        "errorType": "SessionExpired"
+    },
+    {
+        "op": "POST /api/v1/auth/logout",
+        "note": "",
+        "status": 401,
+        "androidOperation": "logout",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "SessionExpired",
+        "errorType": "SessionExpired"
+    },
+    {
+        "op": "POST /api/v1/auth/google",
+        "note": "invalid id token",
+        "status": 401,
+        "androidOperation": "signInWithGoogle",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Forbidden(code=invalid_id_token, message=The Google ID token is invalid., requestId=<id>)",
+        "errorType": "Forbidden"
+    },
+    {
+        "op": "POST /api/v1/auth/google",
+        "note": "missing body field",
+        "status": 422,
+        "androidOperation": "signInWithGoogle",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Request validation failed., fieldErrors={id_token=Field required}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/me",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getMe",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "UserProfile"
+    },
+    {
+        "op": "GET /api/v1/me",
+        "note": "no token",
+        "status": 401,
+        "androidOperation": "getMe",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "SessionExpired",
+        "errorType": "SessionExpired"
+    },
+    {
+        "op": "GET /api/v1/me",
+        "note": "expired access token",
+        "status": 401,
+        "androidOperation": "getMe",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "SessionExpired",
+        "errorType": "SessionExpired"
+    },
+    {
+        "op": "GET /api/v1/me",
+        "note": "invalid access token",
+        "status": 401,
+        "androidOperation": "getMe",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "SessionExpired",
+        "errorType": "SessionExpired"
+    },
+    {
+        "op": "PATCH /api/v1/me",
+        "note": "",
+        "status": 200,
+        "androidOperation": "updateMe",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "UserProfile"
+    },
+    {
+        "op": "GET /api/v1/me/preferences",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getPreferences",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "AccountPreferences"
+    },
+    {
+        "op": "PATCH /api/v1/me/preferences",
+        "note": "",
+        "status": 200,
+        "androidOperation": "updatePreferences",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "AccountPreferences"
+    },
+    {
+        "op": "PATCH /api/v1/me/preferences",
+        "note": "explicit null clears",
+        "status": 200,
+        "androidOperation": "updatePreferences",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "AccountPreferences"
+    },
+    {
+        "op": "PATCH /api/v1/me/preferences",
+        "note": "unknown enum value",
+        "status": 422,
+        "androidOperation": "updatePreferences",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Request validation failed., fieldErrors={appearance=Input should be 'light', 'dark' or 'system'}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "PUT /api/v1/me/consents/{purpose}",
+        "note": "community_sharing with app's version",
+        "status": 200,
+        "androidOperation": "setConsent",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "UserProfile"
+    },
+    {
+        "op": "PUT /api/v1/me/consents/{purpose}",
+        "note": "crowd_alerts with app's version",
+        "status": 200,
+        "androidOperation": "setConsent",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "UserProfile"
+    },
+    {
+        "op": "PUT /api/v1/me/consents/{purpose}",
+        "note": "push_notifications with app's version",
+        "status": 200,
+        "androidOperation": "setConsent",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "UserProfile"
+    },
+    {
+        "op": "PUT /api/v1/me/consents/{purpose}",
+        "note": "",
+        "status": 200,
+        "androidOperation": "setConsent",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "UserProfile"
+    },
+    {
+        "op": "GET /api/v1/me/location-authorization",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getLocationAuthorization",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Consent"
+    },
+    {
+        "op": "PUT /api/v1/me/location-authorization",
+        "note": "",
+        "status": 200,
+        "androidOperation": "setLocationAuthorization",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Consent"
+    },
+    {
+        "op": "PUT /api/v1/me/location-authorization",
+        "note": "outdated disclosure",
+        "status": 422,
+        "androidOperation": "setLocationAuthorization",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Show the current location disclosure (test-location-v1) before granting., fieldErrors={}, code=disclosure_version_outdated, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/explore",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getExplore",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.sections[1].items[0].primary_photo.url=https://example.test/photo.jpg",
+            "$.sections[1].items[7].primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "sections": 2,
+            "items": 9,
+            "availability": [
+                "NEARBY_FAVOURITES:UNAVAILABLE:insufficient_community_signal",
+                "DISCOVER:AVAILABLE:null"
+            ],
+            "hiddenGemsAccess": "PLUS_REQUIRED",
+            "crowd": [
+                {
+                    "destinationId": "e08ef7ac-444c-41a9-96b0-ebb195b40ff2",
+                    "classification": "OBSERVED",
+                    "level": "MODERATE",
+                    "basis": "AUTHORIZED_SOURCE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "420",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:05:19.484470Z",
+                    "displayState": "Rova(level=MODERATE)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "b0ef624d-ab75-4c4d-8ca3-d9cb18d31702",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "3553a1f5-bba5-4609-88bb-d3c63e3f9404",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "unsupported_venue",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "6d02dd10-b768-422a-9451-aa6c13fb518f",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "closed",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:15:19.373208Z",
+                    "displayState": "Closed",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "0dedee97-4d3e-4c6a-a1a3-5d114a29d764",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "typically_closed",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:30:00Z",
+                    "displayState": "TypicallyClosed",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "decf06bd-1d0e-4088-bba1-b04dab8afcb9",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "MODERATE/55",
+                    "validUntil": "",
+                    "displayState": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "a242c745-9f93-4f8f-85fd-8df0e92a429f",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "stale",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "baca1e3c-ba6b-4f9e-9db1-3effcd3a2266",
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T20:50:19.484470Z",
+                    "displayState": "Rova(level=LOW)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "32d1de57-8af1-4441-9567-c3d8a45b495d",
+                    "classification": "ESTIMATED",
+                    "level": "MODERATE",
+                    "basis": "PROVIDER_LIVE",
+                    "source": "BESTTIME",
+                    "reason": "",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "64",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:15:19.373208Z",
+                    "displayState": "Live(level=MODERATE)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                }
+            ]
+        }
+    },
+    {
+        "op": "GET /api/v1/explore",
+        "note": "place_id",
+        "status": 200,
+        "androidOperation": "getExplore",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.sections[1].items[0].primary_photo.url=https://example.test/photo.jpg",
+            "$.sections[1].items[7].primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "sections": 2,
+            "items": 9,
+            "availability": [
+                "NEARBY_FAVOURITES:UNAVAILABLE:insufficient_community_signal",
+                "DISCOVER:AVAILABLE:null"
+            ],
+            "hiddenGemsAccess": "PLUS_REQUIRED",
+            "crowd": [
+                {
+                    "destinationId": "e08ef7ac-444c-41a9-96b0-ebb195b40ff2",
+                    "classification": "OBSERVED",
+                    "level": "MODERATE",
+                    "basis": "AUTHORIZED_SOURCE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "420",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:05:19.484470Z",
+                    "displayState": "Rova(level=MODERATE)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "b0ef624d-ab75-4c4d-8ca3-d9cb18d31702",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "3553a1f5-bba5-4609-88bb-d3c63e3f9404",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "unsupported_venue",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "6d02dd10-b768-422a-9451-aa6c13fb518f",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "closed",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:15:19.373208Z",
+                    "displayState": "Closed",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "0dedee97-4d3e-4c6a-a1a3-5d114a29d764",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "typically_closed",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:30:00Z",
+                    "displayState": "TypicallyClosed",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "decf06bd-1d0e-4088-bba1-b04dab8afcb9",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "MODERATE/55",
+                    "validUntil": "",
+                    "displayState": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "a242c745-9f93-4f8f-85fd-8df0e92a429f",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "stale",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "baca1e3c-ba6b-4f9e-9db1-3effcd3a2266",
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T20:50:19.484470Z",
+                    "displayState": "Rova(level=LOW)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "32d1de57-8af1-4441-9567-c3d8a45b495d",
+                    "classification": "ESTIMATED",
+                    "level": "MODERATE",
+                    "basis": "PROVIDER_LIVE",
+                    "source": "BESTTIME",
+                    "reason": "",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "64",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:15:19.373208Z",
+                    "displayState": "Live(level=MODERATE)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                }
+            ]
+        }
+    },
+    {
+        "op": "GET /api/v1/explore",
+        "note": "no location",
+        "status": 200,
+        "androidOperation": "getExplore",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "sections": 2,
+            "items": 0,
+            "availability": [
+                "NEARBY_FAVOURITES:UNAVAILABLE:location_not_provided",
+                "DISCOVER:UNAVAILABLE:location_not_provided"
+            ],
+            "hiddenGemsAccess": "PLUS_REQUIRED",
+            "crowd": []
+        }
+    },
+    {
+        "op": "GET /api/v1/explore",
+        "note": "no coverage",
+        "status": 200,
+        "androidOperation": "getExplore",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "sections": 2,
+            "items": 0,
+            "availability": [
+                "NEARBY_FAVOURITES:UNAVAILABLE:insufficient_community_signal",
+                "DISCOVER:UNAVAILABLE:no_destinations_in_area"
+            ],
+            "hiddenGemsAccess": "PLUS_REQUIRED",
+            "crowd": []
+        }
+    },
+    {
+        "op": "GET /api/v1/explore",
+        "note": "lat out of range",
+        "status": 422,
+        "androidOperation": "getExplore",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Request validation failed., fieldErrors={lat=Input should be less than or equal to 90}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/explore/hidden-gems",
+        "note": "free user",
+        "status": 403,
+        "androidOperation": "getHiddenGems",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Forbidden(code=plus_required, message=This feature requires an active ROVA Plus entitlement., requestId=<id>)",
+        "errorType": "Forbidden"
+    },
+    {
+        "op": "GET /api/v1/destinations",
+        "note": "",
+        "status": 200,
+        "androidOperation": "listDestinations",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.items[0].primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 3,
+            "nextCursor": true,
+            "photos": 1,
+            "crowd": [
+                {
+                    "destinationId": "e08ef7ac-444c-41a9-96b0-ebb195b40ff2",
+                    "classification": "OBSERVED",
+                    "level": "MODERATE",
+                    "basis": "AUTHORIZED_SOURCE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "420",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:05:19.484470Z",
+                    "displayState": "Rova(level=MODERATE)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "b0ef624d-ab75-4c4d-8ca3-d9cb18d31702",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "3553a1f5-bba5-4609-88bb-d3c63e3f9404",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "unsupported_venue",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                }
+            ]
+        }
+    },
+    {
+        "op": "GET /api/v1/destinations",
+        "note": "page 2",
+        "status": 200,
+        "androidOperation": "listDestinations",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 3,
+            "nextCursor": true,
+            "photos": 0,
+            "crowd": [
+                {
+                    "destinationId": "6d02dd10-b768-422a-9451-aa6c13fb518f",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "closed",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:15:19.373208Z",
+                    "displayState": "Closed",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "0dedee97-4d3e-4c6a-a1a3-5d114a29d764",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "typically_closed",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:30:00Z",
+                    "displayState": "TypicallyClosed",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "decf06bd-1d0e-4088-bba1-b04dab8afcb9",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "MODERATE/55",
+                    "validUntil": "",
+                    "displayState": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                }
+            ]
+        }
+    },
+    {
+        "op": "GET /api/v1/destinations",
+        "note": "bbox",
+        "status": 200,
+        "androidOperation": "listDestinations",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.items[1].primary_photo.url=https://example.test/photo.jpg",
+            "$.items[5].primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 9,
+            "nextCursor": false,
+            "photos": 2,
+            "crowd": [
+                {
+                    "destinationId": "32d1de57-8af1-4441-9567-c3d8a45b495d",
+                    "classification": "ESTIMATED",
+                    "level": "MODERATE",
+                    "basis": "PROVIDER_LIVE",
+                    "source": "BESTTIME",
+                    "reason": "",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "64",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:15:19.373208Z",
+                    "displayState": "Live(level=MODERATE)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "baca1e3c-ba6b-4f9e-9db1-3effcd3a2266",
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T20:50:19.484470Z",
+                    "displayState": "Rova(level=LOW)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "a242c745-9f93-4f8f-85fd-8df0e92a429f",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "stale",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "6d02dd10-b768-422a-9451-aa6c13fb518f",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "closed",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:15:19.373208Z",
+                    "displayState": "Closed",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "0dedee97-4d3e-4c6a-a1a3-5d114a29d764",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "typically_closed",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:30:00Z",
+                    "displayState": "TypicallyClosed",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "e08ef7ac-444c-41a9-96b0-ebb195b40ff2",
+                    "classification": "OBSERVED",
+                    "level": "MODERATE",
+                    "basis": "AUTHORIZED_SOURCE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "420",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:05:19.484470Z",
+                    "displayState": "Rova(level=MODERATE)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "b0ef624d-ab75-4c4d-8ca3-d9cb18d31702",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "3553a1f5-bba5-4609-88bb-d3c63e3f9404",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "unsupported_venue",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "decf06bd-1d0e-4088-bba1-b04dab8afcb9",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "MODERATE/55",
+                    "validUntil": "",
+                    "displayState": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                }
+            ]
+        }
+    },
+    {
+        "op": "GET /api/v1/destinations",
+        "note": "repeated category",
+        "status": 200,
+        "androidOperation": "listDestinations",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.items[0].primary_photo.url=https://example.test/photo.jpg",
+            "$.items[2].primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 3,
+            "nextCursor": false,
+            "photos": 2,
+            "crowd": [
+                {
+                    "destinationId": "e08ef7ac-444c-41a9-96b0-ebb195b40ff2",
+                    "classification": "OBSERVED",
+                    "level": "MODERATE",
+                    "basis": "AUTHORIZED_SOURCE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "420",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:05:19.484470Z",
+                    "displayState": "Rova(level=MODERATE)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "decf06bd-1d0e-4088-bba1-b04dab8afcb9",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "MODERATE/55",
+                    "validUntil": "",
+                    "displayState": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "baca1e3c-ba6b-4f9e-9db1-3effcd3a2266",
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T20:50:19.484470Z",
+                    "displayState": "Rova(level=LOW)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                }
+            ]
+        }
+    },
+    {
+        "op": "GET /api/v1/destinations",
+        "note": "unknown category",
+        "status": 422,
+        "androidOperation": "listDestinations",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Unknown category., fieldErrors={category=nope}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/destinations",
+        "note": "missing location",
+        "status": 422,
+        "androidOperation": "listDestinations",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=lat and lon are required., fieldErrors={lat=lat and lon are required together}, code=location_required, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/destinations",
+        "note": "malformed cursor",
+        "status": 400,
+        "androidOperation": "listDestinations",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=The pagination cursor is invalid., fieldErrors={}, code=invalid_cursor, requestId=<id>, httpStatus=400)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/destinations",
+        "note": "inverted bbox",
+        "status": 422,
+        "androidOperation": "listDestinations",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=bbox coordinates out of range or inverted, fieldErrors={bbox=bbox coordinates out of range or inverted}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/destinations/{destination_id}",
+        "note": "d1",
+        "status": 200,
+        "androidOperation": "getDestination",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.primary_photo.url=https://example.test/photo.jpg",
+            "$.photos[0].url=https://example.test/photo.jpg",
+            "$.related[0].primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "photos": 1,
+            "openingHoursVerified": true,
+            "openNow": "true",
+            "isWishlisted": false,
+            "navigation": true,
+            "crowd": {
+                "destinationId": "e08ef7ac-444c-41a9-96b0-ebb195b40ff2",
+                "classification": "OBSERVED",
+                "level": "MODERATE",
+                "basis": "AUTHORIZED_SOURCE",
+                "source": "ROVA",
+                "reason": "",
+                "estimatedVisitors": "420",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T21:05:19.484470Z",
+                "displayState": "Rova(level=MODERATE)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            }
+        }
+    },
+    {
+        "op": "GET /api/v1/destinations/{destination_id}",
+        "note": "d2",
+        "status": 200,
+        "androidOperation": "getDestination",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.primary_photo.url=https://example.test/photo.jpg",
+            "$.photos[0].url=https://example.test/photo.jpg",
+            "$.related[0].primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "photos": 1,
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": false,
+            "navigation": true,
+            "crowd": {
+                "destinationId": "baca1e3c-ba6b-4f9e-9db1-3effcd3a2266",
+                "classification": "ESTIMATED",
+                "level": "LOW",
+                "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                "source": "ROVA",
+                "reason": "",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T20:50:19.484470Z",
+                "displayState": "Rova(level=LOW)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            }
+        }
+    },
+    {
+        "op": "GET /api/v1/destinations/{destination_id}",
+        "note": "d3",
+        "status": 200,
+        "androidOperation": "getDestination",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.attributions[1].license_url=https://besttime.app/terms",
+            "$.attributions[1].attribution_url=https://besttime.app/terms"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "photos": 0,
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": false,
+            "navigation": true,
+            "crowd": {
+                "destinationId": "32d1de57-8af1-4441-9567-c3d8a45b495d",
+                "classification": "ESTIMATED",
+                "level": "MODERATE",
+                "basis": "PROVIDER_LIVE",
+                "source": "BESTTIME",
+                "reason": "",
+                "estimatedVisitors": "",
+                "relativeBusyness": "64",
+                "typical": "",
+                "validUntil": "2026-12-31T21:15:19.373208Z",
+                "displayState": "Live(level=MODERATE)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            }
+        }
+    },
+    {
+        "op": "GET /api/v1/destinations/{destination_id}",
+        "note": "d4",
+        "status": 200,
+        "androidOperation": "getDestination",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.attributions[1].license_url=https://besttime.app/terms",
+            "$.attributions[1].attribution_url=https://besttime.app/terms"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "photos": 0,
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": false,
+            "navigation": true,
+            "crowd": {
+                "destinationId": "decf06bd-1d0e-4088-bba1-b04dab8afcb9",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "BESTTIME",
+                "reason": "no_recent_data",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "MODERATE/55",
+                "validUntil": "",
+                "displayState": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            }
+        }
+    },
+    {
+        "op": "GET /api/v1/destinations/{destination_id}",
+        "note": "d9",
+        "status": 200,
+        "androidOperation": "getDestination",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "photos": 0,
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": false,
+            "navigation": true,
+            "crowd": {
+                "destinationId": "b0ef624d-ab75-4c4d-8ca3-d9cb18d31702",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "no_recent_data",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "",
+                "displayState": "Unavailable",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            }
+        }
+    },
+    {
+        "op": "GET /api/v1/destinations/{destination_id}",
+        "note": "anonymous",
+        "status": 200,
+        "androidOperation": "getDestination",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.primary_photo.url=https://example.test/photo.jpg",
+            "$.photos[0].url=https://example.test/photo.jpg",
+            "$.related[0].primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "photos": 1,
+            "openingHoursVerified": true,
+            "openNow": "true",
+            "isWishlisted": false,
+            "navigation": true,
+            "crowd": {
+                "destinationId": "e08ef7ac-444c-41a9-96b0-ebb195b40ff2",
+                "classification": "OBSERVED",
+                "level": "MODERATE",
+                "basis": "AUTHORIZED_SOURCE",
+                "source": "ROVA",
+                "reason": "",
+                "estimatedVisitors": "420",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T21:05:19.484470Z",
+                "displayState": "Rova(level=MODERATE)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            }
+        }
+    },
+    {
+        "op": "GET /api/v1/destinations/{destination_id}",
+        "note": "not found",
+        "status": 404,
+        "androidOperation": "getDestination",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "NotFound",
+        "errorType": "NotFound"
+    },
+    {
+        "op": "GET /api/v1/destinations/{destination_id}",
+        "note": "malformed id",
+        "status": 422,
+        "androidOperation": "getDestination",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Request validation failed., fieldErrors={destination_id=Input should be a valid UUID, invalid character: found `n` at 0}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/destinations/{destination_id}/boundary",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getDestinationBoundary",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "BoundaryType"
+    },
+    {
+        "op": "GET /api/v1/destinations/{destination_id}/boundary",
+        "note": "no boundary",
+        "status": 200,
+        "androidOperation": "getDestinationBoundary",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "BoundaryType"
+    },
+    {
+        "op": "GET /api/v1/search",
+        "note": "",
+        "status": 200,
+        "androidOperation": "search",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 0,
+            "dropped": 0
+        }
+    },
+    {
+        "op": "GET /api/v1/search",
+        "note": "",
+        "status": 200,
+        "androidOperation": "search",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.items[0].destination.primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 1,
+            "dropped": 0
+        }
+    },
+    {
+        "op": "GET /api/v1/search",
+        "note": "no results",
+        "status": 200,
+        "androidOperation": "search",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 0,
+            "dropped": 0
+        }
+    },
+    {
+        "op": "GET /api/v1/search",
+        "note": "too short",
+        "status": 422,
+        "androidOperation": "search",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Request validation failed., fieldErrors={q=String should have at least 2 characters}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/geofences",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getGeofenceCell",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.attributions[0].license_url=https://opendatacommons.org/licenses/odbl/1-0/",
+            "$.attributions[0].attribution_url=https://www.openstreetmap.org/copyright"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "cell=true"
+    },
+    {
+        "op": "GET /api/v1/geofences",
+        "note": "if-none-match 304",
+        "status": 304,
+        "androidOperation": "getGeofenceCell",
+        "outcome": "NOT_MODIFIED_HANDLED_BY_CONSUMER"
+    },
+    {
+        "op": "GET /api/v1/crowds/conditions",
+        "note": "all crowd states",
+        "status": 200,
+        "androidOperation": "getCrowdConditions",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.attributions[0].license_url=https://besttime.app/terms",
+            "$.attributions[0].attribution_url=https://besttime.app/terms"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": [
+            {
+                "destinationId": "e08ef7ac-444c-41a9-96b0-ebb195b40ff2",
+                "classification": "OBSERVED",
+                "level": "MODERATE",
+                "basis": "AUTHORIZED_SOURCE",
+                "source": "ROVA",
+                "reason": "",
+                "estimatedVisitors": "420",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T21:05:19.484470Z",
+                "displayState": "Rova(level=MODERATE)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "baca1e3c-ba6b-4f9e-9db1-3effcd3a2266",
+                "classification": "ESTIMATED",
+                "level": "LOW",
+                "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                "source": "ROVA",
+                "reason": "",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T20:50:19.484470Z",
+                "displayState": "Rova(level=LOW)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "32d1de57-8af1-4441-9567-c3d8a45b495d",
+                "classification": "ESTIMATED",
+                "level": "MODERATE",
+                "basis": "PROVIDER_LIVE",
+                "source": "BESTTIME",
+                "reason": "",
+                "estimatedVisitors": "",
+                "relativeBusyness": "64",
+                "typical": "",
+                "validUntil": "2026-12-31T21:15:19.373208Z",
+                "displayState": "Live(level=MODERATE)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "decf06bd-1d0e-4088-bba1-b04dab8afcb9",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "BESTTIME",
+                "reason": "no_recent_data",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "MODERATE/55",
+                "validUntil": "",
+                "displayState": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "a242c745-9f93-4f8f-85fd-8df0e92a429f",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "stale",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "",
+                "displayState": "Unavailable",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "6d02dd10-b768-422a-9451-aa6c13fb518f",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "BESTTIME",
+                "reason": "closed",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T21:15:19.373208Z",
+                "displayState": "Closed",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "0dedee97-4d3e-4c6a-a1a3-5d114a29d764",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "BESTTIME",
+                "reason": "typically_closed",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T21:30:00Z",
+                "displayState": "TypicallyClosed",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "3553a1f5-bba5-4609-88bb-d3c63e3f9404",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "unsupported_venue",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "",
+                "displayState": "Unavailable",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "b0ef624d-ab75-4c4d-8ca3-d9cb18d31702",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "no_recent_data",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "",
+                "displayState": "Unavailable",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            }
+        ]
+    },
+    {
+        "op": "GET /api/v1/crowds/conditions",
+        "note": "bbox",
+        "status": 200,
+        "androidOperation": "getCrowdConditions",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.attributions[0].license_url=https://besttime.app/terms",
+            "$.attributions[0].attribution_url=https://besttime.app/terms"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": [
+            {
+                "destinationId": "e08ef7ac-444c-41a9-96b0-ebb195b40ff2",
+                "classification": "OBSERVED",
+                "level": "MODERATE",
+                "basis": "AUTHORIZED_SOURCE",
+                "source": "ROVA",
+                "reason": "",
+                "estimatedVisitors": "420",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T21:05:19.484470Z",
+                "displayState": "Rova(level=MODERATE)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "baca1e3c-ba6b-4f9e-9db1-3effcd3a2266",
+                "classification": "ESTIMATED",
+                "level": "LOW",
+                "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                "source": "ROVA",
+                "reason": "",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T20:50:19.484470Z",
+                "displayState": "Rova(level=LOW)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "32d1de57-8af1-4441-9567-c3d8a45b495d",
+                "classification": "ESTIMATED",
+                "level": "MODERATE",
+                "basis": "PROVIDER_LIVE",
+                "source": "BESTTIME",
+                "reason": "",
+                "estimatedVisitors": "",
+                "relativeBusyness": "64",
+                "typical": "",
+                "validUntil": "2026-12-31T21:15:19.373208Z",
+                "displayState": "Live(level=MODERATE)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "decf06bd-1d0e-4088-bba1-b04dab8afcb9",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "BESTTIME",
+                "reason": "no_recent_data",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "MODERATE/55",
+                "validUntil": "",
+                "displayState": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "a242c745-9f93-4f8f-85fd-8df0e92a429f",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "stale",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "",
+                "displayState": "Unavailable",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "6d02dd10-b768-422a-9451-aa6c13fb518f",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "BESTTIME",
+                "reason": "closed",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T21:15:19.373208Z",
+                "displayState": "Closed",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "0dedee97-4d3e-4c6a-a1a3-5d114a29d764",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "BESTTIME",
+                "reason": "typically_closed",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T21:30:00Z",
+                "displayState": "TypicallyClosed",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "3553a1f5-bba5-4609-88bb-d3c63e3f9404",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "unsupported_venue",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "",
+                "displayState": "Unavailable",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            {
+                "destinationId": "b0ef624d-ab75-4c4d-8ca3-d9cb18d31702",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "no_recent_data",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "",
+                "displayState": "Unavailable",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            }
+        ]
+    },
+    {
+        "op": "GET /api/v1/crowds/conditions",
+        "note": "unknown destination id",
+        "status": 200,
+        "androidOperation": "getCrowdConditions",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": [
+            {
+                "destinationId": "881883e4-61a5-4251-9e17-f138138c646b",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "no_recent_data",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "",
+                "displayState": "Unavailable",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            }
+        ]
+    },
+    {
+        "op": "GET /api/v1/crowds/conditions",
+        "note": "demand with two ids",
+        "status": 422,
+        "androidOperation": "getCrowdConditions",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=fetch=demand is only allowed for exactly one destination_id., fieldErrors={fetch=single destination_id required}, code=demand_requires_single_destination, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/crowds/conditions",
+        "note": "demand, provider disabled",
+        "status": 200,
+        "androidOperation": "getCrowdConditions",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": [
+            {
+                "destinationId": "b0ef624d-ab75-4c4d-8ca3-d9cb18d31702",
+                "classification": "UNAVAILABLE",
+                "level": "UNKNOWN",
+                "basis": "",
+                "source": "",
+                "reason": "no_recent_data",
+                "estimatedVisitors": "",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "",
+                "displayState": "Unavailable",
+                "displayStateAfterValidUntil": "n/a (valid_until null)",
+                "displayStateTwoHoursLater": "Unavailable"
+            }
+        ]
+    },
+    {
+        "op": "GET /api/v1/crowds/conditions",
+        "note": "no ids",
+        "status": 422,
+        "androidOperation": "getCrowdConditions",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=destination_id or bbox is required., fieldErrors={destination_id=destination_id or bbox}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/crowds/typical-week",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getTypicalWeek",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.attributions[0].license_url=https://besttime.app/terms",
+            "$.attributions[0].attribution_url=https://besttime.app/terms"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "status": "AVAILABLE",
+            "days": 7
+        }
+    },
+    {
+        "op": "GET /api/v1/crowds/typical-week",
+        "note": "unavailable",
+        "status": 200,
+        "androidOperation": "getTypicalWeek",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "status": "UNAVAILABLE",
+            "days": 0
+        }
+    },
+    {
+        "op": "GET /api/v1/crowds/heatmap",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getCrowdHeatmap",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.attributions[0].license_url=https://besttime.app/terms",
+            "$.attributions[0].attribution_url=https://besttime.app/terms"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "cells": 2,
+            "providerCells": 1
+        }
+    },
+    {
+        "op": "GET /api/v1/crowds/predictions",
+        "note": "free user",
+        "status": 403,
+        "androidOperation": "getCrowdPredictions",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Forbidden(code=plus_required, message=This feature requires an active ROVA Plus entitlement., requestId=<id>)",
+        "errorType": "Forbidden"
+    },
+    {
+        "op": "GET /api/v1/crowds/presence",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getCommunityPresence",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "null"
+    },
+    {
+        "op": "POST /api/v1/crowds/presence",
+        "note": "",
+        "status": 200,
+        "androidOperation": "submitPresenceEvent",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "serverTime=true"
+    },
+    {
+        "op": "POST /api/v1/crowds/presence",
+        "note": "unknown field rejected",
+        "status": 422,
+        "androidOperation": "submitPresenceEvent",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Request validation failed., fieldErrors={lat=Extra inputs are not permitted}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/quiet-nearby",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getQuietNearby",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.alternatives[0].primary_photo_url=https://example.test/photo.jpg",
+            "$.attributions[2].license_url=https://besttime.app/terms",
+            "$.attributions[2].attribution_url=https://besttime.app/terms"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "availability": "AVAILABLE",
+            "alternatives": 5,
+            "alternativesWithPhotoUrl": 1,
+            "alternativesWithCreditedPhoto": 0,
+            "verification": [
+                "VERIFIED_QUIETER",
+                "UNVERIFIED",
+                "UNVERIFIED",
+                "UNVERIFIED",
+                "UNVERIFIED"
+            ],
+            "originCrowd": {
+                "destinationId": "e08ef7ac-444c-41a9-96b0-ebb195b40ff2",
+                "classification": "OBSERVED",
+                "level": "MODERATE",
+                "basis": "AUTHORIZED_SOURCE",
+                "source": "ROVA",
+                "reason": "",
+                "estimatedVisitors": "420",
+                "relativeBusyness": "",
+                "typical": "",
+                "validUntil": "2026-12-31T21:05:19.484470Z",
+                "displayState": "Rova(level=MODERATE)",
+                "displayStateAfterValidUntil": "Unavailable",
+                "displayStateTwoHoursLater": "Unavailable"
+            },
+            "alternativeCrowd": [
+                {
+                    "destinationId": "baca1e3c-ba6b-4f9e-9db1-3effcd3a2266",
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T20:50:19.484470Z",
+                    "displayState": "Rova(level=LOW)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "b0ef624d-ab75-4c4d-8ca3-d9cb18d31702",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "3553a1f5-bba5-4609-88bb-d3c63e3f9404",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "unsupported_venue",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "a242c745-9f93-4f8f-85fd-8df0e92a429f",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "stale",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "decf06bd-1d0e-4088-bba1-b04dab8afcb9",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "MODERATE/55",
+                    "validUntil": "",
+                    "displayState": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                }
+            ]
+        }
+    },
+    {
+        "op": "GET /api/v1/quiet-nearby",
+        "note": "lat/lon",
+        "status": 200,
+        "androidOperation": "getQuietNearby",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.alternatives[0].primary_photo_url=https://example.test/photo.jpg",
+            "$.attributions[2].license_url=https://besttime.app/terms",
+            "$.attributions[2].attribution_url=https://besttime.app/terms"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "availability": "AVAILABLE",
+            "alternatives": 5,
+            "alternativesWithPhotoUrl": 1,
+            "alternativesWithCreditedPhoto": 0,
+            "verification": [
+                "VERIFIED_LOW",
+                "UNVERIFIED",
+                "UNVERIFIED",
+                "UNVERIFIED",
+                "UNVERIFIED"
+            ],
+            "originCrowd": null,
+            "alternativeCrowd": [
+                {
+                    "destinationId": "baca1e3c-ba6b-4f9e-9db1-3effcd3a2266",
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "ROVA_CONTRIBUTOR_SAMPLE",
+                    "source": "ROVA",
+                    "reason": "",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "2026-12-31T20:50:19.484470Z",
+                    "displayState": "Rova(level=LOW)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "b0ef624d-ab75-4c4d-8ca3-d9cb18d31702",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "3553a1f5-bba5-4609-88bb-d3c63e3f9404",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "unsupported_venue",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "a242c745-9f93-4f8f-85fd-8df0e92a429f",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "",
+                    "reason": "stale",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "",
+                    "validUntil": "",
+                    "displayState": "Unavailable",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                },
+                {
+                    "destinationId": "decf06bd-1d0e-4088-bba1-b04dab8afcb9",
+                    "classification": "UNAVAILABLE",
+                    "level": "UNKNOWN",
+                    "basis": "",
+                    "source": "BESTTIME",
+                    "reason": "no_recent_data",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "",
+                    "typical": "MODERATE/55",
+                    "validUntil": "",
+                    "displayState": "Typical(level=MODERATE, liveTemporarilyUnavailable=false)",
+                    "displayStateAfterValidUntil": "n/a (valid_until null)",
+                    "displayStateTwoHoursLater": "Unavailable"
+                }
+            ]
+        }
+    },
+    {
+        "op": "GET /api/v1/quiet-nearby",
+        "note": "no candidates",
+        "status": 200,
+        "androidOperation": "getQuietNearby",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "availability": "NO_CANDIDATES",
+            "alternatives": 0,
+            "alternativesWithPhotoUrl": 0,
+            "alternativesWithCreditedPhoto": 0,
+            "verification": [],
+            "originCrowd": null,
+            "alternativeCrowd": []
+        }
+    },
+    {
+        "op": "POST /api/v1/crowd-alerts",
+        "note": "",
+        "status": 201,
+        "androidOperation": "createCrowdAlert",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "CrowdAlertSubscription"
+    },
+    {
+        "op": "POST /api/v1/crowd-alerts",
+        "note": "moderate trigger",
+        "status": 422,
+        "androidOperation": "createCrowdAlert",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Request validation failed., fieldErrors={trigger_level=Input should be 'low' or 'high'}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/crowd-alerts",
+        "note": "",
+        "status": 200,
+        "androidOperation": "listCrowdAlerts",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": [
+            "CrowdAlertSubscription"
+        ]
+    },
+    {
+        "op": "DELETE /api/v1/crowd-alerts/{alert_id}",
+        "note": "",
+        "status": 204,
+        "androidOperation": "deleteCrowdAlert",
+        "outcome": "NO_CONTENT_OK"
+    },
+    {
+        "op": "POST /api/v1/media",
+        "note": "",
+        "status": 201,
+        "androidOperation": "uploadPhoto",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.url=http://test/api/v1/media/488e4835-0aeb-406e-9f36-e08e343f32fb"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "MediaUpload"
+    },
+    {
+        "op": "POST /api/v1/media",
+        "note": "not an image",
+        "status": 415,
+        "androidOperation": "uploadPhoto",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Server(httpStatus=415, code=unsupported_media_type, message=Upload a JPEG, PNG or WebP photo., requestId=<id>)",
+        "errorType": "Server"
+    },
+    {
+        "op": "GET /api/v1/media/{media_id}",
+        "note": "owner, pending",
+        "status": 200,
+        "androidOperation": "getPhoto",
+        "outcome": "BINARY_OK"
+    },
+    {
+        "op": "GET /api/v1/media/{media_id}",
+        "note": "anonymous, pending",
+        "status": 404,
+        "androidOperation": "getPhoto",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "NotFound",
+        "errorType": "NotFound"
+    },
+    {
+        "op": "POST /api/v1/local-awareness",
+        "note": "",
+        "status": 201,
+        "androidOperation": "createLocalAwarenessReport",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.photo_url=http://test/api/v1/media/5b4cc999-5d4c-4f10-bdc2-12db910b9f9e"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "LocalAwarenessTip"
+    },
+    {
+        "op": "GET /api/v1/local-awareness",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getLocalAwareness",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 1,
+            "mapped": "LocalAwarenessTipFeed"
+        }
+    },
+    {
+        "op": "GET /api/v1/local-awareness",
+        "note": "anonymous lat/lon",
+        "status": 200,
+        "androidOperation": "getLocalAwareness",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 1,
+            "mapped": "LocalAwarenessTipFeed"
+        }
+    },
+    {
+        "op": "GET /api/v1/local-awareness",
+        "note": "empty",
+        "status": 200,
+        "androidOperation": "getLocalAwareness",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 0,
+            "mapped": "LocalAwarenessTipFeed"
+        }
+    },
+    {
+        "op": "PUT /api/v1/local-awareness/{report_id}/vote",
+        "note": "",
+        "status": 200,
+        "androidOperation": "voteLocalAwareness",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "TipVotes"
+    },
+    {
+        "op": "PUT /api/v1/local-awareness/{report_id}/vote",
+        "note": "invalid vote",
+        "status": 422,
+        "androidOperation": "voteLocalAwareness",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Request validation failed., fieldErrors={value=Input should be -1 or 1}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "DELETE /api/v1/local-awareness/{report_id}/vote",
+        "note": "",
+        "status": 200,
+        "androidOperation": "unvoteLocalAwareness",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "TipVotes"
+    },
+    {
+        "op": "POST /api/v1/local-awareness/{report_id}/flags",
+        "note": "",
+        "status": 204,
+        "androidOperation": "flagLocalAwareness",
+        "outcome": "NO_CONTENT_OK"
+    },
+    {
+        "op": "PUT /api/v1/wishlist/{destination_id}",
+        "note": "",
+        "status": 200,
+        "androidOperation": "saveToWishlist",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.destination.primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "WishlistChange"
+    },
+    {
+        "op": "GET /api/v1/wishlist",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getWishlist",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.items[0].destination.primary_photo.url=https://example.test/photo.jpg",
+            "$.items[1].destination.primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 2,
+            "tombstones": 0,
+            "mapped": "WishlistSyncPage"
+        }
+    },
+    {
+        "op": "DELETE /api/v1/wishlist/{destination_id}",
+        "note": "",
+        "status": 204,
+        "androidOperation": "removeFromWishlist",
+        "outcome": "NO_CONTENT_OK"
+    },
+    {
+        "op": "GET /api/v1/wishlist",
+        "note": "since sync with tombstone",
+        "status": 200,
+        "androidOperation": "getWishlist",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.items[0].destination.primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 2,
+            "tombstones": 1,
+            "mapped": "WishlistSyncPage"
+        }
+    },
+    {
+        "op": "POST /api/v1/footprints",
+        "note": "",
+        "status": 201,
+        "androidOperation": "createFootprint",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.destination.primary_photo.url=https://example.test/photo.jpg",
+            "$.photo_url=http://test/api/v1/media/488e4835-0aeb-406e-9f36-e08e343f32fb"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Footprint"
+    },
+    {
+        "op": "POST /api/v1/footprints",
+        "note": "outside geofence",
+        "status": 422,
+        "androidOperation": "createFootprint",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Only location-verified footprints can be shared with the community., fieldErrors={}, code=location_not_verified, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/footprints",
+        "note": "",
+        "status": 200,
+        "androidOperation": "listMyFootprints",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.items[0].destination.primary_photo.url=https://example.test/photo.jpg",
+            "$.items[0].photo_url=http://test/api/v1/media/488e4835-0aeb-406e-9f36-e08e343f32fb"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Page"
+    },
+    {
+        "op": "PATCH /api/v1/footprints/{footprint_id}",
+        "note": "",
+        "status": 200,
+        "androidOperation": "updateFootprint",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.destination.primary_photo.url=https://example.test/photo.jpg",
+            "$.photo_url=http://test/api/v1/media/488e4835-0aeb-406e-9f36-e08e343f32fb"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Footprint"
+    },
+    {
+        "op": "GET /api/v1/footprints/community",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getCommunityFootprints",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.items[0].destination.primary_photo.url=https://example.test/photo.jpg"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Page"
+    },
+    {
+        "op": "GET /api/v1/footprints/community",
+        "note": "empty",
+        "status": 200,
+        "androidOperation": "getCommunityFootprints",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Page"
+    },
+    {
+        "op": "GET /api/v1/footprints/community/summary",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getCommunityFootprintSummary",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "CommunityExperienceSummary"
+    },
+    {
+        "op": "PUT /api/v1/footprints/{footprint_id}/reactions/{kind}",
+        "note": "",
+        "status": 200,
+        "androidOperation": "addFootprintReaction",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "ReactionCounts"
+    },
+    {
+        "op": "DELETE /api/v1/footprints/{footprint_id}/reactions/{kind}",
+        "note": "",
+        "status": 200,
+        "androidOperation": "removeFootprintReaction",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "ReactionCounts"
+    },
+    {
+        "op": "POST /api/v1/footprints/{footprint_id}/flags",
+        "note": "",
+        "status": 204,
+        "androidOperation": "flagFootprint",
+        "outcome": "NO_CONTENT_OK"
+    },
+    {
+        "op": "DELETE /api/v1/footprints/{footprint_id}",
+        "note": "",
+        "status": 204,
+        "androidOperation": "deleteFootprint",
+        "outcome": "NO_CONTENT_OK"
+    },
+    {
+        "op": "GET /api/v1/notifications",
+        "note": "",
+        "status": 200,
+        "androidOperation": "listNotifications",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Page"
+    },
+    {
+        "op": "POST /api/v1/notifications/{notification_id}/read",
+        "note": "",
+        "status": 204,
+        "androidOperation": "markNotificationRead",
+        "outcome": "NO_CONTENT_OK"
+    },
+    {
+        "op": "POST /api/v1/notifications/read-all",
+        "note": "",
+        "status": 204,
+        "androidOperation": "markAllNotificationsRead",
+        "outcome": "NO_CONTENT_OK"
+    },
+    {
+        "op": "GET /api/v1/notifications/preferences",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getNotificationPreferences",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "NotificationPreferences"
+    },
+    {
+        "op": "PATCH /api/v1/notifications/preferences",
+        "note": "",
+        "status": 200,
+        "androidOperation": "updateNotificationPreferences",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "NotificationPreferences"
+    },
+    {
+        "op": "PUT /api/v1/devices/push-token",
+        "note": "",
+        "status": 204,
+        "androidOperation": "registerPushToken",
+        "outcome": "NO_CONTENT_OK"
+    },
+    {
+        "op": "DELETE /api/v1/devices/push-token",
+        "note": "",
+        "status": 204,
+        "androidOperation": "unregisterPushToken",
+        "outcome": "NO_CONTENT_OK"
+    },
+    {
+        "op": "GET /api/v1/support/contact",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getSupportContact",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "SupportContact"
+    },
+    {
+        "op": "POST /api/v1/support",
+        "note": "",
+        "status": 201,
+        "androidOperation": "createSupportRequest",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "SupportTicket"
+    },
+    {
+        "op": "GET /api/v1/plans",
+        "note": "",
+        "status": 200,
+        "androidOperation": "listPlans",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "PlanCatalog"
+    },
+    {
+        "op": "GET /api/v1/plans",
+        "note": "no market",
+        "status": 200,
+        "androidOperation": "listPlans",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "PlanCatalog"
+    },
+    {
+        "op": "GET /api/v1/entitlements/keys",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getEntitlementKeys",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "ArrayList"
+    },
+    {
+        "op": "GET /api/v1/entitlements",
+        "note": "free",
+        "status": 200,
+        "androidOperation": "getEntitlements",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Entitlements"
+    },
+    {
+        "op": "POST /api/v1/billing/verify",
+        "note": "play client not set",
+        "status": 503,
+        "androidOperation": "verifyPurchase",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "NotConfigured(what=billing_provider)",
+        "errorType": "NotConfigured"
+    },
+    {
+        "op": "POST /api/v1/billing/verify",
+        "note": "",
+        "status": 200,
+        "androidOperation": "verifyPurchase",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "PurchaseVerification"
+    },
+    {
+        "op": "GET /api/v1/entitlements",
+        "note": "plus",
+        "status": 200,
+        "androidOperation": "getEntitlements",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Entitlements"
+    },
+    {
+        "op": "GET /api/v1/explore/hidden-gems",
+        "note": "plus",
+        "status": 200,
+        "androidOperation": "getHiddenGems",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 1,
+            "nextCursor": false,
+            "photos": 0,
+            "crowd": [
+                {
+                    "destinationId": "32d1de57-8af1-4441-9567-c3d8a45b495d",
+                    "classification": "ESTIMATED",
+                    "level": "MODERATE",
+                    "basis": "PROVIDER_LIVE",
+                    "source": "BESTTIME",
+                    "reason": "",
+                    "estimatedVisitors": "",
+                    "relativeBusyness": "64",
+                    "typical": "",
+                    "validUntil": "2026-12-31T21:15:19.373208Z",
+                    "displayState": "Live(level=MODERATE)",
+                    "displayStateAfterValidUntil": "Unavailable",
+                    "displayStateTwoHoursLater": "Unavailable"
+                }
+            ]
+        }
+    },
+    {
+        "op": "GET /api/v1/crowds/predictions",
+        "note": "plus",
+        "status": 200,
+        "androidOperation": "getCrowdPredictions",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "available": false,
+            "windows": 0,
+            "reason": "insufficient_history"
+        }
+    },
+    {
+        "op": "GET /api/v1/creators/me",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getCreatorMe",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "CreatorOverview"
+    },
+    {
+        "op": "POST /api/v1/creators/applications",
+        "note": "terms unpublished",
+        "status": 503,
+        "androidOperation": "submitCreatorApplication",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "NotConfigured(what=creator_terms)",
+        "errorType": "NotConfigured"
+    },
+    {
+        "op": "POST /api/v1/creators/applications",
+        "note": "",
+        "status": 201,
+        "androidOperation": "submitCreatorApplication",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "CreatorApplication"
+    },
+    {
+        "op": "POST /api/v1/creators/applications",
+        "note": "duplicate application",
+        "status": 409,
+        "androidOperation": "submitCreatorApplication",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=You already have an open or approved application., fieldErrors={}, code=application_exists, requestId=<id>, httpStatus=409)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "GET /api/v1/creators/applications",
+        "note": "",
+        "status": 200,
+        "androidOperation": "listMyCreatorApplications",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": [
+            "CreatorApplication"
+        ]
+    },
+    {
+        "op": "GET /api/v1/creators/me",
+        "note": "approved creator",
+        "status": 200,
+        "androidOperation": "getCreatorMe",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.programme.terms_url=https://example.test/terms"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "CreatorOverview"
+    },
+    {
+        "op": "POST /api/v1/creators/referrals",
+        "note": "",
+        "status": 201,
+        "androidOperation": "applyReferralCode",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "ReferralAttribution"
+    },
+    {
+        "op": "POST /api/v1/creators/referrals",
+        "note": "unknown code",
+        "status": 404,
+        "androidOperation": "applyReferralCode",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "NotFound",
+        "errorType": "NotFound"
+    },
+    {
+        "op": "GET /api/v1/creators/referrals",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getMyReferrals",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "ReferralStats"
+    },
+    {
+        "op": "GET /api/v1/creators/rewards",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getRewards",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "PointsWallet"
+    },
+    {
+        "op": "GET /api/v1/creators/rewards/catalogue",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getRewardCatalogue",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 4,
+            "history": 0
+        }
+    },
+    {
+        "op": "POST /api/v1/creators/rewards/orders",
+        "note": "",
+        "status": 200,
+        "androidOperation": "redeemReward",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": {
+            "items": 4,
+            "history": 1
+        }
+    },
+    {
+        "op": "POST /api/v1/creators/applications/{application_id}/withdraw",
+        "note": "",
+        "status": 200,
+        "androidOperation": "withdrawCreatorApplication",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "CreatorApplication"
+    },
+    {
+        "op": "GET /api/v1/maps/regions",
+        "note": "",
+        "status": 200,
+        "androidOperation": "listMapRegions",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Page"
+    },
+    {
+        "op": "GET /api/v1/maps/regions/{region_id}",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getMapRegion",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "MapRegion"
+    },
+    {
+        "op": "GET /api/v1/maps/regions/{region_id}/manifest",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getMapRegionManifest",
+        "unparseableTimestamps": [],
+        "urlSamples": [
+            "$.assets[0].url=http://test/api/v1/maps/files/REDACTED"
+        ],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "MapRegionManifest"
+    },
+    {
+        "op": "GET /api/v1/maps/files/{token}",
+        "note": "range request",
+        "status": 206,
+        "androidOperation": "downloadMapFile",
+        "outcome": "BINARY_OK"
+    },
+    {
+        "op": "GET /api/v1/maps/terrain/manifest",
+        "note": "",
+        "status": 200,
+        "androidOperation": "getTerrainManifest",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "Unavailable"
+    },
+    {
+        "op": "GET /api/v1/explore",
+        "note": "method not allowed",
+        "status": 405,
+        "androidOperation": "getExplore",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Server(httpStatus=405, code=method_not_allowed, message=Method Not Allowed, requestId=<id>)",
+        "errorType": "Server"
+    },
+    {
+        "op": "GET /api/v1/nope",
+        "note": "unknown route",
+        "status": 404,
+        "androidOperation": "",
+        "outcome": "NO_ANDROID_OPERATION"
+    },
+    {
+        "op": "GET /api/v1/geofences",
+        "note": "rate limited",
+        "status": 429,
+        "androidOperation": "getGeofenceCell",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "RateLimited(retryAfterSeconds=3600)",
+        "errorType": "RateLimited"
+    },
+    {
+        "op": "GET /api/v1/me/export",
+        "note": "",
+        "status": 200,
+        "androidOperation": "exportMyData",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "DataExport"
+    },
+    {
+        "op": "DELETE /api/v1/local-awareness/{report_id}",
+        "note": "",
+        "status": 204,
+        "androidOperation": "deleteLocalAwarenessReport",
+        "outcome": "NO_CONTENT_OK"
+    },
+    {
+        "op": "POST /api/v1/me/delete",
+        "note": "wrong confirmation",
+        "status": 422,
+        "androidOperation": "deleteAccount",
+        "outcome": "ERROR_MAPPED",
+        "rovaError": "Validation(message=Request validation failed., fieldErrors={confirm=Input should be 'DELETE'}, code=validation_failed, requestId=<id>, httpStatus=422)",
+        "errorType": "Validation"
+    },
+    {
+        "op": "POST /api/v1/me/delete",
+        "note": "",
+        "status": 200,
+        "androidOperation": "deleteAccount",
+        "unparseableTimestamps": [],
+        "urlSamples": [],
+        "outcome": "DECODED_AND_MAPPED",
+        "domainSummary": "AccountDeletion"
+    }
+]

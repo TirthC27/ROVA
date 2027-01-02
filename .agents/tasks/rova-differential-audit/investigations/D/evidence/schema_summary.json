@@ -1,0 +1,398 @@
+{
+ "main": {
+  "postgres": "16.10",
+  "postgis": "3.4.3",
+  "alembicRevision": "0013",
+  "extensions": [
+   {
+    "extname": "pg_trgm",
+    "extversion": "1.6"
+   },
+   {
+    "extname": "plpgsql",
+    "extversion": "1.0"
+   },
+   {
+    "extname": "postgis",
+    "extversion": "3.4.3"
+   }
+  ],
+  "tables": 71,
+  "indexes": 178,
+  "checkConstraints": 123,
+  "foreignKeys": 86,
+  "foreignKeysWithoutLeadingIndex": [
+   "public.besttime_usage:fk_besttime_usage_destination_id_destinations",
+   "public.billing_events:fk_billing_events_purchase_id_purchases",
+   "public.creator_applications:fk_creator_applications_reviewer_user_id_users",
+   "public.creator_reward_eligibility:fk_creator_reward_eligibility_reviewer_user_id_users",
+   "public.crowd_conditions:fk_crowd_conditions_source_id_data_sources",
+   "public.destination_photos:fk_destination_photos_source_id_data_sources",
+   "public.destinations:fk_destinations_category_destination_categories",
+   "public.destinations:fk_destinations_description_source_id_data_sources",
+   "public.destinations:fk_destinations_hours_source_id_data_sources",
+   "public.footprint_flags:fk_footprint_flags_user_id_users",
+   "public.footprint_reactions:fk_footprint_reactions_user_id_users",
+   "public.footprints:fk_footprints_photo_upload_id_media_uploads",
+   "public.local_awareness_flags:fk_local_awareness_flags_user_id_users",
+   "public.local_awareness_reports:fk_local_awareness_reports_category_local_awareness_categories",
+   "public.local_awareness_reports:fk_local_awareness_reports_destination_id_destinations",
+   "public.local_awareness_reports:fk_local_awareness_reports_photo_upload_id_media_uploads",
+   "public.local_awareness_votes:fk_local_awareness_votes_user_id_users",
+   "public.map_packages:fk_map_packages_data_source_id_data_sources",
+   "public.map_regions:fk_map_regions_boundary_source_id_data_sources",
+   "public.map_regions:fk_map_regions_place_id_places",
+   "public.media_uploads:fk_media_uploads_reviewer_user_id_users",
+   "public.purchases:fk_purchases_plan_id_plans",
+   "public.push_deliveries:fk_push_deliveries_push_token_id_push_tokens",
+   "public.push_tokens:fk_push_tokens_session_id_auth_sessions",
+   "public.reward_events:reward_events_order_id_fkey",
+   "public.reward_orders:reward_orders_code_fkey",
+   "public.service_api_keys:fk_service_api_keys_data_source_id_data_sources",
+   "public.wishlist_items:fk_wishlist_items_destination_id_destinations"
+  ],
+  "spatialColumns": [
+   {
+    "schema": "public",
+    "table": "destinations",
+    "column": "boundary",
+    "type": "MultiPolygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "destinations",
+    "column": "location",
+    "type": "Point",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "local_awareness_reports",
+    "column": "location",
+    "type": "Point",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "map_regions",
+    "column": "boundary",
+    "type": "MultiPolygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "map_regions",
+    "column": "bounds",
+    "type": "Polygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "places",
+    "column": "boundary",
+    "type": "MultiPolygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "places",
+    "column": "location",
+    "type": "Point",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "timezone_areas",
+    "column": "geom",
+    "type": "GEOMETRY",
+    "srid": 4326,
+    "kind": "geometry"
+   }
+  ],
+  "triggers": 6,
+  "rowCountsAfterMigration": {
+   "destination_categories": 41,
+   "local_awareness_categories": 3,
+   "plans": 3,
+   "creator_programme": 1,
+   "reward_catalogue": 4,
+   "data_sources": 0,
+   "destinations": 0,
+   "places": 0,
+   "users": 0,
+   "timezone_areas": 0
+  }
+ },
+ "pr14": {
+  "postgres": "16.10",
+  "postgis": "3.4.3",
+  "alembicRevision": "0016",
+  "extensions": [
+   {
+    "extname": "pg_trgm",
+    "extversion": "1.6"
+   },
+   {
+    "extname": "plpgsql",
+    "extversion": "1.0"
+   },
+   {
+    "extname": "postgis",
+    "extversion": "3.4.3"
+   }
+  ],
+  "tables": 72,
+  "indexes": 180,
+  "checkConstraints": 123,
+  "foreignKeys": 86,
+  "foreignKeysWithoutLeadingIndex": [
+   "public.besttime_usage:fk_besttime_usage_destination_id_destinations",
+   "public.billing_events:fk_billing_events_purchase_id_purchases",
+   "public.creator_applications:fk_creator_applications_reviewer_user_id_users",
+   "public.creator_reward_eligibility:fk_creator_reward_eligibility_reviewer_user_id_users",
+   "public.crowd_conditions:fk_crowd_conditions_source_id_data_sources",
+   "public.destination_photos:fk_destination_photos_source_id_data_sources",
+   "public.destinations:fk_destinations_category_destination_categories",
+   "public.destinations:fk_destinations_description_source_id_data_sources",
+   "public.destinations:fk_destinations_hours_source_id_data_sources",
+   "public.footprint_flags:fk_footprint_flags_user_id_users",
+   "public.footprint_reactions:fk_footprint_reactions_user_id_users",
+   "public.footprints:fk_footprints_photo_upload_id_media_uploads",
+   "public.local_awareness_flags:fk_local_awareness_flags_user_id_users",
+   "public.local_awareness_reports:fk_local_awareness_reports_category_local_awareness_categories",
+   "public.local_awareness_reports:fk_local_awareness_reports_destination_id_destinations",
+   "public.local_awareness_reports:fk_local_awareness_reports_photo_upload_id_media_uploads",
+   "public.local_awareness_votes:fk_local_awareness_votes_user_id_users",
+   "public.map_packages:fk_map_packages_data_source_id_data_sources",
+   "public.map_regions:fk_map_regions_boundary_source_id_data_sources",
+   "public.map_regions:fk_map_regions_place_id_places",
+   "public.media_uploads:fk_media_uploads_reviewer_user_id_users",
+   "public.purchases:fk_purchases_plan_id_plans",
+   "public.push_deliveries:fk_push_deliveries_push_token_id_push_tokens",
+   "public.push_tokens:fk_push_tokens_session_id_auth_sessions",
+   "public.reward_events:reward_events_order_id_fkey",
+   "public.reward_orders:reward_orders_code_fkey",
+   "public.service_api_keys:fk_service_api_keys_data_source_id_data_sources",
+   "public.wishlist_items:fk_wishlist_items_destination_id_destinations"
+  ],
+  "spatialColumns": [
+   {
+    "schema": "public",
+    "table": "destinations",
+    "column": "boundary",
+    "type": "MultiPolygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "destinations",
+    "column": "location",
+    "type": "Point",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "local_awareness_reports",
+    "column": "location",
+    "type": "Point",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "map_regions",
+    "column": "boundary",
+    "type": "MultiPolygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "map_regions",
+    "column": "bounds",
+    "type": "Polygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "places",
+    "column": "boundary",
+    "type": "MultiPolygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "places",
+    "column": "location",
+    "type": "Point",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "timezone_areas",
+    "column": "geom",
+    "type": "GEOMETRY",
+    "srid": 4326,
+    "kind": "geometry"
+   }
+  ],
+  "triggers": 7,
+  "rowCountsAfterMigration": {
+   "destination_categories": 41,
+   "local_awareness_categories": 3,
+   "plans": 3,
+   "creator_programme": 1,
+   "reward_catalogue": 4,
+   "data_sources": 0,
+   "destinations": 0,
+   "places": 0,
+   "users": 0,
+   "timezone_areas": 0
+  }
+ },
+ "pr15": {
+  "postgres": "16.10",
+  "postgis": "3.4.3",
+  "alembicRevision": "0017",
+  "extensions": [
+   {
+    "extname": "pg_trgm",
+    "extversion": "1.6"
+   },
+   {
+    "extname": "plpgsql",
+    "extversion": "1.0"
+   },
+   {
+    "extname": "postgis",
+    "extversion": "3.4.3"
+   }
+  ],
+  "tables": 72,
+  "indexes": 181,
+  "checkConstraints": 123,
+  "foreignKeys": 86,
+  "foreignKeysWithoutLeadingIndex": [
+   "public.besttime_usage:fk_besttime_usage_destination_id_destinations",
+   "public.billing_events:fk_billing_events_purchase_id_purchases",
+   "public.creator_applications:fk_creator_applications_reviewer_user_id_users",
+   "public.creator_reward_eligibility:fk_creator_reward_eligibility_reviewer_user_id_users",
+   "public.crowd_conditions:fk_crowd_conditions_source_id_data_sources",
+   "public.destination_photos:fk_destination_photos_source_id_data_sources",
+   "public.destinations:fk_destinations_category_destination_categories",
+   "public.destinations:fk_destinations_description_source_id_data_sources",
+   "public.destinations:fk_destinations_hours_source_id_data_sources",
+   "public.footprint_flags:fk_footprint_flags_user_id_users",
+   "public.footprint_reactions:fk_footprint_reactions_user_id_users",
+   "public.footprints:fk_footprints_photo_upload_id_media_uploads",
+   "public.local_awareness_flags:fk_local_awareness_flags_user_id_users",
+   "public.local_awareness_reports:fk_local_awareness_reports_category_local_awareness_categories",
+   "public.local_awareness_reports:fk_local_awareness_reports_destination_id_destinations",
+   "public.local_awareness_reports:fk_local_awareness_reports_photo_upload_id_media_uploads",
+   "public.local_awareness_votes:fk_local_awareness_votes_user_id_users",
+   "public.map_packages:fk_map_packages_data_source_id_data_sources",
+   "public.map_regions:fk_map_regions_boundary_source_id_data_sources",
+   "public.map_regions:fk_map_regions_place_id_places",
+   "public.media_uploads:fk_media_uploads_reviewer_user_id_users",
+   "public.purchases:fk_purchases_plan_id_plans",
+   "public.push_deliveries:fk_push_deliveries_push_token_id_push_tokens",
+   "public.push_tokens:fk_push_tokens_session_id_auth_sessions",
+   "public.reward_events:reward_events_order_id_fkey",
+   "public.reward_orders:reward_orders_code_fkey",
+   "public.service_api_keys:fk_service_api_keys_data_source_id_data_sources",
+   "public.wishlist_items:fk_wishlist_items_destination_id_destinations"
+  ],
+  "spatialColumns": [
+   {
+    "schema": "public",
+    "table": "destinations",
+    "column": "boundary",
+    "type": "MultiPolygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "destinations",
+    "column": "location",
+    "type": "Point",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "local_awareness_reports",
+    "column": "location",
+    "type": "Point",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "map_regions",
+    "column": "boundary",
+    "type": "MultiPolygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "map_regions",
+    "column": "bounds",
+    "type": "Polygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "places",
+    "column": "boundary",
+    "type": "MultiPolygon",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "places",
+    "column": "location",
+    "type": "Point",
+    "srid": 4326,
+    "kind": "geography"
+   },
+   {
+    "schema": "public",
+    "table": "timezone_areas",
+    "column": "geom",
+    "type": "GEOMETRY",
+    "srid": 4326,
+    "kind": "geometry"
+   }
+  ],
+  "triggers": 7,
+  "rowCountsAfterMigration": {
+   "destination_categories": 41,
+   "local_awareness_categories": 3,
+   "plans": 3,
+   "creator_programme": 1,
+   "reward_catalogue": 4,
+   "data_sources": 0,
+   "destinations": 0,
+   "places": 0,
+   "users": 0,
+   "timezone_areas": 0
+  }
+ }
+}

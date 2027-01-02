@@ -1,0 +1,1498 @@
+[
+ {
+  "finding_id": "FINDING-500",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+    "lines": "143",
+    "command": "grep -rn 'setManualArea' android --include=*.kt",
+    "result": "only production caller passes a selected area; other hits are tests and the interface/impl"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+    "lines": "45-53",
+    "command": "sed -n 45,53p",
+    "result": "onSignedOut clears cache, snapshots, community and the new DeviceAreaMemo, not the saved manual area"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "The only production writer of the saved area is still SearchViewModel.onResultSelected, which always passes a non-null area; no 'use my location' action exists. Sign-out still keeps preferences. ExploreViewModel and DataCleanup changed (device-area memo, cache-first explore), but not this behaviour. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-501",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "lines": "127, 139-150",
+    "command": "sed -n 106,150p",
+    "result": "areaRequired -> NoAreaState with a Choose area action only"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/",
+    "lines": "n/a",
+    "command": "grep -rln 'ACCESS_FINE_LOCATION\\|RequestPermission()' android --include=*.kt",
+    "result": "PresenceAndroid.kt, Location.kt, RovaMap.kt, OfflineViewer.kt, PrivacyScreen.kt, SetupPermissionsScreen.kt, SetupPermissionsViewModel.kt; no discovery screen"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Runtime location prompts still exist only in setup, the offline viewer/map, Settings > Privacy and venue presence. Explore and Quiet Nearby show only 'Choose area' (NoAreaState). Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-502",
+  "proposed_classification": "ALREADY RESOLVED",
+  "resolution_location": "main",
+  "baseline_b": {
+   "proposed_classification": "ALREADY RESOLVED",
+   "resolution_location": "main"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/LegalLinks.kt",
+    "lines": "7-15",
+    "command": "git show 63bcb0e:<path>",
+    "result": "TERMS, PRIVACY, REFUNDS, COMMUNITY_GUIDELINES, DELETE_ACCOUNT, CONTACT on https://its-rova.app"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt",
+    "lines": "133-150",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "Terms/Privacy texts now clickable, openUri(LegalLinks.*)"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsScreen.kt",
+    "lines": "148-158",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "Legal section with five rows"
+   },
+   {
+    "ref": "web",
+    "path": "https://its-rova.app/{terms,privacy,refunds,community-guidelines,contact,delete-account}",
+    "lines": "n/a",
+    "command": "web_fetch (public pages, read only)",
+    "result": "all six returned document text with version history"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "rova-landing/",
+    "lines": "n/a",
+    "command": "git ls-tree -r --name-only 63bcb0e | grep -c '^rova-landing/'",
+    "result": "0"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Resolved on main by cab2a85 (via 9302111/63bcb0e): Terms and Privacy on sign-in and a Legal section in Settings (Terms, Privacy, Refunds, Community guidelines, Contact) open https://its-rova.app pages. The six pages were fetched on 2027-01-01 and served content (Terms 2.1, Privacy, Refunds 1.1, Community Guidelines 1.1, Contact 2.1, Delete account 1.1, all effective 31 Dec 2026). Limits: the page sources (rova-landing/) are not in the repository (untracked by 9302111); a failed openUri is swallowed by runCatching with no message; tap behaviour was not run on a device (no SDK). Related new candidates: NEW-A-003 (Terms acceptance) and NEW-A-004 (published photo-deletion promise)."
+ },
+ {
+  "finding_id": "FINDING-503",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; PENDING_POLICY_VERSION at 145, 231"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; line 29"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; line 213"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; line 59"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Community sharing, crowd alerts, push and setup consents still send 'pending-b13'. Published policy versions now exist on the website (e.g. Privacy and Terms version histories), so an approved version could be used, but the app does not use one. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-505",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/gradle/libs.versions.toml",
+    "lines": "n/a",
+    "command": "grep -in 'firebase\\|messaging\\|fcm' android/gradle/libs.versions.toml",
+    "result": "no match"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt",
+    "lines": "172-176",
+    "command": "grep -rn registerPushToken android --include=*.kt",
+    "result": "definition only, no caller"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt",
+    "lines": "58-60, 99",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "SDK_INT gate removed; notificationsApplicable = true"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Still no push SDK and no caller of registerPushToken. Aggravated by the minSdk 33 change: setup now always offers the POST_NOTIFICATIONS prompt (notificationsApplicable = true) for a delivery channel that does not exist. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-506",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt",
+    "lines": "143",
+    "command": "grep -n '3D terrain is unavailable'",
+    "result": "present"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/terrain",
+    "lines": "n/a",
+    "command": "find android/feature/terrain -type f",
+    "result": "build.gradle.kts only"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/plus/src/main/res/values/strings.xml",
+    "lines": "7, 10",
+    "command": "grep -n terrain",
+    "result": "plus_feature_terrain_3d still advertised"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Plus still lists 'Advanced 3D terrain'; Granted users see '3D terrain is unavailable in this map renderer.'; feature/terrain has only build.gradle.kts; TerrainRoute is declared and not registered. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-507",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; LiveUnconfiguredBillingChannel at 33-47"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Live flavour still binds LiveUnconfiguredBillingChannel. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-509",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/build.gradle.kts",
+    "lines": "111, 155, 165, 173",
+    "command": "grep -n 'API_BASE_URL\\|GOOGLE_WEB_CLIENT_ID' android/app/build.gradle.kts",
+    "result": "values from rovaConfig(...) with no default"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/CredentialManagerGoogleIdTokenProvider.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/auth/src/main/kotlin/com/rova/feature/auth/CredentialManagerGoogleIdTokenProvider.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "API base URL, Google web client ID and other live values still come only from rovaConfig with empty defaults. New: a perf build type (demo only) and a brand release gate (preLiveRelease/StagingBuild depends on :core:brand:verifyBrandAssets). Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-510",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "lines": "164-191",
+    "command": "grep -n 'sections\\|onDestination' feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "result": "only the onDestination declaration at 88; no sections"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "lines": "316",
+    "command": "grep -n sections",
+    "result": "sections kept in ExploreHome, not rendered"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/",
+    "lines": "n/a",
+    "command": "grep -rn 'DISCOVER' android --include=*.kt | grep -v /test/",
+    "result": "enum/DTO/mapper only; no UI consumer"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Explore was rebuilt (cache-first stream, saved-at pill, pull and reconnect refresh) but still renders a Hidden Gems hero and entry cards only; ExploreHome.sections and ExploreActions.onDestination are not used by ExploreScreen. The 'discover' section has no consumer anywhere. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-512",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_b": {
+   "proposed_classification": "PARTIALLY RESOLVED",
+   "resolution_location": "main"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/src/main/kotlin/com/rova/app/RovaApplication.kt",
+    "lines": "35-44",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "OwnerMediaFetcherFactory + OwnerMediaKeyer registered"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+    "lines": "222-256",
+    "command": "sed -n 218,256p",
+    "result": "FootprintPhotoModel -> OwnerMediaRef, disk cache disabled, falls back to raw URL on error"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionCards.kt",
+    "lines": "141, 187, 201",
+    "command": "grep -n 'FootprintPhotoModel\\|AwarenessCard(tip'",
+    "result": "authenticated model only when local == false (footprints); tips pass local = true"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessTipDialog.kt",
+    "lines": "199",
+    "command": "grep -n 'AsyncImage(model = photo'",
+    "result": "raw URL"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/media/service.py",
+    "lines": "86",
+    "command": "git show 68cbe70:<path> | grep -n pending_review",
+    "result": "same default as main"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Main added OwnerMediaFetcherFactory/OwnerMediaKeyer: community and own footprint photos whose URL matches /api/v1/media/<uuid> are fetched through the authenticated MediaService.getPhoto, memory-cached per account and cleared on session end (OwnerMediaModule). Local Awareness tip photos (ContributionCard local=true, LocalAwarenessTipDialog) still load the raw URL through the token-free client, so a pending tip photo still fails for its owner. Backend serving rules unchanged on main and 68cbe70 (new uploads pending_review unless media_auto_approve). Static only; not run on a device."
+ },
+ {
+  "finding_id": "FINDING-513",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_b": {
+   "proposed_classification": "PARTIALLY RESOLVED",
+   "resolution_location": "main"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt",
+    "lines": "84-131, 148-167",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "qualifier labels added; no asOf rendering in HeroCrowdBadge or NearbyTile"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+    "lines": "525, 568-583",
+    "command": "sed -n 560,585p",
+    "result": "tiles print reading.label and km only"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "HeroCrowdBadge and the alternative/favourite tiles now use reading()/crowdSourceLabel: estimated+contributor -> 'Estimated', predicted or historical_model -> 'Typical', simulated -> 'Demo', provider_live -> 'Live', expired -> 'Expired'. CompactCrowd was removed. Still missing against the expected behaviour ('with its age'): no as-of time on the hero or tiles; a prediction is labelled 'Typical' rather than as a prediction. CrowdSourceLabelTest.kt exists but was not executed (Android module, no SDK)."
+ },
+ {
+  "finding_id": "FINDING-514",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_b": {
+   "proposed_classification": "PARTIALLY RESOLVED",
+   "resolution_location": "main"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "lines": "75-82",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "currentLevelAt added"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt",
+    "lines": "55-60, 87-92",
+    "command": "grep -n produceState",
+    "result": "expiry timers"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt",
+    "lines": "46-56, 154, 161-173",
+    "command": "grep -n 'currentLevelAt\\|fun onStart\\|evaluateCrowd'",
+    "result": "onStart re-evaluates at now; timer to next expiry"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+    "lines": "134",
+    "command": "grep -n 'Lifecycle\\|onStart\\|RefreshOnReconnect'",
+    "result": "only RefreshOnReconnect; no lifecycle revalidation"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/model/src/test/kotlin/com/rova/core/model/CrowdDisplayTest.kt",
+    "lines": "n/a",
+    "command": "scratch JVM harness: gradlew test (TEST-A-03)",
+    "result": "6/6 PASS"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Main added CrowdCondition.currentLevelAt (a null valid_until is never current), on-screen expiry timers (produceState delay to valid_until) in Quiet Nearby reading()/CrowdSummary, a crowd re-evaluation on destination onStart with an expiry timer, and Map discovery pins evaluated with currentLevelAt. Remaining: Quiet Nearby has no resume/onStart revalidation (only reconnect and pull), so returning to the app does not refetch expired values, as the expected behaviour requires. CrowdDisplayTest (6 tests) passed in the JVM harness."
+ },
+ {
+  "finding_id": "FINDING-515",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt",
+    "lines": "446-448",
+    "command": "sed -n 438,456p",
+    "result": "openNow printed unconditionally"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+    "lines": "188-205",
+    "command": "sed -n 188,205p",
+    "result": "cached copy emitted first"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt",
+    "lines": "40-42",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "stale banner removed"
+   },
+   {
+    "ref": "0159176",
+    "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt",
+    "lines": "443-448",
+    "command": "git diff 21b66d1 0159176 -- <path>",
+    "result": "locale fix only"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "HoursCard still prints openNow without a freshness check, and observeDestination still emits the cached copy first. Aggravated: the shared stale banner was removed from UiStateContent (NEW-A-001), so a stale cached detail now shows no age at all. PR #11 changes only stringArrayDays in DestinationScreen.kt (locale), not this."
+ },
+ {
+  "finding_id": "FINDING-516",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; distanceMeters = null at 301"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Wishlist rows still mapped with unavailable crowd and null distance; WishlistViewModel has no crowd source. WishlistScreen changed only its search field. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-517",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/sync/DataSync.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/data/src/main/kotlin/com/rova/core/data/sync/DataSync.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; start 50, onSignedIn 52"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt",
+    "lines": "74",
+    "command": "grep -rn 'triggers.start()\\|DataSync' android --include=*.kt | grep -v /test/",
+    "result": "only onStart { triggers.start() }"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "DataSync.start/onSignedIn still have no caller; the trigger still starts lazily from the wishlist flow. SyncTriggers.start now also prunes the cache once per process. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-518",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt",
+    "lines": "97",
+    "command": "grep -rn 'accountPreferences()' android --include=*.kt | grep -v /test/",
+    "result": "definition and interface only"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "accountPreferences() still has no caller; syncPreferences now also invalidates explore caches. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-519",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "0159176",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt",
+    "lines": "diff hunk",
+    "command": "git diff 21b66d1 0159176 -- <path>",
+    "result": "PresenceAuthorization(allowsPresence, consentGeneration) only"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "No OS permission-change reporter. PR #11 changes VenuePresence.kt only to carry consent_generation (it does not add a reporter), and that change is not on main."
+ },
+ {
+  "finding_id": "FINDING-521",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt",
+    "lines": "187",
+    "command": "grep -rn 'PullToRefresh\\|RefreshOnReconnect' feature/footprints/src/main feature/localawareness/src/main feature/notifications/src/main",
+    "result": "RefreshOnReconnect only; no PullToRefresh"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessScreen.kt",
+    "lines": "91",
+    "command": "same grep",
+    "result": "RefreshOnReconnect only"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "View models are unchanged. Main added RefreshOnReconnect on Community Footprints and Local Awareness (refresh only after an offline-to-online transition). There is still no user-initiated refresh on these feeds or on the inbox, so the acceptance criterion 'each feed can be refreshed by the user' is not met. Classification of the community aspect belongs to F; this covers the list-refresh mechanics. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-525",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_b": {
+   "proposed_classification": "PARTIALLY RESOLVED",
+   "resolution_location": "main"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt",
+    "lines": "65",
+    "command": "grep -rn 'showDemoRibbon\\|RovaDemoRibbon' android --include=*.kt",
+    "result": "no UI collector; ribbon only in the debug component catalogue"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt",
+    "lines": "119-131",
+    "command": "sed -n 119,131p",
+    "result": "SIMULATED -> 'Demo'"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionCards.kt",
+    "lines": "158",
+    "command": "grep -n Regex",
+    "result": "(?i)\\s*\\((demo|simulated)\\) removed from names"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Improved: simulated crowd values on Quiet Nearby now carry a 'Demo' source label and 'Simulated' strings became 'Test data'/'Test location'. Unchanged: showDemoRibbon has no collector. Regressed: ContributionCards.Attribution now strips '(demo)'/'(simulated)' from author names in every build (NEW-A-002), while the backend demo seed marks synthetic travellers that way."
+ },
+ {
+  "finding_id": "FINDING-526",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; NotFound at 121-122"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e, 68cbe70",
+    "path": "contracts/openapi.yaml",
+    "lines": "1419 (main), 1438 (68cbe70)",
+    "command": "awk over /api/v1/local-awareness/{report_id} methods",
+    "result": "delete only on both"
+   }
+  ],
+  "stash_dependent": true,
+  "notes": "Repositories still answer tip/community-footprint deep links from memory or cached first pages, else NotFound. Contracts 0.11.0 (main) and 0.14.0 (68cbe70) still define only DELETE on /api/v1/local-awareness/{report_id}; no GET by id. The b9abaf9 backend (0.4.0) was not checked for this route; stash_dependent marks that a b9abaf9-based backend could differ."
+ },
+ {
+  "finding_id": "FINDING-528",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+    "lines": "154",
+    "command": "grep -n 'MAX_QUERY = '",
+    "result": "100"
+   },
+   {
+    "ref": "63bcb0e / 68cbe70",
+    "path": "backend/app/domains/discovery/router.py",
+    "lines": "356 / 401",
+    "command": "git show <ref>:<path> | grep -n max_length=80",
+    "result": "q max_length=80 on both"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Android MAX_QUERY is still 100; the search route still has max_length=80 on main, 68cbe70 and b9abaf9."
+ },
+ {
+  "finding_id": "FINDING-529",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchScreen.kt",
+    "lines": "77-81",
+    "command": "sed -n 77,81p",
+    "result": "no onRetry argument"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "SearchScreen still calls UiStateContent without onRetry; only the text field was restyled (RovaSearchPill). Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-530",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+    "lines": "71-77, 189-214",
+    "command": "grep -n '\"Add sticker\\|Remove photo\\|Upload failed'",
+    "result": "literals in code"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt",
+    "lines": "104-107, 119-131",
+    "command": "sed -n 100,131p",
+    "result": "literal labels"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt",
+    "lines": "143",
+    "command": "grep",
+    "result": "literal"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "More hard-coded English was added: ContributionMedia buttons and errors ('Add sticker', 'Uploading…', 'Remove photo', upload error texts), ContributionPreview ('Preview', 'You'), Quiet Nearby 'Take me to…' and crowd labels ('Very quiet' ... 'Very busy', 'Estimated', 'Typical', 'Demo', 'Expired'). RewardViewModel and OfflineViewer strings remain. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-531",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/",
+    "lines": "n/a",
+    "command": "grep -rn 'observeUnreadCount\\|actions.onNotifications\\|onNotifications()' android --include=*.kt | grep -v /test/",
+    "result": "repository/DAO only"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/profile/src/main/kotlin/com/rova/feature/profile/ProfileScreen.kt",
+    "lines": "176",
+    "command": "grep -rn NotificationsRoute",
+    "result": "only UI navigation to the inbox"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/MainTabHeader.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/ui/src/main/kotlin/com/rova/core/ui/MainTabHeader.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "No bell in tab headers; onNotifications callbacks are wired in feature entries but never invoked by Explore, Quiet Nearby or Offline Maps screens; observeUnreadCount has no UI caller. Inbox is reachable from Profile only. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-532",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Draft state still lives in view-model memory (files unchanged). The new crop step keeps only the picked URI in rememberSaveable. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-533",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_b": {
+   "proposed_classification": "PARTIALLY RESOLVED",
+   "resolution_location": "main"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/FootprintCrop.kt",
+    "lines": "43-86",
+    "command": "grep -n 'ExifInterface\\|1080\\|compress'",
+    "result": "EXIF, size and JPEG handling"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+    "lines": "61-80, 94-115, 214",
+    "command": "sed -n 61,115p",
+    "result": "uploadCrop specific errors; upload() unchanged rules"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Footprint photos now go through FootprintCrop: decode with bounded sampling, EXIF rotation/flip applied, crop to at most 1080 px, JPEG re-encode, and uploadCrop maps 401/403, 413, 415/422 and 429 to specific messages. Local Awareness tip photos still use upload(): MIME whitelist jpeg/png/webp (HEIC rejected), raw bytes capped at 10 MB, and one generic failure message. Static; not run."
+ },
+ {
+  "finding_id": "FINDING-534",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt",
+    "lines": "140",
+    "command": "grep -n 'orEmpty()'",
+    "result": "(… as? DataResult.Success)?.data?.items.orEmpty()"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "A failed nearby request still becomes an empty list. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-537",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+    "lines": "91",
+    "command": "grep -rn 'setCrowdContribution(' android --include=*.kt | grep -v /test/",
+    "result": "definition only"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "SetupPermissionsViewModel.setCrowdContribution still has no caller; setup changed only for notifications and colours. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-538",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; BitmapFactory decode at 139-154"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "RewardViewModel (photo book) is unchanged; the EXIF handling added in FootprintCrop is not used for photo-book pages. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-2010",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "lines": "120-133, 164-191",
+    "command": "sed -n 106,191p",
+    "result": "when(areaRequired/Loading/else UiStateContent{ExploreContent})"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "TitleBlock (search, area) and the card grid are still inside ExploreContent; NoAreaState and error states show without them. Only the profile header sits outside. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-2011",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+    "lines": "245-258, 340",
+    "command": "sed -n 236,260p",
+    "result": "no empty action"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Empty state is UiStateContent Empty with title/message and no action; the area search pill ('Take me to…') is inside the content list. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-2013",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/support/src/main/kotlin/com/rova/feature/support/HelpSupportScreen.kt",
+    "lines": "217-228",
+    "command": "sed -n 214,230p",
+    "result": "Text rows, no click"
+   },
+   {
+    "ref": "63bcb0e / 68cbe70",
+    "path": "backend/app/domains/support/router.py",
+    "lines": "28",
+    "command": "git show <ref>:<path> | grep -n help_topics",
+    "result": "help_topics: list[str] on both"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Help topics still render as inert bordered Text rows of server codes; the contact route still returns topic strings only on main, 68cbe70 and b9abaf9."
+ },
+ {
+  "finding_id": "FINDING-2015",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/app/src/main/res/mipmap-anydpi/ic_launcher.xml (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; lines 4-5"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/build.gradle.kts",
+    "lines": "202-204",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "brand release gate added"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Adaptive icon still uses ic_launcher_placeholder_foreground. Mitigation on main: live release and staging builds now depend on :core:brand:verifyBrandAssets, so a placeholder cannot be shipped in a live release build (gate not executed here). Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-2016",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "docs/DEVELOPMENT_STATUS.md",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- docs/DEVELOPMENT_STATUS.md (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "docs/android/OWNER_UI.md",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- docs/android/OWNER_UI.md (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "DEVELOPMENT_STATUS.md and OWNER_UI.md unchanged on main; Explore still renders no server sections. PR #11 edits DEVELOPMENT_STATUS.md for other rows (not checked line by line)."
+ },
+ {
+  "finding_id": "FINDING-2501",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/users/location.py",
+    "lines": "diff",
+    "command": "git diff 21b66d1 68cbe70 -- <path>",
+    "result": "consent_generation / adult-declaration changes; disclosure version check not changed"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Android path unchanged and uncalled. The server's version check is unchanged in substance on 68cbe70 (#11 adds consent_generation handling only)."
+ },
+ {
+  "finding_id": "FINDING-3500",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+    "lines": "455, 578",
+    "command": "grep -n 'distanceFromReferenceMeters\\|qn_distance_km'",
+    "result": "bare km"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/res/values/strings.xml",
+    "lines": "32",
+    "command": "grep -rn qn_distance_from android/feature/quietnearby/src/main --include=*.kt",
+    "result": "no Kotlin use"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; getQuietNearby(destinationId = …) without lat/lon at 97"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/quiet.py",
+    "lines": "216-217",
+    "command": "git show 68cbe70:<path> | grep -n 'distance_m=\\|distance_from_origin_m='",
+    "result": "distance_m=round(dist,1); distance_from_origin_m=round(dist,1) if origin"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Android still requests /quiet-nearby with destination_id only and now prints item.distanceMeters ?: item.distanceFromReferenceMeters as a bare 'N km' in the new PhotoWindows tiles; the 'km from <place>' string (qn_distance_from) is no longer used anywhere. Backend 68cbe70 still sets distance_m equal to distance_from_origin_m when an origin is given, so Baseline B behaves the same. Contract shape is C's; this is the Android presentation."
+ },
+ {
+  "finding_id": "FINDING-3503",
+  "proposed_classification": "PARTIALLY RESOLVED",
+  "resolution_location": "main",
+  "baseline_b": {
+   "proposed_classification": "PARTIALLY RESOLVED",
+   "resolution_location": "main"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/onboarding/src/main/res/values/strings.xml",
+    "lines": "6",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "live claim removed"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/res/values/strings.xml",
+    "lines": "6",
+    "command": "grep -n qn_subtitle",
+    "result": "unchanged"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Onboarding body changed from 'Find quieter places with live crowd insights.' to 'Know the crowds. Find your calm.' (no live claim). The Quiet Nearby subtitle still promises 'real-time crowd insight'."
+ },
+ {
+  "finding_id": "FINDING-4500",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/users/schemas.py",
+    "lines": "diff",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/domains/users/location.py backend/app/domains/users/schemas.py",
+    "result": "consent_generation field only"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Android files unchanged; PR #11 changes location.py/schemas.py for consent_generation, not for binding disclosure text to version. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-4501",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/location/src/main/AndroidManifest.xml",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/location/src/main/AndroidManifest.xml (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; line 11"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/location/src/main/kotlin/com/rova/core/location/Location.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/location/src/main/kotlin/com/rova/core/location/Location.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "ACCESS_BACKGROUND_LOCATION still declared in core/location for all variants; dead SDK_INT < Q branches remain in PrivacyScreen/PresenceAndroid after minSdk 33. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-4502",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/auth/TokenRefreshAuthenticator.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/network/src/main/kotlin/com/rova/core/network/auth/TokenRefreshAuthenticator.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+    "lines": "292-296",
+    "command": "sed -n 292,296p",
+    "result": "Offline, RateLimited, Server>=500 only"
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/deps.py",
+    "lines": "diff",
+    "command": "git diff 21b66d1 68cbe70 -- backend/app/core/deps.py",
+    "result": "refactor; no token_expired handling change"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "TokenRefreshAuthenticator, SafeApiCall and DefaultSessionRepository unchanged; isServableFromCache unchanged (SessionExpired not servable). The new Explore/QN 'removesContent' rule also drops content on SessionExpired. Backend deps.py on 68cbe70 is a query refactor (roles in one round trip) plus OPTIONAL_AUTH_OPENAPI; optional_user semantics not changed (static reading)."
+ },
+ {
+  "finding_id": "FINDING-4504",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/app/src/main/kotlin/com/rova/app/di/SessionDataModule.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/app/src/main/kotlin/com/rova/app/di/SessionDataModule.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Android deletion path unchanged (AccountRepositories changed only syncPreferences); server deletion and deps unchanged in substance on 68cbe70. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-4505",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e / 68cbe70",
+    "path": "backend/app/core/idempotency.py",
+    "lines": "46",
+    "command": "git show <ref>:<path> | grep -n req_hash",
+    "result": "same hash on both"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Both submit() functions unchanged; request hash still covers the full body (idempotency.py:46 on main and 68cbe70; #14 only commits the auth read first)."
+ },
+ {
+  "finding_id": "FINDING-4508",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "lines": "265-268",
+    "command": "sed -n 265,268p",
+    "result": "else -> null"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "lines": "352-355",
+    "command": "sed -n 352,355p",
+    "result": "else -> null"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "deviceArea() in Explore, Quiet Nearby and Local Awareness still maps every non-Available fix to null. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-4509",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Accuracy limits and messages unchanged. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-4510",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; EXPORT_DIR at 279"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+    "lines": "45-70",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "no exports cleanup"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Export still written to cacheDir/exports; DataCleanup gained only the device-area memo. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-4512",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+    "lines": "292-296",
+    "command": "sed -n 292,296p",
+    "result": "unchanged"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; followRedirects(false) at 45"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "isServableFromCache and the client redirect/decoding behaviour unchanged. Partial mitigation for manual-area Explore only: a valid saved copy is now emitted before any request (CachedReads.stream), so a broken network response after it does not matter while the copy is valid. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-4514",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; line 44"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "retryOnConnectionFailure(true) still set on the base client. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-4515",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/settings/src/main/res/values/strings.xml",
+    "lines": "44",
+    "command": "git diff 21b66d1 63bcb0e -- <path>",
+    "result": "privacy_consent_location_hint unchanged"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Settings wording unchanged (settings strings changed only for the Legal section and 'Test location'). Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-4516",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/database/src/main/kotlin/com/rova/core/database/CacheDatabaseCleaner.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/database/src/main/kotlin/com/rova/core/database/CacheDatabaseCleaner.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Session-end cleanup still deletes the pending mutation queue without a flush. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ },
+ {
+  "finding_id": "FINDING-5501",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1; PLUS_FEATURES at 36"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "PLUS_FEATURES unchanged; 3D terrain (FINDING-506) and live billing (FINDING-507) unchanged; main only added the pre-purchase disclosure and refund link. Crowd-prediction backend status on Baseline B is for B/E to confirm. Hidden Gems remains UNDER DEVELOPMENT - INTENTIONALLY DEFERRED and is not counted."
+ },
+ {
+  "finding_id": "FINDING-1025",
+  "proposed_classification": "STILL VALID",
+  "resolution_location": "none",
+  "baseline_b": {
+   "proposed_classification": "STILL VALID",
+   "resolution_location": "none"
+  },
+  "evidence": [
+   {
+    "ref": "63bcb0e",
+    "path": "ROVA_UI/KIRO_LOCAL.md",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- ROVA_UI/KIRO_LOCAL.md (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "docs/BLOCKERS.md",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- docs/BLOCKERS.md (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "docs/android/EXCLUDED_FEATURES_CHECKLIST.md",
+    "lines": "whole file",
+    "command": "git diff --quiet 21b66d1 63bcb0e -- docs/android/EXCLUDED_FEATURES_CHECKLIST.md (exit 0 = byte-identical to baseline)",
+    "result": "identical to 21b66d1"
+   }
+  ],
+  "stash_dependent": false,
+  "notes": "Scope documents unchanged; no Local Experiences code was added. Baseline B (Android main + backend 68cbe70): the PR stack changes no file on the Android side of this finding, so the classification is the same."
+ }
+]

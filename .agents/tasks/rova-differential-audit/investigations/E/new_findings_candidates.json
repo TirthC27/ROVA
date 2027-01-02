@@ -1,0 +1,103 @@
+[
+ {
+  "id": "NEW-E-001",
+  "title": "Crowd sheet fetch=demand has no response deadline: two sequential provider calls with a 40 s per-call timeout can outlast the Android 30 s read timeout",
+  "affectedFeature": "Crowd insights (destination crowd sheet)",
+  "affectedJourney": "Open a destination's crowd information (signed in, BestTime enabled)",
+  "layer": [
+   "backend-service",
+   "external-provider",
+   "android-network"
+  ],
+  "severity": "P3",
+  "confidence": "HIGH CONFIDENCE",
+  "verificationStatus": "STATICALLY VERIFIED",
+  "paths": [
+   "backend/app/domains/crowds/router.py",
+   "backend/app/domains/crowds/besttime/service.py",
+   "backend/app/core/config.py",
+   "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+   "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt"
+  ],
+  "lineNumbers": [
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 202,
+    "end": 208
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/besttime/service.py",
+    "start": 213,
+    "end": 226
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/domains/crowds/besttime/service.py",
+    "start": 466,
+    "end": 471
+   },
+   {
+    "ref": "68cbe70",
+    "path": "backend/app/core/config.py",
+    "start": 129,
+    "end": 129
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "start": 28,
+    "end": 28
+   },
+   {
+    "ref": "63bcb0e",
+    "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt",
+    "start": 141,
+    "end": 148
+   }
+  ],
+  "symbol": [
+   "get_conditions",
+   "besttime.Demand.deadline",
+   "besttime.ensure_fresh",
+   "Settings.besttime_timeout_seconds",
+   "RovaHttpClients.READ_TIMEOUT",
+   "CrowdInsightsViewModel.loadCrowd"
+  ],
+  "expectedBehaviour": "Every paid demand path answers before the client read timeout, as GET /quiet-nearby does since PR #11 (18 s deadline).",
+  "observedBehaviour": "On #15 (and main) GET /crowds/conditions?fetch=demand builds Demand(trigger='destination_view', ...) without a deadline (router.py:206-208); Demand.deadline defaults to None (service.py:223). A first lookup runs forecast_new then live sequentially (H06 on both heads: 2 calls, 875/882 ms with a 0.4 s fake provider). Per-call timeout default 40 s (config.py:129); with no deadline the single-flight wait falls back to besttime_singleflight_wait_seconds (service.py:471). Static worst case 2 x 40 s = 80 s, above Android READ_TIMEOUT 30 s. Not measured with slow provider latencies.",
+  "rootCause": "The DEF-05 response deadline was added only to Quiet Nearby.",
+  "userImpact": "Low: CrowdInsightsViewModel shows the cached value first and keeps it when the demand call fails (Offline after 30 s). The user sees no fresh reading on a slow provider day.",
+  "technicalImpact": "The client abandons the request while the server finishes and pays for the calls; the result is only visible on a later open.",
+  "dataIntegrityImpact": "None (ledger records the calls).",
+  "performanceImpact": "Request can hold a worker task for up to ~80 s plus single-flight wait.",
+  "infraCostImpact": "Credits are spent on results the requesting client never receives; later opens in the validity window reuse them.",
+  "dependencies": [
+   "FINDING-4000",
+   "FINDING-4003"
+  ],
+  "recommendedResolution": "Apply the same quiet_nearby-style deadline (below 30 s) to destination_view and typical_week demand, keeping late provider work uncancelled and recorded.",
+  "alternativeResolution": "Lower besttime_timeout_seconds for live calls, or raise the Android read timeout for this one call.",
+  "recommendedOwner": "Backend",
+  "regressionTests": [
+   "Fake provider with 20 s per call: GET /crowds/conditions?fetch=demand answers within the deadline and the late result is stored."
+  ],
+  "acceptanceCriteria": [
+   "Every fetch=demand route answers in under the Android READ_TIMEOUT with a slow fake provider."
+  ],
+  "complexity": "S",
+  "blocksSeeding": false,
+  "blocksIntegration": false,
+  "blocksLaunch": false,
+  "tags": {
+   "crowd": true,
+   "hiddenGems": false,
+   "launchScope": "LAUNCH",
+   "baselines": [
+    "A",
+    "B"
+   ]
+  }
+ }
+]

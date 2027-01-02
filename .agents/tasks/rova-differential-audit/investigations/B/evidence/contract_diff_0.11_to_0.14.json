@@ -1,0 +1,334 @@
+[
+ {
+  "from": "main@63bcb0e",
+  "to": "pr11@0159176",
+  "from_version": "0.11.0",
+  "to_version": "0.12.0",
+  "operations_from": 113,
+  "operations_to": 113,
+  "counts": {
+   "COMPATIBLE": 13
+  },
+  "changes": [
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/crowds/conditions",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/crowds/typical-week",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/destinations/{destination_id}",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/explore",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/footprints/community",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/local-awareness",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/media/{media_id}",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/plans",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/quiet-nearby",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "POST /api/v1/support",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "property_added",
+    "where": "LocationAuthorization.consent_generation",
+    "detail": "integer required=False",
+    "class": "COMPATIBLE",
+    "side": "response"
+   },
+   {
+    "kind": "property_added",
+    "where": "PresenceEventIn.consent_generation",
+    "detail": "anyOf[integer,null] required=False",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "property_added",
+    "where": "PresenceEventResult.consent_generation",
+    "detail": "integer required=False",
+    "class": "COMPATIBLE",
+    "side": "response"
+   }
+  ]
+ },
+ {
+  "from": "pr11@0159176",
+  "to": "pr14@a3d7320",
+  "from_version": "0.12.0",
+  "to_version": "0.13.0",
+  "operations_from": 113,
+  "operations_to": 116,
+  "counts": {
+   "COMPATIBLE": 5
+  },
+  "changes": [
+   {
+    "kind": "operation_added",
+    "where": "GET /api/v1/internal/admin/besttime/holds",
+    "detail": "adminBestTimeHolds",
+    "class": "COMPATIBLE",
+    "side": "both"
+   },
+   {
+    "kind": "operation_added",
+    "where": "GET /api/v1/internal/admin/metrics",
+    "detail": "adminMetrics",
+    "class": "COMPATIBLE",
+    "side": "both"
+   },
+   {
+    "kind": "operation_added",
+    "where": "POST /api/v1/internal/admin/besttime/holds/{usage_id}/resolve",
+    "detail": "adminResolveBestTimeHold",
+    "class": "COMPATIBLE",
+    "side": "both"
+   },
+   {
+    "kind": "schema_added",
+    "where": "HoldResolution",
+    "detail": "",
+    "class": "COMPATIBLE",
+    "side": "both"
+   },
+   {
+    "kind": "property_added",
+    "where": "QuietAlternative.primary_photo",
+    "detail": "anyOf[null,ref:Photo] required=False",
+    "class": "COMPATIBLE",
+    "side": "response"
+   }
+  ]
+ },
+ {
+  "from": "pr14@a3d7320",
+  "to": "pr15@68cbe70",
+  "from_version": "0.13.0",
+  "to_version": "0.14.0",
+  "operations_from": 116,
+  "operations_to": 116,
+  "counts": {
+   "COMPATIBLE": 2
+  },
+  "changes": [
+   {
+    "kind": "response_code_added",
+    "where": "GET /api/v1/destinations/{destination_id}",
+    "detail": "304",
+    "class": "COMPATIBLE",
+    "side": "response"
+   },
+   {
+    "kind": "response_code_added",
+    "where": "GET /api/v1/destinations/{destination_id}/boundary",
+    "detail": "304",
+    "class": "COMPATIBLE",
+    "side": "response"
+   }
+  ]
+ },
+ {
+  "from": "main@63bcb0e",
+  "to": "pr15@68cbe70",
+  "from_version": "0.11.0",
+  "to_version": "0.14.0",
+  "operations_from": 113,
+  "operations_to": 116,
+  "counts": {
+   "COMPATIBLE": 20
+  },
+  "changes": [
+   {
+    "kind": "operation_added",
+    "where": "GET /api/v1/internal/admin/besttime/holds",
+    "detail": "adminBestTimeHolds",
+    "class": "COMPATIBLE",
+    "side": "both"
+   },
+   {
+    "kind": "operation_added",
+    "where": "GET /api/v1/internal/admin/metrics",
+    "detail": "adminMetrics",
+    "class": "COMPATIBLE",
+    "side": "both"
+   },
+   {
+    "kind": "operation_added",
+    "where": "POST /api/v1/internal/admin/besttime/holds/{usage_id}/resolve",
+    "detail": "adminResolveBestTimeHold",
+    "class": "COMPATIBLE",
+    "side": "both"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/crowds/conditions",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/crowds/typical-week",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/destinations/{destination_id}",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "response_code_added",
+    "where": "GET /api/v1/destinations/{destination_id}",
+    "detail": "304",
+    "class": "COMPATIBLE",
+    "side": "response"
+   },
+   {
+    "kind": "response_code_added",
+    "where": "GET /api/v1/destinations/{destination_id}/boundary",
+    "detail": "304",
+    "class": "COMPATIBLE",
+    "side": "response"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/explore",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/footprints/community",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/local-awareness",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/media/{media_id}",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/plans",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "GET /api/v1/quiet-nearby",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "security_changed",
+    "where": "POST /api/v1/support",
+    "detail": "required -> optional",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "schema_added",
+    "where": "HoldResolution",
+    "detail": "",
+    "class": "COMPATIBLE",
+    "side": "both"
+   },
+   {
+    "kind": "property_added",
+    "where": "LocationAuthorization.consent_generation",
+    "detail": "integer required=False",
+    "class": "COMPATIBLE",
+    "side": "response"
+   },
+   {
+    "kind": "property_added",
+    "where": "PresenceEventIn.consent_generation",
+    "detail": "anyOf[integer,null] required=False",
+    "class": "COMPATIBLE",
+    "side": "request"
+   },
+   {
+    "kind": "property_added",
+    "where": "PresenceEventResult.consent_generation",
+    "detail": "integer required=False",
+    "class": "COMPATIBLE",
+    "side": "response"
+   },
+   {
+    "kind": "property_added",
+    "where": "QuietAlternative.primary_photo",
+    "detail": "anyOf[null,ref:Photo] required=False",
+    "class": "COMPATIBLE",
+    "side": "response"
+   }
+  ]
+ }
+]

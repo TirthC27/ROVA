@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rova.core.network.mapper.CrowdDisplayStateTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T20:52:47.658Z" hostname="ip-10-143-120-250.us-east-1.compute.internal" time="0.001">
+  <properties/>
+  <testcase name="provider live is kept, credited and expires" classname="com.rova.core.network.mapper.CrowdDisplayStateTest" time="0.0"/>
+  <testcase name="typical is never a current level and ends with its hour" classname="com.rova.core.network.mapper.CrowdDisplayStateTest" time="0.0"/>
+  <testcase name="closed and temporary states expire to unavailable" classname="com.rova.core.network.mapper.CrowdDisplayStateTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,85 @@
+0b915f14bfe46239161f28aad7dc5e9c00c0e0ec
+android/app/src/main/res/xml/backup_rules.xml
+android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/RovaBuild.kt
+android/contract/CONTRACT_PIN
+android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt
+android/core/data/src/test/kotlin/com/rova/core/data/account/AccountRepositoriesTest.kt
+android/core/designsystem/src/test/kotlin/com/rova/core/designsystem/theme/ReducedMotionTest.kt
+android/core/network/src/main/kotlin/com/rova/core/network/mapper/BillingCreatorMappers.kt
+android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt
+android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt
+android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt
+android/feature/destination/src/test/kotlin/com/rova/feature/destination/DestinationViewModelTest.kt
+android/feature/destination/src/test/kotlin/com/rova/feature/destination/MapDiscoveryPinsTest.kt
+android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt
+android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt
+android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt
+android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt
+android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt
+android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt
+android/feature/quietnearby/src/test/kotlin/com/rova/feature/quietnearby/Fakes.kt
+backend/app/domains/crowds/router.py
+contracts/openapi.sha256
+
+Auto-merging android/app/src/main/res/xml/backup_rules.xml
+CONFLICT (content): Merge conflict in android/app/src/main/res/xml/backup_rules.xml
+Auto-merging android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/RovaBuild.kt
+CONFLICT (content): Merge conflict in android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/RovaBuild.kt
+Auto-merging android/contract/CONTRACT_PIN
+CONFLICT (content): Merge conflict in android/contract/CONTRACT_PIN
+Auto-merging android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt
+CONFLICT (content): Merge conflict in android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt
+Auto-merging android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt
+Auto-merging android/core/data/src/main/kotlin/com/rova/core/data/repository/Repositories.kt
+Auto-merging android/core/data/src/test/kotlin/com/rova/core/data/account/AccountRepositoriesTest.kt
+CONFLICT (content): Merge conflict in android/core/data/src/test/kotlin/com/rova/core/data/account/AccountRepositoriesTest.kt
+Auto-merging android/core/data/src/test/kotlin/com/rova/core/data/discovery/DiscoveryRepositoriesTest.kt
+Auto-merging android/core/data/src/test/kotlin/com/rova/core/data/testing/DataTestHarness.kt
+Auto-merging android/core/designsystem/src/main/kotlin/com/rova/core/designsystem/component/Surfaces.kt
+Auto-merging android/core/designsystem/src/main/res/values/strings.xml
+Auto-merging android/core/designsystem/src/test/kotlin/com/rova/core/designsystem/theme/ReducedMotionTest.kt
+CONFLICT (content): Merge conflict in android/core/designsystem/src/test/kotlin/com/rova/core/designsystem/theme/ReducedMotionTest.kt
+Auto-merging android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt
+Auto-merging android/core/network/src/main/kotlin/com/rova/core/network/mapper/BillingCreatorMappers.kt
+CONFLICT (content): Merge conflict in android/core/network/src/main/kotlin/com/rova/core/network/mapper/BillingCreatorMappers.kt
+Auto-merging android/core/ui/src/main/res/values/strings.xml
+Auto-merging android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt
+CONFLICT (content): Merge conflict in android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt
+Auto-merging android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt
+CONFLICT (content): Merge conflict in android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt
+Auto-merging android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt
+CONFLICT (content): Merge conflict in android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt
+Auto-merging android/feature/destination/src/test/kotlin/com/rova/feature/destination/DestinationViewModelTest.kt
+CONFLICT (content): Merge conflict in android/feature/destination/src/test/kotlin/com/rova/feature/destination/DestinationViewModelTest.kt
+Auto-merging android/feature/destination/src/test/kotlin/com/rova/feature/destination/MapDiscoveryPinsTest.kt
+CONFLICT (add/add): Merge conflict in android/feature/destination/src/test/kotlin/com/rova/feature/destination/MapDiscoveryPinsTest.kt
+Auto-merging android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt
+CONFLICT (content): Merge conflict in android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt
+Auto-merging android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt
+CONFLICT (content): Merge conflict in android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt
+Auto-merging android/feature/explore/src/test/kotlin/com/rova/feature/explore/ExploreViewModelTest.kt
+Auto-merging android/feature/hiddengems/src/main/kotlin/com/rova/feature/hiddengems/HiddenGemsScreen.kt
+Auto-merging android/feature/onboarding/src/main/res/values/strings.xml
+Auto-merging android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt
+CONFLICT (content): Merge conflict in android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt
+Auto-merging android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt
+CONFLICT (content): Merge conflict in android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt
+Auto-merging android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt
+CONFLICT (content): Merge conflict in android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt
+Auto-merging android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt
+CONFLICT (content): Merge conflict in android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt
+Auto-merging android/feature/quietnearby/src/main/res/values/strings.xml
+Auto-merging android/feature/quietnearby/src/test/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModelTest.kt
+Auto-merging android/feature/quietnearby/src/test/kotlin/com/rova/feature/quietnearby/Fakes.kt
+CONFLICT (content): Merge conflict in android/feature/quietnearby/src/test/kotlin/com/rova/feature/quietnearby/Fakes.kt
+Auto-merging android/feature/quietnearby/src/test/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModelTest.kt
+Auto-merging android/feature/search/src/main/kotlin/com/rova/feature/search/SearchScreen.kt
+Auto-merging android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsScreen.kt
+Auto-merging android/feature/settings/src/main/res/values/strings.xml
+Auto-merging android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistScreen.kt
+Auto-merging backend/app/demo/seed.py
+Auto-merging backend/app/domains/crowds/router.py
+CONFLICT (content): Merge conflict in backend/app/domains/crowds/router.py
+Auto-merging contracts/openapi.sha256
+CONFLICT (content): Merge conflict in contracts/openapi.sha256
+Auto-merging contracts/openapi.yaml

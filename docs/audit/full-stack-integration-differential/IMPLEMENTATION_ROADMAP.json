@@ -1,0 +1,1097 @@
+{
+ "baselineTaskStatusRule": "DONE: all linked findings ALREADY RESOLVED; PARTLY DONE: at least one not STILL VALID; OPEN otherwise",
+ "taskStatusCounts": {
+  "A": {
+   "OPEN": 68,
+   "DONE": 1,
+   "PARTLY DONE": 6
+  },
+  "B": {
+   "OPEN": 61,
+   "PARTLY DONE": 13,
+   "DONE": 1
+  }
+ },
+ "phases": [
+  {
+   "phase": 1,
+   "name": "Owner decisions",
+   "items": [
+    "D1-D12 from the baseline UNRESOLVED_DECISIONS.md",
+    "N-1 Terms acceptance",
+    "N-5 creator handle rule",
+    "Community profiles/posts scope (FINDING-508)"
+   ]
+  },
+  {
+   "phase": 2,
+   "name": "Integrate the backend stack",
+   "items": [
+    "Baseline tasks B2-0 and B2-1 via merge steps 1-4",
+    "N-2",
+    "N-3",
+    "N-7"
+   ]
+  },
+  {
+   "phase": 3,
+   "name": "Mandatory launch fixes not on any PR",
+   "items": [
+    "B7-3 (1501)",
+    "B5-1 (1001)",
+    "B8-1 (3500)",
+    "B4-1 (500)",
+    "B4-3 (539)",
+    "B4-5 (2002)",
+    "B10-1 (506)",
+    "B6-3 (4501)",
+    "B6-2 (503)",
+    "B8-7 (1003)",
+    "N-1"
+   ]
+  },
+  {
+   "phase": 4,
+   "name": "Content and seeding prerequisites",
+   "items": [
+    "B0-0 to B0-9",
+    "B1-1 to B1-3 in a separate seeding workflow"
+   ]
+  },
+  {
+   "phase": 5,
+   "name": "Production and crowd source",
+   "items": [
+    "B6-1 (509, 1018)",
+    "B8-3 (1002)",
+    "B8-4 (3001)"
+   ]
+  },
+  {
+   "phase": 6,
+   "name": "Verification",
+   "items": [
+    "B11 (Android CI and contract tests)",
+    "B12-1 end-to-end journeys",
+    "B13-1 device validation"
+   ]
+  }
+ ],
+ "baselineTasks": [
+  {
+   "id": "B0-0",
+   "batch": "B0",
+   "title": "Record the seeding decisions: content form and launch areas",
+   "findingIds": [
+    "FINDING-3002"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B0-1",
+   "batch": "B0",
+   "title": "Restore the catalogue and timezones in the target environment",
+   "findingIds": [
+    "FINDING-1518"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B0-2",
+   "batch": "B0",
+   "title": "Enrich existing OSM destinations with descriptions and licensed photos",
+   "findingIds": [
+    "FINDING-3000",
+    "FINDING-1507"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B0-3",
+   "batch": "B0",
+   "title": "Stop publishing unchecked OpenStreetMap hours as verified",
+   "findingIds": [
+    "FINDING-1006"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B0-4",
+   "batch": "B0",
+   "title": "Add account type and content provenance, exposed in the API",
+   "findingIds": [
+    "FINDING-1502"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B0-5",
+   "batch": "B0",
+   "title": "Allow labelled editorial tips without claiming a verified visit",
+   "findingIds": [
+    "FINDING-1503"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B0-6",
+   "batch": "B0",
+   "title": "Build a live-safe seed command",
+   "findingIds": [
+    "FINDING-1504",
+    "FINDING-1515"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B0-7",
+   "batch": "B0",
+   "title": "Choose an image host and licence record for ROVA-owned images",
+   "findingIds": [
+    "FINDING-1505",
+    "FINDING-1016"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B0-8",
+   "batch": "B0",
+   "title": "Build and publish offline map packages per launch area",
+   "findingIds": [
+    "FINDING-3003"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B0-9",
+   "batch": "B0",
+   "title": "Publish Terms, Privacy, consent versions and creator terms",
+   "findingIds": [
+    "FINDING-1024"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B1-1",
+   "batch": "B1",
+   "title": "Load catalogue enrichment per launch area (Workflow 2)",
+   "findingIds": [],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B1-2",
+   "batch": "B1",
+   "title": "Load labelled editorial tips (only if D1 = b)",
+   "findingIds": [],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B1-3",
+   "batch": "B1",
+   "title": "Verify each launch area after loading",
+   "findingIds": [],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B2-0",
+   "batch": "B2",
+   "title": "Decide and merge the open branches, then re-check affected findings",
+   "findingIds": [
+    "FINDING-2505"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B2-1",
+   "batch": "B2",
+   "title": "Fix cursor pagination on the four lists",
+   "findingIds": [
+    "FINDING-1000",
+    "FINDING-1013"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B2-2",
+   "batch": "B2",
+   "title": "Make error codes and contract declarations match behaviour",
+   "findingIds": [
+    "FINDING-1020",
+    "FINDING-2507",
+    "FINDING-2503",
+    "FINDING-1029"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B2-3",
+   "batch": "B2",
+   "title": "Return 4xx for bad input and agree field limits",
+   "findingIds": [
+    "FINDING-1014",
+    "FINDING-1021",
+    "FINDING-1022",
+    "FINDING-1516"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B2-4",
+   "batch": "B2",
+   "title": "Return the credited photo on quiet alternatives",
+   "findingIds": [
+    "FINDING-2500"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B2-5",
+   "batch": "B2",
+   "title": "Validate the public base URL and keep Android error codes",
+   "findingIds": [
+    "FINDING-2502",
+    "FINDING-2504",
+    "FINDING-2506"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B3-1",
+   "batch": "B3",
+   "title": "Read one tip or footprint by ID",
+   "findingIds": [
+    "FINDING-526"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B3-2",
+   "batch": "B3",
+   "title": "Search that reaches every match, with nearest first",
+   "findingIds": [
+    "FINDING-1012"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B3-3",
+   "batch": "B3",
+   "title": "Use the area boundary for chosen places",
+   "findingIds": [
+    "FINDING-3502"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B3-4",
+   "batch": "B3",
+   "title": "Give operators a way to moderate, answer support and administer",
+   "findingIds": [
+    "FINDING-1017",
+    "FINDING-1521"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B3-5",
+   "batch": "B3",
+   "title": "Category list and alternative-name search (optional)",
+   "findingIds": [
+    "FINDING-1026"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B4-1",
+   "batch": "B4",
+   "title": "Let users return to device location and grant it from discovery screens",
+   "findingIds": [
+    "FINDING-500",
+    "FINDING-501",
+    "FINDING-4508",
+    "FINDING-4509"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B4-2",
+   "batch": "B4",
+   "title": "Keep search and cards usable when the feed is empty or fails",
+   "findingIds": [
+    "FINDING-2010",
+    "FINDING-2011"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B4-3",
+   "batch": "B4",
+   "title": "Report a community footprint from the app",
+   "findingIds": [
+    "FINDING-539"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B4-4",
+   "batch": "B4",
+   "title": "Link Terms and Privacy from sign-in, Settings and consent prompts",
+   "findingIds": [
+    "FINDING-502"
+   ],
+   "status": {
+    "A": "DONE",
+    "B": "DONE"
+   }
+  },
+  {
+   "id": "B4-5",
+   "batch": "B4",
+   "title": "Add referral-code entry",
+   "findingIds": [
+    "FINDING-2002"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B4-6",
+   "batch": "B4",
+   "title": "Push notifications: integrate FCM or hide the controls",
+   "findingIds": [
+    "FINDING-505"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B4-7",
+   "batch": "B4",
+   "title": "ROVA Plus purchase: ship Play Billing or hide purchase entry points",
+   "findingIds": [
+    "FINDING-507",
+    "FINDING-5501"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B4-8",
+   "batch": "B4",
+   "title": "Sync preferences, permissions and saved places after sign-in",
+   "findingIds": [
+    "FINDING-517",
+    "FINDING-518",
+    "FINDING-519"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B4-9",
+   "batch": "B4",
+   "title": "Show crowd level and distance on saved places",
+   "findingIds": [
+    "FINDING-516"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B4-10",
+   "batch": "B4",
+   "title": "Decide on Explore destination sections",
+   "findingIds": [
+    "FINDING-510"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B5-1",
+   "batch": "B5",
+   "title": "Keep user data when destinations are deactivated or merged",
+   "findingIds": [
+    "FINDING-1001",
+    "FINDING-1508"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B5-2",
+   "batch": "B5",
+   "title": "Do not lose queued offline saves on logout or expiry",
+   "findingIds": [
+    "FINDING-4516"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B5-3",
+   "batch": "B5",
+   "title": "Retry submissions without duplicating or rejecting them",
+   "findingIds": [
+    "FINDING-4505",
+    "FINDING-4513",
+    "FINDING-1511"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B5-4",
+   "batch": "B5",
+   "title": "Keep unfinished drafts across process death",
+   "findingIds": [
+    "FINDING-532"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B5-5",
+   "batch": "B5",
+   "title": "Database maintenance: verification, counters, retention, indexes, docs",
+   "findingIds": [
+    "FINDING-1007",
+    "FINDING-1510",
+    "FINDING-1513",
+    "FINDING-1514",
+    "FINDING-1519",
+    "FINDING-1520"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B6-1",
+   "batch": "B6",
+   "title": "Configure and deploy production (owner)",
+   "findingIds": [
+    "FINDING-509",
+    "FINDING-1018"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B6-2",
+   "batch": "B6",
+   "title": "Bind every consent to published text and version",
+   "findingIds": [
+    "FINDING-503",
+    "FINDING-4500",
+    "FINDING-2501",
+    "FINDING-537"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B6-3",
+   "batch": "B6",
+   "title": "Hide background location unless venue presence launches",
+   "findingIds": [
+    "FINDING-4501"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B6-4",
+   "batch": "B6",
+   "title": "Survive transient refresh failures and lost responses",
+   "findingIds": [
+    "FINDING-4502",
+    "FINDING-4514",
+    "FINDING-1019"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B6-5",
+   "batch": "B6",
+   "title": "Fix rate limiting behind a proxy",
+   "findingIds": [
+    "FINDING-1011",
+    "FINDING-4503"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B6-6",
+   "batch": "B6",
+   "title": "Complete export, deletion and suspension handling",
+   "findingIds": [
+    "FINDING-1009",
+    "FINDING-1509",
+    "FINDING-4504",
+    "FINDING-4507",
+    "FINDING-4510",
+    "FINDING-1027"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B6-7",
+   "batch": "B6",
+   "title": "Keep personal data out of logs and report database outages correctly",
+   "findingIds": [
+    "FINDING-4506",
+    "FINDING-4511",
+    "FINDING-4512"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B6-8",
+   "batch": "B6",
+   "title": "Accurate privacy wording for crowd contribution",
+   "findingIds": [
+    "FINDING-4515"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B7-1",
+   "batch": "B7",
+   "title": "Label editorial content everywhere an author is shown",
+   "findingIds": [],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B7-2",
+   "batch": "B7",
+   "title": "Community profiles and travel posts (only if D1 = c)",
+   "findingIds": [
+    "FINDING-508"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B7-3",
+   "batch": "B7",
+   "title": "Remove photos from public access when content is removed",
+   "findingIds": [
+    "FINDING-1501"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B7-4",
+   "batch": "B7",
+   "title": "Let owners see pending photos and pick common phone photos",
+   "findingIds": [
+    "FINDING-512",
+    "FINDING-533",
+    "FINDING-538"
+   ],
+   "status": {
+    "A": "PARTLY DONE",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B7-5",
+   "batch": "B7",
+   "title": "Tell free users when Local Awareness is capped",
+   "findingIds": [
+    "FINDING-1023"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B7-6",
+   "batch": "B7",
+   "title": "Make referral and points promises match who can earn",
+   "findingIds": [
+    "FINDING-2003",
+    "FINDING-5502",
+    "FINDING-5500"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B8-1",
+   "batch": "B8",
+   "title": "Show alternative distance from the right origin",
+   "findingIds": [
+    "FINDING-3500"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B8-2",
+   "batch": "B8",
+   "title": "Never claim 'quieter than' across incompatible sources",
+   "findingIds": [
+    "FINDING-1004"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B8-3",
+   "batch": "B8",
+   "title": "Choose the launch crowd source and budget",
+   "findingIds": [
+    "FINDING-1002",
+    "FINDING-4001",
+    "FINDING-1010"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B8-4",
+   "batch": "B8",
+   "title": "Honest Quiet Nearby hero without community favourites",
+   "findingIds": [
+    "FINDING-3001"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B8-5",
+   "batch": "B8",
+   "title": "Remove duplicate alternatives and search all candidates",
+   "findingIds": [
+    "FINDING-3501",
+    "FINDING-1506"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B8-6",
+   "batch": "B8",
+   "title": "Qualify and expire crowd values on screen",
+   "findingIds": [
+    "FINDING-513",
+    "FINDING-514",
+    "FINDING-515"
+   ],
+   "status": {
+    "A": "PARTLY DONE",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B8-7",
+   "batch": "B8",
+   "title": "Crowd predictions and alerts: feed them or remove the claims",
+   "findingIds": [
+    "FINDING-1003",
+    "FINDING-1005"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B8-8",
+   "batch": "B8",
+   "title": "Match live-crowd copy to the launch source",
+   "findingIds": [
+    "FINDING-3503"
+   ],
+   "status": {
+    "A": "PARTLY DONE",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B9-1",
+   "batch": "B9",
+   "title": "Render cache first and send one demand request only when needed",
+   "findingIds": [
+    "FINDING-4000",
+    "FINDING-524"
+   ],
+   "status": {
+    "A": "PARTLY DONE",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B9-2",
+   "batch": "B9",
+   "title": "Reuse valid cached copies and share requests",
+   "findingIds": [
+    "FINDING-522",
+    "FINDING-523",
+    "FINDING-535",
+    "FINDING-536",
+    "FINDING-527"
+   ],
+   "status": {
+    "A": "PARTLY DONE",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B9-3",
+   "batch": "B9",
+   "title": "Refresh open lists and handle errors",
+   "findingIds": [
+    "FINDING-521",
+    "FINDING-529",
+    "FINDING-534"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B9-4",
+   "batch": "B9",
+   "title": "Count venue demand by distinct users and align timeout docs",
+   "findingIds": [
+    "FINDING-4002",
+    "FINDING-4003"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B10-1",
+   "batch": "B10",
+   "title": "Remove the 3D terrain claim and control",
+   "findingIds": [
+    "FINDING-506"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B10-2",
+   "batch": "B10",
+   "title": "Label demo data",
+   "findingIds": [
+    "FINDING-525"
+   ],
+   "status": {
+    "A": "PARTLY DONE",
+    "B": "PARTLY DONE"
+   }
+  },
+  {
+   "id": "B10-3",
+   "batch": "B10",
+   "title": "Launcher icon and help content",
+   "findingIds": [
+    "FINDING-2015",
+    "FINDING-2013"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B10-4",
+   "batch": "B10",
+   "title": "Status notes, hard-coded strings and search limit",
+   "findingIds": [
+    "FINDING-2016",
+    "FINDING-530",
+    "FINDING-528",
+    "FINDING-531"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B10-5",
+   "batch": "B10",
+   "title": "Confirm Local Experiences scope",
+   "findingIds": [
+    "FINDING-1025"
+   ],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B11-1",
+   "batch": "B11",
+   "title": "Android CI workflow",
+   "findingIds": [],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B11-2",
+   "batch": "B11",
+   "title": "Cross-stack contract tests",
+   "findingIds": [],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B11-3",
+   "batch": "B11",
+   "title": "Regression tests with each fix",
+   "findingIds": [],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B12-1",
+   "batch": "B12",
+   "title": "Run the 24 journeys end to end against staging",
+   "findingIds": [],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  },
+  {
+   "id": "B13-1",
+   "batch": "B13",
+   "title": "Device, performance and launch validation",
+   "findingIds": [],
+   "status": {
+    "A": "OPEN",
+    "B": "OPEN"
+   }
+  }
+ ],
+ "newTasks": [
+  {
+   "id": "N-1",
+   "title": "Decide and build Terms acceptance with 18+ confirmation",
+   "findingIds": [
+    "FINDING-7000"
+   ],
+   "when": "before launch"
+  },
+  {
+   "id": "N-2",
+   "title": "Android: consent_generation support before any 0.12.0+ backend",
+   "findingIds": [
+    "FINDING-7004"
+   ],
+   "when": "merge step 1"
+  },
+  {
+   "id": "N-3",
+   "title": "Android: re-pin contract and add primary_photo",
+   "findingIds": [
+    "FINDING-7005"
+   ],
+   "when": "merge step 3"
+  },
+  {
+   "id": "N-4",
+   "title": "Android: stale-data notice and demo-author labels",
+   "findingIds": [
+    "FINDING-7001",
+    "FINDING-7002"
+   ],
+   "when": "with B8-6 / B10-2"
+  },
+  {
+   "id": "N-5",
+   "title": "Decide the creator handle rule and per-platform validation",
+   "findingIds": [
+    "FINDING-7003",
+    "FINDING-7008"
+   ],
+   "when": "before creator terms are published"
+  },
+  {
+   "id": "N-6",
+   "title": "Response deadline on crowd demand",
+   "findingIds": [
+    "FINDING-7007"
+   ],
+   "when": "after merge step 3"
+  },
+  {
+   "id": "N-7",
+   "title": "Migration 0016 rounding and release pairing",
+   "findingIds": [
+    "FINDING-7009",
+    "FINDING-7010"
+   ],
+   "when": "merge step 3"
+  },
+  {
+   "id": "N-8",
+   "title": "Bring minSdk 33 and performance docs to main",
+   "findingIds": [
+    "FINDING-7006"
+   ],
+   "when": "any time"
+  }
+ ]
+}

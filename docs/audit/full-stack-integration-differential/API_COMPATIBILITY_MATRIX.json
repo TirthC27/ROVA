@@ -1,0 +1,2796 @@
+{
+ "source": ".agents/tasks/rova-differential-audit/investigations/C/api_compatibility_matrix.json",
+ "baseline705StillRepresentsCurrentApp": {
+  "answer": "Yes for Baseline A. For Baseline B the 705 records remain structurally compatible; 4 backend-only fields are added and ignored by the app.",
+  "baselineRecords": 705,
+  "baselineSchemas": 133,
+  "mainRecords": 705,
+  "mainSchemas": 133,
+  "onlyInBaseline": 0,
+  "onlyInMain": 0,
+  "changedRecords": 0,
+  "baselineStatus": {
+   "COMPATIBLE": 686,
+   "SEMANTIC_MISMATCH": 19
+  },
+  "baselineOpenapiEqualsMainGenerated": true
+ },
+ "fieldRecords": {
+  "main": 705,
+  "pr11": 708,
+  "pr13": 708,
+  "pr14": 709,
+  "pr15": 709
+ },
+ "schemas": {
+  "main": 133,
+  "pr11": 133,
+  "pr13": 133,
+  "pr14": 133,
+  "pr15": 133
+ },
+ "structural": {
+  "main": {
+   "COMPATIBLE": 705
+  },
+  "pr11": {
+   "COMPATIBLE": 705,
+   "BACKEND_ONLY_FIELD": 3
+  },
+  "pr13": {
+   "COMPATIBLE": 705,
+   "BACKEND_ONLY_FIELD": 3
+  },
+  "pr14": {
+   "COMPATIBLE": 705,
+   "BACKEND_ONLY_FIELD": 4
+  },
+  "pr15": {
+   "COMPATIBLE": 705,
+   "BACKEND_ONLY_FIELD": 4
+  }
+ },
+ "fieldStatusByContract": {
+  "0.11.0": {
+   "COMPATIBLE": 686,
+   "SEMANTIC_MISMATCH": 19,
+   "NOT_IN_SCHEMA": 4
+  },
+  "0.12.0": {
+   "COMPATIBLE": 690,
+   "SEMANTIC_MISMATCH": 18,
+   "NOT_IN_SCHEMA": 1
+  },
+  "0.13.0": {
+   "COMPATIBLE": 690,
+   "SEMANTIC_MISMATCH": 19
+  },
+  "0.14.0": {
+   "COMPATIBLE": 690,
+   "SEMANTIC_MISMATCH": 19
+  }
+ },
+ "fieldStatusNote": "NOT_IN_SCHEMA rows are keys that only later contracts define; they are not part of that contract's record count.",
+ "endpointStatus": {
+  "main": {
+   "COMPATIBLE_WITH_SEMANTIC_ISSUES": 26,
+   "COMPATIBLE": 48,
+   "COMPATIBLE_PAGE_1_ONLY": 4
+  },
+  "pr11": {
+   "COMPATIBLE_WITH_SEMANTIC_ISSUES": 26,
+   "COMPATIBLE": 52
+  },
+  "pr13": {
+   "COMPATIBLE_WITH_SEMANTIC_ISSUES": 26,
+   "COMPATIBLE": 52
+  },
+  "pr14": {
+   "COMPATIBLE_WITH_SEMANTIC_ISSUES": 26,
+   "COMPATIBLE": 52
+  },
+  "pr15": {
+   "COMPATIBLE_WITH_SEMANTIC_ISSUES": 26,
+   "COMPATIBLE": 52
+  }
+ },
+ "mismatchRecords": {
+  "CONTRACT-2700": {
+   "title": "QuietAlternative has no credited photo the 63bcb0e app can use",
+   "open_on": [
+    "main",
+    "pr11",
+    "pr13",
+    "pr14",
+    "pr15"
+   ],
+   "note": "0.13.0 adds QuietAlternative.primary_photo; the 63bcb0e DTO has no such field, so it is ignored"
+  },
+  "CONTRACT-2701": {
+   "title": "Setup crowd-contribution grant sends 'pending-b13' (422 disclosure_version_outdated)",
+   "open_on": [
+    "main",
+    "pr11",
+    "pr13",
+    "pr14",
+    "pr15"
+   ]
+  },
+  "CONTRACT-2702": {
+   "title": "Absolute URLs depend on unvalidated ROVA_API_BASE_URL (default http://localhost:8000)",
+   "open_on": [
+    "main",
+    "pr11",
+    "pr13",
+    "pr14",
+    "pr15"
+   ]
+  },
+  "CONTRACT-2703": {
+   "title": "Cursor page 2 returns 500 (wishlist, my footprints, notifications; referrals static)",
+   "open_on": [
+    "main"
+   ],
+   "note": "fixed by PR #11 cursor_time/cursor_uuid (runtime 200 on #11-#15)"
+  },
+  "CONTRACT-2704": {
+   "title": "Consent policy_version 'pending-b13' accepted by the server",
+   "open_on": [
+    "main",
+    "pr11",
+    "pr13",
+    "pr14",
+    "pr15"
+   ]
+  },
+  "CONTRACT-2705": {
+   "title": "Crowd invariants not stated in the contract",
+   "open_on": [
+    "main",
+    "pr11",
+    "pr13",
+    "pr14",
+    "pr15"
+   ]
+  },
+  "CONTRACT-2706": {
+   "title": "Android error mapping drops codes (invalid_referral_code -> NotFound)",
+   "open_on": [
+    "main",
+    "pr11",
+    "pr13",
+    "pr14",
+    "pr15"
+   ]
+  },
+  "CONTRACT-2707": {
+   "title": "HTTPValidationError declared for 422 on six operations",
+   "open_on": [
+    "main",
+    "pr11",
+    "pr13",
+    "pr14",
+    "pr15"
+   ]
+  },
+  "CONTRACT-2708": {
+   "title": "Android contract documents quote pin 0.7.0",
+   "open_on": [
+    "main",
+    "pr11",
+    "pr13",
+    "pr14",
+    "pr15"
+   ]
+  },
+  "CONTRACT-2709": {
+   "title": "No runtime contract-version check",
+   "open_on": [
+    "main",
+    "pr11",
+    "pr13",
+    "pr14",
+    "pr15"
+   ]
+  },
+  "CONTRACT-2710": {
+   "title": "Optional-sign-in operations documented as bearer-required",
+   "open_on": [
+    "main"
+   ],
+   "note": "PR #11 eade6e5 declares the anonymous alternative on 10 operations"
+  },
+  "CONTRACT-C-01": {
+   "title": "consent_generation (0.12.0): events the 63bcb0e app sends after a withdrawal and re-grant are answered 'stale'",
+   "open_on": [
+    "pr11",
+    "pr13",
+    "pr14",
+    "pr15"
+   ],
+   "new": true,
+   "candidate": "NEW-C-001"
+  },
+  "CONTRACT-C-02": {
+   "title": "Merged contract 0.13.0/0.14.0 versus Android pin 0.12.0 and the conformance test (QuietAlternative.primary_photo missing from DTO)",
+   "open_on": [
+    "pr14",
+    "pr15"
+   ],
+   "new": true,
+   "candidate": "NEW-C-002"
+  }
+ },
+ "newFindingForMismatch": {
+  "CONTRACT-C-01": "FINDING-7004",
+  "CONTRACT-C-02": "FINDING-7005"
+ },
+ "drift": [
+  {
+   "step": "0.11.0 -> 0.12.0 (#11, #13)",
+   "breaking": "Semantic: presence events without consent_generation are answered stale after a withdrawal and re-grant (FINDING-7004).",
+   "compatible": "consent_generation on two responses and one request; optional sign-in declared on 10 operations; anonymous fetch=demand served from cache; 400 invalid_cursor and 503 codes."
+  },
+  {
+   "step": "0.12.0 -> 0.13.0 (#14)",
+   "breaking": "Build gate: Android pin and QuietAlternativeDto lag the contract (FINDING-7005).",
+   "compatible": "QuietAlternative.primary_photo; 3 internal admin operations."
+  },
+  {
+   "step": "0.13.0 -> 0.14.0 (#15)",
+   "breaking": "None found.",
+   "compatible": "ETag/304 and Cache-Control on destination detail and boundary; gzip."
+  }
+ ],
+ "operations": [
+  {
+   "operation": "POST /api/v1/auth/demo",
+   "androidOperation": "signInDemo",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/auth/google",
+   "androidOperation": "signInWithGoogle",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/auth/logout",
+   "androidOperation": "logout",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/auth/refresh",
+   "androidOperation": "refreshSession",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2706",
+      "CONTRACT-2707"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2706",
+      "CONTRACT-2707"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2706",
+      "CONTRACT-2707"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2706",
+      "CONTRACT-2707"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2706",
+      "CONTRACT-2707"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/billing/verify",
+   "androidOperation": "verifyPurchase",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/creators/applications",
+   "androidOperation": "listMyCreatorApplications",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/creators/applications",
+   "androidOperation": "submitCreatorApplication",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/creators/applications/{application_id}/withdraw",
+   "androidOperation": "withdrawCreatorApplication",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/creators/me",
+   "androidOperation": "getCreatorMe",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/creators/referrals",
+   "androidOperation": "getMyReferrals",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_PAGE_1_ONLY",
+     "openMismatchIds": [
+      "CONTRACT-2703"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/creators/referrals",
+   "androidOperation": "applyReferralCode",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2706"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2706"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2706"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2706"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2706"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/creators/rewards",
+   "androidOperation": "getRewards",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/creators/rewards/catalogue",
+   "androidOperation": "getRewardCatalogue",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/creators/rewards/orders",
+   "androidOperation": "redeemReward",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2707"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/crowd-alerts",
+   "androidOperation": "listCrowdAlerts",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/crowd-alerts",
+   "androidOperation": "createCrowdAlert",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "DELETE /api/v1/crowd-alerts/{alert_id}",
+   "androidOperation": "deleteCrowdAlert",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/crowds/conditions",
+   "androidOperation": "getCrowdConditions",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705",
+      "CONTRACT-2710"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/crowds/heatmap",
+   "androidOperation": "getCrowdHeatmap",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/crowds/predictions",
+   "androidOperation": "getCrowdPredictions",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/crowds/presence",
+   "androidOperation": "getCommunityPresence",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/crowds/presence",
+   "androidOperation": "submitPresenceEvent",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-C-01"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-C-01"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-C-01"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-C-01"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/crowds/typical-week",
+   "androidOperation": "getTypicalWeek",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2710"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/destinations",
+   "androidOperation": "listDestinations",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/destinations/{destination_id}",
+   "androidOperation": "getDestination",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705",
+      "CONTRACT-2710"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/destinations/{destination_id}/boundary",
+   "androidOperation": "getDestinationBoundary",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "DELETE /api/v1/devices/push-token",
+   "androidOperation": "unregisterPushToken",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "PUT /api/v1/devices/push-token",
+   "androidOperation": "registerPushToken",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/entitlements",
+   "androidOperation": "getEntitlements",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/entitlements/keys",
+   "androidOperation": "getEntitlementKeys",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/environment",
+   "androidOperation": "getEnvironment",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2709"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2709"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2709"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2709"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2709"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/explore",
+   "androidOperation": "getExplore",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705",
+      "CONTRACT-2710"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/explore/hidden-gems",
+   "androidOperation": "getHiddenGems",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/footprints",
+   "androidOperation": "listMyFootprints",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_PAGE_1_ONLY",
+     "openMismatchIds": [
+      "CONTRACT-2702",
+      "CONTRACT-2703"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/footprints",
+   "androidOperation": "createFootprint",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/footprints/community",
+   "androidOperation": "getCommunityFootprints",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702",
+      "CONTRACT-2710"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/footprints/community/summary",
+   "androidOperation": "getCommunityFootprintSummary",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "DELETE /api/v1/footprints/{footprint_id}",
+   "androidOperation": "deleteFootprint",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "PATCH /api/v1/footprints/{footprint_id}",
+   "androidOperation": "updateFootprint",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/footprints/{footprint_id}/flags",
+   "androidOperation": "flagFootprint",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "DELETE /api/v1/footprints/{footprint_id}/reactions/{kind}",
+   "androidOperation": "removeFootprintReaction",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "PUT /api/v1/footprints/{footprint_id}/reactions/{kind}",
+   "androidOperation": "addFootprintReaction",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/geofences",
+   "androidOperation": "getGeofenceCell",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/local-awareness",
+   "androidOperation": "getLocalAwareness",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702",
+      "CONTRACT-2710"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/local-awareness",
+   "androidOperation": "createLocalAwarenessReport",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "DELETE /api/v1/local-awareness/{report_id}",
+   "androidOperation": "deleteLocalAwarenessReport",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/local-awareness/{report_id}/flags",
+   "androidOperation": "flagLocalAwareness",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "DELETE /api/v1/local-awareness/{report_id}/vote",
+   "androidOperation": "unvoteLocalAwareness",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "PUT /api/v1/local-awareness/{report_id}/vote",
+   "androidOperation": "voteLocalAwareness",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/maps/files/{token}",
+   "androidOperation": "downloadMapFile",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/maps/regions",
+   "androidOperation": "listMapRegions",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/maps/regions/{region_id}",
+   "androidOperation": "getMapRegion",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/maps/regions/{region_id}/manifest",
+   "androidOperation": "getMapRegionManifest",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/maps/terrain/manifest",
+   "androidOperation": "getTerrainManifest",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/me",
+   "androidOperation": "getMe",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "PATCH /api/v1/me",
+   "androidOperation": "updateMe",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "PUT /api/v1/me/consents/{purpose}",
+   "androidOperation": "setConsent",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2704"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2704"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2704"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2704"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2704"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/me/delete",
+   "androidOperation": "deleteAccount",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/me/export",
+   "androidOperation": "exportMyData",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/me/location-authorization",
+   "androidOperation": "getLocationAuthorization",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-C-01"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-C-01"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-C-01"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-C-01"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "PUT /api/v1/me/location-authorization",
+   "androidOperation": "setLocationAuthorization",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2701"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2701",
+      "CONTRACT-C-01"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2701",
+      "CONTRACT-C-01"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2701",
+      "CONTRACT-C-01"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2701",
+      "CONTRACT-C-01"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/me/preferences",
+   "androidOperation": "getPreferences",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "PATCH /api/v1/me/preferences",
+   "androidOperation": "updatePreferences",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/media",
+   "androidOperation": "uploadPhoto",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702",
+      "CONTRACT-2706"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702",
+      "CONTRACT-2706"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702",
+      "CONTRACT-2706"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702",
+      "CONTRACT-2706"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2702",
+      "CONTRACT-2706"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/media/{media_id}",
+   "androidOperation": "getPhoto",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2710"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/notifications",
+   "androidOperation": "listNotifications",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_PAGE_1_ONLY",
+     "openMismatchIds": [
+      "CONTRACT-2703"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/notifications/preferences",
+   "androidOperation": "getNotificationPreferences",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "PATCH /api/v1/notifications/preferences",
+   "androidOperation": "updateNotificationPreferences",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/notifications/read-all",
+   "androidOperation": "markAllNotificationsRead",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/notifications/{notification_id}/read",
+   "androidOperation": "markNotificationRead",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/plans",
+   "androidOperation": "listPlans",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2710"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/quiet-nearby",
+   "androidOperation": "getQuietNearby",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2700",
+      "CONTRACT-2705",
+      "CONTRACT-2710"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2700",
+      "CONTRACT-2705"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2700",
+      "CONTRACT-2705"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2700",
+      "CONTRACT-2705",
+      "CONTRACT-C-02"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2700",
+      "CONTRACT-2705",
+      "CONTRACT-C-02"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/search",
+   "androidOperation": "search",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "POST /api/v1/support",
+   "androidOperation": "createSupportRequest",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2710"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/support/contact",
+   "androidOperation": "getSupportContact",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "GET /api/v1/wishlist",
+   "androidOperation": "getWishlist",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE_PAGE_1_ONLY",
+     "openMismatchIds": [
+      "CONTRACT-2703",
+      "CONTRACT-2705"
+     ]
+    },
+    "pr11": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr13": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr14": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    },
+    "pr15": {
+     "status": "COMPATIBLE_WITH_SEMANTIC_ISSUES",
+     "openMismatchIds": [
+      "CONTRACT-2705"
+     ]
+    }
+   }
+  },
+  {
+   "operation": "DELETE /api/v1/wishlist/{destination_id}",
+   "androidOperation": "removeFromWishlist",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  },
+  {
+   "operation": "PUT /api/v1/wishlist/{destination_id}",
+   "androidOperation": "saveToWishlist",
+   "statusByRef": {
+    "main": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr11": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr13": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr14": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    },
+    "pr15": {
+     "status": "COMPATIBLE",
+     "openMismatchIds": []
+    }
+   }
+  }
+ ],
+ "nonCompatibleFields": [
+  {
+   "field": "CommunityFootprint.photo_url",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2702"
+   ]
+  },
+  {
+   "field": "ConsentUpdate.policy_version",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2704"
+   ]
+  },
+  {
+   "field": "CrowdCondition.estimated_visitors",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2705"
+   ]
+  },
+  {
+   "field": "CrowdCondition.status",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2705"
+   ]
+  },
+  {
+   "field": "CrowdCondition.typical",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2705"
+   ]
+  },
+  {
+   "field": "CrowdCondition.valid_until",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2705"
+   ]
+  },
+  {
+   "field": "EnvironmentInfo.contract_version",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2709"
+   ]
+  },
+  {
+   "field": "ErrorResponse.code",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2706"
+   ]
+  },
+  {
+   "field": "Footprint.photo_url",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2702"
+   ]
+  },
+  {
+   "field": "FootprintPage.next_cursor",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "COMPATIBLE",
+   "0.13.0": "COMPATIBLE",
+   "0.14.0": "COMPATIBLE",
+   "mismatchIdsMain": [
+    "CONTRACT-2703"
+   ]
+  },
+  {
+   "field": "HTTPValidationError.detail",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2707"
+   ]
+  },
+  {
+   "field": "LocalAwarenessItem.photo_url",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2702"
+   ]
+  },
+  {
+   "field": "LocationAuthorization.consent_generation",
+   "main": "NOT_IN_SCHEMA",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": []
+  },
+  {
+   "field": "LocationAuthorizationUpdate.disclosure_version",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2701"
+   ]
+  },
+  {
+   "field": "ManifestAsset.url",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2702"
+   ]
+  },
+  {
+   "field": "MediaOut.url",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2702"
+   ]
+  },
+  {
+   "field": "NotificationPage.next_cursor",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "COMPATIBLE",
+   "0.13.0": "COMPATIBLE",
+   "0.14.0": "COMPATIBLE",
+   "mismatchIdsMain": [
+    "CONTRACT-2703"
+   ]
+  },
+  {
+   "field": "PresenceEventIn.consent_generation",
+   "main": "NOT_IN_SCHEMA",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": []
+  },
+  {
+   "field": "PresenceEventResult.consent_generation",
+   "main": "NOT_IN_SCHEMA",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": []
+  },
+  {
+   "field": "QuietAlternative.primary_photo",
+   "main": "NOT_IN_SCHEMA",
+   "0.12.0": "NOT_IN_SCHEMA",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": []
+  },
+  {
+   "field": "QuietAlternative.primary_photo_url",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "SEMANTIC_MISMATCH",
+   "0.13.0": "SEMANTIC_MISMATCH",
+   "0.14.0": "SEMANTIC_MISMATCH",
+   "mismatchIdsMain": [
+    "CONTRACT-2700"
+   ]
+  },
+  {
+   "field": "ReferralStats.next_cursor",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "COMPATIBLE",
+   "0.13.0": "COMPATIBLE",
+   "0.14.0": "COMPATIBLE",
+   "mismatchIdsMain": [
+    "CONTRACT-2703"
+   ]
+  },
+  {
+   "field": "WishlistPage.next_cursor",
+   "main": "SEMANTIC_MISMATCH",
+   "0.12.0": "COMPATIBLE",
+   "0.13.0": "COMPATIBLE",
+   "0.14.0": "COMPATIBLE",
+   "mismatchIdsMain": [
+    "CONTRACT-2703"
+   ]
+  }
+ ]
+}

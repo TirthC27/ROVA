@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rova.core.network.call.VenuesAndAttributionsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-31T20:57:57.667Z" hostname="ip-10-143-120-250.us-east-1.compute.internal" time="0.016">
+  <properties/>
+  <testcase name="listDestinationsSendsTheViewportAsBbox" classname="com.rova.core.network.call.VenuesAndAttributionsTest" time="0.005"/>
+  <testcase name="destinationDetailCarriesVenueAndAttributions" classname="com.rova.core.network.call.VenuesAndAttributionsTest" time="0.003"/>
+  <testcase name="quietNearbyAttributionsAreMappedAndOptional" classname="com.rova.core.network.call.VenuesAndAttributionsTest" time="0.0"/>
+  <testcase name="unknownBoundaryTypeClaimsNoShape" classname="com.rova.core.network.call.VenuesAndAttributionsTest" time="0.001"/>
+  <testcase name="boundaryRequestUsesTheContractPathAndDetailValue" classname="com.rova.core.network.call.VenuesAndAttributionsTest" time="0.004"/>
+  <testcase name="pageAttributionsAreMappedForTheListCredit" classname="com.rova.core.network.call.VenuesAndAttributionsTest" time="0.001"/>
+  <testcase name="pointOnlyBoundaryHasNoGeometry" classname="com.rova.core.network.call.VenuesAndAttributionsTest" time="0.0"/>
+  <testcase name="responsesWithoutTheNewFieldsStillDecode" classname="com.rova.core.network.call.VenuesAndAttributionsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

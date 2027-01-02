@@ -1,0 +1,290 @@
+{
+ "snapshotSha": "63bcb0e525d6ff1c9c148ea19a058875fc01ead7",
+ "label": "main",
+ "ranAtUtc": "2026-12-31T20:46:11.597147+00:00",
+ "probes": {
+  "P-CG": {
+   "grant_A": {
+    "status": "granted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "grant_W": {
+    "status": "granted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "withdraw_W": {
+    "status": "revoked",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "regrant_W": {
+    "status": "granted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "auth_after_regrant_W": {
+    "status": "granted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "event_A_without_field": {
+    "status": "accepted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "event_W_without_field_after_regrant": {
+    "status": "accepted",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "event_W_with_current_generation": {
+    "status": 422,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "validation_failed",
+    "field_errors": [
+     [
+      "consent_generation",
+      "extra_forbidden"
+     ]
+    ]
+   },
+   "presence_count_d4": {
+    "status": "insufficient_data",
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   }
+  },
+  "P-1001": {
+   "create_footprint": {
+    "status": 201,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "wishlist_put": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "footprints_before": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "next_cursor": false,
+    "items": 1
+   },
+   "wishlist_before": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "next_cursor": false,
+    "items": 1
+   },
+   "deactivate": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "footprints_after": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   },
+   "wishlist_after": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "next_cursor": false,
+    "items": 1
+   }
+  },
+  "P-1013": {
+   "search": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   },
+   "destinations": {
+    "status": 400,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "invalid_cursor"
+   },
+   "community_footprints": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   },
+   "wishlist": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   },
+   "notifications": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   },
+   "search_negative_offset": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "next_cursor": false,
+    "items": 1
+   }
+  },
+  "P-1014": {
+   "la_unknown_destination": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   },
+   "admin_patch_null_hidden_gem": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   },
+   "admin_grant_unknown_user": {
+    "status": 500,
+    "x_rova_mode": null,
+    "x_request_id_present": false,
+    "code": "internal_error"
+   }
+  },
+  "P-1012": {
+   "matchingPerTrial": 5,
+   "limit": 2,
+   "trials": [
+    {
+     "word": "zephyr",
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "returned": 5,
+     "unique": 5,
+     "allFiveReturned": true,
+     "nearestFirst": true
+    },
+    {
+     "word": "quokka",
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "returned": 5,
+     "unique": 4,
+     "allFiveReturned": false,
+     "nearestFirst": false
+    },
+    {
+     "word": "marimba",
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "returned": 5,
+     "unique": 4,
+     "allFiveReturned": false,
+     "nearestFirst": true
+    },
+    {
+     "word": "tundra",
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "returned": 5,
+     "unique": 5,
+     "allFiveReturned": true,
+     "nearestFirst": true
+    },
+    {
+     "word": "saffron",
+     "statuses": [
+      200,
+      200,
+      200
+     ],
+     "returned": 5,
+     "unique": 4,
+     "allFiveReturned": false,
+     "nearestFirst": true
+    }
+   ],
+   "trialsWithDuplicatesOrMissing": 3,
+   "trialsNearestNotFirst": 1
+  },
+  "P-528": {
+   "q80": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null,
+    "next_cursor": false,
+    "items": 0
+   },
+   "q81": {
+    "status": 422,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "validation_failed",
+    "field_errors": [
+     [
+      "q",
+      "string_too_long"
+     ]
+    ]
+   }
+  },
+  "P-1019": {
+   "first_refresh": {
+    "status": 200,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": null
+   },
+   "replayed_refresh": {
+    "status": 401,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "refresh_token_reused"
+   },
+   "me_with_first_successor": {
+    "status": 401,
+    "x_rova_mode": "live",
+    "x_request_id_present": true,
+    "code": "session_revoked"
+   }
+  }
+ },
+ "harnessErrors": []
+}

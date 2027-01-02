@@ -1,0 +1,1347 @@
+{
+ "workflow": "ROVA_FULL_STACK_DIFFERENTIAL_AUDIT",
+ "step": "revalidation (round 0; round 1 corrections)",
+ "generated": "2027-01-01",
+ "idScheme": "FINDING-<number>. Baseline ranges (00-preflight/SHARED_AUDIT_SPECIFICATION.md section 3) end at K 6500-6999; differential findings use 7000-7499. None of these IDs exists among the 130 canonical or 19 duplicate baseline IDs.",
+ "schema": "29 fields of the shared specification section 4, plus tags, revisionHistory, baselineApplicability, sourceCandidates, stash_dependent, stash_note (optional) and candidateEvidence (optional).",
+ "counts": {
+  "candidates": 17,
+  "final": 11,
+  "mergedIntoNewFindings": 4,
+  "mergedIntoBaselineFindings": 2,
+  "rejected": 0,
+  "P0": 0,
+  "P1": 1,
+  "P2": 5,
+  "P3": 5,
+  "baselineA": 7,
+  "baselineBOnly": 4,
+  "blocksLaunch": 1,
+  "blocksIntegration": 2
+ },
+ "candidateMapping": {
+  "NEW-A-001": "FINDING-7001",
+  "NEW-A-002": "FINDING-7002",
+  "NEW-A-003": "FINDING-7000",
+  "NEW-A-004": "FINDING-1501",
+  "NEW-A-005": "FINDING-7006",
+  "NEW-A-006": "FINDING-7004",
+  "NEW-B-001": "FINDING-7005",
+  "NEW-B-002": "FINDING-7004",
+  "NEW-C-001": "FINDING-7004",
+  "NEW-C-002": "FINDING-7005",
+  "NEW-C-003": "FINDING-7003",
+  "NEW-D-001": "FINDING-7009",
+  "NEW-D-002": "FINDING-7010",
+  "NEW-E-001": "FINDING-7007",
+  "NEW-F-001": "FINDING-7003",
+  "NEW-F-002": "FINDING-1009",
+  "NEW-F-003": "FINDING-7008"
+ },
+ "mergedIntoBaseline": {
+  "NEW-A-004": {
+   "into": "FINDING-1501",
+   "reason": "Same defect (photos stay publicly downloadable after deletion or detachment); the new facts (cab2a85 fix dropped by 9302111, new Android 'Remove photo' path, published Terms section 13.6) are recorded as evidence and rationale of FINDING-1501, which already blocks launch."
+  },
+  "NEW-F-002": {
+   "into": "FINDING-1009",
+   "reason": "Same root cause (export column allow-list) and same acceptance criterion ('Export lists all user-linked data'); recorded as evidence of FINDING-1009."
+  }
+ },
+ "findings": [
+  {
+   "id": "FINDING-7000",
+   "title": "Published Terms require recorded Terms acceptance and an 18+ confirmation at account creation; the app and API have neither",
+   "affectedFeature": [
+    "FEAT-003",
+    "FEAT-2014",
+    "FEAT-004"
+   ],
+   "affectedJourney": [
+    "S17-01",
+    "JOURNEY-2025"
+   ],
+   "layer": [
+    "android-ui",
+    "backend-api",
+    "contract",
+    "docs"
+   ],
+   "severity": "P1",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Account.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt",
+     "start": 113,
+     "end": 150
+    },
+    {
+     "path": "android/core/model/src/main/kotlin/com/rova/core/model/Account.kt",
+     "start": 64,
+     "end": 77
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt",
+     "start": 134,
+     "end": 134
+    }
+   ],
+   "symbol": [
+    "SignInContent",
+    "ConsentPurpose"
+   ],
+   "expectedBehaviour": "Terms 2.1 (https://its-rova.app/terms, effective 31 Dec 2026) section 2.1: 'You must be 18 or older to create a ROVA account.' Section 2.4: 'When you create an account in the app, we will ask you to accept these Terms and confirm that you are 18 or older, by an action you take yourself ... We keep a record of the version you accepted and when.'",
+   "observedBehaviour": "[candidate NEW-A-003, investigation A] Sign-in shows 'Continue with Google' with passive Terms and Privacy links; no acceptance step, no age confirmation and no Terms version is sent. ConsentPurpose has LOCATION_CONTRIBUTION, COMMUNITY_SHARING, CROWD_ALERTS and PUSH_NOTIFICATIONS only. The only 18+ declaration (age_18_or_over) is sent when venue presence is authorized, not at account creation. On the backend the only age field, age_18_or_over (backend/app/domains/users/schemas.py:80), belongs to LocationAuthorizationUpdate; no Terms-version field exists in users or auth schemas (grep on main). Revalidation (this step): https://its-rova.app/terms fetched read-only on 2027-01-01; section 2.1 requires users to be 18 or older to create an account and section 2.4 states 'When you create an account in the app, we will ask you to accept these Terms and confirm that you are 18 or older ... We keep a record of the version you accepted and when.' git grep on 63bcb0e and 68cbe70 finds no Terms-acceptance or Terms-version field outside the Creator Programme (creators/router.py accepted_terms_version) and no acceptance step in android/feature/auth, setup or onboarding. Repository source for the same text (revalidation round 1, review note N2): git show cab2a85:rova-landing/content/legal/terms.md (version 2.0, effective 26 December 2026), line 70 (section 2.1, 18 and over) and line 76 (section 2.4, acceptance by the user's own action and a record of the accepted version and time). cab2a85 is in main's history, but 9302111 removed rova-landing/ from it, so the file does not exist on 63bcb0e.",
+   "rootCause": "Legal documents were revised and published (cab2a85, website) without the matching account-creation flow and record.",
+   "userImpact": "Users create accounts without the acceptance and age confirmation that the published Terms say they give.",
+   "technicalImpact": "No server record of accepted Terms version or age confirmation exists to rely on.",
+   "dataIntegrityImpact": "Missing legal record per account.",
+   "performanceImpact": "None.",
+   "infraCostImpact": "None.",
+   "recommendedResolution": "Product/legal decision first. Then add an explicit accept-and-confirm-18+ step before or after Google sign-in, send the published Terms version, and store it server-side (new consent purpose or account field, contract change).",
+   "alternativeResolution": "Change the published Terms wording to match a passive sign-in notice, if legal review allows.",
+   "dependencies": [
+    "FINDING-502",
+    "FINDING-503",
+    "FINDING-1018",
+    "TEST-A-05"
+   ],
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "New account cannot finish setup without accepting the current Terms version and confirming 18+",
+    "Accepted version and time are returned by GET /me"
+   ],
+   "acceptanceCriteria": [
+    "Every account has a recorded Terms version and 18+ confirmation, or the published Terms no longer promise them"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation A",
+     "change": "created as candidate",
+     "reason": "NEW-A-003"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-A-003"
+    },
+    {
+     "round": 1,
+     "by": "revalidation",
+     "change": "added the repository citation cab2a85:rova-landing/content/legal/terms.md lines 70 and 76 to observedBehaviour",
+     "reason": "review round 1, non-blocking note N2; severity, blocker status and stash flag unchanged"
+    }
+   ],
+   "baselineApplicability": {
+    "A": true,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-A-003"
+   ],
+   "stash_dependent": false,
+   "candidateEvidence": "web_fetch https://its-rova.app/terms (sections 2.1, 2.4, version history 2.1); grep -rn 'terms_version\\|accepted_terms\\|age_18' android --include=*.kt (creator application and venue presence only); sed -n 64,77p Account.kt"
+  },
+  {
+   "id": "FINDING-7001",
+   "title": "The shared stale-data banner was removed, so stale cached content shows no age on most screens",
+   "affectedFeature": [
+    "FEAT-2008",
+    "FEAT-012",
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-015",
+    "FEAT-016",
+    "FEAT-014"
+   ],
+   "affectedJourney": [
+    "S17-18",
+    "S17-21"
+   ],
+   "layer": [
+    "android-ui"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt",
+     "start": 17,
+     "end": 42
+    },
+    {
+     "path": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+     "start": 185,
+     "end": 194
+    }
+   ],
+   "symbol": [
+    "UiStateContent",
+    "staleText (deleted)",
+    "ExploreUiState.savedAt"
+   ],
+   "expectedBehaviour": "Content whose server validity has passed is shown with an age or 'may be out of date' notice (baseline behaviour: RovaStatusBanner STALE with 'Last updated %1$s. May be out of date.').",
+   "observedBehaviour": "[candidate NEW-A-001, investigation A] Commit 0bd07ed removed the isStale branch and staleText from UiStateContent; Content now renders without any banner, stale or not. The strings rova_ui_stale and rova_ui_stale_as_of remain but are unused. UiStateContent has 17 production callers (destination, local awareness, footprints, notifications, profile, search, settings/privacy, creator, plus, billing, offline maps, Quiet Nearby, Hidden Gems, explore). Only Explore replaced it with its own 'saved at' pill (ExploreUiState.savedAt). Revalidation (this step): git diff 21b66d1 63bcb0e -- android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt removes the isStale branch and staleText(); git grep finds no Kotlin reference to rova_ui_stale or rova_ui_stale_as_of on 63bcb0e.",
+   "rootCause": "UI refresh moved freshness reporting 'in context' for Explore but deleted the generic fallback for every other screen.",
+   "userImpact": "A days-old cached destination detail (opening status, description) or feed reads as current. Crowd levels are not affected: they have their own expiry logic.",
+   "technicalImpact": "Freshness.isStale is computed but no longer surfaced outside Explore.",
+   "dataIntegrityImpact": "None (display only).",
+   "performanceImpact": "None.",
+   "infraCostImpact": "None.",
+   "recommendedResolution": "Restore a stale notice in UiStateContent (opt-out per screen, as freshnessBanner does for the offline banner) or add an in-context age line to each screen that shows cached data.",
+   "alternativeResolution": "Product decision that only Explore shows data age; then document it and drop the unused strings.",
+   "dependencies": [
+    "FINDING-515",
+    "FINDING-4512"
+   ],
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "UiStateContent renders a stale notice for Content with freshness.validUntil in the past unless opted out",
+    "Destination detail from a 2-day-old cache shows its age"
+   ],
+   "acceptanceCriteria": [
+    "No screen shows content past its server validity without an age or stale label"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation A",
+     "change": "created as candidate",
+     "reason": "NEW-A-001"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-A-001"
+    }
+   ],
+   "baselineApplicability": {
+    "A": true,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-A-001"
+   ],
+   "stash_dependent": false,
+   "candidateEvidence": "git diff 21b66d1 63bcb0e -- android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt; git log 21b66d1..63bcb0e -- <same> -> 0bd07ed; grep -rln 'UiStateContent(' android/feature android/core | grep -v /test/ (17 callers)"
+  },
+  {
+   "id": "FINDING-7002",
+   "title": "Community cards strip '(demo)' and '(simulated)' from author names in every build",
+   "affectedFeature": [
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-001"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-24"
+   ],
+   "layer": [
+    "android-ui",
+    "content"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionCards.kt",
+    "backend/app/demo/seed.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionCards.kt",
+     "start": 156,
+     "end": 158
+    },
+    {
+     "path": "backend/app/demo/seed.py",
+     "start": 114,
+     "end": 118
+    },
+    {
+     "path": "backend/app/demo/seed.py",
+     "start": 298,
+     "end": 298
+    }
+   ],
+   "symbol": [
+    "Attribution",
+    "ContributionCard"
+   ],
+   "expectedBehaviour": "Synthetic or demonstration authors stay identifiable (master spec section 4: do not present synthetic users as genuine travellers; FINDING-525 expected behaviour).",
+   "observedBehaviour": "[candidate NEW-A-002, investigation A] Attribution replaces Regex('(?i)\\s*\\((demo|simulated)\\)') with '' before showing the name and initials. This is unconditional, unlike privateDisplayCopy, which only runs in private preview. The backend demo seed names synthetic travellers 'Traveller NNN (demo)', 'Asha (demo)' and so on, so the app shows them as ordinary names. Revalidation (this step): ContributionCards.kt:158 on 63bcb0e replaces Regex('(?i)\\s*\\((demo|simulated)\\)') unconditionally; backend/app/demo/seed.py:114-116 names demo accounts 'Asha (demo)', 'Rohan (demo)', 'Tirth (demo)'. Relation to FINDING-525: 525 covers demo-build wording; this finding is the unconditional stripping in community cards in every build, which matters for the Workflow 2 rule that synthetic or editorial accounts are not presented as genuine travellers.",
+   "rootCause": "Visual clean-up in 0bd07ed applied to production code instead of the private-preview path.",
+   "userImpact": "Demo or seeded demonstration authors look like real travellers on tips and community footprints.",
+   "technicalImpact": "Any seeding plan that labels demonstration profiles through the display name is silently defeated on Android.",
+   "dataIntegrityImpact": "Misrepresents content provenance to users.",
+   "performanceImpact": "None.",
+   "infraCostImpact": "None.",
+   "recommendedResolution": "Remove the unconditional strip, or limit it to LocalPrivatePreview, and label demonstration authors from an explicit server field rather than a name suffix.",
+   "alternativeResolution": "Keep the strip but render a 'Demo' badge from simulated_data / an account-type marker.",
+   "dependencies": [
+    "FINDING-525",
+    "FINDING-1502",
+    "FINDING-1504"
+   ],
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Attribution keeps '(demo)' or shows a demo badge for a demo author"
+   ],
+   "acceptanceCriteria": [
+    "Synthetic and demonstration authors are identifiable on every community card"
+   ],
+   "complexity": "S",
+   "blocksSeeding": "UNKNOWN",
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation A",
+     "change": "created as candidate",
+     "reason": "NEW-A-002"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-A-002"
+    }
+   ],
+   "baselineApplicability": {
+    "A": true,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-A-002"
+   ],
+   "stash_dependent": false,
+   "candidateEvidence": "grep -n Regex android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionCards.kt; git log -S'(demo|simulated)' 21b66d1..63bcb0e -- <same> -> 0bd07ed; grep -rn '(demo)' backend/app/demo/seed.py"
+  },
+  {
+   "id": "FINDING-7003",
+   "title": "Creator application form requires both an Instagram and an X profile, while contract 0.11.0 to 0.14.0 and every backend branch accept either one",
+   "affectedFeature": [
+    "FEAT-021"
+   ],
+   "affectedJourney": [
+    "JOURNEY-2035"
+   ],
+   "layer": [
+    "android-ui",
+    "android-logic",
+    "contract"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+    "android/feature/creator/src/main/res/values/strings.xml",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Plus.kt",
+    "backend/app/domains/creators/router.py",
+    "contracts/openapi.yaml",
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/BillingCreatorMappers.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+     "start": 131,
+     "end": 151
+    },
+    {
+     "path": "android/feature/creator/src/main/res/values/strings.xml",
+     "start": 48,
+     "end": 48
+    },
+    {
+     "path": "android/core/model/src/main/kotlin/com/rova/core/model/Plus.kt",
+     "start": 133,
+     "end": 134
+    },
+    {
+     "path": "backend/app/domains/creators/router.py",
+     "start": 43,
+     "end": 62
+    },
+    {
+     "path": "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorViewModels.kt",
+     "start": 131,
+     "end": 141,
+     "ref": "63bcb0e"
+    },
+    {
+     "path": "android/core/model/src/main/kotlin/com/rova/core/model/Plus.kt",
+     "start": 129,
+     "end": 140,
+     "ref": "63bcb0e"
+    },
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/BillingCreatorMappers.kt",
+     "start": 284,
+     "end": 291,
+     "ref": "63bcb0e"
+    },
+    {
+     "path": "backend/app/domains/creators/router.py",
+     "start": 40,
+     "end": 63,
+     "ref": "63bcb0e"
+    }
+   ],
+   "symbol": [
+    "CreatorApplicationForm.errors",
+    "CreatorApplicationForm.isHandle",
+    "ApplicationField.SOCIAL_REQUIRED",
+    "ApplicationCreate._one_social",
+    "CreatorApplicationForm.errors (SOCIAL_REQUIRED)",
+    "CreatorApplicationDraft",
+    "CreatorApplicationDraft.toDto"
+   ],
+   "expectedBehaviour": "The form follows the published contract (0.11.0 on main, unchanged through 0.14.0): instagram_handle and x_handle are optional and nullable, and the backend requires at least one.",
+   "observedBehaviour": "[candidate NEW-F-001, investigation F] errors() adds INSTAGRAM and X when either is empty and SOCIAL_REQUIRED when either is blank, so Submit stays disabled unless both are given; the copy says 'Both profiles are required.' The X field also uses X's 15-character rule. These are exactly the rules of the historical b9abaf9 backend (both required, platform-specific patterns): the Android rule agreed with b9abaf9 on 50 of 52 corpus checks (the 2 others differ only by surrounding whitespace that Android trims) and with main/#11/#15 on 31 of 52. Runtime: main, #11 and #15 return 201 for Instagram-only and X-only applications; b9abaf9 returns 422 for both. Commit 5f7bb2b made the DTO optional again but its message states 'The creator form still asks for both profiles.' [candidate NEW-C-003, investigation C] CreatorApplicationForm.errors adds SOCIAL_REQUIRED when either handle is empty (line 138), so an applicant with only one profile cannot submit. The wire DTO is unchanged since 21b66d1 (optional, nullable; 5f7bb2b restored it) and the production mapper drops blank handles. Replay through the production mapper: both handles -> 201; blank X handle -> request accepted by schema (409 application_exists for the second application); both blank -> 422 'At least one social profile is required'. Android's X pattern (15 chars, no '.') is a strict subset of the backend pattern, so every value Android accepts is accepted by the server.",
+   "rootCause": "The UI refresh implemented the unpublished local backend rule (b9abaf9) and only the DTO was returned to the contract.",
+   "userImpact": "Creators active on only one of the two platforms cannot apply, although the server would accept them.",
+   "technicalImpact": "The client is stricter than the contract; Android unit test formValidationFollowsContract asserts the stricter rule.",
+   "dataIntegrityImpact": "None.",
+   "performanceImpact": "None.",
+   "infraCostImpact": "None.",
+   "recommendedResolution": "Product owner decides the rule. If 'at least one': relax errors() to require at least one valid handle and update strings and tests. If 'both': change the backend and contract (as in b9abaf9) in a new contract version first.",
+   "alternativeResolution": "Keep both required in the UI and document it as a deliberate product rule in the contract description.",
+   "dependencies": [
+    "FINDING-1024 (applications refused until terms are published)",
+    "product decision: one or both profiles"
+   ],
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Form accepts Instagram-only and X-only",
+    "Mapper sends null for the blank handle",
+    "Backend 201 for each single-handle case",
+    "CreatorApplicationForm unit test for a single handle",
+    "Contract test for ApplicationCreate with one handle"
+   ],
+   "acceptanceCriteria": [
+    "Android form and backend accept the same handle combinations, pinned by a contract test.",
+    "The form rule and the contract rule are the same, and documented"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation F",
+     "change": "created as candidate",
+     "reason": "NEW-F-001"
+    },
+    {
+     "round": 0,
+     "by": "investigation C",
+     "change": "created as candidate",
+     "reason": "NEW-C-003"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-F-001, NEW-C-003"
+    }
+   ],
+   "baselineApplicability": {
+    "A": true,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-F-001",
+    "NEW-C-003"
+   ],
+   "stash_dependent": true,
+   "stash_note": "Under b9abaf9's backend (both handles required, platform-specific patterns, contract 0.4.0) the Android form would match the server and this finding would not exist; that backend is historical and not authoritative (Addendum 1)."
+  },
+  {
+   "id": "FINDING-7004",
+   "title": "With a 0.12.0+ backend (#11-#15), presence events the 63bcb0e app sends after a location withdrawal and re-grant are answered 'stale' and silently dropped",
+   "affectedFeature": [
+    "FEAT-2007"
+   ],
+   "affectedJourney": [
+    "JOURNEY-2041"
+   ],
+   "layer": [
+    "contract",
+    "android-data",
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceEngine.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt",
+    "backend/app/domains/crowds/presence.py",
+    "backend/app/domains/users/location.py",
+    "contracts/openapi.yaml",
+    "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt",
+    "backend/app/domains/crowds/schemas.py",
+    "backend/migrations/versions/20261229_0014_consent_generation.py",
+    "docs/validation/SPRINT4_5_DEFECT_RESOLUTION_REPORT.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceEngine.kt",
+     "start": 685,
+     "end": 695,
+     "ref": "63bcb0e"
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceEngine.kt",
+     "start": 735,
+     "end": 742,
+     "ref": "63bcb0e"
+    },
+    {
+     "path": "backend/app/domains/crowds/presence.py",
+     "start": 82,
+     "end": 86,
+     "ref": "0159176"
+    },
+    {
+     "path": "backend/app/domains/users/location.py",
+     "start": 246,
+     "end": 252,
+     "ref": "0159176"
+    },
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt",
+     "start": 124,
+     "end": 124
+    },
+    {
+     "path": "backend/app/domains/crowds/schemas.py",
+     "start": 112,
+     "end": 118
+    },
+    {
+     "path": "backend/app/domains/crowds/presence.py",
+     "start": 82,
+     "end": 86,
+     "ref": "0159176 (obsolete = (event.consent_generation or 1) != authorization.consent_generation)"
+    },
+    {
+     "path": "backend/app/domains/users/location.py",
+     "start": 247,
+     "end": 253,
+     "ref": "0159176 (generation + 1 on withdrawal)"
+    },
+    {
+     "path": "backend/migrations/versions/20261229_0014_consent_generation.py",
+     "start": 15,
+     "end": 16,
+     "ref": "0159176 (withdrawn accounts start at generation 2)"
+    },
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/dto/PresenceDtos.kt",
+     "start": 124,
+     "end": 131,
+     "ref": "63bcb0e (PresenceEventInDto has no consent_generation)"
+    },
+    {
+     "path": "docs/validation/SPRINT4_5_DEFECT_RESOLUTION_REPORT.md",
+     "start": 38,
+     "end": 38,
+     "ref": "0159176 (DEF-04 limitation)"
+    }
+   ],
+   "symbol": [
+    "QueuedEvent.toDto",
+    "PresenceEventInDto",
+    "record_presence (obsolete check)",
+    "set_authorization (generation + 1 on withdrawal)",
+    "consent_generation",
+    "presence.ingest",
+    "location.set_authorization"
+   ],
+   "expectedBehaviour": "A presence event observed under the account's current authorization counts, whatever the account's withdrawal history.",
+   "observedBehaviour": "[candidate NEW-C-001, investigation C] P-CG probe, same requests on every ref: an account that never withdrew -> 'accepted' on main and #11-#15. An account that withdrew and granted again (consent_generation 2 on #11+) -> event without consent_generation, exactly as PresenceEngine.toDto builds it: 'accepted' on main, 'stale' on #11, #13, #14, #15. The same event with consent_generation=2 -> 'accepted' on #11+, but 422 extra_forbidden on main. The 63bcb0e app removes every 2xx result from its queue (PresenceEngine.kt:686-695) and has no consent_generation field, so these events are lost without any signal. [candidate NEW-A-006, investigation A] grep finds no consent_generation/consentGeneration in android/ on main. PR #11 adds it on the Android side (PresenceDtos.kt, PresenceEngine.kt, VenuePresence.kt, ConsentWithdrawals.kt and tests; 14 android files) but those changes are based on pre-ui-refresh Android and are not on main. If backend 68cbe70 is deployed with Android main, a user who withdrew venue detection once and re-enabled it has generation >= 2; events without the field count as 1 and are answered 200 'stale' (final, never retried), so their presence is silently ignored. [candidate NEW-B-002, investigation B] #11 makes the server treat an omitted consent_generation as 1 and answer 200 'stale' (not counted) when it differs from the account's generation, which moves on every withdrawal; migration 0014 sets generation 2 for accounts withdrawn at migration time. Android on main (63bcb0e) has no consent_generation anywhere (git grep: 0 hits); the Android support is in #11 commit c1483b4 (auto-merges cleanly into main). So Baseline B as defined (Android main + backend 68cbe70) silently drops contributions of every account that ever withdrew. The #11 report lists this as a DEF-04 limitation ('deploy the server before the app'). Not exercised at runtime by B. Revalidation (this step): git grep on 63bcb0e finds 0 occurrences of consent_generation/consentGeneration under android/; 7 android files on 0159176 contain it; 0159176 backend/app/domains/crowds/presence.py:84 sets obsolete = (event.consent_generation or 1) != authorization.consent_generation and answers 'stale'.",
+   "rootCause": "0.12.0 treats an omitted consent_generation as 1 (presence.py:84). Android support (c1483b4) exists only on the PR #11 branch, not on main.",
+   "userImpact": "None visible; the user believes they contribute.",
+   "technicalImpact": "Crowd contribution from every re-granting account stops on a 0.12.0+ backend until the app sends consent_generation.",
+   "dataIntegrityImpact": "Under-counting of venue presence; no wrong data is written (the server discards, which is privacy-safe).",
+   "performanceImpact": "None.",
+   "infraCostImpact": "None.",
+   "recommendedResolution": "Ship the Android consent_generation support (c1483b4: DTO fields, queue stamping, drop on a newer generation) together with, or before, any backend at 0.12.0+. The merge-tree result main+#11 already contains it textually; build and run the Android unit tests on that combination.",
+   "alternativeResolution": "Backend: treat an omitted consent_generation as the current generation for a deprecation window, then require it. This weakens the withdrawal guarantee for events queued before the withdrawal.",
+   "dependencies": [
+    "PR #11 backend (DEF-04)",
+    "Android commit c1483b4 (PR #11 branch)",
+    "FINDING-7005",
+    "FINDING-4501",
+    "FINDING-4500"
+   ],
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Contract test: withdraw, re-grant, event without the field -> stale (0.12.0 rule), event with the current generation -> accepted",
+    "Android unit test: the queued event carries the generation it was observed under",
+    "PresenceEventInDto encodes consent_generation from the authorization read at observation time",
+    "After withdraw + re-grant, a queued old event is dropped and new events carry the new generation",
+    "Android presence test: withdraw, re-grant, event carries the new generation and is 'recorded'",
+    "Backend: omitted generation on a generation-2 account is answered as documented"
+   ],
+   "acceptanceCriteria": [
+    "On the integrated build, a re-granting account's events are 'accepted'",
+    "Events made before a withdrawal are 'stale'",
+    "Against backend 68cbe70, presence events after a re-grant are 'accepted'",
+    "No presence event from the integrated Android build is answered 'stale' solely because consent_generation is missing"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": true,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation C",
+     "change": "created as candidate",
+     "reason": "NEW-C-001"
+    },
+    {
+     "round": 0,
+     "by": "investigation A",
+     "change": "created as candidate",
+     "reason": "NEW-A-006"
+    },
+    {
+     "round": 0,
+     "by": "investigation B",
+     "change": "created as candidate",
+     "reason": "NEW-B-002"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-C-001, NEW-A-006, NEW-B-002"
+    }
+   ],
+   "baselineApplicability": {
+    "A": false,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-C-001",
+    "NEW-A-006",
+    "NEW-B-002"
+   ],
+   "stash_dependent": false,
+   "candidateEvidence": [
+    "E/main/drift_probes.json P-CG",
+    "E/pr11/drift_probes.json P-CG",
+    "E/pr13/drift_probes.json P-CG",
+    "E/pr14/drift_probes.json P-CG",
+    "E/pr15/drift_probes.json P-CG"
+   ]
+  },
+  {
+   "id": "FINDING-7005",
+   "title": "Merging PR #14 or #15 into main leaves Android contract checks failing: pin still 0.12.0 and QuietAlternativeDto lacks primary_photo",
+   "affectedFeature": [
+    "FEAT-006"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "contract",
+    "android-data",
+    "test",
+    "android-network"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "AUTOMATED TEST VERIFIED",
+   "paths": [
+    "android/contract/CONTRACT_PIN",
+    "contracts/openapi.yaml",
+    "android/core/network/src/test/kotlin/com/rova/core/network/contract/ContractConformanceTest.kt",
+    "android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/VerifyContractPinTask.kt",
+    "android/core/network/build.gradle.kts",
+    "docs/backend/PR_STACK_REVIEW_2026-12-30.md",
+    "contracts/openapi.sha256",
+    "android/core/network/src/main/kotlin/com/rova/core/network/dto/CrowdDtos.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/contract/CONTRACT_PIN",
+     "start": 5,
+     "end": 6,
+     "ref": "68cbe70 and merged tree 30e4a3c9"
+    },
+    {
+     "path": "android/core/network/src/test/kotlin/com/rova/core/network/contract/ContractConformanceTest.kt",
+     "start": 32,
+     "end": 33,
+     "ref": "merged tree 30e4a3c9 (from #11: assertEquals(\"0.12.0\", contract.version)); requestAndResponseDtosMatchTheirSchemas at line 91"
+    },
+    {
+     "path": "android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/VerifyContractPinTask.kt",
+     "start": 55,
+     "end": 73,
+     "ref": "63bcb0e"
+    },
+    {
+     "path": "android/core/network/build.gradle.kts",
+     "start": 35,
+     "end": 47,
+     "ref": "63bcb0e (check and every Test task depend on verifyContractPin)"
+    },
+    {
+     "path": "docs/backend/PR_STACK_REVIEW_2026-12-30.md",
+     "start": 17,
+     "end": 26,
+     "ref": "68cbe70"
+    },
+    {
+     "path": "android/contract/CONTRACT_PIN",
+     "start": 4,
+     "end": 6,
+     "ref": "a3d7320 and 68cbe70"
+    },
+    {
+     "path": "android/core/network/build.gradle.kts",
+     "start": 35,
+     "end": 46,
+     "ref": "63bcb0e"
+    },
+    {
+     "path": "android/core/network/src/test/kotlin/com/rova/core/network/contract/ContractConformanceTest.kt",
+     "start": 31,
+     "end": 36,
+     "ref": "63bcb0e"
+    }
+   ],
+   "symbol": [
+    "VerifyContractPinTask.verify",
+    "ContractConformanceTest.pinnedContractIsCanonical060",
+    "ContractConformanceTest.requestAndResponseDtosMatchTheirSchemas",
+    "QuietAlternativeDto",
+    "CONTRACT_PIN",
+    "verifyContractPin"
+   ],
+   "expectedBehaviour": "After the stack is merged, the Android build's contract pin check and contract unit tests pass, or the merge plan lists every Android change needed to make them pass.",
+   "observedBehaviour": "[candidate NEW-B-001, investigation B] #14 (0.13.0) and #15 (0.14.0) change contracts/openapi.yaml but keep CONTRACT_PIN at 0.12.0/4a1a37e3. git merge-tree of main with #14 or #15 is textually clean, and the merged tree pins 0.12.0 against contract 0.14.0 (sha a7aabd87). The baseline Kotlin harness, run on Android sources of the merged trees (main+#14 tree 99684dba, main+#15 tree 30e4a3c9), fails 2 of 62 tests: ContractConformanceTest.pinnedContractIsCanonical060 (expected 0.12.0, was 0.13.0/0.14.0) and requestAndResponseDtosMatchTheirSchemas ('QuietAlternative.primary_photo: schema property missing from DTO'). main+#11 (tree 117da944): 62 tests, 0 failures. verifyContractPin (a dependency of every core:network Test task and of check) would also fail; it was not executed (needs the Android Gradle build, no SDK) but its comparison logic is deterministic. The stack's own plan (PR_STACK_REVIEW §1) mentions only a one-file pin update, not the DTO field. [candidate NEW-C-002, investigation C] `git merge-tree --write-tree` of main with #11, #13, #14 and #15 reports no textual conflicts. On the merged trees: pin 0.12.0 (4a1a37e3...) vs contract 0.12.0 for #11/#13 (match; repo contract tests 59/59 pass in the JVM harness); pin 0.12.0 vs contract 0.13.0 (a12f1bb1...) for #14 and 0.14.0 (a7aabd87...) for #15. The JVM harness run on the main+#14 and main+#15 trees fails 2 repository tests: pinnedContractIsCanonical060 (expected 0.12.0, was 0.13.0/0.14.0) and requestAndResponseDtosMatchTheirSchemas ('QuietAlternative.primary_photo: schema property missing from DTO'). verifyContractPin, a dependency of every :core:network test task, compares the pin's sha256 with the contract (statically mismatching; the Gradle task itself was not run: no Android SDK). Revalidation (this step): android/contract/CONTRACT_PIN reads version=0.12.0 sha256=4a1a37e3... on 0159176, a3d7320 and 68cbe70, while contracts/openapi.yaml is 0.13.0 (a12f1bb1) on a3d7320 and 0.14.0 (a7aabd87) on 68cbe70; git merge-tree --write-tree --name-only 63bcb0e 68cbe70 exits 0 with no conflicted file.",
+   "rootCause": "Backend PRs bump the published contract without the Android re-pin, and Android's conformance test requires every schema property to exist in the DTO, so an additive field still needs an Android change.",
+   "userImpact": "None at runtime (Android decodes 0.14.0 responses: 144 captures, identical outcomes to 0.11.0). Developers cannot build or test Android after merging #14/#15 until the pin, test assertion and DTO are updated.",
+   "technicalImpact": "Android check/test tasks fail on the integrated tree; blocks the Android lane's CI-equivalent verification of Baseline B.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "recommendedResolution": "Merge #14 and #15 together and, in the same change, re-pin android/contract/CONTRACT_PIN to 0.14.0 (a7aabd87...), update ContractConformanceTest's version assertion, and add `@SerialName(\"primary_photo\") val primaryPhoto: PhotoDto? = null` to QuietAlternativeDto (optionally consume it to resolve FINDING-2500).",
+   "alternativeResolution": "Merge only #11 and #13 first (contract 0.12.0, Android-consistent), and hold #14/#15 until the Android re-pin change is ready.",
+   "dependencies": [
+    "FINDING-2500 (Quiet Nearby alternatives without photo attribution; #14 adds primary_photo on the backend)",
+    "FINDING-523",
+    "FINDING-7004"
+   ],
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "./gradlew :core:network:verifyContractPin :core:network:testDebugUnitTest on the merged tree",
+    "ContractConformanceTest passes with contract 0.14.0",
+    "verifyContractPin and ContractConformanceTest on the integrated branch",
+    "ResponseDecodingTest with a 0.14.0 quiet-nearby sample including primary_photo"
+   ],
+   "acceptanceCriteria": [
+    "verifyContractPin passes on the integrated tree",
+    "ContractConformanceTest 0 failures with 0.14.0",
+    "`gradlew :core:network:test` passes on main + #15",
+    "Quiet Nearby shows the credited primary_photo without a detail read"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": true,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation B",
+     "change": "created as candidate",
+     "reason": "NEW-B-001"
+    },
+    {
+     "round": 0,
+     "by": "investigation C",
+     "change": "created as candidate",
+     "reason": "NEW-C-002"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-B-001, NEW-C-002"
+    }
+   ],
+   "baselineApplicability": {
+    "A": false,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-B-001",
+    "NEW-C-002"
+   ],
+   "stash_dependent": false
+  },
+  {
+   "id": "FINDING-7006",
+   "title": "minSdk 33 is undocumented on main: ADR and setup docs still say 26, and code cites performance docs that exist only on the snapshot branch",
+   "affectedFeature": [
+    "FEAT-001"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "docs"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "docs/ARCHITECTURE_DECISIONS.md",
+    "docs/android/ENVIRONMENT_SETUP.md",
+    "docs/android/LANE_BRIEF.md",
+    "android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/RovaBuild.kt",
+    "android/app/build.gradle.kts"
+   ],
+   "lineNumbers": [
+    {
+     "path": "docs/ARCHITECTURE_DECISIONS.md",
+     "start": 119,
+     "end": 122
+    },
+    {
+     "path": "docs/android/ENVIRONMENT_SETUP.md",
+     "start": 26,
+     "end": 26
+    },
+    {
+     "path": "docs/android/LANE_BRIEF.md",
+     "start": 36,
+     "end": 36
+    },
+    {
+     "path": "android/build-logic/convention/src/main/kotlin/com/rova/buildlogic/RovaBuild.kt",
+     "start": 17,
+     "end": 22
+    },
+    {
+     "path": "android/app/build.gradle.kts",
+     "start": 175,
+     "end": 177
+    }
+   ],
+   "symbol": [
+    "ADR-A003",
+    "RovaSdk.MIN"
+   ],
+   "expectedBehaviour": "The approved minSdk decision and the performance roadmap the code refers to are in the main repository.",
+   "observedBehaviour": "[candidate NEW-A-005, investigation A] RovaSdk.MIN = 33 on main, and RovaBuild.kt cites docs/android/performance/MINSDK33_ADR_AMENDMENT.md; app/build.gradle.kts, AndroidComposeConventionPlugin.kt, feature/explore/build.gradle.kts and ExploreScreen.kt cite ROADMAP.md items. docs/android/performance/ (9 files) and docs/android/DISPLAY_SCALING.md exist only on b9abaf9. ADR-A003 is titled 'minSdk 26', ENVIRONMENT_SETUP.md:26 and LANE_BRIEF.md:36 say 26, and docs/validation/SPRINT4_5_INTEGRATED_VALIDATION_REPORT.md:445 records minSdk 26 APKs. Revalidation (this step): RovaBuild.kt:19 on 63bcb0e cites docs/android/performance/MINSDK33_ADR_AMENDMENT.md, which git cat-file reports absent on 63bcb0e and present on b9abaf9; docs/android/ENVIRONMENT_SETUP.md:26 and LANE_BRIEF.md:36 still state minSdk 26.",
+   "rootCause": "The minSdk change and perf batches were merged without their documentation (it stayed on the superseded snapshot branch).",
+   "userImpact": "None directly. Devices below Android 13 can no longer install the app; the docs do not say so.",
+   "technicalImpact": "Dangling references; reviewers cannot see the minSdk rationale or perf roadmap from main. The PR stack (#11-#15) still carries minSdk 26 and will conflict in RovaBuild.kt.",
+   "dataIntegrityImpact": "None.",
+   "performanceImpact": "None.",
+   "infraCostImpact": "None.",
+   "recommendedResolution": "Bring the 10 docs from b9abaf9 to main (docs-only change) and amend ADR-A003, ENVIRONMENT_SETUP.md and LANE_BRIEF.md to minSdk 33.",
+   "alternativeResolution": "Remove the references from code comments and record the decision in ADR-A003 only.",
+   "dependencies": [
+    "FINDING-2505"
+   ],
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Docs link check: every docs/ path cited in android/ exists"
+   ],
+   "acceptanceCriteria": [
+    "No android/ comment cites a missing docs file; ADR-A003 states minSdk 33"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation A",
+     "change": "created as candidate",
+     "reason": "NEW-A-005"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-A-005"
+    }
+   ],
+   "baselineApplicability": {
+    "A": true,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-A-005"
+   ],
+   "stash_dependent": false,
+   "candidateEvidence": "git diff --name-status 63bcb0e b9abaf9 -- docs | grep '^A' (10 files); grep -rn 'minSdk' docs; grep -rln 'docs/android/performance\\|ROADMAP P' android (5 files)"
+  },
+  {
+   "id": "FINDING-7007",
+   "title": "Crowd sheet fetch=demand has no response deadline: two sequential provider calls with a 40 s per-call timeout can outlast the Android 30 s read timeout",
+   "affectedFeature": [
+    "FEAT-006",
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-07",
+    "S17-08"
+   ],
+   "layer": [
+    "backend-service",
+    "external-provider",
+    "android-network"
+   ],
+   "severity": "P3",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/router.py",
+    "backend/app/domains/crowds/besttime/service.py",
+    "backend/app/core/config.py",
+    "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "ref": "68cbe70",
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 202,
+     "end": 208
+    },
+    {
+     "ref": "68cbe70",
+     "path": "backend/app/domains/crowds/besttime/service.py",
+     "start": 213,
+     "end": 226
+    },
+    {
+     "ref": "68cbe70",
+     "path": "backend/app/domains/crowds/besttime/service.py",
+     "start": 466,
+     "end": 471
+    },
+    {
+     "ref": "68cbe70",
+     "path": "backend/app/core/config.py",
+     "start": 129,
+     "end": 129
+    },
+    {
+     "ref": "63bcb0e",
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+     "start": 28,
+     "end": 28
+    },
+    {
+     "ref": "63bcb0e",
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt",
+     "start": 141,
+     "end": 148
+    }
+   ],
+   "symbol": [
+    "get_conditions",
+    "besttime.Demand.deadline",
+    "besttime.ensure_fresh",
+    "Settings.besttime_timeout_seconds",
+    "RovaHttpClients.READ_TIMEOUT",
+    "CrowdInsightsViewModel.loadCrowd"
+   ],
+   "expectedBehaviour": "Every paid demand path answers before the client read timeout, as GET /quiet-nearby does since PR #11 (18 s deadline).",
+   "observedBehaviour": "[candidate NEW-E-001, investigation E] On #15 (and main) GET /crowds/conditions?fetch=demand builds Demand(trigger='destination_view', ...) without a deadline (router.py:206-208); Demand.deadline defaults to None (service.py:223). A first lookup runs forecast_new then live sequentially (H06 on both heads: 2 calls, 875/882 ms with a 0.4 s fake provider). Per-call timeout default 40 s (config.py:129); with no deadline the single-flight wait falls back to besttime_singleflight_wait_seconds (service.py:471). Static worst case 2 x 40 s = 80 s, above Android READ_TIMEOUT 30 s. Not measured with slow provider latencies.",
+   "rootCause": "The DEF-05 response deadline was added only to Quiet Nearby.",
+   "userImpact": "Low: CrowdInsightsViewModel shows the cached value first and keeps it when the demand call fails (Offline after 30 s). The user sees no fresh reading on a slow provider day.",
+   "technicalImpact": "The client abandons the request while the server finishes and pays for the calls; the result is only visible on a later open.",
+   "dataIntegrityImpact": "None (ledger records the calls).",
+   "performanceImpact": "Request can hold a worker task for up to ~80 s plus single-flight wait.",
+   "infraCostImpact": "Credits are spent on results the requesting client never receives; later opens in the validity window reuse them.",
+   "recommendedResolution": "Apply the same quiet_nearby-style deadline (below 30 s) to destination_view and typical_week demand, keeping late provider work uncancelled and recorded.",
+   "alternativeResolution": "Lower besttime_timeout_seconds for live calls, or raise the Android read timeout for this one call.",
+   "dependencies": [
+    "FINDING-4000",
+    "FINDING-4003"
+   ],
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Fake provider with 20 s per call: GET /crowds/conditions?fetch=demand answers within the deadline and the late result is stored."
+   ],
+   "acceptanceCriteria": [
+    "Every fetch=demand route answers in under the Android READ_TIMEOUT with a slow fake provider."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation E",
+     "change": "created as candidate",
+     "reason": "NEW-E-001"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-E-001"
+    }
+   ],
+   "baselineApplicability": {
+    "A": true,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-E-001"
+   ],
+   "stash_dependent": false
+  },
+  {
+   "id": "FINDING-7008",
+   "title": "Backend accepts any platform's link in either handle field and stores only the username",
+   "affectedFeature": [
+    "FEAT-021"
+   ],
+   "affectedJourney": [
+    "JOURNEY-2035"
+   ],
+   "layer": [
+    "backend-api"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/creators/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/creators/router.py",
+     "start": 40,
+     "end": 62
+    }
+   ],
+   "symbol": [
+    "_HANDLE",
+    "ApplicationCreate._normalise"
+   ],
+   "expectedBehaviour": "instagram_handle accepts only Instagram names/links and x_handle only X/Twitter ones, with each platform's name rules.",
+   "observedBehaviour": "[candidate NEW-F-003, investigation F] One shared pattern allows instagram.com, x.com and twitter.com links in both fields; _normalise keeps only the last path segment. Corpus: instagram_handle 'https://x.com/asha_r' accepted and stored as 'asha_r'; x_handle 'https://instagram.com/asha' stored as 'asha'; '.asha', 'asha.', '@a..b' and 16 to 30-character X names accepted. 19 values the Android form rejects are accepted by main/#11/#15.",
+   "rootCause": "Single permissive regex for both fields.",
+   "userImpact": "A reviewer may look up the wrong account on the wrong platform; Android users are not affected because the form is stricter.",
+   "technicalImpact": "Unvalidated data for non-Android clients.",
+   "dataIntegrityImpact": "Low: wrong platform attribution of a username.",
+   "performanceImpact": "None.",
+   "infraCostImpact": "None.",
+   "recommendedResolution": "Per-field patterns (as in b9abaf9) in a new contract version, decided together with FINDING-7003.",
+   "alternativeResolution": "Store the full URL as given.",
+   "dependencies": [
+    "FINDING-7003"
+   ],
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Cross-platform links rejected per field"
+   ],
+   "acceptanceCriteria": [
+    "Per-field validation pinned by tests."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation F",
+     "change": "created as candidate",
+     "reason": "NEW-F-003"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-F-003"
+    }
+   ],
+   "baselineApplicability": {
+    "A": true,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-F-003"
+   ],
+   "stash_dependent": true,
+   "stash_note": "b9abaf9's backend uses per-platform patterns, so cross-platform links would be rejected there (F); historical only."
+  },
+  {
+   "id": "FINDING-7009",
+   "title": "Migration 0016 SQL function and its Python twin round .5 busyness values differently",
+   "affectedFeature": [
+    "FEAT-006",
+    "FEAT-012"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "database",
+    "backend-service"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/migrations/versions/20261229_0016_besttime_week_hours.py",
+    "backend/app/domains/crowds/besttime/read.py",
+    "backend/tests/besttime/test_week_hours.py",
+    "backend/app/domains/crowds/besttime/client.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/migrations/versions/20261229_0016_besttime_week_hours.py",
+     "start": 39,
+     "end": 39
+    },
+    {
+     "path": "backend/app/domains/crowds/besttime/read.py",
+     "start": 72,
+     "end": 93
+    },
+    {
+     "path": "backend/tests/besttime/test_week_hours.py",
+     "start": 36,
+     "end": 36
+    },
+    {
+     "path": "backend/app/domains/crowds/besttime/client.py",
+     "start": 219,
+     "end": 219
+    }
+   ],
+   "symbol": [
+    "besttime_week_hours(jsonb)",
+    "read.week_hours_from_json"
+   ],
+   "expectedBehaviour": "The read.py docstring says the Python function is the twin of the SQL function and that a test keeps them identical, so both should give the same 168 cells for every stored week.",
+   "observedBehaviour": "[candidate NEW-D-001, investigation D] On refs a3d7320 (#14) and 68cbe70 (#15), with a synthetic week whose hour values are 0.5, 1.5, 2.5 and 3.5, the trigger stored [1, 2, 3, 4] and week_hours_from_json returned [0, 2, 2, 4]. The cells differed at indices 0, 2, 24, 26, 48 and 50 (TEST-D-006). The twin test covers 12.6, but no value ending in .5.",
+   "rootCause": "PostgreSQL round(numeric) rounds half away from zero. Python round() rounds half to even.",
+   "userImpact": "None today. The BestTime parser accepts only integers from 0 to 100 (client.py:219, _int), so stored weeks never contain fractions. The difference would only matter if a future writer stored fractional values: an object built in memory would then report a different typical busyness from one read from the database.",
+   "technicalImpact": "The SQL and Python implementations are less equivalent than their documentation claims, and the twin test cannot detect the gap.",
+   "dataIntegrityImpact": "NONE (current writers store integers only)",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "recommendedResolution": "Pick one rounding rule. For example, use floor(x + 0.5) in Python, or document that only integers are accepted. Add a .5 case to test_week_hours.py.",
+   "alternativeResolution": "Reject non-integer cells in both implementations, returning NULL as for strings.",
+   "dependencies": [
+    "PR #14 (migration 0016)",
+    "PR #15 (edits 0016)"
+   ],
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "test_week_hours: cells 0.5, 1.5, 2.5 give identical SQL and Python output"
+   ],
+   "acceptanceCriteria": [
+    "besttime_week_hours(w) equals week_hours_from_json(w) for weeks containing .5 values"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation D",
+     "change": "created as candidate",
+     "reason": "NEW-D-001"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-D-001"
+    }
+   ],
+   "baselineApplicability": {
+    "A": false,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-D-001"
+   ],
+   "stash_dependent": false
+  },
+  {
+   "id": "FINDING-7010",
+   "title": "Migration 0016 as shipped in PR #14 cannot be re-run after an interrupted backfill; PR #15 fixes it by editing the same revision",
+   "affectedFeature": [
+    "FEAT-006"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "database",
+    "infrastructure"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/migrations/versions/20261229_0016_besttime_week_hours.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/migrations/versions/20261229_0016_besttime_week_hours.py",
+     "start": 76,
+     "end": 95,
+     "ref": "a3d7320 (#14)"
+    },
+    {
+     "path": "backend/migrations/versions/20261229_0016_besttime_week_hours.py",
+     "start": 76,
+     "end": 98,
+     "ref": "68cbe70 (#15)"
+    }
+   ],
+   "symbol": [
+    "upgrade",
+    "downgrade",
+    "BACKFILL"
+   ],
+   "expectedBehaviour": "The migration's backfill runs in an autocommit block after the DDL has committed, so an interruption leaves the DDL applied while alembic_version still says 0015. Re-running the upgrade should then resume the backfill.",
+   "observedBehaviour": "[candidate NEW-D-002, investigation D] With #14's file (a3d7320), after 'alembic upgrade head', 'alembic stamp 0015' and 'alembic upgrade 0016', the upgrade failed with DuplicateFunctionError: function \"besttime_week_hours\" already exists with same argument types. The database stayed at 0015 (TEST-D-006, TEST-D-007). With #15's file (68cbe70), the same sequence passed with rc 0 and all rows backfilled. #15 achieves this by editing revision 0016 in place (CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS, DROP TRIGGER IF EXISTS).",
+   "rootCause": "#14 used CREATE FUNCTION, ADD COLUMN and CREATE TRIGGER without guards, even though its own docstring describes a backfill that commits separately from the DDL. #15 changed an already published revision instead of adding a new one.",
+   "userImpact": "None for users. An operator who deploys #14 on its own and is interrupted during the backfill gets a failed upgrade and has to repair it manually (drop the objects or stamp 0016 and re-run the backfill).",
+   "technicalImpact": "A database migrated with #14's 0016 is not touched again when #15's version is deployed, because the revision is already stamped. The schema result is the same, so this has no runtime effect.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "recommendedResolution": "Merge and deploy #14 and #15 together, or at least never run #14's 0016 on a non-empty production database before #15 is merged.",
+   "alternativeResolution": "Move the guards into #14's commit before merging, so that revision 0016 never changes after it is merged.",
+   "dependencies": [
+    "PR #14",
+    "PR #15",
+    "merge sequence"
+   ],
+   "recommendedOwner": "database",
+   "regressionTests": [
+    "Migration test: stamp 0015 after a completed 0016, then upgrade 0016 again: rc 0"
+   ],
+   "acceptanceCriteria": [
+    "The 0016 that is merged to main is re-runnable"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "investigation D",
+     "change": "created as candidate",
+     "reason": "NEW-D-002"
+    },
+    {
+     "round": 0,
+     "by": "revalidation",
+     "change": "deduplicated, verified and assigned final ID",
+     "reason": "merged candidates: NEW-D-002"
+    }
+   ],
+   "baselineApplicability": {
+    "A": false,
+    "B": true
+   },
+   "sourceCandidates": [
+    "NEW-D-002"
+   ],
+   "stash_dependent": false
+  }
+ ]
+}
