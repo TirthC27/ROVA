@@ -494,6 +494,15 @@ async def _reserve_when_free(
             pause = min(pause * 1.5, _POLL_MAX_S)
 
 
+async def _paid_blocked(session: AsyncSession, op: credits.Operation) -> bool:
+    """Emergency stop or no configured budget. Checked before the caller's trigger allowance is used, so a blocked
+    demand costs the user nothing; `credits.reserve()` enforces the same rule again."""
+    if credits.paid_calls_allowed(credits.cost(op).bucket) is None:
+        return False
+    await credits.count(session, op, "blocked_budget")
+    return True
+
+
 async def _billable(
     session: AsyncSession,
     op: credits.Operation,
@@ -513,7 +522,7 @@ async def _billable(
         if not circuit.allow() or await _shared_circuit_open(session):
             await credits.count(session, op, "blocked_circuit")
             raise BestTimeError("server", "circuit open", charged=False)
-        cost = credits.COSTS[op].reserve
+        cost = credits.cost(op).reserve
         if budget is not None and budget.spent + cost > budget.limit:
             await credits.count(session, op, "blocked_budget")
             raise credits.BudgetExceeded("request", budget.spent, budget.limit)
@@ -807,6 +816,8 @@ async def _match(
         if await credits.held(session, "forecast_new", destination_id=dest.id, provider_venue_id=None):
             out.backoff = True
             return "provider_outage"
+        if await _paid_blocked(session, "forecast_new"):
+            return "provider_disabled"
         if not await _abuse_ok(session, demand):
             return "request_limited"
         common = {
@@ -918,7 +929,7 @@ async def _match(
             "ambiguous": "ambiguous_match",
             "temporarily_unavailable": "provider_outage",
         }.get(m.state, result if result not in ("matched", "deduplicated") else "pending")
-        if result in ("budget_limited", "pending", "provider_error", "request_limited"):
+        if result in ("budget_limited", "pending", "provider_error", "provider_disabled", "request_limited"):
             reason = result
         out.live_reason = out.week_reason = reason
     return venue
@@ -1092,6 +1103,8 @@ async def _refresh_week(
         if await credits.held(session, "forecast_refresh", destination_id=dest.id, provider_venue_id=vid):
             out.backoff = True
             return "provider_outage"
+        if await _paid_blocked(session, "forecast_refresh"):
+            return "provider_disabled"
         if not await _abuse_ok(session, demand):
             return "request_limited"
 
@@ -1160,6 +1173,8 @@ async def _refresh_live(
         if await credits.held(session, "live", destination_id=dest.id, provider_venue_id=vid):
             out.backoff = True
             return "provider_outage"
+        if await _paid_blocked(session, "live"):
+            return "provider_disabled"
         if not await _abuse_ok(session, demand):
             return "request_limited"
 
@@ -1396,7 +1411,7 @@ async def proactive_candidates(session: AsyncSession, now: datetime | None = Non
     Eligible: matched, requested in the last 7 days at least `besttime_hot_venue_requests_7d` times, live cache
     expired, and the current local hour is one of its `besttime_proactive_hours_per_day` busiest open hours."""
     s = get_settings()
-    if not (s.besttime_proactive_live_enabled and configured()):
+    if not (s.besttime_proactive_live_enabled and configured()) or credits.paid_calls_allowed():
         return []
     now = now or utcnow()
     since = now.date() - timedelta(days=7)

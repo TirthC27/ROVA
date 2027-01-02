@@ -16,18 +16,25 @@ exception) is recorded as `unknown`, and a reservation left open (crash, failed 
 by `expire_stale()`. Both keep counting their reserved credits, and both block further paid calls for that venue until
 a person reconciles them (`resolve()`, scripts/besttime_reconcile.py).
 
-Costs (documentation 2026-12-25 + measured): new forecast by name/address 2 credits on success, 1 when BestTime
-cannot forecast (charged; server errors are not), live 1, query 1. Forecast by venue id: the pricing page says 1, the
-founder rule is to reserve 2 until billing confirms it. Live and forecasts draw from the forecast bucket, queries from
-the query bucket (measured: 4 forecasts + 2 live calls = 9 forecast credits; 1 week query = 1 query credit).
+Costs are configuration (`ROVA_BESTTIME_COST_*`). The defaults follow the documentation (2026-12-25) and
+measurements: new forecast by name/address 2 credits on success, 1 when BestTime cannot forecast (charged; server
+errors are not), live 1, query 1. Forecast by venue id: the pricing page says 1, the founder rule is to reserve 2 until
+billing confirms it. Live and forecasts draw from the forecast bucket, queries from the query bucket (measured:
+4 forecasts + 2 live calls = 9 forecast credits; 1 week query = 1 query credit).
+
+Limits have no default: until every limit a pool needs is set, and while `ROVA_BESTTIME_PAID_CALLS_SUSPENDED` is on,
+nothing is reserved. Days and months roll over in `ROVA_BESTTIME_BUDGET_TIMEZONE`.
 """
 
 from __future__ import annotations
 
 import logging
 import uuid
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert
@@ -48,7 +55,6 @@ log = logging.getLogger("rova.besttime.credits")
 
 LOCK_KEY = 7_201_126_001  # arbitrary constant, unique to the BestTime ledger
 STALE_RESERVATION = timedelta(minutes=10)
-THRESHOLDS = (50, 75, 90, 100)
 
 
 @dataclass(frozen=True)
@@ -57,25 +63,47 @@ class Cost:
     reserve: int  # credits reserved before the call (the maximum the call can cost)
 
 
-COSTS: dict[Operation, Cost] = {
-    "forecast_new": Cost("forecast", 2),
-    "forecast_refresh": Cost("forecast", 2),
-    "live": Cost("forecast", 1),
-    "query_week": Cost("query", 1),
+_BUCKETS: dict[Operation, Bucket] = {
+    "forecast_new": "forecast",
+    "forecast_refresh": "forecast",
+    "live": "forecast",
+    "query_week": "query",
 }
+
+
+def cost(op: Operation) -> Cost:
+    """The pool an operation draws from and the credits reserved for it (`besttime_cost_<operation>`)."""
+    return Cost(_BUCKETS[op], getattr(get_settings(), f"besttime_cost_{op}"))
+
+
+class _Costs(Mapping[Operation, Cost]):
+    """`cost()` as a read-only mapping over the current configuration."""
+
+    def __getitem__(self, op: Operation) -> Cost:
+        return cost(op)
+
+    def __iter__(self) -> Iterator[Operation]:
+        return iter(_BUCKETS)
+
+    def __len__(self) -> int:
+        return len(_BUCKETS)
+
+
+COSTS: Mapping[Operation, Cost] = _Costs()
 
 
 def charge_for(op: Operation, outcome: str, charged: bool | None) -> int:
     """Estimated credits for a finished call.
 
     `charged`: False = certainly free (not sent, 401/403, 429, 5xx), None = unknown (timeout after send: count the
-    full reservation), True/ok = billed. An unsuccessful forecast (BestTime found nothing usable) costs 1.
+    full reservation), True/ok = billed. An unsuccessful forecast (BestTime found nothing usable) costs
+    `besttime_cost_forecast_unsuccessful`.
     """
     if charged is False:
         return 0
     if op in ("forecast_new", "forecast_refresh") and outcome != "ok" and charged is True:
-        return 1
-    return COSTS[op].reserve
+        return get_settings().besttime_cost_forecast_unsuccessful
+    return cost(op).reserve
 
 
 class BudgetExceeded(Exception):
@@ -241,7 +269,9 @@ async def resolve(session: AsyncSession, usage_id: int, charged_credits: int, no
 
 
 def _day_start(now: datetime) -> datetime:
-    return now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    """Midnight of `now`'s day in the budget time zone."""
+    local = now.astimezone(ZoneInfo(get_settings().besttime_budget_timezone))
+    return local.replace(hour=0, minute=0, second=0, microsecond=0, fold=0)
 
 
 def _month_start(now: datetime) -> datetime:
@@ -251,24 +281,40 @@ def _month_start(now: datetime) -> datetime:
 _COUNTED = func.coalesce(BestTimeUsage.charged_credits, BestTimeUsage.reserved_credits)
 
 
-def limits() -> dict[str, dict[str, int]]:
-    """Configured limits. An unset limit (None: no launch budget configured) counts as 0, so the pool is blocked."""
+def configured_limits() -> dict[str, dict[str, int | None]]:
+    """Limits as configured. None = no launch budget set for it."""
     s = get_settings()
-
-    def lim(v: int | None) -> int:
-        return 0 if v is None else v
-
     return {
-        "day": {"forecast": lim(s.besttime_forecast_daily_limit), "query": lim(s.besttime_query_daily_limit)},
+        "day": {"forecast": s.besttime_forecast_daily_limit, "query": s.besttime_query_daily_limit},
         "month": {
-            "forecast": lim(s.besttime_forecast_monthly_limit),
-            "query": lim(s.besttime_query_monthly_limit),
-            "total": lim(s.besttime_total_monthly_limit),
+            "forecast": s.besttime_forecast_monthly_limit,
+            "query": s.besttime_query_monthly_limit,
+            "total": s.besttime_total_monthly_limit,
         },
     }
 
 
-async def budget_state(session: AsyncSession, now: datetime | None = None) -> dict[str, dict[str, dict[str, int]]]:
+def limits() -> dict[str, dict[str, int]]:
+    """Effective limits. An unset limit counts as 0, so the pool is blocked."""
+    return {
+        scope: {bucket: 0 if v is None else v for bucket, v in buckets.items()}
+        for scope, buckets in configured_limits().items()
+    }
+
+
+def paid_calls_allowed(bucket: Bucket = "forecast") -> str | None:
+    """Why no paid call of this pool may be made at all: `suspended` (emergency stop) or `budget_not_configured`.
+    None when allowed; the limits themselves are then checked by `reserve()`."""
+    if get_settings().besttime_paid_calls_suspended:
+        return "suspended"
+    lim = configured_limits()
+    if None in (lim["day"][bucket], lim["month"][bucket], lim["month"]["total"]):
+        return "budget_not_configured"
+    return None
+
+
+async def budget_state(session: AsyncSession, now: datetime | None = None) -> dict[str, Any]:
+    """Used and limit per period and pool (`limit` None = not configured), plus the budget switches."""
     now = now or utcnow()
     day = {"forecast": 0, "query": 0}
     month = dict(day)
@@ -286,7 +332,8 @@ async def budget_state(session: AsyncSession, now: datetime | None = None) -> di
     ).all()
     for bucket, today, this_month in rows:
         day[bucket], month[bucket] = int(today or 0), int(this_month or 0)
-    lim = limits()
+    s = get_settings()
+    lim = configured_limits()
     month_total = month["forecast"] + month["query"]
     return {
         "day": {b: {"used": day[b], "limit": lim["day"][b]} for b in ("forecast", "query")},
@@ -294,17 +341,21 @@ async def budget_state(session: AsyncSession, now: datetime | None = None) -> di
             **{b: {"used": month[b], "limit": lim["month"][b]} for b in ("forecast", "query")},
             "total": {"used": month_total, "limit": lim["month"]["total"]},
         },
+        "configured": all(v is not None for buckets in lim.values() for v in buckets.values()),
+        "suspended": s.besttime_paid_calls_suspended,
+        "timezone": s.besttime_budget_timezone,
     }
 
 
 async def _alerts(session: AsyncSession, state: dict, now: datetime) -> None:
-    periods = {"day": f"day:{now.date().isoformat()}", "month": f"month:{now.strftime('%Y-%m')}"}
-    for scope, buckets in state.items():
-        for bucket, v in buckets.items():
-            if v["limit"] <= 0:
+    today = _day_start(now).date()
+    periods = {"day": f"day:{today.isoformat()}", "month": f"month:{today.strftime('%Y-%m')}"}
+    for scope in ("day", "month"):
+        for bucket, v in state[scope].items():
+            if v["limit"] is None or v["limit"] <= 0:
                 continue
             pct = 100 * v["used"] / v["limit"]
-            for t in THRESHOLDS:
+            for t in get_settings().besttime_budget_warning_thresholds:
                 if pct < t:
                     break
                 res = await session.execute(
@@ -330,7 +381,10 @@ async def reserve(
     country_code: str | None = None,
 ) -> int:
     """Atomically check the venue hold and every limit, then insert a reservation. Commits. Returns the usage row id."""
-    cost = COSTS[op]
+    price = cost(op)
+    if reason := paid_calls_allowed(price.bucket):
+        await count(session, op, "blocked_budget")
+        raise BudgetExceeded(reason, 0, 0)
     now = utcnow()
     await session.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": LOCK_KEY})
     if await held(session, op, destination_id=destination_id, provider_venue_id=provider_venue_id):
@@ -338,20 +392,20 @@ async def reserve(
         await count(session, op, "blocked_cooldown")
         raise Unresolved(op)
     state = await budget_state(session, now)
-    day = state["day"][cost.bucket]
-    month = state["month"][cost.bucket]
+    day = state["day"][price.bucket]
+    month = state["month"][price.bucket]
     protected = get_settings().besttime_quiet_nearby_protected_share
-    if protected and cost.bucket == "forecast" and trigger != "quiet_nearby":
+    if protected and price.bucket == "forecast" and trigger != "quiet_nearby":
         # Other triggers stop at the unprotected part of the day and month; Quiet Nearby keeps the full caps.
         day = {**day, "limit": int(day["limit"] * (1 - protected))}
         month = {**month, "limit": int(month["limit"] * (1 - protected))}
     checks = [
-        (f"day.{cost.bucket}", day),
-        (f"month.{cost.bucket}", month),
+        (f"day.{price.bucket}", day),
+        (f"month.{price.bucket}", month),
         ("month.total", state["month"]["total"]),
     ]
     for scope, v in checks:
-        if v["used"] + cost.reserve > v["limit"]:
+        if v["used"] + price.reserve > v["limit"]:
             await session.commit()  # read-only so far; ends the transaction and releases the lock
             await count(session, op, "blocked_budget")
             raise BudgetExceeded(scope, v["used"], v["limit"])
@@ -369,20 +423,20 @@ async def reserve(
             insert(BestTimeUsage)
             .values(
                 operation=op,
-                bucket=cost.bucket,
+                bucket=price.bucket,
                 trigger=trigger[:24],
                 destination_id=destination_id,
                 provider_venue_id=provider_venue_id,
                 country_code=country_code,
                 status="reserved",
-                reserved_credits=cost.reserve,
+                reserved_credits=price.reserve,
                 created_at=now,  # application clock (UTC), so budget windows follow the same time source as the check
             )
             .returning(BestTimeUsage.id)
         )
     ).scalar_one()
     for _, v in checks:
-        v["used"] += cost.reserve
+        v["used"] += price.reserve
     await _alerts(session, state, now)
     await session.commit()
     return int(row_id)
