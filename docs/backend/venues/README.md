@@ -292,6 +292,14 @@ creating a duplicate.
   venues would disappear in one run, deactivation is skipped and reported (`--allow-mass-deactivation` to
   override). A venue that reappears is reactivated with its old id; a venue an administrator deactivated is
   never reactivated by an import.
+* **Merged venues** move users' records only to a survivor a reviewer named (a `duplicate` decision whose primary
+  is the survivor), once the import has marked the other record `merged`. In one transaction: footprints, saved
+  places, crowd alert subscriptions and Local Awareness posts move. A subscription to both with the same level
+  becomes one; with different levels the old one stays on the merged venue, silent, for the user to decide, and is
+  never moved later. Names, proximity, overlap, category, a pending candidate or a parent/child decision move
+  nothing. Administration (`scripts/venue_hygiene.py`; dry run without `--apply`, reviewer initials required):
+  `reviews --state pending`, `show`, `preview` (affected counts), `decide` (approve or `--state distinct` to
+  reject), `merge`, `history`.
 * **Update mode** (`--update`, used by `scheduled`): compares Geofabrik's replication sequence
   (`<extract>/updates/state.txt`) with the last successful run and skips when unchanged; otherwise refreshes
   the extract. Measured on the UAE extract (sequence 3925 → 3926): 1 updated (boundary changed), 1 removed,

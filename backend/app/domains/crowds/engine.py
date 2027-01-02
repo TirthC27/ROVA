@@ -562,8 +562,9 @@ async def evaluate_alerts(session: AsyncSession, now: datetime | None = None) ->
     from app.domains.users.models import UserConsent
 
     now = now or utcnow()
-    # A withdrawn or merged destination sends no alert (its deep link cannot be opened); the subscription itself is
-    # kept, not moved to the survivor.
+    # A withdrawn or merged destination sends no alert (its deep link cannot be opened). A reviewed merge moves its
+    # subscriptions to the survivor (engagement.service.reassign_destination); one whose level conflicts with the
+    # user's survivor subscription stays here, silent.
     visible = (publication.eligible(),) if publication.publication_filter_enabled() else ()
     rows = (
         await session.execute(
