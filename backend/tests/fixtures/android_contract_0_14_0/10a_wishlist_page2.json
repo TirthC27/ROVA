@@ -52,7 +52,8 @@
             "retrieved_at": null,
             "typical": null
           }
-        }
+        },
+        "availability": "available"
       }
     ],
     "next_cursor": null,
