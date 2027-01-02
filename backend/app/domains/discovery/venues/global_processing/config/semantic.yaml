@@ -1,0 +1,198 @@
+# Lane B: semantic rules (spec 14-18, 23-26). Bump `version` with every rule change.
+# Word lists are matched on whole words of the accent- and case-folded name (see semantic/text.py). A hit is never a
+# restriction by itself: it changes the class, or asks for a review.
+version: 6
+
+names:
+  # The whole name equals one of these: the record cannot be presented (invalid).
+  placeholders: [unnamed, no name, noname, no_name, unknown, untitled, test, todo, fixme, tbd, "null", none, nil, n/a,
+    name, xxx, sans nom, sin nombre, senza nome, ohne name, naamloos, अज्ञात]
+  # The whole name is only a category noun: valid record that needs a better name (enrich).
+  generic: [park, garden, temple, mandir, church, chapel, mosque, masjid, museum, beach, lake, waterfall, falls, cave,
+    viewpoint, view point, fort, castle, palace, market, mall, memorial, war memorial, monument, statue, ruins,
+    playground, attraction, picnic area, picnic site, gallery, lookout, zoo, kriegerdenkmal, ehrenmal,
+    monument aux morts, monumento ai caduti, parc, jardin, église, chiesa, iglesia, kirche, मंदिर, देवस्थान, ದೇವಸ್ಥಾನ, مسجد]
+  # An artwork can really be called this: for these subcategories it asks for a better name, it is not invalid.
+  artwork_titles: [untitled]
+  artwork_subtypes: [sculpture, statue, artwork, mural, installation]
+  importer_max_length: 200   # a name of this length was cut by the importer
+
+# category -> [primary type, [secondary types], tourism relevance].
+# relevance: primary (a destination people travel to), possible, local (everyday facility), none, unknown.
+categories:
+  beach: [beach_waterfront, [natural_attraction, recreational], primary]
+  bay: [beach_waterfront, [natural_attraction], possible]
+  island: [natural_attraction, [beach_waterfront], possible]
+  waterfall: [natural_attraction, [], primary]
+  lake: [natural_attraction, [beach_waterfront], possible]
+  viewpoint: [viewpoint, [natural_attraction], primary]
+  park: [park_garden, [recreational], local]
+  garden: [park_garden, [], local]
+  national_park: [wildlife_conservation, [natural_attraction, tourist_attraction], primary]
+  nature_reserve: [wildlife_conservation, [natural_attraction], possible]
+  picnic_site: [recreational, [], local]
+  natural_attraction: [natural_attraction, [], possible]
+  mountain_peak: [natural_attraction, [adventure], possible]
+  mountain_pass: [natural_attraction, [viewpoint], possible]
+  valley: [natural_attraction, [], possible]
+  cave: [natural_attraction, [adventure], possible]
+  tourist_attraction: [tourist_attraction, [], primary]
+  landmark: [tourist_attraction, [], possible]
+  observation_deck: [viewpoint, [tourist_attraction], primary]
+  monument: [heritage_historical, [], possible]
+  recreation_area: [recreational, [], local]
+  fort: [heritage_historical, [tourist_attraction], primary]
+  castle: [heritage_historical, [tourist_attraction], primary]
+  museum: [cultural, [tourist_attraction, educational_visitor], primary]
+  art_gallery: [cultural, [], possible]
+  historic_site: [heritage_historical, [], possible]
+  heritage_site: [heritage_historical, [tourist_attraction], primary]
+  archaeological_site: [heritage_historical, [educational_visitor], possible]
+  cultural_attraction: [cultural, [], possible]
+  religious_site: [religious, [cultural], possible]
+  zoo: [wildlife_conservation, [entertainment, tourist_attraction], primary]
+  aquarium: [wildlife_conservation, [entertainment, tourist_attraction], primary]
+  theme_park: [entertainment, [tourist_attraction, recreational], primary]
+  water_park: [entertainment, [recreational], primary]
+  shopping_mall: [shopping, [commercial, entertainment], local]
+  market: [shopping, [commercial], local]
+  shopping_district: [shopping, [commercial], possible]
+  hill_station: [tourist_attraction, [natural_attraction], primary]
+  river: [natural_attraction, [beach_waterfront], possible]
+  forest: [natural_attraction, [wildlife_conservation], possible]
+  village: [non_visitor_geographic, [], unknown]
+  # Not venue categories today; mapped so that a future source does not turn commerce into attractions.
+  restaurant: [food_beverage, [commercial], local]
+  cafe: [food_beverage, [commercial], local]
+  bar: [food_beverage, [commercial], local]
+  hotel: [accommodation, [commercial], local]
+  transport_station: [transport, [], local]
+  government_office: [government_administrative, [], none]
+  hospital: [healthcare, [], none]
+  school: [educational_facility, [], none]
+  factory: [industrial, [], none]
+
+# Extra secondary types from "category/subcategory".
+subtypes:
+  historic_site/railway_station: [transport]
+  historic_site/train_station: [transport]
+  historic_site/mine: [industrial]
+  historic_site/industrial: [industrial]
+  historic_site/chapel: [religious]
+  historic_site/tomb: [cultural]
+  historic_site/townhall: [government_administrative]
+  historic_site/school: [educational_facility]
+  historic_site/hospital: [healthcare]
+  museum/nature: [wildlife_conservation]
+  monument/war_memorial: [cultural]
+# Subtypes that say too little about what a visitor would find (classification confidence LOW).
+vague_subtypes: [historic_site/yes, historic_site/building, historic_site/heritage]
+
+# Name words that add a secondary type.
+secondary_words:
+  cultural: [museum, museo, musee, gallery, संग्रहालय, ಮ್ಯೂಸಿಯಂ, متحف]
+  beach_waterfront: [beach, waterfront, promenade, chowpatty, marina, चौपाटी]
+  religious: [temple, mandir, church, mosque, masjid, gurdwara, cathedral, मंदिर, ದೇವಸ್ಥಾನ, مسجد]
+  park_garden: [garden, gardens, botanical]
+
+# An attraction or landmark whose name reads as a business is held for review (never rejected).
+commercial_categories: [tourist_attraction, landmark]
+commercial_words:
+  food_beverage: [restaurant, cafe, coffee shop, bar, pizzeria, bakery, dhaba, eatery, bistro, brewery, winery]
+  accommodation: [hotel, resort, resorts, homestay, guest house, guesthouse, hostel, lodge, motel, farmstay, inn]
+  commercial: [shop, store, showroom, salon, agency, travels, tours and travels, boutique, enterprises, pvt ltd, llc,
+    clinic, dealership, real estate]
+# In the same categories, a leisure business is entertainment, never a primary destination. "casino" is left out:
+# in Italian it can mean a lodge.
+entertainment_words: [escape room, escape rooms, escape game, escape games, trampoline, trampolines, go kart,
+  go karts, gokart, karting, kartbahn, paintball, laser tag, lasertag, mini golf, minigolf, adventure golf,
+  crazy golf, axe throwing, vr, virtual reality,
+  trampolin, escaperoom, escaperooms, lasergame, laser game, laser quest, paintballing, minigolfplatz, minigolfclub,
+  minigolfanlage,
+  # fold() sorts the parts of a hyphenated word, so the hyphenated spellings are listed too.
+  mini-golf, adventure-golf, crazy-golf, virtual-reality]
+# Phrases in which one of those words does not mean a business (lawn bowls, Victorian post boxes).
+entertainment_exceptions: [bowling green, vr post box, vr postbox, vr pillar box]
+# "arcade" (architecture, shopping arcades, streets) and "bowling" (landforms, surnames) need context as well. They
+# mean a leisure business only when the record has no subcategory saying what it is, and the name is the bare word,
+# or has a facility cue, or (unless `cue_required`) has no word pointing to another sense.
+ambiguous_entertainment_words:
+  arcade:
+    cue_required: true
+    facility_cues: [game, games, gaming, amusement, amusements, penny, pinball, video, claw, playland, fun, golf, vr,
+      virtual reality, virtual-reality]
+  bowling:
+    cue_required: false
+    facility_cues: [bowling alley, bowling alleys, bowling lanes, lanes, ten pin, ten-pin, tenpin, bowling centre,
+      bowling center]
+    other_senses: [hill, hills, rock, rocks, creek, river, falls, lake, canyon, mountain, mount, peak, ridge, beach,
+      arch, cave, point, valley, dunes, bluff, gorge, island, trail, street, road, avenue, square, station, depot,
+      railroad, railway, memorial, monument, house, cemetery, historic, heritage, museum, church]
+
+residential:
+  # Categories where a residence word is a real doubt. Elsewhere (parks, temples, museums) it is not.
+  doubt_categories: [tourist_attraction, landmark, historic_site, heritage_site]
+  # "category/subcategory" that is itself a (historic) dwelling with unknown access.
+  dwelling_subtypes: [historic_site/house, historic_site/villa, historic_site/farm, castle/manor, castle/stately]
+  # Subcategories that show the record is not a dwelling: a residence word there is never a doubt.
+  non_dwelling_subtypes: [ruins, lighthouse, hospital, military, aircraft, city_gate, folly, sculpture, statue,
+    watermill, tower, citywalls, naval, coat_of_arms, mine, mine_shaft, battlefield, fire_station, synagogue, prison,
+    gate, lavoir, cemetery, marker, shelter, door, square]
+  words:
+    any: [house, home, residence, villa, bungalow, cottage, apartment, apartments]
+    IN: [niwas, nivas, niwaas, sadan, kothi, निवास, घर, ನಿವಾಸ, ಮನೆ]
+    FR: [maison, demeure]
+    DE: [wohnhaus, haus]
+    NL: [woonhuis, huis]
+    ES: [casa, vivienda]
+    IT: [casa]
+    PH: [casa, bahay]
+    AE: [بيت, منزل]
+  apartment_words: [apartment, apartments, housing society, chs, co-operative housing society, cooperative housing society,
+    condominium, सोसायटी]
+  mansion_words: [mansion, haveli, wada, वाडा, हवेली]
+  palace_words: [palace, palazzo, palacio, palais, palast, mahal, महल, قصر]
+  official_words: [raj bhavan, government house, presidential palace, governor's residence, official residence,
+    rashtrapati bhavan]
+  # Phrases in which a residence word does not mean a dwelling.
+  public_phrases: [opera house, light house, court house, meeting house, school house, custom house, customs house,
+    state house, play house, coffee house, tea house, boat house, pump house, round house, house of prayer,
+    house of worship, chapter house, guild house, engine house, power house, station house, clock house, town house hall,
+    house of parliament, house museum, casa museo, casa de cultura, casa de la cultura, casa consistorial,
+    casa del comune, maison de la culture, maison du tourisme, maison forte, nursing home, funeral home, haunted house,
+    house of terror, reptile house, bird house, nocturnal house, oil house, ice house, generator house, bell house]
+  # The same, by country: Spanish "villa" can mean the town.
+  town_phrases:
+    ES: [casa de la villa, de la villa]
+    PH: [casa de la villa, de la villa]
+  # Name words that are evidence of public access (a museum, a visitor centre).
+  visitor_words: [museum, museo, musee, memorial, smarak, gallery, visitor centre, visitor center, heritage centre,
+    public, संग्रहालय, स्मारक, متحف]
+  private_phrases: [private property, private residence, no entry, no public access, propriete privee, privatbesitz,
+    propiedad privada, proprieta privata, privado, खाजगी]
+
+non_visitor:
+  # Categories in which these words are a doubt. Heritage and museum categories are industrial/government heritage.
+  doubt_categories: [tourist_attraction, landmark, shopping_district, recreation_area]
+  words:
+    industrial: [warehouse, factory, refinery, godown, industrial estate, industrial area, usine, fabrik,
+      fabrica, fabbrica, कारखाना, ಕಾರ್ಖಾನೆ, مصنع]
+    utility: [substation, sewage, treatment plant, pumping station, power station, power plant, water works]
+    government: [office, offices, police station, prison, jail, barracks, cantonment, military base, air force station,
+      ministry, collectorate, tehsil]
+    office: [head office, headquarters, corporate office, it park, tech park, business park]
+    closed_campus: [staff quarters, campus gate, members only]
+  heritage_categories: [fort, castle, historic_site, heritage_site, archaeological_site, monument, museum]
+  exception_words: [museum, tour, tours, visitor, heritage, historic, old, former, gallery, memorial, viewing,
+    university, railway station, संग्रहालय]
+  lifecycle_words:
+    demolished: [demolished, destroyed, removed]
+    construction: [under construction, construction site, proposed]
+    abandoned: [abandoned, disused, defunct]
+    closed: [permanently closed, temporarily closed, now closed, closed down]
+
+content:
+  # Priority 1 (highest) to 5: base by tourism relevance, one step up for launch geography or a large mapped
+  # footprint, 5 for records that are not currently recommendable. A work order, not a quality score.
+  priority_by_relevance: {primary: 2, possible: 3, local: 4, none: 5, unknown: 5}
+  launch_regions: {IN: [Maharashtra]}
