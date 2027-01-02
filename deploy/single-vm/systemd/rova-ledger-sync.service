@@ -1,0 +1,13 @@
+[Unit]
+Description=ROVA deletion ledger copy
+After=rova-stack.service
+Requires=rova-stack.service
+RequiresMountsFor=/var/lib/rova /mnt/rova-offsite
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/rova/backend
+EnvironmentFile=/etc/rova/rova.env
+EnvironmentFile=/etc/rova/backup-host.env
+ExecStart=/usr/local/bin/uv run --frozen --no-dev python -m app.ops.backup ledger-sync
+TimeoutStartSec=300

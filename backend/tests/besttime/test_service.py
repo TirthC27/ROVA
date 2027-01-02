@@ -138,6 +138,7 @@ async def fake(monkeypatch, client) -> FakeClient:  # noqa: ANN001
         "besttime_singleflight_wait_seconds": 3.0,
         "besttime_forecast_daily_limit": 50,
         "besttime_forecast_monthly_limit": 100,
+        "besttime_query_daily_limit": 50,
         "besttime_query_monthly_limit": 100,
         "besttime_total_monthly_limit": 200,
         # One account makes every request in most tests; test_demand_auth.py covers the default allowance.

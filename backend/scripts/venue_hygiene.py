@@ -5,12 +5,17 @@
     uv run python scripts/venue_hygiene.py reviews [--state pending]
     uv run python scripts/venue_hygiene.py decide --first ID --second ID --state duplicate --primary ID \\
         --reviewer XY [--note TEXT] [--apply]
+    uv run python scripts/venue_hygiene.py show --first ID --second ID
+    uv run python scripts/venue_hygiene.py preview --first ID --second ID
+    uv run python scripts/venue_hygiene.py merge --first ID --second ID --reviewer XY [--apply]
+    uv run python scripts/venue_hygiene.py history [--destination ID]
     uv run python scripts/venue_hygiene.py review --id ID --reviewer XY [--suitability public_visitor] \\
         [--geo-checked] [--apply]
 
-Works against ROVA_DATABASE_URL and prints JSON (ids and measurements, no venue names). `scan`, `decide` and
-`review` are dry runs without `--apply`. Nothing is merged, deactivated or deleted; `decide` and `review` may
-withdraw a publication, and say so.
+Works against ROVA_DATABASE_URL and prints JSON (ids, measurements and counts, no venue names). `scan`, `decide`,
+`review` and `merge` are dry runs without `--apply`. No destination is merged, deactivated or deleted; `decide` and
+`review` may withdraw a publication, and say so. `merge` moves users' records to the survivor of a reviewed
+`duplicate` decision once the import has marked the other record `merged`.
 """
 
 from __future__ import annotations
@@ -29,7 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
 from app.core.db import dispose_engine, get_sessionmaker, lift_timeouts  # noqa: E402
 from app.domains.discovery.models import DestinationDuplicateReview  # noqa: E402
-from app.domains.discovery.venues import duplicates, hygiene, review  # noqa: E402
+from app.domains.discovery.venues import duplicates, hygiene, merge, review  # noqa: E402
 from app.domains.discovery.venues.geo_validation import (  # noqa: E402
     category_problems,
     geometry_problems,
@@ -102,6 +107,14 @@ async def run(session: AsyncSession, a: argparse.Namespace) -> dict:
                 for r in await session.scalars(query)
             ]
         }
+    elif a.command == "show":
+        out = await merge.show(session, a.first, a.second)
+    elif a.command == "preview":
+        out = await merge.preview(session, a.first, a.second)
+    elif a.command == "merge":
+        out = await merge.merge(session, a.first, a.second, a.reviewer, apply=a.apply)
+    elif a.command == "history":
+        out = await merge.history(session, a.destination)
     elif a.command == "decide":
         withdrawn = await review.decide_duplicate(
             session, a.first, a.second, a.state, a.reviewer, primary=a.primary, note=a.note
@@ -138,6 +151,15 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--reviewer", required=True, help="role or initials")
     p.add_argument("--note")
     p.add_argument("--apply", action="store_true")
+    for name in ("show", "preview", "merge"):
+        p = sub.add_parser(name)
+        p.add_argument("--first", type=uuid.UUID, required=True)
+        p.add_argument("--second", type=uuid.UUID, required=True)
+        if name == "merge":
+            p.add_argument("--reviewer", required=True, help="role or initials")
+            p.add_argument("--apply", action="store_true")
+    p = sub.add_parser("history")
+    p.add_argument("--destination", type=uuid.UUID)
     p = sub.add_parser("review")
     p.add_argument("--id", type=uuid.UUID, required=True)
     p.add_argument("--reviewer", required=True, help="role or initials")

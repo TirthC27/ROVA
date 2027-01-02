@@ -2,9 +2,9 @@ name: backend
 
 on:
   push:
-    paths: ["backend/**", "contracts/**", "docs/backend/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "contracts/**", "deploy/**", "docs/backend/**", ".github/workflows/backend.yml"]
   pull_request:
-    paths: ["backend/**", "contracts/**", "docs/backend/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "contracts/**", "deploy/**", "docs/backend/**", ".github/workflows/backend.yml"]
 
 permissions:
   contents: read

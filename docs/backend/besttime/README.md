@@ -154,9 +154,17 @@ working: they ignore new fields, map `provider_live` to an unknown basis and nev
 |---|---|---|
 | `BESTTIME_ENABLED` | `false` | Master switch; without it and both keys nothing is requested |
 | `BESTTIME_API_KEY_PRIVATE` / `_PUBLIC` | — | Secrets; environment or secret store only |
-| `BESTTIME_FORECAST_DAILY_LIMIT` / `_MONTHLY_LIMIT` | 50 / 100 | Forecast-bucket credits (forecasts + live) |
-| `BESTTIME_QUERY_DAILY_LIMIT` / `_MONTHLY_LIMIT` | 50 / 100 | Query-bucket credits |
-| `BESTTIME_TOTAL_MONTHLY_LIMIT` | 200 | Combined |
+| `BESTTIME_FORECAST_DAILY_LIMIT` / `_MONTHLY_LIMIT` | unset | Forecast-bucket credits (venue identification, forecasts, live) |
+| `BESTTIME_QUERY_DAILY_LIMIT` / `_MONTHLY_LIMIT` | unset | Query-bucket credits |
+| `BESTTIME_TOTAL_MONTHLY_LIMIT` | unset | Combined |
+| `BESTTIME_COST_FORECAST_NEW` / `_FORECAST_REFRESH` / `_LIVE` / `_QUERY_WEEK` | 2 / 2 / 1 / 1 | Credits reserved per call (1-10). `forecast_new` is the venue identification call |
+| `BESTTIME_COST_FORECAST_UNSUCCESSFUL` | 1 | Charge for a forecast BestTime could not produce |
+| `BESTTIME_BUDGET_TIMEZONE` | `UTC` | IANA zone in which the budget day and month roll over |
+| `BESTTIME_PAID_CALLS_SUSPENDED` | `false` | Emergency stop for every paid call |
+| `BESTTIME_BUDGET_WARNING_THRESHOLDS` | `50,75,90,100` | Usage percentages that raise an alert |
+| `BESTTIME_GLOBAL_MAX_IN_FLIGHT` | 8 | Paid calls in flight across all processes |
+| `BESTTIME_QUIET_NEARBY_PROTECTED_SHARE` | 0 | Share of the forecast limits reserved for Quiet Nearby |
+| `BESTTIME_SUBSCRIPTION_PRICE_MINOR` / `_CURRENCY` | unset | Shown in the usage report only; never used in credit accounting |
 | `BESTTIME_LIVE_ENABLED` | `true` | Live requests (entitlement verified) |
 | `BESTTIME_LIVE_MAX_AGE_MINUTES` | 60 | 15-60 |
 | `BESTTIME_TYPICAL_REFRESH_DAYS` / `_HOT` / `_STALE_DAYS` | 14 / 7 / 35 | Typical-week refresh and staleness |
@@ -173,7 +181,29 @@ proxy, set it to the proxy's address only, have the proxy set or append `X-Forwa
 it every client behind the proxy shares the proxy's per-IP limits. Outside the image uvicorn trusts `127.0.0.1` when the
 variable is unset.
 
-Defaults equal the founder-approved Sprint 2 validation allowance. Raising any limit needs founder approval.
+Every name has the `ROVA_` prefix. Restart the API and worker processes after a change.
+
+### Budget rules
+
+* **No launch budget is built in.** A paid call needs its pool's daily and monthly limits and the total monthly limit.
+  While one is missing, that pool makes no paid call (`reason: provider_disabled`). `0` blocks explicitly
+  (`budget_limited`). Setting or raising a limit needs founder approval. The Sprint 2 validation allowance was
+  50 daily / 100 monthly per pool and 200 in total; it is no longer a default.
+* **Requests are not credits.** Limits count credits. Each call reserves its configured cost before it is sent.
+  Forecasts, venue identification and live draw from the forecast pool; queries draw from the query pool.
+* **Charging.** Success is charged at the reserved cost, an unsuccessful forecast at
+  `COST_FORECAST_UNSUCCESSFUL`, and a verified free failure (not sent, 401/403, 429, provider server error) at 0.
+  An unknown outcome (timeout after sending, cancellation, crash, failed write) keeps counting the full reservation
+  and holds the venue until it is reconciled (`scripts/besttime_reconcile.py` or the admin hold routes). It is never
+  retried automatically.
+* **Persistence.** Consumption is read from the `besttime_usage` ledger in PostgreSQL, so restarts, extra workers and
+  retried jobs do not reset it. Reservations are serialized by an advisory lock. A restored database forgets spend
+  made after the backup: keep paid calls suspended until the ledger is reconciled with the provider balance.
+* **Rollover.** Days and months start at midnight in `BESTTIME_BUDGET_TIMEZONE`. This is ROVA's accounting period;
+  confirm it matches the provider's billing period. Changing it re-buckets the existing rows immediately.
+* **Emergency stop.** `BESTTIME_PAID_CALLS_SUSPENDED=true` refuses every reservation. Cached readings are still
+  served until they expire, and destination information is unaffected. An expired live reading is never shown as
+  current, and a missing one is never shown as quiet.
 
 ## 7. Operations
 

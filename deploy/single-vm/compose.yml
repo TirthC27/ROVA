@@ -1,0 +1,132 @@
+# ROVA on one VM: PostgreSQL/PostGIS, migrations, API, job worker, Caddy (TLS). Install and operations: README.md.
+# Always run with the env file, which also feeds the ${...} values below:
+#   docker compose --env-file /etc/rova/rova.env -f deploy/single-vm/compose.yml up -d
+name: rova
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "${ROVA_LOG_MAX_SIZE:-20m}"
+    max-file: "${ROVA_LOG_MAX_FILES:-5}"
+
+x-app: &app
+  image: ${ROVA_IMAGE:?set ROVA_IMAGE to an immutable image tag}
+  env_file: ${ROVA_ENV_FILE:-/etc/rova/rova.env}
+  init: true
+  logging: *logging
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    # No published port. The host backup tooling reaches the fixed address on the private bridge network.
+    command: ["postgres", "-c", "max_connections=${ROVA_DB_MAX_CONNECTIONS:-100}"]
+    environment:
+      POSTGRES_USER: rova
+      POSTGRES_PASSWORD: ${ROVA_POSTGRES_PASSWORD:?set ROVA_POSTGRES_PASSWORD}
+      POSTGRES_DB: rova
+    volumes:
+      - /var/lib/rova/pg:/var/lib/postgresql/data
+    networks:
+      data:
+        ipv4_address: 172.30.2.10
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rova -d rova"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    stop_grace_period: 60s
+    logging: *logging
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    networks: [data]
+    depends_on:
+      db: {condition: service_healthy}
+
+  api:
+    <<: *app
+    restart: unless-stopped
+    command:
+      - uvicorn
+      - app.main:app
+      - --host=0.0.0.0
+      - --port=8000
+      - --workers=${ROVA_API_WORKERS:-1}
+      - --proxy-headers
+      - --timeout-graceful-shutdown=25
+    environment:
+      # Only the proxy network may set X-Forwarded-For.
+      FORWARDED_ALLOW_IPS: 172.30.1.0/24
+    volumes:
+      - /var/lib/rova/storage:/var/lib/rova/storage
+      - ${ROVA_DELETION_LEDGER_MIRROR_DIR:?set the ledger mirror directory}:${ROVA_DELETION_LEDGER_MIRROR_DIR}
+      - /var/lib/rova/backups:/var/lib/rova/backups:ro  # backup status for monitoring; dumps are root-only files
+    networks: [edge, data]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 4
+      start_period: 30s
+    stop_grace_period: 30s
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  worker:
+    <<: *app
+    restart: unless-stopped
+    command: ["python", "-m", "app.workers.run"]
+    deploy:
+      replicas: ${ROVA_WORKER_PROCESSES:-1}  # each process runs one job at a time
+    volumes:
+      - /var/lib/rova/storage:/var/lib/rova/storage
+      - ${ROVA_DELETION_LEDGER_MIRROR_DIR}:${ROVA_DELETION_LEDGER_MIRROR_DIR}
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 60s  # the running job finishes; a killed job is reclaimed after 10 minutes
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ROVA_DOMAIN: ${ROVA_DOMAIN:?set ROVA_DOMAIN}
+      ROVA_PROXY_MAX_BODY: ${ROVA_PROXY_MAX_BODY:-11MB}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /var/lib/rova/caddy/data:/data  # certificates
+      - /var/lib/rova/caddy/config:/config
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    stop_grace_period: 30s
+    depends_on:
+      api: {condition: service_started}
+    logging: *logging
+
+networks:
+  edge:
+    ipam:
+      config: [{subnet: 172.30.1.0/24}]
+  data:
+    ipam:
+      config: [{subnet: 172.30.2.0/24}]

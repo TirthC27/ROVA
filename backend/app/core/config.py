@@ -11,6 +11,7 @@ import uuid
 from datetime import date
 from functools import lru_cache
 from typing import Annotated, Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import Field, SecretStr, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -51,6 +52,30 @@ class Settings(BaseSettings):
     metrics_interval_seconds: float = Field(default=60.0, ge=0.0, le=3600.0)
     slow_query_ms: float = Field(default=250.0, ge=0.0)
     redis_url: str | None = None  # Optional: shared rate limiting across instances.
+
+    # --- Process sizing (single-VM deployment bundle; docs in deploy/) -------------------------------
+    # API processes (uvicorn --workers) and job worker processes (app.workers.run; each runs one job at a time, so
+    # worker_processes is the background job concurrency). Every process opens up to db_pool_size + db_max_overflow
+    # connections; the total must fit db_max_connections (PostgreSQL max_connections) minus db_reserved_connections.
+    api_workers: int = Field(default=1, ge=1, le=32)
+    worker_processes: int = Field(default=1, ge=1, le=8)
+    db_max_connections: int | None = Field(default=None, ge=10)  # None = not stated (checked with --connect or warned)
+    db_reserved_connections: int = Field(default=10, ge=0, le=1000)  # migrations, backups, psql, monitoring
+
+    # --- Backups and disaster recovery ------------------------------------------------------------
+    # Local staging directory for backups (None = backups not configured) and a mounted, independently protected
+    # off-VM target. Retention prunes database/media backups only; deletion ledger copies are never pruned.
+    backup_dir: str | None = None
+    backup_offsite_dir: str | None = None
+    backup_retention_days: int = Field(default=14, ge=1, le=3650)
+    backup_min_free_disk_percent: int = Field(default=15, ge=5, le=90)  # a backup refuses to start below this
+    # shlex-split prefix for pg_dump / pg_restore / psql, e.g. "docker compose -f <file> exec -T db". Empty = PATH.
+    backup_pg_command_prefix: str = ""
+    backup_pg_host: str | None = None  # host override used with the prefix, e.g. localhost inside the db container
+    # Second durable copy of the account deletion ledger, written synchronously when set.
+    deletion_ledger_mirror_dir: str | None = None
+    # Operator force-switch into restricted recovery mode.
+    recovery_restricted: bool = False
 
     # --- CORS (Android does not need CORS; keep closed by default) ------------------------------
     cors_allow_origins: Csv = Field(default_factory=list)
@@ -182,15 +207,34 @@ class Settings(BaseSettings):
     # After N consecutive open-hour live checks without live data, stop live checks for this long (typical week only).
     besttime_live_unavailable_streak: int = Field(default=3, ge=1, le=24)
     besttime_live_unavailable_cooldown_hours: int = Field(default=24, ge=1, le=336)
-    # Credit budget (credits, per bucket). Defaults = the founder-approved Sprint 2 validation allowance.
-    besttime_forecast_daily_limit: int = Field(default=50, ge=0)
-    besttime_forecast_monthly_limit: int = Field(default=100, ge=0)
-    besttime_query_daily_limit: int = Field(default=50, ge=0)
+    # Credit budget (credits, per bucket). No default allowance: None = not configured, and that pool's paid
+    # operations are disabled until the launch budget is set. 0 blocks the pool explicitly.
+    besttime_forecast_daily_limit: int | None = Field(default=None, ge=0)
+    besttime_forecast_monthly_limit: int | None = Field(default=None, ge=0)
+    besttime_query_daily_limit: int | None = Field(default=None, ge=0)
     # Share of the daily forecast cap kept for Quiet Nearby (0 = shared budget, the default). Other triggers
     # use only the rest. Global daily, monthly and per-operation limits are unchanged. Off in production (Sprint 4.5).
     besttime_quiet_nearby_protected_share: float = Field(default=0.0, ge=0.0, le=0.9)
-    besttime_query_monthly_limit: int = Field(default=100, ge=0)
-    besttime_total_monthly_limit: int = Field(default=200, ge=0)
+    besttime_query_monthly_limit: int | None = Field(default=None, ge=0)
+    besttime_total_monthly_limit: int | None = Field(default=None, ge=0)
+    # Day/month rollover of the budget (an IANA zone). UTC keeps the original behaviour.
+    besttime_budget_timezone: str = "UTC"
+    # Emergency stop for every paid reservation; cached reads continue.
+    besttime_paid_calls_suspended: bool = False
+    # Budget usage percentages that raise an alert (comma-separated, each 1..100).
+    besttime_budget_warning_thresholds: Annotated[list[int], NoDecode] = Field(
+        default_factory=lambda: [50, 75, 90, 100]
+    )
+    # Credits reserved per operation (forecast_new is the venue identification call) and the charge for a forecast
+    # BestTime could not produce (at most the smaller forecast reservation).
+    besttime_cost_forecast_new: int = Field(default=2, ge=1, le=10)
+    besttime_cost_forecast_refresh: int = Field(default=2, ge=1, le=10)
+    besttime_cost_live: int = Field(default=1, ge=1, le=10)
+    besttime_cost_query_week: int = Field(default=1, ge=1, le=10)
+    besttime_cost_forecast_unsuccessful: int = Field(default=1, ge=0, le=10)
+    # Informational only (reports); never used in credit accounting.
+    besttime_subscription_price_minor: int | None = Field(default=None, ge=0)
+    besttime_subscription_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
     # Abuse protection for requests that may trigger a billable call (cache hits are not limited by these).
     besttime_user_daily_triggers: int = Field(default=12, ge=1)
     besttime_ip_hourly_triggers: int = Field(default=30, ge=1)
@@ -273,6 +317,7 @@ class Settings(BaseSettings):
         "google_issuers",
         "presence_disabled_categories",
         "presence_disabled_venue_ids",
+        "besttime_budget_warning_thresholds",
         mode="before",
     )
     @classmethod
@@ -280,6 +325,45 @@ class Settings(BaseSettings):
         if isinstance(v, str):
             return [s.strip() for s in v.split(",") if s.strip()]
         return v
+
+    @field_validator("besttime_budget_warning_thresholds", mode="after")
+    @classmethod
+    def _thresholds(cls, v: list[int]) -> list[int]:
+        if not v:
+            raise ValueError("ROVA_BESTTIME_BUDGET_WARNING_THRESHOLDS needs at least one value")
+        if any(t < 1 or t > 100 for t in v):
+            raise ValueError("ROVA_BESTTIME_BUDGET_WARNING_THRESHOLDS values must be between 1 and 100")
+        return sorted(set(v))
+
+    @field_validator("besttime_budget_timezone")
+    @classmethod
+    def _timezone(cls, v: str) -> str:
+        try:
+            ZoneInfo(v)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError("ROVA_BESTTIME_BUDGET_TIMEZONE must be an IANA time zone, e.g. UTC") from exc
+        return v
+
+    @field_validator(
+        "backup_dir",
+        "backup_offsite_dir",
+        "backup_pg_host",
+        "deletion_ledger_mirror_dir",
+        "db_max_connections",
+        "besttime_forecast_daily_limit",
+        "besttime_forecast_monthly_limit",
+        "besttime_query_daily_limit",
+        "besttime_query_monthly_limit",
+        "besttime_total_monthly_limit",
+        "besttime_subscription_price_minor",
+        "besttime_subscription_currency",
+        mode="before",
+    )
+    @classmethod
+    def _blank_is_none(cls, v: object) -> object:
+        if isinstance(v, str) and not v.strip():
+            return None
+        return v.strip() if isinstance(v, str) else v
 
     @field_validator("open_data_url", mode="before")
     @classmethod
@@ -305,6 +389,13 @@ class Settings(BaseSettings):
             raise ValueError(
                 "ROVA_S3_REGION=auto (Cloudflare R2) requires ROVA_S3_ENDPOINT_URL "
                 "(https://<account_id>.r2.cloudflarestorage.com)"
+            )
+        if self.besttime_cost_forecast_unsuccessful > min(
+            self.besttime_cost_forecast_new, self.besttime_cost_forecast_refresh
+        ):
+            raise ValueError(
+                "ROVA_BESTTIME_COST_FORECAST_UNSUCCESSFUL cannot exceed the forecast reservation "
+                "(ROVA_BESTTIME_COST_FORECAST_NEW / ROVA_BESTTIME_COST_FORECAST_REFRESH)"
             )
         return self
 
@@ -368,6 +459,14 @@ class Settings(BaseSettings):
         if self.besttime_enabled:
             need("besttime", bool(self.besttime_api_key_private.get_secret_value()), "ROVA_BESTTIME_API_KEY_PRIVATE")
             need("besttime", bool(self.besttime_api_key_public.get_secret_value()), "ROVA_BESTTIME_API_KEY_PUBLIC")
+            for limit in (
+                "besttime_forecast_daily_limit",
+                "besttime_forecast_monthly_limit",
+                "besttime_query_daily_limit",
+                "besttime_query_monthly_limit",
+                "besttime_total_monthly_limit",
+            ):
+                need("besttime", getattr(self, limit) is not None, f"ROVA_{limit.upper()}")
         return missing
 
 

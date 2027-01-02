@@ -17,6 +17,7 @@ from app.core.db import dispose_engine, get_sessionmaker
 from app.core.errors import install_error_handlers
 from app.core.httpcache import ResponseOptimizer
 from app.core.middleware import RequestContextMiddleware, configure_logging
+from app.core.recovery import RecoveryGateMiddleware
 from app.domains.admin.router import router as admin_router
 from app.domains.auth.demo import router as demo_router
 from app.domains.auth.router import router as auth_router
@@ -58,8 +59,10 @@ ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    from app.core.config_check import enforce_startup
     from app.core.mode import ensure_mode
 
+    enforce_startup(get_settings(), "api")  # a production API refuses to start on a fatal configuration problem
     async with get_sessionmaker()() as session:
         await ensure_mode(session)  # refuses to start on a demo/live mismatch or demo artefacts in live
     interval = get_settings().metrics_interval_seconds
@@ -94,6 +97,7 @@ def create_app() -> FastAPI:
             allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
             allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
         )
+    app.add_middleware(RecoveryGateMiddleware)  # added last = outermost: nothing runs while restoring
     install_error_handlers(app)
     for r in (
         demo_router,

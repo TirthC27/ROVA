@@ -13,6 +13,7 @@ import pytest
 from app.core.db import get_engine
 from app.domains.crowds import engine
 from app.domains.discovery.venues import hygiene, review, upsert
+from app.domains.engagement.service import ReassignmentCounts
 from tests import factories as f
 from tests.conftest import consent, sign_in
 from tests.osm_builder import Osm, base_world
@@ -310,8 +311,8 @@ async def test_repeated_imports_are_idempotent(client, session, tmp_path) -> Non
 async def test_merges_from_before_this_wiring_are_picked_up(client, session, tmp_path, monkeypatch) -> None:  # noqa: ANN001
     user, cove, bay = await seeded(client, session, tmp_path)
 
-    async def not_wired(*_: object) -> None:
-        return None
+    async def not_wired(*_: object) -> ReassignmentCounts:
+        return ReassignmentCounts()
 
     monkeypatch.setattr(upsert, "reassign_destination", not_wired)
     await run(tmp_path, world(merged=True), "v2")
@@ -385,12 +386,8 @@ async def test_a_run_interrupted_after_superseding_a_venue_is_recovered(client, 
     assert await saved(client, user) == [str(new)]
 
 
-async def test_alerts_and_local_awareness_posts_do_not_point_users_at_a_merged_destination(
-    client, session, tmp_path
-) -> None:  # noqa: ANN001
-    """Neither is moved (no transfer rule exists for them): the rows are kept as they are, a merged destination sends
-    no alert, and a post loses only its link to a page that can no longer be opened."""
-    user, cove, _ = await seeded(client, session, tmp_path)
+async def test_reviewed_merge_moves_alerts_and_local_awareness_posts(client, session, tmp_path) -> None:  # noqa: ANN001
+    user, cove, bay = await seeded(client, session, tmp_path)
     await consent(client, user, "crowd_alerts")
     await consent(client, user, "community_sharing")
     body = {"destination_id": str(cove), "trigger_level": "low"}
@@ -404,16 +401,18 @@ async def test_alerts_and_local_awareness_posts_do_not_point_users_at_a_merged_d
     assert r.status_code == 201 and r.json()["destination_id"] == str(cove), r.text
     post = r.json()["id"]
 
-    await run(tmp_path, world(merged=True), "v2")
-    await _set_condition(session, cove, "low")  # a condition still valid for the merged id
+    res = await run(tmp_path, world(merged=True), "v2")
+    assert res["counters"]["reassigned_alerts_moved"] == 1
+    assert res["counters"]["reassigned_local_awareness_posts"] == 1
+    await _set_condition(session, cove, "low")  # a condition still valid for the merged id alerts nobody
     assert await engine.evaluate_alerts(session) == 0
     await session.commit()
     alerts = await get(client, user, "crowd-alerts")
-    assert [a["destination_id"] for a in alerts] == [str(cove)]
+    assert [a["destination_id"] for a in alerts] == [str(bay)]
     feed = await get(client, user, "local-awareness", lat=COVE[0], lon=COVE[1])
-    assert [(i["id"], i["destination_id"]) for i in feed["items"]] == [(post, None)]
-    await session.rollback()
-    assert await f.raw(session, "select destination_id from local_awareness_reports") == [(cove,)]
+    assert [(i["id"], i["destination_id"], i["location_label"]) for i in feed["items"]] == [
+        (post, str(bay), "TEST stop")
+    ]
 
 
 async def test_merge_chains_reach_the_final_active_survivor(session) -> None:  # noqa: ANN001
@@ -443,9 +442,9 @@ async def test_merge_chains_reach_the_final_active_survivor(session) -> None:  #
     moves: list[tuple] = []
     real = upsert.reassign_destination
 
-    async def spy(conn, merged_id, survivor_id) -> None:  # noqa: ANN001
+    async def spy(conn, merged_id, survivor_id):  # noqa: ANN001, ANN202
         moves.append((merged_id, survivor_id))
-        await real(conn, merged_id, survivor_id)
+        return await real(conn, merged_id, survivor_id)
 
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(upsert, "reassign_destination", spy)
