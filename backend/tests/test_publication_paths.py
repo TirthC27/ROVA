@@ -127,7 +127,11 @@ async def test_lists_details_related_and_search_serve_published_only(client, ses
     }
 
 
-async def test_search_still_finds_the_published_among_many_unpublished_names(client, session, filter_on):  # noqa: ANN001
+@pytest.mark.parametrize("large_from", [10**9, 0], ids=["one_query", "knn"])
+async def test_search_still_finds_the_published_among_many_unpublished_names(
+    client, session, filter_on, monkeypatch, large_from
+):  # noqa: ANN001
+    monkeypatch.setattr(discovery, "KNN_PUBLISHED_ROWS", large_from)  # the plan chosen for a small or large set
     for i in range(90):  # more identical names than the KNN window holds
         await f.destination(session, "Lantern Point", LAT + 0.0001 * i, LON)
     shown = str(await venue(session, "Lantern Point Lighthouse Walk"))
