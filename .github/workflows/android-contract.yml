@@ -1,0 +1,39 @@
+# Android contract conformance (docs/android/CONTRACT_COORDINATION.md, "CI job").
+#
+# Manual only until Android integration is verified. It FAILS while android/contract/CONTRACT_PIN names an older
+# contract than contracts/openapi.yaml; that failure is correct and must not be hidden or skipped.
+name: android-contract
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract-conformance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      # 17 is the Android modules' Java level; 21 (listed last, so JAVA_HOME) runs the Gradle daemon and build-logic.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - name: Install the Android SDK platform (compileSdk 37.2)
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      # The committed gradlew has no exec bit, hence `sh`.
+      - name: Contract pin
+        run: sh ./gradlew --no-daemon :core:network:verifyContractPin
+      - name: Network module tests (ContractConformanceTest, ResponseDecodingTest and the rest)
+        run: sh ./gradlew --no-daemon :core:network:testDebugUnitTest

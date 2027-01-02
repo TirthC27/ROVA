@@ -18,6 +18,43 @@ Values marked **secret** must be rotated if exposed.
 
 After configuring, `GET /api/v1/internal/admin/diagnostics` (admin) lists anything still missing.
 
+## 0. Required and optional
+
+```
+python -m app.core.config_check            # exit 1 on a fatal problem
+python -m app.core.config_check --connect  # also checks the database: reachable, max_connections, demo data
+```
+
+The output and the start-up log name keys and codes, never values. With `ROVA_ENVIRONMENT=production` the API and the
+worker refuse to start while a fatal problem exists. In other environments the same findings are warnings (`--connect`
+against an unreachable database still exits 1). Set `ROVA_ENVIRONMENT=production` on the server: the default is
+`development`, which enforces nothing.
+
+**Required in production (fatal when missing or invalid)**
+
+| Area | Rule |
+|---|---|
+| Mode | `ROVA_MODE=live` |
+| Database | `ROVA_DATABASE_URL` is `postgresql+asyncpg://…`, not `rova:rova`, not localhost, no placeholder password, not a demo database. In Compose use the service name `db` |
+| Connections | `(API_WORKERS + WORKER_PROCESSES) × (DB_POOL_SIZE + DB_MAX_OVERFLOW) + DB_RESERVED_CONNECTIONS ≤ max_connections` |
+| Secrets | `ROVA_JWT_SIGNING_KEY`, `ROVA_DOWNLOAD_SIGNING_KEY`, `ROVA_CONTRIBUTOR_HASH_SECRET`: set, ≥ 32 bytes, not a placeholder |
+| Sign-in | `ROVA_GOOGLE_OAUTH_CLIENT_IDS` set and real; `ROVA_GOOGLE_JWKS_URL` https |
+| Public API | `ROVA_API_BASE_URL` https and not a local or example host |
+| Proxy and abuse | `FORWARDED_ALLOW_IPS` never `*`; `ROVA_CORS_ALLOW_ORIGINS` never `*`; `ROVA_RATE_LIMIT_ENABLED=true` |
+| Terms and Privacy | URL, version and effective date of both; published https URLs |
+| Disclosure | `ROVA_LOCATION_DISCLOSURE_VERSION`, approved (not demo or pending) |
+| Referral links | `ROVA_REFERRAL_LINK_BASE_URL` not a local or example host |
+| Media | `ROVA_MEDIA_AUTO_APPROVE=false`; with `ROVA_STORAGE_BACKEND=s3`, every `ROVA_S3_*` value |
+| Recovery | `ROVA_BACKUP_DIR`, `ROVA_BACKUP_OFFSITE_DIR`, `ROVA_DELETION_LEDGER_MIRROR_DIR`; the last two outside the storage and backup directories |
+| BestTime | Only when `ROVA_BESTTIME_ENABLED` (or proactive live) is on: both keys, an https base URL and all five credit limits |
+
+**Optional (warning; the feature stays off and nothing else is affected):** Google Play billing, FCM push, the
+entitlement signing key, support addresses, `ROVA_OPEN_DATA_URL` (required before public launch, B-31), BestTime while
+disabled. Warnings also report feature flags that are on, an empty `FORWARDED_ALLOW_IPS`, a relative storage directory,
+forced recovery mode and an unstated `ROVA_DB_MAX_CONNECTIONS`.
+
+The check cannot tell whether a directory is really on another disk or host, or whether a value is the approved one.
+
 ## 1. Google Sign-In (Credential Manager)
 
 1. Google Cloud Console → create or select the ROVA project → **APIs & Services → OAuth consent screen**: set

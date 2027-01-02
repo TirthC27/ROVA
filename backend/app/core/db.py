@@ -64,12 +64,16 @@ def _connect(dialect: Dialect, record: object, cargs: list, cparams: dict) -> ob
     try:
         return dialect.connect(*cargs, **cparams)
     except Exception as exc:
+        metrics.registry.inc("db_connect_errors")
         raise OperationalError(None, None, exc) from exc
 
 
 def _statement_timeout(context: ExceptionContext) -> None:
     """The asyncpg command timeout is a plain TimeoutError; report it the same way."""
     exc = context.original_exception
+    # A connection lost or stalled during a statement (failed connects are counted in _connect).
+    if context.statement is not None and (context.is_disconnect or isinstance(exc, TimeoutError)):
+        metrics.registry.inc("db_connect_errors")
     if isinstance(exc, TimeoutError) and not context.is_pre_ping:
         raise OperationalError(context.statement, None, exc, hide_parameters=True) from exc
 
