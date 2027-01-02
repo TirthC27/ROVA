@@ -1,0 +1,18 @@
+# Starts the stack at boot. Process supervision and restarts are Docker's (restart: unless-stopped).
+[Unit]
+Description=ROVA single-VM stack
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+RequiresMountsFor=/var/lib/rova /mnt/rova-offsite
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/rova
+ExecStart=/usr/bin/docker compose --env-file /etc/rova/rova.env -f deploy/single-vm/compose.yml up -d --remove-orphans
+ExecStop=/usr/bin/docker compose --env-file /etc/rova/rova.env -f deploy/single-vm/compose.yml stop
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target
