@@ -205,12 +205,14 @@ def test_import_contract() -> None:
     assert set(curation_contract.EDITORIAL_SOURCES) == {"rova-editorial", "rova-editorial-hours", "rova-photography"}
 
 
-def test_migration_chain_is_linear_and_leaves_0018_free() -> None:
+def test_migration_chain_is_linear_and_joins_batch2_at_one_head() -> None:
     backend = Path(__file__).resolve().parents[1]
     cfg = Config(str(backend / "alembic.ini"))
     cfg.set_main_option("script_location", str(backend / "migrations"))
     script = ScriptDirectory.from_config(cfg)
-    heads = script.get_heads()  # one head; Batch 2 may append rd04-rd06 after rd03
-    assert len(heads) == 1 and heads[0] in {"rd03", "rd04", "rd05", "rd06"}
+    assert script.get_heads() == ["mrg01"]  # one head: the merge of Batch 2 (0021) and this chain (rd05)
+    assert script.get_revision("mrg01").down_revision == ("0021", "rd05")
     assert script.get_revision("rd01").down_revision == "0017"
-    assert "0018" not in {r.revision for r in script.walk_revisions()}
+    rd = [r.revision for r in script.iterate_revisions("rd05", "0017")]
+    assert rd == ["rd05", "rd04", "rd03", "rd02", "rd01"]
+    assert script.get_revision("0018").down_revision == "0017"  # 0018 is Batch 2's, not a destination revision

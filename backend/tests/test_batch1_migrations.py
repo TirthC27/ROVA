@@ -33,7 +33,7 @@ GIST = "ix_destinations_name_trgm_gist"
 B_GRANTED, B_WITHDRAWN = uuid.UUID(int=1), uuid.UUID(int=2)
 SHAPE_NAMES = sorted(SHAPES)
 # Columns (and one table) added after 0013, left out when comparing pre-existing data.
-ADDED_COLUMNS = {"user_consents": "generation", "besttime_venues": "week_hours"}
+ADDED_COLUMNS = {"user_consents": "generation", "besttime_venues": "week_hours", "destinations": "editorial_fields"}
 TABLES = {
     "users": "id",
     "user_consents": "user_id, purpose",
@@ -189,10 +189,12 @@ async def objects_0016(db: Scratch) -> dict[str, int]:
 
 
 ONCE = {"column": 1, "trigger": 1, "functions": 2}
+# Batch 2 (0018-0021) and the regional destination chain (rd01-rd05) both continue from 0017; mrg01 joins them.
+HEAD = "mrg01"
 
 
 async def assert_head(db: Scratch) -> None:
-    assert await db.version() == "0021"
+    assert await db.version() == HEAD
     assert await objects_0016(db) == ONCE
     assert await db.scalar(f"select indisvalid from pg_index where indexrelid = '{GIST}'::regclass")  # noqa: S608
     assert await db.scalar("select count(*) from pg_extension where extname in ('postgis', 'pg_trgm')") == 2
@@ -201,14 +203,17 @@ async def assert_head(db: Scratch) -> None:
     db.alembic("check")  # the schema matches the models
 
 
-def test_migration_graph_is_one_linear_chain_to_0021():
+def test_migration_graph_is_two_linear_chains_joined_at_mrg01():
     config = Config()
     config.set_main_option("script_location", str(BACKEND / "migrations"))
     script = ScriptDirectory.from_config(config)
-    assert script.get_heads() == ["0021"]
+    assert script.get_heads() == [HEAD]
+    assert script.get_revision(HEAD).down_revision == ("0021", "rd05")
     chain = [(r.revision, r.down_revision) for r in script.iterate_revisions("0021", "0013")]
     numbers = range(21, 13, -1)
     assert chain == [(f"{n:04d}", f"{n - 1:04d}") for n in numbers]
+    chain = [(r.revision, r.down_revision) for r in script.iterate_revisions("rd05", "0017")]
+    assert chain == [("rd05", "rd04"), ("rd04", "rd03"), ("rd03", "rd02"), ("rd02", "rd01"), ("rd01", "0017")]
 
 
 async def test_fresh_database_upgrades_to_head(db):

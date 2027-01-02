@@ -9,7 +9,7 @@ from sqlalchemy.exc import DBAPIError
 
 from tests.test_batch1_migrations import Scratch, db  # noqa: F401  (scratch database fixture)
 
-HEAD = "0021"
+HEAD = "mrg01"  # the combined head: Batch 2 (0021) merged with the regional destination chain (rd05)
 NEW_TABLES = ("account_eligibility", "policy_records", "account_deletions")
 TABLES = {
     "users": "id",
