@@ -229,8 +229,10 @@ async def test_a_human_decision_is_never_overwritten(session, tmp_path: Path) ->
     await session.commit()
     decisions = await dump(session, "destination_publication")
     mansion = await place(session, "Synthetic Old Mansion", 3, "castle")
+    manor = await place(session, "Synthetic Manor", 4, "castle")
     doubtful = {"visitor_suitability": "review_required", "residential_class": "heritage_mansion"}
     records = {heritage: rel.suspected_residence(), home: {}, pending: rel.suspected_residence(), mansion: doubtful}
+    records[manor] = {"residential_class": "unknown_accessibility"}
     result = await run(load(await rel.build(session, tmp_path, records)), "apply", tmp_path)
 
     summary = result["summary"]
@@ -245,8 +247,8 @@ async def test_a_human_decision_is_never_overwritten(session, tmp_path: Path) ->
     assert [q["id"] for q in queue["queue"]] == [str(pending)]
     async with get_sessionmaker()() as s:
         flagged = await cli.run(s, cli.parser().parse_args(["queue"]))
-    # Flagged for review without a hold: the classification could not accept it as a visitor destination.
-    assert sorted(q["id"] for q in flagged["queue"]) == sorted([str(pending), str(mansion)])
+    # Flagged for review without a hold: suitability not accepted, or a residence of unknown accessibility.
+    assert sorted(q["id"] for q in flagged["queue"]) == sorted(map(str, (pending, mansion, manor)))
 
 
 async def test_duplicate_relationships_are_told_apart_and_nothing_is_merged(session, tmp_path: Path) -> None:  # noqa: ANN001
