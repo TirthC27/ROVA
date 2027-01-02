@@ -22,6 +22,21 @@ class Classification:
     assessments: list[Assessment]
 
 
+def _ambiguous_leisure_word(r: InputRecord, text: str) -> str | None:
+    """An ambiguous leisure word that the record's context shows to mean a leisure business."""
+    if r.subcategory:
+        return None
+    for word, rule in config()["ambiguous_entertainment_words"].items():
+        path = ("ambiguous_entertainment_words", word)
+        if f" {word} " not in f" {text} ":
+            continue
+        if text == word or terms(*path, "facility_cues").find(text):
+            return word
+        if not rule["cue_required"] and not terms(*path, "other_senses").find(text):
+            return word
+    return None
+
+
 def classify(r: InputRecord, folded: str) -> Classification:
     cfg = config()
     sub = f"{r.category}/{r.subcategory}" if r.subcategory else r.category
@@ -55,7 +70,7 @@ def classify(r: InputRecord, folded: str) -> Classification:
             secondary += [kind]
             relevance = "unknown"
         leisure = terms("entertainment_exceptions").strip(folded)
-        if word := terms("entertainment_words").find(leisure):
+        if word := terms("entertainment_words").find(leisure) or _ambiguous_leisure_word(r, leisure):
             secondary += [*([primary] if primary != "tourist_attraction" else []), "commercial"]
             primary, confidence, rule = "entertainment", Confidence.LOW, "category.entertainment_name"
             conflicting = (*conflicting, f"name_term:{word}")

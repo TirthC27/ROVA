@@ -162,7 +162,16 @@ def test_non_dwellings_are_not_residential_doubts(category, subcategory, country
         "Invented Kartbahn",
         "Invented Paintball",
         "Invented Laser Tag",
-        "Invented Arcade",
+        "Invented Games Arcade",
+        "Invented Amusement Arcade",
+        "Invented VR Arcade",
+        "Invented Playland Arcade",
+        "Invented Miniature Golf and Arcade",
+        "Arcade",
+        "Bowling",
+        "Invented Bowling",
+        "Invented Ten-pin Bowling Alley",
+        "Invented Ridge Bowling Alley",
         "Invented Mini-Golf",
         "Invented Crazy Golf",
         "Invented Axe Throwing",
@@ -184,11 +193,50 @@ def test_leisure_businesses_are_entertainment_never_primary(category, name):
 def test_entertainment_words_respect_other_senses_and_decisions():
     for name in ("Invented Bowling Green", "Invented VR Pillar Box", "Casino Inventato"):
         assert run(category="tourist_attraction", name=name).primary_type == "tourist_attraction"
-    edited = run(category="tourist_attraction", name="Invented Arcade", editorial_fields=("category",))
+    edited = run(category="tourist_attraction", name="Invented Games Arcade", editorial_fields=("category",))
     assert edited.primary_type == "tourist_attraction"
     both = run(category="tourist_attraction", name="Invented Bowling Bar")
     assert (both.primary_type, both.tourism_relevance) == ("entertainment", "unknown")
     assert head(both, Dimension.CATEGORY).action == Action.REVIEW
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Invented Arcade",  # historic or shopping arcade named after a person or place
+        "Invented Shopping Arcade",
+        "Invented Arcade Building",
+        "Invented Arcade Mosaics",
+        "Invented Arcade Street",
+        "Invented Arcade and Example Railroad Depot",
+        "Arcades of the Invented Convent",
+        "Invented Bowling Ball Hill",
+        "Invented Bowling Rocks",
+        "Bowling Memorial",
+        "Invented Bowling Cemetery",
+    ],
+)
+@pytest.mark.parametrize("category", ["tourist_attraction", "landmark"])
+def test_arcade_and_bowling_in_another_sense_keep_the_source_classification(category, name):
+    result = run(category=category, name=name)
+    plain = run(category=category, name="Invented Place")
+    assert (
+        result.primary_type,
+        result.tourism_relevance,
+        result.secondary_types,
+        result.classification_confidence,
+    ) == (
+        plain.primary_type,
+        plain.tourism_relevance,
+        plain.secondary_types,
+        plain.classification_confidence,
+    )
+    assert head(result, Dimension.CATEGORY).action == Action.NONE
+
+
+def test_a_subcategory_overrides_an_ambiguous_leisure_word():
+    art = run(category="landmark", subcategory="sculpture", name="Invented Bowling")
+    assert art.primary_type == "tourist_attraction"
 
 
 def test_untitled_artwork_is_not_invalid():

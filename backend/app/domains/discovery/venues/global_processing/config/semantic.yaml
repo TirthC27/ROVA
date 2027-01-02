@@ -1,7 +1,7 @@
 # Lane B: semantic rules (spec 14-18, 23-26). Bump `version` with every rule change.
 # Word lists are matched on whole words of the accent- and case-folded name (see semantic/text.py). A hit is never a
 # restriction by itself: it changes the class, or asks for a review.
-version: 5
+version: 6
 
 names:
   # The whole name equals one of these: the record cannot be presented (invalid).
@@ -104,8 +104,8 @@ commercial_words:
     clinic, dealership, real estate]
 # In the same categories, a leisure business is entertainment, never a primary destination. "casino" is left out:
 # in Italian it can mean a lodge.
-entertainment_words: [escape room, escape rooms, escape game, escape games, bowling, trampoline, trampolines, go kart,
-  go karts, gokart, karting, kartbahn, paintball, laser tag, lasertag, arcade, mini golf, minigolf, adventure golf,
+entertainment_words: [escape room, escape rooms, escape game, escape games, trampoline, trampolines, go kart,
+  go karts, gokart, karting, kartbahn, paintball, laser tag, lasertag, mini golf, minigolf, adventure golf,
   crazy golf, axe throwing, vr, virtual reality,
   trampolin, escaperoom, escaperooms, lasergame, laser game, laser quest, paintballing, minigolfplatz, minigolfclub,
   minigolfanlage,
@@ -113,6 +113,21 @@ entertainment_words: [escape room, escape rooms, escape game, escape games, bowl
   mini-golf, adventure-golf, crazy-golf, virtual-reality]
 # Phrases in which one of those words does not mean a business (lawn bowls, Victorian post boxes).
 entertainment_exceptions: [bowling green, vr post box, vr postbox, vr pillar box]
+# "arcade" (architecture, shopping arcades, streets) and "bowling" (landforms, surnames) need context as well. They
+# mean a leisure business only when the record has no subcategory saying what it is, and the name is the bare word,
+# or has a facility cue, or (unless `cue_required`) has no word pointing to another sense.
+ambiguous_entertainment_words:
+  arcade:
+    cue_required: true
+    facility_cues: [game, games, gaming, amusement, amusements, penny, pinball, video, claw, playland, fun, golf, vr,
+      virtual reality, virtual-reality]
+  bowling:
+    cue_required: false
+    facility_cues: [bowling alley, bowling alleys, bowling lanes, lanes, ten pin, ten-pin, tenpin, bowling centre,
+      bowling center]
+    other_senses: [hill, hills, rock, rocks, creek, river, falls, lake, canyon, mountain, mount, peak, ridge, beach,
+      arch, cave, point, valley, dunes, bluff, gorge, island, trail, street, road, avenue, square, station, depot,
+      railroad, railway, memorial, monument, house, cemetery, historic, heritage, museum, church]
 
 residential:
   # Categories where a residence word is a real doubt. Elsewhere (parks, temples, museums) it is not.

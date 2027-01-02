@@ -26,6 +26,18 @@ Incremental runs reprocess changed records and their neighbours into a new direc
 
     uv run --group ingest python -m app.domains.discovery.venues.global_processing.incremental PREVIOUS NEW
 
+Leisure businesses catalogued as `tourist_attraction` or `landmark` are proposed as `entertainment` with local
+relevance (rule `category.entertainment_name`, confidence LOW). `arcade` and `bowling` are not enough on their own,
+because they also name architecture, shopping arcades, streets, landforms and people. They count only when the record
+has no subcategory and the name is the bare word or has a facility cue (games, amusement, VR, bowling alley, lanes,
+ten-pin and so on). `bowling` also counts when no word points to another sense (hill, rocks, street, memorial and so
+on). Otherwise the source classification is kept. An amusement arcade whose name has no cue therefore stays a
+tourist attraction. The word lists are in `config/semantic.yaml`.
+
+A rule or code change makes the incremental command above run everything. For a change to per-record rules only,
+reprocess the affected ids and merge their per-record rows into a copy of the earlier output; spatial results do not
+depend on these rules.
+
 Output layout: `01_MASTER` (one row per destination, original values beside proposals), `02_ELIGIBILITY`,
 `03_DUPLICATES`, `04_GEOGRAPHY`, `05_CLASSIFICATION` (Parquet, Zstandard), `06_REPORTS` (summary, statistics,
 manifest, validation results) and `07_RECOVERY` (checkpoints, rule files, resume command). The output holds
