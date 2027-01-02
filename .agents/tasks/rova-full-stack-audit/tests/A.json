@@ -1,0 +1,75 @@
+{
+ "agent": "A",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "tests": [
+  {
+   "testId": "TEST-500",
+   "purpose": "Android unit and Roborazzi tests (792 @Test annotations under src/test)",
+   "command": "sh ./gradlew testDebugUnitTest :app:testDemoDebugUnitTest :app:testLiveDebugUnitTest --no-daemon --console=plain",
+   "environment": "Kiro cloud sandbox, Corretto 21.0.13, Gradle wrapper 9.6.0, temporary git-archive copy under /tmp/rova-audit/A, ANDROID_HOME unset",
+   "dependencies": [
+    "Android SDK"
+   ],
+   "testDataSource": "none",
+   "expected": "Tests compile and run",
+   "actual": "Configuration failed: 'SDK location not found' resolving :core:brand:testDebugUnitTest. No test ran (0 passed, 0 failed).",
+   "status": "BLOCKED",
+   "evidence": ".agents/tasks/rova-full-stack-audit/A/gradle-unit-test.log. An earlier attempt failed on the read-only /root/.android before reaching the SDK check; ANDROID_USER_HOME fixed that."
+  },
+  {
+   "testId": "TEST-501",
+   "purpose": "Local debug APK build, demo and live",
+   "command": "sh ./gradlew :app:assembleDemoDebug :app:assembleLiveDebug --no-daemon --console=plain",
+   "environment": "Kiro cloud sandbox, Corretto 21.0.13, Gradle wrapper 9.6.0, temporary git-archive copy under /tmp/rova-audit/A, ANDROID_HOME unset",
+   "dependencies": [
+    "Android SDK"
+   ],
+   "testDataSource": "none",
+   "expected": "Both APKs build",
+   "actual": "Failed: 'SDK location not found' for :app:compileDemoDebugJavaWithJavac. No APK produced.",
+   "status": "BLOCKED",
+   "evidence": ".agents/tasks/rova-full-stack-audit/A/gradle-assemble.log"
+  },
+  {
+   "testId": "TEST-502",
+   "purpose": "Android lint, excluded-feature guard and contract pin Gradle tasks",
+   "command": "sh ./gradlew lintDebug verifyExcludedFeatures :core:network:verifyContractPin",
+   "environment": "Kiro cloud sandbox, Corretto 21.0.13, Gradle wrapper 9.6.0, temporary git-archive copy under /tmp/rova-audit/A, ANDROID_HOME unset",
+   "dependencies": [
+    "Android SDK"
+   ],
+   "testDataSource": "none",
+   "expected": "Tasks pass",
+   "actual": "Not run: the same configuration step needs the Android SDK.",
+   "status": "NOT EXECUTED",
+   "evidence": "TEST-500, TEST-501"
+  },
+  {
+   "testId": "TEST-503",
+   "purpose": "Android instrumented tests (13 annotations)",
+   "command": "sh ./gradlew connectedAndroidTest",
+   "environment": "Kiro cloud sandbox, Corretto 21.0.13, Gradle wrapper 9.6.0, temporary git-archive copy under /tmp/rova-audit/A, ANDROID_HOME unset",
+   "dependencies": [
+    "Android SDK",
+    "device or emulator"
+   ],
+   "testDataSource": "none",
+   "expected": "Tests pass on a device",
+   "actual": "No device, emulator, adb or /dev/kvm.",
+   "status": "BLOCKED",
+   "evidence": "00-preflight/ENVIRONMENT_CAPABILITIES.md"
+  },
+  {
+   "testId": "TEST-504",
+   "purpose": "Pinned contract hash matches contracts/openapi.yaml (manual equivalent of the pin task, not the Gradle task)",
+   "command": "tr -d '\\r' < contracts/openapi.yaml | sha256sum  # compared with android/contract/CONTRACT_PIN",
+   "environment": "Kiro cloud sandbox shell, audit worktree (read only)",
+   "dependencies": [],
+   "testDataSource": "committed files",
+   "expected": "Hashes equal",
+   "actual": "Equal: 1c0c4f33d3bc3774329eb31291e5e0519556d92a4af84151f23236aa36a668aa (version 0.11.0).",
+   "status": "PASS",
+   "evidence": "android/contract/CONTRACT_PIN"
+  }
+ ]
+}

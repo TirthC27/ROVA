@@ -1,0 +1,5815 @@
+[
+ {
+  "method": "GET",
+  "route": "/environment",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/environment",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "mode": "live",
+   "simulated_data": false,
+   "demo_sign_in": false,
+   "simulated_payments": false,
+   "notice": null,
+   "demo_accounts": [],
+   "contract_version": "0.11.0"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/auth/demo",
+  "note": "live mode",
+  "status": 404,
+  "request": {
+   "url": "/api/v1/auth/demo",
+   "params": null,
+   "json": {
+    "account": "traveller"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "demo_mode_disabled",
+   "message": "This endpoint is only available in the demo environment.",
+   "request_id": "c1d2147387cb4f01ba212aa20ac235d7",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/auth/google",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/auth/google",
+   "params": null,
+   "json": {
+    "id_token": "[REDACTED]"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "token_type": "Bearer",
+   "access_token": "[REDACTED]",
+   "access_expires_at": "2026-12-31T12:23:00.368010Z",
+   "refresh_token": "[REDACTED]",
+   "refresh_expires_at": "2027-03-01T12:08:00.368142Z",
+   "is_new_user": true,
+   "user": {
+    "id": "65e5c2fb-5c97-424f-b63e-9b2fbea9a8e0",
+    "display_name": null,
+    "email": "[REDACTED]",
+    "setup_required": true,
+    "onboarding_completed_at": null,
+    "created_at": "2026-12-31T12:08:00.363791Z",
+    "roles": [],
+    "is_creator": false,
+    "preferences": {
+     "travel_theme": null,
+     "appearance": "system",
+     "locale": null,
+     "distance_unit": "km",
+     "updated_at": "2026-12-31T12:08:00.363791Z"
+    },
+    "consents": [
+     {
+      "purpose": "community_sharing",
+      "granted": false,
+      "policy_version": null,
+      "updated_at": null
+     },
+     {
+      "purpose": "crowd_alerts",
+      "granted": false,
+      "policy_version": null,
+      "updated_at": null
+     },
+     {
+      "purpose": "push_notifications",
+      "granted": false,
+      "policy_version": null,
+      "updated_at": null
+     }
+    ],
+    "location_authorization": {
+     "status": "not_granted",
+     "disclosure_version": null,
+     "required_disclosure_version": "test-location-v1",
+     "purposes": [
+      "nearby_discovery",
+      "crowd_intelligence"
+     ],
+     "crowd_contribution_active": false,
+     "updated_at": null,
+     "adult_confirmed": false
+    }
+   }
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/auth/refresh",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/auth/refresh",
+   "params": null,
+   "json": {
+    "refresh_token": "[REDACTED]"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "token_type": "Bearer",
+   "access_token": "[REDACTED]",
+   "access_expires_at": "2026-12-31T12:23:00.375994Z",
+   "refresh_token": "[REDACTED]",
+   "refresh_expires_at": "2027-03-01T12:08:00.376107Z"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/auth/logout",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/auth/logout",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "POST",
+  "route": "/auth/google",
+  "note": "invalid token",
+  "status": 401,
+  "request": {
+   "url": "/api/v1/auth/google",
+   "params": null,
+   "json": {
+    "id_token": "[REDACTED]"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "invalid_id_token",
+   "message": "The Google ID token is invalid.",
+   "request_id": "014e906ddf754a0b89b56495adbdfc3a",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/me",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "d5c5d22c-9e06-4709-890d-4b0ad9bc9549",
+   "display_name": "Test User",
+   "email": "[REDACTED]",
+   "setup_required": false,
+   "onboarding_completed_at": null,
+   "created_at": "2026-12-31T12:08:00.243265Z",
+   "roles": [],
+   "is_creator": false,
+   "preferences": {
+    "travel_theme": null,
+    "appearance": "system",
+    "locale": null,
+    "distance_unit": "km",
+    "updated_at": "2026-12-31T12:08:00.243265Z"
+   },
+   "consents": [
+    {
+     "purpose": "community_sharing",
+     "granted": false,
+     "policy_version": null,
+     "updated_at": null
+    },
+    {
+     "purpose": "crowd_alerts",
+     "granted": false,
+     "policy_version": null,
+     "updated_at": null
+    },
+    {
+     "purpose": "push_notifications",
+     "granted": false,
+     "policy_version": null,
+     "updated_at": null
+    }
+   ],
+   "location_authorization": {
+    "status": "not_granted",
+    "disclosure_version": null,
+    "required_disclosure_version": "test-location-v1",
+    "purposes": [
+     "nearby_discovery",
+     "crowd_intelligence"
+    ],
+    "crowd_contribution_active": false,
+    "updated_at": null,
+    "adult_confirmed": false
+   }
+  }
+ },
+ {
+  "method": "PATCH",
+  "route": "/me",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me",
+   "params": null,
+   "json": {
+    "onboarding_completed": true
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "d5c5d22c-9e06-4709-890d-4b0ad9bc9549",
+   "display_name": "Test User",
+   "email": "[REDACTED]",
+   "setup_required": false,
+   "onboarding_completed_at": "2026-12-31T12:08:00.389744Z",
+   "created_at": "2026-12-31T12:08:00.243265Z",
+   "roles": [],
+   "is_creator": false,
+   "preferences": {
+    "travel_theme": null,
+    "appearance": "system",
+    "locale": null,
+    "distance_unit": "km",
+    "updated_at": "2026-12-31T12:08:00.243265Z"
+   },
+   "consents": [
+    {
+     "purpose": "community_sharing",
+     "granted": false,
+     "policy_version": null,
+     "updated_at": null
+    },
+    {
+     "purpose": "crowd_alerts",
+     "granted": false,
+     "policy_version": null,
+     "updated_at": null
+    },
+    {
+     "purpose": "push_notifications",
+     "granted": false,
+     "policy_version": null,
+     "updated_at": null
+    }
+   ],
+   "location_authorization": {
+    "status": "not_granted",
+    "disclosure_version": null,
+    "required_disclosure_version": "test-location-v1",
+    "purposes": [
+     "nearby_discovery",
+     "crowd_intelligence"
+    ],
+    "crowd_contribution_active": false,
+    "updated_at": null,
+    "adult_confirmed": false
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/me/preferences",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me/preferences",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "travel_theme": null,
+   "appearance": "system",
+   "locale": null,
+   "distance_unit": "km",
+   "updated_at": "2026-12-31T12:08:00.243265Z"
+  }
+ },
+ {
+  "method": "PATCH",
+  "route": "/me/preferences",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me/preferences",
+   "params": null,
+   "json": {
+    "travel_theme": "beach",
+    "appearance": "dark"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "travel_theme": "beach",
+   "appearance": "dark",
+   "locale": null,
+   "distance_unit": "km",
+   "updated_at": "2026-12-31T12:08:00.398912Z"
+  }
+ },
+ {
+  "method": "PUT",
+  "route": "/me/consents/{purpose}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me/consents/community_sharing",
+   "params": null,
+   "json": {
+    "granted": true,
+    "policy_version": "test-1"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "d5c5d22c-9e06-4709-890d-4b0ad9bc9549",
+   "display_name": "Test User",
+   "email": "[REDACTED]",
+   "setup_required": false,
+   "onboarding_completed_at": "2026-12-31T12:08:00.389744Z",
+   "created_at": "2026-12-31T12:08:00.243265Z",
+   "roles": [],
+   "is_creator": false,
+   "preferences": {
+    "travel_theme": "beach",
+    "appearance": "dark",
+    "locale": null,
+    "distance_unit": "km",
+    "updated_at": "2026-12-31T12:08:00.398912Z"
+   },
+   "consents": [
+    {
+     "purpose": "community_sharing",
+     "granted": true,
+     "policy_version": "test-1",
+     "updated_at": "2026-12-31T12:08:00.401528Z"
+    },
+    {
+     "purpose": "crowd_alerts",
+     "granted": false,
+     "policy_version": null,
+     "updated_at": null
+    },
+    {
+     "purpose": "push_notifications",
+     "granted": false,
+     "policy_version": null,
+     "updated_at": null
+    }
+   ],
+   "location_authorization": {
+    "status": "not_granted",
+    "disclosure_version": null,
+    "required_disclosure_version": "test-location-v1",
+    "purposes": [
+     "nearby_discovery",
+     "crowd_intelligence"
+    ],
+    "crowd_contribution_active": false,
+    "updated_at": null,
+    "adult_confirmed": false
+   }
+  }
+ },
+ {
+  "method": "PUT",
+  "route": "/me/consents/{purpose}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me/consents/crowd_alerts",
+   "params": null,
+   "json": {
+    "granted": true,
+    "policy_version": "test-1"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "d5c5d22c-9e06-4709-890d-4b0ad9bc9549",
+   "display_name": "Test User",
+   "email": "[REDACTED]",
+   "setup_required": false,
+   "onboarding_completed_at": "2026-12-31T12:08:00.389744Z",
+   "created_at": "2026-12-31T12:08:00.243265Z",
+   "roles": [],
+   "is_creator": false,
+   "preferences": {
+    "travel_theme": "beach",
+    "appearance": "dark",
+    "locale": null,
+    "distance_unit": "km",
+    "updated_at": "2026-12-31T12:08:00.398912Z"
+   },
+   "consents": [
+    {
+     "purpose": "community_sharing",
+     "granted": true,
+     "policy_version": "test-1",
+     "updated_at": "2026-12-31T12:08:00.401528Z"
+    },
+    {
+     "purpose": "crowd_alerts",
+     "granted": true,
+     "policy_version": "test-1",
+     "updated_at": "2026-12-31T12:08:00.408900Z"
+    },
+    {
+     "purpose": "push_notifications",
+     "granted": false,
+     "policy_version": null,
+     "updated_at": null
+    }
+   ],
+   "location_authorization": {
+    "status": "not_granted",
+    "disclosure_version": null,
+    "required_disclosure_version": "test-location-v1",
+    "purposes": [
+     "nearby_discovery",
+     "crowd_intelligence"
+    ],
+    "crowd_contribution_active": false,
+    "updated_at": null,
+    "adult_confirmed": false
+   }
+  }
+ },
+ {
+  "method": "PUT",
+  "route": "/me/consents/{purpose}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me/consents/push_notifications",
+   "params": null,
+   "json": {
+    "granted": true,
+    "policy_version": "test-1"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "d5c5d22c-9e06-4709-890d-4b0ad9bc9549",
+   "display_name": "Test User",
+   "email": "[REDACTED]",
+   "setup_required": false,
+   "onboarding_completed_at": "2026-12-31T12:08:00.389744Z",
+   "created_at": "2026-12-31T12:08:00.243265Z",
+   "roles": [],
+   "is_creator": false,
+   "preferences": {
+    "travel_theme": "beach",
+    "appearance": "dark",
+    "locale": null,
+    "distance_unit": "km",
+    "updated_at": "2026-12-31T12:08:00.398912Z"
+   },
+   "consents": [
+    {
+     "purpose": "community_sharing",
+     "granted": true,
+     "policy_version": "test-1",
+     "updated_at": "2026-12-31T12:08:00.401528Z"
+    },
+    {
+     "purpose": "crowd_alerts",
+     "granted": true,
+     "policy_version": "test-1",
+     "updated_at": "2026-12-31T12:08:00.408900Z"
+    },
+    {
+     "purpose": "push_notifications",
+     "granted": true,
+     "policy_version": "test-1",
+     "updated_at": "2026-12-31T12:08:00.414402Z"
+    }
+   ],
+   "location_authorization": {
+    "status": "not_granted",
+    "disclosure_version": null,
+    "required_disclosure_version": "test-location-v1",
+    "purposes": [
+     "nearby_discovery",
+     "crowd_intelligence"
+    ],
+    "crowd_contribution_active": false,
+    "updated_at": null,
+    "adult_confirmed": false
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/me/location-authorization",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me/location-authorization",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "status": "not_granted",
+   "disclosure_version": null,
+   "required_disclosure_version": "test-location-v1",
+   "purposes": [
+    "nearby_discovery",
+    "crowd_intelligence"
+   ],
+   "crowd_contribution_active": false,
+   "updated_at": null,
+   "adult_confirmed": false
+  }
+ },
+ {
+  "method": "PUT",
+  "route": "/me/location-authorization",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me/location-authorization",
+   "params": null,
+   "json": {
+    "granted": true,
+    "disclosure_version": "test-location-v1",
+    "age_18_or_over": true
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "status": "granted",
+   "disclosure_version": "test-location-v1",
+   "required_disclosure_version": "test-location-v1",
+   "purposes": [
+    "nearby_discovery",
+    "crowd_intelligence"
+   ],
+   "crowd_contribution_active": true,
+   "updated_at": "2026-12-31T12:08:00.427769Z",
+   "adult_confirmed": true
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/explore",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/explore",
+   "params": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "origin": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "place": null,
+   "sections": [
+    {
+     "key": "nearby_favourites",
+     "title": "Nearby Favourites",
+     "ranking_basis": "community_favourites",
+     "availability": {
+      "status": "unavailable",
+      "reason": "insufficient_community_signal"
+     },
+     "items": []
+    },
+    {
+     "key": "discover",
+     "title": "Discover",
+     "ranking_basis": "theme_then_distance",
+     "availability": {
+      "status": "available",
+      "reason": null
+     },
+     "items": [
+      {
+       "id": "904148f6-034d-4205-99e6-991157c9e452",
+       "name": "TEST Cola Beach",
+       "category": "beach",
+       "category_label": "Beach",
+       "subcategory": null,
+       "boundary_type": "none",
+       "location": {
+        "lat": 15.0469,
+        "lon": 73.975
+       },
+       "place": {
+        "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+        "name": "TEST South Goa",
+        "admin_name": "TEST State",
+        "country_code": "IN",
+        "kind": "district"
+       },
+       "country_code": "IN",
+       "distance_m": 0.0,
+       "primary_photo": {
+        "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+        "url": "https://example.test/photo.jpg",
+        "thumbnail_url": null,
+        "width": null,
+        "height": null,
+        "author": "TEST author",
+        "attribution": {
+         "source_name": "TEST source test-fixture",
+         "license_name": "CC BY-SA 4.0",
+         "license_url": null,
+         "text": "TEST photo attribution",
+         "source_url": null,
+         "attribution_url": null,
+         "license_notice": null,
+         "database_url": null
+        }
+       },
+       "is_hidden_gem": false,
+       "crowd": {
+        "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+        "status": "observed",
+        "level": "moderate",
+        "basis": "authorized_source",
+        "estimated_visitors": null,
+        "confidence": "high",
+        "reason": null,
+        "as_of": "2026-12-31T12:08:00.232156Z",
+        "valid_until": "2026-12-31T12:38:00.232156Z",
+        "source": "rova",
+        "relative_busyness": null,
+        "retrieved_at": null,
+        "typical": null
+       }
+      },
+      {
+       "id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+       "name": "TEST Agonda Beach",
+       "category": "beach",
+       "category_label": "Beach",
+       "subcategory": null,
+       "boundary_type": "none",
+       "location": {
+        "lat": 15.0433,
+        "lon": 73.9863
+       },
+       "place": {
+        "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+        "name": "TEST South Goa",
+        "admin_name": "TEST State",
+        "country_code": "IN",
+        "kind": "district"
+       },
+       "country_code": "IN",
+       "distance_m": 1278.7,
+       "primary_photo": null,
+       "is_hidden_gem": false,
+       "crowd": {
+        "destination_id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+        "status": "unavailable",
+        "level": null,
+        "basis": null,
+        "estimated_visitors": null,
+        "confidence": null,
+        "reason": "no_recent_data",
+        "as_of": null,
+        "valid_until": null,
+        "source": null,
+        "relative_busyness": null,
+        "retrieved_at": null,
+        "typical": null
+       }
+      },
+      {
+       "id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+       "name": "TEST Big Park",
+       "category": "park",
+       "category_label": "Park / Garden",
+       "subcategory": null,
+       "boundary_type": "mapped",
+       "location": {
+        "lat": 15.05,
+        "lon": 73.97
+       },
+       "place": null,
+       "country_code": "IN",
+       "distance_m": 637.7,
+       "primary_photo": null,
+       "is_hidden_gem": false,
+       "crowd": {
+        "destination_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+        "status": "unavailable",
+        "level": null,
+        "basis": null,
+        "estimated_visitors": null,
+        "confidence": null,
+        "reason": "no_recent_data",
+        "as_of": null,
+        "valid_until": null,
+        "source": null,
+        "relative_busyness": null,
+        "retrieved_at": null,
+        "typical": null
+       }
+      }
+     ]
+    }
+   ],
+   "hidden_gems": "plus_required",
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.474542Z",
+    "as_of": null,
+    "stale_after": "2026-12-31T12:13:00.474542Z",
+    "max_age_seconds": 300
+   },
+   "attributions": [
+    {
+     "source_name": "TEST source test-fixture",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-fixture",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    },
+    {
+     "source_name": "TEST source test-places",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-places",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/explore",
+  "note": "no location",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/explore",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "origin": null,
+   "place": null,
+   "sections": [
+    {
+     "key": "nearby_favourites",
+     "title": "Nearby Favourites",
+     "ranking_basis": "community_favourites",
+     "availability": {
+      "status": "unavailable",
+      "reason": "location_not_provided"
+     },
+     "items": []
+    },
+    {
+     "key": "discover",
+     "title": "Discover",
+     "ranking_basis": "distance",
+     "availability": {
+      "status": "unavailable",
+      "reason": "location_not_provided"
+     },
+     "items": []
+    }
+   ],
+   "hidden_gems": "plus_required",
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.476211Z",
+    "as_of": null,
+    "stale_after": "2026-12-31T12:13:00.476211Z",
+    "max_age_seconds": 300
+   },
+   "attributions": []
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/explore",
+  "note": "no coverage",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/explore",
+   "params": {
+    "lat": 0,
+    "lon": 0
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "origin": {
+    "lat": 0.0,
+    "lon": 0.0
+   },
+   "place": null,
+   "sections": [
+    {
+     "key": "nearby_favourites",
+     "title": "Nearby Favourites",
+     "ranking_basis": "community_favourites",
+     "availability": {
+      "status": "unavailable",
+      "reason": "insufficient_community_signal"
+     },
+     "items": []
+    },
+    {
+     "key": "discover",
+     "title": "Discover",
+     "ranking_basis": "distance",
+     "availability": {
+      "status": "unavailable",
+      "reason": "no_destinations_in_area"
+     },
+     "items": []
+    }
+   ],
+   "hidden_gems": "plus_required",
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.479704Z",
+    "as_of": null,
+    "stale_after": "2026-12-31T12:13:00.479704Z",
+    "max_age_seconds": 300
+   },
+   "attributions": []
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/explore/hidden-gems",
+  "note": "free user",
+  "status": 403,
+  "request": {
+   "url": "/api/v1/explore/hidden-gems",
+   "params": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "plus_required",
+   "message": "This feature requires an active ROVA Plus entitlement.",
+   "request_id": "32bfb938db884891920c0c1d7d018161",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/destinations",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/destinations",
+   "params": {
+    "lat": 15.0469,
+    "lon": 73.975,
+    "limit": 2
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "id": "904148f6-034d-4205-99e6-991157c9e452",
+     "name": "TEST Cola Beach",
+     "category": "beach",
+     "category_label": "Beach",
+     "subcategory": null,
+     "boundary_type": "none",
+     "location": {
+      "lat": 15.0469,
+      "lon": 73.975
+     },
+     "place": {
+      "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+      "name": "TEST South Goa",
+      "admin_name": "TEST State",
+      "country_code": "IN",
+      "kind": "district"
+     },
+     "country_code": "IN",
+     "distance_m": 0.0,
+     "primary_photo": {
+      "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+      "url": "https://example.test/photo.jpg",
+      "thumbnail_url": null,
+      "width": null,
+      "height": null,
+      "author": "TEST author",
+      "attribution": {
+       "source_name": "TEST source test-fixture",
+       "license_name": "CC BY-SA 4.0",
+       "license_url": null,
+       "text": "TEST photo attribution",
+       "source_url": null,
+       "attribution_url": null,
+       "license_notice": null,
+       "database_url": null
+      }
+     },
+     "is_hidden_gem": false,
+     "crowd": {
+      "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+      "status": "observed",
+      "level": "moderate",
+      "basis": "authorized_source",
+      "estimated_visitors": null,
+      "confidence": "high",
+      "reason": null,
+      "as_of": "2026-12-31T12:08:00.232156Z",
+      "valid_until": "2026-12-31T12:38:00.232156Z",
+      "source": "rova",
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     }
+    },
+    {
+     "id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+     "name": "TEST Big Park",
+     "category": "park",
+     "category_label": "Park / Garden",
+     "subcategory": null,
+     "boundary_type": "mapped",
+     "location": {
+      "lat": 15.05,
+      "lon": 73.97
+     },
+     "place": null,
+     "country_code": "IN",
+     "distance_m": 637.7,
+     "primary_photo": null,
+     "is_hidden_gem": false,
+     "crowd": {
+      "destination_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     }
+    }
+   ],
+   "next_cursor": "eyJkIjo2MzcuNzM0MTA3ODMsImlkIjoiZGE4ZGY5NzUtYmUwYi00OTgxLWI3ZTAtY2JlZTMyZTdmMWUwIn0",
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.491780Z",
+    "as_of": null,
+    "stale_after": "2026-12-31T12:13:00.491780Z",
+    "max_age_seconds": 300
+   },
+   "attributions": [
+    {
+     "source_name": "TEST source test-fixture",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-fixture",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    },
+    {
+     "source_name": "TEST source test-places",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-places",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/destinations",
+  "note": "bbox",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/destinations",
+   "params": {
+    "bbox": "73.9,15.0,74.1,15.1"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "id": "898d277d-3f3b-43f8-8d33-cbdd6f56ee4f",
+     "name": "TEST Gem Waterfall",
+     "category": "waterfall",
+     "category_label": "Waterfall",
+     "subcategory": null,
+     "boundary_type": "none",
+     "location": {
+      "lat": 15.06,
+      "lon": 73.99
+     },
+     "place": null,
+     "country_code": "IN",
+     "distance_m": null,
+     "primary_photo": null,
+     "is_hidden_gem": true,
+     "crowd": {
+      "destination_id": "898d277d-3f3b-43f8-8d33-cbdd6f56ee4f",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     }
+    },
+    {
+     "id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+     "name": "TEST Agonda Beach",
+     "category": "beach",
+     "category_label": "Beach",
+     "subcategory": null,
+     "boundary_type": "none",
+     "location": {
+      "lat": 15.0433,
+      "lon": 73.9863
+     },
+     "place": {
+      "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+      "name": "TEST South Goa",
+      "admin_name": "TEST State",
+      "country_code": "IN",
+      "kind": "district"
+     },
+     "country_code": "IN",
+     "distance_m": null,
+     "primary_photo": null,
+     "is_hidden_gem": false,
+     "crowd": {
+      "destination_id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     }
+    },
+    {
+     "id": "904148f6-034d-4205-99e6-991157c9e452",
+     "name": "TEST Cola Beach",
+     "category": "beach",
+     "category_label": "Beach",
+     "subcategory": null,
+     "boundary_type": "none",
+     "location": {
+      "lat": 15.0469,
+      "lon": 73.975
+     },
+     "place": {
+      "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+      "name": "TEST South Goa",
+      "admin_name": "TEST State",
+      "country_code": "IN",
+      "kind": "district"
+     },
+     "country_code": "IN",
+     "distance_m": null,
+     "primary_photo": {
+      "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+      "url": "https://example.test/photo.jpg",
+      "thumbnail_url": null,
+      "width": null,
+      "height": null,
+      "author": "TEST author",
+      "attribution": {
+       "source_name": "TEST source test-fixture",
+       "license_name": "CC BY-SA 4.0",
+       "license_url": null,
+       "text": "TEST photo attribution",
+       "source_url": null,
+       "attribution_url": null,
+       "license_notice": null,
+       "database_url": null
+      }
+     },
+     "is_hidden_gem": false,
+     "crowd": {
+      "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+      "status": "observed",
+      "level": "moderate",
+      "basis": "authorized_source",
+      "estimated_visitors": null,
+      "confidence": "high",
+      "reason": null,
+      "as_of": "2026-12-31T12:08:00.232156Z",
+      "valid_until": "2026-12-31T12:38:00.232156Z",
+      "source": "rova",
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     }
+    }
+   ],
+   "next_cursor": null,
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.501401Z",
+    "as_of": null,
+    "stale_after": "2026-12-31T12:13:00.501401Z",
+    "max_age_seconds": 300
+   },
+   "attributions": [
+    {
+     "source_name": "TEST source test-fixture",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-fixture",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    },
+    {
+     "source_name": "TEST source test-places",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-places",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/destinations",
+  "note": "unknown cat",
+  "status": 422,
+  "request": {
+   "url": "/api/v1/destinations",
+   "params": {
+    "lat": 15.0469,
+    "lon": 73.975,
+    "category": "nope"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "validation_failed",
+   "message": "Unknown category.",
+   "request_id": "9ebe956874cc467d99ec26d4aee8927d",
+   "field_errors": [
+    {
+     "field": "category",
+     "code": "unknown",
+     "message": "nope"
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/destinations",
+  "note": "missing location",
+  "status": 422,
+  "request": {
+   "url": "/api/v1/destinations",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "location_required",
+   "message": "lat and lon are required.",
+   "request_id": "a509df4877504e99a04a68f46e7d4216",
+   "field_errors": [
+    {
+     "field": "lat",
+     "code": "missing",
+     "message": "lat and lon are required together"
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/destinations/{destination_id}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/destinations/904148f6-034d-4205-99e6-991157c9e452",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "904148f6-034d-4205-99e6-991157c9e452",
+   "name": "TEST Cola Beach",
+   "category": "beach",
+   "category_label": "Beach",
+   "subcategory": null,
+   "boundary_type": "none",
+   "location": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "place": {
+    "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+    "name": "TEST South Goa",
+    "admin_name": "TEST State",
+    "country_code": "IN",
+    "kind": "district"
+   },
+   "country_code": "IN",
+   "distance_m": null,
+   "primary_photo": {
+    "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+    "url": "https://example.test/photo.jpg",
+    "thumbnail_url": null,
+    "width": null,
+    "height": null,
+    "author": "TEST author",
+    "attribution": {
+     "source_name": "TEST source test-fixture",
+     "license_name": "CC BY-SA 4.0",
+     "license_url": null,
+     "text": "TEST photo attribution",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    }
+   },
+   "is_hidden_gem": false,
+   "crowd": {
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+    "status": "observed",
+    "level": "moderate",
+    "basis": "authorized_source",
+    "estimated_visitors": null,
+    "confidence": "high",
+    "reason": null,
+    "as_of": "2026-12-31T12:08:00.232156Z",
+    "valid_until": "2026-12-31T12:38:00.232156Z",
+    "source": "rova",
+    "relative_busyness": null,
+    "retrieved_at": null,
+    "typical": null
+   },
+   "description": null,
+   "description_attribution": null,
+   "photos": [
+    {
+     "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+     "url": "https://example.test/photo.jpg",
+     "thumbnail_url": null,
+     "width": null,
+     "height": null,
+     "author": "TEST author",
+     "attribution": {
+      "source_name": "TEST source test-fixture",
+      "license_name": "CC BY-SA 4.0",
+      "license_url": null,
+      "text": "TEST photo attribution",
+      "source_url": null,
+      "attribution_url": null,
+      "license_notice": null,
+      "database_url": null
+     }
+    }
+   ],
+   "opening_hours": {
+    "status": "verified",
+    "timezone": "Asia/Kolkata",
+    "weekly": [
+     {
+      "day": 0,
+      "open": "00:00",
+      "close": "23:59"
+     },
+     {
+      "day": 1,
+      "open": "00:00",
+      "close": "23:59"
+     },
+     {
+      "day": 2,
+      "open": "00:00",
+      "close": "23:59"
+     }
+    ],
+    "open_now": true,
+    "verified_at": "2026-12-31T12:08:00.216426Z",
+    "source_name": "TEST source test-fixture"
+   },
+   "provenance": {
+    "source_name": "TEST source test-fixture",
+    "license_name": "TEST-ONLY",
+    "license_url": null,
+    "text": "TEST attribution test-fixture",
+    "source_url": null,
+    "attribution_url": null,
+    "license_notice": null,
+    "database_url": null
+   },
+   "related": [
+    {
+     "id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+     "name": "TEST Agonda Beach",
+     "category": "beach",
+     "category_label": "Beach",
+     "subcategory": null,
+     "boundary_type": "none",
+     "location": {
+      "lat": 15.0433,
+      "lon": 73.9863
+     },
+     "place": {
+      "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+      "name": "TEST South Goa",
+      "admin_name": "TEST State",
+      "country_code": "IN",
+      "kind": "district"
+     },
+     "country_code": "IN",
+     "distance_m": 1278.7,
+     "primary_photo": null,
+     "is_hidden_gem": false,
+     "crowd": {
+      "destination_id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     }
+    }
+   ],
+   "navigation": {
+    "destination": {
+     "lat": 15.0469,
+     "lon": 73.975
+    },
+    "geo_uri": "geo:15.0469,73.975?q=15.0469,73.975",
+    "offline_routing_available": false
+   },
+   "in_wishlist": false,
+   "updated_at": "2026-12-31T12:08:00.215817Z",
+   "venue": {
+    "subcategory": null,
+    "alt_names": [],
+    "localized_names": {},
+    "admin_region": null,
+    "locality": null,
+    "website": null,
+    "opening_hours_raw": null,
+    "osm": [],
+    "boundary": {
+     "type": "none",
+     "confidence": null,
+     "source_ref": null,
+     "source_url": null,
+     "area_m2": null,
+     "flags": [],
+     "updated_at": null
+    },
+    "source_updated_at": null,
+    "last_synced_at": null
+   },
+   "attributions": [
+    {
+     "source_name": "TEST source test-fixture",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-fixture",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    },
+    {
+     "source_name": "TEST source test-places",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-places",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/destinations/{destination_id}",
+  "note": "not found",
+  "status": 404,
+  "request": {
+   "url": "/api/v1/destinations/b4a18625-8c0e-4fcb-98cc-e8fb79a424f3",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "not_found",
+   "message": "The requested destination was not found.",
+   "request_id": "f532a4bb7c3a4d7293259e0ba8ebe956",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/destinations/{destination_id}/boundary",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/destinations/da8df975-be0b-4981-b7e0-cbee32e7f1e0/boundary",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "destination_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+   "boundary": {
+    "type": "mapped",
+    "confidence": "high",
+    "source_ref": null,
+    "source_url": null,
+    "area_m2": null,
+    "flags": [],
+    "updated_at": null
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       73.969,
+       15.049
+      ],
+      [
+       73.969,
+       15.051
+      ],
+      [
+       73.971,
+       15.051
+      ]
+     ]
+    ]
+   },
+   "detail": "simplified",
+   "tolerance_m": 5.0,
+   "vertex_count": 5,
+   "attribution": {
+    "source_name": "TEST source test-fixture",
+    "license_name": "TEST-ONLY",
+    "license_url": null,
+    "text": "TEST attribution test-fixture",
+    "source_url": null,
+    "attribution_url": null,
+    "license_notice": null,
+    "database_url": null
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/search",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/search",
+   "params": {
+    "q": "goa"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "query": "goa",
+   "items": [],
+   "next_cursor": null,
+   "attributions": []
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/search",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/search",
+   "params": {
+    "q": "cola",
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "query": "cola",
+   "items": [
+    {
+     "type": "destination",
+     "place": null,
+     "destination": {
+      "id": "904148f6-034d-4205-99e6-991157c9e452",
+      "name": "TEST Cola Beach",
+      "category": "beach",
+      "category_label": "Beach",
+      "subcategory": null,
+      "boundary_type": "none",
+      "location": {
+       "lat": 15.0469,
+       "lon": 73.975
+      },
+      "place": {
+       "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+       "name": "TEST South Goa",
+       "admin_name": "TEST State",
+       "country_code": "IN",
+       "kind": "district"
+      },
+      "country_code": "IN",
+      "distance_m": 0.0,
+      "primary_photo": {
+       "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+       "url": "https://example.test/photo.jpg",
+       "thumbnail_url": null,
+       "width": null,
+       "height": null,
+       "author": "TEST author",
+       "attribution": {
+        "source_name": "TEST source test-fixture",
+        "license_name": "CC BY-SA 4.0",
+        "license_url": null,
+        "text": "TEST photo attribution",
+        "source_url": null,
+        "attribution_url": null,
+        "license_notice": null,
+        "database_url": null
+       }
+      },
+      "is_hidden_gem": false,
+      "crowd": {
+       "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+       "status": "observed",
+       "level": "moderate",
+       "basis": "authorized_source",
+       "estimated_visitors": null,
+       "confidence": "high",
+       "reason": null,
+       "as_of": "2026-12-31T12:08:00.232156Z",
+       "valid_until": "2026-12-31T12:38:00.232156Z",
+       "source": "rova",
+       "relative_busyness": null,
+       "retrieved_at": null,
+       "typical": null
+      }
+     },
+     "location": {
+      "lat": 15.0469,
+      "lon": 73.975
+     },
+     "score": 0.5125
+    }
+   ],
+   "next_cursor": null,
+   "attributions": [
+    {
+     "source_name": "TEST source test-fixture",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-fixture",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    },
+    {
+     "source_name": "TEST source test-places",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-places",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/search",
+  "note": "too short",
+  "status": 422,
+  "request": {
+   "url": "/api/v1/search",
+   "params": {
+    "q": "c"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "validation_failed",
+   "message": "Request validation failed.",
+   "request_id": "504638d73d464ff5b91e5d91dfe772e2",
+   "field_errors": [
+    {
+     "field": "q",
+     "code": "string_too_short",
+     "message": "String should have at least 2 characters"
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/geofences",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/geofences",
+   "params": {
+    "cell": "g1:1050:2539"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "cache-control": "public, max-age=86400",
+   "etag": "W/\"bdd35c81fd2cc2264d577cfbbadf3fe2\"",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "cell": "g1:1050:2539",
+   "venues": [
+    {
+     "venue_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+     "category": "park",
+     "location": {
+      "lat": 15.05,
+      "lon": 73.97
+     },
+     "geometry": {
+      "type": "MultiPolygon",
+      "coordinates": [
+       [
+        [
+         [
+          73.969,
+          15.049
+         ],
+         [
+          73.969,
+          15.051
+         ],
+         [
+          73.971,
+          15.051
+         ]
+        ]
+       ]
+      ]
+     },
+     "boundary_type": "mapped",
+     "boundary_confidence": "high",
+     "boundary_version": "cab7f5320cc94d17",
+     "contribution_eligible": true,
+     "monitoring": {
+      "center": {
+       "lat": 15.05,
+       "lon": 73.97
+      },
+      "radius_m": 205
+     }
+    }
+   ],
+   "truncated": false,
+   "policy": {
+    "min_dwell_seconds": 240,
+    "heartbeat_interval_seconds": 1800,
+    "fresh_window_seconds": 1800,
+    "expiry_grace_seconds": 900,
+    "queue_expiry_seconds": 1800,
+    "observation_bucket_seconds": 300,
+    "max_accuracy_m": 50
+   },
+   "attributions": [
+    {
+     "source_name": "OpenStreetMap",
+     "license_name": "ODbL 1.0",
+     "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+     "text": "\u00a9 OpenStreetMap contributors",
+     "source_url": null,
+     "attribution_url": "https://www.openstreetmap.org/copyright",
+     "license_notice": "Contains information from OpenStreetMap, which is made available under the Open Database License (ODbL).",
+     "database_url": null
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/crowds/conditions",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/crowds/conditions",
+   "params": {
+    "destination_id": [
+     "904148f6-034d-4205-99e6-991157c9e452",
+     "697b36d4-5a49-47be-8934-67b4a9a363c6"
+    ]
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+     "status": "observed",
+     "level": "moderate",
+     "basis": "authorized_source",
+     "estimated_visitors": null,
+     "confidence": "high",
+     "reason": null,
+     "as_of": "2026-12-31T12:08:00.232156Z",
+     "valid_until": "2026-12-31T12:38:00.232156Z",
+     "source": "rova",
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    },
+    {
+     "destination_id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+     "status": "unavailable",
+     "level": null,
+     "basis": null,
+     "estimated_visitors": null,
+     "confidence": null,
+     "reason": "no_recent_data",
+     "as_of": null,
+     "valid_until": null,
+     "source": null,
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    }
+   ],
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.587891Z",
+    "as_of": "2026-12-31T12:08:00.232156Z",
+    "stale_after": "2026-12-31T12:10:00.587891Z",
+    "max_age_seconds": 120
+   },
+   "attributions": []
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/crowds/conditions",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/crowds/conditions",
+   "params": {
+    "bbox": "73.9,15.0,74.1,15.1"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+     "status": "observed",
+     "level": "moderate",
+     "basis": "authorized_source",
+     "estimated_visitors": null,
+     "confidence": "high",
+     "reason": null,
+     "as_of": "2026-12-31T12:08:00.232156Z",
+     "valid_until": "2026-12-31T12:38:00.232156Z",
+     "source": "rova",
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    },
+    {
+     "destination_id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+     "status": "unavailable",
+     "level": null,
+     "basis": null,
+     "estimated_visitors": null,
+     "confidence": null,
+     "reason": "no_recent_data",
+     "as_of": null,
+     "valid_until": null,
+     "source": null,
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    },
+    {
+     "destination_id": "898d277d-3f3b-43f8-8d33-cbdd6f56ee4f",
+     "status": "unavailable",
+     "level": null,
+     "basis": null,
+     "estimated_visitors": null,
+     "confidence": null,
+     "reason": "no_recent_data",
+     "as_of": null,
+     "valid_until": null,
+     "source": null,
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    }
+   ],
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.591650Z",
+    "as_of": "2026-12-31T12:08:00.232156Z",
+    "stale_after": "2026-12-31T12:10:00.591650Z",
+    "max_age_seconds": 120
+   },
+   "attributions": []
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/crowds/conditions",
+  "note": "unknown destination id",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/crowds/conditions",
+   "params": {
+    "destination_id": "40e7d4a2-6509-4519-9cd8-4cf9e5e3f75a"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "destination_id": "40e7d4a2-6509-4519-9cd8-4cf9e5e3f75a",
+     "status": "unavailable",
+     "level": null,
+     "basis": null,
+     "estimated_visitors": null,
+     "confidence": null,
+     "reason": "no_recent_data",
+     "as_of": null,
+     "valid_until": null,
+     "source": null,
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    }
+   ],
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.593968Z",
+    "as_of": null,
+    "stale_after": "2026-12-31T12:10:00.593968Z",
+    "max_age_seconds": 120
+   },
+   "attributions": []
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/crowds/typical-week",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/crowds/typical-week",
+   "params": {
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+   "status": "unavailable",
+   "reason": "provider_disabled",
+   "data_type": "typical_week",
+   "source": "besttime",
+   "timezone": null,
+   "retrieved_at": null,
+   "stale": false,
+   "days": [],
+   "today": null,
+   "dwell_time_minutes": null,
+   "disclaimer": "Typical busyness for this weekday and hour, based on past weeks (BestTime.app). Not live, not a visitor count; 100 = this venue's busiest typical hour.",
+   "attributions": []
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/crowds/heatmap",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/crowds/heatmap",
+   "params": {
+    "bbox": "73.9,15.0,74.1,15.1"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "cells": [
+    {
+     "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+     "location": {
+      "lat": 15.0469,
+      "lon": 73.975
+     },
+     "level": "moderate",
+     "status": "observed",
+     "confidence": "high"
+    }
+   ],
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.604337Z",
+    "as_of": "2026-12-31T12:08:00.232156Z",
+    "stale_after": "2026-12-31T12:10:00.604337Z",
+    "max_age_seconds": 120
+   },
+   "provider_cells": [],
+   "attributions": []
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/crowds/predictions",
+  "note": "free user",
+  "status": 403,
+  "request": {
+   "url": "/api/v1/crowds/predictions",
+   "params": {
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "plus_required",
+   "message": "This feature requires an active ROVA Plus entitlement.",
+   "request_id": "604c1ce731114cb7870bc07151309be3",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/crowds/presence",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/crowds/presence",
+   "params": {
+    "destination_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "destination_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+   "status": "insufficient_data",
+   "reason": "display_disabled",
+   "contributor_band": null,
+   "freshness": null,
+   "window_seconds": 2700,
+   "as_of": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/crowds/presence",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/crowds/presence",
+   "params": null,
+   "json": {
+    "venue_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+    "event_id": "58b2e5a9-cc2a-461b-a38e-c354ff3bbfb1",
+    "boundary_version": "cab7f5320cc94d17",
+    "event_type": "confirmed_presence",
+    "observation_window": "2026-12-31T12:05:00+00:00",
+    "accuracy_band": "high"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "event_id": "58b2e5a9-cc2a-461b-a38e-c354ff3bbfb1",
+   "status": "accepted",
+   "expires_at": "2026-12-31T12:50:00Z",
+   "next_heartbeat_seconds": 1800,
+   "server_time": "2026-12-31T12:08:00.620101Z"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/crowds/observations",
+  "note": "legacy route enabled only by test env",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/crowds/observations",
+   "params": null,
+   "json": {
+    "observations": [
+     {
+      "lat": 15.0469,
+      "lon": 73.975,
+      "accuracy_m": 10,
+      "observed_at": "2026-12-31T12:08:00.620585+00:00"
+     }
+    ]
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "accepted": 1,
+   "discarded": 0
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/quiet-nearby",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/quiet-nearby",
+   "params": {
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "origin": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "origin_destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+   "origin_crowd": {
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+    "status": "observed",
+    "level": "moderate",
+    "basis": "authorized_source",
+    "estimated_visitors": null,
+    "confidence": "high",
+    "reason": null,
+    "as_of": "2026-12-31T12:08:00.232156Z",
+    "valid_until": "2026-12-31T12:38:00.232156Z",
+    "source": "rova",
+    "relative_busyness": null,
+    "retrieved_at": null,
+    "typical": null
+   },
+   "alternatives": [
+    {
+     "destination_id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+     "name": "TEST Agonda Beach",
+     "category": "beach",
+     "location": {
+      "lat": 15.0433,
+      "lon": 73.9863
+     },
+     "distance_m": 1278.7,
+     "distance_from_origin_m": 1278.7,
+     "crowd": {
+      "destination_id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     },
+     "verification": "unverified",
+     "reasons": [
+      {
+       "code": "unverified_crowd",
+       "text": "No current crowd data; shown as a nearby alternative only"
+      },
+      {
+       "code": "nearby",
+       "text": "1.3 km away"
+      },
+      {
+       "code": "similar_category",
+       "text": "Also a beach"
+      }
+     ],
+     "score": 0.6187,
+     "primary_photo_url": null
+    },
+    {
+     "destination_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+     "name": "TEST Big Park",
+     "category": "park",
+     "location": {
+      "lat": 15.05,
+      "lon": 73.97
+     },
+     "distance_m": 637.7,
+     "distance_from_origin_m": 637.7,
+     "crowd": {
+      "destination_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     },
+     "verification": "unverified",
+     "reasons": [
+      {
+       "code": "unverified_crowd",
+       "text": "No current crowd data; shown as a nearby alternative only"
+      },
+      {
+       "code": "nearby",
+       "text": "0.6 km away"
+      }
+     ],
+     "score": 0.3894,
+     "primary_photo_url": null
+    },
+    {
+     "destination_id": "898d277d-3f3b-43f8-8d33-cbdd6f56ee4f",
+     "name": "TEST Gem Waterfall",
+     "category": "waterfall",
+     "location": {
+      "lat": 15.06,
+      "lon": 73.99
+     },
+     "distance_m": 2168.5,
+     "distance_from_origin_m": 2168.5,
+     "crowd": {
+      "destination_id": "898d277d-3f3b-43f8-8d33-cbdd6f56ee4f",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     },
+     "verification": "unverified",
+     "reasons": [
+      {
+       "code": "unverified_crowd",
+       "text": "No current crowd data; shown as a nearby alternative only"
+      },
+      {
+       "code": "nearby",
+       "text": "2.2 km away"
+      }
+     ],
+     "score": 0.3639,
+     "primary_photo_url": null
+    }
+   ],
+   "availability": "unverified_only",
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.636934Z",
+    "as_of": null,
+    "stale_after": "2026-12-31T12:10:00.636934Z",
+    "max_age_seconds": 120
+   },
+   "attributions": [
+    {
+     "source_name": "TEST source test-fixture",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-fixture",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    },
+    {
+     "source_name": "TEST source test-places",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-places",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/quiet-nearby",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/quiet-nearby",
+   "params": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "origin": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "origin_destination_id": null,
+   "origin_crowd": null,
+   "alternatives": [
+    {
+     "destination_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+     "name": "TEST Big Park",
+     "category": "park",
+     "location": {
+      "lat": 15.05,
+      "lon": 73.97
+     },
+     "distance_m": 637.7,
+     "distance_from_origin_m": null,
+     "crowd": {
+      "destination_id": "da8df975-be0b-4981-b7e0-cbee32e7f1e0",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     },
+     "verification": "unverified",
+     "reasons": [
+      {
+       "code": "unverified_crowd",
+       "text": "No current crowd data; shown as a nearby alternative only"
+      },
+      {
+       "code": "nearby",
+       "text": "0.6 km away"
+      }
+     ],
+     "score": 0.3894,
+     "primary_photo_url": null
+    },
+    {
+     "destination_id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+     "name": "TEST Agonda Beach",
+     "category": "beach",
+     "location": {
+      "lat": 15.0433,
+      "lon": 73.9863
+     },
+     "distance_m": 1278.7,
+     "distance_from_origin_m": null,
+     "crowd": {
+      "destination_id": "697b36d4-5a49-47be-8934-67b4a9a363c6",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     },
+     "verification": "unverified",
+     "reasons": [
+      {
+       "code": "unverified_crowd",
+       "text": "No current crowd data; shown as a nearby alternative only"
+      },
+      {
+       "code": "nearby",
+       "text": "1.3 km away"
+      }
+     ],
+     "score": 0.3787,
+     "primary_photo_url": null
+    },
+    {
+     "destination_id": "898d277d-3f3b-43f8-8d33-cbdd6f56ee4f",
+     "name": "TEST Gem Waterfall",
+     "category": "waterfall",
+     "location": {
+      "lat": 15.06,
+      "lon": 73.99
+     },
+     "distance_m": 2168.5,
+     "distance_from_origin_m": null,
+     "crowd": {
+      "destination_id": "898d277d-3f3b-43f8-8d33-cbdd6f56ee4f",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     },
+     "verification": "unverified",
+     "reasons": [
+      {
+       "code": "unverified_crowd",
+       "text": "No current crowd data; shown as a nearby alternative only"
+      },
+      {
+       "code": "nearby",
+       "text": "2.2 km away"
+      }
+     ],
+     "score": 0.3639,
+     "primary_photo_url": null
+    }
+   ],
+   "availability": "unverified_only",
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.643454Z",
+    "as_of": null,
+    "stale_after": "2026-12-31T12:10:00.643454Z",
+    "max_age_seconds": 120
+   },
+   "attributions": [
+    {
+     "source_name": "TEST source test-fixture",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-fixture",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    },
+    {
+     "source_name": "TEST source test-places",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-places",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    }
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/crowd-alerts",
+  "note": "",
+  "status": 201,
+  "request": {
+   "url": "/api/v1/crowd-alerts",
+   "params": null,
+   "json": {
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+    "trigger_level": "low"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "56f57fc0-d820-499a-9b92-c1f3e1475551",
+   "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+   "destination_name": "TEST Cola Beach",
+   "trigger_level": "low",
+   "created_at": "2026-12-31T12:08:00.645507Z",
+   "last_notified_at": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/crowd-alerts",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/crowd-alerts",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": [
+   {
+    "id": "56f57fc0-d820-499a-9b92-c1f3e1475551",
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+    "destination_name": "TEST Cola Beach",
+    "trigger_level": "low",
+    "created_at": "2026-12-31T12:08:00.645507Z",
+    "last_notified_at": null
+   }
+  ]
+ },
+ {
+  "method": "DELETE",
+  "route": "/crowd-alerts/{alert_id}",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/crowd-alerts/56f57fc0-d820-499a-9b92-c1f3e1475551",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "POST",
+  "route": "/ingest/crowd-readings",
+  "note": "no service key",
+  "status": 401,
+  "request": {
+   "url": "/api/v1/ingest/crowd-readings",
+   "params": null,
+   "json": {
+    "readings": []
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "service_key_required",
+   "message": "A service key is required.",
+   "request_id": "71ac8639e36f4cbfbfb2c547f2498ba0",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/media",
+  "note": "",
+  "status": 201,
+  "request": {
+   "url": "/api/v1/media",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "2eb405b8-a843-4349-82e2-e7d08808bd83",
+   "purpose": "footprint",
+   "status": "pending_review",
+   "url": "http://test/api/v1/media/2eb405b8-a843-4349-82e2-e7d08808bd83",
+   "width": 100,
+   "height": 100,
+   "size_bytes": 359,
+   "created_at": "2026-12-31T12:08:00.723663Z"
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/media/{media_id}",
+  "note": "owner, pending",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/media/2eb405b8-a843-4349-82e2-e7d08808bd83",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "image/jpeg",
+   "cache-control": "private, no-store",
+   "etag": "\"f9daa43ea5aacb6b4929fd5baff6ea31\"",
+   "x-rova-mode": "live"
+  },
+  "response": "<image/jpeg 359 bytes>"
+ },
+ {
+  "method": "GET",
+  "route": "/media/{media_id}",
+  "note": "anonymous, pending",
+  "status": 404,
+  "request": {
+   "url": "/api/v1/media/2eb405b8-a843-4349-82e2-e7d08808bd83",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "not_found",
+   "message": "The requested photo was not found.",
+   "request_id": "5449ccb9488142c092a256225cd93cdf",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/local-awareness",
+  "note": "",
+  "status": 201,
+  "request": {
+   "url": "/api/v1/local-awareness",
+   "params": null,
+   "json": {
+    "category": "food",
+    "title": "TEST tip",
+    "body": "TEST body",
+    "location_label": "Cola",
+    "lat": 15.0469,
+    "lon": 73.975,
+    "current_lat": 15.0469,
+    "current_lon": 73.975,
+    "current_accuracy_m": 20,
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+    "sticker_id": "coffee",
+    "photo_upload_id": "f4f5041e-9559-4960-8f89-e7becd9cf774"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "ddb0f5df-d65b-4967-a599-730d04a30a83",
+   "category": "food",
+   "category_label": "Food",
+   "title": "TEST tip",
+   "body": "TEST body",
+   "location_label": "Cola",
+   "location": {
+    "lat": 15.047,
+    "lon": 73.975
+   },
+   "place": {
+    "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+    "name": "TEST South Goa",
+    "admin_name": "TEST State",
+    "country_code": "IN",
+    "kind": "district"
+   },
+   "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+   "sticker_id": "coffee",
+   "photo_url": "http://test/api/v1/media/f4f5041e-9559-4960-8f89-e7becd9cf774",
+   "author": {
+    "display_name": "Test User"
+   },
+   "location_verified": true,
+   "votes": {
+    "up": 0,
+    "down": 0,
+    "my_vote": null
+   },
+   "created_at": "2026-12-31T12:08:00.756349Z",
+   "valid_until": "2027-01-30T12:08:00.761617Z",
+   "is_mine": true
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/local-awareness",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/local-awareness",
+   "params": {
+    "place_id": "205b47fb-a436-4a54-ad0c-1fd9025d7536"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "categories": [
+    {
+     "code": "transport",
+     "label": "Transport"
+    },
+    {
+     "code": "expenses",
+     "label": "Expenses"
+    },
+    {
+     "code": "food",
+     "label": "Food"
+    }
+   ],
+   "items": [
+    {
+     "id": "ddb0f5df-d65b-4967-a599-730d04a30a83",
+     "category": "food",
+     "category_label": "Food",
+     "title": "TEST tip",
+     "body": "TEST body",
+     "location_label": "Cola",
+     "location": {
+      "lat": 15.047,
+      "lon": 73.975
+     },
+     "place": {
+      "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+      "name": "TEST South Goa",
+      "admin_name": "TEST State",
+      "country_code": "IN",
+      "kind": "district"
+     },
+     "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+     "sticker_id": "coffee",
+     "photo_url": null,
+     "author": {
+      "display_name": "Test User"
+     },
+     "location_verified": true,
+     "votes": {
+      "up": 0,
+      "down": 0,
+      "my_vote": null
+     },
+     "created_at": "2026-12-31T12:08:00.756349Z",
+     "valid_until": "2027-01-30T12:08:00.761617Z",
+     "is_mine": false
+    }
+   ],
+   "next_cursor": null,
+   "coverage": "community_reports",
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.781701Z",
+    "as_of": "2026-12-31T12:08:00.756349Z",
+    "stale_after": "2026-12-31T12:10:00.781701Z",
+    "max_age_seconds": 120
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/local-awareness",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/local-awareness",
+   "params": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "categories": [
+    {
+     "code": "transport",
+     "label": "Transport"
+    },
+    {
+     "code": "expenses",
+     "label": "Expenses"
+    },
+    {
+     "code": "food",
+     "label": "Food"
+    }
+   ],
+   "items": [
+    {
+     "id": "ddb0f5df-d65b-4967-a599-730d04a30a83",
+     "category": "food",
+     "category_label": "Food",
+     "title": "TEST tip",
+     "body": "TEST body",
+     "location_label": "Cola",
+     "location": {
+      "lat": 15.047,
+      "lon": 73.975
+     },
+     "place": {
+      "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+      "name": "TEST South Goa",
+      "admin_name": "TEST State",
+      "country_code": "IN",
+      "kind": "district"
+     },
+     "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+     "sticker_id": "coffee",
+     "photo_url": null,
+     "author": {
+      "display_name": "Test User"
+     },
+     "location_verified": true,
+     "votes": {
+      "up": 0,
+      "down": 0,
+      "my_vote": null
+     },
+     "created_at": "2026-12-31T12:08:00.756349Z",
+     "valid_until": "2027-01-30T12:08:00.761617Z",
+     "is_mine": false
+    }
+   ],
+   "next_cursor": null,
+   "coverage": "community_reports",
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.787861Z",
+    "as_of": "2026-12-31T12:08:00.756349Z",
+    "stale_after": "2026-12-31T12:10:00.787861Z",
+    "max_age_seconds": 120
+   }
+  }
+ },
+ {
+  "method": "PUT",
+  "route": "/local-awareness/{report_id}/vote",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/local-awareness/ddb0f5df-d65b-4967-a599-730d04a30a83/vote",
+   "params": null,
+   "json": {
+    "value": 1
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "up": 1,
+   "down": 0,
+   "my_vote": 1
+  }
+ },
+ {
+  "method": "DELETE",
+  "route": "/local-awareness/{report_id}/vote",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/local-awareness/ddb0f5df-d65b-4967-a599-730d04a30a83/vote",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "up": 0,
+   "down": 0,
+   "my_vote": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/local-awareness/{report_id}/flags",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/local-awareness/ddb0f5df-d65b-4967-a599-730d04a30a83/flags",
+   "params": null,
+   "json": {
+    "reason": "spam"
+   }
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/abuse/local-awareness",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/abuse/local-awareness",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": [
+   {
+    "id": "ddb0f5df-d65b-4967-a599-730d04a30a83",
+    "title": "TEST tip",
+    "body": "TEST body",
+    "flags": 3,
+    "category": "food"
+   }
+  ]
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/abuse/local-awareness/{report_id}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/abuse/local-awareness/ddb0f5df-d65b-4967-a599-730d04a30a83",
+   "params": null,
+   "json": {
+    "action": "restore"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": null
+  }
+ },
+ {
+  "method": "PUT",
+  "route": "/wishlist/{destination_id}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/wishlist/904148f6-034d-4205-99e6-991157c9e452",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+   "saved": true,
+   "updated_at": "2026-12-31T12:08:00.912947Z",
+   "destination": {
+    "id": "904148f6-034d-4205-99e6-991157c9e452",
+    "name": "TEST Cola Beach",
+    "category": "beach",
+    "category_label": "Beach",
+    "subcategory": null,
+    "boundary_type": "none",
+    "location": {
+     "lat": 15.0469,
+     "lon": 73.975
+    },
+    "place": {
+     "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+     "name": "TEST South Goa",
+     "admin_name": "TEST State",
+     "country_code": "IN",
+     "kind": "district"
+    },
+    "country_code": "IN",
+    "distance_m": null,
+    "primary_photo": {
+     "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+     "url": "https://example.test/photo.jpg",
+     "thumbnail_url": null,
+     "width": null,
+     "height": null,
+     "author": "TEST author",
+     "attribution": {
+      "source_name": "TEST source test-fixture",
+      "license_name": "CC BY-SA 4.0",
+      "license_url": null,
+      "text": "TEST photo attribution",
+      "source_url": null,
+      "attribution_url": null,
+      "license_notice": null,
+      "database_url": null
+     }
+    },
+    "is_hidden_gem": false,
+    "crowd": {
+     "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+     "status": "observed",
+     "level": "moderate",
+     "basis": "authorized_source",
+     "estimated_visitors": null,
+     "confidence": "high",
+     "reason": null,
+     "as_of": "2026-12-31T12:08:00.232156Z",
+     "valid_until": "2026-12-31T12:38:00.232156Z",
+     "source": "rova",
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    }
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/wishlist",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/wishlist",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+     "saved": true,
+     "updated_at": "2026-12-31T12:08:00.912947Z",
+     "destination": {
+      "id": "904148f6-034d-4205-99e6-991157c9e452",
+      "name": "TEST Cola Beach",
+      "category": "beach",
+      "category_label": "Beach",
+      "subcategory": null,
+      "boundary_type": "none",
+      "location": {
+       "lat": 15.0469,
+       "lon": 73.975
+      },
+      "place": {
+       "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+       "name": "TEST South Goa",
+       "admin_name": "TEST State",
+       "country_code": "IN",
+       "kind": "district"
+      },
+      "country_code": "IN",
+      "distance_m": null,
+      "primary_photo": {
+       "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+       "url": "https://example.test/photo.jpg",
+       "thumbnail_url": null,
+       "width": null,
+       "height": null,
+       "author": "TEST author",
+       "attribution": {
+        "source_name": "TEST source test-fixture",
+        "license_name": "CC BY-SA 4.0",
+        "license_url": null,
+        "text": "TEST photo attribution",
+        "source_url": null,
+        "attribution_url": null,
+        "license_notice": null,
+        "database_url": null
+       }
+      },
+      "is_hidden_gem": false,
+      "crowd": {
+       "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+       "status": "observed",
+       "level": "moderate",
+       "basis": "authorized_source",
+       "estimated_visitors": null,
+       "confidence": "high",
+       "reason": null,
+       "as_of": "2026-12-31T12:08:00.232156Z",
+       "valid_until": "2026-12-31T12:38:00.232156Z",
+       "source": "rova",
+       "relative_busyness": null,
+       "retrieved_at": null,
+       "typical": null
+      }
+     }
+    }
+   ],
+   "next_cursor": null,
+   "sync_token": "2026-12-31T12:08:00.923528Z"
+  }
+ },
+ {
+  "method": "DELETE",
+  "route": "/wishlist/{destination_id}",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/wishlist/904148f6-034d-4205-99e6-991157c9e452",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "GET",
+  "route": "/wishlist",
+  "note": "since sync",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/wishlist",
+   "params": {
+    "since": "2020-01-01T00:00:00Z"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+     "saved": false,
+     "updated_at": "2026-12-31T12:08:00.929913Z",
+     "destination": null
+    }
+   ],
+   "next_cursor": null,
+   "sync_token": "2026-12-31T12:08:00.933085Z"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/footprints",
+  "note": "",
+  "status": 201,
+  "request": {
+   "url": "/api/v1/footprints",
+   "params": null,
+   "json": {
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+    "current_lat": 15.0469,
+    "current_lon": 73.975,
+    "accuracy_m": 10,
+    "observed_at": "2026-12-31T12:08:00.934482+00:00",
+    "experience_tags": [
+     "peaceful"
+    ],
+    "review": "TEST",
+    "share_with_community": true,
+    "photo_upload_id": "2eb405b8-a843-4349-82e2-e7d08808bd83",
+    "sticker_id": "beach"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "0e93b447-d0b5-423c-8594-cb4cb858d3e3",
+   "destination": {
+    "id": "904148f6-034d-4205-99e6-991157c9e452",
+    "name": "TEST Cola Beach",
+    "category": "beach",
+    "category_label": "Beach",
+    "subcategory": null,
+    "boundary_type": "none",
+    "location": {
+     "lat": 15.0469,
+     "lon": 73.975
+    },
+    "place": {
+     "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+     "name": "TEST South Goa",
+     "admin_name": "TEST State",
+     "country_code": "IN",
+     "kind": "district"
+    },
+    "country_code": "IN",
+    "distance_m": null,
+    "primary_photo": {
+     "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+     "url": "https://example.test/photo.jpg",
+     "thumbnail_url": null,
+     "width": null,
+     "height": null,
+     "author": "TEST author",
+     "attribution": {
+      "source_name": "TEST source test-fixture",
+      "license_name": "CC BY-SA 4.0",
+      "license_url": null,
+      "text": "TEST photo attribution",
+      "source_url": null,
+      "attribution_url": null,
+      "license_notice": null,
+      "database_url": null
+     }
+    },
+    "is_hidden_gem": false,
+    "crowd": {
+     "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+     "status": "observed",
+     "level": "moderate",
+     "basis": "authorized_source",
+     "estimated_visitors": null,
+     "confidence": "high",
+     "reason": null,
+     "as_of": "2026-12-31T12:08:00.232156Z",
+     "valid_until": "2026-12-31T12:38:00.232156Z",
+     "source": "rova",
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    }
+   },
+   "visited_at": "2026-12-31T12:08:00.934482Z",
+   "location_verified": true,
+   "visibility": "community",
+   "experience_tags": [
+    "peaceful"
+   ],
+   "review": "TEST",
+   "sticker_id": "beach",
+   "photo_url": "http://test/api/v1/media/2eb405b8-a843-4349-82e2-e7d08808bd83",
+   "points_awarded": 0,
+   "same_experience_count": 0,
+   "helpful_count": 0,
+   "created_at": "2026-12-31T12:08:00.936115Z"
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/footprints",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/footprints",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "id": "0e93b447-d0b5-423c-8594-cb4cb858d3e3",
+     "destination": {
+      "id": "904148f6-034d-4205-99e6-991157c9e452",
+      "name": "TEST Cola Beach",
+      "category": "beach",
+      "category_label": "Beach",
+      "subcategory": null,
+      "boundary_type": "none",
+      "location": {
+       "lat": 15.0469,
+       "lon": 73.975
+      },
+      "place": {
+       "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+       "name": "TEST South Goa",
+       "admin_name": "TEST State",
+       "country_code": "IN",
+       "kind": "district"
+      },
+      "country_code": "IN",
+      "distance_m": null,
+      "primary_photo": {
+       "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+       "url": "https://example.test/photo.jpg",
+       "thumbnail_url": null,
+       "width": null,
+       "height": null,
+       "author": "TEST author",
+       "attribution": {
+        "source_name": "TEST source test-fixture",
+        "license_name": "CC BY-SA 4.0",
+        "license_url": null,
+        "text": "TEST photo attribution",
+        "source_url": null,
+        "attribution_url": null,
+        "license_notice": null,
+        "database_url": null
+       }
+      },
+      "is_hidden_gem": false,
+      "crowd": {
+       "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+       "status": "observed",
+       "level": "moderate",
+       "basis": "authorized_source",
+       "estimated_visitors": null,
+       "confidence": "high",
+       "reason": null,
+       "as_of": "2026-12-31T12:08:00.232156Z",
+       "valid_until": "2026-12-31T12:38:00.232156Z",
+       "source": "rova",
+       "relative_busyness": null,
+       "retrieved_at": null,
+       "typical": null
+      }
+     },
+     "visited_at": "2026-12-31T12:08:00.934482Z",
+     "location_verified": true,
+     "visibility": "community",
+     "experience_tags": [
+      "peaceful"
+     ],
+     "review": "TEST",
+     "sticker_id": "beach",
+     "photo_url": "http://test/api/v1/media/2eb405b8-a843-4349-82e2-e7d08808bd83",
+     "points_awarded": 0,
+     "same_experience_count": 0,
+     "helpful_count": 0,
+     "created_at": "2026-12-31T12:08:00.936115Z"
+    }
+   ],
+   "next_cursor": null
+  }
+ },
+ {
+  "method": "PATCH",
+  "route": "/footprints/{footprint_id}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/footprints/0e93b447-d0b5-423c-8594-cb4cb858d3e3",
+   "params": null,
+   "json": {
+    "review": "edited"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "0e93b447-d0b5-423c-8594-cb4cb858d3e3",
+   "destination": {
+    "id": "904148f6-034d-4205-99e6-991157c9e452",
+    "name": "TEST Cola Beach",
+    "category": "beach",
+    "category_label": "Beach",
+    "subcategory": null,
+    "boundary_type": "none",
+    "location": {
+     "lat": 15.0469,
+     "lon": 73.975
+    },
+    "place": {
+     "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+     "name": "TEST South Goa",
+     "admin_name": "TEST State",
+     "country_code": "IN",
+     "kind": "district"
+    },
+    "country_code": "IN",
+    "distance_m": null,
+    "primary_photo": {
+     "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+     "url": "https://example.test/photo.jpg",
+     "thumbnail_url": null,
+     "width": null,
+     "height": null,
+     "author": "TEST author",
+     "attribution": {
+      "source_name": "TEST source test-fixture",
+      "license_name": "CC BY-SA 4.0",
+      "license_url": null,
+      "text": "TEST photo attribution",
+      "source_url": null,
+      "attribution_url": null,
+      "license_notice": null,
+      "database_url": null
+     }
+    },
+    "is_hidden_gem": false,
+    "crowd": {
+     "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+     "status": "observed",
+     "level": "moderate",
+     "basis": "authorized_source",
+     "estimated_visitors": null,
+     "confidence": "high",
+     "reason": null,
+     "as_of": "2026-12-31T12:08:00.232156Z",
+     "valid_until": "2026-12-31T12:38:00.232156Z",
+     "source": "rova",
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    }
+   },
+   "visited_at": "2026-12-31T12:08:00.934482Z",
+   "location_verified": true,
+   "visibility": "community",
+   "experience_tags": [
+    "peaceful"
+   ],
+   "review": "edited",
+   "sticker_id": "beach",
+   "photo_url": "http://test/api/v1/media/2eb405b8-a843-4349-82e2-e7d08808bd83",
+   "points_awarded": 0,
+   "same_experience_count": 0,
+   "helpful_count": 0,
+   "created_at": "2026-12-31T12:08:00.936115Z"
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/footprints/community",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/footprints/community",
+   "params": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "id": "0e93b447-d0b5-423c-8594-cb4cb858d3e3",
+     "destination": {
+      "id": "904148f6-034d-4205-99e6-991157c9e452",
+      "name": "TEST Cola Beach",
+      "category": "beach",
+      "category_label": "Beach",
+      "subcategory": null,
+      "boundary_type": "none",
+      "location": {
+       "lat": 15.0469,
+       "lon": 73.975
+      },
+      "place": {
+       "id": "205b47fb-a436-4a54-ad0c-1fd9025d7536",
+       "name": "TEST South Goa",
+       "admin_name": "TEST State",
+       "country_code": "IN",
+       "kind": "district"
+      },
+      "country_code": "IN",
+      "distance_m": null,
+      "primary_photo": {
+       "id": "a96587cb-7d51-4672-84bf-619ef53e7005",
+       "url": "https://example.test/photo.jpg",
+       "thumbnail_url": null,
+       "width": null,
+       "height": null,
+       "author": "TEST author",
+       "attribution": {
+        "source_name": "TEST source test-fixture",
+        "license_name": "CC BY-SA 4.0",
+        "license_url": null,
+        "text": "TEST photo attribution",
+        "source_url": null,
+        "attribution_url": null,
+        "license_notice": null,
+        "database_url": null
+       }
+      },
+      "is_hidden_gem": false,
+      "crowd": {
+       "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+       "status": "observed",
+       "level": "moderate",
+       "basis": "authorized_source",
+       "estimated_visitors": null,
+       "confidence": "high",
+       "reason": null,
+       "as_of": "2026-12-31T12:08:00.232156Z",
+       "valid_until": "2026-12-31T12:38:00.232156Z",
+       "source": "rova",
+       "relative_busyness": null,
+       "retrieved_at": null,
+       "typical": null
+      }
+     },
+     "experience_tags": [
+      "peaceful"
+     ],
+     "review": "edited",
+     "sticker_id": "beach",
+     "photo_url": null,
+     "verified": true,
+     "visited_on": "2026-12-31",
+     "same_experience_count": 0,
+     "helpful_count": 0,
+     "my_reactions": []
+    }
+   ],
+   "next_cursor": null,
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:00.972879Z",
+    "as_of": "2026-12-31T12:08:00.936115Z",
+    "stale_after": "2026-12-31T12:10:00.972879Z",
+    "max_age_seconds": 120
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/footprints/community/summary",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/footprints/community/summary",
+   "params": {
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+   "footprint_count": null,
+   "tags": [],
+   "suppressed": true
+  }
+ },
+ {
+  "method": "PUT",
+  "route": "/footprints/{footprint_id}/reactions/{kind}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/footprints/0e93b447-d0b5-423c-8594-cb4cb858d3e3/reactions/helpful",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "same_experience_count": 0,
+   "helpful_count": 1,
+   "my_reactions": [
+    "helpful"
+   ]
+  }
+ },
+ {
+  "method": "DELETE",
+  "route": "/footprints/{footprint_id}/reactions/{kind}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/footprints/0e93b447-d0b5-423c-8594-cb4cb858d3e3/reactions/helpful",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "same_experience_count": 0,
+   "helpful_count": 0,
+   "my_reactions": []
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/footprints/{footprint_id}/flags",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/footprints/0e93b447-d0b5-423c-8594-cb4cb858d3e3/flags",
+   "params": null,
+   "json": {
+    "reason": "other"
+   }
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/abuse/footprints",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/abuse/footprints",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": []
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/abuse/footprints/{footprint_id}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/abuse/footprints/0e93b447-d0b5-423c-8594-cb4cb858d3e3",
+   "params": null,
+   "json": {
+    "action": "restore"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": null
+  }
+ },
+ {
+  "method": "DELETE",
+  "route": "/footprints/{footprint_id}",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/footprints/c94d491b-703e-4e84-9bd1-b9939a5c0965",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/media",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/media",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": [
+   {
+    "id": "2eb405b8-a843-4349-82e2-e7d08808bd83",
+    "purpose": "footprint",
+    "status": "pending_review",
+    "owner_user_id": "d5c5d22c-9e06-4709-890d-4b0ad9bc9549",
+    "url": "http://test/api/v1/internal/admin/media/2eb405b8-a843-4349-82e2-e7d08808bd83/file",
+    "created_at": "2026-12-31T12:08:00.723663+00:00"
+   },
+   {
+    "id": "f4f5041e-9559-4960-8f89-e7becd9cf774",
+    "purpose": "local_awareness",
+    "status": "pending_review",
+    "owner_user_id": "d5c5d22c-9e06-4709-890d-4b0ad9bc9549",
+    "url": "http://test/api/v1/internal/admin/media/f4f5041e-9559-4960-8f89-e7becd9cf774/file",
+    "created_at": "2026-12-31T12:08:00.732665+00:00"
+   }
+  ]
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/media/{media_id}/file",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/media/2eb405b8-a843-4349-82e2-e7d08808bd83/file",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "image/jpeg",
+   "cache-control": "no-store",
+   "etag": "\"f9daa43ea5aacb6b4929fd5baff6ea31\"",
+   "x-rova-mode": "live"
+  },
+  "response": "<image/jpeg 359 bytes>"
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/media/{media_id}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/media/2eb405b8-a843-4349-82e2-e7d08808bd83",
+   "params": null,
+   "json": {
+    "action": "approve"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/notifications",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/notifications",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "id": "6209268c-b9c3-4fab-83bc-8e082022fd1f",
+     "type": "crowd_alert",
+     "title": "T",
+     "body": "B",
+     "deep_link": "rova://notifications",
+     "data": {},
+     "created_at": "2026-12-31T12:08:01.025488Z",
+     "read_at": null
+    }
+   ],
+   "next_cursor": null,
+   "unread_count": 1
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/notifications/{notification_id}/read",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/notifications/6209268c-b9c3-4fab-83bc-8e082022fd1f/read",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "POST",
+  "route": "/notifications/read-all",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/notifications/read-all",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "GET",
+  "route": "/notifications/preferences",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/notifications/preferences",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "push_enabled": true,
+   "crowd_alerts": true,
+   "community_activity": true,
+   "creator_updates": true,
+   "subscription_updates": true,
+   "quiet_hours_start": null,
+   "quiet_hours_end": null,
+   "timezone": null
+  }
+ },
+ {
+  "method": "PATCH",
+  "route": "/notifications/preferences",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/notifications/preferences",
+   "params": null,
+   "json": {
+    "quiet_hours_start": "22:00",
+    "quiet_hours_end": "07:00",
+    "timezone": "Asia/Kolkata"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "push_enabled": true,
+   "crowd_alerts": true,
+   "community_activity": true,
+   "creator_updates": true,
+   "subscription_updates": true,
+   "quiet_hours_start": "22:00",
+   "quiet_hours_end": "07:00",
+   "timezone": "Asia/Kolkata"
+  }
+ },
+ {
+  "method": "PUT",
+  "route": "/devices/push-token",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/devices/push-token",
+   "params": null,
+   "json": {
+    "token": "[REDACTED]",
+    "platform": "android"
+   }
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "DELETE",
+  "route": "/devices/push-token",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/devices/push-token",
+   "params": null,
+   "json": {
+    "token": "[REDACTED]"
+   }
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "GET",
+  "route": "/support/contact",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/support/contact",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "support_email": null,
+   "travel_agency_email": null,
+   "help_topics": [
+    "account",
+    "billing",
+    "maps"
+   ]
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/support",
+  "note": "",
+  "status": 201,
+  "request": {
+   "url": "/api/v1/support",
+   "params": null,
+   "json": {
+    "category": "account",
+    "subject": "TEST subject",
+    "message": "TEST message body"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "487687fb-e43a-484e-b2d0-7ab26494ad4c",
+   "status": "open",
+   "created_at": "2026-12-31T12:08:01.059725Z"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/support",
+  "note": "anon no email",
+  "status": 422,
+  "request": {
+   "url": "/api/v1/support",
+   "params": null,
+   "json": {
+    "category": "account",
+    "subject": "TEST",
+    "message": "TEST message body"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "validation_failed",
+   "message": "contact_email is required when not signed in.",
+   "request_id": "c39daf0ad2534b9db92046a81cc069fb",
+   "field_errors": [
+    {
+     "field": "contact_email",
+     "code": "missing",
+     "message": "required"
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/plans",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/plans",
+   "params": {
+    "market": "IN"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "market": "IN",
+   "plans": [
+    {
+     "code": "plus_monthly_in",
+     "name": "ROVA Plus Monthly",
+     "kind": "subscription",
+     "market": "IN",
+     "price": {
+      "amount_minor": 49900,
+      "currency": "INR"
+     },
+     "billing_period": "P1M",
+     "unit": null,
+     "min_units": null,
+     "max_units": null,
+     "purchasable": false,
+     "unavailable_reason": "billing_not_configured",
+     "provider_products": []
+    },
+    {
+     "code": "trip_pass_in",
+     "name": "ROVA Trip Pass",
+     "kind": "trip_pass",
+     "market": "IN",
+     "price": {
+      "amount_minor": 10000,
+      "currency": "INR"
+     },
+     "billing_period": null,
+     "unit": "day",
+     "min_units": 3,
+     "max_units": null,
+     "purchasable": false,
+     "unavailable_reason": "billing_not_configured",
+     "provider_products": []
+    }
+   ],
+   "billing_account_id": "[REDACTED]"
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/entitlements/keys",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/entitlements/keys",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "keys": [
+    {
+     "kty": "OKP",
+     "crv": "Ed25519",
+     "x": "[REDACTED]",
+     "kid": "f7fbd9fd612adba6",
+     "alg": "EdDSA",
+     "use": "sig"
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/entitlements",
+  "note": "free",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/entitlements",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "tier": "free",
+   "plus_until": null,
+   "features": {
+    "hidden_gems": false,
+    "terrain_3d": false,
+    "crowd_predictions": false
+   },
+   "entitlements": [],
+   "offline_proof": null,
+   "offline_valid_until": null,
+   "simulated": false,
+   "as_of": "2026-12-31T12:08:01.075694Z"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/billing/plan-products",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/billing/plan-products",
+   "params": null,
+   "json": {
+    "plan_code": "plus_monthly_in",
+    "provider": "google_play",
+    "product_id": "rova_plus_monthly"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/billing/verify",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/billing/verify",
+   "params": null,
+   "json": {
+    "provider": "google_play",
+    "kind": "subscription",
+    "product_id": "rova_plus_monthly",
+    "purchase_token": "[REDACTED]"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "result": "granted",
+   "purchase_state": "active",
+   "entitlements": {
+    "tier": "plus",
+    "plus_until": "2027-01-30T12:08:01.084296Z",
+    "features": {
+     "hidden_gems": true,
+     "terrain_3d": true,
+     "crowd_predictions": true
+    },
+    "entitlements": [
+     {
+      "id": "173dd348-5399-4720-8da4-745d082596df",
+      "source": "subscription",
+      "status": "active",
+      "starts_at": "2026-12-31T12:07:01.084296Z",
+      "ends_at": "2027-01-30T12:08:01.084296Z",
+      "auto_renewing": true,
+      "plan_code": "plus_monthly_in"
+     }
+    ],
+    "offline_proof": "[REDACTED]",
+    "offline_valid_until": "2027-01-07T12:08:01.097888Z",
+    "simulated": false,
+    "as_of": "2026-12-31T12:08:01.097888Z"
+   }
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/billing/verify",
+  "note": "demo provider in live mode",
+  "status": 403,
+  "request": {
+   "url": "/api/v1/billing/verify",
+   "params": null,
+   "json": {
+    "provider": "demo",
+    "kind": "subscription",
+    "product_id": "rova_plus_monthly",
+    "purchase_token": "[REDACTED]"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "demo_provider_disabled",
+   "message": "Simulated payments are only available in the demo environment.",
+   "request_id": "f202ddc4e4a044c79238e36dc4f9dc8c",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/entitlements",
+  "note": "plus",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/entitlements",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "tier": "plus",
+   "plus_until": "2027-01-30T12:08:01.084296Z",
+   "features": {
+    "hidden_gems": true,
+    "terrain_3d": true,
+    "crowd_predictions": true
+   },
+   "entitlements": [
+    {
+     "id": "173dd348-5399-4720-8da4-745d082596df",
+     "source": "subscription",
+     "status": "active",
+     "starts_at": "2026-12-31T12:07:01.084296Z",
+     "ends_at": "2027-01-30T12:08:01.084296Z",
+     "auto_renewing": true,
+     "plan_code": "plus_monthly_in"
+    }
+   ],
+   "offline_proof": "[REDACTED]",
+   "offline_valid_until": "2027-01-07T12:08:01.105754Z",
+   "simulated": false,
+   "as_of": "2026-12-31T12:08:01.105754Z"
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/explore/hidden-gems",
+  "note": "plus",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/explore/hidden-gems",
+   "params": {
+    "lat": 15.0469,
+    "lon": 73.975
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "id": "898d277d-3f3b-43f8-8d33-cbdd6f56ee4f",
+     "name": "TEST Gem Waterfall",
+     "category": "waterfall",
+     "category_label": "Waterfall",
+     "subcategory": null,
+     "boundary_type": "none",
+     "location": {
+      "lat": 15.06,
+      "lon": 73.99
+     },
+     "place": null,
+     "country_code": "IN",
+     "distance_m": 2168.5,
+     "primary_photo": null,
+     "is_hidden_gem": true,
+     "crowd": {
+      "destination_id": "898d277d-3f3b-43f8-8d33-cbdd6f56ee4f",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+     }
+    }
+   ],
+   "next_cursor": null,
+   "freshness": {
+    "generated_at": "2026-12-31T12:08:01.115072Z",
+    "as_of": null,
+    "stale_after": "2026-12-31T12:13:01.115072Z",
+    "max_age_seconds": 300
+   },
+   "attributions": [
+    {
+     "source_name": "TEST source test-fixture",
+     "license_name": "TEST-ONLY",
+     "license_url": null,
+     "text": "TEST attribution test-fixture",
+     "source_url": null,
+     "attribution_url": null,
+     "license_notice": null,
+     "database_url": null
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/crowds/predictions",
+  "note": "plus",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/crowds/predictions",
+   "params": {
+    "destination_id": "904148f6-034d-4205-99e6-991157c9e452"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+   "status": "unavailable",
+   "reason": "insufficient_history",
+   "method": null,
+   "holdout_accuracy": null,
+   "windows": [],
+   "best_time": null,
+   "trained_at": null,
+   "disclaimer": "Forecast based on past ROVA contributor patterns; estimates may change."
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/billing/webhooks/{provider}",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/billing/webhooks/google_play",
+   "params": null,
+   "json": {
+    "message": {
+     "data": "eyJwYWNrYWdlTmFtZSI6ICJhcHAucm92YS50ZXN0IiwgInRlc3ROb3RpZmljYXRpb24iOiB7fX0=",
+     "messageId": "m1"
+    },
+    "subscription": "s"
+   }
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/billing/reconciliation",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/billing/reconciliation",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "invalid_purchases": 0,
+   "active_unacknowledged": 0,
+   "active_past_expiry": 0,
+   "unlinked_events": 0,
+   "entitlements_active": 1
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/billing/reconcile",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/billing/reconcile",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/entitlements/grant",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/entitlements/grant",
+   "params": null,
+   "json": {
+    "user_id": "d9d919b9-8a85-4000-b4a0-fa3961621ed0",
+    "ends_at": "2099-01-01T00:00:00Z",
+    "reason": "TEST"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": "2e6120e8-2e0a-4334-b1a6-5b1d4e98110d"
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/creators/me",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/creators/me",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "application_status": "none",
+   "application": null,
+   "creator": null,
+   "programme": {
+    "capacity": 100,
+    "active_creators": 0,
+    "is_full": false,
+    "terms_version": null,
+    "terms_url": null,
+    "trip_threshold": 2500
+   }
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/creators/applications",
+  "note": "terms unpublished",
+  "status": 503,
+  "request": {
+   "url": "/api/v1/creators/applications",
+   "params": null,
+   "json": {
+    "full_name": "Other Person",
+    "contact_email": "[REDACTED]",
+    "instagram_handle": "@other",
+    "audience_range": "under_1k",
+    "accepted_terms_version": "v1"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "creator_terms_not_published",
+   "message": "Creator programme terms are not yet published.",
+   "request_id": "25c07f885142434ca7aec6a02c221d64",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "PATCH",
+  "route": "/internal/admin/creators/programme",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/creators/programme",
+   "params": null,
+   "json": {
+    "terms_version": "v1",
+    "terms_url": "https://example.test/terms"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/creators/applications",
+  "note": "",
+  "status": 201,
+  "request": {
+   "url": "/api/v1/creators/applications",
+   "params": null,
+   "json": {
+    "full_name": "Other Person",
+    "contact_email": "[REDACTED]",
+    "instagram_handle": "@other",
+    "audience_range": "under_1k",
+    "accepted_terms_version": "v1"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "2d2b762f-cc66-4f5c-972b-b27500ed4a40",
+   "status": "pending",
+   "full_name": "Other Person",
+   "instagram_handle": "other",
+   "x_handle": null,
+   "audience_range": "under_1k",
+   "submitted_at": "2026-12-31T12:08:01.158973Z",
+   "reviewed_at": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/creators/applications",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/creators/applications",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": [
+   {
+    "id": "2d2b762f-cc66-4f5c-972b-b27500ed4a40",
+    "status": "pending",
+    "full_name": "Other Person",
+    "instagram_handle": "other",
+    "x_handle": null,
+    "audience_range": "under_1k",
+    "submitted_at": "2026-12-31T12:08:01.158973Z",
+    "reviewed_at": null
+   }
+  ]
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/creators/applications",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/creators/applications",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": [
+   {
+    "id": "2d2b762f-cc66-4f5c-972b-b27500ed4a40",
+    "user_id": "d9d919b9-8a85-4000-b4a0-fa3961621ed0",
+    "status": "pending",
+    "full_name": "Other Person",
+    "contact_email": "[REDACTED]",
+    "instagram_handle": "other",
+    "x_handle": null,
+    "audience_range": "under_1k",
+    "submitted_at": "2026-12-31T12:08:01.158973Z"
+   }
+  ]
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/creators/applications/{application_id}/approve",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/creators/applications/2d2b762f-cc66-4f5c-972b-b27500ed4a40/approve",
+   "params": null,
+   "json": {
+    "note": "ok"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": "0dcdef4b-8e2e-487a-8ec2-6942aa2d0aa8"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/creators/referrals",
+  "note": "",
+  "status": 201,
+  "request": {
+   "url": "/api/v1/creators/referrals",
+   "params": null,
+   "json": {
+    "code": "ROVA-OTHER"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "status": "joined",
+   "attributed_at": "2026-12-31T12:08:01.210337Z"
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/creators/referrals",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/creators/referrals",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "referral_code": "ROVA-OTHER",
+   "joined": 1,
+   "subscribed": 0,
+   "active_paying_subscribers": 0,
+   "items": [
+    {
+     "status": "joined",
+     "attributed_at": "2026-12-31T12:08:01.210337Z",
+     "converted_at": null
+    }
+   ],
+   "next_cursor": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/creators/rewards",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/creators/rewards",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "points_balance": 0,
+   "recent_entries": [],
+   "next_cursor": null,
+   "is_creator": true,
+   "active_paying_subscribers": 0,
+   "trip_threshold": 2500,
+   "remaining_to_threshold": 2500,
+   "eligibility": null,
+   "note": "Rewards are reviewed manually. Nothing is booked or paid automatically."
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/creators/rewards/catalogue",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/creators/rewards/catalogue",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "balance": 0,
+   "reserved": 0,
+   "items": [
+    {
+     "code": "plus",
+     "title": "ROVA Plus",
+     "price": 1500,
+     "conditions": "One month of ROVA Plus. Existing paid benefits are preserved.",
+     "available": true
+    },
+    {
+     "code": "bag",
+     "title": "ROVA Travel Bag",
+     "price": 5000,
+     "conditions": "Olive travel backpack. Shipping address and stock confirmation required.",
+     "available": false
+    },
+    {
+     "code": "book",
+     "title": "ROVA Travel Book",
+     "price": 10000,
+     "conditions": "Your photos \u00b7 Up to 25 pages. Review your layout and confirm shipping before production.",
+     "available": false
+    }
+   ],
+   "history": []
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/creators/rewards/orders",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/creators/rewards/orders",
+   "params": null,
+   "json": {
+    "code": "plus",
+    "price": 1500,
+    "conditions": "One month of ROVA Plus. Existing paid benefits are preserved."
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "balance": 500,
+   "reserved": 0,
+   "items": [
+    {
+     "code": "plus",
+     "title": "ROVA Plus",
+     "price": 1500,
+     "conditions": "One month of ROVA Plus. Existing paid benefits are preserved.",
+     "available": true
+    },
+    {
+     "code": "bag",
+     "title": "ROVA Travel Bag",
+     "price": 5000,
+     "conditions": "Olive travel backpack. Shipping address and stock confirmation required.",
+     "available": false
+    },
+    {
+     "code": "book",
+     "title": "ROVA Travel Book",
+     "price": 10000,
+     "conditions": "Your photos \u00b7 Up to 25 pages. Review your layout and confirm shipping before production.",
+     "available": false
+    }
+   ],
+   "history": [
+    {
+     "id": "78b20079-ddce-4905-88dd-b8507829bff3",
+     "title": "ROVA Plus",
+     "status": "fulfilled",
+     "price": 1500,
+     "created_at": "2026-12-31T12:08:01.243368Z"
+    }
+   ]
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/rewards/orders/{order_id}/production",
+  "note": "fulfilled order",
+  "status": 404,
+  "request": {
+   "url": "/api/v1/internal/admin/rewards/orders/78b20079-ddce-4905-88dd-b8507829bff3/production",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "not_found",
+   "message": "The requested active reward order was not found.",
+   "request_id": "0e09c0f9c8f74eb8ad00bc12f51fad7e",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "PATCH",
+  "route": "/internal/admin/rewards/orders/{order_id}",
+  "note": "terminal order",
+  "status": 409,
+  "request": {
+   "url": "/api/v1/internal/admin/rewards/orders/78b20079-ddce-4905-88dd-b8507829bff3",
+   "params": null,
+   "json": {
+    "status": "cancelled"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "invalid_transition",
+   "message": "Check the current order status.",
+   "request_id": "c4f61d0fbbb6426ebf671934c95f2891",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/creators/rewards",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/creators/rewards",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": []
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/creators/rewards/{eligibility_id}/review",
+  "note": "not found",
+  "status": 404,
+  "request": {
+   "url": "/api/v1/internal/admin/creators/rewards/e57b48af-ead5-4e58-bfcd-bbe80eea7dd4/review",
+   "params": null,
+   "json": {
+    "status": "approved"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "not_found",
+   "message": "The requested eligibility was not found.",
+   "request_id": "0ba53f60a96e4e6391f967aef8839048",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/abuse/referrals",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/abuse/referrals",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": [
+   {
+    "creator_id": "0dcdef4b-8e2e-487a-8ec2-6942aa2d0aa8",
+    "referral_code": "ROVA-OTHER",
+    "converted": 0,
+    "reversed": 0,
+    "joined": 1
+   }
+  ]
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/creators/{creator_id}/end",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/creators/0dcdef4b-8e2e-487a-8ec2-6942aa2d0aa8/end",
+   "params": null,
+   "json": {
+    "status": "suspended",
+    "reason": "TEST reason"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": "0dcdef4b-8e2e-487a-8ec2-6942aa2d0aa8"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/creators/applications/{application_id}/reject",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/creators/applications/1972cd9b-ad15-424d-a188-ae2b52b67cd9/reject",
+   "params": null,
+   "json": {}
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": "1972cd9b-ad15-424d-a188-ae2b52b67cd9"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/creators/applications/{application_id}/withdraw",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/creators/applications/357a24fa-4b43-4366-a039-5d3789d08643/withdraw",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "357a24fa-4b43-4366-a039-5d3789d08643",
+   "status": "withdrawn",
+   "full_name": "Other Person",
+   "instagram_handle": "other",
+   "x_handle": null,
+   "audience_range": "under_1k",
+   "submitted_at": "2026-12-31T12:08:01.388592Z",
+   "reviewed_at": null
+  }
+ },
+ {
+  "method": "PATCH",
+  "route": "/internal/admin/destinations/{destination_id}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/destinations/697b36d4-5a49-47be-8934-67b4a9a363c6",
+   "params": null,
+   "json": {
+    "is_hidden_gem": false
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/destinations/integrity",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/destinations/integrity",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "active": 4,
+   "inactive": 0,
+   "active_without_photo": 3,
+   "active_without_description": 4,
+   "hidden_gems": 1,
+   "with_verified_hours": 1,
+   "by_source": {
+    "test-fixture": 4
+   }
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/providers",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/providers",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": [
+   {
+    "key": "test-fixture",
+    "kind": "destinations",
+    "active": true,
+    "license": "TEST-ONLY",
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null
+   },
+   {
+    "key": "test-places",
+    "kind": "places",
+    "active": true,
+    "license": "TEST-ONLY",
+    "last_success_at": null,
+    "last_error_at": null,
+    "last_error": null
+   }
+  ]
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/data-sources",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/data-sources",
+   "params": null,
+   "json": {
+    "key": "test-maps",
+    "name": "TEST maps",
+    "kind": "maps",
+    "license_name": "TEST",
+    "attribution_text": "TEST"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": "2086fa2d-cc52-4f06-a5fb-c920bf3641ac"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/maps/regions",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/maps/regions",
+   "params": null,
+   "json": {
+    "slug": "test-goa",
+    "name": "TEST Goa",
+    "kind": "state",
+    "country_code": "IN",
+    "bounds": [
+     73.6,
+     14.8,
+     74.4
+    ],
+    "boundary_quality": "bbox_only"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": "7c14aadb-0d83-40ab-9a28-a5f13e98880b"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/maps/packages",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/maps/packages",
+   "params": null,
+   "json": {
+    "region_id": "7c14aadb-0d83-40ab-9a28-a5f13e98880b",
+    "kind": "basemap_2d",
+    "version": 1,
+    "tile_type": "mvt",
+    "min_zoom": 0,
+    "max_zoom": 14,
+    "data_source_key": "test-maps",
+    "assets": [
+     {
+      "role": "tiles",
+      "storage_key": "maps/t.pmtiles",
+      "content_type": "application/octet-stream"
+     }
+    ]
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": "d8f74f30-5776-44a9-be2c-aba52168032b"
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/maps/packages/{package_id}/publish",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/maps/packages/d8f74f30-5776-44a9-be2c-aba52168032b/publish",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "ok": true,
+   "id": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/maps/regions",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/maps/regions",
+   "params": {
+    "q": "goa"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "items": [
+    {
+     "id": "7c14aadb-0d83-40ab-9a28-a5f13e98880b",
+     "slug": "test-goa",
+     "name": "TEST Goa",
+     "kind": "state",
+     "country_code": "IN",
+     "bounds": {
+      "min_lon": 73.6,
+      "min_lat": 14.8,
+      "max_lon": 74.4,
+      "max_lat": 15.8
+     },
+     "boundary_quality": "bbox_only",
+     "packages": [
+      {
+       "id": "d8f74f30-5776-44a9-be2c-aba52168032b",
+       "kind": "basemap_2d",
+       "version": 1,
+       "size_bytes": 1200,
+       "entitlement": "free",
+       "data_as_of": null,
+       "published_at": "2026-12-31T12:08:01.436042Z"
+      }
+     ]
+    }
+   ],
+   "next_cursor": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/maps/regions/{region_id}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/maps/regions/7c14aadb-0d83-40ab-9a28-a5f13e98880b",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "id": "7c14aadb-0d83-40ab-9a28-a5f13e98880b",
+   "slug": "test-goa",
+   "name": "TEST Goa",
+   "kind": "state",
+   "country_code": "IN",
+   "bounds": {
+    "min_lon": 73.6,
+    "min_lat": 14.8,
+    "max_lon": 74.4,
+    "max_lat": 15.8
+   },
+   "boundary_quality": "bbox_only",
+   "packages": [
+    {
+     "id": "d8f74f30-5776-44a9-be2c-aba52168032b",
+     "kind": "basemap_2d",
+     "version": 1,
+     "size_bytes": 1200,
+     "entitlement": "free",
+     "data_as_of": null,
+     "published_at": "2026-12-31T12:08:01.436042Z"
+    }
+   ],
+   "boundary": null,
+   "boundary_attribution": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/maps/regions/{region_id}/manifest",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/maps/regions/7c14aadb-0d83-40ab-9a28-a5f13e98880b/manifest",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "manifest_version": 1,
+   "region": {
+    "id": "7c14aadb-0d83-40ab-9a28-a5f13e98880b",
+    "slug": "test-goa",
+    "name": "TEST Goa",
+    "kind": "state",
+    "country_code": "IN",
+    "bounds": {
+     "min_lon": 73.6,
+     "min_lat": 14.8,
+     "max_lon": 74.4,
+     "max_lat": 15.8
+    },
+    "boundary_quality": "bbox_only",
+    "packages": [
+     {
+      "id": "d8f74f30-5776-44a9-be2c-aba52168032b",
+      "kind": "basemap_2d",
+      "version": 1,
+      "size_bytes": 1200,
+      "entitlement": "free",
+      "data_as_of": null,
+      "published_at": "2026-12-31T12:08:01.436042Z"
+     }
+    ]
+   },
+   "package_id": "d8f74f30-5776-44a9-be2c-aba52168032b",
+   "kind": "basemap_2d",
+   "version": 1,
+   "format": "pmtiles",
+   "format_version": 3,
+   "tile_type": "mvt",
+   "tile_encoding": null,
+   "min_zoom": 0,
+   "max_zoom": 14,
+   "min_client_schema": 1,
+   "total_size_bytes": 1200,
+   "data_as_of": null,
+   "entitlement": "free",
+   "attribution": {
+    "text": "TEST",
+    "license_name": "TEST",
+    "license_url": null
+   },
+   "assets": [
+    {
+     "role": "tiles",
+     "url": "http://test/api/v1/maps/files/[REDACTED]",
+     "url_expires_at": "2026-12-31T13:08:01Z",
+     "size_bytes": 1200,
+     "sha256": "94e2b509ff885a8533b407d4663e2a7a10ab39523a35d62d3d03026541f1e06c",
+     "content_type": "application/octet-stream",
+     "details": {}
+    }
+   ],
+   "offline_policy": {
+    "works_offline": true,
+    "requires_network": false,
+    "entitlement_check": "none",
+    "offline_routing": false
+   },
+   "generated_at": "2026-12-31T12:08:01.457317Z"
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/maps/files/{token}",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/maps/files/[REDACTED]",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/octet-stream",
+   "cache-control": "private, max-age=3600",
+   "etag": "\"7ff8cd58604df22451367a03a653d75f\"",
+   "x-rova-mode": "live"
+  },
+  "response": "<application/octet-stream 1200 bytes>"
+ },
+ {
+  "method": "GET",
+  "route": "/maps/terrain/manifest",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/maps/terrain/manifest",
+   "params": {
+    "region_id": "7c14aadb-0d83-40ab-9a28-a5f13e98880b"
+   },
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "availability": "unavailable",
+   "reason": "no_terrain_package_for_region",
+   "manifest": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/ingestion/wikidata",
+  "note": "ingestion disabled",
+  "status": 503,
+  "request": {
+   "url": "/api/v1/internal/admin/ingestion/wikidata",
+   "params": null,
+   "json": {
+    "bbox": [
+     73.9,
+     15.0,
+     74.0
+    ]
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "wikidata_ingestion_not_enabled",
+   "message": "Destination source not approved/enabled (B-08).",
+   "request_id": "2145af8ec22849bb97c3a43271935009",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/diagnostics",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/diagnostics",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "environment": "test",
+   "missing_configuration": {
+    "billing": [
+     "ROVA_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"
+    ],
+    "push": [
+     "ROVA_FCM_PROJECT_ID",
+     "ROVA_FCM_SERVICE_ACCOUNT_JSON"
+    ],
+    "support": [
+     "ROVA_SUPPORT_EMAIL",
+     "ROVA_TRAVEL_AGENCY_CONTACT_EMAIL"
+    ],
+    "licensing": [
+     "ROVA_OPEN_DATA_URL"
+    ]
+   },
+   "postgres": "PostgreSQL 16.10 on x86_64-conda-linux-gnu, compiled by x86_64-conda-linux-gnu-cc (conda-forge gcc 14.3.0-4) 14.3.0, 64-bit",
+   "postgis": "3.4.3",
+   "migration": "0013",
+   "jobs": {
+    "queued": 1
+   },
+   "dead_jobs": []
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/internal/admin/besttime/usage",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/internal/admin/besttime/usage",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "budget": {
+    "day": {
+     "forecast": {
+      "used": 0,
+      "limit": 50
+     },
+     "query": {
+      "used": 0,
+      "limit": 50
+     }
+    },
+    "month": {
+     "forecast": {
+      "used": 0,
+      "limit": 100
+     },
+     "query": {
+      "used": 0,
+      "limit": 100
+     },
+     "total": {
+      "used": 0,
+      "limit": 200
+     }
+    }
+   },
+   "operations": [],
+   "countries": [],
+   "counters": {},
+   "mapping_states": {},
+   "alerts": [],
+   "last_balance": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/internal/admin/besttime/reconcile",
+  "note": "provider disabled",
+  "status": 503,
+  "request": {
+   "url": "/api/v1/internal/admin/besttime/reconcile",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "code": "besttime_not_configured",
+   "message": "BestTime is not enabled or its keys are missing.",
+   "request_id": "cd4df81b538f41a886197f92b6dad2b3",
+   "field_errors": null
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/me/export",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me/export",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "generated_at": "2026-12-31T12:08:01.492381Z",
+   "data": {
+    "profile": {
+     "id": "d5c5d22c-9e06-4709-890d-4b0ad9bc9549",
+     "display_name": "Test User",
+     "email": "[REDACTED]",
+     "setup_required": false,
+     "onboarding_completed_at": "2026-12-31T12:08:00.389744Z",
+     "created_at": "2026-12-31T12:08:00.243265Z",
+     "roles": [],
+     "is_creator": false,
+     "preferences": {
+      "travel_theme": "beach",
+      "appearance": "dark",
+      "locale": null,
+      "distance_unit": "km",
+      "updated_at": "2026-12-31T12:08:00.398912Z"
+     },
+     "consents": [
+      {
+       "purpose": "community_sharing",
+       "granted": true,
+       "policy_version": "test-1",
+       "updated_at": "2026-12-31T12:08:00.401528Z"
+      },
+      {
+       "purpose": "crowd_alerts",
+       "granted": true,
+       "policy_version": "test-1",
+       "updated_at": "2026-12-31T12:08:00.408900Z"
+      },
+      {
+       "purpose": "push_notifications",
+       "granted": true,
+       "policy_version": "test-1",
+       "updated_at": "2026-12-31T12:08:00.414402Z"
+      }
+     ],
+     "location_authorization": {
+      "status": "granted",
+      "disclosure_version": "test-location-v1",
+      "required_disclosure_version": "test-location-v1",
+      "purposes": [
+       "nearby_discovery",
+       "crowd_intelligence"
+      ],
+      "crowd_contribution_active": true,
+      "updated_at": "2026-12-31T12:08:00.427769Z",
+      "adult_confirmed": true
+     }
+    },
+    "wishlist": [],
+    "footprints": [
+     {
+      "id": "0e93b447-d0b5-423c-8594-cb4cb858d3e3",
+      "destination_id": "904148f6-034d-4205-99e6-991157c9e452",
+      "visited_at": "2026-12-31T12:08:00.934482Z",
+      "location_verified": true,
+      "visibility": "community",
+      "experience_tags": [
+       "peaceful"
+      ],
+      "review": "edited",
+      "created_at": "2026-12-31T12:08:00.936115Z"
+     }
+    ],
+    "local_awareness_reports": [
+     {
+      "id": "ddb0f5df-d65b-4967-a599-730d04a30a83",
+      "category": "food",
+      "title": "TEST tip",
+      "body": "TEST body",
+      "location_label": "Cola",
+      "status": "published",
+      "created_at": "2026-12-31T12:08:00.756349Z"
+     }
+    ],
+    "crowd_alerts": [],
+    "notification_preferences": [
+     {
+      "push_enabled": true,
+      "crowd_alerts": true,
+      "community_activity": true,
+      "creator_updates": true,
+      "subscription_updates": true
+     }
+    ],
+    "notifications": [
+     {
+      "id": "6209268c-b9c3-4fab-83bc-8e082022fd1f",
+      "type": "crowd_alert",
+      "title": "T",
+      "created_at": "2026-12-31T12:08:01.025488Z",
+      "read_at": "2026-12-31T12:08:01.036354Z"
+     }
+    ],
+    "entitlements": [
+     {
+      "source": "subscription",
+      "status": "active",
+      "starts_at": "2026-12-31T12:07:01.084296Z",
+      "ends_at": "2027-01-30T12:08:01.084296Z"
+     }
+    ],
+    "purchases": [
+     {
+      "provider": "google_play",
+      "product_id": "rova_plus_monthly",
+      "kind": "subscription",
+      "state": "active",
+      "started_at": "2026-12-31T12:07:01.084296Z",
+      "expires_at": "2027-01-30T12:08:01.084296Z"
+     }
+    ],
+    "creator_applications": [],
+    "points_ledger": [],
+    "support_requests": [
+     {
+      "id": "487687fb-e43a-484e-b2d0-7ab26494ad4c",
+      "category": "account",
+      "subject": "TEST subject",
+      "created_at": "2026-12-31T12:08:01.059725Z",
+      "status": "open"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "method": "DELETE",
+  "route": "/local-awareness/{report_id}",
+  "note": "",
+  "status": 204,
+  "request": {
+   "url": "/api/v1/local-awareness/ddb0f5df-d65b-4967-a599-730d04a30a83",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "x-rova-mode": "live"
+  },
+  "response": null
+ },
+ {
+  "method": "POST",
+  "route": "/me/delete",
+  "note": "user with reward order",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me/delete",
+   "params": null,
+   "json": {
+    "confirm": "DELETE"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "deleted": true,
+   "subscription_notice": null
+  }
+ },
+ {
+  "method": "POST",
+  "route": "/me/delete",
+  "note": "user with footprints, media, subscription",
+  "status": 200,
+  "request": {
+   "url": "/api/v1/me/delete",
+   "params": null,
+   "json": {
+    "confirm": "DELETE"
+   }
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "deleted": true,
+   "subscription_notice": "Your Google Play subscription is still active. Cancel it in Google Play to stop future charges."
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/healthz",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/healthz",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "status": "ok"
+  }
+ },
+ {
+  "method": "GET",
+  "route": "/readyz",
+  "note": "",
+  "status": 200,
+  "request": {
+   "url": "/readyz",
+   "params": null,
+   "json": null
+  },
+  "headers": {
+   "content-type": "application/json",
+   "x-rova-mode": "live"
+  },
+  "response": {
+   "status": "ready",
+   "migration": "0013",
+   "mode": "live"
+  }
+ }
+]

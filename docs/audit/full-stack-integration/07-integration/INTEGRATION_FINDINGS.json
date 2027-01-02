@@ -1,0 +1,145 @@
+{
+ "agent": "G",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "findings": [
+  {
+   "id": "FINDING-3502",
+   "title": "A chosen area is searched as a circle around its reference point, not as the area: 'South Goa' returns North Goa places and none of its southern beaches",
+   "affectedFeature": [
+    "FEAT-2001",
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-010",
+    "FEAT-009"
+   ],
+   "affectedJourney": [
+    "S17-02",
+    "S17-12",
+    "JOURNEY-2002",
+    "JOURNEY-2012",
+    "JOURNEY-2040"
+   ],
+   "layer": [
+    "backend-api",
+    "backend-service",
+    "contract",
+    "android-logic"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/discovery/service.py",
+    "backend/app/domains/engagement/router.py",
+    "backend/app/domains/discovery/local_awareness.py",
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CommonMappers.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/router.py",
+     "start": 57,
+     "end": 66
+    },
+    {
+     "path": "backend/app/domains/discovery/router.py",
+     "start": 77,
+     "end": 110
+    },
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 472,
+     "end": 478
+    },
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 393,
+     "end": 397
+    },
+    {
+     "path": "backend/app/domains/discovery/local_awareness.py",
+     "start": 160,
+     "end": 173
+    },
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CommonMappers.kt",
+     "start": 195,
+     "end": 206
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+     "start": 91,
+     "end": 103
+    }
+   ],
+   "symbol": [
+    "_resolve_origin",
+    "explore",
+    "place_center",
+    "community_footprints",
+    "get_local_awareness",
+    "AreaQuery.withPlace",
+    "AreaQuery.pointOnly"
+   ],
+   "expectedBehaviour": "After a user without location permission picks an area, every tab shows places inside that area.",
+   "observedBehaviour": "GET /explore?place_id= resolves the place to its point (service.place_center) and applies the default 25 km radius (router.py:57-66, 110). TEST-3510 (demo fixture), area 'South Goa' picked through GET /search?type=place exactly as the area picker does: origin 15.338,73.993; 20 'discover' items of which 2 are tagged place 'North Goa' (CKF Beach, Agassaim Beach); 'nearby_favourites' empty (insufficient_community_signal) although 6 favourites exist around Palolem, Agonda and Cola in South Goa, about 35 km from that point. GET /footprints/community?place_id= uses the same point and radius (engagement/router.py:393-397), GET /local-awareness?place_id= filters by the place boundary (local_awareness.py:168-170), and Android's Quiet Nearby, when it has no hero, sends the area's point as lat/lon with the server default 15 km (CommonMappers.kt:202-206). The same area therefore has three different scopes.",
+   "rootCause": "Place selection is implemented as 'point plus radius' in explore and community footprints even though places carry boundaries and Local Awareness already uses them.",
+   "userImpact": "Users who deny location depend entirely on a chosen area. For a district they see places from a neighbouring district, miss the best-known places in the one they chose, and get no hero card in Quiet Nearby.",
+   "technicalImpact": "Inconsistent geographic scoping across endpoints; results depend on where the place's reference point happens to sit.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-3510",
+    "TEST-3513",
+    "FINDING-2004",
+    "FINDING-500",
+    "FINDING-3002"
+   ],
+   "recommendedResolution": "Backend: when place_id has a boundary, filter explore and community footprints with ST_Covers on the boundary (as Local Awareness does) and order by distance from the point; keep the radius fallback for places without a boundary. Add an optional place_id to GET /quiet-nearby (additive) so Android can send the area instead of its point.",
+   "alternativeResolution": "Derive the radius from the boundary's extent (keeps the circle, still crosses borders).",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "explore?place_id=<district with boundary> returns only destinations inside the boundary",
+    "Same place_id gives the same destination set in explore, community footprints and quiet-nearby"
+   ],
+   "acceptanceCriteria": [
+    "Demo: 'South Goa' explore lists no North Goa destination and includes Palolem/Agonda/Cola"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "G",
+     "change": "created",
+     "reason": "Phase 3 trace of S17-02 / S17-12 (runtime)"
+    }
+   ]
+  }
+ ],
+ "crowdFindingsIn": "docs/audit/full-stack-integration/10-crowd-intelligence/CROWD_FINDINGS.json (FINDING-3500, FINDING-3501, FINDING-3503)",
+ "referencedFindings": {
+  "note": "Findings from other agents that the end-to-end traces reproduced or depend on. They are referenced, not duplicated. The journey where each one breaks the chain is in END_TO_END_JOURNEYS.md and INTEGRATION_TRACE_MATRIX.json.",
+  "reproducedAtRuntimeByG": {
+   "FINDING-1000": "TEST-3511: newcomer with 101 saves; GET /wishlist?limit=100 page 1 = 100 items, page 2 = HTTP 500. OfflineFirstWishlistRepository.fetchAll (lines 210-228) returns the failure, so pullChanges applies nothing: a full sync on a new device installs none of the user's saves.",
+   "FINDING-1004": "TEST-3502: Est Beach (rova_contributor_sample, low) returned as verified_quieter against Obs Beach (authorized_source, moderate).",
+   "FINDING-1012": "TEST-3514: 'beach' search, 4 of 20 page-2 results repeat page 1 (demo fixture).",
+   "FINDING-1019": "TEST-3507: reusing a spent refresh token returns refresh_token_reused and the new access token then returns session_revoked.",
+   "FINDING-2500": "TEST-3502/3510: alternatives carry no photo attribution; one Quiet Nearby load made 9 requests (synthetic) and 11 requests (demo).",
+   "FINDING-1006": "TEST-3502: OSM-style hours stored with hours_verified_at produce 'Open now (verified hours)'.",
+   "FINDING-1015": "TEST-3500: GET /api/v1/users/{id} and /api/v1/posts return 404; PATCH /me has no photo or bio.",
+   "FINDING-1025": "TEST-3500: GET /api/v1/local-experiences returns 404.",
+   "FINDING-1024": "TEST-3510: a non-creator has no referral code; the backend accepts a creator code from a newcomer (201) but Android has no screen to enter it (FINDING-2002).",
+   "FINDING-516": "TEST-3504: GET /wishlist items carry a crowd object (2 of 2) that Android discards."
+  }
+ }
+}

@@ -1,0 +1,617 @@
+{
+ "agent": "K",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "generator": "TMP/K/model.py",
+ "counts": {
+  "featureRows": {
+   "value": 41,
+   "formula": "len(features) + len(notPresentOrExcluded)",
+   "source": "04-product/MASTER_FEATURE_INVENTORY.json"
+  },
+  "discoveredFeatures": {
+   "value": 37,
+   "formula": "rows with presence != NOT_PRESENT",
+   "source": "04-product/MASTER_FEATURE_INVENTORY.json"
+  },
+  "presence_PRESENT": {
+   "value": 30,
+   "formula": "presence == PRESENT",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "presence_PARTIAL": {
+   "value": 5,
+   "formula": "presence == PARTIAL",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "presence_DECLARED_ONLY": {
+   "value": 2,
+   "formula": "presence == DECLARED_ONLY",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "presence_NOT_PRESENT": {
+   "value": 4,
+   "formula": "presence == NOT_PRESENT",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchFeatures": {
+   "value": 35,
+   "formula": "launchScope == LAUNCH",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "deferredFeatures": {
+   "value": 1,
+   "formula": "launchScope == DEFERRED (Hidden Gems)",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "debugFeatures": {
+   "value": 1,
+   "formula": "launchScope == NOT_APPLICABLE",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "excludedOrUnknownScope": {
+   "value": 4,
+   "formula": "launchScope in EXCLUDED, UNKNOWN",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "screens": {
+   "value": 59,
+   "formula": "rows '| SCREEN-nnn' (route destinations plus sheets/dialogs)",
+   "source": "01-frontend/SCREEN_INVENTORY.md"
+  },
+  "routeScreens": {
+   "value": 44,
+   "formula": "SCREEN ids < 500",
+   "source": "01-frontend/SCREEN_INVENTORY.md"
+  },
+  "sheetsDialogs": {
+   "value": 15,
+   "formula": "SCREEN ids >= 500",
+   "source": "01-frontend/SCREEN_INVENTORY.md"
+  },
+  "unregisteredRoutes": {
+   "value": 3,
+   "formula": "SCREEN-025, 043, 044 (Reachability section)",
+   "source": "01-frontend/SCREEN_INVENTORY.md"
+  },
+  "userInteractions": {
+   "value": 78,
+   "formula": "table rows excluding header and separator rows",
+   "source": "01-frontend/USER_INTERACTIONS.md"
+  },
+  "applicationRoutes": {
+   "value": 115,
+   "formula": "summary.applicationRoutes",
+   "source": "02-backend/API_INVENTORY.json"
+  },
+  "frameworkRoutes": {
+   "value": 3,
+   "formula": "summary.frameworkRoutes",
+   "source": "02-backend/API_INVENTORY.json"
+  },
+  "adminRoutes": {
+   "value": 32,
+   "formula": "summary.adminOrReviewer",
+   "source": "02-backend/API_INVENTORY.json"
+  },
+  "androidOperations": {
+   "value": 78,
+   "formula": "summary.retrofitOperations",
+   "source": "01-frontend/API_REQUIREMENTS.json"
+  },
+  "androidOperationsReached": {
+   "value": 65,
+   "formula": "summary.reachedByProductionUiOrBackground",
+   "source": "01-frontend/API_REQUIREMENTS.json"
+  },
+  "androidOperationsUnreached": {
+   "value": 13,
+   "formula": "len(summary.declaredButNotReached) (missing frontend integrations)",
+   "source": "01-frontend/API_REQUIREMENTS.json"
+  },
+  "backendRoutesWithoutAndroidMethod": {
+   "value": 37,
+   "formula": "applicationRoutes - androidOperations (all intentional, UNUSED_ENDPOINTS.md section 1)",
+   "source": "02-backend + 01-frontend"
+  },
+  "androidCallsWithoutRoute": {
+   "value": 0,
+   "formula": "endpoints with no backend route",
+   "source": "05-contracts/MISSING_ENDPOINTS.md section 1 / API_COMPATIBILITY_MATRIX.json"
+  },
+  "dataNeedsWithoutOperation": {
+   "value": 8,
+   "formula": "rows of MISSING_ENDPOINTS.md section 2",
+   "source": "05-contracts/MISSING_ENDPOINTS.md"
+  },
+  "dataNeedsWithoutOperationNonDeferred": {
+   "value": 7,
+   "formula": "section 2 rows not marked DEFERRED",
+   "source": "05-contracts/MISSING_ENDPOINTS.md"
+  },
+  "endpointsCompared": {
+   "value": 78,
+   "formula": "len(endpoints)",
+   "source": "05-contracts/API_COMPATIBILITY_MATRIX.json"
+  },
+  "endpoints_COMPATIBLE": {
+   "value": 48,
+   "formula": "endpoints.status == COMPATIBLE",
+   "source": "05-contracts/API_COMPATIBILITY_MATRIX.json"
+  },
+  "endpoints_COMPATIBLE_WITH_SEMANTIC_ISSUES": {
+   "value": 26,
+   "formula": "endpoints.status == COMPATIBLE_WITH_SEMANTIC_ISSUES",
+   "source": "05-contracts/API_COMPATIBILITY_MATRIX.json"
+  },
+  "endpoints_COMPATIBLE_PAGE_1_ONLY": {
+   "value": 4,
+   "formula": "endpoints.status == COMPATIBLE_PAGE_1_ONLY",
+   "source": "05-contracts/API_COMPATIBILITY_MATRIX.json"
+  },
+  "endpoints_INCOMPATIBLE": {
+   "value": 0,
+   "formula": "endpoints.status == INCOMPATIBLE",
+   "source": "05-contracts/API_COMPATIBILITY_MATRIX.json"
+  },
+  "fieldRecords": {
+   "value": 705,
+   "formula": "len(fields)",
+   "source": "05-contracts/API_COMPATIBILITY_MATRIX.json"
+  },
+  "fieldSemanticMismatch": {
+   "value": 19,
+   "formula": "fields.status == SEMANTIC_MISMATCH",
+   "source": "05-contracts/API_COMPATIBILITY_MATRIX.json"
+  },
+  "fieldStructuralMismatch": {
+   "value": 0,
+   "formula": "fields.status == STRUCTURAL_MISMATCH",
+   "source": "05-contracts/API_COMPATIBILITY_MATRIX.json"
+  },
+  "contractMismatchRecords": {
+   "value": 11,
+   "formula": "len(mismatches)",
+   "source": "05-contracts/FIELD_LEVEL_MISMATCHES.json"
+  },
+  "launchOps": {
+   "value": 77,
+   "formula": "compared operations minus Hidden Gems operation",
+   "source": "05-contracts/API_COMPATIBILITY_MATRIX.json"
+  },
+  "launchOpsFullyCompatible": {
+   "value": 47,
+   "formula": "launch operations with status COMPATIBLE",
+   "source": "05-contracts/API_COMPATIBILITY_MATRIX.json"
+  },
+  "dbSchemaGaps": {
+   "value": 4,
+   "formula": "canonical findings: FINDING-1502, FINDING-1503, FINDING-1504, FINDING-1505",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "absentPersistence": {
+   "value": 4,
+   "formula": "rows of 'Not persisted or absent' table (profiles/posts, Local Experiences, search history, travel intent)",
+   "source": "03-database/FEATURE_PERSISTENCE_MATRIX.md"
+  },
+  "persistenceDefects": {
+   "value": 3,
+   "formula": "saved user data lost or not restored: FINDING-518, FINDING-532, FINDING-4516",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "productionScreensFromMockData": {
+   "value": 0,
+   "formula": "no production screen filled from sample data",
+   "source": "01-frontend/MOCK_AND_PLACEHOLDER_AUDIT.md (Result)"
+  },
+  "productionPlaceholders": {
+   "value": 10,
+   "formula": "rows of 'Placeholders and interim values in production code'",
+   "source": "01-frontend/MOCK_AND_PLACEHOLDER_AUDIT.md"
+  },
+  "contentDependencies": {
+   "value": 21,
+   "formula": "DEP-3000..3020",
+   "source": "06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md"
+  },
+  "contentMissingFreshLive": {
+   "value": 17,
+   "formula": "DEP-3000..3016",
+   "source": "06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md"
+  },
+  "contentMissingAfterRestore": {
+   "value": 15,
+   "formula": "17 - DEP-3000, DEP-3001",
+   "source": "06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md"
+  },
+  "contentPresentFresh": {
+   "value": 2,
+   "formula": "DEP-3018, 3019",
+   "source": "06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md"
+  },
+  "contentAvailableAfterRestore": {
+   "value": 5,
+   "formula": "DEP-3000, 3001, 3018, 3019, 3020",
+   "source": "06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md"
+  },
+  "contentLaunchDenominator": {
+   "value": 20,
+   "formula": "21 - DEP-3017 (Hidden Gems, deferred)",
+   "source": "06-data-readiness/CONTENT_DEPENDENCY_MATRIX.md"
+  },
+  "emptyContentSections": {
+   "value": 10,
+   "formula": "content sections empty to the first user after catalogue restore",
+   "source": "06-data-readiness/EMPTY_EXPERIENCE_AUDIT.md"
+  },
+  "paidApiRisks": {
+   "value": 5,
+   "formula": "rows of section 4 'Paid-API consumption risks' (1010, 1011, 524, 4002, 4001)",
+   "source": "08-performance/PAID_API_CONSUMPTION_AUDIT.md"
+  },
+  "authIssues": {
+   "value": 11,
+   "formula": "canonical findings: FINDING-509, FINDING-1018, FINDING-1011, FINDING-1019, FINDING-2504, FINDING-2507, FINDING-4502, FINDING-4503, FINDING-4504, FINDING-4507, FINDING-4514 (AUTHENTICATION_AUDIT.md section 1)",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "journeysTotal": {
+   "value": 45,
+   "formula": "len(journeys) + len(additionalJourneys)",
+   "source": "07-integration/INTEGRATION_TRACE_MATRIX.json"
+  },
+  "journeys17": {
+   "value": 24,
+   "formula": "len(journeys)",
+   "source": "07-integration/INTEGRATION_TRACE_MATRIX.json"
+  },
+  "journeysFullyRuntimeVerified": {
+   "value": 0,
+   "formula": "no journey verified end to end (TEST-3516 BLOCKED)",
+   "source": "07-integration/INTEGRATION_TRACE_MATRIX.json"
+  },
+  "j17ServerAndNetwork": {
+   "value": 12,
+   "formula": "verification.overall",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "j17ServerOnly": {
+   "value": 8,
+   "formula": "verification.overall",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "j17AbsenceConfirmed": {
+   "value": 2,
+   "formula": "verification.overall",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "j17StaticOnly": {
+   "value": 2,
+   "formula": "verification.overall",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "jAddPartialRuntime": {
+   "value": 14,
+   "formula": "additionalJourneys with 'runtime' in tracedByG",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "jAddStaticOnly": {
+   "value": 7,
+   "formula": "other additionalJourneys (static reading only)",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "journeysPartialRuntime": {
+   "value": 34,
+   "formula": "j17ServerAndNetwork + j17ServerOnly + jAddPartialRuntime",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "journeysStaticOnly": {
+   "value": 9,
+   "formula": "j17StaticOnly + jAddStaticOnly",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "journeysDeviceBlocked": {
+   "value": 24,
+   "formula": "all section-17 journeys have device steps BLOCKED (TEST-3516)",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "outcome_BROKEN": {
+   "value": 1,
+   "formula": "journeys.outcome == BROKEN",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "outcome_DEFERRED": {
+   "value": 1,
+   "formula": "journeys.outcome == DEFERRED",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "outcome_NOT DETERMINED": {
+   "value": 1,
+   "formula": "journeys.outcome == NOT DETERMINED",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "outcome_NOT PRESENT": {
+   "value": 2,
+   "formula": "journeys.outcome == NOT PRESENT",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "outcome_WORKS": {
+   "value": 2,
+   "formula": "journeys.outcome == WORKS",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "outcome_WORKS WITH DEFECTS": {
+   "value": 17,
+   "formula": "journeys.outcome == WORKS WITH DEFECTS",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "launchJourneys17": {
+   "value": 21,
+   "formula": "journeys with launchScope LAUNCH",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "launchJourneys17ServerAndNetwork": {
+   "value": 12,
+   "formula": "launch journeys with server + Android network runtime",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "launchJourneys17Works": {
+   "value": 2,
+   "formula": "launch journeys outcome WORKS (partial runtime)",
+   "source": "INTEGRATION_TRACE_MATRIX.json"
+  },
+  "testRecords": {
+   "value": 146,
+   "formula": "len(tests) (includes J TEST-5500..5503 and K TEST-6500, added by K)",
+   "source": "11-testing/TEST_RESULTS.json"
+  },
+  "testsExecuted": {
+   "value": 123,
+   "formula": "PASS + FAIL",
+   "source": "11-testing/TEST_RESULTS.json"
+  },
+  "tests_PASS": {
+   "value": 76,
+   "formula": "status == PASS",
+   "source": "11-testing/TEST_RESULTS.json"
+  },
+  "tests_FAIL": {
+   "value": 47,
+   "formula": "status == FAIL",
+   "source": "11-testing/TEST_RESULTS.json"
+  },
+  "tests_BLOCKED": {
+   "value": 17,
+   "formula": "status == BLOCKED",
+   "source": "11-testing/TEST_RESULTS.json"
+  },
+  "tests_NOT_EXECUTED": {
+   "value": 6,
+   "formula": "status == NOT EXECUTED",
+   "source": "11-testing/TEST_RESULTS.json"
+  },
+  "findings_inputRecords": {
+   "value": 149,
+   "formula": "MASTER_FINDINGS.json counts.inputRecords",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "findings_canonical": {
+   "value": 130,
+   "formula": "MASTER_FINDINGS.json counts.canonical",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "findings_duplicatesMerged": {
+   "value": 19,
+   "formula": "MASTER_FINDINGS.json counts.duplicatesMerged",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "findings_rejected": {
+   "value": 0,
+   "formula": "MASTER_FINDINGS.json counts.rejected",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "findings_unresolved": {
+   "value": 0,
+   "formula": "MASTER_FINDINGS.json counts.unresolved",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "findings_P0": {
+   "value": 0,
+   "formula": "MASTER_FINDINGS.json counts.P0",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "findings_P1": {
+   "value": 22,
+   "formula": "MASTER_FINDINGS.json counts.P1",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "findings_P2": {
+   "value": 60,
+   "formula": "MASTER_FINDINGS.json counts.P2",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "findings_P3": {
+   "value": 48,
+   "formula": "MASTER_FINDINGS.json counts.P3",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "findings_independentlyReviewed": {
+   "value": 56,
+   "formula": "MASTER_FINDINGS.json counts.independentlyReviewed",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "ownerFindingRecords": {
+   "value": 147,
+   "formula": "sum of len(findings) over the 10 owner files",
+   "source": "01..10 *_FINDINGS.json"
+  },
+  "reviewerOnlyFindings": {
+   "value": 2,
+   "formula": "FINDING-5501, FINDING-5502",
+   "source": "12-review/DISPUTED_FINDINGS.json"
+  },
+  "blocksLaunch_true": {
+   "value": 17,
+   "formula": "canonical blocksLaunch == true",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "blocksLaunch_unknown": {
+   "value": 40,
+   "formula": "canonical blocksLaunch == unknown",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "blocksSeeding_true": {
+   "value": 8,
+   "formula": "canonical blocksSeeding == true",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "blocksSeeding_unknown": {
+   "value": 3,
+   "formula": "canonical blocksSeeding == unknown",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "blocksIntegration_true": {
+   "value": 6,
+   "formula": "canonical blocksIntegration == true",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "blocksIntegration_unknown": {
+   "value": 4,
+   "formula": "canonical blocksIntegration == unknown",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "blocksLaunch_true_P1": {
+   "value": 16,
+   "formula": "canonical P1 with blocksLaunch true",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "blocksLaunch_true_P2": {
+   "value": 1,
+   "formula": "canonical P2 with blocksLaunch true",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "P1_blocksLaunch_unknown": {
+   "value": 6,
+   "formula": "canonical P1 with blocksLaunch UNKNOWN",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "P1_blocksLaunch_false": {
+   "value": 0,
+   "formula": "canonical P1 with blocksLaunch false",
+   "source": "MASTER_FINDINGS.json"
+  },
+  "launchOverall_FULLY INTEGRATED AND VERIFIED": {
+   "value": 0,
+   "formula": "launch features with overallIntegrationStatus == FULLY INTEGRATED AND VERIFIED",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchOverall_IMPLEMENTED BUT UNVERIFIED": {
+   "value": 4,
+   "formula": "launch features with overallIntegrationStatus == IMPLEMENTED BUT UNVERIFIED",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchOverall_PARTIALLY INTEGRATED": {
+   "value": 14,
+   "formula": "launch features with overallIntegrationStatus == PARTIALLY INTEGRATED",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchOverall_BROKEN INTEGRATION": {
+   "value": 7,
+   "formula": "launch features with overallIntegrationStatus == BROKEN INTEGRATION",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchOverall_BACKEND MISSING": {
+   "value": 0,
+   "formula": "launch features with overallIntegrationStatus == BACKEND MISSING",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchOverall_FRONTEND MISSING": {
+   "value": 5,
+   "formula": "launch features with overallIntegrationStatus == FRONTEND MISSING",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchOverall_DATABASE SUPPORT MISSING": {
+   "value": 0,
+   "formula": "launch features with overallIntegrationStatus == DATABASE SUPPORT MISSING",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchOverall_CONTENT MISSING": {
+   "value": 1,
+   "formula": "launch features with overallIntegrationStatus == CONTENT MISSING",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchOverall_MOCK DATA ONLY": {
+   "value": 0,
+   "formula": "launch features with overallIntegrationStatus == MOCK DATA ONLY",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchOverall_EXTERNAL DEPENDENCY BLOCKED": {
+   "value": 4,
+   "formula": "launch features with overallIntegrationStatus == EXTERNAL DEPENDENCY BLOCKED",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchOverall_UNKNOWN": {
+   "value": 0,
+   "formula": "launch features with overallIntegrationStatus == UNKNOWN",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "cov_frontend_num": {
+   "value": 7,
+   "formula": "launch features with UI and logic IMPLEMENTED and API client IMPLEMENTED or NOT_APPLICABLE",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "cov_frontend_den": {
+   "value": 35,
+   "formula": "launch features with androidUiStatus != NOT_APPLICABLE",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "cov_backend_num": {
+   "value": 18,
+   "formula": "launch features with backend endpoint and logic IMPLEMENTED",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "cov_backend_den": {
+   "value": 32,
+   "formula": "launch features with backendEndpointStatus != NOT_APPLICABLE",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "cov_db_num": {
+   "value": 29,
+   "formula": "launch features with databaseSupportStatus IMPLEMENTED",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "cov_db_den": {
+   "value": 30,
+   "formula": "launch features with databaseSupportStatus != NOT_APPLICABLE",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "connectedInCode": {
+   "value": 3,
+   "formula": "launch features with all six Android/backend/DB component statuses IMPLEMENTED (code, not runtime verified): FEAT-007, FEAT-2007, FEAT-2015",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "wiredAllLayers": {
+   "value": 26,
+   "formula": "launch features where none of the six Android/backend/DB statuses is MISSING or NOT_APPLICABLE: FEAT-001, FEAT-003, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-008, FEAT-009, FEAT-010, FEAT-012, FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-020, FEAT-021, FEAT-2000, FEAT-2001, FEAT-2003, FEAT-2004, FEAT-2005, FEAT-2007, FEAT-2015, FEAT-2017, FEAT-2018",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchBackendMissing": {
+   "value": 1,
+   "formula": "launch features with a backend status MISSING",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "uiOnly": {
+   "value": 4,
+   "formula": "launch features with Android UI present and business logic MISSING: FEAT-013, FEAT-019, FEAT-2006, FEAT-2014",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "launchFeaturesWithRepoTests": {
+   "value": 34,
+   "formula": "launch features with at least one repository test module or file mapped",
+   "source": "MASTER_FEATURE_MATRIX.json"
+  },
+  "androidTestAnnotations": {
+   "value": 796,
+   "formula": "@Test under src/test, src/testDebug, src/testDemo of android/app, core/*, feature/*",
+   "source": "repository source at snapshot"
+  }
+ }
+}

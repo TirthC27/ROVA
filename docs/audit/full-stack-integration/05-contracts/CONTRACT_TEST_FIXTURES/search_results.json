@@ -1,0 +1,17 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/search",
+ "note": "",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "4e719b0f69f14a3aa5ebab4e2b952568"
+ },
+ "body": {
+  "query": "goa",
+  "items": [],
+  "next_cursor": null,
+  "attributions": []
+ }
+}

@@ -1,0 +1,51 @@
+alembic downgrade base rc= 0
+alembic upgrade 0003 rc= 0
+alembic upgrade 0007 rc= 0
+0004: old location_contribution rows after upgrade = 0
+alembic upgrade head rc= 0
+0008: destination_osm_refs backfilled = 1
+0010: synthetic country places left = 0
+data preserved: footprints = 1 destinations = 1
+new column defaults: {'boundary_type': 'none', 'crowd_contribution_eligible': True}
+alembic check rc= 0
+downgrade base with one destination present:
+alembic downgrade base rc= 1
+/sql/elements.py", line 534, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1714, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1868, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1996, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self.dialect.do_execute(
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 671, in execute
+    await_(self._prepare_and_execute(operation, parameters))
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 171, in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 209, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 633, in _prepare_and_execute
+    self._handle_exception(error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 583, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 862, in _handle_exception
+    super()._handle_exception(error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py", line 430, in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 855, in _handle_exception_no_connection
+    raise translated_error from error
+sqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.ForeignKeyViolationError) update or delete on table "destination_categories" violates foreign key constraint "fk_destinations_category_destination_categories" on table "destinations"
+[SQL: DELETE FROM destination_categories]
+(Background on this error at: https://sqlalche.me/e/21/gkpj)
+

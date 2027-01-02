@@ -1,0 +1,1025 @@
+{
+ "POST /api/v1/auth/google": {
+  "consumer": "DefaultSessionRepository.signInWithGoogle",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-003"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "401 token codes -> 'rejected'; 503 google_sign_in_not_configured -> NOT_CONFIGURED",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/auth/refresh": {
+  "consumer": "DefaultSessionRepository.rotate (single flight)",
+  "uiReached": true,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "60 s before access expiry, or on 401 token_expired",
+  "pagination": "none",
+  "clientErrorHandling": "401/403/400/422 end the session; other failures keep it",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/auth/demo": {
+  "consumer": "DefaultSessionRepository.signInWithDemoAccount (demo flavour only)",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-003"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/environment": {
+  "consumer": "NetworkEnvironmentRepository.refresh, ServerDemoAccountDirectory (demo)",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-001"
+  ],
+  "cacheExpectation": "in memory only",
+  "refreshTrigger": "app shell start",
+  "pagination": "none",
+  "clientErrorHandling": "ignored by the shell",
+  "imageRequirements": "none",
+  "notes": "simulated_data is collected into showDemoRibbon but no ribbon is rendered"
+ },
+ "POST /api/v1/media": {
+  "consumer": "ContributionUpload.upload",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-015",
+   "SCREEN-500"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "bypasses safeApiCall: any failure shows one generic 'Upload failed' text",
+  "imageRequirements": "JPEG/PNG/WebP <= 10 MB, raw bytes (no client resize or metadata strip)",
+  "notes": ""
+ },
+ "GET /api/v1/media/{media_id}": {
+  "consumer": "declared only; images are loaded by Coil from photo_url",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "Coil sends no bearer token"
+ },
+ "POST /api/v1/auth/logout": {
+  "consumer": "DefaultSessionRepository.logout",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-026",
+   "SCREEN-032"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "ignored; local session is cleared regardless (10 s limit)",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/me/location-authorization": {
+  "consumer": "VenuePresenceController.setup / PresenceEngine authorization",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-033"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "Privacy screen open; presence engine runs",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "PUT /api/v1/me/location-authorization": {
+  "consumer": "ProfileRepository.setConsent(LOCATION_CONTRIBUTION), ConsentWithdrawals, VenuePresenceController.authorize",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-033",
+   "SCREEN-508"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "user consent change only",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "never called on an OS location-permission change"
+ },
+ "GET /api/v1/me": {
+  "consumer": "NetworkProfileRepository.refreshProfile",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-001",
+   "SCREEN-026",
+   "SCREEN-033",
+   "SCREEN-003"
+  ],
+  "cacheExpectation": "profile/me (read-through + observed)",
+  "refreshTrigger": "start gate, profile, privacy, post-tip",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "PATCH /api/v1/me": {
+  "consumer": "updateDisplayName / completeOnboarding",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-004",
+   "SCREEN-027",
+   "SCREEN-006"
+  ],
+  "cacheExpectation": "result replaces profile/me",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/me/preferences": {
+  "consumer": "ProfileRepository.accountPreferences",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "no caller: server theme/appearance is never applied"
+ },
+ "PATCH /api/v1/me/preferences": {
+  "consumer": "ProfileRepository.syncPreferences",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-032"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "theme/appearance change in Settings",
+  "pagination": "none",
+  "clientErrorHandling": "ignored (5 s limit)",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "PUT /api/v1/me/consents/{purpose}": {
+  "consumer": "ProfileRepository.setConsent",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-033",
+   "SCREEN-500",
+   "SCREEN-015"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "policy_version is the placeholder 'pending-b13' on grant"
+ },
+ "GET /api/v1/me/export": {
+  "consumer": "ProfileRepository.exportData",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-033"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "shared as a file through an Android share intent"
+ },
+ "POST /api/v1/me/delete": {
+  "consumer": "ProfileRepository.deleteAccount",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-033",
+   "SCREEN-509"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "OFFLINE or DELETE_FAILED message",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/explore": {
+  "consumer": "NetworkExploreRepository.explore (ExploreViewModel and QuietNearbyViewModel call it separately)",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-007",
+   "SCREEN-008"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx); key explore/{place|device}; origin and distances stripped for device",
+  "refreshTrigger": "VM creation, area change, pull to refresh",
+  "pagination": "none",
+  "clientErrorHandling": "location_required -> area prompt",
+  "imageRequirements": "primary_photo thumbnail/url with attribution",
+  "notes": "Explore renders only place_id/place name from the response; section items are rendered only on Quiet Nearby (nearby_favourites). 'discover' items are never rendered. lat/lon/place_id sent; radius_m and limit never sent"
+ },
+ "GET /api/v1/explore/hidden-gems": {
+  "consumer": "NetworkHiddenGemsRepository.hiddenGems (Explore hero + Hidden Gems stack)",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-007",
+   "SCREEN-017"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx); first page per area",
+  "refreshTrigger": "Explore load (Plus users), Hidden Gems open",
+  "pagination": "cursor; next page when <= 2 cards remain",
+  "clientErrorHandling": "403 plus_required locks and drops cache",
+  "imageRequirements": "credited photo required",
+  "notes": "FEAT-011 deferred; limit=50 requested even for the single hero card"
+ },
+ "GET /api/v1/destinations": {
+  "consumer": "DestinationRepository.nearby (MapDiscovery 12 km, LeaveFootprint 2 km)",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-020",
+   "SCREEN-015"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "first page only (limit 50)",
+  "clientErrorHandling": "MapDiscovery ignores failures",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/destinations/{destination_id}/boundary": {
+  "consumer": "declared only",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/destinations/{destination_id}": {
+  "consumer": "DestinationRepository.observeDestination/refresh, HiddenGemsRepository.hiddenGem",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-018",
+   "SCREEN-008",
+   "SCREEN-019",
+   "SCREEN-020",
+   "SCREEN-015"
+  ],
+  "cacheExpectation": "destination/{id}; observeDestination emits the cached copy first; .first() callers do not refresh when cached",
+  "refreshTrigger": "screen open; Quiet Nearby photo enrichment",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "photos[] with attribution; hero pager loads photo.url (original), cards use thumbnail_url",
+  "notes": ""
+ },
+ "GET /api/v1/search": {
+  "consumer": "NetworkSearchRepository.search",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-010"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx); first page, hashed query key",
+  "refreshTrigger": "300 ms debounce, >= 2 chars",
+  "pagination": "cursor; auto load more",
+  "clientErrorHandling": "no retry control",
+  "imageRequirements": "none",
+  "notes": "q capped at 100 chars client side; lat/lon never sent"
+ },
+ "GET /api/v1/local-awareness": {
+  "consumer": "NetworkLocalAwarenessRepository.feed",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-011"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx); per area+category",
+  "refreshTrigger": "VM creation, category change, retry (no pull to refresh)",
+  "pagination": "cursor (limit 50)",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "photo_url, sticker_id",
+  "notes": ""
+ },
+ "POST /api/v1/local-awareness": {
+  "consumer": "LocalAwarenessRepository.post",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-500"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "consent_required, location_not_verified, 429, offline",
+  "imageRequirements": "none",
+  "notes": "Idempotency-Key; subject lat/lon = author's current fix; accuracy <= 500 m"
+ },
+ "PUT /api/v1/local-awareness/{report_id}/vote": {
+  "consumer": "vote",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-011",
+   "SCREEN-012"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "optimistic with rollback",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "DELETE /api/v1/local-awareness/{report_id}/vote": {
+  "consumer": "removeVote",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-011",
+   "SCREEN-012"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "optimistic with rollback",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/local-awareness/{report_id}/flags": {
+  "consumer": "flag",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-012"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "DELETE /api/v1/local-awareness/{report_id}": {
+  "consumer": "delete",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-012"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/geofences": {
+  "consumer": "PresenceEngine boundary download",
+  "uiReached": true,
+  "screens": [],
+  "cacheExpectation": "on-device cell files with ETag (if-none-match)",
+  "refreshTrigger": "presence jobs (opt-in only)",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/crowds/presence": {
+  "consumer": "PresenceEngine.runUpload",
+  "uiReached": true,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "WorkManager (opt-in only)",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/crowds/presence": {
+  "consumer": "CrowdRepository.communityPresence",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-019"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "silently hidden",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/crowds/conditions": {
+  "consumer": "CrowdRepository.conditions (Crowd Insights, Map discovery) and requestCondition (fetch=demand)",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-019",
+   "SCREEN-020"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "sheet open (cache then demand); Map discovery every 300 s while STARTED (server default cache)",
+  "pagination": "none",
+  "clientErrorHandling": "silently keeps previous value",
+  "imageRequirements": "none",
+  "notes": "<=100 destination_id per call; bbox variant (conditionsIn) has no caller"
+ },
+ "GET /api/v1/crowds/typical-week": {
+  "consumer": "declared only",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "typical weekly pattern is never displayed"
+ },
+ "GET /api/v1/crowds/heatmap": {
+  "consumer": "CrowdRepository.heatmap (no caller)",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/crowds/predictions": {
+  "consumer": "CrowdRepository.forecast",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-019"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "403 plus_required -> locked; unavailable reason shown",
+  "imageRequirements": "none",
+  "notes": "Plus only; client gate and server check"
+ },
+ "GET /api/v1/quiet-nearby": {
+  "consumer": "CrowdRepository.quietNearby",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-008"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "first load, pull and retry use fetch=demand; area change and carousel pages use fetch=cache",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "primary_photo_url has no attribution, so the app fetches destination detail to get a credited photo",
+  "notes": "up to 3 calls per load (hero + 2 carousel pages)"
+ },
+ "GET /api/v1/crowd-alerts": {
+  "consumer": "CrowdRepository.observeAlertSubscriptions",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-008",
+   "SCREEN-031"
+  ],
+  "cacheExpectation": "crowd-alerts/list (cache first)",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/crowd-alerts": {
+  "consumer": "subscribeAlert(LOW)",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-008",
+   "SCREEN-503"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "consent_required banner",
+  "imageRequirements": "none",
+  "notes": "no push delivery exists on Android"
+ },
+ "DELETE /api/v1/crowd-alerts/{alert_id}": {
+  "consumer": "unsubscribeAlert",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-008",
+   "SCREEN-031",
+   "SCREEN-503"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/maps/regions": {
+  "consumer": "MapRegionRepository.regions",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-021"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+  "refreshTrigger": "300 ms debounce",
+  "pagination": "first page only",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/maps/regions/{region_id}": {
+  "consumer": "MapRegionRepository.region",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-022",
+   "SCREEN-020"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/maps/regions/{region_id}/manifest": {
+  "consumer": "ApiOfflineManifestSource.fetchManifest",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-022",
+   "SCREEN-009"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "signed URLs; never cached"
+ },
+ "GET /api/v1/maps/terrain/manifest": {
+  "consumer": "MapRegionRepository.terrainManifest (no caller)",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "3D terrain not implemented"
+ },
+ "GET /api/v1/maps/files/{token}": {
+  "consumer": "declared only; downloader requests asset.url directly",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/wishlist": {
+  "consumer": "OfflineFirstWishlistRepository.sync",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-029",
+   "SCREEN-026"
+  ],
+  "cacheExpectation": "Room wishlist_items + sync_token",
+  "refreshTrigger": "wishlist/profile open, local change, connectivity regained",
+  "pagination": "cursor, up to 50 pages",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "PUT /api/v1/wishlist/{destination_id}": {
+  "consumer": "replay of queued save",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-018",
+   "SCREEN-008",
+   "SCREEN-017"
+  ],
+  "cacheExpectation": "optimistic Room write + pending_mutations",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "DELETE /api/v1/wishlist/{destination_id}": {
+  "consumer": "replay of queued remove",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-029",
+   "SCREEN-018",
+   "SCREEN-008",
+   "SCREEN-017"
+  ],
+  "cacheExpectation": "optimistic Room write + pending_mutations",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/footprints": {
+  "consumer": "FootprintRepository.create",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-015"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "consent_required, validation, offline",
+  "imageRequirements": "none",
+  "notes": "Idempotency-Key; current fix with accuracy <= 200 m required; client also requires a photo or sticker"
+ },
+ "GET /api/v1/footprints": {
+  "consumer": "FootprintRepository.mine",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-028",
+   "SCREEN-026"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "cursor (limit 100); Profile shows a count only when there is no next page",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "PATCH /api/v1/footprints/{footprint_id}": {
+  "consumer": "update",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-028"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "DELETE /api/v1/footprints/{footprint_id}": {
+  "consumer": "delete",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-028"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/footprints/community": {
+  "consumer": "community",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-013"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+  "refreshTrigger": "VM creation, area or sort change (no pull to refresh)",
+  "pagination": "cursor (limit 100)",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "photo_url, sticker_id, destination.primary_photo fallback",
+  "notes": ""
+ },
+ "GET /api/v1/footprints/community/summary": {
+  "consumer": "communitySummary (no caller)",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/footprints/{footprint_id}/flags": {
+  "consumer": "declared only",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "community footprints cannot be reported from the app"
+ },
+ "PUT /api/v1/footprints/{footprint_id}/reactions/{kind}": {
+  "consumer": "react",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-013",
+   "SCREEN-014"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "optimistic with rollback",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "DELETE /api/v1/footprints/{footprint_id}/reactions/{kind}": {
+  "consumer": "removeReaction",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-013",
+   "SCREEN-014"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "optimistic with rollback",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/notifications": {
+  "consumer": "CachedNotificationRepository.inbox",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-030"
+  ],
+  "cacheExpectation": "Room notifications (first page offline, 90 days)",
+  "refreshTrigger": "screen open, retry",
+  "pagination": "cursor (limit 100)",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "data values must be JSON primitives; deep_link must match rova:// allow list"
+ },
+ "POST /api/v1/notifications/{notification_id}/read": {
+  "consumer": "markRead",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-030"
+  ],
+  "cacheExpectation": "queued locally on transient failure",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/notifications/read-all": {
+  "consumer": "markAllRead",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-030"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/notifications/preferences": {
+  "consumer": "preferences",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-031"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "PATCH /api/v1/notifications/preferences": {
+  "consumer": "updatePreferences",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-031"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "optimistic with rollback",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "PUT /api/v1/devices/push-token": {
+  "consumer": "registerPushToken (no caller)",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "no FCM SDK in the build"
+ },
+ "DELETE /api/v1/devices/push-token": {
+  "consumer": "unregisterPushToken (no caller)",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/support/contact": {
+  "consumer": "NetworkSupportRepository.contact",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-035"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "help_topics are rendered as non-interactive rows"
+ },
+ "POST /api/v1/support": {
+  "consumer": "submit",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-035"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "offline / rate limited / failed",
+  "imageRequirements": "none",
+  "notes": "Idempotency-Key"
+ },
+ "GET /api/v1/plans": {
+  "consumer": "NetworkPlansRepository",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-036",
+   "SCREEN-037",
+   "SCREEN-038",
+   "SCREEN-039"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/entitlements": {
+  "consumer": "DefaultPlusGate.refresh",
+  "uiReached": true,
+  "screens": [],
+  "cacheExpectation": "EntitlementsCache + signed offline proof",
+  "refreshTrigger": "sign-in, app foreground, expiry",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/entitlements/keys": {
+  "consumer": "DefaultPlusGate.keysFor",
+  "uiReached": true,
+  "screens": [],
+  "cacheExpectation": "24 h",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/billing/verify": {
+  "consumer": "PurchaseCoordinator",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-037",
+   "SCREEN-038"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "Idempotency-Key; unreachable in live builds (billing channel NONE)"
+ },
+ "GET /api/v1/creators/rewards/catalogue": {
+  "consumer": "RewardViewModel.load",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-016",
+   "SCREEN-502"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "401/409/422/413 custom English text",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/creators/rewards/orders": {
+  "consumer": "RewardViewModel.submit",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-502"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "retry with same key after unknown outcome",
+  "imageRequirements": "book pages: base64 JPEG <= 1800 px, total <= 16 MB",
+  "notes": ""
+ },
+ "GET /api/v1/creators/me": {
+  "consumer": "NetworkCreatorRepository.overview",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-040",
+   "SCREEN-041",
+   "SCREEN-042"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+  "refreshTrigger": "screen open and resume",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/creators/applications": {
+  "consumer": "apply",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-041"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "Idempotency-Key"
+ },
+ "GET /api/v1/creators/applications": {
+  "consumer": "applications (no UI caller)",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/creators/applications/{application_id}/withdraw": {
+  "consumer": "withdraw",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-040"
+  ],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "POST /api/v1/creators/referrals": {
+  "consumer": "applyReferralCode (no caller)",
+  "uiReached": false,
+  "screens": [],
+  "cacheExpectation": "network only; not cached",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": "no screen lets a new user enter a referral code"
+ },
+ "GET /api/v1/creators/referrals": {
+  "consumer": "referrals (dashboard)",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-042"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "none",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ },
+ "GET /api/v1/creators/rewards": {
+  "consumer": "wallet / rewards",
+  "uiReached": true,
+  "screens": [
+   "SCREEN-016",
+   "SCREEN-013",
+   "SCREEN-042"
+  ],
+  "cacheExpectation": "read-through DTO cache (network first, cached copy on Offline/429/5xx)",
+  "refreshTrigger": "on screen load or user action",
+  "pagination": "cursor (limit 100)",
+  "clientErrorHandling": "safeApiCall mapping",
+  "imageRequirements": "none",
+  "notes": ""
+ }
+}

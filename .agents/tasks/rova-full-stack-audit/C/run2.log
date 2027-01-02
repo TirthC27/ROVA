@@ -1,0 +1,40 @@
+up rc=0
+=== T9 account deletion retained free text
+{"probe": "account_delete_retained_free_text", "support_status": 201, "footprint_status": 201, "delete_status": 200, "support_rows_left_with_email_and_message": 1, "idempotency_rows_left": 1, "idempotency_body_has_review": 1}
+up rc=0
+=== T10 ORM vs migrations
+{
+ "ormTables": 67,
+ "constraints": [
+  {
+   "object": "public.footprints:ck_footprints_moderation",
+   "migrations": "CHECK (((moderation_status)::text = ANY (ARRAY[('visible'::character varying)::text, ('hidden_pending_review'::character varying)::text, ('removed'::character varying)::text])))",
+   "orm": "CHECK (((moderation_status)::text = ANY ((ARRAY['visible'::character varying, 'hidden_pending_review'::character varying, 'removed'::character varying])::text[])))"
+  },
+  {
+   "object": "public.local_awareness_reports:ck_local_awareness_reports_status",
+   "migrations": "CHECK (((status)::text = ANY (ARRAY[('published'::character varying)::text, ('hidden_pending_review'::character varying)::text, ('removed'::character varying)::text])))",
+   "orm": "CHECK (((status)::text = ANY ((ARRAY['published'::character varying, 'hidden_pending_review'::character varying, 'removed'::character varying])::text[])))"
+  }
+ ],
+ "columnDefaultsNullability": [
+  {
+   "object": "public.besttime_balance_snapshots:id",
+   "migrations": "(None, 'NO')",
+   "orm": "(\"nextval('besttime_balance_snapshots_id_seq'::regclass)\", 'NO')"
+  },
+  {
+   "object": "public.besttime_budget_alerts:id",
+   "migrations": "(None, 'NO')",
+   "orm": "(\"nextval('besttime_budget_alerts_id_seq'::regclass)\", 'NO')"
+  },
+  {
+   "object": "public.besttime_usage:id",
+   "migrations": "(None, 'NO')",
+   "orm": "(\"nextval('besttime_usage_id_seq'::regclass)\", 'NO')"
+  }
+ ],
+ "indexesOnlyInMigrations": [],
+ "indexesOnlyInOrm": []
+}
+drop rc=0

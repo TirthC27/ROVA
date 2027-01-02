@@ -1,0 +1,748 @@
+{
+ "agent": "E",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "verifiedPhase1Findings": {
+  "FINDING-1000": "Reproduced independently: TEST-2506 page 2 of wishlist, my footprints and notifications returns 500 internal_error (creator referrals not re-run).",
+  "FINDING-1020": "Confirmed: 6 operations document HTTPValidationError for 422; captured 422 bodies are ErrorResponse (TEST-2502); Android handles both (TEST-2508).",
+  "FINDING-512": "Backend half confirmed: GET /media/{id} pending photo is 404 anonymously and 200 with the owner's bearer token (TEST-2502, TEST-2504). Coil sends no token (A).",
+  "FINDING-526": "Confirmed: no GET /local-awareness/{id} or GET /footprints/{id} route; backend allows those deep-link prefixes (notifications/service.py:22-31) but no producer emits them today.",
+  "FINDING-503": "Confirmed: PUT /me/consents/{purpose} accepts 'pending-b13' (TEST-2504, 200).",
+  "FINDING-528": "Confirmed in contract: search q maxLength 80 (openapi 0.11.0); Android limit 100 per A.",
+  "FINDING-1004": "Observed: quiet-nearby labelled an estimated contributor-sample 'low' alternative verified_quieter against an observed authorized-source 'moderate' origin (TEST-2503).",
+  "FINDING-1013": "Partially re-checked: a non-base64 cursor returns 400 invalid_cursor (TEST-2502); B's 500 cases (well-formed base64 with wrong keys) not re-run.",
+  "FINDING-1028": "Contract handles it: WishlistEntry.destination is nullable in both DTO and schema; decode succeeds (TEST-2503 tombstone case).",
+  "FINDING-1029": "Confirmed: DestinationDetail.distance_m is null in every detail capture (TEST-2502).",
+  "FINDING-523": "Root cause on the contract side is CONTRACT-2700 / FINDING-2500.",
+  "FINDING-524": "Request shape confirmed: Android sends fetch=demand for a single destination; backend accepts it (TEST-2504) and, with the provider disabled, returns cached or unavailable data."
+ },
+ "findings": [
+  {
+   "id": "FINDING-2500",
+   "title": "Quiet Nearby alternatives arrive without photo attribution, so Android hides their photos and fetches each destination again",
+   "affectedFeature": [
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-06",
+    "S17-10"
+   ],
+   "layer": [
+    "contract",
+    "backend-api",
+    "android-data"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "AUTOMATED TEST VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/schemas.py",
+    "backend/app/domains/crowds/quiet.py",
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdFacts.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/crowds/schemas.py",
+     "start": 178,
+     "end": 194
+    },
+    {
+     "path": "backend/app/domains/crowds/quiet.py",
+     "start": 163,
+     "end": 163
+    },
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt",
+     "start": 154,
+     "end": 192
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 257,
+     "end": 280
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+     "start": 450,
+     "end": 450
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+     "start": 561,
+     "end": 561
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdFacts.kt",
+     "start": 49,
+     "end": 49
+    }
+   ],
+   "symbol": [
+    "QuietAlternative.primary_photo_url",
+    "QuietAlternativeDto.toDomainOrNull",
+    "QuietNearbyViewModel.withPhotos",
+    "Photo.hasCredit"
+   ],
+   "expectedBehaviour": "A quiet alternative carries the same credited Photo object as other destination summaries, so its card can show the photo with its licence credit from the quiet-nearby response alone.",
+   "observedBehaviour": "The backend serializes only primary_photo_url (thumbnail or url) with no author or licence. Android maps it to a Photo with attribution=null, and the screens show a photo only when hasCredit() is true, so every alternative falls back to a placeholder unless QuietNearbyViewModel.withPhotos finds a credited photo with an extra GET /destinations/{id} per shown alternative. TEST-2503 decoded real quiet-nearby responses: 5 alternatives, 1 with primary_photo_url, 0 with a credited photo after mapping. [not in snapshot: origin/backend/perf-batch2] contract 0.13.0 adds QuietAlternative.primary_photo.",
+   "rootCause": "QuietAlternative was designed with a bare URL (CC-20), while the Android photo rule (credit required for licensed images) needs the attribution that destination_photos already stores.",
+   "userImpact": "Quieter-alternative cards show placeholders or photos that pop in late, which weakens a core launch proposition.",
+   "technicalImpact": "Up to one extra destination detail request per shown alternative (FINDING-523 counts up to 9 per load).",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "Additional sequential-then-parallel detail requests on each Quiet Nearby load; extra DB queries on the server.",
+   "infraCostImpact": "More API requests per Quiet Nearby view; no paid provider calls (detail reads are cache-only).",
+   "dependencies": [
+    "TEST-2502",
+    "TEST-2503",
+    "CONTRACT-2700",
+    "FINDING-523"
+   ],
+   "recommendedResolution": "Add QuietAlternative.primary_photo: Photo|null (additive, contract 0.12+/0.13 as on the perf-batch2 branch), keep primary_photo_url as deprecated, and let Android use it and drop the detail fan-out.",
+   "alternativeResolution": "Android keeps the fan-out but limits it to visible cards and caches results; this keeps the extra requests.",
+   "recommendedOwner": "contract",
+   "regressionTests": [
+    "Quiet-nearby fixture decodes to alternatives whose coverPhoto.hasCredit() is true",
+    "Quiet Nearby load issues no GET /destinations/{id} for alternatives that have a photo"
+   ],
+   "acceptanceCriteria": [
+    "Every alternative with a destination photo renders that photo with its credit from the quiet-nearby response",
+    "No per-alternative detail request is made for photo enrichment"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "E",
+     "change": "created",
+     "reason": "Phase 2 contract reconciliation"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-2501",
+   "title": "Setup's crowd-contribution grant (currently uncalled) sends the placeholder disclosure version and is refused by the server",
+   "affectedFeature": [
+    "FEAT-004",
+    "FEAT-2007"
+   ],
+   "affectedJourney": [
+    "S17-01"
+   ],
+   "layer": [
+    "android-logic",
+    "contract"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "AUTOMATED TEST VERIFIED",
+   "paths": [
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt",
+    "backend/app/domains/users/location.py",
+    "backend/app/core/config.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+     "start": 29,
+     "end": 29
+    },
+    {
+     "path": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+     "start": 91,
+     "end": 96
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt",
+     "start": 118,
+     "end": 131
+    },
+    {
+     "path": "backend/app/domains/users/location.py",
+     "start": 217,
+     "end": 235
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 239,
+     "end": 243
+    }
+   ],
+   "symbol": [
+    "SetupPermissionsViewModel.setCrowdContribution",
+    "DefaultProfileRepository.setConsent",
+    "set_authorization",
+    "Settings.required_location_disclosure"
+   ],
+   "expectedBehaviour": "Every location-contribution grant sends the disclosure version the server publishes in GET /me/location-authorization.required_disclosure_version, as VenuePresence.authorize does.",
+   "observedBehaviour": "SetupPermissionsViewModel.setCrowdContribution calls setConsent(LOCATION_CONTRIBUTION, granted, 'pending-b13'), which becomes PUT /me/location-authorization {disclosure_version:'pending-b13'}. TEST-2504 replayed the Android-encoded request: 422 disclosure_version_outdated; without a configured version the server answers 503 location_disclosure_not_configured. The function has no caller today (FINDING-537), and the Privacy screen uses this path only to revoke, which is not version-checked.",
+   "rootCause": "Setup reuses the interim consent marker for the location purpose instead of the server-published disclosure version.",
+   "userImpact": "None today; if the setup opt-in is enabled (one of the FINDING-537 options) every grant from setup fails.",
+   "technicalImpact": "Latent request-value mismatch on PUT /me/location-authorization.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-2504",
+    "CONTRACT-2701",
+    "FINDING-537",
+    "FINDING-503"
+   ],
+   "recommendedResolution": "Before wiring the setup opt-in, read required_disclosure_version (VenuePresence.setup) and send it; show the disclosure text of that version.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Setup grant sends required_disclosure_version and receives 200 in a replay test"
+   ],
+   "acceptanceCriteria": [
+    "No location-authorization grant is sent with 'pending-b13'"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "E",
+     "change": "created",
+     "reason": "Phase 2 contract reconciliation"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-2502",
+   "title": "Photo and offline-map URLs depend on an undocumented ROVA_API_BASE_URL that defaults to http://localhost:8000",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-009",
+    "FEAT-007"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-15"
+   ],
+   "layer": [
+    "contract",
+    "backend-service",
+    "infrastructure"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "AUTOMATED TEST VERIFIED",
+   "paths": [
+    "backend/app/core/config.py",
+    "backend/app/domains/media/service.py",
+    "backend/app/core/storage.py",
+    "android/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/core/config.py",
+     "start": 27,
+     "end": 27
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 220,
+     "end": 235
+    },
+    {
+     "path": "backend/app/domains/media/service.py",
+     "start": 109,
+     "end": 115
+    },
+    {
+     "path": "backend/app/core/storage.py",
+     "start": 136,
+     "end": 142
+    },
+    {
+     "path": "android/app/src/main/res/xml/network_security_config.xml",
+     "start": 8,
+     "end": 8
+    }
+   ],
+   "symbol": [
+    "Settings.api_base_url",
+    "media.service.photo_url",
+    "storage.signed_download"
+   ],
+   "expectedBehaviour": "Every URL the API returns is an absolute https URL that a phone can fetch; a live deployment cannot start with a localhost or http base URL.",
+   "observedBehaviour": "Photo URLs (MediaOut.url, Footprint.photo_url, CommunityFootprint.photo_url, LocalAwarenessItem.photo_url) and local-storage map-file URLs are f'{api_base_url}/api/v1/...'. TEST-2502 captured them with the test value as host (http://test/...). The default is http://localhost:8000, the live-mode validators do not check it, and neither deploy/ nor docs/backend mention ROVA_API_BASE_URL. Android release builds forbid cleartext and do not resolve relative URLs.",
+   "rootCause": "The public origin is a free configuration value with an insecure development default and no deployment check.",
+   "userImpact": "If the value is missed or left at http at deployment, user photos in footprints and tips and offline-map downloads fail while the rest of the app works.",
+   "technicalImpact": "Silent image and download failures in production; the API itself stays healthy, so health checks do not notice.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-2502",
+    "CONTRACT-2702",
+    "FINDING-1018"
+   ],
+   "recommendedResolution": "Validate api_base_url in live mode (https and not localhost) at start-up, and add ROVA_API_BASE_URL to the deployment and credentials documentation.",
+   "alternativeResolution": "Serve photos from object storage with presigned or CDN URLs, as map files already do for the S3 backend.",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Settings test: live mode refuses http or localhost api_base_url",
+    "Contract test: photo_url values start with https:// in a live-configured run"
+   ],
+   "acceptanceCriteria": [
+    "A live server cannot start with an http or localhost API base URL",
+    "Deployment documentation lists ROVA_API_BASE_URL"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "E",
+     "change": "created",
+     "reason": "Phase 2 contract reconciliation"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-2503",
+   "title": "Crowd invariants that keep stale values off the screen are enforced in backend code but absent from the contract and its tests",
+   "affectedFeature": [
+    "FEAT-006",
+    "FEAT-012",
+    "FEAT-005"
+   ],
+   "affectedJourney": [
+    "S17-07",
+    "S17-08",
+    "S17-09"
+   ],
+   "layer": [
+    "contract",
+    "docs",
+    "test"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "AUTOMATED TEST VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/schemas.py",
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/besttime/read.py",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/crowds/schemas.py",
+     "start": 29,
+     "end": 75
+    },
+    {
+     "path": "backend/app/domains/crowds/engine.py",
+     "start": 311,
+     "end": 332
+    },
+    {
+     "path": "backend/app/domains/crowds/besttime/read.py",
+     "start": 95,
+     "end": 148
+    },
+    {
+     "path": "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+     "start": 121,
+     "end": 139
+    }
+   ],
+   "symbol": [
+    "CrowdCondition",
+    "conditions_for",
+    "live_condition",
+    "displayState"
+   ],
+   "expectedBehaviour": "The canonical contract states that a condition with a level always has a future valid_until, that typical appears only with status unavailable, and that estimated_visitors appears only for observed data, and both sides test these rules.",
+   "observedBehaviour": "The backend enforces all three (engine.py:318 marks null or past valid_until as stale; BestTime live requires live_valid_until > now; DB constraint estimate_only_observed). TEST-2507 decoded 9 crowd states: no expired value stayed current, no unknown value became low, and typical was shown only until its own valid_until. The OpenAPI schema allows valid_until=null with any status, and Android treats a level with null valid_until as current indefinitely (FINDING-514).",
+   "rootCause": "The rules live in implementation and prose descriptions, not in the schema or a contract test.",
+   "userImpact": "None today; prevents a future backend or demo change from showing old crowd levels as current.",
+   "technicalImpact": "Unprotected cross-stack assumption in the most trust-sensitive field.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-2507",
+    "CONTRACT-2705",
+    "FINDING-514"
+   ],
+   "recommendedResolution": "State the invariants in the CrowdCondition description, add a backend contract test over every crowd-producing route, and make Android treat a level without valid_until as unavailable.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "contract",
+   "regressionTests": [
+    "Backend: non-unavailable conditions have valid_until > now",
+    "Android: level without valid_until is not current"
+   ],
+   "acceptanceCriteria": [
+    "The contract text states the three invariants",
+    "Both suites test them"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "E",
+     "change": "created",
+     "reason": "Phase 2 contract reconciliation"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-2504",
+   "title": "Android drops some server error codes: invalid referral code becomes 'not found', a suspended account becomes 'session expired'",
+   "affectedFeature": [
+    "FEAT-2009",
+    "FEAT-2003",
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-16",
+    "S17-22"
+   ],
+   "layer": [
+    "android-network",
+    "contract"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "AUTOMATED TEST VERIFIED",
+   "paths": [
+    "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+    "backend/app/domains/auth/service.py",
+    "backend/app/domains/creators/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+     "start": 107,
+     "end": 131
+    },
+    {
+     "path": "backend/app/domains/creators/service.py",
+     "start": 175,
+     "end": 175
+    },
+    {
+     "path": "backend/app/domains/auth/service.py",
+     "start": 111,
+     "end": 113
+    }
+   ],
+   "symbol": [
+    "errorFrom",
+    "RovaError.NotFound",
+    "RovaError.SessionExpired"
+   ],
+   "expectedBehaviour": "Domain error codes that need their own message reach the UI.",
+   "observedBehaviour": "TEST-2508 mapped 35 captured error bodies with the production errorFrom: 404 invalid_referral_code -> NotFound (code dropped); 415 unsupported_media_type -> Server(415); 401 account_suspended (refresh, auth/service.py:113) maps to SessionExpired by the same rule as every non-id-token 401. All other codes, including plus_required, location_required, application_exists, disclosure_version_outdated and the 503 *_not_configured codes, were preserved.",
+   "rootCause": "NotFound and SessionExpired carry no code by design.",
+   "userImpact": "Misleading messages in rare cases: a mistyped referral code reads as 'not found' (no UI reaches this call yet), a suspended account reads as an expired session.",
+   "technicalImpact": "Lost diagnostic detail.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-2508",
+    "CONTRACT-2706"
+   ],
+   "recommendedResolution": "Carry the server code on NotFound and SessionExpired (additive), and show a suspension message for account_suspended.",
+   "alternativeResolution": "Backend returns 422 invalid_referral_code instead of 404 (breaking for other clients).",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "ErrorMappingTest: invalid_referral_code, account_suspended, 413, 415"
+   ],
+   "acceptanceCriteria": [
+    "A suspended user sees a suspension message",
+    "Referral entry shows 'code not valid'"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "E",
+     "change": "created",
+     "reason": "Phase 2 contract reconciliation"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-2505",
+   "title": "Android contract documents quote pin 0.7.0 with two different hashes; the enforced pin is 0.11.0",
+   "affectedFeature": [],
+   "affectedJourney": [],
+   "layer": [
+    "docs"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "docs/android/CONTRACT_COORDINATION.md",
+    "docs/android/API_CONSUMPTION.md",
+    "android/contract/CONTRACT_PIN",
+    "android/core/network/src/test/kotlin/com/rova/core/network/contract/ContractConformanceTest.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "docs/android/CONTRACT_COORDINATION.md",
+     "start": 9,
+     "end": 10
+    },
+    {
+     "path": "docs/android/API_CONSUMPTION.md",
+     "start": 5,
+     "end": 5
+    },
+    {
+     "path": "docs/android/API_CONSUMPTION.md",
+     "start": 52,
+     "end": 52
+    },
+    {
+     "path": "android/contract/CONTRACT_PIN",
+     "start": 4,
+     "end": 6
+    },
+    {
+     "path": "android/core/network/src/test/kotlin/com/rova/core/network/contract/ContractConformanceTest.kt",
+     "start": 32,
+     "end": 32
+    }
+   ],
+   "symbol": [
+    "CONTRACT_PIN"
+   ],
+   "expectedBehaviour": "Android contract documents state the enforced pin and the current operation count.",
+   "observedBehaviour": "CONTRACT_COORDINATION.md says 0.7.0 with SHA 1bbf1742...; API_CONSUMPTION.md says 0.7.0 with SHA 5746842f... and 75 operations. CONTRACT_PIN enforces 0.11.0 (1c0c4f33...), and the conformance tests count 78 app-facing operations. Test names and messages still say 0.6.0 and 0.9.0. docs/INTEGRATION_MATRIX.md and docs/backend/API_ROUTES.md correctly state 0.11.0.",
+   "rootCause": "Pin updates since 0.7.0 were not carried into the Android documents.",
+   "userImpact": "None.",
+   "technicalImpact": "Integration readers may work from an outdated operation list.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "CONTRACT-2708",
+    "TEST-2500"
+   ],
+   "recommendedResolution": "Update both documents from CONTRACT_PIN and add a docs check.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Docs check compares quoted pin and hash with CONTRACT_PIN"
+   ],
+   "acceptanceCriteria": [
+    "Docs quote 0.11.0 and 1c0c4f33...a668aa"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "E",
+     "change": "created",
+     "reason": "Phase 2 contract reconciliation"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-2506",
+   "title": "The app never checks the server's contract version, so a non-additive backend change would surface only as per-screen decode failures",
+   "affectedFeature": [
+    "FEAT-001"
+   ],
+   "affectedJourney": [
+    "S17-01"
+   ],
+   "layer": [
+    "android-logic",
+    "contract"
+   ],
+   "severity": "P3",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/EnvironmentMediaMappers.kt",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Environment.kt",
+    "backend/app/main.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "android/core/network/src/main/kotlin/com/rova/core/network/mapper/EnvironmentMediaMappers.kt",
+     "start": 31,
+     "end": 31
+    },
+    {
+     "path": "backend/app/main.py",
+     "start": 33,
+     "end": 33
+    }
+   ],
+   "symbol": [
+    "EnvironmentInfo.contract_version",
+    "CONTRACT_VERSION"
+   ],
+   "expectedBehaviour": "The app compares the server's contract_version with its pinned version at start-up and shows an explicit update state when they are incompatible.",
+   "observedBehaviour": "contract_version is decoded and copied into the domain model but no code compares it (repository search for contractVersion outside the DTO and mapper: 0 uses). X-ROVA-Mode is not read. Branch-only contracts already exist: [not in snapshot: origin/fix/sprint4-5-validation-defects] 0.12.0 and [not in snapshot: origin/backend/perf-batch2] 0.13.0 (whose CONTRACT_PIN still says 0.12.0).",
+   "rootCause": "Compatibility relies entirely on additive changes and ignoreUnknownKeys.",
+   "userImpact": "None while changes stay additive; otherwise individual screens fail with generic errors.",
+   "technicalImpact": "No early detection of contract skew between deployed backend and installed apps.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "CONTRACT-2709"
+   ],
+   "recommendedResolution": "Compare major.minor of contract_version with the pin on start-up and on GET /environment; define a contract compatibility policy (additive within a major version).",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "android",
+   "regressionTests": [
+    "Environment response with incompatible version yields update-required state"
+   ],
+   "acceptanceCriteria": [
+    "Skew is detected before feature calls fail"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "E",
+     "change": "created",
+     "reason": "Phase 2 contract reconciliation"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-2507",
+   "title": "OpenAPI marks the ten optional-sign-in operations (Explore, destination detail, Quiet Nearby, crowd conditions and others) as bearer-required",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-012",
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-018",
+    "FEAT-019"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "docs",
+    "contract"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/core/deps.py",
+    "contracts/openapi.yaml"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/core/deps.py",
+     "start": 84,
+     "end": 94
+    }
+   ],
+   "symbol": [
+    "optional_user",
+    "OptionalUser",
+    "BearerAuth"
+   ],
+   "expectedBehaviour": "The contract shows that these operations work without a token (security [{BearerAuth: []}, {}]).",
+   "observedBehaviour": "All ten declare security [{BearerAuth: []}] exactly like the 85 bearer-required operations, while the routes use OptionalUser and answered anonymous requests with 200 in TEST-2502. A branch commit fixes the declaration [not in snapshot: origin/backend/perf-batch2 eade6e5].",
+   "rootCause": "FastAPI emits the security scheme of an optional HTTPBearer dependency without the anonymous alternative.",
+   "userImpact": "None.",
+   "technicalImpact": "Misleads integrators and any generated client about anonymous discovery.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-2502",
+    "CONTRACT-2710"
+   ],
+   "recommendedResolution": "Declare the anonymous alternative for OptionalUser routes and regenerate the contract (as on the perf-batch2 branch).",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Contract test: OptionalUser routes declare an anonymous security alternative"
+   ],
+   "acceptanceCriteria": [
+    "The ten operations document optional sign-in"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "E",
+     "change": "created",
+     "reason": "Phase 2 contract reconciliation"
+    }
+   ]
+  }
+ ]
+}

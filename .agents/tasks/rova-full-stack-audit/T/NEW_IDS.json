@@ -1,0 +1,23 @@
+{
+ "agent": "T",
+ "issued": [
+  {
+   "id": "TEST-5000",
+   "type": "TEST",
+   "name": "Dependency audit step of .github/workflows/backend.yml against the locked requirements (no earlier agent ran it)",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/T.json"
+  },
+  {
+   "id": "TEST-5001",
+   "type": "TEST",
+   "name": "Production image and timezone validation workflow (.github/workflows/docker-timezones.yml): build backend/Dockerfile, check tz data, migrate, load timezones, back up and restore venue tables, run the API container",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/T.json"
+  },
+  {
+   "id": "TEST-5002",
+   "type": "TEST",
+   "name": "Repository HTTP smoke test of a demo backend (backend/scripts/smoke_demo_http.sh), which no earlier agent ran",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/T.json"
+  }
+ ]
+}

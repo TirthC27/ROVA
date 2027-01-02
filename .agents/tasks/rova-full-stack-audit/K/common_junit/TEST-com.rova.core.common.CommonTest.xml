@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rova.core.common.CommonTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:27:35.885Z" hostname="ip-10-143-98-169.us-east-1.compute.internal" time="0.025">
+  <properties/>
+  <testcase name="live mode is the default and nothing is configured implicitly" classname="com.rova.core.common.CommonTest" time="0.001"/>
+  <testcase name="map keeps freshness and failures pass through" classname="com.rova.core.common.CommonTest" time="0.015"/>
+  <testcase name="freshness is stale only after validity ends" classname="com.rova.core.common.CommonTest" time="0.0"/>
+  <testcase name="demo host uses the reserved invalid TLD so it can never reach a real server" classname="com.rova.core.common.CommonTest" time="0.004"/>
+  <testcase name="blank values count as not configured" classname="com.rova.core.common.CommonTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

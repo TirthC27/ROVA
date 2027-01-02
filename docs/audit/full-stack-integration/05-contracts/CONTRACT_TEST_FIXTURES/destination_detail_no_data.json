@@ -1,0 +1,108 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/destinations/{destination_id}",
+ "note": "d9",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "230a4a26d39c49688bd7bb2eae260f0f"
+ },
+ "body": {
+  "id": "403d353e-7ed7-4c80-8e03-1744f0e34c79",
+  "name": "TEST No Data Viewpoint",
+  "category": "viewpoint",
+  "category_label": "Viewpoint",
+  "subcategory": null,
+  "boundary_type": "none",
+  "location": {
+   "lat": 15.046,
+   "lon": 73.974
+  },
+  "place": null,
+  "country_code": "IN",
+  "distance_m": null,
+  "primary_photo": null,
+  "is_hidden_gem": false,
+  "crowd": {
+   "destination_id": "403d353e-7ed7-4c80-8e03-1744f0e34c79",
+   "status": "unavailable",
+   "level": null,
+   "basis": null,
+   "estimated_visitors": null,
+   "confidence": null,
+   "reason": "no_recent_data",
+   "as_of": null,
+   "valid_until": null,
+   "source": null,
+   "relative_busyness": null,
+   "retrieved_at": null,
+   "typical": null
+  },
+  "description": null,
+  "description_attribution": null,
+  "photos": [],
+  "opening_hours": {
+   "status": "unknown",
+   "timezone": "Asia/Kolkata",
+   "weekly": [],
+   "open_now": null,
+   "verified_at": null,
+   "source_name": null
+  },
+  "provenance": {
+   "source_name": "TEST source test-fixture",
+   "license_name": "TEST-ONLY",
+   "license_url": null,
+   "text": "TEST attribution test-fixture",
+   "source_url": null,
+   "attribution_url": null,
+   "license_notice": null,
+   "database_url": null
+  },
+  "related": [],
+  "navigation": {
+   "destination": {
+    "lat": 15.046,
+    "lon": 73.974
+   },
+   "geo_uri": "geo:15.046,73.974?q=15.046,73.974",
+   "offline_routing_available": false
+  },
+  "in_wishlist": false,
+  "updated_at": "2026-12-31T15:03:23.798000Z",
+  "venue": {
+   "subcategory": null,
+   "alt_names": [],
+   "localized_names": {},
+   "admin_region": null,
+   "locality": null,
+   "website": null,
+   "opening_hours_raw": null,
+   "osm": [],
+   "boundary": {
+    "type": "none",
+    "confidence": null,
+    "source_ref": null,
+    "source_url": null,
+    "area_m2": null,
+    "flags": [],
+    "updated_at": null
+   },
+   "source_updated_at": null,
+   "last_synced_at": null
+  },
+  "attributions": [
+   {
+    "source_name": "TEST source test-fixture",
+    "license_name": "TEST-ONLY",
+    "license_url": null,
+    "text": "TEST attribution test-fixture",
+    "source_url": null,
+    "attribution_url": null,
+    "license_notice": null,
+    "database_url": null
+   }
+  ]
+ }
+}

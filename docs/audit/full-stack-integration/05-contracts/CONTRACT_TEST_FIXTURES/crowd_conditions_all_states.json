@@ -1,0 +1,174 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/crowds/conditions",
+ "note": "all crowd states",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "e2c8799af5b8462dac9763f3a2a0e3b4"
+ },
+ "body": {
+  "items": [
+   {
+    "destination_id": "6a44af3f-690e-4027-ac12-37b1520bd901",
+    "status": "observed",
+    "level": "moderate",
+    "basis": "authorized_source",
+    "estimated_visitors": 420,
+    "confidence": "high",
+    "reason": null,
+    "as_of": "2026-12-31T15:03:23.799583Z",
+    "valid_until": "2026-12-31T15:33:23.799583Z",
+    "source": "rova",
+    "relative_busyness": null,
+    "retrieved_at": null,
+    "typical": null
+   },
+   {
+    "destination_id": "beb1d582-76a2-41df-9c27-314843dadae8",
+    "status": "estimated",
+    "level": "low",
+    "basis": "rova_contributor_sample",
+    "estimated_visitors": null,
+    "confidence": "medium",
+    "reason": null,
+    "as_of": "2026-12-31T15:03:23.799583Z",
+    "valid_until": "2026-12-31T15:18:23.799583Z",
+    "source": "rova",
+    "relative_busyness": null,
+    "retrieved_at": null,
+    "typical": null
+   },
+   {
+    "destination_id": "74be8e26-4bca-44a9-ba9b-dfc0a023470a",
+    "status": "estimated",
+    "level": "moderate",
+    "basis": "provider_live",
+    "estimated_visitors": null,
+    "confidence": null,
+    "reason": null,
+    "as_of": "2026-12-31T15:00:00Z",
+    "valid_until": "2026-12-31T15:43:23.730207Z",
+    "source": "besttime",
+    "relative_busyness": 64,
+    "retrieved_at": "2026-12-31T14:58:23.801535Z",
+    "typical": null
+   },
+   {
+    "destination_id": "ef9cac5e-4178-4a9b-9422-1fea1928e39d",
+    "status": "unavailable",
+    "level": null,
+    "basis": null,
+    "estimated_visitors": null,
+    "confidence": null,
+    "reason": "no_recent_data",
+    "as_of": null,
+    "valid_until": null,
+    "source": "besttime",
+    "relative_busyness": null,
+    "retrieved_at": null,
+    "typical": {
+     "level": "moderate",
+     "relative_busyness": 55,
+     "hour_start": "2026-12-31T14:30:00Z",
+     "valid_until": "2026-12-31T15:30:00Z",
+     "retrieved_at": "2026-12-30T15:03:23.802933Z"
+    }
+   },
+   {
+    "destination_id": "074f4f63-a345-4d14-8acc-d0b6c0b87547",
+    "status": "unavailable",
+    "level": null,
+    "basis": null,
+    "estimated_visitors": null,
+    "confidence": null,
+    "reason": "stale",
+    "as_of": null,
+    "valid_until": null,
+    "source": null,
+    "relative_busyness": null,
+    "retrieved_at": null,
+    "typical": null
+   },
+   {
+    "destination_id": "1aa86cc8-72bc-41e7-a1cb-e331770c2acb",
+    "status": "unavailable",
+    "level": null,
+    "basis": null,
+    "estimated_visitors": null,
+    "confidence": null,
+    "reason": "closed",
+    "as_of": null,
+    "valid_until": "2026-12-31T15:43:23.730207Z",
+    "source": "besttime",
+    "relative_busyness": null,
+    "retrieved_at": "2026-12-31T14:58:23.803512Z",
+    "typical": null
+   },
+   {
+    "destination_id": "56bc6162-0927-466e-ac10-04d764cbcca0",
+    "status": "unavailable",
+    "level": null,
+    "basis": null,
+    "estimated_visitors": null,
+    "confidence": null,
+    "reason": "typically_closed",
+    "as_of": null,
+    "valid_until": "2026-12-31T15:30:00Z",
+    "source": "besttime",
+    "relative_busyness": null,
+    "retrieved_at": "2026-12-30T15:03:23.804023Z",
+    "typical": null
+   },
+   {
+    "destination_id": "3540227d-11bf-46a5-84d3-dd8e67ffbdcc",
+    "status": "unavailable",
+    "level": null,
+    "basis": null,
+    "estimated_visitors": null,
+    "confidence": null,
+    "reason": "unsupported_venue",
+    "as_of": null,
+    "valid_until": null,
+    "source": null,
+    "relative_busyness": null,
+    "retrieved_at": null,
+    "typical": null
+   },
+   {
+    "destination_id": "403d353e-7ed7-4c80-8e03-1744f0e34c79",
+    "status": "unavailable",
+    "level": null,
+    "basis": null,
+    "estimated_visitors": null,
+    "confidence": null,
+    "reason": "no_recent_data",
+    "as_of": null,
+    "valid_until": null,
+    "source": null,
+    "relative_busyness": null,
+    "retrieved_at": null,
+    "typical": null
+   }
+  ],
+  "freshness": {
+   "generated_at": "2026-12-31T15:03:24.290078Z",
+   "as_of": "2026-12-31T15:03:23.799583Z",
+   "stale_after": "2026-12-31T15:05:24.290078Z",
+   "max_age_seconds": 120
+  },
+  "attributions": [
+   {
+    "source_name": "BestTime.app",
+    "license_name": "BestTime.app API terms (display in app only; no redistribution)",
+    "license_url": "https://besttime.app/terms",
+    "text": "Foot traffic data: BestTime.app (relative busyness, not visitor counts)",
+    "source_url": null,
+    "attribution_url": "https://besttime.app/terms",
+    "license_notice": null,
+    "database_url": null
+   }
+  ]
+ }
+}

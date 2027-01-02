@@ -1,0 +1,37 @@
+ 0.030 ms  plan:
+	Query Text: SELECT places.id, places.kind, places.name, places.admin_name, places.country_code, ST_AsBinary(places.location) AS location, ST_AsBinary(places.boundary) AS boundary, places.population, places.source_id, places.source_ref, places.created_at, places.updated_at, ST_Y(geometry(places.location)) AS "ST_Y_1", ST_X(geometry(places.location)) AS "ST_X_1", similarity(lower(places.name), $1::VARCHAR) AS score 
+	FROM places 
+	WHERE (lower(places.name) % $2::VARCHAR) OR lower(places.name) LIKE $3::VARCHAR ESCAPE '\' ORDER BY similarity(lower(places.name), $1::VARCHAR) DESC, places.population DESC NULLS LAST, places.id 
+	 LIMIT $4::INTEGER
+	Query Parameters: $1 = 'palolem', $2 = 'palolem', $3 = 'palolem%', $4 = '21'
+	Limit  (cost=3.10..3.38 rows=1 width=180) (actual rows=0 loops=1)
+	  ->  Result  (cost=3.10..3.38 rows=1 width=180) (actual rows=0 loops=1)
+	        ->  Sort  (cost=3.10..3.11 rows=1 width=7276) (actual rows=0 loops=1)
+	              Sort Key: (similarity(lower((name)::text), 'palolem'::text)) DESC, population DESC NULLS LAST, id
+	              Sort Method: quicksort  Memory: 25kB
+	              ->  Seq Scan on places  (cost=0.00..3.10 rows=1 width=7276) (actual rows=0 loops=1)
+	                    Filter: ((lower((name)::text) % 'palolem'::text) OR (lower((name)::text) ~~ 'palolem%'::text))
+	                    Rows Removed by Filter: 4
+2026-12-31 12:05:04.509 UTC [1116] 
+-----
+ 112.872 ms  plan:
+	Query Text: SELECT destinations.id, destinations.name, destinations.category, destinations.description, destinations.description_source_id, ST_AsBinary(destinations.location) AS location, destinations.geofence_radius_m, destinations.place_id, destinations.country_code, destinations.timezone, destinations.opening_hours, destinations.hours_source_id, destinations.hours_verified_at, destinations.is_hidden_gem, destinations.status, destinations.source_id, destinations.source_ref, destinations.source_url, destinations.osm_type, destinations.osm_id, destinations.osm_version, destinations.subcategory, destinations.alt_names, destinations.localized_names, destinations.admin_region, destinations.locality, destinations.website, destinations.opening_hours_raw, destinations.boundary_type, destinations.boundary_confidence, destinations.boundary_source_ref, destinations.boundary_flags, destinations.boundary_area_m2, destinations.boundary_updated_at, destinations.source_updated_at, destinations.last_synced_at, destinations.last_import_run_id, destinations.content_hash, destinations.inactive_reason, destinations.crowd_contribution_eligible, destinations.created_at, destinations.updated_at, ST_Y(geometry(destinations.location)) AS lat, ST_X(geometry(destinations.location)) AS lon, $1 AS distance, similarity(lower(destinations.name), $2::VARCHAR) AS score 
+	FROM destinations 
+	WHERE destinations.status = $3::VARCHAR AND ((lower(destinations.name) % $4::VARCHAR) OR lower(destinations.name) LIKE $5::VARCHAR ESCAPE '\') ORDER BY similarity(lower(destinations.name), $2::VARCHAR) DESC, destinations.id 
+	 LIMIT $6::INTEGER
+	Query Parameters: $1 = NULL, $2 = 'palolem', $3 = 'active', $4 = 'palolem', $5 = 'palolem%', $6 = '21'
+	Limit  (cost=1442.99..1443.90 rows=6 width=3233) (actual rows=1 loops=1)
+	  ->  Result  (cost=1442.99..1443.90 rows=6 width=3233) (actual rows=1 loops=1)
+	        ->  Sort  (cost=1442.99..1443.00 rows=6 width=3233) (actual rows=1 loops=1)
+	              Sort Key: (similarity(lower((name)::text), 'palolem'::text)) DESC, id
+	              Sort Method: quicksort  Memory: 25kB
+	              ->  Seq Scan on destinations  (cost=0.00..1442.91 rows=6 width=3233) (actual rows=1 loops=1)
+	                    Filter: (((status)::text = 'active'::text) AND ((lower((name)::text) % 'palolem'::text) OR (lower((name)::text) ~~ 'palolem%'::text)))
+	                    Rows Removed by Filter: 30302
+2026-12-31 12:05:04.510 UTC [1116] 
+-----
+ 0.013 ms  plan:
+	Query Text: SELECT destination_categories.code, destination_categories.label, destination_categories.theme, destination_categories.similarity_group 
+	FROM destination_categories
+	Seq Scan on destination_categories  (cost=0.00..1.41 rows=41 width=37) (actual rows=41 loops=1)
+2026-12-31 12:05:04.511 UTC [1116] 

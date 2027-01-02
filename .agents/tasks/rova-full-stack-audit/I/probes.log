@@ -1,0 +1,276 @@
+....F...F...                                                             [100%]
+=================================== FAILURES ===================================
+_____________________ test_i05_cross_user_access_is_denied _____________________
+
+raw_client = <httpx.AsyncClient object at 0x7f2de93eb500>
+session = <sqlalchemy.ext.asyncio.session.AsyncSession object at 0x7f2de943b890>
+
+    async def test_i05_cross_user_access_is_denied(raw_client, session):
+        a = await sign_in(raw_client, "i05a")
+        b = await sign_in(raw_client, "i05b")
+        await consent(raw_client, a, "community_sharing")
+        d = await f.destination(session, "I05", *COLA)
+        up = await raw_client.post("/api/v1/media", headers=a["headers"], data={"purpose": "footprint"},
+                                   files={"file": ("a.jpg", jpeg(), "image/jpeg")})
+        mid = up.json()["id"]
+        fp = await raw_client.post("/api/v1/footprints", headers=a["headers"],
+                                   json={"destination_id": str(d), **fix(), "review": "TEST private"})
+        fid = fp.json()["id"]
+        tip = await raw_client.post("/api/v1/local-awareness", headers=a["headers"], json={
+            "category": "food", "title": "TEST tip", "body": "TEST body", "location_label": "TEST",
+            "lat": COLA[0], "lon": COLA[1], "current_lat": COLA[0], "current_lon": COLA[1], "current_accuracy_m": 20})
+        tid = tip.json()["id"]
+        nid = uuid.uuid4()
+        await f.raw(session, "insert into notifications (id,user_id,type,title,body) values (:n,:u,'support','TEST','TEST')",
+                    n=nid, u=uuid.UUID(a["user"]["id"]))
+        await session.commit()
+    
+        res = {
+            "patch_footprint": await raw_client.patch(f"/api/v1/footprints/{fid}", headers=b["headers"],
+                                                      json={"review": "hijack"}),
+            "delete_footprint": await raw_client.delete(f"/api/v1/footprints/{fid}", headers=b["headers"]),
+            "delete_tip": await raw_client.delete(f"/api/v1/local-awareness/{tid}", headers=b["headers"]),
+            "pending_photo_other_user": await raw_client.get(f"/api/v1/media/{mid}", headers=b["headers"]),
+            "pending_photo_anonymous": await raw_client.get(f"/api/v1/media/{mid}"),
+            "claim_other_users_photo": await raw_client.post(
+                "/api/v1/footprints", headers=b["headers"],
+                json={"destination_id": str(d), **fix(), "photo_upload_id": mid}),
+            "mark_other_users_notification": await raw_client.post(f"/api/v1/notifications/{nid}/read",
+                                                                   headers=b["headers"]),
+            "admin_route_as_user": await raw_client.get("/api/v1/internal/admin/media", headers=b["headers"]),
+            "ingest_without_service_key": await raw_client.post("/api/v1/ingest/crowd-readings", json={}),
+            "ingest_with_user_token": await raw_client.post("/api/v1/ingest/crowd-readings", json={},
+                                                            headers=b["headers"]),
+        }
+        owner_photo = await raw_client.get(f"/api/v1/media/{mid}", headers=a["headers"])
+        still = await f.raw(session, "select review from footprints where id=:i", i=uuid.UUID(fid))
+        read = await f.raw(session, "select read_at is not null from notifications where id=:i", i=nid)
+        export_b = (await raw_client.get("/api/v1/me/export", headers=b["headers"])).json()["data"]
+        summary = {k: [v.status_code, (v.json().get("code") if v.content and v.headers.get("content-type", "").startswith(
+            "application/json") else None)] for k, v in res.items()}
+        record("i05 cross-user access", results=summary, owner_sees_pending_photo=owner_photo.status_code,
+               footprint_unchanged=still[0][0] == "TEST private", other_notification_marked_read=read[0][0],
+               export_b_footprints=len(export_b["footprints"]), export_b_reports=len(export_b["local_awareness_reports"]),
+               export_b_email_is_own=export_b["profile"]["email"] == "i05b@example.test")
+        assert summary["patch_footprint"][0] == 404 and summary["delete_footprint"][0] == 404
+        assert summary["delete_tip"][0] == 404
+        assert summary["pending_photo_other_user"][0] == 404 and summary["pending_photo_anonymous"][0] == 404
+        assert summary["claim_other_users_photo"][0] == 404
+>       assert summary["admin_route_as_user"] == [403, "admin_required"]
+E       AssertionError: assert [403, 'reviewer_required'] == [403, 'admin_required']
+E         
+E         At index 1 diff: 'reviewer_required' != 'admin_required'
+E         Use -v to get more diff
+
+tests/test_agenti_probes.py:223: AssertionError
+___________________ test_i09_doc_in_progress_idempotency_key ___________________
+
+raw_client = <httpx.AsyncClient object at 0x7f2de857a480>
+session = <sqlalchemy.ext.asyncio.session.AsyncSession object at 0x7f2de85675c0>
+
+    async def test_i09_doc_in_progress_idempotency_key(raw_client, session):
+        """A key whose first request never finished (process killed mid-request) keeps answering 409."""
+        from app.core.security import sha256
+        from app.domains.engagement.schemas import FootprintCreate
+    
+        u = await sign_in(raw_client, "i09")
+        d = await f.destination(session, "I09", *COLA)
+        body = {"destination_id": str(d), **fix()}
+        k = "audit-i09-" + uuid.uuid4().hex
+        raw = FootprintCreate(**body).model_dump(mode="json")
+        h = sha256(json.dumps({"m": "POST", "p": "/api/v1/footprints", "b": raw}, sort_keys=True))
+>       await f.raw(session, "insert into idempotency_keys (id,scope,key,method,path,request_hash) values "
+                    "(:i,:s,:k,'POST','/api/v1/footprints',:h)", i=uuid.uuid4(), s=u["user"]["id"], k=k, h=h)
+E       TypeError: raw() got multiple values for argument 's'
+
+tests/test_agenti_probes.py:329: TypeError
+==================================== PASSES ====================================
+___________________ test_i10_doc_unhandled_error_log_content ___________________
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-12-31T15:38:04+0000", "level": "ERROR", "logger": "rova.errors", "msg": "unhandled_error", "request_id": "0a0b4a53420d4a7ab69e294016bb16e1", "exc": "Traceback (most recent call last):\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 620, in _prepare_and_execute\n    self._rows = deque(await prepared_stmt.fetch(*parameters))\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/asyncpg/prepared_stmt.py\", line 177, in fetch\n    data = await self.__bind_execute(args, 0, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/asyncpg/prepared_stmt.py\", line 268, in __bind_execute\n    data, status, _ = await self.__do_execute(\n                      ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/asyncpg/prepared_stmt.py\", line 257, in __do_execute\n    return await executor(protocol)\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"asyncpg/protocol/protocol.pyx\", line 197, in bind_execute\nasyncpg.exceptions.ForeignKeyViolationError: insert or update on table \"local_awareness_reports\" violates foreign key constraint \"fk_local_awareness_reports_destination_id_destinations\"\nDETAIL:  Key (destination_id)=(5e19fc3d-f5e6-49f3-ac95-48c11a326011) is not present in table \"destinations\".\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py\", line 1977, in _exec_single_context\n    self.dialect.do_execute(\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/default.py\", line 1192, in do_execute\n    cursor.execute(statement, parameters)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 671, in execute\n    await_(self._prepare_and_execute(operation, parameters))\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py\", line 171, in await_\n    return current.parent.switch(awaitable)  # type: ignore[no-any-return]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py\", line 209, in greenlet_spawn\n    value = await result\n            ^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 633, in _prepare_and_execute\n    self._handle_exception(error)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 583, in _handle_exception\n    self._adapt_connection._handle_exception(error)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 862, in _handle_exception\n    super()._handle_exception(error)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py\", line 430, in _handle_exception\n    self._handle_exception_no_connection(self.dbapi, error)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 855, in _handle_exception_no_connection\n    raise translated_error from error\nsqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.ForeignKeyViolationError: insert or update on table \"local_awareness_reports\" violates foreign key constraint \"fk_local_awareness_reports_destination_id_destinations\"\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/middleware/errors.py\", line 164, in __call__\n    await self.app(scope, receive, _send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py\", line 164, in __call__\n    await self.app(scope, receive, send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/_body_limit.py\", line 80, in __call__\n    await self.app(scope, receive, send)\n  File \"/tmp/rova-audit/i/src/backend/app/core/middleware.py\", line 89, in __call__\n    await self.app(scope, receive, send_wrapper)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/middleware/exceptions.py\", line 63, in __call__\n    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/_exception_handler.py\", line 53, in wrapped_app\n    raise exc\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/_exception_handler.py\", line 42, in wrapped_app\n    await app(scope, receive, sender)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py\", line 18, in __call__\n    await self.app(scope, receive, send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/routing.py\", line 683, in __call__\n    await self.middleware_stack(scope, receive, send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py\", line 2965, in app\n    await route.handle(scope, receive, send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py\", line 1922, in handle\n    await self.original_router.handle(scope, receive, send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py\", line 3051, in handle\n    await included_router._handle_selected(scope, receive, send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py\", line 1951, in _handle_selected\n    await original_route.handle(scope, receive, send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py\", line 1379, in handle\n    await effective_context.app(scope, receive, send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py\", line 179, in app\n    await wrap_app_handling_exceptions(app, request)(scope, receive, send)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/_exception_handler.py\", line 53, in wrapped_app\n    raise exc\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/_exception_handler.py\", line 42, in wrapped_app\n    await app(scope, receive, sender)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py\", line 165, in app\n    response = await f(request)\n               ^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py\", line 769, in app\n    raw_response = await run_endpoint_function(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py\", line 388, in run_endpoint_function\n    return await dependant.call(**values)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/i/src/backend/app/domains/discovery/local_awareness.py\", line 280, in create\n    return await run_idempotent(request, session, str(p.user_id), idempotency_key, body, handler)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/i/src/backend/app/core/idempotency.py\", line 41, in run_idempotent\n    status, payload = await handler()\n                      ^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/i/src/backend/app/domains/discovery/local_awareness.py\", line 274, in handler\n    await session.flush()\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/session.py\", line 1031, in flush\n    await greenlet_spawn(self.sync_session.flush, objects=objects)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py\", line 216, in greenlet_spawn\n    result = context.switch(value)\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/session.py\", line 4626, in flush\n    self._flush(objects)\n  File \"<sqlalchemy generated warned() wrapper for sqlalchemy.orm.session.Session._flush>\", line 2, in _flush\n    return target(fn, self, objects=objects)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/deprecations.py\", line 281, in warned\n    return fn(*args, **kwargs)  # type: ignore[no-any-return]\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/session.py\", line 4769, in _flush\n    with util.safe_reraise():\n         ^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py\", line 166, in __exit__\n    raise exc_value.with_traceback(exc_tb)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/session.py\", line 4730, in _flush\n    flush_context.execute()\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py\", line 467, in execute\n    rec.execute(self)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py\", line 643, in execute\n    util.preloaded.orm_persistence._save_obj(\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py\", line 92, in _save_obj\n    _emit_insert_statements(\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py\", line 1250, in _emit_insert_statements\n    result = connection.execute(\n             ^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py\", line 1494, in execute\n    return meth(\n           ^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/sql/elements.py\", line 534, in _execute_on_connection\n    return connection._execute_clauseelement(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py\", line 1714, in _execute_clauseelement\n    ret = self._execute_context(\n          ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py\", line 1868, in _execute_context\n    return self._exec_single_context(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py\", line 1996, in _exec_single_context\n    self._handle_dbapi_exception(\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py\", line 2351, in _handle_dbapi_exception\n    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py\", line 1977, in _exec_single_context\n    self.dialect.do_execute(\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/default.py\", line 1192, in do_execute\n    cursor.execute(statement, parameters)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 671, in execute\n    await_(self._prepare_and_execute(operation, parameters))\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py\", line 171, in await_\n    return current.parent.switch(awaitable)  # type: ignore[no-any-return]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py\", line 209, in greenlet_spawn\n    value = await result\n            ^^^^^^^^^^^^\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 633, in _prepare_and_execute\n    self._handle_exception(error)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 583, in _handle_exception\n    self._adapt_connection._handle_exception(error)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 862, in _handle_exception\n    super()._handle_exception(error)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py\", line 430, in _handle_exception\n    self._handle_exception_no_connection(self.dbapi, error)\n  File \"/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 855, in _handle_exception_no_connection\n    raise translated_error from error\nsqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.ForeignKeyViolationError) insert or update on table \"local_awareness_reports\" violates foreign key constraint \"fk_local_awareness_reports_destination_id_destinations\"\n[SQL: INSERT INTO local_awareness_reports (id, author_user_id, category, place_id, destination_id, location_label, location, title, body, sticker_id, photo_upload_id, location_verified, status, upvotes, downvotes, flag_count, valid_until) VALUES ($1::UUID, $2::UUID, $3::VARCHAR, $4::UUID, $5::UUID, $6::VARCHAR, ST_GeogFromText($7), $8::VARCHAR, $9::VARCHAR, $10::VARCHAR, $11::UUID, $12::BOOLEAN, $13::VARCHAR, $14::INTEGER, $15::INTEGER, $16::INTEGER, $17::TIMESTAMP WITH TIME ZONE) RETURNING local_awareness_reports.created_at, local_awareness_reports.updated_at]\n[parameters: (UUID('8e8e1af4-c99d-4e24-b362-9634c3118c91'), UUID('1b60a202-c54e-45a1-91d5-8c439274c7c7'), 'food', None, UUID('5e19fc3d-f5e6-49f3-ac95-48c11a326011'), 'AUDITLABEL10', 'SRID=4326;POINT(73.975 15.047)', 'AUDITTITLE10', 'AUDITBODY10 text', None, None, True, 'published', 0, 0, 0, datetime.datetime(2027, 1, 30, 15, 38, 4, 717262, tzinfo=datetime.timezone.utc))]\n(Background on this error at: https://sqlalche.me/e/21/gkpj)"}
+------------------------------ Captured log call -------------------------------
+ERROR    rova.errors:errors.py:111 unhandled_error
+Traceback (most recent call last):
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 620, in _prepare_and_execute
+    self._rows = deque(await prepared_stmt.fetch(*parameters))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/asyncpg/prepared_stmt.py", line 177, in fetch
+    data = await self.__bind_execute(args, 0, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/asyncpg/prepared_stmt.py", line 268, in __bind_execute
+    data, status, _ = await self.__do_execute(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/asyncpg/prepared_stmt.py", line 257, in __do_execute
+    return await executor(protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 197, in bind_execute
+asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "local_awareness_reports" violates foreign key constraint "fk_local_awareness_reports_destination_id_destinations"
+DETAIL:  Key (destination_id)=(5e19fc3d-f5e6-49f3-ac95-48c11a326011) is not present in table "destinations".
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self.dialect.do_execute(
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 671, in execute
+    await_(self._prepare_and_execute(operation, parameters))
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 171, in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 209, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 633, in _prepare_and_execute
+    self._handle_exception(error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 583, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 862, in _handle_exception
+    super()._handle_exception(error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py", line 430, in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 855, in _handle_exception_no_connection
+    raise translated_error from error
+sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.ForeignKeyViolationError: insert or update on table "local_awareness_reports" violates foreign key constraint "fk_local_awareness_reports_destination_id_destinations"
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py", line 164, in __call__
+    await self.app(scope, receive, send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "/tmp/rova-audit/i/src/backend/app/core/middleware.py", line 89, in __call__
+    await self.app(scope, receive, send_wrapper)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py", line 2965, in app
+    await route.handle(scope, receive, send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py", line 1922, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py", line 3051, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py", line 1951, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py", line 1379, in handle
+    await effective_context.app(scope, receive, send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py", line 179, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py", line 165, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py", line 769, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/fastapi/routing.py", line 388, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/i/src/backend/app/domains/discovery/local_awareness.py", line 280, in create
+    return await run_idempotent(request, session, str(p.user_id), idempotency_key, body, handler)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/i/src/backend/app/core/idempotency.py", line 41, in run_idempotent
+    status, payload = await handler()
+                      ^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/i/src/backend/app/domains/discovery/local_awareness.py", line 274, in handler
+    await session.flush()
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/session.py", line 1031, in flush
+    await greenlet_spawn(self.sync_session.flush, objects=objects)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 216, in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 4626, in flush
+    self._flush(objects)
+  File "<sqlalchemy generated warned() wrapper for sqlalchemy.orm.session.Session._flush>", line 2, in _flush
+    return target(fn, self, objects=objects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+    return fn(*args, **kwargs)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 4769, in _flush
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/session.py", line 4730, in _flush
+    flush_context.execute()
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py", line 467, in execute
+    rec.execute(self)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py", line 643, in execute
+    util.preloaded.orm_persistence._save_obj(
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py", line 92, in _save_obj
+    _emit_insert_statements(
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py", line 1250, in _emit_insert_statements
+    result = connection.execute(
+             ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1494, in execute
+    return meth(
+           ^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/sql/elements.py", line 534, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1714, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1868, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1996, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self.dialect.do_execute(
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 671, in execute
+    await_(self._prepare_and_execute(operation, parameters))
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 171, in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 209, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 633, in _prepare_and_execute
+    self._handle_exception(error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 583, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 862, in _handle_exception
+    super()._handle_exception(error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py", line 430, in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+  File "/tmp/rova-audit/env/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 855, in _handle_exception_no_connection
+    raise translated_error from error
+sqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.ForeignKeyViolationError) insert or update on table "local_awareness_reports" violates foreign key constraint "fk_local_awareness_reports_destination_id_destinations"
+[SQL: INSERT INTO local_awareness_reports (id, author_user_id, category, place_id, destination_id, location_label, location, title, body, sticker_id, photo_upload_id, location_verified, status, upvotes, downvotes, flag_count, valid_until) VALUES ($1::UUID, $2::UUID, $3::VARCHAR, $4::UUID, $5::UUID, $6::VARCHAR, ST_GeogFromText($7), $8::VARCHAR, $9::VARCHAR, $10::VARCHAR, $11::UUID, $12::BOOLEAN, $13::VARCHAR, $14::INTEGER, $15::INTEGER, $16::INTEGER, $17::TIMESTAMP WITH TIME ZONE) RETURNING local_awareness_reports.created_at, local_awareness_reports.updated_at]
+[parameters: (UUID('8e8e1af4-c99d-4e24-b362-9634c3118c91'), UUID('1b60a202-c54e-45a1-91d5-8c439274c7c7'), 'food', None, UUID('5e19fc3d-f5e6-49f3-ac95-48c11a326011'), 'AUDITLABEL10', 'SRID=4326;POINT(73.975 15.047)', 'AUDITTITLE10', 'AUDITBODY10 text', None, None, True, 'published', 0, 0, 0, datetime.datetime(2027, 1, 30, 15, 38, 4, 717262, tzinfo=datetime.timezone.utc))]
+(Background on this error at: https://sqlalche.me/e/21/gkpj)
+=========================== short test summary info ============================
+PASSED tests/test_agenti_probes.py::test_i01_access_token_failure_codes
+PASSED tests/test_agenti_probes.py::test_i02_doc_public_endpoint_with_expired_token
+PASSED tests/test_agenti_probes.py::test_i03_suspended_account
+PASSED tests/test_agenti_probes.py::test_i04_logout_revokes_session_and_push_token
+PASSED tests/test_agenti_probes.py::test_i06_uploaded_photo_has_no_exif_or_gps
+PASSED tests/test_agenti_probes.py::test_i07_account_deletion_and_retry_after_lost_response
+PASSED tests/test_agenti_probes.py::test_i08_doc_idempotent_retry_with_new_fix
+PASSED tests/test_agenti_probes.py::test_i10_doc_unhandled_error_log_content
+PASSED tests/test_agenti_probes.py::test_i11_doc_refresh_rate_limit_shared_per_ip
+PASSED tests/test_agenti_probes.py::test_i12_malformed_requests
+FAILED tests/test_agenti_probes.py::test_i05_cross_user_access_is_denied - As...
+FAILED tests/test_agenti_probes.py::test_i09_doc_in_progress_idempotency_key
+2 failed, 10 passed in 6.59s
+database rova_audit_i dropped

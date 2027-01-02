@@ -1,0 +1,42 @@
+{
+ "agent": "R",
+ "issued": [
+  {
+   "id": "TEST-6000",
+   "type": "TEST",
+   "name": "Phase 5 targeted re-run of the existing repository tests behind the FINDING-1002 correction (Quiet Nearby lookup paths, ",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/R.json"
+  },
+  {
+   "id": "TEST-6001",
+   "type": "TEST",
+   "name": "FINDING-1002 correction: which Quiet Nearby requests that Android sends reach the provider, and whether Explore, destina",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/R.json"
+  },
+  {
+   "id": "TEST-6002",
+   "type": "TEST",
+   "name": "FINDING-3500 backend half (re-run): what distance_m means in the Quiet Nearby response to the Android hero request",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/R.json"
+  },
+  {
+   "id": "TEST-6003",
+   "type": "TEST",
+   "name": "FINDING-5500: can a verified referral convert when Google Play is not configured (default live server)?",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/R.json"
+  },
+  {
+   "id": "TEST-6004",
+   "type": "TEST",
+   "name": "FINDING-1503 / FINDING-508: can an editorial item be stored community-visible without claiming a verified visit, and doe",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/R.json"
+  },
+  {
+   "id": "TEST-6005",
+   "type": "TEST",
+   "name": "Android behaviour behind the round 1 revisions: FINDING-504 (card audience, no code entry), FINDING-508 and FINDING-1503",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/R.json"
+  }
+ ],
+ "notes": "No FINDING IDs issued in round 1. FINDING-5500 keeps J's ID (reviewer instruction) and is now recorded in 02-backend/BACKEND_FINDINGS.json."
+}

@@ -1,0 +1,4873 @@
+{
+ "agent": "K",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "generator": "TMP/harness/K/roadmap.py",
+ "rules": {
+  "parallel": "Tasks in one execution step share no affected file, at most one changes the API contract and at most one adds a migration. Affected files are where the finding evidence sits; a fix may touch more, so re-check overlap before running tasks together.",
+  "launchClass": {
+   "MANDATORY": "launch, seeding or integration blocker, P1, or required to prove readiness",
+   "CONDITIONAL": "applies only under a product decision",
+   "RECOMMENDED": "P2 quality, privacy or reliability work; not a launch blocker",
+   "OPTIONAL": "P3 or polish"
+  },
+  "hiddenGems": "UNDER DEVELOPMENT - INTENTIONALLY DEFERRED; no task completes it. FINDING-536 is a launch-screen request-size fix and changes no Hidden Gems behaviour."
+ },
+ "counts": {
+  "tasks": 75,
+  "byLaunchClass": {
+   "MANDATORY": 30,
+   "CONDITIONAL": 11,
+   "OPTIONAL": 9,
+   "RECOMMENDED": 25
+  },
+  "executionSteps": 15,
+  "findingsAssigned": 130
+ },
+ "batches": [
+  {
+   "id": "B0",
+   "title": "Minimum seeding prerequisites",
+   "workflow": "Workflow 2 (before any content load)",
+   "tasks": [
+    "B0-0",
+    "B0-1",
+    "B0-2",
+    "B0-3",
+    "B0-4",
+    "B0-5",
+    "B0-6",
+    "B0-7",
+    "B0-8",
+    "B0-9"
+   ]
+  },
+  {
+   "id": "B1",
+   "title": "Initial data population",
+   "workflow": "Workflow 2 (separate seeding workflow)",
+   "tasks": [
+    "B1-1",
+    "B1-2",
+    "B1-3"
+   ]
+  },
+  {
+   "id": "B2",
+   "title": "API contract decisions and compatibility corrections",
+   "workflow": "Workflow 3",
+   "tasks": [
+    "B2-0",
+    "B2-1",
+    "B2-2",
+    "B2-3",
+    "B2-4",
+    "B2-5"
+   ]
+  },
+  {
+   "id": "B3",
+   "title": "Missing backend capabilities",
+   "workflow": "Workflow 3",
+   "tasks": [
+    "B3-1",
+    "B3-2",
+    "B3-3",
+    "B3-4",
+    "B3-5"
+   ]
+  },
+  {
+   "id": "B4",
+   "title": "Missing Android integrations",
+   "workflow": "Workflow 3",
+   "tasks": [
+    "B4-1",
+    "B4-2",
+    "B4-3",
+    "B4-4",
+    "B4-5",
+    "B4-6",
+    "B4-7",
+    "B4-8",
+    "B4-9",
+    "B4-10"
+   ]
+  },
+  {
+   "id": "B5",
+   "title": "Persistence and database corrections",
+   "workflow": "Workflow 3",
+   "tasks": [
+    "B5-1",
+    "B5-2",
+    "B5-3",
+    "B5-4",
+    "B5-5"
+   ]
+  },
+  {
+   "id": "B6",
+   "title": "Authentication, privacy and user-specific data",
+   "workflow": "Workflow 3 and owner",
+   "tasks": [
+    "B6-1",
+    "B6-2",
+    "B6-3",
+    "B6-4",
+    "B6-5",
+    "B6-6",
+    "B6-7",
+    "B6-8"
+   ]
+  },
+  {
+   "id": "B7",
+   "title": "Community, content and media",
+   "workflow": "Workflow 3",
+   "tasks": [
+    "B7-1",
+    "B7-2",
+    "B7-3",
+    "B7-4",
+    "B7-5",
+    "B7-6"
+   ]
+  },
+  {
+   "id": "B8",
+   "title": "Crowd intelligence and quiet recommendations",
+   "workflow": "Workflow 3 and owner",
+   "tasks": [
+    "B8-1",
+    "B8-2",
+    "B8-3",
+    "B8-4",
+    "B8-5",
+    "B8-6",
+    "B8-7",
+    "B8-8"
+   ]
+  },
+  {
+   "id": "B9",
+   "title": "Caching, prefetch and network coordination",
+   "workflow": "Workflow 3",
+   "tasks": [
+    "B9-1",
+    "B9-2",
+    "B9-3",
+    "B9-4"
+   ]
+  },
+  {
+   "id": "B10",
+   "title": "Production placeholders and unbuilt claims",
+   "workflow": "Workflow 3 and owner",
+   "tasks": [
+    "B10-1",
+    "B10-2",
+    "B10-3",
+    "B10-4",
+    "B10-5"
+   ]
+  },
+  {
+   "id": "B11",
+   "title": "Automated contract tests and CI",
+   "workflow": "Workflow 3",
+   "tasks": [
+    "B11-1",
+    "B11-2",
+    "B11-3"
+   ]
+  },
+  {
+   "id": "B12",
+   "title": "End-to-end integration verification",
+   "workflow": "Workflow 4",
+   "tasks": [
+    "B12-1"
+   ]
+  },
+  {
+   "id": "B13",
+   "title": "Physical device and launch validation",
+   "workflow": "Workflow 4",
+   "tasks": [
+    "B13-1"
+   ]
+  }
+ ],
+ "executionSteps": [
+  {
+   "step": 1,
+   "tasks": [
+    "B0-0",
+    "B0-1",
+    "B0-3",
+    "B0-9",
+    "B4-1",
+    "B4-9",
+    "B6-4",
+    "B6-5",
+    "B7-3",
+    "B8-7",
+    "B10-2",
+    "B10-3"
+   ]
+  },
+  {
+   "step": 2,
+   "tasks": [
+    "B0-2",
+    "B0-8",
+    "B2-0",
+    "B2-1",
+    "B4-3",
+    "B5-2",
+    "B6-3",
+    "B8-1",
+    "B10-1"
+   ]
+  },
+  {
+   "step": 3,
+   "tasks": [
+    "B1-1",
+    "B3-1",
+    "B4-4",
+    "B4-5",
+    "B4-6",
+    "B5-1",
+    "B6-1",
+    "B6-7",
+    "B8-2",
+    "B9-3",
+    "B11-1"
+   ]
+  },
+  {
+   "step": 4,
+   "tasks": [
+    "B1-3",
+    "B3-2",
+    "B4-7",
+    "B4-10",
+    "B5-5",
+    "B6-2"
+   ]
+  },
+  {
+   "step": 5,
+   "tasks": [
+    "B0-4",
+    "B4-2",
+    "B4-8",
+    "B5-3",
+    "B6-8",
+    "B7-4",
+    "B10-5"
+   ]
+  },
+  {
+   "step": 6,
+   "tasks": [
+    "B0-6",
+    "B5-4",
+    "B7-1",
+    "B8-4"
+   ]
+  },
+  {
+   "step": 7,
+   "tasks": [
+    "B0-7",
+    "B2-4",
+    "B7-6"
+   ]
+  },
+  {
+   "step": 8,
+   "tasks": [
+    "B0-5",
+    "B2-5",
+    "B8-5",
+    "B10-4",
+    "B11-2"
+   ]
+  },
+  {
+   "step": 9,
+   "tasks": [
+    "B1-2",
+    "B3-4",
+    "B7-2",
+    "B8-6"
+   ]
+  },
+  {
+   "step": 10,
+   "tasks": [
+    "B3-3",
+    "B9-1"
+   ]
+  },
+  {
+   "step": 11,
+   "tasks": [
+    "B6-6",
+    "B8-3"
+   ]
+  },
+  {
+   "step": 12,
+   "tasks": [
+    "B2-2",
+    "B8-8",
+    "B9-2",
+    "B12-1"
+   ]
+  },
+  {
+   "step": 13,
+   "tasks": [
+    "B2-3",
+    "B9-4",
+    "B13-1"
+   ]
+  },
+  {
+   "step": 14,
+   "tasks": [
+    "B3-5"
+   ]
+  },
+  {
+   "step": 15,
+   "tasks": [
+    "B7-5"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "B0-0",
+   "batch": "B0",
+   "title": "Record the seeding decisions: content form and launch areas",
+   "findingIds": [
+    "FINDING-3002"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Name the launch areas with a places id or boundary each, and choose the content form (D1).",
+   "userImprovement": "Content is prepared for the places users are actually in.",
+   "dependencies": [],
+   "decisions": [
+    "D1",
+    "D2"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "Documentation only.",
+   "rollback": "Revise the recorded decision; nothing is deployed.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "decision",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/domains/discovery/venues/config/countries.yaml",
+    "docs/DEVELOPMENT_STATUS.md",
+    "docs/backend/GOA_DATA_VALIDATION.md",
+    "docs/backend/INFRASTRUCTURE_COST_POLICY.md",
+    "docs/backend/venues/COVERAGE_REPORT.md"
+   ],
+   "layers": [
+    "content",
+    "docs"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-3002] A committed launch-area list exists with a place_id or boundary per area"
+   ],
+   "regressionTests": [
+    "[FINDING-3002] Post-seeding verification query reports content counts per named launch area"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-1",
+    "B0-3",
+    "B0-9",
+    "B10-2",
+    "B10-3",
+    "B4-1",
+    "B4-9",
+    "B6-4",
+    "B6-5",
+    "B7-3",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B0-1",
+   "batch": "B0",
+   "title": "Restore the catalogue and timezones in the target environment",
+   "findingIds": [
+    "FINDING-1518"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Obtain the private catalogue dump and restore venues, places and timezone parts with stable IDs.",
+   "userImprovement": "Search and discovery return real places.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [
+    "Access to the private catalogue dump",
+    "Target database (B-07 hosting)"
+   ],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "Data load into an empty target database; no schema change.",
+   "compatibility": "Restore refuses a database that already has destinations.",
+   "rollback": "Drop and recreate the target database from backup before the restore.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "operations",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/domains/discovery/models.py",
+    "backend/app/domains/discovery/venues/timezones.py",
+    "backend/scripts/restore_catalogue.sh",
+    "docs/backend/DATABASE_RESTORE.md",
+    "docs/backend/venues/catalogue_baseline/verify_catalogue.sql"
+   ],
+   "layers": [
+    "content",
+    "database",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1518] Catalogue present before content seeding."
+   ],
+   "regressionTests": [
+    "[FINDING-1518] Post-load verification counts."
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-3",
+    "B0-9",
+    "B10-2",
+    "B10-3",
+    "B4-1",
+    "B4-9",
+    "B6-4",
+    "B6-5",
+    "B7-3",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B0-2",
+   "batch": "B0",
+   "title": "Enrich existing OSM destinations with descriptions and licensed photos",
+   "findingIds": [
+    "FINDING-3000",
+    "FINDING-1507"
+   ],
+   "relatedFindingIds": [
+    "FINDING-3501"
+   ],
+   "objective": "Attach Wikidata descriptions and Commons photos to existing destinations by wikidata= link; never create destinations; dry run with per-area counts.",
+   "userImprovement": "Destinations in the launch areas show photos and descriptions.",
+   "dependencies": [
+    "B0-0",
+    "B0-1"
+   ],
+   "decisions": [],
+   "externalInputs": [
+    "Owner approval to enable ROVA_WIKIDATA_INGESTION_ENABLED (live HTTP to free services)"
+   ],
+   "backendChanges": "New OSM-aware enrichment mode in the ingestion job (match by wikidata tag, or name and distance, before insert).",
+   "androidChanges": "None",
+   "dbChanges": "Inserts descriptions and destination_photos rows with a data_sources record; no schema change.",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Delete the enrichment data source's rows by (source_id, source_ref) in one transaction.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdFacts.kt",
+    "backend/app/core/config.py",
+    "backend/app/domains/discovery/ingestion.py",
+    "backend/app/domains/discovery/models.py",
+    "backend/app/domains/discovery/venues/open_data.py",
+    "docs/backend/DATABASE_RESTORE.md",
+    "docs/backend/venues/catalogue_baseline/rebuild_2026-12-26.json"
+   ],
+   "layers": [
+    "backend-service",
+    "content",
+    "database"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-3000] Per launch area, the share of active destinations with at least one credited photo and with a description is reported before and after",
+    "[FINDING-3000] 0 duplicate destinations created",
+    "[FINDING-3000] No photo without licence and author is stored",
+    "[FINDING-1507] No same-name pair within 300 m after import."
+   ],
+   "regressionTests": [
+    "[FINDING-3000] Enrichment of an area that already holds the OSM catalogue creates 0 new destinations",
+    "[FINDING-3000] Every inserted photo has author, licence name, attribution text and source page",
+    "[FINDING-3000] Re-running the enrichment is idempotent (unique destination_id, source_id, source_ref)",
+    "[FINDING-1507] Ingest the same place in both orders: one active row."
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 2,
+   "parallelWith": [
+    "B0-8",
+    "B10-1",
+    "B2-0",
+    "B2-1",
+    "B4-3",
+    "B5-2",
+    "B6-3",
+    "B8-1"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B0-3",
+   "batch": "B0",
+   "title": "Stop publishing unchecked OpenStreetMap hours as verified",
+   "findingIds": [
+    "FINDING-1006"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Give OSM hours a distinct 'listed' status and source label; keep 'verified' for checked hours.",
+   "userImprovement": "Opening status is not presented as more certain than it is.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "New hours status in discovery and quiet ranking.",
+   "androidChanges": "Render the new status label.",
+   "dbChanges": "None",
+   "compatibility": "Additive enum value; Android already maps unknown enum values to UNKNOWN. Regenerate the contract and re-pin.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt",
+    "backend/app/domains/crowds/quiet.py",
+    "backend/app/domains/discovery/service.py",
+    "backend/app/domains/discovery/venues/upsert.py",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "backend-service",
+    "database"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1006] No unchecked hours are labelled verified"
+   ],
+   "regressionTests": [
+    "[FINDING-1006] Pipeline import yields a non-verified status"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-1",
+    "B0-9",
+    "B10-2",
+    "B10-3",
+    "B4-1",
+    "B4-9",
+    "B6-4",
+    "B6-5",
+    "B7-3",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B0-4",
+   "batch": "B0",
+   "title": "Add account type and content provenance, exposed in the API",
+   "findingIds": [
+    "FINDING-1502"
+   ],
+   "relatedFindingIds": [
+    "FINDING-1504",
+    "FINDING-508"
+   ],
+   "objective": "account_type (user, editorial, demo) on users and provenance (source_id, source_ref) on seedable content.",
+   "userImprovement": "Readers can tell editorial content from traveller content.",
+   "dependencies": [
+    "B0-0"
+   ],
+   "decisions": [
+    "D1"
+   ],
+   "externalInputs": [],
+   "backendChanges": "Expose provenance wherever an author is shown.",
+   "androidChanges": "None",
+   "dbChanges": "Additive migration: new columns with safe defaults.",
+   "compatibility": "Additive columns and response fields; existing rows default to 'user'.",
+   "rollback": "Downgrade the additive migration before any seeded row exists; after seeding, restore from backup.",
+   "complexity": "M",
+   "contractChange": true,
+   "addsMigration": true,
+   "kind": "change",
+   "note": "Needed only for content options (b) and (c).",
+   "affectedFiles": [
+    "backend/app/core/models.py",
+    "backend/app/domains/engagement/schemas.py",
+    "backend/app/domains/users/models.py"
+   ],
+   "layers": [
+    "content",
+    "database"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1502] Every seeded account is identifiable as editorial or demo in data and UI."
+   ],
+   "regressionTests": [
+    "[FINDING-1502] Migration up/down with rows",
+    "[FINDING-1502] Live startup accepts editorial accounts and still refuses demo artefacts."
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 5,
+   "parallelWith": [
+    "B10-5",
+    "B4-2",
+    "B4-8",
+    "B5-3",
+    "B6-8",
+    "B7-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B0-5",
+   "batch": "B0",
+   "title": "Allow labelled editorial tips without claiming a verified visit",
+   "findingIds": [
+    "FINDING-1503"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Permit editorial items to be community-visible with verified=false and give editorial tips their own validity rule.",
+   "userImprovement": "Editorial tips stay visible without pretending a traveller was there.",
+   "dependencies": [
+    "B0-4",
+    "B7-1"
+   ],
+   "decisions": [
+    "D1"
+   ],
+   "externalInputs": [],
+   "backendChanges": "Visibility and validity rules for editorial items.",
+   "androidChanges": "None",
+   "dbChanges": "Additive migration relaxing the community-visibility check for editorial rows only.",
+   "compatibility": "Traveller items keep the verified-visit requirement.",
+   "rollback": "Delete editorial rows, then downgrade the migration.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": true,
+   "kind": "change",
+   "note": "Needed only for content option (b). Android labelling (B7-1) must ship first.",
+   "affectedFiles": [
+    "backend/app/domains/discovery/local_awareness.py",
+    "backend/app/domains/discovery/models.py",
+    "backend/app/domains/engagement/models.py"
+   ],
+   "layers": [
+    "content",
+    "database"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1503] No seeded row claims a verified visit.",
+    "[FINDING-1503] Seeded content does not silently expire.",
+    "[FINDING-1503] CommunityFootprint and LocalAwarenessItem expose provenance as additive fields; existing clients still decode them",
+    "[FINDING-1503] Before any editorial row is community-visible, Android renders an editorial label instead of 'Anonymous traveller' / 'Visited' (and the tip author line) for every non-traveller item"
+   ],
+   "regressionTests": [
+    "[FINDING-1503] Editorial item visible with verified=false",
+    "[FINDING-1503] User items still require verification.",
+    "[FINDING-1503] Contract test: provenance present in CommunityFootprint and LocalAwarenessItem; a payload with the new field decodes with the current Android DTOs",
+    "[FINDING-1503] Android UI test: an editorial footprint or tip shows the editorial label"
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 8,
+   "parallelWith": [
+    "B10-4",
+    "B11-2",
+    "B2-5",
+    "B8-5"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B0-6",
+   "batch": "B0",
+   "title": "Build a live-safe seed command",
+   "findingIds": [
+    "FINDING-1504",
+    "FINDING-1515"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Dry run, environment guard, idempotent upsert by source key, coordinate validation, batch rollback and verification report.",
+   "userImprovement": "Content loads are repeatable and reversible, so users do not see duplicates or broken places.",
+   "dependencies": [
+    "B0-4"
+   ],
+   "decisions": [
+    "D1"
+   ],
+   "externalInputs": [],
+   "backendChanges": "New command under backend/scripts; never reuse app.demo.seed.",
+   "androidChanges": "None",
+   "dbChanges": "Unique (data_source_id, source_ref) on seeded tables if not added by B0-4.",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Roll back by data-source batch in one transaction.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": true,
+   "kind": "change",
+   "note": "Needed only for content options (b) and (c).",
+   "affectedFiles": [
+    "backend/app/core/geo.py",
+    "backend/app/core/mode.py",
+    "backend/app/demo/seed.py",
+    "backend/app/domains/engagement/models.py",
+    "backend/migrations/versions/20261217_0001_initial_schema.py"
+   ],
+   "layers": [
+    "database",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1504] Every seeded row is selectable by batch.",
+    "[FINDING-1515] No coerced coordinate reaches destinations.",
+    "A second run changes 0 rows",
+    "Dry run writes 0 rows",
+    "The command refuses a database whose mode marker it was not told to target"
+   ],
+   "regressionTests": [
+    "[FINDING-1504] Run import twice: no new rows.",
+    "[FINDING-1504] Rollback by batch removes exactly the batch.",
+    "[FINDING-1515] Importer rejects out-of-range rows."
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 6,
+   "parallelWith": [
+    "B5-4",
+    "B7-1",
+    "B8-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B0-7",
+   "batch": "B0",
+   "title": "Choose an image host and licence record for ROVA-owned images",
+   "findingIds": [
+    "FINDING-1505",
+    "FINDING-1016"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Object storage or a CDN path with licence fields for editorial images; never the API host disk.",
+   "userImprovement": "Seeded and user photos do not disappear when a server is replaced.",
+   "dependencies": [],
+   "decisions": [
+    "D9"
+   ],
+   "externalInputs": [
+    "Hosting and storage choice"
+   ],
+   "backendChanges": "Media storage writes to the configured object store; licence fields for editorial images.",
+   "androidChanges": "None",
+   "dbChanges": "Additive licence columns if ROVA-owned images are used.",
+   "compatibility": "Existing Commons URLs keep working; media URLs stay absolute.",
+   "rollback": "Keep the local-disk adapter selectable until copies are verified.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": true,
+   "kind": "change",
+   "note": "Required before launch for user uploads unless a single backed-up persistent volume is guaranteed (FINDING-1016).",
+   "affectedFiles": [
+    "backend/app/core/config.py",
+    "backend/app/core/models.py",
+    "backend/app/core/storage.py",
+    "backend/app/domains/discovery/models.py",
+    "backend/app/domains/media/service.py",
+    "docs/backend/CREDENTIALS_SETUP.md"
+   ],
+   "layers": [
+    "backend-service",
+    "content",
+    "database",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1505] Every seeded image has licence, author and a durable URL.",
+    "[FINDING-1016] Documented durable storage for media"
+   ],
+   "regressionTests": [
+    "[FINDING-1505] Upload, restart/redeploy, fetch.",
+    "[FINDING-1016] Upload survives container replacement in staging"
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 7,
+   "parallelWith": [
+    "B2-4",
+    "B7-6"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B0-8",
+   "batch": "B0",
+   "title": "Build and publish offline map packages per launch area",
+   "findingIds": [
+    "FINDING-3003"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Run the existing map pipeline for each named area and verify GET /maps/regions.",
+   "userImprovement": "The Offline Maps tab lists downloadable areas.",
+   "dependencies": [
+    "B0-0"
+   ],
+   "decisions": [],
+   "externalInputs": [
+    "pmtiles tooling",
+    "Package storage"
+   ],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Unpublish the registry rows for the package.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "operations",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/domains/maps/router.py",
+    "backend/scripts/build_region_maps.py",
+    "docs/backend/MAPS_PIPELINE.md"
+   ],
+   "layers": [
+    "backend-service",
+    "content",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-3003] Every named launch area has a published 2D package; terrain packages only if Plus terrain is sold"
+   ],
+   "regressionTests": [
+    "[FINDING-3003] GET /maps/regions?q=<area> returns the area with a published package after the build"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 2,
+   "parallelWith": [
+    "B0-2",
+    "B10-1",
+    "B2-0",
+    "B2-1",
+    "B4-3",
+    "B5-2",
+    "B6-3",
+    "B8-1"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B0-9",
+   "batch": "B0",
+   "title": "Publish Terms, Privacy, consent versions and creator terms",
+   "findingIds": [
+    "FINDING-1024"
+   ],
+   "relatedFindingIds": [
+    "FINDING-502",
+    "FINDING-503",
+    "FINDING-4500",
+    "FINDING-5500"
+   ],
+   "objective": "Approve and publish the legal texts and their version identifiers.",
+   "userImprovement": "Users can read what they agree to before using the app.",
+   "dependencies": [],
+   "decisions": [
+    "D6",
+    "D8"
+   ],
+   "externalInputs": [
+    "Legal texts approved by the owner"
+   ],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Publish a new version; keep earlier versions available.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "decision",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/domains/creators/router.py",
+    "backend/app/domains/creators/service.py",
+    "docs/BLOCKERS.md"
+   ],
+   "layers": [
+    "backend-api",
+    "content"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1024] Entry point matches available behaviour"
+   ],
+   "regressionTests": [
+    "[FINDING-1024] Live-mode application succeeds once terms are set"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-1",
+    "B0-3",
+    "B10-2",
+    "B10-3",
+    "B4-1",
+    "B4-9",
+    "B6-4",
+    "B6-5",
+    "B7-3",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B1-1",
+   "batch": "B1",
+   "title": "Load catalogue enrichment per launch area (Workflow 2)",
+   "findingIds": [],
+   "relatedFindingIds": [
+    "FINDING-3000",
+    "FINDING-1518"
+   ],
+   "objective": "Apply B0-2 to the target environment area by area, with a database backup first.",
+   "userImprovement": "First users see populated destinations.",
+   "dependencies": [
+    "B0-2",
+    "B0-3"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "Content rows only.",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Delete by data-source batch or restore the pre-load backup.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "operations",
+   "note": "",
+   "affectedFiles": [
+    "docs/audit/full-stack-integration/14-handoffs/WORKFLOW_2_DATABASE_SEEDING.md"
+   ],
+   "layers": [
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "Per area: share of destinations with a description and a credited photo is reported",
+    "0 duplicate destinations",
+    "0 photos without author and licence"
+   ],
+   "regressionTests": [
+    "Post-seeding verification report (WORKFLOW_2 section 9)"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 3,
+   "parallelWith": [
+    "B11-1",
+    "B3-1",
+    "B4-4",
+    "B4-5",
+    "B4-6",
+    "B5-1",
+    "B6-1",
+    "B6-7",
+    "B8-2",
+    "B9-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B1-2",
+   "batch": "B1",
+   "title": "Load labelled editorial tips (only if D1 = b)",
+   "findingIds": [],
+   "relatedFindingIds": [
+    "FINDING-1503"
+   ],
+   "objective": "About 5 current tips per area across the 3 categories, from reviewed source files, via the seed command.",
+   "userImprovement": "Local Awareness is not empty on day one, and the source is visible.",
+   "dependencies": [
+    "B0-5",
+    "B0-6",
+    "B7-1",
+    "B1-1"
+   ],
+   "decisions": [
+    "D1"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "Editorial rows only.",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Batch rollback by data source.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "operations",
+   "note": "",
+   "affectedFiles": [
+    "docs/audit/full-stack-integration/14-handoffs/WORKFLOW_2_DATABASE_SEEDING.md"
+   ],
+   "layers": [
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "Every item is labelled editorial in the API and on screen",
+    "0 rows written to engagement or crowd tables"
+   ],
+   "regressionTests": [
+    "Verification is the acceptance criteria (no code change)"
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 9,
+   "parallelWith": [
+    "B3-4",
+    "B7-2",
+    "B8-6"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B1-3",
+   "batch": "B1",
+   "title": "Verify each launch area after loading",
+   "findingIds": [],
+   "relatedFindingIds": [
+    "FINDING-3001"
+   ],
+   "objective": "Run the post-seeding checks and the public reads for each area centre with paid providers disabled.",
+   "userImprovement": "Coverage gaps are found before users see them.",
+   "dependencies": [
+    "B1-1",
+    "B0-8"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "verification",
+   "note": "",
+   "affectedFiles": [
+    "docs/audit/full-stack-integration/14-handoffs/WORKFLOW_2_DATABASE_SEEDING.md"
+   ],
+   "layers": [
+    "test"
+   ],
+   "acceptanceCriteria": [
+    "GET /explore, /quiet-nearby?fetch=cache, /destinations/{id} and /maps/regions answer for each area centre",
+    "verify_no_demo_data.py passes",
+    "0 BestTime calls"
+   ],
+   "regressionTests": [
+    "Verification is the acceptance criteria (no code change)"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 4,
+   "parallelWith": [
+    "B3-2",
+    "B4-10",
+    "B4-7",
+    "B5-5",
+    "B6-2"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B2-0",
+   "batch": "B2",
+   "title": "Decide and merge the open branches, then re-check affected findings",
+   "findingIds": [
+    "FINDING-2505"
+   ],
+   "relatedFindingIds": [
+    "FINDING-2500",
+    "FINDING-2507",
+    "FINDING-502"
+   ],
+   "objective": "Merge or discard PRs #11, #13, #14 and android/initial in one order, regenerate the contract once and re-pin Android (D12).",
+   "userImprovement": "Fixes already written are not lost or redone.",
+   "dependencies": [],
+   "decisions": [
+    "D12"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "backend/perf-batch2 pins 0.12.0 against a 0.13.0 contract and must be re-pinned (05-contracts/CONTRACT_DRIFT.md).",
+   "rollback": "Revert the merge commit.",
+   "complexity": "M",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "decision",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "android/core/network/src/test/kotlin/com/rova/core/network/contract/ContractConformanceTest.kt",
+    "contracts/openapi.yaml",
+    "docs/android/API_CONSUMPTION.md",
+    "docs/android/CONTRACT_COORDINATION.md"
+   ],
+   "layers": [
+    "docs"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-2505] Docs quote 0.11.0 and 1c0c4f33...a668aa",
+    "One contract version on the integration branch and in CONTRACT_PIN",
+    "Each finding touched by a merged branch is re-checked and updated"
+   ],
+   "regressionTests": [
+    "[FINDING-2505] Docs check compares quoted pin and hash with CONTRACT_PIN"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 2,
+   "parallelWith": [
+    "B0-2",
+    "B0-8",
+    "B10-1",
+    "B2-1",
+    "B4-3",
+    "B5-2",
+    "B6-3",
+    "B8-1"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B2-1",
+   "batch": "B2",
+   "title": "Fix cursor pagination on the four lists",
+   "findingIds": [
+    "FINDING-1000",
+    "FINDING-1013"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Parse cursor timestamps, reject bad cursors with 400 invalid_cursor and keep response headers on 500.",
+   "userImprovement": "Saved places, footprints, notifications and referrals load past the first page, including on a new device.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Cursor parsing in four handlers; central cursor validation.",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "Cursor strings stay opaque; no contract shape change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/core/errors.py",
+    "backend/app/core/middleware.py",
+    "backend/app/domains/creators/router.py",
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/engagement/router.py",
+    "backend/app/domains/notifications/router.py"
+   ],
+   "layers": [
+    "backend-api"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1000] Every page returns 200",
+    "[FINDING-1000] Union of pages equals the full set with no duplicates",
+    "[FINDING-1013] No 500 from cursor input",
+    "[FINDING-1013] 500 responses carry both headers"
+   ],
+   "regressionTests": [
+    "[FINDING-1000] Follow next_cursor to the end for all four endpoints with more rows than limit",
+    "[FINDING-1000] Wishlist `since` sync across two pages",
+    "[FINDING-1013] Fuzz cursors on all paginated routes"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 2,
+   "parallelWith": [
+    "B0-2",
+    "B0-8",
+    "B10-1",
+    "B2-0",
+    "B4-3",
+    "B5-2",
+    "B6-3",
+    "B8-1"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B2-2",
+   "batch": "B2",
+   "title": "Make error codes and contract declarations match behaviour",
+   "findingIds": [
+    "FINDING-1020",
+    "FINDING-2507",
+    "FINDING-2503",
+    "FINDING-1029"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Declare real error responses, optional sign-in security, crowd invariants and distance meaning; regenerate the contract.",
+   "userImprovement": "Fewer client errors from wrong assumptions about responses.",
+   "dependencies": [
+    "B2-0"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "responses= and security declarations; descriptions.",
+   "androidChanges": "Treat a crowd level without valid_until as unavailable.",
+   "dbChanges": "None",
+   "compatibility": "Documentation and declarations only; wire format unchanged.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "backend/app/core/deps.py",
+    "backend/app/domains/auth/router.py",
+    "backend/app/domains/crowds/besttime/read.py",
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/schemas.py",
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/discovery/schemas.py",
+    "backend/app/domains/discovery/service.py",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "backend-api",
+    "contract",
+    "docs",
+    "test"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1020] Contract lists actual error statuses",
+    "[FINDING-2507] The ten operations document optional sign-in",
+    "[FINDING-2503] The contract text states the three invariants",
+    "[FINDING-2503] Both suites test them",
+    "[FINDING-1029] Android labels distances correctly"
+   ],
+   "regressionTests": [
+    "[FINDING-1020] Schema test asserting no HTTPValidationError",
+    "[FINDING-2507] Contract test: OptionalUser routes declare an anonymous security alternative",
+    "[FINDING-2503] Backend: non-unavailable conditions have valid_until > now",
+    "[FINDING-2503] Android: level without valid_until is not current",
+    "[FINDING-1029] Contract test for distance semantics"
+   ],
+   "launchClass": "OPTIONAL",
+   "productDecisionRequired": false,
+   "executionStep": 12,
+   "parallelWith": [
+    "B12-1",
+    "B8-8",
+    "B9-2"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B2-3",
+   "batch": "B2",
+   "title": "Return 4xx for bad input and agree field limits",
+   "findingIds": [
+    "FINDING-1014",
+    "FINDING-1021",
+    "FINDING-1022",
+    "FINDING-1516"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Reject unknown references, explicit nulls and over-wide bboxes; use one review limit; handle level-less readings.",
+   "userImprovement": "Clearer errors instead of server failures.",
+   "dependencies": [
+    "B2-0"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Validation in admin, local awareness, engagement and geo code.",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "Tightens validation; a 1-200 review limit is widened or narrowed consistently with Android.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "backend/app/core/geo.py",
+    "backend/app/domains/admin/router.py",
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/router.py",
+    "backend/app/domains/discovery/local_awareness.py",
+    "backend/app/domains/engagement/schemas.py",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "backend-api",
+    "backend-service",
+    "contract",
+    "database"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1014] No 500 for these inputs",
+    "[FINDING-1021] Single limit in contract",
+    "[FINDING-1022] Accepted count equals publishable readings",
+    "[FINDING-1516] No silent empty result."
+   ],
+   "regressionTests": [
+    "[FINDING-1014] Unknown destination_id returns 404",
+    "[FINDING-1014] Null admin flag returns 422",
+    "[FINDING-1021] Both reject the same length",
+    "[FINDING-1022] Count-only reading is rejected or published",
+    "[FINDING-1516] Wide bbox returns 422."
+   ],
+   "launchClass": "OPTIONAL",
+   "productDecisionRequired": false,
+   "executionStep": 13,
+   "parallelWith": [
+    "B13-1",
+    "B9-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B2-4",
+   "batch": "B2",
+   "title": "Return the credited photo on quiet alternatives",
+   "findingIds": [
+    "FINDING-2500"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Add QuietAlternative.primary_photo (additive) and use it on Android.",
+   "userImprovement": "Alternative cards show photos without a follow-up request per card.",
+   "dependencies": [
+    "B2-0"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Return the Photo object.",
+   "androidChanges": "Map primary_photo; drop the detail fan-out.",
+   "dbChanges": "None",
+   "compatibility": "Additive; keep primary_photo_url as deprecated. Already present on backend/perf-batch2.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdFacts.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "backend/app/domains/crowds/quiet.py",
+    "backend/app/domains/crowds/schemas.py",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "android-data",
+    "backend-api",
+    "contract"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-2500] Every alternative with a destination photo renders that photo with its credit from the quiet-nearby response",
+    "[FINDING-2500] No per-alternative detail request is made for photo enrichment"
+   ],
+   "regressionTests": [
+    "[FINDING-2500] Quiet-nearby fixture decodes to alternatives whose coverPhoto.hasCredit() is true",
+    "[FINDING-2500] Quiet Nearby load issues no GET /destinations/{id} for alternatives that have a photo"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 7,
+   "parallelWith": [
+    "B0-7",
+    "B7-6"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B2-5",
+   "batch": "B2",
+   "title": "Validate the public base URL and keep Android error codes",
+   "findingIds": [
+    "FINDING-2502",
+    "FINDING-2504",
+    "FINDING-2506"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Refuse a localhost or non-https base URL in live mode; keep server codes on NotFound and SessionExpired; compare contract versions.",
+   "userImprovement": "Photos load in production and users get accurate messages.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Start-up validation of ROVA_API_BASE_URL.",
+   "androidChanges": "Error mapping and a version check.",
+   "dbChanges": "None",
+   "compatibility": "Android change is additive.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/app/src/main/res/xml/network_security_config.xml",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Environment.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/EnvironmentMediaMappers.kt",
+    "backend/app/core/config.py",
+    "backend/app/core/storage.py",
+    "backend/app/domains/auth/service.py",
+    "backend/app/domains/creators/service.py",
+    "backend/app/domains/media/service.py",
+    "backend/app/main.py"
+   ],
+   "layers": [
+    "android-logic",
+    "android-network",
+    "backend-service",
+    "contract",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-2502] A live server cannot start with an http or localhost API base URL",
+    "[FINDING-2502] Deployment documentation lists ROVA_API_BASE_URL",
+    "[FINDING-2504] A suspended user sees a suspension message",
+    "[FINDING-2504] Referral entry shows 'code not valid'",
+    "[FINDING-2506] Skew is detected before feature calls fail"
+   ],
+   "regressionTests": [
+    "[FINDING-2502] Settings test: live mode refuses http or localhost api_base_url",
+    "[FINDING-2502] Contract test: photo_url values start with https:// in a live-configured run",
+    "[FINDING-2504] ErrorMappingTest: invalid_referral_code, account_suspended, 413, 415",
+    "[FINDING-2506] Environment response with incompatible version yields update-required state"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 8,
+   "parallelWith": [
+    "B0-5",
+    "B10-4",
+    "B11-2",
+    "B8-5"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B3-1",
+   "batch": "B3",
+   "title": "Read one tip or footprint by ID",
+   "findingIds": [
+    "FINDING-526"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Add GET by id for tips and community footprints and use it for deep links.",
+   "userImprovement": "Notification and shared links open the item.",
+   "dependencies": [
+    "B2-0"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Two read operations with the same visibility rules as the lists.",
+   "androidChanges": "Fetch on cache miss.",
+   "dbChanges": "None",
+   "compatibility": "Additive operations in a new minor contract version.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt",
+    "android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "android-data",
+    "backend-api",
+    "contract"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-526] Every allowed deep link resolves or explains removal"
+   ],
+   "regressionTests": [
+    "[FINDING-526] Cold-start deep link renders the item"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 3,
+   "parallelWith": [
+    "B1-1",
+    "B11-1",
+    "B4-4",
+    "B4-5",
+    "B4-6",
+    "B5-1",
+    "B6-1",
+    "B6-7",
+    "B8-2",
+    "B9-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B3-2",
+   "batch": "B3",
+   "title": "Search that reaches every match, with nearest first",
+   "findingIds": [
+    "FINDING-1012"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Order and offset by the full score (or rank a fixed window once).",
+   "userImprovement": "Load-more stops repeating results and finds the nearest place.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Search query ordering.",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/discovery/service.py"
+   ],
+   "layers": [
+    "backend-service"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1012] No duplicates or omissions across pages"
+   ],
+   "regressionTests": [
+    "[FINDING-1012] Page through results with proximity boost and compare with a single large page"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 4,
+   "parallelWith": [
+    "B1-3",
+    "B4-10",
+    "B4-7",
+    "B5-5",
+    "B6-2"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B3-3",
+   "batch": "B3",
+   "title": "Use the area boundary for chosen places",
+   "findingIds": [
+    "FINDING-3502"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Filter explore and community footprints by the place boundary; add optional place_id to Quiet Nearby.",
+   "userImprovement": "Choosing South Goa shows South Goa.",
+   "dependencies": [
+    "B2-0"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "ST_Covers filtering with a radius fallback.",
+   "androidChanges": "Send place_id to Quiet Nearby.",
+   "dbChanges": "None",
+   "compatibility": "Additive parameter.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CommonMappers.kt",
+    "backend/app/domains/discovery/local_awareness.py",
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/discovery/service.py",
+    "backend/app/domains/engagement/router.py",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "android-logic",
+    "backend-api",
+    "backend-service",
+    "contract"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-3502] Demo: 'South Goa' explore lists no North Goa destination and includes Palolem/Agonda/Cola"
+   ],
+   "regressionTests": [
+    "[FINDING-3502] explore?place_id=<district with boundary> returns only destinations inside the boundary",
+    "[FINDING-3502] Same place_id gives the same destination set in explore, community footprints and quiet-nearby"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 10,
+   "parallelWith": [
+    "B9-1"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B3-4",
+   "batch": "B3",
+   "title": "Give operators a way to moderate, answer support and administer",
+   "findingIds": [
+    "FINDING-1017",
+    "FINDING-1521"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Admin bootstrap, moderation and support handling (script or small tool) and delivery of support requests.",
+   "userImprovement": "Reports and support requests are handled.",
+   "dependencies": [],
+   "decisions": [
+    "D9"
+   ],
+   "externalInputs": [],
+   "backendChanges": "Scripts or delivery channel; no new infrastructure required.",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No public contract change.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/core/config.py",
+    "backend/app/core/models.py",
+    "backend/app/domains/admin/router.py",
+    "backend/app/domains/support/router.py",
+    "backend/app/domains/users/service.py"
+   ],
+   "layers": [
+    "backend-api",
+    "backend-service",
+    "database",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1017] Named owner and documented procedure",
+    "[FINDING-1521] Each request is seen and can be closed."
+   ],
+   "regressionTests": [
+    "[FINDING-1017] Bootstrap an admin on an empty database and approve a photo",
+    "[FINDING-1521] A created request appears in the chosen channel."
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": true,
+   "executionStep": 9,
+   "parallelWith": [
+    "B1-2",
+    "B7-2",
+    "B8-6"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B3-5",
+   "batch": "B3",
+   "title": "Category list and alternative-name search (optional)",
+   "findingIds": [
+    "FINDING-1026"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Add GET /categories and search alternative and local-language names.",
+   "userImprovement": "Places are found by local names.",
+   "dependencies": [
+    "B2-0"
+   ],
+   "decisions": [
+    "D7"
+   ],
+   "externalInputs": [],
+   "backendChanges": "New read operation and indexed name search.",
+   "androidChanges": "None",
+   "dbChanges": "Index on alternative names.",
+   "compatibility": "Additive.",
+   "rollback": "Drop the index migration and the route.",
+   "complexity": "M",
+   "contractChange": true,
+   "addsMigration": true,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/discovery/service.py",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "backend-api"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1026] Filters and search work from server data"
+   ],
+   "regressionTests": [
+    "[FINDING-1026] Search by an alt name",
+    "[FINDING-1026] Category list matches table"
+   ],
+   "launchClass": "OPTIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 14,
+   "parallelWith": [],
+   "parallelSafe": false
+  },
+  {
+   "id": "B4-1",
+   "batch": "B4",
+   "title": "Let users return to device location and grant it from discovery screens",
+   "findingIds": [
+    "FINDING-500",
+    "FINDING-501",
+    "FINDING-4508",
+    "FINDING-4509"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Add 'Use current location', offer 'Allow location' where an area is required and explain each location failure.",
+   "userImprovement": "Users are not stuck in a chosen area and know why verification fails.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Search, Explore, location and footprint screens.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/preferences/DataStoreUserPreferencesRepository.kt",
+    "android/core/location/src/main/kotlin/com/rova/core/location/DeviceLocationProvider.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "android/feature/footprints/src/main/res/values/strings.xml",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessViewModel.kt",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "android/feature/localawareness/src/main/res/values/strings.xml",
+    "android/feature/onboarding/src/main/kotlin/com/rova/feature/onboarding/IntroViewModel.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt"
+   ],
+   "layers": [
+    "android-data",
+    "android-logic",
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-500] A user can return to device-location results in at most two taps",
+    "[FINDING-501] A user without permission can grant it from Explore",
+    "[FINDING-4508] With location services off Explore offers 'Turn on location' and does not require choosing an area",
+    "[FINDING-4509] Device test on Android 12+ with approximate grant shows the precise-location explanation"
+   ],
+   "regressionTests": [
+    "[FINDING-500] ViewModel test: choose area, then 'current location', next load sends lat/lon",
+    "[FINDING-500] Sign out and in as another account: saved area handled as decided",
+    "[FINDING-501] ViewModel test: permission missing exposes a request action",
+    "[FINDING-4508] ViewModel tests for ServicesDisabled and Unavailable on Explore/Quiet Nearby/Local Awareness",
+    "[FINDING-4509] ViewModel test: APPROXIMATE grant yields a precise-location-required notice"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-1",
+    "B0-3",
+    "B0-9",
+    "B10-2",
+    "B10-3",
+    "B4-9",
+    "B6-4",
+    "B6-5",
+    "B7-3",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B4-2",
+   "batch": "B4",
+   "title": "Keep search and cards usable when the feed is empty or fails",
+   "findingIds": [
+    "FINDING-2010",
+    "FINDING-2011"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Keep header, search and entry cards outside the feed state; add 'Choose area' to the Quiet Nearby empty state.",
+   "userImprovement": "Empty states are not dead ends.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Explore and Quiet Nearby layout.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "android/feature/quietnearby/src/main/res/values/strings.xml"
+   ],
+   "layers": [
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-2010] Search and cards usable while /explore fails",
+    "[FINDING-2011] Area can be changed from the empty state"
+   ],
+   "regressionTests": [
+    "[FINDING-2010] Compose test: error and no-area states still expose search and cards",
+    "[FINDING-2011] Compose test: empty state exposes Choose area"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 5,
+   "parallelWith": [
+    "B0-4",
+    "B10-5",
+    "B4-8",
+    "B5-3",
+    "B6-8",
+    "B7-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B4-3",
+   "batch": "B4",
+   "title": "Report a community footprint from the app",
+   "findingIds": [
+    "FINDING-539"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Add a report action on the community footprint detail using the existing endpoint.",
+   "userImprovement": "Users can report harmful content (needed for user-generated content).",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Report action and repository call.",
+   "dbChanges": "None",
+   "compatibility": "Uses the existing flag operation.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/repository/Repositories.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt"
+   ],
+   "layers": [
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-539] Every user-generated item shown to others can be reported"
+   ],
+   "regressionTests": [
+    "[FINDING-539] ViewModel test: flag sends reason; success and failure notices"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 2,
+   "parallelWith": [
+    "B0-2",
+    "B0-8",
+    "B10-1",
+    "B2-0",
+    "B2-1",
+    "B5-2",
+    "B6-3",
+    "B8-1"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B4-4",
+   "batch": "B4",
+   "title": "Link Terms and Privacy from sign-in, Settings and consent prompts",
+   "findingIds": [
+    "FINDING-502"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Make the policy labels open the published documents; review android/initial before re-implementing.",
+   "userImprovement": "Users can read the terms before agreeing.",
+   "dependencies": [
+    "B0-9",
+    "B2-0"
+   ],
+   "decisions": [
+    "D8"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Links on sign-in, Settings and consent screens.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsScreen.kt"
+   ],
+   "layers": [
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-502] Both documents open from sign-in and Settings"
+   ],
+   "regressionTests": [
+    "[FINDING-502] Compose UI test: tapping Terms and Privacy starts an ACTION_VIEW intent"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 3,
+   "parallelWith": [
+    "B1-1",
+    "B11-1",
+    "B3-1",
+    "B4-5",
+    "B4-6",
+    "B5-1",
+    "B6-1",
+    "B6-7",
+    "B8-2",
+    "B9-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B4-5",
+   "batch": "B4",
+   "title": "Add referral-code entry",
+   "findingIds": [
+    "FINDING-2002"
+   ],
+   "relatedFindingIds": [
+    "FINDING-5500",
+    "FINDING-507"
+   ],
+   "objective": "Call POST /creators/referrals from a setup step or the Settings/Plus dialog.",
+   "userImprovement": "An invited user can credit the creator.",
+   "dependencies": [
+    "B0-9"
+   ],
+   "decisions": [
+    "D6"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Entry field and repository call.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "Release with B4-7: conversion needs a verified paid purchase (FINDING-5500).",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/repository/Repositories.kt",
+    "backend/app/domains/creators/router.py"
+   ],
+   "layers": [
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-2002] A new account can apply a valid code and the creator dashboard reflects it"
+   ],
+   "regressionTests": [
+    "[FINDING-2002] UI test: code entry calls POST /creators/referrals and shows invalid/late/self errors"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 3,
+   "parallelWith": [
+    "B1-1",
+    "B11-1",
+    "B3-1",
+    "B4-4",
+    "B4-6",
+    "B5-1",
+    "B6-1",
+    "B6-7",
+    "B8-2",
+    "B9-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B4-6",
+   "batch": "B4",
+   "title": "Push notifications: integrate FCM or hide the controls",
+   "findingIds": [
+    "FINDING-505"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Register a device token and handle deep links, or remove the permission request and alert toggles.",
+   "userImprovement": "The app does not promise alerts it cannot send.",
+   "dependencies": [],
+   "decisions": [
+    "D5"
+   ],
+   "externalInputs": [
+    "Firebase project (if shipping push)"
+   ],
+   "backendChanges": "None",
+   "androidChanges": "FCM integration or control removal.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "L",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt"
+   ],
+   "layers": [
+    "android-data",
+    "android-logic"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-505] No control promises delivery that cannot happen"
+   ],
+   "regressionTests": [
+    "[FINDING-505] Token registered after sign-in and removed on logout",
+    "[FINDING-505] Alert notification opens the destination"
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 3,
+   "parallelWith": [
+    "B1-1",
+    "B11-1",
+    "B3-1",
+    "B4-4",
+    "B4-5",
+    "B5-1",
+    "B6-1",
+    "B6-7",
+    "B8-2",
+    "B9-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B4-7",
+   "batch": "B4",
+   "title": "ROVA Plus purchase: ship Play Billing or hide purchase entry points",
+   "findingIds": [
+    "FINDING-507",
+    "FINDING-5501"
+   ],
+   "relatedFindingIds": [
+    "FINDING-506",
+    "FINDING-1003"
+   ],
+   "objective": "Decide whether Plus is sold at launch; implement live billing or remove the entry points and claims.",
+   "userImprovement": "Users are not offered something they cannot buy or use.",
+   "dependencies": [],
+   "decisions": [
+    "D4"
+   ],
+   "externalInputs": [
+    "Play Console products (if selling)"
+   ],
+   "backendChanges": "None",
+   "androidChanges": "Play Billing channel or gated-entry removal.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "L",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "ROVA_UI/KIRO_LOCAL.md",
+    "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+    "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt",
+    "android/feature/plus/src/main/res/values/strings.xml",
+    "backend/app/domains/billing/service.py"
+   ],
+   "layers": [
+    "android-logic",
+    "android-ui",
+    "backend-service",
+    "docs"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-507] Every visible purchase button can complete, or is hidden",
+    "[FINDING-5501] UNRESOLVED_DECISIONS.md contains the Plus-at-launch decision with its consequences"
+   ],
+   "regressionTests": [
+    "[FINDING-507] Play Billing test-track purchase updates entitlements",
+    "[FINDING-5501] Plus popups and entitlement flags list only benefits that work in the shipped configuration"
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 4,
+   "parallelWith": [
+    "B1-3",
+    "B3-2",
+    "B4-10",
+    "B5-5",
+    "B6-2"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B4-8",
+   "batch": "B4",
+   "title": "Sync preferences, permissions and saved places after sign-in",
+   "findingIds": [
+    "FINDING-517",
+    "FINDING-518",
+    "FINDING-519"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Start DataSync, apply server preferences and report permission revocation on resume.",
+   "userImprovement": "A second device shows the user's saves and settings.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Session hook, sync start and permission check.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/sync/DataSync.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/sync/SyncScheduling.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/SettingsViewModel.kt",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "android-data",
+    "android-logic"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-517] Bookmarks are correct on the first destination opened",
+    "[FINDING-518] Theme restored on a new install",
+    "[FINDING-519] Server state matches the OS permission after the next app start"
+   ],
+   "regressionTests": [
+    "[FINDING-517] After sign-in a sync is enqueued",
+    "[FINDING-518] Sign-in applies the server theme",
+    "[FINDING-519] Revoked permission triggers one granted=false call"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 5,
+   "parallelWith": [
+    "B0-4",
+    "B10-5",
+    "B4-2",
+    "B5-3",
+    "B6-8",
+    "B7-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B4-9",
+   "batch": "B4",
+   "title": "Show crowd level and distance on saved places",
+   "findingIds": [
+    "FINDING-516"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Load cache-mode conditions for saved IDs.",
+   "userImprovement": "Saved places help choose where to go.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Wishlist screen; fetch=cache only (no paid calls).",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt",
+    "android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistScreen.kt",
+    "android/feature/wishlist/src/main/kotlin/com/rova/feature/wishlist/WishlistViewModel.kt"
+   ],
+   "layers": [
+    "android-data",
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-516] Saved places show crowd or an explicit unavailable state"
+   ],
+   "regressionTests": [
+    "[FINDING-516] ViewModel test: conditions are requested for saved ids and rendered"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-1",
+    "B0-3",
+    "B0-9",
+    "B10-2",
+    "B10-3",
+    "B4-1",
+    "B6-4",
+    "B6-5",
+    "B7-3",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B4-10",
+   "batch": "B4",
+   "title": "Decide on Explore destination sections",
+   "findingIds": [
+    "FINDING-510"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Keep Explore without destination cards, or approve and render a layout for 'discover'.",
+   "userImprovement": "Explore shows places if the owner wants it to.",
+   "dependencies": [],
+   "decisions": [
+    "D7"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Explore layout only if approved; no redesign without approval.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "docs/android/OWNER_UI.md"
+   ],
+   "layers": [
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-510] A recorded decision on where 'discover' destinations appear"
+   ],
+   "regressionTests": [
+    "[FINDING-510] If approved: Explore renders discover items and opens details"
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 4,
+   "parallelWith": [
+    "B1-3",
+    "B3-2",
+    "B4-7",
+    "B5-5",
+    "B6-2"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B5-1",
+   "batch": "B5",
+   "title": "Keep user data when destinations are deactivated or merged",
+   "findingIds": [
+    "FINDING-1001",
+    "FINDING-1508"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Return footprint destinations regardless of status and repoint saves, alerts and footprints on merge.",
+   "userImprovement": "A catalogue refresh cannot break a user's footprints or lose saves.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Footprint reads; merge repointing in venue upsert.",
+   "androidChanges": "None",
+   "dbChanges": "Additive merged_into column if recorded.",
+   "compatibility": "Archived destinations are returned in the existing shape.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": true,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/domains/discovery/service.py",
+    "backend/app/domains/discovery/venues/upsert.py",
+    "backend/app/domains/engagement/router.py"
+   ],
+   "layers": [
+    "backend-api",
+    "backend-service",
+    "database"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1001] GET /footprints returns 200 with all entries",
+    "[FINDING-1508] Saved items resolve to the surviving place."
+   ],
+   "regressionTests": [
+    "[FINDING-1001] List footprints after deactivating one destination",
+    "[FINDING-1001] Venue merge keeps user items visible",
+    "[FINDING-1508] Merge a saved destination and read wishlist, alerts, footprints."
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 3,
+   "parallelWith": [
+    "B1-1",
+    "B11-1",
+    "B3-1",
+    "B4-4",
+    "B4-5",
+    "B4-6",
+    "B6-1",
+    "B6-7",
+    "B8-2",
+    "B9-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B5-2",
+   "batch": "B5",
+   "title": "Do not lose queued offline saves on logout or expiry",
+   "findingIds": [
+    "FINDING-4516"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Try a bounded sync first, warn when pending changes remain and replay after the same account signs in.",
+   "userImprovement": "Offline saves are not silently deleted.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Cleanup and sync.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/wishlist/OfflineFirstWishlistRepository.kt",
+    "android/core/database/src/main/kotlin/com/rova/core/database/CacheDatabaseCleaner.kt",
+    "android/core/database/src/main/kotlin/com/rova/core/database/dao/WishlistDao.kt",
+    "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt"
+   ],
+   "layers": [
+    "android-data"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-4516] No silent loss of queued wishlist changes on logout"
+   ],
+   "regressionTests": [
+    "[FINDING-4516] Android test: logout with pending wishlist mutation triggers sync or warning"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 2,
+   "parallelWith": [
+    "B0-2",
+    "B0-8",
+    "B10-1",
+    "B2-0",
+    "B2-1",
+    "B4-3",
+    "B6-3",
+    "B8-1"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B5-3",
+   "batch": "B5",
+   "title": "Retry submissions without duplicating or rejecting them",
+   "findingIds": [
+    "FINDING-4505",
+    "FINDING-4513",
+    "FINDING-1511"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Resend the stored first body with the key; expire abandoned in-progress keys; confirm repeat check-ins are intended.",
+   "userImprovement": "A retry after a bad connection succeeds once.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Abandoned-key handling with Retry-After.",
+   "androidChanges": "Persist and resend the original request body.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "backend/app/core/idempotency.py",
+    "backend/app/domains/engagement/models.py",
+    "backend/app/domains/engagement/router.py",
+    "backend/app/workers/tasks.py"
+   ],
+   "layers": [
+    "android-logic",
+    "backend-api",
+    "database"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-4505] Retry after a lost 201 shows the saved footprint and no 422",
+    "[FINDING-4505] No duplicate rows after retry + edit",
+    "[FINDING-4513] Retry with an abandoned key succeeds after the timeout",
+    "[FINDING-1511] One row per logical submission."
+   ],
+   "regressionTests": [
+    "[FINDING-4505] Android test: retry after IOException resends the identical body with the same key",
+    "[FINDING-4505] Backend test: retry with the same key and identical body replays 201",
+    "[FINDING-4513] Backend test: stale in-progress key older than the timeout is re-executed",
+    "[FINDING-1511] Retry after timeout yields one row."
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 5,
+   "parallelWith": [
+    "B0-4",
+    "B10-5",
+    "B4-2",
+    "B4-8",
+    "B6-8",
+    "B7-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B5-4",
+   "batch": "B5",
+   "title": "Keep unfinished drafts across process death",
+   "findingIds": [
+    "FINDING-532"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Persist footprint and tip drafts in SavedStateHandle.",
+   "userImprovement": "Typing is not lost when Android kills the app.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "View model state.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt"
+   ],
+   "layers": [
+    "android-logic"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-532] Typed text and an uploaded photo survive process recreation."
+   ],
+   "regressionTests": [
+    "[FINDING-532] Recreation test keeps the draft"
+   ],
+   "launchClass": "OPTIONAL",
+   "productDecisionRequired": false,
+   "executionStep": 6,
+   "parallelWith": [
+    "B0-6",
+    "B7-1",
+    "B8-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B5-5",
+   "batch": "B5",
+   "title": "Database maintenance: verification, counters, retention, indexes, docs",
+   "findingIds": [
+    "FINDING-1007",
+    "FINDING-1510",
+    "FINDING-1513",
+    "FINDING-1514",
+    "FINDING-1519",
+    "FINDING-1520"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Verify against the venue polygon, recount after deletion, add retention, document rollback and add missing indexes.",
+   "userImprovement": "Counts stay correct and check-ins respect venue boundaries.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Engagement and housekeeping changes; schema document.",
+   "androidChanges": "None",
+   "dbChanges": "Index migration; downgrade fix or documented restore.",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Drop the new indexes; retention deletes are irreversible, so back up first.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": true,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/discovery/local_awareness.py",
+    "backend/app/domains/discovery/models.py",
+    "backend/app/domains/engagement/models.py",
+    "backend/app/domains/engagement/router.py",
+    "backend/app/domains/users/service.py",
+    "backend/app/workers/tasks.py",
+    "backend/migrations/versions/20261217_0002_integrity_and_reference_data.py",
+    "backend/migrations/versions/20261217_0003_demo_live_mode_media_uploads.py",
+    "docs/backend/DATABASE_SCHEMA.md"
+   ],
+   "layers": [
+    "backend-service",
+    "database",
+    "docs",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1007] Inside-boundary fixes verify",
+    "[FINDING-1510] Counters match rows.",
+    "[FINDING-1513] Each listed table has a documented retention.",
+    "[FINDING-1514] Documented rollback path verified on populated data.",
+    "[FINDING-1519] Index scan on user_id.",
+    "[FINDING-1520] All tables listed."
+   ],
+   "regressionTests": [
+    "[FINDING-1007] Check-in inside polygon far from centroid",
+    "[FINDING-1007] Check-in outside polygon and radius",
+    "[FINDING-1510] Delete a reacting account and compare counters.",
+    "[FINDING-1513] Housekeeping removes expired rows only.",
+    "[FINDING-1514] Downgrade with data.",
+    "[FINDING-1519] EXPLAIN of cascade lookups.",
+    "[FINDING-1520] NONE"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 4,
+   "parallelWith": [
+    "B1-3",
+    "B3-2",
+    "B4-10",
+    "B4-7",
+    "B6-2"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B6-1",
+   "batch": "B6",
+   "title": "Configure and deploy production (owner)",
+   "findingIds": [
+    "FINDING-509",
+    "FINDING-1018"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Supply OAuth client IDs, API host, map tiles, secrets and disclosure version; add a release check for empty keys.",
+   "userImprovement": "Users can sign in.",
+   "dependencies": [],
+   "decisions": [
+    "D9",
+    "D10"
+   ],
+   "externalInputs": [
+    "Hosting",
+    "Google OAuth client",
+    "Final application ID"
+   ],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Redeploy the previous release; configuration is versioned outside the repository.",
+   "complexity": "L",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "operations",
+   "note": "",
+   "affectedFiles": [
+    "android/app/build.gradle.kts",
+    "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt",
+    "android/config.template.properties",
+    "android/feature/auth/src/main/kotlin/com/rova/feature/auth/CredentialManagerGoogleIdTokenProvider.kt",
+    "backend/app/core/config.py",
+    "docs/BLOCKERS.md"
+   ],
+   "layers": [
+    "android-logic",
+    "external-provider",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-509] A release build signs in and loads Explore against the production API",
+    "[FINDING-1018] Sign-in, saved places and browsing work in a staging live-mode environment"
+   ],
+   "regressionTests": [
+    "[FINDING-509] Release build check fails on empty required keys",
+    "[FINDING-1018] diagnostics.missing_configuration empty for launch features in staging"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 3,
+   "parallelWith": [
+    "B1-1",
+    "B11-1",
+    "B3-1",
+    "B4-4",
+    "B4-5",
+    "B4-6",
+    "B5-1",
+    "B6-7",
+    "B8-2",
+    "B9-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B6-2",
+   "batch": "B6",
+   "title": "Bind every consent to published text and version",
+   "findingIds": [
+    "FINDING-503",
+    "FINDING-4500",
+    "FINDING-2501",
+    "FINDING-537"
+   ],
+   "relatedFindingIds": [
+    "FINDING-4515"
+   ],
+   "objective": "Server supplies the required version; Android sends the version of the text it showed; block grants until published.",
+   "userImprovement": "Consent records match what users read.",
+   "dependencies": [
+    "B0-9",
+    "B2-0"
+   ],
+   "decisions": [
+    "D8"
+   ],
+   "externalInputs": [],
+   "backendChanges": "Required policy and disclosure versions; reject mismatches.",
+   "androidChanges": "Send the shown version; setup opt-in decision.",
+   "dbChanges": "None",
+   "compatibility": "Additive fields; old clients sending 'pending-b13' are refused only after publication.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/PostTipViewModel.kt",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+    "android/feature/settings/src/main/res/values/strings.xml",
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt",
+    "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt",
+    "backend/app/core/config.py",
+    "backend/app/domains/users/location.py",
+    "backend/app/domains/users/schemas.py",
+    "contracts/openapi.yaml",
+    "docs/LOCATION_DISCLOSURE_DRAFT.md"
+   ],
+   "layers": [
+    "android-logic",
+    "android-ui",
+    "backend-service",
+    "content",
+    "contract"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-503] No 'pending-b13' value is sent by any build intended for users",
+    "[FINDING-4500] Every granted location consent row can be mapped to the exact text shown",
+    "[FINDING-4500] Changing the server version without an app update leads to reauthorization, not a silent grant",
+    "[FINDING-2501] No location-authorization grant is sent with 'pending-b13'",
+    "[FINDING-537] Consent wording always comes with a choice"
+   ],
+   "regressionTests": [
+    "[FINDING-503] Consent grant sends the server-supplied version",
+    "[FINDING-4500] Android unit test: acceptVenueDisclosure sends the version bound to the displayed text",
+    "[FINDING-4500] Backend test: grant with a version the app does not know is refused",
+    "[FINDING-2501] Setup grant sends required_disclosure_version and receives 200 in a replay test",
+    "[FINDING-537] Setup state matches server authorization"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 4,
+   "parallelWith": [
+    "B1-3",
+    "B3-2",
+    "B4-10",
+    "B4-7",
+    "B5-5"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B6-3",
+   "batch": "B6",
+   "title": "Hide background location unless venue presence launches",
+   "findingIds": [
+    "FINDING-4501"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Remove the permission from the launch manifest (tools:node=\"remove\") or complete the Play declaration and sign-off.",
+   "userImprovement": "The app asks only for permissions it is approved to use.",
+   "dependencies": [],
+   "decisions": [
+    "D9"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Manifest or build flag.",
+   "dbChanges": "None",
+   "compatibility": "No contract change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/location/src/main/AndroidManifest.xml",
+    "android/core/location/src/main/kotlin/com/rova/core/location/Location.kt",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt",
+    "docs/BLOCKERS.md",
+    "docs/DEVELOPMENT_STATUS.md"
+   ],
+   "layers": [
+    "android-logic",
+    "docs"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-4501] The release AAB's merged manifest matches the approved permission list",
+    "[FINDING-4501] B-36 is closed or the permission is absent from the launch build"
+   ],
+   "regressionTests": [
+    "[FINDING-4501] Manifest merge check (merged manifest of the release variant lists the expected permissions)",
+    "[FINDING-4501] verifyExcludedFeatures-style Gradle check for background location in launch builds"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 2,
+   "parallelWith": [
+    "B0-2",
+    "B0-8",
+    "B10-1",
+    "B2-0",
+    "B2-1",
+    "B4-3",
+    "B5-2",
+    "B8-1"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B6-4",
+   "batch": "B6",
+   "title": "Survive transient refresh failures and lost responses",
+   "findingIds": [
+    "FINDING-4502",
+    "FINDING-4514",
+    "FINDING-1019"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Serve cached and public content on a transient refresh failure; stop blind retry of auth POSTs; add a short refresh grace window.",
+   "userImprovement": "A network blip does not sign users out or show 'session expired'.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Refresh reuse grace window.",
+   "androidChanges": "Token refresh and cached reads.",
+   "dbChanges": "None",
+   "compatibility": "Refresh rotation is kept.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/auth/TokenRefreshAuthenticator.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt",
+    "android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt",
+    "backend/app/core/deps.py",
+    "backend/app/domains/auth/service.py",
+    "docs/backend/AUTHENTICATION.md"
+   ],
+   "layers": [
+    "android-data",
+    "android-network",
+    "android-ui",
+    "backend-api",
+    "backend-service",
+    "contract"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-4502] With /auth/refresh returning 503, Explore shows cached content with a stale banner",
+    "[FINDING-4502] SessionExpired UI appears only after refresh_token_reused, session_revoked or invalid_refresh_token",
+    "[FINDING-4514] At most one /auth/refresh per rotation under induced connection resets",
+    "[FINDING-1019] Decision recorded"
+   ],
+   "regressionTests": [
+    "[FINDING-4502] TokenRefreshAuthenticator test: refresh 429/503/IOException does not produce SessionExpired",
+    "[FINDING-4502] CachedReads test: cached copy served when refresh is transiently unavailable",
+    "[FINDING-4502] Backend test: optional-auth route with expired token behaves as documented",
+    "[FINDING-4514] MockWebServer test: connection reset after request body causes no second /auth/refresh",
+    "[FINDING-1019] Retry within the grace window keeps the session",
+    "[FINDING-1019] Reuse after the window revokes"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-1",
+    "B0-3",
+    "B0-9",
+    "B10-2",
+    "B10-3",
+    "B4-1",
+    "B4-9",
+    "B6-5",
+    "B7-3",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B6-5",
+   "batch": "B6",
+   "title": "Fix rate limiting behind a proxy",
+   "findingIds": [
+    "FINDING-1011",
+    "FINDING-4503"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Trust only real proxy addresses; key refresh and sign-in limits per session and subject.",
+   "userImprovement": "Users on shared networks are not blocked, and limits cannot be bypassed.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [
+    "Proxy addresses once hosting is chosen"
+   ],
+   "backendChanges": "Dockerfile proxy settings and limiter keys.",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "backend/Dockerfile",
+    "backend/app/core/ratelimit.py",
+    "backend/app/domains/auth/router.py"
+   ],
+   "layers": [
+    "backend-api",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1011] Limit key equals the proxy-observed address",
+    "[FINDING-4503] A valid refresh succeeds while the same IP has produced 60 invalid refreshes in the window"
+   ],
+   "regressionTests": [
+    "[FINDING-1011] Spoofed X-Forwarded-For does not change the limit key",
+    "[FINDING-4503] Backend test: failures by client A do not throttle a valid refresh by client B on the same IP",
+    "[FINDING-4503] Backend test: spoofed X-Forwarded-For cannot select another bucket"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-1",
+    "B0-3",
+    "B0-9",
+    "B10-2",
+    "B10-3",
+    "B4-1",
+    "B4-9",
+    "B6-4",
+    "B7-3",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B6-6",
+   "batch": "B6",
+   "title": "Complete export, deletion and suspension handling",
+   "findingIds": [
+    "FINDING-1009",
+    "FINDING-1509",
+    "FINDING-4504",
+    "FINDING-4507",
+    "FINDING-4510",
+    "FINDING-1027"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Full export, scrubbed support rows and idempotency records, confirmable deletion, refuse suspended sign-in, delete export files, hide dead toggles.",
+   "userImprovement": "Users get all their data, deletion really deletes, and messages are accurate.",
+   "dependencies": [
+    "B2-0"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Export, deletion and sign-in changes.",
+   "androidChanges": "Deletion confirmation, export cleanup, settings.",
+   "dbChanges": "None",
+   "compatibility": "Additive; 403 account_suspended at sign-in is a new behaviour.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/app/src/main/kotlin/com/rova/app/di/SessionDataModule.kt",
+    "android/contract/CONTRACT_PIN",
+    "android/core/data/src/main/kotlin/com/rova/core/data/account/AccountRepositories.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/auth/TokenRefreshAuthenticator.kt",
+    "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt",
+    "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt",
+    "android/feature/settings/src/main/res/xml/rova_data_export_paths.xml",
+    "backend/app/core/deps.py",
+    "backend/app/core/idempotency.py",
+    "backend/app/domains/auth/router.py",
+    "backend/app/domains/auth/service.py",
+    "backend/app/domains/creators/service.py",
+    "backend/app/domains/notifications/models.py",
+    "backend/app/domains/users/service.py",
+    "backend/app/workers/tasks.py",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "android-data",
+    "android-logic",
+    "android-ui",
+    "backend-api",
+    "backend-service",
+    "database"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1009] Export lists all user-linked data",
+    "[FINDING-1509] No personal free text remains, or retention is disclosed.",
+    "[FINDING-4504] Retry after a lost deletion response shows 'Account deleted'",
+    "[FINDING-4504] DataCleanup.onAccountDeleted runs on that path",
+    "[FINDING-4507] No session row is created for a suspended account",
+    "[FINDING-4510] No rova-data-export.json after logout or deletion",
+    "[FINDING-1027] No inert toggles"
+   ],
+   "regressionTests": [
+    "[FINDING-1009] Export includes every table with a user foreign key",
+    "[FINDING-1509] Delete account then query both tables.",
+    "[FINDING-4504] Backend test: replayed delete with the same Idempotency-Key returns the original result",
+    "[FINDING-4504] Android test: delete with lost response then 401 ends in ACCOUNT_DELETED cleanup and shows the subscription notice",
+    "[FINDING-4507] Backend test: suspended user POST /auth/google returns 403 account_suspended",
+    "[FINDING-4510] DataCleanup test: exports directory is empty after logout and account deletion",
+    "[FINDING-1027] Each visible preference has a producing test"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 11,
+   "parallelWith": [
+    "B8-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B6-7",
+   "batch": "B6",
+   "title": "Keep personal data out of logs and report database outages correctly",
+   "findingIds": [
+    "FINDING-4506",
+    "FINDING-4511",
+    "FINDING-4512"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Hide SQL parameters, map database errors to 503 with Retry-After and serve cache for captive-portal responses.",
+   "userImprovement": "Private text and location stay out of logs; outages show cached content.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Engine and error handlers.",
+   "androidChanges": "Cached-read failure mapping.",
+   "dbChanges": "None",
+   "compatibility": "503 is already handled by Android as a server error.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "backend/app/core/db.py",
+    "backend/app/core/errors.py",
+    "backend/app/core/middleware.py",
+    "backend/app/main.py"
+   ],
+   "layers": [
+    "android-data",
+    "android-network",
+    "backend-api",
+    "backend-service",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-4506] No user free text, user id or coordinate appears in error logs for the TEST-4509 request",
+    "[FINDING-4511] DB outage responses are 503 and carry X-Request-ID",
+    "[FINDING-4512] Cached Explore is shown when the network returns an HTML login page"
+   ],
+   "regressionTests": [
+    "[FINDING-4506] Backend test: a forced IntegrityError log record contains no bound parameter values",
+    "[FINDING-4511] Backend test: DB connection refused returns 503 database_unavailable with Retry-After",
+    "[FINDING-4512] CachedReads test: HTML 200 and 302 fall back to the cached copy"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 3,
+   "parallelWith": [
+    "B1-1",
+    "B11-1",
+    "B3-1",
+    "B4-4",
+    "B4-5",
+    "B4-6",
+    "B5-1",
+    "B6-1",
+    "B8-2",
+    "B9-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B6-8",
+   "batch": "B6",
+   "title": "Accurate privacy wording for crowd contribution",
+   "findingIds": [
+    "FINDING-4515"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Replace 'anonymous' with wording approved with the disclosure text.",
+   "userImprovement": "Users are told how contribution data is linked.",
+   "dependencies": [
+    "B6-2"
+   ],
+   "decisions": [
+    "D8"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Strings.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/settings/src/main/res/values/strings.xml",
+    "backend/app/domains/users/location.py"
+   ],
+   "layers": [
+    "android-ui",
+    "docs"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-4515] All consent texts are approved by the owner/legal and match the data flow"
+   ],
+   "regressionTests": [
+    "[FINDING-4515] String review checklist for consent texts"
+   ],
+   "launchClass": "OPTIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 5,
+   "parallelWith": [
+    "B0-4",
+    "B10-5",
+    "B4-2",
+    "B4-8",
+    "B5-3",
+    "B7-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B7-1",
+   "batch": "B7",
+   "title": "Label editorial content everywhere an author is shown",
+   "findingIds": [],
+   "relatedFindingIds": [
+    "FINDING-1503",
+    "FINDING-508"
+   ],
+   "objective": "Render an editorial label from API provenance on tips and footprints.",
+   "userImprovement": "Editorial content is never read as a traveller's visit.",
+   "dependencies": [
+    "B0-4"
+   ],
+   "decisions": [
+    "D1"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Community footprint, Local Awareness and detail views.",
+   "dbChanges": "None",
+   "compatibility": "Reads an additive field; missing provenance means traveller.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt",
+    "android/feature/footprints/src/main/res/values/strings.xml"
+   ],
+   "layers": [
+    "android-data",
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "An editorial item never shows 'Anonymous traveller' or 'Visited <date>'"
+   ],
+   "regressionTests": [
+    "UI test with an editorial and a traveller item"
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 6,
+   "parallelWith": [
+    "B0-6",
+    "B5-4",
+    "B8-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B7-2",
+   "batch": "B7",
+   "title": "Community profiles and travel posts (only if D1 = c)",
+   "findingIds": [
+    "FINDING-508"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Product decision first; new schema, API, screens and moderation if approved.",
+   "userImprovement": "Users could browse contributor profiles and posts.",
+   "dependencies": [
+    "B0-4"
+   ],
+   "decisions": [
+    "D1"
+   ],
+   "externalInputs": [],
+   "backendChanges": "New entities and operations.",
+   "androidChanges": "New screens.",
+   "dbChanges": "New tables.",
+   "compatibility": "Additive; new scope beyond ROVA_UI/KIRO_LOCAL.md.",
+   "rollback": "Revert the commit.",
+   "complexity": "XL",
+   "contractChange": true,
+   "addsMigration": true,
+   "kind": "change",
+   "note": "Not scheduled unless the owner approves new scope. Not required for launch under option (a).",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "android/core/navigation/src/main/kotlin/com/rova/core/navigation/Routes.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/dto/EngagementDtos.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "android/feature/footprints/src/main/res/values/strings.xml",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessTipDialog.kt",
+    "android/feature/localawareness/src/main/res/values/strings.xml",
+    "backend/app/domains/engagement/models.py",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "android-ui",
+    "content",
+    "contract"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-508] Every content type planned for seeding has a screen that renders it",
+    "[FINDING-508] No editorial or demonstration item renders as 'Anonymous traveller' / 'Visited <date>' or as a traveller's tip"
+   ],
+   "regressionTests": [
+    "[FINDING-508] Seeded sample content renders on the intended screens",
+    "[FINDING-508] Android UI test: an editorial footprint or tip shows the editorial label, not 'Anonymous traveller', 'Visited <date>' or 'ROVA traveller'"
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 9,
+   "parallelWith": [
+    "B1-2",
+    "B3-4",
+    "B8-6"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B7-3",
+   "batch": "B7",
+   "title": "Remove photos from public access when content is removed",
+   "findingIds": [
+    "FINDING-1501"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Mark linked media removed on delete or consent revocation and serve approved media only while visible; purge orphans.",
+   "userImprovement": "Deleted or unshared photos stop being public.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Media visibility and cleanup.",
+   "androidChanges": "None",
+   "dbChanges": "None expected.",
+   "compatibility": "Removed media returns 404.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/domains/discovery/local_awareness.py",
+    "backend/app/domains/engagement/router.py",
+    "backend/app/domains/media/router.py",
+    "backend/app/domains/media/service.py",
+    "backend/app/domains/users/service.py"
+   ],
+   "layers": [
+    "backend-service",
+    "database"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1501] No anonymous 200 for a photo whose content is deleted or private."
+   ],
+   "regressionTests": [
+    "[FINDING-1501] Delete/revoke, then anonymous GET of the photo must 404.",
+    "[FINDING-1501] Owner-private footprint photo."
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-1",
+    "B0-3",
+    "B0-9",
+    "B10-2",
+    "B10-3",
+    "B4-1",
+    "B4-9",
+    "B6-4",
+    "B6-5",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B7-4",
+   "batch": "B7",
+   "title": "Let owners see pending photos and pick common phone photos",
+   "findingIds": [
+    "FINDING-512",
+    "FINDING-533",
+    "FINDING-538"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Authenticated image loading for the API host, on-device downscale and EXIF orientation, specific error codes.",
+   "userImprovement": "Uploading a photo works and shows it.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Coil fetcher, media picker and photo-book renderer.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/app/src/main/kotlin/com/rova/app/RovaApplication.kt",
+    "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt",
+    "backend/app/core/config.py",
+    "backend/app/domains/media/router.py",
+    "backend/app/domains/media/service.py"
+   ],
+   "layers": [
+    "android-logic",
+    "android-network",
+    "backend-api",
+    "contract"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-512] Owner sees a pending photo; the token is never sent to other hosts",
+    "[FINDING-533] Large or HEIC photos are converted on device, and errors state the reason.",
+    "[FINDING-538] Printed pages keep the photo's orientation."
+   ],
+   "regressionTests": [
+    "[FINDING-512] Instrumented or MockWebServer test: media request carries the bearer for the API host only",
+    "[FINDING-533] A 20 MB HEIC photo uploads",
+    "[FINDING-538] A rotated source photo is uploaded upright"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 5,
+   "parallelWith": [
+    "B0-4",
+    "B10-5",
+    "B4-2",
+    "B4-8",
+    "B5-3",
+    "B6-8"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B7-5",
+   "batch": "B7",
+   "title": "Tell free users when Local Awareness is capped",
+   "findingIds": [
+    "FINDING-1023"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Apply the cap after the category filter or add limited_by_plan.",
+   "userImprovement": "Users know more tips exist.",
+   "dependencies": [
+    "B2-0"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Feed response field.",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "Additive field.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "backend/app/domains/discovery/local_awareness.py",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "backend-api",
+    "contract"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1023] Empty category is distinguishable from a capped one"
+   ],
+   "regressionTests": [
+    "[FINDING-1023] Free feed exposes the limit"
+   ],
+   "launchClass": "OPTIONAL",
+   "productDecisionRequired": false,
+   "executionStep": 15,
+   "parallelWith": [],
+   "parallelSafe": false
+  },
+  {
+   "id": "B7-6",
+   "batch": "B7",
+   "title": "Make referral and points promises match who can earn",
+   "findingIds": [
+    "FINDING-2003",
+    "FINDING-5502",
+    "FINDING-5500"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Show points and Refer a Friend only to eligible creators, or approve a user-to-user flow.",
+   "userImprovement": "Users are not promised points they cannot earn.",
+   "dependencies": [],
+   "decisions": [
+    "D6"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Explore card and rewards card copy and visibility.",
+   "dbChanges": "None",
+   "compatibility": "No conversion-rule change without a product decision.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+    "android/feature/creator/src/main/kotlin/com/rova/feature/creator/CreatorScreens.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/feature/explore/src/main/res/values/strings.xml",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintScreens.kt",
+    "backend/app/domains/billing/google_play.py",
+    "backend/app/domains/billing/service.py",
+    "backend/app/domains/creators/service.py",
+    "backend/app/domains/engagement/router.py",
+    "backend/tests/test_billing_creators.py",
+    "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md"
+   ],
+   "layers": [
+    "android-logic",
+    "android-ui",
+    "backend-service",
+    "external-provider"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-2003] The card leads to an action the signed-in user can complete",
+    "[FINDING-5502] No surface promises footprint points to a user who cannot earn them",
+    "[FINDING-5502] An active creator still sees the footprint points line and balance",
+    "[FINDING-5500] The roadmap lists FINDING-507 as a prerequisite of FINDING-2002",
+    "[FINDING-5500] No creator-facing copy promises points that cannot be earned in the shipped configuration"
+   ],
+   "regressionTests": [
+    "[FINDING-2003] Card copy matches the destination",
+    "[FINDING-5502] Android UI test: a signed-in non-creator sees no footprint-points promise on Explore or Community Footprints",
+    "[FINDING-5502] Existing: tests/test_billing_creators.py::test_footprint_points_for_creators_only_with_reversal",
+    "[FINDING-5500] Existing: tests/test_billing_creators.py::test_referral_rules_points_and_reversal (an attribution stays 'joined' until a verified paid purchase, then converts once; a refund reverses it)",
+    "[FINDING-5500] Android live: creator dashboard copy matches the billing state"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": true,
+   "executionStep": 7,
+   "parallelWith": [
+    "B0-7",
+    "B2-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B8-1",
+   "batch": "B8",
+   "title": "Show alternative distance from the right origin",
+   "findingIds": [
+    "FINDING-3500"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Label distance_from_origin_m as distance from the hero place; keep user distance only for point requests.",
+   "userImprovement": "Distances on Quiet Nearby are correct.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Quiet Nearby screen and mapper.",
+   "dbChanges": "None",
+   "compatibility": "Android only, no contract change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CrowdMappers.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "android/feature/quietnearby/src/main/res/values/strings.xml",
+    "backend/app/domains/crowds/quiet.py",
+    "backend/app/domains/crowds/router.py"
+   ],
+   "layers": [
+    "android-logic",
+    "android-ui",
+    "backend-api",
+    "contract"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-3500] No alternative card shows a bare distance that is not measured from the user",
+    "[FINDING-3500] Demo run: Cola Beach card reads '2.3 km from Agonda Beach' (or 7.9 km if the user point is sent)"
+   ],
+   "regressionTests": [
+    "[FINDING-3500] Unit test on QuietAlternative.toItem / AlternativeCard text for a destination_id response: label says 'from <hero>'",
+    "[FINDING-3500] Contract test: destination_id request returns distance_m == distance_from_origin_m (documents the meaning)"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 2,
+   "parallelWith": [
+    "B0-2",
+    "B0-8",
+    "B10-1",
+    "B2-0",
+    "B2-1",
+    "B4-3",
+    "B5-2",
+    "B6-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B8-2",
+   "batch": "B8",
+   "title": "Never claim 'quieter than' across incompatible sources",
+   "findingIds": [
+    "FINDING-1004"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Allow 'verified_low' only for venue-relative and contributor-sample readings.",
+   "userImprovement": "Quiet claims are comparable.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Quiet ranking rule.",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "Same enum values.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/quiet.py",
+    "docs/backend/CROWD_METHODOLOGY.md"
+   ],
+   "layers": [
+    "backend-service"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1004] No 'quieter' claim is made from venue-relative levels"
+   ],
+   "regressionTests": [
+    "[FINDING-1004] Cross-venue comparison with contributor basis yields verified_low"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 3,
+   "parallelWith": [
+    "B1-1",
+    "B11-1",
+    "B3-1",
+    "B4-4",
+    "B4-5",
+    "B4-6",
+    "B5-1",
+    "B6-1",
+    "B6-7",
+    "B9-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B8-3",
+   "batch": "B8",
+   "title": "Choose the launch crowd source and budget",
+   "findingIds": [
+    "FINDING-1002",
+    "FINDING-4001",
+    "FINDING-1010"
+   ],
+   "relatedFindingIds": [
+    "FINDING-3001",
+    "FINDING-3503"
+   ],
+   "objective": "Decide source, keys, limits and whether anonymous users may trigger paid lookups; enforce the decision.",
+   "userImprovement": "Crowd levels exist where the app says they do, without draining the budget.",
+   "dependencies": [
+    "B8-2",
+    "B0-0"
+   ],
+   "decisions": [
+    "D3"
+   ],
+   "externalInputs": [
+    "Provider account (if BestTime)"
+   ],
+   "backendChanges": "Configuration and, if decided, sign-in requirement for fetch=demand.",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "Requiring sign-in for demand changes behaviour for signed-out users.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "Do not enable the contributor pipeline or a second ROVA source before B8-2.",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "backend/app/core/config.py",
+    "backend/app/domains/crowds/besttime/credits.py",
+    "backend/app/domains/crowds/besttime/service.py",
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/router.py",
+    "docs/backend/INFRASTRUCTURE_COST_POLICY.md"
+   ],
+   "layers": [
+    "backend-api",
+    "backend-service",
+    "external-provider",
+    "infrastructure"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1002] An approved source and budget exist",
+    "[FINDING-1002] Stated share of launch-area destinations shows a reading or a labelled typical week",
+    "[FINDING-4001] Approved production values for every ROVA_BESTTIME_*_LIMIT and trigger setting are documented and deployed.",
+    "[FINDING-4001] Budget alerts (50/75/90/100 %) reach an operator.",
+    "[FINDING-1010] Signed-in users keep access after anonymous abuse"
+   ],
+   "regressionTests": [
+    "[FINDING-1002] Staging run with a fake provider showing list/detail crowd states",
+    "[FINDING-1002] Existing: tests/besttime/test_service.py::test_quiet_nearby_enrichment_is_bounded and ::test_quiet_nearby_hourly_cap_per_origin",
+    "[FINDING-1002] Existing: tests/test_sprint4_regressions.py::test_launch_explore_and_map_browsing_consume_zero_credits",
+    "[FINDING-4001] Backend test: N distinct first-time demands under the approved limits reach the expected count before budget_limited (TEST-4003 procedure).",
+    "[FINDING-4001] Backend test: a demand that needs two billable operations counts once against the user limit (if that change is approved).",
+    "[FINDING-1010] Anonymous demand cannot exceed its share"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 11,
+   "parallelWith": [
+    "B6-6"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B8-4",
+   "batch": "B8",
+   "title": "Honest Quiet Nearby hero without community favourites",
+   "findingIds": [
+    "FINDING-3001"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Fallback to the nearest destination or a labelled ROVA pick, loaded with fetch=cache until a budget is approved.",
+   "userImprovement": "Quiet Nearby is useful for the first users.",
+   "dependencies": [
+    "B8-1",
+    "B2-0"
+   ],
+   "decisions": [
+    "D3"
+   ],
+   "externalInputs": [],
+   "backendChanges": "Fallback selection (and a reference-place field if chosen).",
+   "androidChanges": "Labelled hero.",
+   "dbChanges": "None",
+   "compatibility": "Additive; never shown as a community favourite.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": true,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/contract/CONTRACT_PIN",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "backend/app/core/config.py",
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/engagement/router.py",
+    "contracts/openapi.yaml"
+   ],
+   "layers": [
+    "android-logic",
+    "backend-service",
+    "content"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-3001] No launch area shows Quiet Nearby without a hero when destinations exist within the radius",
+    "[FINDING-3001] No seeded row exists in wishlist_items, footprints or footprint_reactions in production"
+   ],
+   "regressionTests": [
+    "[FINDING-3001] Quiet Nearby with a catalogue and zero users shows a hero via the agreed fallback, labelled with its basis",
+    "[FINDING-3001] Nearby Favourites remains empty below 3 distinct users"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 6,
+   "parallelWith": [
+    "B0-6",
+    "B5-4",
+    "B7-1"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B8-5",
+   "batch": "B8",
+   "title": "Remove duplicate alternatives and search all candidates",
+   "findingIds": [
+    "FINDING-3501",
+    "FINDING-1506"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Skip same-name candidates within about 300 m; include candidates with current data beyond the nearest 200.",
+   "userImprovement": "Three different quieter places, including ones farther than the first 200.",
+   "dependencies": [
+    "B0-2"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "Quiet ranking and discovery candidate selection.",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "backend/app/domains/crowds/quiet.py",
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/discovery/service.py"
+   ],
+   "layers": [
+    "backend-service",
+    "content",
+    "database"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-3501] TEST-3512 sweep on the restored catalogue reports 0 same-name pairs in one response",
+    "[FINDING-1506] Favourites are independent of filler density."
+   ],
+   "regressionTests": [
+    "[FINDING-3501] quiet.rank unit test with two same-name rows 50 m apart returns one",
+    "[FINDING-3501] Catalogue validation: no two active destinations share a normalised name within 300 m",
+    "[FINDING-1506] Favourite beyond 200 nearer venues is returned."
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 8,
+   "parallelWith": [
+    "B0-5",
+    "B10-4",
+    "B11-2",
+    "B2-5"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B8-6",
+   "batch": "B8",
+   "title": "Qualify and expire crowd values on screen",
+   "findingIds": [
+    "FINDING-513",
+    "FINDING-514",
+    "FINDING-515"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Show basis and as-of on Quiet Nearby, expire values on resume and compute open state on device.",
+   "userImprovement": "Users see how fresh and certain each value is.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Crowd views and view models.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+    "android/core/database/src/main/kotlin/com/rova/core/database/cache/CacheStore.kt",
+    "android/core/model/src/main/kotlin/com/rova/core/model/Crowd.kt",
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationScreen.kt",
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdViews.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt"
+   ],
+   "layers": [
+    "android-data",
+    "android-logic",
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-513] No surface shows a non-observed level without saying so",
+    "[FINDING-514] No current label is visible after valid_until",
+    "[FINDING-515] Open/closed text is never older than its validity"
+   ],
+   "regressionTests": [
+    "[FINDING-513] Compose test: estimated condition shows the estimate label on hero and compact card",
+    "[FINDING-514] Compose test with a controllable clock: label changes at valid_until",
+    "[FINDING-515] Stale cached detail does not render an open/closed claim"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 9,
+   "parallelWith": [
+    "B1-2",
+    "B3-4",
+    "B7-2"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B8-7",
+   "batch": "B8",
+   "title": "Crowd predictions and alerts: feed them or remove the claims",
+   "findingIds": [
+    "FINDING-1003",
+    "FINDING-1005"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Remove prediction and alert claims until a source feeds them, or connect an approved source.",
+   "userImprovement": "Plus and alerts do not promise what cannot happen.",
+   "dependencies": [],
+   "decisions": [
+    "D3",
+    "D4"
+   ],
+   "externalInputs": [],
+   "backendChanges": "Entitlements or alert evaluation.",
+   "androidChanges": "Copy and controls.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/plus/src/main/res/values/strings.xml",
+    "backend/app/domains/billing/service.py",
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/router.py",
+    "backend/app/workers/tasks.py"
+   ],
+   "layers": [
+    "backend-service"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1003] Plus copy and features list only capabilities that can return data",
+    "[FINDING-1005] Every accepted subscription has a path to fire"
+   ],
+   "regressionTests": [
+    "[FINDING-1003] Entitlement feature list matches producible features in default live config",
+    "[FINDING-1005] Alert fires from each published basis or subscription is refused"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-1",
+    "B0-3",
+    "B0-9",
+    "B10-2",
+    "B10-3",
+    "B4-1",
+    "B4-9",
+    "B6-4",
+    "B6-5",
+    "B7-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B8-8",
+   "batch": "B8",
+   "title": "Match live-crowd copy to the launch source",
+   "findingIds": [
+    "FINDING-3503"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Keep or soften the onboarding and Quiet Nearby promise once D3 is decided.",
+   "userImprovement": "Copy does not overpromise.",
+   "dependencies": [
+    "B8-3"
+   ],
+   "decisions": [
+    "D3"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Strings.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/onboarding/src/main/res/values/strings.xml",
+    "android/feature/quietnearby/src/main/res/values/strings.xml"
+   ],
+   "layers": [
+    "android-ui",
+    "content"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-3503] Crowd claims in onboarding and Quiet Nearby match the enabled crowd source"
+   ],
+   "regressionTests": [
+    "[FINDING-3503] Copy review checklist item before release"
+   ],
+   "launchClass": "OPTIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 12,
+   "parallelWith": [
+    "B12-1",
+    "B2-2",
+    "B9-2"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B9-1",
+   "batch": "B9",
+   "title": "Render cache first and send one demand request only when needed",
+   "findingIds": [
+    "FINDING-4000",
+    "FINDING-524"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Show the cache-mode result first; send fetch=demand only for an expired or missing value.",
+   "userImprovement": "Quiet Nearby appears quickly and fewer paid lookups run.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Quiet Nearby and crowd insight view models.",
+   "dbChanges": "None",
+   "compatibility": "Server guards unchanged.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/network/src/main/kotlin/com/rova/core/network/call/SafeApiCall.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+    "backend/app/core/config.py",
+    "backend/app/domains/crowds/besttime/service.py",
+    "backend/app/domains/crowds/router.py",
+    "docs/backend/besttime/SPRINT2_REPORT.md"
+   ],
+   "layers": [
+    "android-logic",
+    "backend-service",
+    "external-provider"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-4000] First Quiet Nearby content is visible after the cache-mode response alone.",
+    "[FINDING-4000] No more than one fetch=demand request per Quiet Nearby load.",
+    "[FINDING-4000] A demand request that outlasts the client timeout never replaces visible content with an error state.",
+    "[FINDING-524] No demand call while a valid value is held"
+   ],
+   "regressionTests": [
+    "[FINDING-4000] Unit test: QuietNearbyViewModel publishes Content before the demand response completes (fake repository with a delayed demand call).",
+    "[FINDING-4000] Backend test: GET /quiet-nearby fetch=cache never calls the provider (exists: test_quiet_nearby_fetch_cache_spends_and_writes_nothing).",
+    "[FINDING-4000] Device test: first Quiet Nearby open with a throttled 3G profile (DEVICE_TEST_REQUIREMENTS.md QN-1).",
+    "[FINDING-524] Reopening insights within valid_until sends fetch=cache"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 10,
+   "parallelWith": [
+    "B3-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B9-2",
+   "batch": "B9",
+   "title": "Reuse valid cached copies and share requests",
+   "findingIds": [
+    "FINDING-522",
+    "FINDING-523",
+    "FINDING-535",
+    "FINDING-536",
+    "FINDING-527"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Emit fresh cached copies first, share in-flight Explore requests, ask for one hero gem and bounded hero images.",
+   "userImprovement": "Screens open faster and use less data.",
+   "dependencies": [
+    "B2-4"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Cached reads and screen view models.",
+   "dbChanges": "None",
+   "compatibility": "Keep per-item valid_until checks when reusing responses (risk R7).",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt",
+    "android/core/data/src/main/kotlin/com/rova/core/data/discovery/DiscoveryRepositories.kt",
+    "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationViewModel.kt",
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/DestinationVisuals.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt"
+   ],
+   "layers": [
+    "android-data",
+    "android-logic",
+    "android-network",
+    "android-ui",
+    "contract"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-522] No skeleton when unexpired data is stored",
+    "[FINDING-523] At most one request per visible page",
+    "[FINDING-535] One request per retry.",
+    "[FINDING-536] The hero asks only for what it shows.",
+    "[FINDING-527] A screen-sized image is downloaded."
+   ],
+   "regressionTests": [
+    "[FINDING-522] Cached explore renders before the network result",
+    "[FINDING-522] One /explore call per area within the freshness window",
+    "[FINDING-523] Loading Quiet Nearby makes no destination-detail calls",
+    "[FINDING-535] Retry issues one GET",
+    "[FINDING-536] Hero request uses a small limit",
+    "[FINDING-527] Hero request size stays within an agreed budget"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 12,
+   "parallelWith": [
+    "B12-1",
+    "B2-2",
+    "B8-8"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B9-3",
+   "batch": "B9",
+   "title": "Refresh open lists and handle errors",
+   "findingIds": [
+    "FINDING-521",
+    "FINDING-529",
+    "FINDING-534"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Pull to refresh and resume revalidation; retry actions on search and map errors.",
+   "userImprovement": "Users can refresh and recover.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "List and search screens.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/destination/src/main/kotlin/com/rova/feature/destination/MapDiscoveryScreen.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt",
+    "android/feature/localawareness/src/main/kotlin/com/rova/feature/localawareness/LocalAwarenessViewModel.kt",
+    "android/feature/notifications/src/main/kotlin/com/rova/feature/notifications/NotificationsViewModel.kt",
+    "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchScreen.kt"
+   ],
+   "layers": [
+    "android-logic",
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-521] Each feed can be refreshed by the user",
+    "[FINDING-529] A failed or offline search can be retried.",
+    "[FINDING-534] A failed load is shown and can be retried."
+   ],
+   "regressionTests": [
+    "[FINDING-521] Refresh triggers one request and keeps content visible",
+    "[FINDING-529] Retry re-sends the same query",
+    "[FINDING-534] Offline map discovery shows an offline notice"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 3,
+   "parallelWith": [
+    "B1-1",
+    "B11-1",
+    "B3-1",
+    "B4-4",
+    "B4-5",
+    "B4-6",
+    "B5-1",
+    "B6-1",
+    "B6-7",
+    "B8-2"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B9-4",
+   "batch": "B9",
+   "title": "Count venue demand by distinct users and align timeout docs",
+   "findingIds": [
+    "FINDING-4002",
+    "FINDING-4003"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Count distinct users for hotness and align the documented provider timeout with code and the Android client.",
+   "userImprovement": "Paid refresh budget follows real interest.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "BestTime demand counter; README.",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt",
+    "backend/app/core/config.py",
+    "backend/app/domains/crowds/besttime/service.py",
+    "docs/backend/besttime/README.md"
+   ],
+   "layers": [
+    "backend-service",
+    "docs",
+    "external-provider"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-4002] Hot status cannot be reached by a single account or IP.",
+    "[FINDING-4003] README and config.py agree."
+   ],
+   "regressionTests": [
+    "[FINDING-4002] Backend test: 60 demands from one user leave the venue below the hot threshold.",
+    "[FINDING-4002] Backend test: 50 demands from 50 users mark it hot.",
+    "[FINDING-4003] Docs check: README defaults table matches Settings defaults (could be generated)."
+   ],
+   "launchClass": "OPTIONAL",
+   "productDecisionRequired": false,
+   "executionStep": 13,
+   "parallelWith": [
+    "B13-1",
+    "B2-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B10-1",
+   "batch": "B10",
+   "title": "Remove the 3D terrain claim and control",
+   "findingIds": [
+    "FINDING-506"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Take 3D terrain out of Plus copy and the viewer until built.",
+   "userImprovement": "Plus does not advertise a missing feature.",
+   "dependencies": [],
+   "decisions": [
+    "D4"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Strings and viewer control.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt",
+    "android/feature/plus/src/main/res/values/strings.xml"
+   ],
+   "layers": [
+    "android-logic",
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-506] No paid benefit shown that the build cannot deliver"
+   ],
+   "regressionTests": [
+    "[FINDING-506] Plus dialog lists only implemented features"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": true,
+   "executionStep": 2,
+   "parallelWith": [
+    "B0-2",
+    "B0-8",
+    "B2-0",
+    "B2-1",
+    "B4-3",
+    "B5-2",
+    "B6-3",
+    "B8-1"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B10-2",
+   "batch": "B10",
+   "title": "Label demo data",
+   "findingIds": [
+    "FINDING-525"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Draw the demo ribbon whenever simulated_data is true and keep demo wording.",
+   "userImprovement": "Demo data cannot be mistaken for real data.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "App shell and display copy.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt",
+    "android/app/src/main/kotlin/com/rova/app/ui/RovaAppShell.kt",
+    "android/core/designsystem/src/main/kotlin/com/rova/core/designsystem/DisplayCopy.kt"
+   ],
+   "layers": [
+    "android-ui"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-525] Live builds show a label for simulated data"
+   ],
+   "regressionTests": [
+    "[FINDING-525] Shell test: ribbon visible when simulated_data=true"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-1",
+    "B0-3",
+    "B0-9",
+    "B10-3",
+    "B4-1",
+    "B4-9",
+    "B6-4",
+    "B6-5",
+    "B7-3",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B10-3",
+   "batch": "B10",
+   "title": "Launcher icon and help content",
+   "findingIds": [
+    "FINDING-2015",
+    "FINDING-2013"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Ship the brand launcher icon and either help answers or no topic list.",
+   "userImprovement": "The store listing and Help screen look finished.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [
+    "Brand masters",
+    "Help answers"
+   ],
+   "backendChanges": "Help topics if answered.",
+   "androidChanges": "Resources and Help screen.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+    "android/feature/support/src/main/kotlin/com/rova/feature/support/HelpSupportScreen.kt",
+    "backend/app/domains/support/router.py"
+   ],
+   "layers": [
+    "android-ui",
+    "backend-api",
+    "content"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-2015] Approved icon in release build",
+    "[FINDING-2013] No inert rows on Help"
+   ],
+   "regressionTests": [
+    "[FINDING-2015] Visual check on device",
+    "[FINDING-2013] UI test: every topic row has an action or is absent"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 1,
+   "parallelWith": [
+    "B0-0",
+    "B0-1",
+    "B0-3",
+    "B0-9",
+    "B10-2",
+    "B4-1",
+    "B4-9",
+    "B6-4",
+    "B6-5",
+    "B7-3",
+    "B8-7"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B10-4",
+   "batch": "B10",
+   "title": "Status notes, hard-coded strings and search limit",
+   "findingIds": [
+    "FINDING-2016",
+    "FINDING-530",
+    "FINDING-528",
+    "FINDING-531"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Fix the status document, move strings to resources, set the search limit to 80 and decide on an inbox badge.",
+   "userImprovement": "Small polish; localisation becomes possible.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "Strings and search view model.",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "change",
+   "note": "",
+   "affectedFiles": [
+    "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt",
+    "android/core/ui/src/main/kotlin/com/rova/core/ui/ContributionMedia.kt",
+    "android/core/ui/src/main/kotlin/com/rova/core/ui/MainTabHeader.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt",
+    "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt",
+    "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardViewModel.kt",
+    "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/OfflineViewer.kt",
+    "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt",
+    "contracts/openapi.yaml",
+    "docs/DEVELOPMENT_STATUS.md",
+    "docs/android/OWNER_UI.md"
+   ],
+   "layers": [
+    "android-logic",
+    "android-ui",
+    "contract",
+    "docs"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-2016] Document matches OWNER_UI",
+    "[FINDING-530] User-facing text comes from resources.",
+    "[FINDING-528] Client limit matches the contract (2 to 80).",
+    "[FINDING-531] Unread notifications are discoverable."
+   ],
+   "regressionTests": [
+    "[FINDING-2016] None",
+    "[FINDING-530] Lint hard-coded text check passes",
+    "[FINDING-528] 81st character is not accepted",
+    "[FINDING-531] Badge reflects unread count"
+   ],
+   "launchClass": "OPTIONAL",
+   "productDecisionRequired": false,
+   "executionStep": 8,
+   "parallelWith": [
+    "B0-5",
+    "B11-2",
+    "B2-5",
+    "B8-5"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B10-5",
+   "batch": "B10",
+   "title": "Confirm Local Experiences scope",
+   "findingIds": [
+    "FINDING-1025"
+   ],
+   "relatedFindingIds": [],
+   "objective": "Remove it from the launch proposition or reverse the exclusion.",
+   "userImprovement": "The listing promises only what exists.",
+   "dependencies": [],
+   "decisions": [
+    "D7"
+   ],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "S",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "decision",
+   "note": "",
+   "affectedFiles": [
+    "ROVA_UI/KIRO_LOCAL.md",
+    "docs/BLOCKERS.md",
+    "docs/android/EXCLUDED_FEATURES_CHECKLIST.md"
+   ],
+   "layers": [
+    "backend-api",
+    "docs"
+   ],
+   "acceptanceCriteria": [
+    "[FINDING-1025] Decision recorded"
+   ],
+   "regressionTests": [
+    "Verification is the acceptance criteria (no code change)"
+   ],
+   "launchClass": "CONDITIONAL",
+   "productDecisionRequired": true,
+   "executionStep": 5,
+   "parallelWith": [
+    "B0-4",
+    "B4-2",
+    "B4-8",
+    "B5-3",
+    "B6-8",
+    "B7-4"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B11-1",
+   "batch": "B11",
+   "title": "Android CI workflow",
+   "findingIds": [],
+   "relatedFindingIds": [],
+   "objective": "Run unit tests, lint, verifyExcludedFeatures, verifyContractPin and both debug builds on android/** and contracts/**.",
+   "userImprovement": "Android regressions are caught before release.",
+   "dependencies": [
+    "B2-0"
+   ],
+   "decisions": [],
+   "externalInputs": [
+    "SDK licence acceptance on the runner"
+   ],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Delete the workflow.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "test",
+   "note": "",
+   "affectedFiles": [
+    ".github/workflows/android.yml (new)"
+   ],
+   "layers": [
+    "test"
+   ],
+   "acceptanceCriteria": [
+    "The workflow runs on a pull request and fails on a failing test"
+   ],
+   "regressionTests": [
+    "Verification is the acceptance criteria (no code change)"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 3,
+   "parallelWith": [
+    "B1-1",
+    "B3-1",
+    "B4-4",
+    "B4-5",
+    "B4-6",
+    "B5-1",
+    "B6-1",
+    "B6-7",
+    "B8-2",
+    "B9-3"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B11-2",
+   "batch": "B11",
+   "title": "Cross-stack contract tests",
+   "findingIds": [],
+   "relatedFindingIds": [
+    "FINDING-1000",
+    "FINDING-2500"
+   ],
+   "objective": "Backend writes response fixtures, Android decodes them, Android requests replay against the backend, cursors round-trip.",
+   "userImprovement": "A contract change that breaks the app fails CI.",
+   "dependencies": [
+    "B2-0",
+    "B2-1",
+    "B2-4"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "test",
+   "note": "",
+   "affectedFiles": [
+    "android/core/network/src/test/kotlin/com/rova/core/network/contract",
+    "backend/tests/test_contract.py",
+    "contracts/fixtures (new)"
+   ],
+   "layers": [
+    "test"
+   ],
+   "acceptanceCriteria": [
+    "11-testing/CONTRACT_TEST_PLAN.md layers L1-L4 run in CI"
+   ],
+   "regressionTests": [
+    "CONTRACT_TEST_PLAN.md section 3 fixtures"
+   ],
+   "launchClass": "RECOMMENDED",
+   "productDecisionRequired": false,
+   "executionStep": 8,
+   "parallelWith": [
+    "B0-5",
+    "B10-4",
+    "B2-5",
+    "B8-5"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B11-3",
+   "batch": "B11",
+   "title": "Regression tests with each fix",
+   "findingIds": [],
+   "relatedFindingIds": [],
+   "objective": "Add the tests listed for every B2-B10 task in the same change as the fix; start with MISSING_TEST_COVERAGE.md section 3.",
+   "userImprovement": "Fixed defects stay fixed.",
+   "dependencies": [],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "M",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "test",
+   "note": "Cross-cutting: ships inside each task, so it has no execution step of its own.",
+   "affectedFiles": [
+    "docs/audit/full-stack-integration/11-testing/MISSING_TEST_COVERAGE.md"
+   ],
+   "layers": [
+    "test"
+   ],
+   "acceptanceCriteria": [
+    "Each fixed finding has a test that failed before the fix"
+   ],
+   "regressionTests": [
+    "Verification is the acceptance criteria (no code change)"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": null,
+   "parallelWith": [],
+   "parallelSafe": false
+  },
+  {
+   "id": "B12-1",
+   "batch": "B12",
+   "title": "Run the 24 journeys end to end against staging",
+   "findingIds": [],
+   "relatedFindingIds": [],
+   "objective": "Execute the section 17 journeys with the built app, the staging backend and the launch-area catalogue.",
+   "userImprovement": "Core journeys are proven to work.",
+   "dependencies": [
+    "B0-0",
+    "B0-1",
+    "B0-2",
+    "B0-3",
+    "B0-8",
+    "B0-9",
+    "B1-1",
+    "B1-3",
+    "B2-0",
+    "B2-1",
+    "B3-1",
+    "B4-1",
+    "B4-3",
+    "B4-4",
+    "B4-5",
+    "B5-1",
+    "B6-1",
+    "B6-2",
+    "B6-3",
+    "B7-3",
+    "B7-4",
+    "B8-1",
+    "B8-3",
+    "B8-4",
+    "B8-7",
+    "B10-1",
+    "B10-3"
+   ],
+   "decisions": [],
+   "externalInputs": [],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "L",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "verification",
+   "note": "",
+   "affectedFiles": [
+    "docs/audit/full-stack-integration/14-handoffs/WORKFLOW_4_FINAL_VALIDATION.md"
+   ],
+   "layers": [
+    "test"
+   ],
+   "acceptanceCriteria": [
+    "Each launch journey has PASS, FAIL or BLOCKED with evidence",
+    "No launch journey is FAIL"
+   ],
+   "regressionTests": [
+    "WORKFLOW_4 section 2"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 12,
+   "parallelWith": [
+    "B2-2",
+    "B8-8",
+    "B9-2"
+   ],
+   "parallelSafe": true
+  },
+  {
+   "id": "B13-1",
+   "batch": "B13",
+   "title": "Device, performance and launch validation",
+   "findingIds": [],
+   "relatedFindingIds": [],
+   "objective": "Run the device plan on the Nothing Phone (3a) and collect production-readiness evidence.",
+   "userImprovement": "The app is smooth and reliable on the target device.",
+   "dependencies": [
+    "B12-1",
+    "B11-1"
+   ],
+   "decisions": [],
+   "externalInputs": [
+    "Nothing Phone (3a)",
+    "Release-configured build"
+   ],
+   "backendChanges": "None",
+   "androidChanges": "None",
+   "dbChanges": "None",
+   "compatibility": "No contract or schema change.",
+   "rollback": "Revert the commit.",
+   "complexity": "L",
+   "contractChange": false,
+   "addsMigration": false,
+   "kind": "verification",
+   "note": "",
+   "affectedFiles": [
+    "docs/audit/full-stack-integration/14-handoffs/WORKFLOW_4_FINAL_VALIDATION.md"
+   ],
+   "layers": [
+    "test"
+   ],
+   "acceptanceCriteria": [
+    "DEVICE_TEST_REQUIREMENTS.md measurements recorded with build, device and refresh rate",
+    "All blocksLaunch findings closed or removed from scope by decision"
+   ],
+   "regressionTests": [
+    "WORKFLOW_4 sections 4-7"
+   ],
+   "launchClass": "MANDATORY",
+   "productDecisionRequired": false,
+   "executionStep": 13,
+   "parallelWith": [
+    "B2-3",
+    "B9-4"
+   ],
+   "parallelSafe": true
+  }
+ ]
+}

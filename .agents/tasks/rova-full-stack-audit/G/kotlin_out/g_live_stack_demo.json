@@ -1,0 +1,295 @@
+{
+    "S17-22.expiredTokenThenRetry": {
+        "result": "Success",
+        "refreshCalls": 1,
+        "revocations": 0
+    },
+    "S17-22.followUpCall": {
+        "result": "Success",
+        "refreshCalls": 1
+    },
+    "S17-06.explore": {
+        "result": "Success",
+        "sections": [
+            "NEARBY_FAVOURITES:6:AVAILABLE",
+            "DISCOVER:20:AVAILABLE"
+        ],
+        "nearbyFavouriteNames": [
+            "Agonda Beach",
+            "Cola Beach",
+            "Butterfly Beach",
+            "Cabo de Rama",
+            "Palolem Beach",
+            "Patnem Beach"
+        ],
+        "heroDistanceMeters": "5556.6"
+    },
+    "S17-10.quietNearbyDomain": {
+        "result": "Success",
+        "availability": "AVAILABLE",
+        "originCrowd": {
+            "classification": "ESTIMATED",
+            "level": "MODERATE",
+            "basis": "SIMULATED",
+            "source": "ROVA",
+            "reason": "",
+            "displayNow": "Rova(level=MODERATE)",
+            "displayAfterValidUntil": "Unavailable"
+        },
+        "alternatives": [
+            {
+                "name": "Cola Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "2318.9",
+                "domainDistanceFromOriginMeters": "2318.9",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "NEARBY",
+                    "SIMILAR_CATEGORY",
+                    "MATCHES_THEME"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "SIMULATED",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "Honeymoon Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "2689.4",
+                "domainDistanceFromOriginMeters": "2689.4",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "NEARBY",
+                    "SIMILAR_CATEGORY",
+                    "MATCHES_THEME"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "SIMULATED",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "Firefly beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "3619.8",
+                "domainDistanceFromOriginMeters": "3619.8",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "NEARBY",
+                    "SIMILAR_CATEGORY",
+                    "MATCHES_THEME"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "SIMULATED",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "Kakolem Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "4649.1",
+                "domainDistanceFromOriginMeters": "4649.1",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "NEARBY",
+                    "SIMILAR_CATEGORY",
+                    "MATCHES_THEME"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "SIMULATED",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "Patnem Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "7310.1",
+                "domainDistanceFromOriginMeters": "7310.1",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "SIMILAR_CATEGORY",
+                    "MATCHES_THEME"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "SIMULATED",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "Galgibaga Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "11486.4",
+                "domainDistanceFromOriginMeters": "11486.4",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "SIMILAR_CATEGORY",
+                    "MATCHES_THEME"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "SIMULATED",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "Rajbag Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "8191.0",
+                "domainDistanceFromOriginMeters": "8191.0",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "SIMILAR_CATEGORY",
+                    "MATCHES_THEME"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "SIMULATED",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "Nuem Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "9319.9",
+                "domainDistanceFromOriginMeters": "9319.9",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "SIMILAR_CATEGORY",
+                    "MATCHES_THEME"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "SIMULATED",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "Little Canaguinim Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "9672.4",
+                "domainDistanceFromOriginMeters": "9672.4",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "SIMILAR_CATEGORY",
+                    "MATCHES_THEME"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "SIMULATED",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            },
+            {
+                "name": "Canaguinim Beach",
+                "verification": "VERIFIED_QUIETER",
+                "domainDistanceMeters": "10476.6",
+                "domainDistanceFromOriginMeters": "10476.6",
+                "coverPhotoCredited": false,
+                "reasonCodes": [
+                    "LESS_CROWDED",
+                    "SIMILAR_CATEGORY",
+                    "MATCHES_THEME"
+                ],
+                "crowd": {
+                    "classification": "ESTIMATED",
+                    "level": "LOW",
+                    "basis": "SIMULATED",
+                    "source": "ROVA",
+                    "reason": "",
+                    "displayNow": "Rova(level=LOW)",
+                    "displayAfterValidUntil": "Unavailable"
+                }
+            }
+        ]
+    },
+    "S17-07-09.destinationDetail": {
+        "obs": {
+            "result": "Success",
+            "crowd": {
+                "classification": "ESTIMATED",
+                "level": "MODERATE",
+                "basis": "SIMULATED",
+                "source": "ROVA",
+                "reason": "",
+                "displayNow": "Rova(level=MODERATE)",
+                "displayAfterValidUntil": "Unavailable"
+            },
+            "openingHoursVerified": false,
+            "openNow": "null",
+            "isWishlisted": true,
+            "photos": 1
+        }
+    },
+    "S17-11.search": {
+        "result": "Success",
+        "raw": 0,
+        "mapped": 0,
+        "nextCursor": false
+    },
+    "S17-13.wishlistPage": {
+        "result": "Success",
+        "changes": 6,
+        "nextCursor": false
+    },
+    "S17-14.community": {
+        "result": "Success",
+        "items": 8
+    },
+    "S17-21.connectionRefused": "Failure(Offline: Offline)",
+    "S17-21.apiNotConfigured": "Failure(NotConfigured: NotConfigured(what=api))",
+    "S17-22.invalidToken": {
+        "result": "Failure(SessionExpired: SessionExpired)",
+        "revocations": 1
+    }
+}

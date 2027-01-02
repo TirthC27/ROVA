@@ -1,0 +1,414 @@
+{
+ "agent": "F",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "findings": [
+  {
+   "id": "FINDING-3000",
+   "title": "The launch destination catalogue has no photos and no descriptions; the only enrichment path is disabled and duplicates OSM venues",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-012",
+    "FEAT-015"
+   ],
+   "affectedJourney": [
+    "JOURNEY-2006",
+    "JOURNEY-2007",
+    "JOURNEY-2010",
+    "JOURNEY-2023"
+   ],
+   "layer": [
+    "content",
+    "database",
+    "backend-service"
+   ],
+   "severity": "P1",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "docs/backend/DATABASE_RESTORE.md",
+    "docs/backend/venues/catalogue_baseline/rebuild_2026-12-26.json",
+    "backend/app/domains/discovery/ingestion.py",
+    "backend/app/core/config.py",
+    "backend/app/domains/discovery/venues/open_data.py",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdFacts.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "docs/backend/DATABASE_RESTORE.md",
+     "start": 18,
+     "end": 18
+    },
+    {
+     "path": "docs/backend/DATABASE_RESTORE.md",
+     "start": 50,
+     "end": 50
+    },
+    {
+     "path": "docs/backend/venues/catalogue_baseline/rebuild_2026-12-26.json",
+     "start": 324,
+     "end": 324
+    },
+    {
+     "path": "backend/app/domains/discovery/ingestion.py",
+     "start": 1,
+     "end": 8
+    },
+    {
+     "path": "backend/app/domains/discovery/ingestion.py",
+     "start": 283,
+     "end": 317
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 156,
+     "end": 156
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdFacts.kt",
+     "start": 49,
+     "end": 49
+    }
+   ],
+   "symbol": [
+    "DestinationPhoto",
+    "Destination.description",
+    "ingest_bbox",
+    "ingest_job",
+    "Settings.wikidata_ingestion_enabled",
+    "Photo.hasCredit"
+   ],
+   "expectedBehaviour": "Destinations a launch user can open (Quiet Nearby alternatives, related places, search results, map) carry a licensed photo and a short description, as the 'destination information and imagery' launch proposition requires.",
+   "observedBehaviour": "The canonical catalogue baseline (1,199,311 OSM venues, 14 countries) holds destination_photos = 0 (DATABASE_RESTORE.md:18,50; rebuild_2026-12-26.json:324). The OSM venue pipeline never writes photos or descriptions (venues/*.py set only opening_hours_raw and parsed hours; open_data.py lists photos and descriptions as non-OSM). Descriptions and photos come only from the Wikidata/Commons job (ingestion.py), which is off by default (config.py:156) and, run after the OSM catalogue, creates duplicate destinations (FINDING-1507, TEST-1514). The only photo-bearing data is the demo Goa snapshot (71 to 76 Commons photos for 303 destinations), loaded only by app.demo.seed, which refuses non-demo databases. Runtime: TEST-3002 shows an OSM-like destination with photos 0, description null, opening_hours.status unknown, and Quiet Nearby alternatives with 0 photo URLs. Android shows photos only with a credit (CrowdFacts.kt:49), so every card falls back to 'photo unavailable'. Dump contents were not inspected (TEST-3008 BLOCKED); the counts are the repository's own measurements.",
+   "rootCause": "Catalogue identity and geometry come from OSM, which has no imagery or prose; the separate enrichment source was approved (BLOCKERS B-08) but never run against the OSM catalogue and lacks OSM-aware matching.",
+   "userImpact": "The first real user sees destination cards, detail pages and Quiet Nearby alternatives without any image or description in every launch area. The app looks unfinished.",
+   "technicalImpact": "Quiet Nearby fetches destination detail for each alternative without a credited photo (FINDING-523); with no photos these requests always come back empty.",
+   "dataIntegrityImpact": "Running the existing Wikidata job on the OSM catalogue creates duplicate destinations (FINDING-1507), splitting saves, footprints and crowd data across two rows for one place.",
+   "performanceImpact": "Extra detail requests per Quiet Nearby load that cannot find a photo (FINDING-523).",
+   "infraCostImpact": "NONE for the data itself (Commons and Wikidata are free). Hosting copies of images would add storage and egress cost (see IMAGE_STORAGE_REQUIREMENTS.md).",
+   "dependencies": [
+    "FINDING-1507",
+    "FINDING-1518",
+    "FINDING-523",
+    "FINDING-527",
+    "FINDING-3002",
+    "TEST-3002",
+    "TEST-3008",
+    "DEP-3002",
+    "DEP-3003"
+   ],
+   "recommendedResolution": "Seeding prerequisite (roadmap B0): for the launch areas only, enrich existing OSM destinations with Wikidata descriptions and Commons photos by matching on the OSM 'wikidata=' tag (destinations already store the OSM object; the importer already resolves wikidata links in venues/upsert.py), writing photos to the existing destination_photos table with its licence fields, and never inserting new destinations from Wikidata. Run as a controlled import with dry run and per-area counts. Do not invent descriptions.",
+   "alternativeResolution": "ROVA-authored editorial descriptions and ROVA-owned or licensed photos for a curated launch set, stored with provenance (needs an image host, FINDING-1505).",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Enrichment of an area that already holds the OSM catalogue creates 0 new destinations",
+    "Every inserted photo has author, licence name, attribution text and source page",
+    "Re-running the enrichment is idempotent (unique destination_id, source_id, source_ref)"
+   ],
+   "acceptanceCriteria": [
+    "Per launch area, the share of active destinations with at least one credited photo and with a description is reported before and after",
+    "0 duplicate destinations created",
+    "No photo without licence and author is stored"
+   ],
+   "complexity": "M",
+   "blocksSeeding": true,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "F",
+     "change": "created",
+     "reason": "Phase 2 data readiness audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-3001",
+   "title": "Community-signal surfaces stay empty for the first users and cannot be filled truthfully by seeding",
+   "affectedFeature": [
+    "FEAT-006",
+    "FEAT-012",
+    "FEAT-010",
+    "FEAT-005"
+   ],
+   "affectedJourney": [
+    "JOURNEY-2001",
+    "JOURNEY-2006",
+    "JOURNEY-2010",
+    "JOURNEY-2014",
+    "JOURNEY-2023"
+   ],
+   "layer": [
+    "content",
+    "backend-service",
+    "android-logic"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/router.py",
+    "backend/app/core/config.py",
+    "backend/app/domains/engagement/router.py",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/router.py",
+     "start": 110,
+     "end": 122
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 147,
+     "end": 147
+    },
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 463,
+     "end": 475
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 212,
+     "end": 215
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 407,
+     "end": 408
+    }
+   ],
+   "symbol": [
+    "explore",
+    "favourite_counts",
+    "Settings.community_min_cohort",
+    "community_summary",
+    "QuietNearbyViewModel.load",
+    "carousel"
+   ],
+   "expectedBehaviour": "Quiet Nearby opens on a reference place (hero) with crowd insights, navigate and save, and destination detail shows a community summary, from the first session in a launch area.",
+   "observedBehaviour": "Nearby Favourites needs at least community_min_cohort = 3 distinct users with a live save or visible community footprint per destination (config.py:147; router.py:110-122). TEST-3004: 0 items after 1 and 2 savers, 1 after 3. TEST-3002 (catalogue, no users) and TEST-3003 (one real user who saved a place and shared a verified footprint): nearby_favourites 0, reason insufficient_community_signal; community summary suppressed. Android picks the Quiet Nearby hero only from nearby_favourites (QuietNearbyViewModel.kt:212-215) and the carousel is hero plus favourites with credited photos, at most 3 (:407-408). With no favourites, the hero, its crowd insights, navigate and save controls are absent and the screen shows at most 3 'unverified' alternatives (TEST-3002: availability unverified_only). Confirms the open question in FINDING-511 and extends FINDING-1506. The only way to fill these from a seed is to insert saves or verified footprints from accounts that never travelled, which is fabricated engagement (spec section 4).",
+   "rootCause": "The hero and the summary are defined only by organic community signal with a privacy cohort of 3; there is no editorial or non-community fallback.",
+   "userImpact": "In every launch area, Quiet Nearby (a bottom-navigation tab) opens without a hero place until 3 different users have saved the same nearby place. Destination detail never shows a community summary early on.",
+   "technicalImpact": "Seeding cannot fix it without violating the content rules; a product decision is required.",
+   "dataIntegrityImpact": "If seeded with synthetic saves or footprints, favourites and summaries would report engagement that did not happen.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-511",
+    "FINDING-1506",
+    "FINDING-1503",
+    "FINDING-2008",
+    "TEST-3002",
+    "TEST-3003",
+    "TEST-3004",
+    "DEP-3007",
+    "DEP-3010"
+   ],
+   "recommendedResolution": "Product owner decision before Workflow 3: keep organic signal for 'Nearby Favourites', and give the Quiet Nearby hero a non-community fallback that is honest, for example the nearest destination or an editorially chosen reference place per launch area labelled as ROVA's pick (not as a community favourite). Do not seed saves, footprints or reactions to pass the cohort.",
+   "alternativeResolution": "Accept the empty hero at launch and design an explicit 'be the first' state for Quiet Nearby.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Quiet Nearby with a catalogue and zero users shows a hero via the agreed fallback, labelled with its basis",
+    "Nearby Favourites remains empty below 3 distinct users"
+   ],
+   "acceptanceCriteria": [
+    "No launch area shows Quiet Nearby without a hero when destinations exist within the radius",
+    "No seeded row exists in wishlist_items, footprints or footprint_reactions in production"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": "UNKNOWN",
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "F",
+     "change": "created",
+     "reason": "Phase 2 data readiness audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-3002",
+   "title": "Launch geography is not defined anywhere, so seeding scope, image coverage and map packages cannot be sized",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-006",
+    "FEAT-007",
+    "FEAT-009",
+    "FEAT-010",
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "JOURNEY-2001",
+    "JOURNEY-2011",
+    "JOURNEY-2012"
+   ],
+   "layer": [
+    "content",
+    "docs"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "DOCUMENTATION ONLY",
+   "paths": [
+    "docs/backend/INFRASTRUCTURE_COST_POLICY.md",
+    "docs/backend/venues/COVERAGE_REPORT.md",
+    "docs/backend/GOA_DATA_VALIDATION.md",
+    "backend/app/domains/discovery/venues/config/countries.yaml",
+    "docs/DEVELOPMENT_STATUS.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "docs/backend/INFRASTRUCTURE_COST_POLICY.md",
+     "start": 140,
+     "end": 140
+    },
+    {
+     "path": "docs/backend/venues/COVERAGE_REPORT.md",
+     "start": 11,
+     "end": 27
+    },
+    {
+     "path": "docs/DEVELOPMENT_STATUS.md",
+     "start": 46,
+     "end": 46
+    }
+   ],
+   "symbol": [
+    "countries.yaml"
+   ],
+   "expectedBehaviour": "An approved list of launch areas (country, region or city) against which content, imagery and offline map coverage are measured.",
+   "observedBehaviour": "The repository states only that 'the first market is India' (INFRASTRUCTURE_COST_POLICY.md:140). The catalogue covers 14 countries (1,199,216 to 1,199,311 venues; COVERAGE_REPORT.md:11-27). All curated content, photos, validation and map packages exist only for Goa (GOA_DATA_VALIDATION.md; DEVELOPMENT_STATUS.md:46). No document names the launch areas. TEST-3006: a location outside the catalogue gets 'no_destinations_in_area' and no Quiet Nearby candidates; inside it, content density depends entirely on the area chosen.",
+   "rootCause": "Product scope decision not recorded.",
+   "userImpact": "Without it, a seeding workflow either covers Goa only (users elsewhere in India see an unpopulated app) or spreads thin content across 14 countries.",
+   "technicalImpact": "Content counts, photo enrichment, map package builds and verification queries all need an area list as input.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-3000",
+    "FINDING-3003",
+    "TEST-3006"
+   ],
+   "recommendedResolution": "Product owner names the launch areas (for example: Goa's three districts first, then named Indian regions) and the order. Workflow 2 sizes all content per area from that list.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Post-seeding verification query reports content counts per named launch area"
+   ],
+   "acceptanceCriteria": [
+    "A committed launch-area list exists with a place_id or boundary per area"
+   ],
+   "complexity": "S",
+   "blocksSeeding": true,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "F",
+     "change": "created",
+     "reason": "Phase 2 data readiness audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-3003",
+   "title": "Offline Maps tab lists nothing until operator-built map packages are published for each launch area",
+   "affectedFeature": [
+    "FEAT-007",
+    "FEAT-013"
+   ],
+   "affectedJourney": [
+    "JOURNEY-2023"
+   ],
+   "layer": [
+    "content",
+    "infrastructure",
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/maps/router.py",
+    "docs/backend/MAPS_PIPELINE.md",
+    "docs/audit/full-stack-integration/00-preflight/ENVIRONMENT_CAPABILITIES.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/maps/router.py",
+     "start": 102,
+     "end": 122
+    },
+    {
+     "path": "docs/backend/MAPS_PIPELINE.md",
+     "start": 18,
+     "end": 40
+    }
+   ],
+   "symbol": [
+    "list_regions",
+    "build_region_maps.py"
+   ],
+   "expectedBehaviour": "A user in a launch area can find and download its offline map region.",
+   "observedBehaviour": "GET /maps/regions lists only regions with at least one published package (router.py:118-121). After migration, map_regions, map_packages and map_package_assets are empty (Agent C TEST-1500); TEST-3000: q=goa returned 0 items. Packages are built by scripts/build_region_maps.py with pmtiles from Protomaps and Mapterhorn sources (MAPS_PIPELINE.md); pmtiles is not installed here, so no build was attempted. Map packages have been built only for Goa regions in demo.",
+   "rootCause": "Map packages are operator-produced content, not part of migrations or the catalogue baseline.",
+   "userImpact": "The Offline Maps bottom-navigation tab shows no downloadable region in every launch area until packages are built and published.",
+   "technicalImpact": "Package build, storage (local or S3/R2) and publication are a separate pipeline per region.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Object storage and egress for packages (Goa state measured at 13.0 MiB 2D plus 9.5 MiB terrain, MAPS_PIPELINE.md). Not estimated further.",
+   "dependencies": [
+    "FINDING-3002",
+    "TEST-3000",
+    "TEST-1500"
+   ],
+   "recommendedResolution": "Treat map packages as launch content in Workflow 2's checklist: build and publish packages for each named launch area with the existing pipeline, then verify GET /maps/regions per area.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "infrastructure",
+   "regressionTests": [
+    "GET /maps/regions?q=<area> returns the area with a published package after the build"
+   ],
+   "acceptanceCriteria": [
+    "Every named launch area has a published 2D package; terrain packages only if Plus terrain is sold"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "F",
+     "change": "created",
+     "reason": "Phase 2 data readiness audit"
+    }
+   ]
+  }
+ ]
+}

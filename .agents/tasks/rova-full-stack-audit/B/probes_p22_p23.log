@@ -1,0 +1,41 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_p22_photo_not_public_after_footprint_deleted_or_unshared _________
+
+raw_client = <httpx.AsyncClient object at 0x7f8c189f1790>
+session = <sqlalchemy.ext.asyncio.session.AsyncSession object at 0x7f8c176220c0>
+
+    async def test_p22_photo_not_public_after_footprint_deleted_or_unshared(raw_client, session):
+        """An approved photo must stop being publicly downloadable once its footprint is made private or deleted."""
+        import io
+    
+        from PIL import Image
+    
+        u = await sign_in(raw_client, "p22")
+        await consent(raw_client, u, "community_sharing")
+        d = await f.destination(session, "Photo", *COLA)
+        buf = io.BytesIO()
+        Image.new("RGB", (100, 100), (1, 2, 3)).save(buf, "JPEG")
+        m = await raw_client.post("/api/v1/media", headers=u["headers"], data={"purpose": "footprint"},
+                                  files={"file": ("a.jpg", buf.getvalue(), "image/jpeg")})
+        mid = m.json()["id"]
+        await f.raw(session, "update media_uploads set status='approved' where id=:i", i=uuid.UUID(mid))
+        await session.commit()
+        fp = await raw_client.post("/api/v1/footprints", headers=u["headers"],
+                                   json={"destination_id": str(d), **fix(), "share_with_community": True,
+                                         "photo_upload_id": mid})
+        assert fp.status_code == 201, fp.text
+        await consent(raw_client, u, "community_sharing", False)
+        after_revoke = await raw_client.get(f"/api/v1/media/{mid}")
+        await raw_client.delete(f"/api/v1/footprints/{fp.json()['id']}", headers=u["headers"])
+        after_delete = await raw_client.get(f"/api/v1/media/{mid}")
+        record("p22 photo visibility", anonymous_after_revoke=after_revoke.status_code,
+               anonymous_after_delete=after_delete.status_code, cache=after_delete.headers.get("cache-control"))
+>       assert after_revoke.status_code == 404 and after_delete.status_code == 404
+E       assert (200 == 404)
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_agentb_probes.py:382: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_agentb_probes.py::test_p22_photo_not_public_after_footprint_deleted_or_unshared
+1 failed, 1 passed, 21 deselected in 5.82s

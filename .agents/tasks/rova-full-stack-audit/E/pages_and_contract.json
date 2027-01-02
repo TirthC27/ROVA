@@ -1,0 +1,73 @@
+{
+ "agent": "E",
+ "contract": {
+  "documentedVersion": "0.11.0",
+  "generatedVersion": "0.11.0",
+  "differences": []
+ },
+ "pages": [
+  {
+   "operation": "getWishlist",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 500,
+   "page2Code": "internal_error",
+   "page2Items": null
+  },
+  {
+   "operation": "listMyFootprints",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 500,
+   "page2Code": "internal_error",
+   "page2Items": null
+  },
+  {
+   "operation": "listNotifications",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 500,
+   "page2Code": "internal_error",
+   "page2Items": null
+  },
+  {
+   "operation": "getCommunityFootprints",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  },
+  {
+   "operation": "getLocalAwareness",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  },
+  {
+   "operation": "listDestinations",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  },
+  {
+   "operation": "search",
+   "page1Status": 200,
+   "page1Items": 1,
+   "nextCursorPresent": true,
+   "page2Status": 200,
+   "page2Code": null,
+   "page2Items": 1
+  }
+ ]
+}

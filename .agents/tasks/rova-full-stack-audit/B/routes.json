@@ -1,0 +1,6731 @@
+[
+ {
+  "methods": [
+   "GET",
+   "HEAD"
+  ],
+  "path": "/api/v1/openapi.json",
+  "name": "openapi",
+  "plain_route": true
+ },
+ {
+  "methods": [
+   "GET",
+   "HEAD"
+  ],
+  "path": "/docs",
+  "name": "swagger_ui_html",
+  "plain_route": true
+ },
+ {
+  "methods": [
+   "GET",
+   "HEAD"
+  ],
+  "path": "/docs/oauth2-redirect",
+  "name": "swagger_ui_redirect",
+  "plain_route": true
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/environment",
+  "name": "environment",
+  "source": {
+   "path": "backend/app/domains/auth/demo.py",
+   "start": 56,
+   "end": 77
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.auth.demo.EnvironmentInfo'>",
+  "return_annotation": "EnvironmentInfo",
+  "tags": [
+   "environment"
+  ],
+  "dependencies": [],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/auth/demo",
+  "name": "demo_sign_in",
+  "source": {
+   "path": "backend/app/domains/auth/demo.py",
+   "start": 80,
+   "end": 99
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.auth.schemas.SignInResponse'>",
+  "return_annotation": "SignInResponse",
+  "tags": [
+   "environment",
+   "auth"
+  ],
+  "dependencies": [
+   {
+    "name": "by_ip.<locals>.dep",
+    "module": "app.core.ratelimit",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.auth.demo.DemoSignInRequest'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/auth/google",
+  "name": "sign_in_with_google",
+  "source": {
+   "path": "backend/app/domains/auth/router.py",
+   "start": 17,
+   "end": 34
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.auth.schemas.SignInResponse'>",
+  "return_annotation": "SignInResponse",
+  "tags": [
+   "auth"
+  ],
+  "dependencies": [
+   {
+    "name": "by_ip.<locals>.dep",
+    "module": "app.core.ratelimit",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.auth.schemas.GoogleSignInRequest'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/auth/refresh",
+  "name": "refresh",
+  "source": {
+   "path": "backend/app/domains/auth/router.py",
+   "start": 37,
+   "end": 48
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.auth.schemas.TokenPair'>",
+  "return_annotation": "TokenPair",
+  "tags": [
+   "auth"
+  ],
+  "dependencies": [
+   {
+    "name": "by_ip.<locals>.dep",
+    "module": "app.core.ratelimit",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.auth.schemas.RefreshRequest'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/auth/logout",
+  "name": "logout",
+  "source": {
+   "path": "backend/app/domains/auth/router.py",
+   "start": 51,
+   "end": 55
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "auth"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/me",
+  "name": "get_me",
+  "source": {
+   "path": "backend/app/domains/users/router.py",
+   "start": 32,
+   "end": 36
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.users.schemas.Me'>",
+  "return_annotation": "Me",
+  "tags": [
+   "profile"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PATCH"
+  ],
+  "path": "/api/v1/me",
+  "name": "update_me",
+  "source": {
+   "path": "backend/app/domains/users/router.py",
+   "start": 39,
+   "end": 56
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.users.schemas.Me'>",
+  "return_annotation": "Me",
+  "tags": [
+   "profile"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.users.schemas.MeUpdate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/me/preferences",
+  "name": "get_preferences",
+  "source": {
+   "path": "backend/app/domains/users/router.py",
+   "start": 59,
+   "end": 63
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.users.schemas.Preferences'>",
+  "return_annotation": "Preferences",
+  "tags": [
+   "profile"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PATCH"
+  ],
+  "path": "/api/v1/me/preferences",
+  "name": "update_preferences",
+  "source": {
+   "path": "backend/app/domains/users/router.py",
+   "start": 66,
+   "end": 80
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.users.schemas.Preferences'>",
+  "return_annotation": "Preferences",
+  "tags": [
+   "profile"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.users.schemas.PreferencesUpdate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PUT"
+  ],
+  "path": "/api/v1/me/consents/{purpose}",
+  "name": "set_consent",
+  "source": {
+   "path": "backend/app/domains/users/router.py",
+   "start": 83,
+   "end": 102
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.users.schemas.Me'>",
+  "return_annotation": "Me",
+  "tags": [
+   "profile"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "purpose",
+    "required": true,
+    "type": "typing.Literal['community_sharing', 'crowd_alerts', 'push_notifications']",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.users.schemas.ConsentUpdate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/me/export",
+  "name": "export_data",
+  "source": {
+   "path": "backend/app/domains/users/router.py",
+   "start": 105,
+   "end": 113
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.users.schemas.DataExport'>",
+  "return_annotation": "DataExport",
+  "tags": [
+   "profile"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/me/delete",
+  "name": "delete_account",
+  "source": {
+   "path": "backend/app/domains/users/router.py",
+   "start": 123,
+   "end": 139
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.users.router.DeleteAccountResult'>",
+  "return_annotation": "DeleteAccountResult",
+  "tags": [
+   "profile"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.users.schemas.DeleteAccountRequest'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/me/location-authorization",
+  "name": "get_location_authorization",
+  "source": {
+   "path": "backend/app/domains/users/router.py",
+   "start": 142,
+   "end": 150
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.users.schemas.LocationAuthorization'>",
+  "return_annotation": "LocationAuthorization",
+  "tags": [
+   "profile"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PUT"
+  ],
+  "path": "/api/v1/me/location-authorization",
+  "name": "set_location_authorization",
+  "source": {
+   "path": "backend/app/domains/users/router.py",
+   "start": 153,
+   "end": 177
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.users.schemas.LocationAuthorization'>",
+  "return_annotation": "LocationAuthorization",
+  "tags": [
+   "profile"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.users.schemas.LocationAuthorizationUpdate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/explore",
+  "name": "explore",
+  "source": {
+   "path": "backend/app/domains/discovery/router.py",
+   "start": 70,
+   "end": 157
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.ExploreResponse'>",
+  "return_annotation": "ExploreResponse",
+  "tags": [
+   "explore"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "optional_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "lat",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-90)",
+     "Le(le=90)"
+    ]
+   },
+   {
+    "name": "lon",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-180)",
+     "Le(le=180)"
+    ]
+   },
+   {
+    "name": "place_id",
+    "required": false,
+    "type": "uuid.UUID | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "radius_m",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "25000",
+    "constraints": [
+     "Ge(ge=50)",
+     "Le(le=50000)"
+    ]
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "20",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=50)"
+    ]
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/explore/hidden-gems",
+  "name": "hidden_gems",
+  "source": {
+   "path": "backend/app/domains/discovery/router.py",
+   "start": 160,
+   "end": 181
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.DestinationPage'>",
+  "return_annotation": "DestinationPage",
+  "tags": [
+   "explore"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "plus_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "lat",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-90)",
+     "Le(le=90)"
+    ]
+   },
+   {
+    "name": "lon",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-180)",
+     "Le(le=180)"
+    ]
+   },
+   {
+    "name": "radius_m",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "50000",
+    "constraints": [
+     "Ge(ge=50)",
+     "Le(le=50000)"
+    ]
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "20",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=50)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/destinations",
+  "name": "list_destinations",
+  "source": {
+   "path": "backend/app/domains/discovery/router.py",
+   "start": 199,
+   "end": 254
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.DestinationPage'>",
+  "return_annotation": "DestinationPage",
+  "tags": [
+   "explore"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "lat",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-90)",
+     "Le(le=90)"
+    ]
+   },
+   {
+    "name": "lon",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-180)",
+     "Le(le=180)"
+    ]
+   },
+   {
+    "name": "radius_m",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "10000",
+    "constraints": [
+     "Ge(ge=50)",
+     "Le(le=50000)"
+    ]
+   },
+   {
+    "name": "category",
+    "required": false,
+    "type": "list[str] | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "bbox",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "20",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=50)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/geofences",
+  "name": "get_geofence_cell",
+  "source": {
+   "path": "backend/app/domains/discovery/router.py",
+   "start": 265,
+   "end": 309
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.GeofenceCellResponse'>",
+  "return_annotation": "Response",
+  "tags": [
+   "explore"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "cell",
+    "required": true,
+    "type": "<class 'str'>",
+    "default": null,
+    "constraints": [
+     "_PydanticGeneralMetadata(pattern='^g1:(0|[1-9]\\\\d{0,2}|1[0-7]\\\\d{2}):(0|[1-9]\\\\d{0,2}|[12]\\\\d{3}|3[0-5]\\\\d{2})$')"
+    ]
+   }
+  ],
+  "headers": [
+   {
+    "name": "if-none-match",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/destinations/{destination_id}/boundary",
+  "name": "get_destination_boundary",
+  "source": {
+   "path": "backend/app/domains/discovery/router.py",
+   "start": 312,
+   "end": 330
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.DestinationBoundary'>",
+  "return_annotation": "DestinationBoundary",
+  "tags": [
+   "explore"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "detail",
+    "required": false,
+    "type": "typing.Literal['simplified', 'full']",
+    "default": "'simplified'",
+    "constraints": []
+   },
+   {
+    "name": "tolerance_m",
+    "required": false,
+    "type": "<class 'float'>",
+    "default": "5.0",
+    "constraints": [
+     "Ge(ge=0.5)",
+     "Le(le=1000)"
+    ]
+   }
+  ],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "destination_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/destinations/{destination_id}",
+  "name": "get_destination",
+  "source": {
+   "path": "backend/app/domains/discovery/router.py",
+   "start": 333,
+   "end": 344
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.DestinationDetail'>",
+  "return_annotation": "DestinationDetail",
+  "tags": [
+   "explore"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "optional_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "destination_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/search",
+  "name": "search",
+  "source": {
+   "path": "backend/app/domains/discovery/router.py",
+   "start": 347,
+   "end": 398
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.SearchResponse'>",
+  "return_annotation": "SearchResponse",
+  "tags": [
+   "explore"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "q",
+    "required": true,
+    "type": "<class 'str'>",
+    "default": null,
+    "constraints": [
+     "MinLen(min_length=2)",
+     "MaxLen(max_length=80)"
+    ]
+   },
+   {
+    "name": "lat",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-90)",
+     "Le(le=90)"
+    ]
+   },
+   {
+    "name": "lon",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-180)",
+     "Le(le=180)"
+    ]
+   },
+   {
+    "name": "type",
+    "required": false,
+    "type": "typing.Literal['all', 'place', 'destination']",
+    "default": "'all'",
+    "constraints": []
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "20",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=50)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/local-awareness",
+  "name": "feed",
+  "source": {
+   "path": "backend/app/domains/discovery/local_awareness.py",
+   "start": 127,
+   "end": 218
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.LocalAwarenessFeed'>",
+  "return_annotation": "LocalAwarenessFeed",
+  "tags": [
+   "local-awareness"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "optional_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "place_id",
+    "required": false,
+    "type": "uuid.UUID | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "lat",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-90)",
+     "Le(le=90)"
+    ]
+   },
+   {
+    "name": "lon",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-180)",
+     "Le(le=180)"
+    ]
+   },
+   {
+    "name": "radius_m",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "25000",
+    "constraints": [
+     "Ge(ge=500)",
+     "Le(le=50000)"
+    ]
+   },
+   {
+    "name": "category",
+    "required": false,
+    "type": "list[str] | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "20",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=50)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/local-awareness",
+  "name": "create",
+  "source": {
+   "path": "backend/app/domains/discovery/local_awareness.py",
+   "start": 221,
+   "end": 280
+  },
+  "status_code": 201,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.LocalAwarenessItem'>",
+  "return_annotation": "JSONResponse",
+  "tags": [
+   "local-awareness"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [
+   {
+    "name": "Idempotency-Key",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.discovery.schemas.LocalAwarenessCreate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PUT"
+  ],
+  "path": "/api/v1/local-awareness/{report_id}/vote",
+  "name": "vote",
+  "source": {
+   "path": "backend/app/domains/discovery/local_awareness.py",
+   "start": 300,
+   "end": 319
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.LocalAwarenessVotes'>",
+  "return_annotation": "LocalAwarenessVotes",
+  "tags": [
+   "local-awareness"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "report_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.discovery.schemas.VoteRequest'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "DELETE"
+  ],
+  "path": "/api/v1/local-awareness/{report_id}/vote",
+  "name": "unvote",
+  "source": {
+   "path": "backend/app/domains/discovery/local_awareness.py",
+   "start": 322,
+   "end": 339
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.discovery.schemas.LocalAwarenessVotes'>",
+  "return_annotation": "LocalAwarenessVotes",
+  "tags": [
+   "local-awareness"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "report_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/local-awareness/{report_id}/flags",
+  "name": "flag",
+  "source": {
+   "path": "backend/app/domains/discovery/local_awareness.py",
+   "start": 342,
+   "end": 364
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "local-awareness"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "report_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.discovery.schemas.FlagRequest'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "DELETE"
+  ],
+  "path": "/api/v1/local-awareness/{report_id}",
+  "name": "remove",
+  "source": {
+   "path": "backend/app/domains/discovery/local_awareness.py",
+   "start": 367,
+   "end": 376
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "local-awareness"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "report_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/crowds/observations",
+  "name": "submit_observations",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 68,
+   "end": 91
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": true,
+  "response_model": "<class 'app.domains.crowds.schemas.ObservationResult'>",
+  "return_annotation": "ObservationResult",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.crowds.schemas.ObservationBatch'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/crowds/presence",
+  "name": "submit_presence",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 94,
+   "end": 113
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.crowds.schemas.PresenceEventResult'>",
+  "return_annotation": "PresenceEventResult",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.crowds.schemas.PresenceEventIn'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/crowds/presence",
+  "name": "get_community_presence",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 116,
+   "end": 128
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.crowds.schemas.CommunityPresence'>",
+  "return_annotation": "CommunityPresence",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "destination_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/crowds/conditions",
+  "name": "get_conditions",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 138,
+   "end": 208
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.crowds.schemas.ConditionsResponse'>",
+  "return_annotation": "ConditionsResponse",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "optional_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "destination_id",
+    "required": false,
+    "type": "list[uuid.UUID] | None",
+    "default": "None",
+    "constraints": [
+     "MaxLen(max_length=100)"
+    ]
+   },
+   {
+    "name": "bbox",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "fetch",
+    "required": false,
+    "type": "typing.Literal['cache', 'demand']",
+    "default": "'cache'",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/crowds/typical-week",
+  "name": "typical_week",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 211,
+   "end": 252
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.crowds.schemas.TypicalWeekResponse'>",
+  "return_annotation": "TypicalWeekResponse",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "optional_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "destination_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   },
+   {
+    "name": "fetch",
+    "required": false,
+    "type": "typing.Literal['cache', 'demand']",
+    "default": "'cache'",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/crowds/heatmap",
+  "name": "heatmap",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 255,
+   "end": 301
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.crowds.schemas.HeatmapResponse'>",
+  "return_annotation": "HeatmapResponse",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "bbox",
+    "required": true,
+    "type": "<class 'str'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/crowds/predictions",
+  "name": "predictions",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 346,
+   "end": 399
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.crowds.schemas.PredictionResponse'>",
+  "return_annotation": "PredictionResponse",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "plus_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "destination_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   },
+   {
+    "name": "day",
+    "required": false,
+    "type": "<class 'str'>",
+    "default": "'today'",
+    "constraints": [
+     "_PydanticGeneralMetadata(pattern='^(today|tomorrow)$')"
+    ]
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/quiet-nearby",
+  "name": "quiet_nearby",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 426,
+   "end": 539
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.crowds.schemas.QuietNearbyResponse'>",
+  "return_annotation": "QuietNearbyResponse",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "optional_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "destination_id",
+    "required": false,
+    "type": "uuid.UUID | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "lat",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-90)",
+     "Le(le=90)"
+    ]
+   },
+   {
+    "name": "lon",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-180)",
+     "Le(le=180)"
+    ]
+   },
+   {
+    "name": "radius_m",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "15000",
+    "constraints": [
+     "Ge(ge=500)",
+     "Le(le=50000)"
+    ]
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "10",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=30)"
+    ]
+   },
+   {
+    "name": "fetch",
+    "required": false,
+    "type": "typing.Literal['cache', 'demand']",
+    "default": "'cache'",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/crowd-alerts",
+  "name": "list_alerts",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 545,
+   "end": 571
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "list[app.domains.crowds.schemas.AlertSubscription]",
+  "return_annotation": "list[AlertSubscription]",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/crowd-alerts",
+  "name": "create_alert",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 574,
+   "end": 616
+  },
+  "status_code": 201,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.crowds.schemas.AlertSubscription'>",
+  "return_annotation": "AlertSubscription",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.crowds.schemas.AlertCreate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "DELETE"
+  ],
+  "path": "/api/v1/crowd-alerts/{alert_id}",
+  "name": "delete_alert",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 619,
+   "end": 626
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "crowds"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "alert_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/ingest/crowd-readings",
+  "name": "ingest_readings",
+  "source": {
+   "path": "backend/app/domains/crowds/router.py",
+   "start": 632,
+   "end": 680
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.crowds.schemas.ObservationResult'>",
+  "return_annotation": "ObservationResult",
+  "tags": [
+   "crowds",
+   "ingestion"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "service_scope.<locals>.dep",
+    "module": "app.core.deps",
+    "closure": {
+     "scope": "ingest:crowd"
+    }
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "APIKeyHeader",
+    "module": "fastapi.security.api_key",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.crowds.schemas.SourceReadingBatch'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/maps/regions",
+  "name": "list_regions",
+  "source": {
+   "path": "backend/app/domains/maps/router.py",
+   "start": 102,
+   "end": 138
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.maps.schemas.RegionPage'>",
+  "return_annotation": "RegionPage",
+  "tags": [
+   "offline-maps"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "q",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": [
+     "MinLen(min_length=2)",
+     "MaxLen(max_length=80)"
+    ]
+   },
+   {
+    "name": "bbox",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "20",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=50)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/maps/regions/{region_id}",
+  "name": "get_region",
+  "source": {
+   "path": "backend/app/domains/maps/router.py",
+   "start": 141,
+   "end": 170
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.maps.schemas.MapRegionDetail'>",
+  "return_annotation": "MapRegionDetail",
+  "tags": [
+   "offline-maps"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "region_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/maps/regions/{region_id}/manifest",
+  "name": "region_manifest",
+  "source": {
+   "path": "backend/app/domains/maps/router.py",
+   "start": 242,
+   "end": 255
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.maps.schemas.PackageManifest'>",
+  "return_annotation": "PackageManifest",
+  "tags": [
+   "offline-maps"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "region_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/maps/terrain/manifest",
+  "name": "terrain_manifest",
+  "source": {
+   "path": "backend/app/domains/maps/router.py",
+   "start": 258,
+   "end": 272
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.maps.schemas.TerrainManifestResponse'>",
+  "return_annotation": "TerrainManifestResponse",
+  "tags": [
+   "offline-maps"
+  ],
+  "dependencies": [
+   {
+    "name": "plus_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "region_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/maps/files/{token}",
+  "name": "download",
+  "source": {
+   "path": "backend/app/domains/maps/router.py",
+   "start": 275,
+   "end": 290
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "FileResponse",
+  "tags": [
+   "offline-maps"
+  ],
+  "dependencies": [],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "token",
+    "required": true,
+    "type": "<class 'str'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/wishlist",
+  "name": "get_wishlist",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 72,
+   "end": 110
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.engagement.schemas.WishlistPage'>",
+  "return_annotation": "WishlistPage",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "since",
+    "required": false,
+    "type": "datetime.datetime | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "50",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=100)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PUT"
+  ],
+  "path": "/api/v1/wishlist/{destination_id}",
+  "name": "save",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 113,
+   "end": 138
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.engagement.schemas.WishlistEntry'>",
+  "return_annotation": "WishlistEntry",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "destination_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "DELETE"
+  ],
+  "path": "/api/v1/wishlist/{destination_id}",
+  "name": "unsave",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 141,
+   "end": 160
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "destination_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/footprints",
+  "name": "create_footprint",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 226,
+   "end": 279
+  },
+  "status_code": 201,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.engagement.schemas.Footprint'>",
+  "return_annotation": "JSONResponse",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [
+   {
+    "name": "Idempotency-Key",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.engagement.schemas.FootprintCreate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/footprints",
+  "name": "my_footprints",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 282,
+   "end": 308
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.engagement.schemas.FootprintPage'>",
+  "return_annotation": "FootprintPage",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "20",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=100)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PATCH"
+  ],
+  "path": "/api/v1/footprints/{footprint_id}",
+  "name": "update_footprint",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 318,
+   "end": 337
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.engagement.schemas.Footprint'>",
+  "return_annotation": "Footprint",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "footprint_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.engagement.schemas.FootprintUpdate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "DELETE"
+  ],
+  "path": "/api/v1/footprints/{footprint_id}",
+  "name": "delete_footprint",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 340,
+   "end": 355
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "footprint_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/footprints/community",
+  "name": "community",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 361,
+   "end": 453
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.engagement.schemas.CommunityFootprintPage'>",
+  "return_annotation": "CommunityFootprintPage",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "optional_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "lat",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-90)",
+     "Le(le=90)"
+    ]
+   },
+   {
+    "name": "lon",
+    "required": false,
+    "type": "float | None",
+    "default": "None",
+    "constraints": [
+     "Ge(ge=-180)",
+     "Le(le=180)"
+    ]
+   },
+   {
+    "name": "place_id",
+    "required": false,
+    "type": "uuid.UUID | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "destination_id",
+    "required": false,
+    "type": "uuid.UUID | None",
+    "default": "None",
+    "constraints": []
+   },
+   {
+    "name": "radius_m",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "25000",
+    "constraints": [
+     "Ge(ge=500)",
+     "Le(le=50000)"
+    ]
+   },
+   {
+    "name": "sort",
+    "required": false,
+    "type": "typing.Literal['nearby', 'recent', 'discoveries']",
+    "default": "'recent'",
+    "constraints": []
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "20",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=100)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/footprints/community/summary",
+  "name": "community_summary",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 456,
+   "end": 491
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.engagement.schemas.CommunitySummary'>",
+  "return_annotation": "CommunitySummary",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "destination_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PUT"
+  ],
+  "path": "/api/v1/footprints/{footprint_id}/reactions/{kind}",
+  "name": "add_reaction",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 538,
+   "end": 548
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.engagement.schemas.ReactionCounts'>",
+  "return_annotation": "ReactionCounts",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "footprint_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   },
+   {
+    "name": "kind",
+    "required": true,
+    "type": "typing.Literal['same_experience', 'helpful']",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "DELETE"
+  ],
+  "path": "/api/v1/footprints/{footprint_id}/reactions/{kind}",
+  "name": "remove_reaction",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 551,
+   "end": 560
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.engagement.schemas.ReactionCounts'>",
+  "return_annotation": "ReactionCounts",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "footprint_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   },
+   {
+    "name": "kind",
+    "required": true,
+    "type": "typing.Literal['same_experience', 'helpful']",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/footprints/{footprint_id}/flags",
+  "name": "flag_footprint",
+  "source": {
+   "path": "backend/app/domains/engagement/router.py",
+   "start": 566,
+   "end": 590
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "wishlist-footprints"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "footprint_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.engagement.schemas.FootprintFlagRequest'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/media",
+  "name": "upload",
+  "source": {
+   "path": "backend/app/domains/media/router.py",
+   "start": 43,
+   "end": 71
+  },
+  "status_code": 201,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.media.router.MediaOut'>",
+  "return_annotation": "MediaOut",
+  "tags": [
+   "media"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "file",
+    "required": true,
+    "type": "<class 'fastapi.datastructures.UploadFile'>",
+    "default": null,
+    "constraints": []
+   },
+   {
+    "name": "purpose",
+    "required": true,
+    "type": "typing.Literal['footprint', 'local_awareness']",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/media/{media_id}",
+  "name": "get_photo",
+  "source": {
+   "path": "backend/app/domains/media/router.py",
+   "start": 74,
+   "end": 89
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "FileResponse",
+  "tags": [
+   "media"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "optional_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "media_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/notifications",
+  "name": "list_notifications",
+  "source": {
+   "path": "backend/app/domains/notifications/router.py",
+   "start": 68,
+   "end": 103
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.notifications.router.NotificationPage'>",
+  "return_annotation": "NotificationPage",
+  "tags": [
+   "notifications"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "unread_only",
+    "required": false,
+    "type": "<class 'bool'>",
+    "default": "False",
+    "constraints": []
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "30",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=100)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/notifications/{notification_id}/read",
+  "name": "mark_read",
+  "source": {
+   "path": "backend/app/domains/notifications/router.py",
+   "start": 106,
+   "end": 116
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "notifications"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "notification_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/notifications/read-all",
+  "name": "mark_all",
+  "source": {
+   "path": "backend/app/domains/notifications/router.py",
+   "start": 119,
+   "end": 127
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "notifications"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/notifications/preferences",
+  "name": "get_prefs",
+  "source": {
+   "path": "backend/app/domains/notifications/router.py",
+   "start": 130,
+   "end": 139
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.notifications.router.NotificationPrefs'>",
+  "return_annotation": "NotificationPrefs",
+  "tags": [
+   "notifications"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PATCH"
+  ],
+  "path": "/api/v1/notifications/preferences",
+  "name": "update_prefs",
+  "source": {
+   "path": "backend/app/domains/notifications/router.py",
+   "start": 142,
+   "end": 153
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.notifications.router.NotificationPrefs'>",
+  "return_annotation": "NotificationPrefs",
+  "tags": [
+   "notifications"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.notifications.router.NotificationPrefsUpdate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PUT"
+  ],
+  "path": "/api/v1/devices/push-token",
+  "name": "register_token",
+  "source": {
+   "path": "backend/app/domains/notifications/router.py",
+   "start": 156,
+   "end": 175
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "notifications"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.notifications.router.PushTokenIn'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "DELETE"
+  ],
+  "path": "/api/v1/devices/push-token",
+  "name": "unregister_token",
+  "source": {
+   "path": "backend/app/domains/notifications/router.py",
+   "start": 178,
+   "end": 186
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "notifications"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.notifications.router.PushTokenIn'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/support/contact",
+  "name": "contact",
+  "source": {
+   "path": "backend/app/domains/support/router.py",
+   "start": 45,
+   "end": 52
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.support.router.ContactInfo'>",
+  "return_annotation": "ContactInfo",
+  "tags": [
+   "support"
+  ],
+  "dependencies": [],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/support",
+  "name": "create",
+  "source": {
+   "path": "backend/app/domains/support/router.py",
+   "start": 55,
+   "end": 97
+  },
+  "status_code": 201,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.support.router.SupportCreated'>",
+  "return_annotation": "JSONResponse",
+  "tags": [
+   "support"
+  ],
+  "dependencies": [
+   {
+    "name": "by_ip.<locals>.dep",
+    "module": "app.core.ratelimit",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "optional_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [
+   {
+    "name": "Idempotency-Key",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.support.router.SupportCreate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/plans",
+  "name": "plans",
+  "source": {
+   "path": "backend/app/domains/billing/router.py",
+   "start": 44,
+   "end": 86
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.billing.schemas.PlansResponse'>",
+  "return_annotation": "PlansResponse",
+  "tags": [
+   "subscriptions"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "optional_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "market",
+    "required": false,
+    "type": "typing.Optional[typing.Literal['IN', 'INTL']]",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/entitlements",
+  "name": "entitlements",
+  "source": {
+   "path": "backend/app/domains/billing/router.py",
+   "start": 89,
+   "end": 97
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.billing.schemas.EntitlementsResponse'>",
+  "return_annotation": "EntitlementsResponse",
+  "tags": [
+   "subscriptions"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/entitlements/keys",
+  "name": "entitlement_keys",
+  "source": {
+   "path": "backend/app/domains/billing/router.py",
+   "start": 100,
+   "end": 107
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.billing.schemas.Jwks'>",
+  "return_annotation": "Jwks",
+  "tags": [
+   "subscriptions"
+  ],
+  "dependencies": [],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/billing/verify",
+  "name": "verify",
+  "source": {
+   "path": "backend/app/domains/billing/router.py",
+   "start": 110,
+   "end": 152
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.billing.schemas.VerifyPurchaseResponse'>",
+  "return_annotation": "JSONResponse",
+  "tags": [
+   "subscriptions"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [
+   {
+    "name": "Idempotency-Key",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.billing.schemas.VerifyPurchaseRequest'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/billing/webhooks/{provider}",
+  "name": "webhook",
+  "source": {
+   "path": "backend/app/domains/billing/router.py",
+   "start": 167,
+   "end": 240
+  },
+  "status_code": 204,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "Response",
+  "tags": [
+   "subscriptions",
+   "billing-webhooks"
+  ],
+  "dependencies": [
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [
+   {
+    "name": "authorization",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "path_params": [
+   {
+    "name": "provider",
+    "required": true,
+    "type": "<class 'str'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.billing.router.PubSubPush'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/creators/rewards/catalogue",
+  "name": "catalogue",
+  "source": {
+   "path": "backend/app/domains/creators/catalogue.py",
+   "start": 149,
+   "end": 151
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.creators.catalogue.Catalogue'>",
+  "return_annotation": "<class 'app.domains.creators.catalogue.Catalogue'>",
+  "tags": [
+   "creators"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/creators/rewards/orders",
+  "name": "redeem",
+  "source": {
+   "path": "backend/app/domains/creators/catalogue.py",
+   "start": 165,
+   "end": 261
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.creators.catalogue.Catalogue'>",
+  "return_annotation": "<class 'app.domains.creators.catalogue.Catalogue'>",
+  "tags": [
+   "creators"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [
+   {
+    "name": "Idempotency-Key",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.creators.catalogue.RequestOrder'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/creators/me",
+  "name": "creator_me",
+  "source": {
+   "path": "backend/app/domains/creators/router.py",
+   "start": 166,
+   "end": 188
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.creators.router.CreatorMe'>",
+  "return_annotation": "CreatorMe",
+  "tags": [
+   "creators"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/creators/applications",
+  "name": "apply",
+  "source": {
+   "path": "backend/app/domains/creators/router.py",
+   "start": 191,
+   "end": 233
+  },
+  "status_code": 201,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.creators.router.Application'>",
+  "return_annotation": "JSONResponse",
+  "tags": [
+   "creators"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [
+   {
+    "name": "Idempotency-Key",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.creators.router.ApplicationCreate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/creators/applications",
+  "name": "my_applications",
+  "source": {
+   "path": "backend/app/domains/creators/router.py",
+   "start": 236,
+   "end": 245
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "list[app.domains.creators.router.Application]",
+  "return_annotation": "list[Application]",
+  "tags": [
+   "creators"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/creators/applications/{application_id}/withdraw",
+  "name": "withdraw",
+  "source": {
+   "path": "backend/app/domains/creators/router.py",
+   "start": 248,
+   "end": 262
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.creators.router.Application'>",
+  "return_annotation": "Application",
+  "tags": [
+   "creators"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "application_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/creators/referrals",
+  "name": "apply_referral",
+  "source": {
+   "path": "backend/app/domains/creators/router.py",
+   "start": 265,
+   "end": 279
+  },
+  "status_code": 201,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.creators.router.ReferralApplied'>",
+  "return_annotation": "ReferralApplied",
+  "tags": [
+   "creators"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.creators.router.ReferralApply'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/creators/referrals",
+  "name": "referrals",
+  "source": {
+   "path": "backend/app/domains/creators/router.py",
+   "start": 282,
+   "end": 331
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.creators.router.ReferralStats'>",
+  "return_annotation": "ReferralStats",
+  "tags": [
+   "creators"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "30",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=100)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/creators/rewards",
+  "name": "rewards",
+  "source": {
+   "path": "backend/app/domains/creators/router.py",
+   "start": 334,
+   "end": 377
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.creators.router.Rewards'>",
+  "return_annotation": "Rewards",
+  "tags": [
+   "creators"
+  ],
+  "dependencies": [
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "30",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=100)"
+    ]
+   },
+   {
+    "name": "cursor",
+    "required": false,
+    "type": "str | None",
+    "default": "None",
+    "constraints": []
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/rewards/orders/{order_id}/production",
+  "name": "production_details",
+  "source": {
+   "path": "backend/app/domains/creators/catalogue.py",
+   "start": 264,
+   "end": 284
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'dict'>",
+  "return_annotation": "<class 'dict'>",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "order_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PATCH"
+  ],
+  "path": "/api/v1/internal/admin/rewards/orders/{order_id}",
+  "name": "fulfil",
+  "source": {
+   "path": "backend/app/domains/creators/catalogue.py",
+   "start": 287,
+   "end": 316
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "dict[str, str]",
+  "return_annotation": "dict[str, str]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "order_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.creators.catalogue.Update'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/creators/applications",
+  "name": "list_applications",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 75,
+   "end": 95
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "list[app.domains.admin.router.AdminApplication]",
+  "return_annotation": "list[AdminApplication]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "reviewer_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "status",
+    "required": false,
+    "type": "typing.Literal['pending', 'approved', 'rejected', 'withdrawn']",
+    "default": "'pending'",
+    "constraints": []
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "50",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=200)"
+    ]
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/creators/applications/{application_id}/approve",
+  "name": "approve",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 98,
+   "end": 108
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "reviewer_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "application_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.Decision'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/creators/applications/{application_id}/reject",
+  "name": "reject",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 111,
+   "end": 117
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "reviewer_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "application_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.Decision'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/creators/{creator_id}/end",
+  "name": "end_creator",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 125,
+   "end": 135
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "creator_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.EndCreator'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PATCH"
+  ],
+  "path": "/api/v1/internal/admin/creators/programme",
+  "name": "update_programme",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 144,
+   "end": 160
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.ProgrammeUpdate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/creators/rewards",
+  "name": "list_rewards",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 168,
+   "end": 183
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "list[dict[str, typing.Any]]",
+  "return_annotation": "list[dict[str, Any]]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/creators/rewards/{eligibility_id}/review",
+  "name": "review_reward",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 186,
+   "end": 213
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "eligibility_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.RewardReview'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/abuse/referrals",
+  "name": "referral_abuse",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 216,
+   "end": 241
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "list[dict[str, typing.Any]]",
+  "return_annotation": "list[dict[str, Any]]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/abuse/local-awareness",
+  "name": "flagged",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 251,
+   "end": 262
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "list[dict[str, typing.Any]]",
+  "return_annotation": "list[dict[str, Any]]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/abuse/local-awareness/{report_id}",
+  "name": "moderate",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 265,
+   "end": 285
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "report_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.Moderate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "PATCH"
+  ],
+  "path": "/api/v1/internal/admin/destinations/{destination_id}",
+  "name": "update_destination",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 293,
+   "end": 320
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "destination_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.DestinationAdminUpdate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/destinations/integrity",
+  "name": "integrity",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 323,
+   "end": 345
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "dict[str, typing.Any]",
+  "return_annotation": "dict[str, Any]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/providers",
+  "name": "providers",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 348,
+   "end": 362
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "list[dict[str, typing.Any]]",
+  "return_annotation": "list[dict[str, Any]]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/billing/plan-products",
+  "name": "map_product",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 375,
+   "end": 404
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.PlanProductIn'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/billing/reconciliation",
+  "name": "reconciliation",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 407,
+   "end": 421
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "dict[str, typing.Any]",
+  "return_annotation": "dict[str, Any]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/billing/reconcile",
+  "name": "trigger_reconcile",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 424,
+   "end": 431
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/entitlements/grant",
+  "name": "grant",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 440,
+   "end": 471
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.GrantIn'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/data-sources",
+  "name": "register_source",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 487,
+   "end": 507
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.SourceIn'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/maps/regions",
+  "name": "create_region",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 521,
+   "end": 558
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.RegionIn'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/maps/packages",
+  "name": "register_package",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 594,
+   "end": 655
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.PackageIn'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/maps/packages/{package_id}/publish",
+  "name": "publish_package",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 658,
+   "end": 680
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "package_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/ingestion/wikidata",
+  "name": "queue_ingestion",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 687,
+   "end": 714
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.IngestIn'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/media",
+  "name": "list_media",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 721,
+   "end": 746
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "list[dict[str, typing.Any]]",
+  "return_annotation": "list[dict[str, Any]]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "reviewer_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [
+   {
+    "name": "status",
+    "required": false,
+    "type": "typing.Literal['pending_review', 'approved', 'rejected', 'removed']",
+    "default": "'pending_review'",
+    "constraints": []
+   },
+   {
+    "name": "limit",
+    "required": false,
+    "type": "<class 'int'>",
+    "default": "50",
+    "constraints": [
+     "Ge(ge=1)",
+     "Le(le=200)"
+    ]
+   }
+  ],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/media/{media_id}/file",
+  "name": "media_file",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 749,
+   "end": 762
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "FileResponse",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "reviewer_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "media_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/media/{media_id}",
+  "name": "moderate_media",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 765,
+   "end": 786
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "reviewer_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "media_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.MediaModeration'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/abuse/footprints",
+  "name": "flagged_footprints",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 789,
+   "end": 800
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "list[dict[str, typing.Any]]",
+  "return_annotation": "list[dict[str, Any]]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/abuse/footprints/{footprint_id}",
+  "name": "moderate_footprint",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 803,
+   "end": 825
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "<class 'app.domains.admin.router.Ok'>",
+  "return_annotation": "Ok",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [
+   {
+    "name": "footprint_id",
+    "required": true,
+    "type": "<class 'uuid.UUID'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "body": [
+   {
+    "name": "body",
+    "required": true,
+    "type": "<class 'app.domains.admin.router.Moderate'>",
+    "default": null,
+    "constraints": []
+   }
+  ],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/diagnostics",
+  "name": "diagnostics",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 831,
+   "end": 856
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "dict[str, typing.Any]",
+  "return_annotation": "dict[str, Any]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/api/v1/internal/admin/besttime/usage",
+  "name": "besttime_usage",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 862,
+   "end": 867
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "dict[str, typing.Any]",
+  "return_annotation": "dict[str, Any]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "POST"
+  ],
+  "path": "/api/v1/internal/admin/besttime/reconcile",
+  "name": "besttime_reconcile",
+  "source": {
+   "path": "backend/app/domains/admin/router.py",
+   "start": 870,
+   "end": 888
+  },
+  "status_code": null,
+  "include_in_schema": true,
+  "deprecated": null,
+  "response_model": "dict[str, typing.Any]",
+  "return_annotation": "dict[str, Any]",
+  "tags": [
+   "internal-admin"
+  ],
+  "dependencies": [
+   {
+    "name": "admin_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "current_user",
+    "module": "app.core.deps",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   },
+   {
+    "name": "HTTPBearer",
+    "module": "fastapi.security.http",
+    "closure": {}
+   },
+   {
+    "name": "get_session",
+    "module": "app.core.db",
+    "closure": {}
+   }
+  ],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/healthz",
+  "name": "healthz",
+  "source": {
+   "path": "backend/app/main.py",
+   "start": 99,
+   "end": 101
+  },
+  "status_code": null,
+  "include_in_schema": false,
+  "deprecated": null,
+  "response_model": "dict[str, str]",
+  "return_annotation": "dict[str, str]",
+  "tags": [],
+  "dependencies": [],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ },
+ {
+  "methods": [
+   "GET"
+  ],
+  "path": "/readyz",
+  "name": "readyz",
+  "source": {
+   "path": "backend/app/main.py",
+   "start": 103,
+   "end": 110
+  },
+  "status_code": null,
+  "include_in_schema": false,
+  "deprecated": null,
+  "response_model": null,
+  "return_annotation": "JSONResponse",
+  "tags": [],
+  "dependencies": [],
+  "query": [],
+  "headers": [],
+  "path_params": [],
+  "body": [],
+  "response_model_exclude_none": false
+ }
+]

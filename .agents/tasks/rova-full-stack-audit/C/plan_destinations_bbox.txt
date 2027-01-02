@@ -1,0 +1,24 @@
+ 0.951 ms  plan:
+	Query Text: SELECT destinations.id, destinations.name, destinations.category, destinations.description, destinations.description_source_id, ST_AsBinary(destinations.location) AS location, destinations.geofence_radius_m, destinations.place_id, destinations.country_code, destinations.timezone, destinations.opening_hours, destinations.hours_source_id, destinations.hours_verified_at, destinations.is_hidden_gem, destinations.status, destinations.source_id, destinations.source_ref, destinations.source_url, destinations.osm_type, destinations.osm_id, destinations.osm_version, destinations.subcategory, destinations.alt_names, destinations.localized_names, destinations.admin_region, destinations.locality, destinations.website, destinations.opening_hours_raw, destinations.boundary_type, destinations.boundary_confidence, destinations.boundary_source_ref, destinations.boundary_flags, destinations.boundary_area_m2, destinations.boundary_updated_at, destinations.source_updated_at, destinations.last_synced_at, destinations.last_import_run_id, destinations.content_hash, destinations.inactive_reason, destinations.crowd_contribution_eligible, destinations.created_at, destinations.updated_at, ST_Y(geometry(destinations.location)) AS lat, ST_X(geometry(destinations.location)) AS lon, $1 AS distance, ST_Distance(destinations.location, geography(ST_SetSRID(ST_MakePoint($2::FLOAT, $3::FLOAT), $4::INTEGER))) AS order_distance 
+	FROM destinations 
+	WHERE destinations.status = $5::VARCHAR AND ST_Intersects(destinations.location, geography(ST_MakeEnvelope($6::FLOAT, $7::FLOAT, $8::FLOAT, $9::FLOAT, $10::INTEGER))) ORDER BY ST_Distance(destinations.location, geography(ST_SetSRID(ST_MakePoint($2::FLOAT, $3::FLOAT), $4::INTEGER))), destinations.id 
+	 LIMIT $11::INTEGER
+	Query Parameters: $1 = NULL, $2 = '74.1', $3 = '15.1', $4 = '4326', $5 = 'active', $6 = '74', $7 = '15', $8 = '74.2', $9 = '15.2', $10 = '4326', $11 = '21'
+	Limit  (cost=6579.87..6845.46 rows=21 width=3237) (actual rows=21 loops=1)
+	  ->  Result  (cost=6579.87..10665.01 rows=323 width=3237) (actual rows=21 loops=1)
+	        ->  Sort  (cost=6579.87..6580.67 rows=323 width=3237) (actual rows=21 loops=1)
+	              Sort Key: (st_distance(location, '0101000020E610000066666666668652403333333333332E40'::geography, true)), id
+	              Sort Method: top-N heapsort  Memory: 37kB
+	              ->  Bitmap Heap Scan on destinations  (cost=9.63..6571.16 rows=323 width=3237) (actual rows=161 loops=1)
+	                    Filter: (((status)::text = 'active'::text) AND st_intersects(location, '0103000020E6100000010000000500000000000000008052400000000000002E4000000000008052406666666666662E40CDCCCCCCCC8C52406666666666662E40CDCCCCCCCC8C52400000000000002E4000000000008052400000000000002E40'::geography))
+	                    Rows Removed by Filter: 10
+	                    Heap Blocks: exact=147
+	                    ->  Bitmap Index Scan on idx_destinations_location  (cost=0.00..9.54 rows=169 width=0) (actual rows=171 loops=1)
+	                          Index Cond: (location && '0103000020E6100000010000000500000000000000008052400000000000002E4000000000008052406666666666662E40CDCCCCCCCC8C52406666666666662E40CDCCCCCCCC8C52400000000000002E4000000000008052400000000000002E40'::geography)
+2026-12-31 12:05:04.083 UTC [1116] 
+-----
+ 0.011 ms  plan:
+	Query Text: SELECT destination_categories.code, destination_categories.label, destination_categories.theme, destination_categories.similarity_group 
+	FROM destination_categories
+	Seq Scan on destination_categories  (cost=0.00..1.41 rows=41 width=37) (actual rows=41 loops=1)
+2026-12-31 12:05:04.083 UTC [1116] 

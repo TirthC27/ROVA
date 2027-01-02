@@ -1,0 +1,221 @@
+{
+ "agent": "I",
+ "issued": [
+  {
+   "id": "FINDING-4500",
+   "type": "FINDING",
+   "name": "Venue-visit consent is recorded under a server-chosen disclosure version while the app shows a text bundled in the APK",
+   "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt"
+  },
+  {
+   "id": "FINDING-4501",
+   "type": "FINDING",
+   "name": "Every build declares ACCESS_BACKGROUND_LOCATION while the Google Play declaration and the disclosure approval are open",
+   "sourcePath": "android/core/location/src/main/AndroidManifest.xml"
+  },
+  {
+   "id": "FINDING-4502",
+   "type": "FINDING",
+   "name": "When only the token refresh fails (429, 5xx or network), every screen shows 'session expired', including public screens ",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt"
+  },
+  {
+   "id": "FINDING-4503",
+   "type": "FINDING",
+   "name": "Per-IP limits on sign-in and refresh are shared by everyone behind one address, so other clients can block a user's toke",
+   "sourcePath": "backend/Dockerfile"
+  },
+  {
+   "id": "FINDING-4504",
+   "type": "FINDING",
+   "name": "Account deletion retried after a lost response is reported as failed, drops the Play subscription notice and runs logout",
+   "sourcePath": "android/app/src/main/kotlin/com/rova/app/di/SessionDataModule.kt"
+  },
+  {
+   "id": "FINDING-4505",
+   "type": "FINDING",
+   "name": "Footprint and tip retries reuse the Idempotency-Key with a new location fix, so a retry after a lost response fails with",
+   "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt"
+  },
+  {
+   "id": "FINDING-4506",
+   "type": "FINDING",
+   "name": "Unhandled server errors write SQL parameters (user id, tip text, approximate location) to the application log",
+   "sourcePath": "backend/app/core/errors.py"
+  },
+  {
+   "id": "FINDING-4507",
+   "type": "FINDING",
+   "name": "A suspended account can still sign in and receive a session; every call then fails with a generic 'no access'",
+   "sourcePath": "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt"
+  },
+  {
+   "id": "FINDING-4508",
+   "type": "FINDING",
+   "name": "Discovery screens treat 'permission denied', 'location services off' and a fix timeout the same way: they ask to choose ",
+   "sourcePath": "android/core/location/src/main/kotlin/com/rova/core/location/DeviceLocationProvider.kt"
+  },
+  {
+   "id": "FINDING-4509",
+   "type": "FINDING",
+   "name": "With approximate location only, footprint and tip verification tell the user to 'try again in a moment', which cannot su",
+   "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt"
+  },
+  {
+   "id": "FINDING-4510",
+   "type": "FINDING",
+   "name": "The personal data export file stays in the app cache after logout and after account deletion",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt"
+  },
+  {
+   "id": "FINDING-4511",
+   "type": "FINDING",
+   "name": "When the database is unavailable the API answers 500 internal_error with no Retry-After, indistinguishable from a bug",
+   "sourcePath": "backend/app/core/db.py"
+  },
+  {
+   "id": "FINDING-4512",
+   "type": "FINDING",
+   "name": "Malformed bodies and captive-portal redirects hide valid cached content behind a generic error",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/cache/CachedReads.kt"
+  },
+  {
+   "id": "FINDING-4513",
+   "type": "FINDING",
+   "name": "An Idempotency-Key whose first request was interrupted keeps answering 409 for up to 48 hours",
+   "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/FootprintViewModels.kt"
+  },
+  {
+   "id": "FINDING-4514",
+   "type": "FINDING",
+   "name": "OkHttp connection-failure retry can resend non-idempotent POSTs such as token refresh and account deletion",
+   "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/http/RovaHttpClients.kt"
+  },
+  {
+   "id": "FINDING-4515",
+   "type": "FINDING",
+   "name": "Settings calls crowd contribution 'anonymous' although contribution records are keyed to the account",
+   "sourcePath": "android/feature/settings/src/main/res/values/strings.xml"
+  },
+  {
+   "id": "FINDING-4516",
+   "type": "FINDING",
+   "name": "Queued offline wishlist changes are deleted, unsent, when the user logs out or the session expires",
+   "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/cleanup/DataCleanup.kt"
+  },
+  {
+   "id": "TEST-4500",
+   "type": "TEST",
+   "name": "Access-token failure codes on an authenticated route (missing, expired, wrong key, alg none, wrong a",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4501",
+   "type": "TEST",
+   "name": "Public (optional-auth) operations called with an expired access token",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4502",
+   "type": "TEST",
+   "name": "Suspended account: API, refresh and a new Google sign-in",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4503",
+   "type": "TEST",
+   "name": "Logout revokes access and refresh tokens and invalidates the session's push token",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4504",
+   "type": "TEST",
+   "name": "Cross-user access control: footprint edit/delete, tip delete, pending photo, claiming another user's",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4505",
+   "type": "TEST",
+   "name": "Uploaded photo metadata: JPEG with GPS IFD and Make tag",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4506",
+   "type": "TEST",
+   "name": "Account deletion (personal rows, session, photo file) and the same delete retried after a lost respo",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4507",
+   "type": "TEST",
+   "name": "Footprint retry with the same Idempotency-Key and a fresh location fix (what Android sends)",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4508",
+   "type": "TEST",
+   "name": "Idempotency key left in progress by an interrupted first request",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4509",
+   "type": "TEST",
+   "name": "Content of the error log written for an unhandled 500 (tip with unknown destination_id)",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4510",
+   "type": "TEST",
+   "name": "Per-IP refresh limit: 62 invalid refreshes, then a valid user's refresh from the same address",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4511",
+   "type": "TEST",
+   "name": "Malformed requests: invalid JSON, form body, short Idempotency-Key, non-image upload",
+   "sourcePath": "TMP/harness/I/test_agenti_probes.py"
+  },
+  {
+   "id": "TEST-4512",
+   "type": "TEST",
+   "name": "Database unavailable: authenticated and anonymous reads, readiness and liveness",
+   "sourcePath": "TMP/harness/I/nodb_probes.py"
+  },
+  {
+   "id": "TEST-4513",
+   "type": "TEST",
+   "name": "Identity provider failure: Google JWKS endpoint unreachable during sign-in",
+   "sourcePath": "TMP/harness/I/nodb_probes.py"
+  },
+  {
+   "id": "TEST-4514",
+   "type": "TEST",
+   "name": "Google sign-in not configured",
+   "sourcePath": "TMP/harness/I/nodb_probes.py"
+  },
+  {
+   "id": "TEST-4515",
+   "type": "TEST",
+   "name": "Session signing key missing (fail closed)",
+   "sourcePath": "TMP/harness/I/nodb_probes.py"
+  },
+  {
+   "id": "TEST-4516",
+   "type": "TEST",
+   "name": "Android side of the failure matrix and location modes (approximate, denied, GPS off) on a device or ",
+   "sourcePath": "n/a"
+  },
+  {
+   "id": "TEST-4517",
+   "type": "TEST",
+   "name": "Real Google sign-in, Play billing, FCM and S3 behaviour under failure",
+   "sourcePath": "n/a"
+  },
+  {
+   "id": "TEST-4518",
+   "type": "TEST",
+   "name": "BestTime provider failure through the real client",
+   "sourcePath": "n/a"
+  }
+ ]
+}

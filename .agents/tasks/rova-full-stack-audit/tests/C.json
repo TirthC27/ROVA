@@ -1,0 +1,342 @@
+{
+ "agent": "C",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "tests": [
+  {
+   "testId": "TEST-1500",
+   "purpose": "Fresh initialization from an empty database",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Empty database",
+   "expected": "upgrade head succeeds",
+   "actual": "Head 0013; 13 revisions; reference rows only",
+   "status": "PASS",
+   "evidence": "TMP/C/run.log T1; schema_catalog.json"
+  },
+  {
+   "testId": "TEST-1501",
+   "purpose": "ORM metadata matches migrated schema (alembic check)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Empty database",
+   "expected": "No new upgrade operations",
+   "actual": "No new upgrade operations; expression indexes not comparable (warnings)",
+   "status": "PASS",
+   "evidence": "TMP/C/run.log T2"
+  },
+  {
+   "testId": "TEST-1502",
+   "purpose": "Downgrade base then upgrade head on an empty database",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Empty database",
+   "expected": "Clean removal and identical schema",
+   "actual": "0 leftover tables/functions/schemas; catalog identical; alembic check clean",
+   "status": "PASS",
+   "evidence": "TMP/C/run.log T3"
+  },
+  {
+   "testId": "TEST-1503",
+   "purpose": "Upgrade from 0003 and 0007 with rows (0004, 0008, 0010 data steps)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Upgrades succeed; data handled as documented",
+   "actual": "Old consent rows deleted; OSM ref back-filled; synthetic country place removed; footprint and destination preserved",
+   "status": "PASS",
+   "evidence": "TMP/C/upgrade_path.log"
+  },
+  {
+   "testId": "TEST-1524",
+   "purpose": "Downgrade base with one destination present",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Downgrade succeeds",
+   "actual": "ForeignKeyViolationError on DELETE FROM destination_categories",
+   "status": "FAIL",
+   "evidence": "TMP/C/upgrade_path.log"
+  },
+  {
+   "testId": "TEST-1505",
+   "purpose": "Idempotency-Key replay and wishlist idempotency/tombstone",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "One row per logical action",
+   "actual": "Keyed footprint: 1 row, replay header; double save: 1 row; tombstone then revive",
+   "status": "PASS",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1506",
+   "purpose": "Identical footprint posted twice without Idempotency-Key",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "One row",
+   "actual": "2 rows",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1507",
+   "purpose": "Reads after a referenced destination is deactivated",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "200 on footprint list and patch",
+   "actual": "List 500, patch 500; wishlist 200 with destination null; export 200",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1508",
+   "purpose": "Photo access after content delete and consent revocation",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Anonymous GET returns 404",
+   "actual": "200 after footprint delete and after revocation",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1509",
+   "purpose": "Account-deletion cascades for plain and creator accounts, and content constraints",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Deletion succeeds; personal rows and files removed; constraints enforce documented rules",
+   "actual": "Both deletions 200; creator, ledger, referral, reward rows removed; file removed; constraints reject unverified community footprint, avatar purpose, editorial provider",
+   "status": "PASS",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1510",
+   "purpose": "Personal free text after account deletion",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run2.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "No support text or cached bodies remain",
+   "actual": "1 support row with email and message; 1 idempotency body containing review text",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes2.json"
+  },
+  {
+   "testId": "TEST-1511",
+   "purpose": "Counters after deleting the reacting account",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Counters equal rows",
+   "actual": "helpful_count 1 / 0 rows; upvotes 1 / 0 rows",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1512",
+   "purpose": "Demo seed on a freshly migrated database and leak check",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Committed demo snapshot plus simulated users",
+   "expected": "Seed succeeds; leak check flags demo data",
+   "actual": "303 destinations, 76 with photo, 115 descriptions, 5 with hours; 4 same-name pairs within 500 m; 13/13 tips expire within 30 days; verify_no_demo_data exit 1 as expected",
+   "status": "PASS",
+   "evidence": "TMP/C/demo_seed.json; demo_stats.txt; demo_verify.json"
+  },
+  {
+   "testId": "TEST-1513",
+   "purpose": "Favourite outside the 200 nearest destinations",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Returned in Nearby Favourites",
+   "actual": "Not returned; insufficient_community_signal",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1514",
+   "purpose": "Wikidata ingestion of a place already imported from OSM (mocked transport)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic SPARQL response via httpx.MockTransport",
+   "expected": "One active destination",
+   "actual": "2 active rows",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1515",
+   "purpose": "Coordinate order, API validation and out-of-range storage",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "lon=X lat=Y; invalid input rejected everywhere",
+   "actual": "Order correct; API 422 for lat 91 and NaN; database accepted and coerced POINT(15 174) to POINT(15 6)",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1517",
+   "purpose": "Bounding boxes wider than 180 degrees",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "422 or matching items",
+   "actual": "200 with 0 items",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1518",
+   "purpose": "Search by alternative and localised name",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Synthetic rows on the disposable database",
+   "expected": "Destination returned",
+   "actual": "0 hits for both",
+   "status": "FAIL",
+   "evidence": "TMP/C/probes.json"
+  },
+  {
+   "testId": "TEST-1519",
+   "purpose": "Spatial index use by the app's nearby, bbox, geofence, tip and quiet queries",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Demo seed plus 30,000 random points",
+   "expected": "GiST index scans",
+   "actual": "Bitmap Index Scan on the location GiST indexes with 30,303 destinations; legacy observation match plans a Seq Scan",
+   "status": "PASS",
+   "evidence": "TMP/C/explain.json; plan_*.txt"
+  },
+  {
+   "testId": "TEST-1520",
+   "purpose": "Trigram index usable for destination search predicate",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/search_plan.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "30,000 synthetic names",
+   "expected": "Index can serve % and LIKE",
+   "actual": "BitmapOr on ix_destinations_name_trgm with enable_seqscan=off; planner picks Seq Scan at 30,000 rows",
+   "status": "PASS",
+   "evidence": "TMP/C/search_plan.log"
+  },
+  {
+   "testId": "TEST-1516",
+   "purpose": "Downgrade base of a demo-seeded database",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Demo seed",
+   "expected": "Downgrade succeeds",
+   "actual": "Stopped at 0003: DELETE on points_ledger is not allowed (append-only)",
+   "status": "FAIL",
+   "evidence": "TMP/C/alembic_down_demo.log"
+  },
+  {
+   "testId": "TEST-1521",
+   "purpose": "Check constraints, defaults and indexes: ORM create_all versus migrations",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh C -- bash .agents/tasks/rova-full-stack-audit/harness/C/run2.sh",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Empty database",
+   "expected": "No material difference",
+   "actual": "Two constraints differ only in cast syntax; three bigint ids are identity in migrations and serial in ORM",
+   "status": "PASS",
+   "evidence": "TMP/C/orm_drift.json"
+  },
+  {
+   "testId": "TEST-1522",
+   "purpose": "Restore and verify the canonical venue catalogue baseline",
+   "command": "backend/scripts/restore_catalogue.sh <dump>",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "Private catalogue dump",
+   "expected": "Restored catalogue matches checksums",
+   "actual": "Not run: dump is in a private repository and was not downloaded",
+   "status": "BLOCKED",
+   "evidence": "NONE"
+  },
+  {
+   "testId": "TEST-1523",
+   "purpose": "State of any configured, shared or production database",
+   "command": "NONE",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16.10; PostGIS 3.4.3; disposable rova_audit_c on port 55433; external providers disabled",
+   "dependencies": [
+    "tools/audit_run.sh"
+   ],
+   "testDataSource": "NONE",
+   "expected": "Applied revision and data known",
+   "actual": "Not run: audit rules forbid connecting",
+   "status": "NOT EXECUTED",
+   "evidence": "NONE"
+  }
+ ]
+}

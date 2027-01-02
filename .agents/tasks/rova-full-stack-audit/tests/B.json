@@ -1,0 +1,426 @@
+{
+ "agent": "B",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "tests": [
+  {
+   "testId": "TEST-1000",
+   "purpose": "Existing backend unit and integration suite",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- pytest -p no:cacheprovider -q -rfEs --junitxml=$AUDIT_TMP/B/pytest_junit.xml",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "All selected tests pass",
+   "actual": "545 selected: 540 passed, 5 skipped, 2 deselected, 0 failed (123.6 s)",
+   "status": "PASS",
+   "evidence": "TMP/B/pytest_full.log, TMP/B/pytest_junit.xml"
+  },
+  {
+   "testId": "TEST-1001",
+   "purpose": "Catalogue validation tests (5 skipped inside TEST-1000)",
+   "command": "tests/test_catalogue_geofences.py, tests/test_sprint4_5_catalogue.py",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Restored venue catalogue (not available)",
+   "expected": "Run against a restored venue catalogue",
+   "actual": "Skipped: ROVA_CATALOGUE_DATABASE_URL not set and the dump is not available",
+   "status": "BLOCKED",
+   "evidence": "TMP/B/pytest_full.log skip reasons"
+  },
+  {
+   "testId": "TEST-1002",
+   "purpose": "Deselected perf and live tests",
+   "command": "pytest -m 'perf or live' (not run)",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "Out of scope here",
+   "actual": "2 deselected by pyproject addopts. Live calls external APIs (forbidden); perf belongs to Agent H",
+   "status": "NOT EXECUTED",
+   "evidence": "backend/pyproject.toml addopts"
+  },
+  {
+   "testId": "TEST-1003",
+   "purpose": "Lint",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B --no-db -- ruff check --no-cache app tests scripts migrations",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "None",
+   "expected": "No violations",
+   "actual": "All checks passed!",
+   "status": "PASS",
+   "evidence": "Session output"
+  },
+  {
+   "testId": "TEST-1004",
+   "purpose": "Committed OpenAPI contract matches the app",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B --no-db -- python scripts/export_openapi.py --check",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "None",
+   "expected": "Up to date",
+   "actual": "contract up to date: 1c0c4f33...68aa openapi.yaml version=0.11.0",
+   "status": "PASS",
+   "evidence": "Session output"
+  },
+  {
+   "testId": "TEST-1005",
+   "purpose": "Route documentation matches the app",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B --no-db -- python scripts/gen_api_docs.py --check",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "None",
+   "expected": "Up to date",
+   "actual": "API_ROUTES.md up to date",
+   "status": "PASS",
+   "evidence": "Session output"
+  },
+  {
+   "testId": "TEST-1006",
+   "purpose": "Enumerate registered routes and generate OpenAPI",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B --no-db -- python TMP/harness/B/dump_app.py",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "None",
+   "expected": "Route list and schema produced without starting lifespan or workers",
+   "actual": "115 APIRoutes (113 in schema), 3 framework routes",
+   "status": "PASS",
+   "evidence": "TMP/B/routes.json, TMP/B/openapi.json"
+  },
+  {
+   "testId": "TEST-1007",
+   "purpose": "Capture actual serialized responses for every application route",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_capture.py tests/ && pytest -q -s tests/test_agentb_capture.py'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "Every route answers",
+   "actual": "1 passed; 139 requests captured; 115/115 routes exercised (first two attempts stopped on harness fixture errors: an e-mail domain rejected by EmailStr)",
+   "status": "PASS",
+   "evidence": "TMP/B/captured.json, TMP/B/capture.log"
+  },
+  {
+   "testId": "TEST-1010",
+   "purpose": "Audit probe p01 wishlist page 2",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p01'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "page1 200, page2 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1011",
+   "purpose": "Audit probe p02 my footprints page 2",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p02'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "page1 200, page2 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1012",
+   "purpose": "Audit probe p03 notifications page 2",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p03'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "page1 200, page2 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1013",
+   "purpose": "Audit probe p04 creator referrals page 2",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p04'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "page1 200, page2 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1014",
+   "purpose": "Audit probe p05 rewards ledger page 2 (control)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p05'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "page1 200, page2 200",
+   "status": "PASS",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1015",
+   "purpose": "Audit probe p07 lists after destination deactivated",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p07'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "GET /footprints 200",
+   "actual": "footprints 500; wishlist 200 with destination null",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1016",
+   "purpose": "Audit probe p09 cross-venue relative comparison",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p09'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "no verified_quieter",
+   "actual": "verified_quieter",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1017",
+   "purpose": "Audit probe p10 malformed cursors (5 cases)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p10'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "400 on each",
+   "actual": "500, 200 (negative offset), 500, 500, 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1018",
+   "purpose": "Audit probe p11 search pagination",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p11'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "5 unique results over pages",
+   "actual": "5 rows, 4 unique, nearest never returned",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1019",
+   "purpose": "Audit probe p14 tip with unknown destination_id",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p14'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "4xx",
+   "actual": "500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1020",
+   "purpose": "Audit probe p15 data export completeness",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p15'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "reward orders and media present",
+   "actual": "both absent",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1021",
+   "purpose": "Audit probe p16 refresh token sent twice (documents behaviour)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p16'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "401 then session revoked",
+   "actual": "200, 401 refresh_token_reused, 401 session_revoked",
+   "status": "PASS",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1022",
+   "purpose": "Audit probe p17 admin invalid input",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p17'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "4xx",
+   "actual": "500 and 500",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1023",
+   "purpose": "Audit probe p18 footprint inside venue polygon",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p18'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "location_verified true",
+   "actual": "false",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1024",
+   "purpose": "Audit probe p19 anonymous fetch=demand reaches provider (documents behaviour; fake provider)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p19'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200 and one fake call",
+   "actual": "200, forecast_new called once (first run failed because the fixture lacked a locality)",
+   "status": "PASS",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes_p19_p20.log"
+  },
+  {
+   "testId": "TEST-1025",
+   "purpose": "Audit probe p20 alert from provider_live reading",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p20'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "1 alert",
+   "actual": "level low published, 0 alerts (first run failed on a wrong table name in the probe)",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes_p19_p20.log"
+  },
+  {
+   "testId": "TEST-1026",
+   "purpose": "Audit probe p21 legacy observation route default",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p21'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "disabled",
+   "actual": "disabled",
+   "status": "PASS",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes.log"
+  },
+  {
+   "testId": "TEST-1027",
+   "purpose": "Audit probe p22 photo access after unshare and delete",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p22'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "404, 404",
+   "actual": "200, 200",
+   "status": "FAIL",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes_p22_p23.log"
+  },
+  {
+   "testId": "TEST-1028",
+   "purpose": "Audit probe p23 creator with referrals deletes account (control)",
+   "command": "bash .agents/tasks/rova-full-stack-audit/tools/audit_run.sh B -- bash -c 'cp TMP/harness/B/test_agentb_probes.py tests/ && pytest -q tests/test_agentb_probes.py -k p23'",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "Synthetic fixtures from backend/tests and the Agent B probe file; no real data",
+   "expected": "200",
+   "actual": "200",
+   "status": "PASS",
+   "evidence": "TMP/B/probe_results.jsonl, TMP/B/probes_p22_p23.log"
+  },
+  {
+   "testId": "TEST-1030",
+   "purpose": "Real external integrations (Google, Play, Pub/Sub, FCM, BestTime, S3/R2) and Redis rate-limit store",
+   "command": "-",
+   "environment": "Kiro cloud sandbox; Python 3.12.13; PostgreSQL 16 + PostGIS 3.4; external providers disabled by the harness; disposable database rova_audit_b on 127.0.0.1:55432",
+   "dependencies": [
+    "backend/uv.lock",
+    "PostGIS"
+   ],
+   "testDataSource": "-",
+   "expected": "Verified against the real service",
+   "actual": "Not run: paid or credentialed providers are forbidden; no Redis server",
+   "status": "BLOCKED",
+   "evidence": "00-preflight/ENVIRONMENT_CAPABILITIES.md"
+  }
+ ]
+}

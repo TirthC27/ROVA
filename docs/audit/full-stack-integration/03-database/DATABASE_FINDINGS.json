@@ -1,0 +1,1818 @@
+{
+ "agent": "C",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "findings": [
+  {
+   "id": "FINDING-1500",
+   "title": "Listing or editing footprints returns HTTP 500 once a destination they reference is deactivated",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-014"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-13"
+   ],
+   "layer": [
+    "backend-service",
+    "database"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/service.py",
+    "backend/app/domains/engagement/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 182,
+     "end": 182
+    },
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 62,
+     "end": 66
+    },
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 125,
+     "end": 137
+    }
+   ],
+   "symbol": [
+    "_footprint_out",
+    "_summaries",
+    "base_query"
+   ],
+   "expectedBehaviour": "A user's footprint history stays readable after a destination is soft-deleted (status inactive).",
+   "observedBehaviour": "After PATCH /internal/admin/destinations/{id} {status: inactive}, GET /api/v1/footprints returned 500 (200 before) and PATCH /api/v1/footprints/{id} returned 500. GET /wishlist and /me/export returned 200. Test TEST-1507 (probe inactive_destination_reads).",
+   "rootCause": "_summaries() loads destinations through base_query(), which filters status='active'; _footprint_out() then indexes sums[r.destination_id] and raises KeyError.",
+   "userImpact": "The whole footprint page fails, not only the affected item. The same code serves every page that contains such a footprint.",
+   "technicalImpact": "Destinations become inactive through the admin endpoint and through the venue refresh (inactive_reason 'source_removed' or 'merged'), so this will occur on a maintained catalogue.",
+   "dataIntegrityImpact": "No rows are lost; they are unreadable through the API.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1507"
+   ],
+   "recommendedResolution": "Load destination summaries for the user's own footprints without the status filter (or return the footprint with a nullable/flagged destination). Keep community feeds filtered to active destinations.",
+   "alternativeResolution": "Repoint user rows to the surviving destination on merge (covers merges only, not removals).",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Deactivate a destination that has a footprint; list, patch and delete the footprint."
+   ],
+   "acceptanceCriteria": [
+    "GET and PATCH /footprints return 200 for footprints at inactive destinations."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1501",
+   "title": "Photos stay publicly downloadable after their footprint or tip is deleted or sharing consent is revoked",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-009",
+    "FEAT-017"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-15"
+   ],
+   "layer": [
+    "backend-service",
+    "database"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/local_awareness.py",
+    "backend/app/domains/engagement/router.py",
+    "backend/app/domains/media/router.py",
+    "backend/app/domains/media/service.py",
+    "backend/app/domains/users/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/media/service.py",
+     "start": 109,
+     "end": 115
+    },
+    {
+     "path": "backend/app/domains/media/router.py",
+     "start": 81,
+     "end": 89
+    },
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 347,
+     "end": 355
+    },
+    {
+     "path": "backend/app/domains/users/service.py",
+     "start": 99,
+     "end": 110
+    },
+    {
+     "path": "backend/app/domains/discovery/local_awareness.py",
+     "start": 370,
+     "end": 376
+    }
+   ],
+   "symbol": [
+    "photo_url",
+    "get_photo",
+    "delete_footprint",
+    "set_consent"
+   ],
+   "expectedBehaviour": "Deleting content, or withdrawing community_sharing consent, withdraws public access to its photo.",
+   "observedBehaviour": "Anonymous GET /api/v1/media/{id} returned 200 after DELETE /footprints/{id} (media row still 'approved'). After community_sharing was revoked (footprint set private, tip status 'removed') anonymous GET of both photos returned 200. Tests TEST-1508. Deleting a tip (LocalAwareness remove) also leaves the media row (static).",
+   "rootCause": "Access to media depends only on media_uploads.status. No delete, revocation or visibility path changes it, and no job purges unattached uploads.",
+   "userImpact": "A user who deletes a post or stops sharing believes the photo is gone while anyone holding its URL can still fetch it (the URL was served to anonymous viewers in feeds).",
+   "technicalImpact": "Orphaned media rows and files accumulate.",
+   "dataIntegrityImpact": "Personal photos outlive the content and consent that justified publishing them until the account is deleted.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Orphaned files grow storage on the API host volume.",
+   "dependencies": [
+    "TEST-1508"
+   ],
+   "recommendedResolution": "On footprint/tip delete and on consent revocation, mark the linked media 'removed' (or delete row and file); serve approved media publicly only while a visible community item references it; purge uploads never attached after a grace period.",
+   "alternativeResolution": "Check the referencing row's visibility inside GET /media/{id}.",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Delete/revoke, then anonymous GET of the photo must 404.",
+    "Owner-private footprint photo."
+   ],
+   "acceptanceCriteria": [
+    "No anonymous 200 for a photo whose content is deleted or private."
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1502",
+   "title": "Schema cannot represent the intended initial profiles: no profile fields and no account-type marker",
+   "affectedFeature": [
+    "FEAT-014",
+    "FEAT-004",
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-15",
+    "S17-17",
+    "S17-24"
+   ],
+   "layer": [
+    "database",
+    "content"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/core/models.py",
+    "backend/app/domains/engagement/schemas.py",
+    "backend/app/domains/users/models.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/users/models.py",
+     "start": 29,
+     "end": 51
+    },
+    {
+     "path": "backend/app/domains/users/models.py",
+     "start": 54,
+     "end": 68
+    },
+    {
+     "path": "backend/app/domains/users/models.py",
+     "start": 92,
+     "end": 105
+    },
+    {
+     "path": "backend/app/core/models.py",
+     "start": 144,
+     "end": 166
+    },
+    {
+     "path": "backend/app/domains/engagement/schemas.py",
+     "start": 72,
+     "end": 86
+    }
+   ],
+   "symbol": [
+    "User",
+    "UserPreferences",
+    "AuthIdentity",
+    "MediaUpload",
+    "CommunityFootprint"
+   ],
+   "expectedBehaviour": "Seeding about 100 initial profiles requires fields for what a profile shows and a way to label editorial or demonstration accounts apart from real contributors (spec sections 4 and 16).",
+   "observedBehaviour": "users holds display_name(60), status, market, onboarding_completed_at. No handle, bio, avatar, home region or account type; travel interest is only travel_theme beach|mountain. auth_identities.provider accepts only google|demo and live mode refuses demo identities; media purpose 'avatar' is rejected. Users without an identity can be inserted. Community footprints are anonymous by contract, so a profile is visible only as the author name on Local Awareness tips. TEST-1509.",
+   "rootCause": "The product model has accounts, not public profiles.",
+   "userImpact": "Initial profiles would not be visible as people anywhere except tip author names.",
+   "technicalImpact": "No public profile read model or endpoint exists.",
+   "dataIntegrityImpact": "Editorial or demonstration accounts would be indistinguishable from real users in the database.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1509"
+   ],
+   "recommendedResolution": "Product owner decides what a profile is at launch. Minimum prerequisite before seeding: an account_type (user|editorial|demo) on users, exposed wherever an author is shown; add avatar/bio/handle only if a public profile is in launch scope.",
+   "alternativeResolution": "Do not seed profiles; seed only clearly attributed editorial content on destinations.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Migration up/down with rows",
+    "Live startup accepts editorial accounts and still refuses demo artefacts."
+   ],
+   "acceptanceCriteria": [
+    "Every seeded account is identifiable as editorial or demo in data and UI."
+   ],
+   "complexity": "M",
+   "blocksSeeding": true,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1503",
+   "title": "Community content model cannot hold editorial seed content without claiming verified visits",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-009"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-23",
+    "S17-24"
+   ],
+   "layer": [
+    "database",
+    "content"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/local_awareness.py",
+    "backend/app/domains/discovery/models.py",
+    "backend/app/domains/engagement/models.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/engagement/models.py",
+     "start": 41,
+     "end": 76
+    },
+    {
+     "path": "backend/app/domains/discovery/models.py",
+     "start": 235,
+     "end": 262
+    },
+    {
+     "path": "backend/app/domains/discovery/local_awareness.py",
+     "start": 59,
+     "end": 59
+    },
+    {
+     "path": "backend/app/domains/discovery/local_awareness.py",
+     "start": 271,
+     "end": 271
+    }
+   ],
+   "symbol": [
+    "Footprint",
+    "LocalAwarenessReport",
+    "VALIDITY"
+   ],
+   "expectedBehaviour": "Travel posts and community content for initial population can be stored truthfully and stay available.",
+   "observedBehaviour": "Community-visible footprints require location_verified=true (ck_footprints_community_requires_verified rejected an unverified insert, TEST-1509). There is no post entity, title, multiple images, comments, likes or follows; review is varchar(200). Local Awareness rows carry location_verified and expire valid_until = now + 30 days (all 13 seeded demo tips expire within 30 days, TEST-1512).",
+   "rootCause": "The only public user content types are verified check-ins and short-lived practical tips.",
+   "userImpact": "Without new support the community surfaces are empty on day one, or show content falsely marked 'verified'.",
+   "technicalImpact": "Seeding through current tables forces fabricated verification.",
+   "dataIntegrityImpact": "Setting location_verified=true for content with no visit misstates provenance, which the spec forbids.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1509",
+    "TEST-1512",
+    "FINDING-508",
+    "TEST-6004"
+   ],
+   "recommendedResolution": "Decide the initial community content form. Minimum prerequisite: a content provenance column (user|editorial|demo) that permits non-verified editorial items to be community-visible with verified=false, and an explicit validity rule for editorial tips. A column alone is not enough: before any editorial row is community-visible, expose provenance in CommunityFootprint and LocalAwarenessItem as additive fields (Android's RovaJson ignores unknown keys, so older clients still decode), and have Android render an editorial label instead of 'Anonymous traveller' / 'Visited <date>' on footprints and instead of 'Shared by <name>' / 'ROVA traveller' on tips (FINDING-508).",
+   "alternativeResolution": "Populate only destination descriptions and licensed photos, and leave community feeds with honest empty states.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Editorial item visible with verified=false",
+    "User items still require verification.",
+    "Contract test: provenance present in CommunityFootprint and LocalAwarenessItem; a payload with the new field decodes with the current Android DTOs",
+    "Android UI test: an editorial footprint or tip shows the editorial label"
+   ],
+   "acceptanceCriteria": [
+    "No seeded row claims a verified visit.",
+    "Seeded content does not silently expire.",
+    "CommunityFootprint and LocalAwarenessItem expose provenance as additive fields; existing clients still decode them",
+    "Before any editorial row is community-visible, Android renders an editorial label instead of 'Anonymous traveller' / 'Visited' (and the tip author line) for every non-traveller item"
+   ],
+   "complexity": "M",
+   "blocksSeeding": true,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    },
+    {
+     "round": 1,
+     "by": "R (acting for C)",
+     "change": "recommendedResolution and acceptanceCriteria extended: provenance exposed in CommunityFootprint and LocalAwarenessItem (additive) and an Android editorial label before any editorial row is community-visible; dependency FINDING-508 and TEST-6004 added.",
+     "reason": "Phase 4 PARTIALLY ACCEPTED. Re-run TEST-6004: the unverified community insert is still rejected by ck_footprints_community_requires_verified, and the generated OpenAPI schemas CommunityFootprint, LocalAwarenessItem and LocalAwarenessAuthor have no provenance-like property. A column alone would therefore not reach the client, and Android would still label editorial items as traveller content (FINDING-508).",
+     "reviewerVerdict": "PARTIALLY ACCEPTED",
+     "reviewerRequired": "C: add to recommendedResolution and acceptanceCriteria that provenance is exposed in CommunityFootprint and LocalAwarenessItem (additive) and that Android renders an editorial label instead of 'Anonymous traveller' / 'Visited', before any editorial row is community-visible. Add dependency on FINDING-508.",
+     "previous": {
+      "recommendedResolution": "Decide the initial community content form. Minimum prerequisite: a content provenance column (user|editorial|demo) that permits non-verified editorial items to be community-visible with verified=false, and an explicit validity rule for editorial tips.",
+      "acceptanceCriteria": [
+       "No seeded row claims a verified visit.",
+       "Seeded content does not silently expire."
+      ],
+      "regressionTests": [
+       "Editorial item visible with verified=false",
+       "User items still require verification."
+      ],
+      "dependencies": [
+       "TEST-1509",
+       "TEST-1512"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1504",
+   "title": "No seed provenance key or live-safe seeding path for user-type content",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-009",
+    "FEAT-014"
+   ],
+   "affectedJourney": [
+    "S17-23",
+    "S17-24"
+   ],
+   "layer": [
+    "database",
+    "infrastructure"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/core/mode.py",
+    "backend/app/demo/seed.py",
+    "backend/app/domains/engagement/models.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/demo/seed.py",
+     "start": 127,
+     "end": 140
+    },
+    {
+     "path": "backend/app/core/mode.py",
+     "start": 20,
+     "end": 27
+    },
+    {
+     "path": "backend/app/domains/engagement/models.py",
+     "start": 41,
+     "end": 76
+    }
+   ],
+   "symbol": [
+    "_check_target",
+    "DEMO_CHECKS"
+   ],
+   "expectedBehaviour": "Seeding is deterministic, idempotent, verifiable and reversible (spec section 16).",
+   "observedBehaviour": "destinations, places and destination_photos have (source_id, source_ref) keys. users, footprints, local_awareness_reports and media_uploads have no source or batch key. The only seed command, app.demo.seed, truncates tables and refuses non-demo mode; live mode refuses demo artefacts.",
+   "rootCause": "Seeding was built for the demo environment only.",
+   "userImpact": "NONE directly.",
+   "technicalImpact": "A re-run cannot detect existing rows; a rollback cannot select seeded rows.",
+   "dataIntegrityImpact": "Duplicate or irremovable seed content.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-1502",
+    "FINDING-1503"
+   ],
+   "recommendedResolution": "Before seeding, add a provenance/batch key (data_source_id + source_ref, unique) to the content tables the seed writes, and a dedicated import command with dry run.",
+   "alternativeResolution": "Keep a deterministic UUIDv5 manifest outside the database and delete by id.",
+   "recommendedOwner": "database",
+   "regressionTests": [
+    "Run import twice: no new rows.",
+    "Rollback by batch removes exactly the batch."
+   ],
+   "acceptanceCriteria": [
+    "Every seeded row is selectable by batch."
+   ],
+   "complexity": "M",
+   "blocksSeeding": true,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1505",
+   "title": "No managed storage or licence record for editorial images and user photos",
+   "affectedFeature": [
+    "FEAT-012",
+    "FEAT-010",
+    "FEAT-009"
+   ],
+   "affectedJourney": [
+    "S17-03",
+    "S17-24"
+   ],
+   "layer": [
+    "database",
+    "infrastructure",
+    "content"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/core/models.py",
+    "backend/app/domains/discovery/models.py",
+    "backend/app/domains/media/service.py",
+    "docs/backend/CREDENTIALS_SETUP.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/models.py",
+     "start": 199,
+     "end": 218
+    },
+    {
+     "path": "backend/app/core/models.py",
+     "start": 144,
+     "end": 166
+    },
+    {
+     "path": "backend/app/domains/media/service.py",
+     "start": 62,
+     "end": 90
+    },
+    {
+     "path": "docs/backend/CREDENTIALS_SETUP.md",
+     "start": 96,
+     "end": 98
+    }
+   ],
+   "symbol": [
+    "DestinationPhoto",
+    "MediaUpload",
+    "store_upload"
+   ],
+   "expectedBehaviour": "Seed images have a durable home and recorded licence and attribution.",
+   "observedBehaviour": "destination_photos stores only external URLs (author, licence, attribution NOT NULL) and no API or command uploads a curated image; rows come from Wikimedia ingestion or the demo seed. media_uploads has no author, licence or source column and allows only footprint|local_awareness. User photos are written to the API host's local directory even when ROVA_STORAGE_BACKEND=s3 (documented: S3 for media not implemented).",
+   "rootCause": "Media storage was built for user uploads on a single host.",
+   "userImpact": "Seeded or uploaded photos can be lost if the host volume is lost, and curated destination imagery has no supported route.",
+   "technicalImpact": "A second API instance would not see files written by the first.",
+   "dataIntegrityImpact": "No licence trail for non-destination images.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Volume size and backup needed for media.",
+   "dependencies": [],
+   "recommendedResolution": "Decide image hosting for seed content; record provenance for any editorial image; back up the media volume or implement object storage before running more than one API host.",
+   "alternativeResolution": "Use only externally hosted, licensed destination photos for the initial population.",
+   "recommendedOwner": "infrastructure",
+   "regressionTests": [
+    "Upload, restart/redeploy, fetch."
+   ],
+   "acceptanceCriteria": [
+    "Every seeded image has licence, author and a durable URL."
+   ],
+   "complexity": "M",
+   "blocksSeeding": true,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1506",
+   "title": "Nearby Favourites, Discover and Quiet Nearby only consider the 200 nearest destinations",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-03",
+    "S17-06",
+    "S17-10"
+   ],
+   "layer": [
+    "backend-service",
+    "database"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/quiet.py",
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/discovery/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/router.py",
+     "start": 110,
+     "end": 112
+    },
+    {
+     "path": "backend/app/domains/crowds/quiet.py",
+     "start": 57,
+     "end": 57
+    },
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 416,
+     "end": 444
+    }
+   ],
+   "symbol": [
+    "explore",
+    "candidates",
+    "nearby"
+   ],
+   "expectedBehaviour": "Ranking by community signal or crowd covers every destination inside the requested radius.",
+   "observedBehaviour": "With 220 destinations about 0 to 1.2 km away and one destination 4,980 m away saved by 4 users (cohort 3), Explore with radius 25 km returned no favourites and reason insufficient_community_signal (TEST-1513). Quiet Nearby uses the same nearest-200 query (static).",
+   "rootCause": "A distance-ordered LIMIT 200 is applied before ranking.",
+   "userImpact": "In dense areas popular or quieter places beyond the nearest 200 never appear and the section can claim there is no signal.",
+   "technicalImpact": "Result quality depends on venue density.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "Raising the limit raises per-request cost.",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1513"
+   ],
+   "recommendedResolution": "Select favourite candidates by joining the saves/footprints aggregate within the radius; for Quiet Nearby add candidates that have current crowd data within the radius.",
+   "alternativeResolution": "Raise the cap after measuring venue density per radius in the real catalogue.",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Favourite beyond 200 nearer venues is returned."
+   ],
+   "acceptanceCriteria": [
+    "Favourites are independent of filler density."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1507",
+   "title": "Wikidata ingestion run after the OSM catalogue creates duplicate destinations",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-008",
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-03",
+    "S17-11"
+   ],
+   "layer": [
+    "backend-service",
+    "database",
+    "content"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/ingestion.py",
+    "backend/app/domains/discovery/models.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/ingestion.py",
+     "start": 297,
+     "end": 306
+    },
+    {
+     "path": "backend/app/domains/discovery/models.py",
+     "start": 67,
+     "end": 147
+    }
+   ],
+   "symbol": [
+    "ingest_bbox"
+   ],
+   "expectedBehaviour": "One real place maps to one destination whatever the import order.",
+   "observedBehaviour": "With an OSM destination present, ingest_bbox (mocked HTTP) with a Wikidata item of the same name and coordinates left 2 active rows (TEST-1514). The demo snapshot also yields 4 same-name pairs within 500 m (TEST-1512).",
+   "rootCause": "Upsert matches only (source_id, source_ref). The OSM pipeline links existing Wikidata rows; the Wikidata job has no reverse match and the schema has no cross-source identity.",
+   "userImpact": "Duplicate cards, search results and quiet alternatives; saves and footprints split across copies.",
+   "technicalImpact": "Duplicates need manual merging once users attach data.",
+   "dataIntegrityImpact": "Split community and crowd signals.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1514"
+   ],
+   "recommendedResolution": "Keep Wikidata ingestion disabled on databases that hold the OSM catalogue, or match by wikidata tag / name and distance before insert.",
+   "alternativeResolution": "Post-import duplicate report with manual merge.",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Ingest the same place in both orders: one active row."
+   ],
+   "acceptanceCriteria": [
+    "No same-name pair within 300 m after import."
+   ],
+   "complexity": "M",
+   "blocksSeeding": "UNKNOWN",
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1508",
+   "title": "Deactivated or merged destinations leave saves, alerts and footprints on the dead row",
+   "affectedFeature": [
+    "FEAT-015",
+    "FEAT-006",
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-13"
+   ],
+   "layer": [
+    "database",
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/service.py",
+    "backend/app/domains/discovery/venues/upsert.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/venues/upsert.py",
+     "start": 236,
+     "end": 244
+    },
+    {
+     "path": "backend/app/domains/discovery/venues/upsert.py",
+     "start": 374,
+     "end": 387
+    },
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 125,
+     "end": 137
+    }
+   ],
+   "symbol": [
+    "write_destinations",
+    "deactivate_missing",
+    "base_query"
+   ],
+   "expectedBehaviour": "When a place is merged into another, the user's saved item, alert and footprints follow it.",
+   "observedBehaviour": "No code repoints wishlist_items, crowd_alert_subscriptions, footprints or local_awareness_reports to a surviving destination, and destinations has no survivor column. Runtime: a saved inactive destination is returned by GET /wishlist as saved=true with destination=null (TEST-1507); the merge path itself was not executed.",
+   "rootCause": "Soft deactivation stores a reason but no successor.",
+   "userImpact": "Saved places turn into empty entries and alerts stop firing without notice.",
+   "technicalImpact": "User rows reference inactive destinations indefinitely.",
+   "dataIntegrityImpact": "Split history between old and new rows.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-1500",
+    "TEST-1507"
+   ],
+   "recommendedResolution": "Record merged_into on deactivation and repoint user rows in the same transaction; define UI text for removed places.",
+   "alternativeResolution": "Return the inactive destination with a 'no longer listed' flag.",
+   "recommendedOwner": "database",
+   "regressionTests": [
+    "Merge a saved destination and read wishlist, alerts, footprints."
+   ],
+   "acceptanceCriteria": [
+    "Saved items resolve to the surviving place."
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1509",
+   "title": "Account deletion keeps support messages with contact email, and cached response bodies for 48 hours",
+   "affectedFeature": [
+    "FEAT-017",
+    "FEAT-018"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "database",
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/core/idempotency.py",
+    "backend/app/domains/users/service.py",
+    "backend/app/workers/tasks.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/users/service.py",
+     "start": 209,
+     "end": 216
+    },
+    {
+     "path": "backend/app/domains/users/service.py",
+     "start": 252,
+     "end": 252
+    },
+    {
+     "path": "backend/app/core/idempotency.py",
+     "start": 100,
+     "end": 104
+    },
+    {
+     "path": "backend/app/workers/tasks.py",
+     "start": 110,
+     "end": 115
+    }
+   ],
+   "symbol": [
+    "delete_account",
+    "run_idempotent",
+    "housekeeping"
+   ],
+   "expectedBehaviour": "'Permanently delete my account and personal data' removes or anonymises personal free text.",
+   "observedBehaviour": "After POST /me/delete: the user's support_requests row remained (user_id NULL, contact_email and message intact) and the idempotency_keys row scoped to the user still held the footprint response including the review text (TEST-1510). The docstring lists only purchases, billing events and the audit event as retained. audit_events also keeps the user UUID (documented).",
+   "rootCause": "support_requests uses ON DELETE SET NULL with no scrub; idempotency rows have no user foreign key.",
+   "userImpact": "Personal data the user expects to be erased persists (support rows indefinitely).",
+   "technicalImpact": "NONE",
+   "dataIntegrityImpact": "Deletion promise and data inventory disagree.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1510"
+   ],
+   "recommendedResolution": "Scrub contact_email/message (or delete) on account deletion, delete idempotency rows with scope=user id, and add a support retention period.",
+   "alternativeResolution": "Declare support retention in the privacy policy.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Delete account then query both tables."
+   ],
+   "acceptanceCriteria": [
+    "No personal free text remains, or retention is disclosed."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1510",
+   "title": "Reaction and vote counters are not recomputed when the reacting account is deleted",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-009",
+    "FEAT-017"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "database",
+    "backend-service"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/local_awareness.py",
+    "backend/app/domains/engagement/models.py",
+    "backend/app/domains/users/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/users/service.py",
+     "start": 252,
+     "end": 252
+    },
+    {
+     "path": "backend/app/domains/engagement/models.py",
+     "start": 79,
+     "end": 85
+    },
+    {
+     "path": "backend/app/domains/discovery/local_awareness.py",
+     "start": 290,
+     "end": 298
+    }
+   ],
+   "symbol": [
+    "delete_account",
+    "_recount"
+   ],
+   "expectedBehaviour": "Displayed counts equal the number of reaction/vote rows.",
+   "observedBehaviour": "After deleting the account that reacted and voted: footprint helpful_count=1 with 0 reaction rows and tip upvotes=1 with 0 vote rows (TEST-1511).",
+   "rootCause": "Cascade removes rows; denormalised counters are not updated.",
+   "userImpact": "Slightly inflated counts.",
+   "technicalImpact": "Counters drift until another reaction or vote recounts.",
+   "dataIntegrityImpact": "Displayed engagement exceeds real engagement.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1511"
+   ],
+   "recommendedResolution": "Recount affected footprints and tips inside delete_account.",
+   "alternativeResolution": "Database trigger on delete.",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Delete a reacting account and compare counters."
+   ],
+   "acceptanceCriteria": [
+    "Counters match rows."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1511",
+   "title": "Repeated footprint or tip submissions without an Idempotency-Key create duplicate rows",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-009"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-21"
+   ],
+   "layer": [
+    "database",
+    "backend-api"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/engagement/models.py",
+    "backend/app/domains/engagement/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 234,
+     "end": 279
+    },
+    {
+     "path": "backend/app/domains/engagement/models.py",
+     "start": 41,
+     "end": 76
+    }
+   ],
+   "symbol": [
+    "create_footprint",
+    "Footprint"
+   ],
+   "expectedBehaviour": "An accidental resubmission does not create a second public item.",
+   "observedBehaviour": "Two identical POST /footprints without the header created 2 rows; with the header, 1 row and a replay (TEST-1505, TEST-1506). No unique or time-window constraint exists. Android declares createFootprint @Idempotent; whether a user retry reuses the key was not verified.",
+   "rootCause": "Protection relies on the client header only.",
+   "userImpact": "Possible duplicate cards in feeds.",
+   "technicalImpact": "NONE",
+   "dataIntegrityImpact": "Duplicate rows.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1506"
+   ],
+   "recommendedResolution": "Confirm the client reuses the key on retry; if repeat check-ins are not intended, add a per user/destination/time-window guard.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Retry after timeout yields one row."
+   ],
+   "acceptanceCriteria": [
+    "One row per logical submission."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1512",
+   "title": "Opening hours parsed from OpenStreetMap are stored and served as 'verified'",
+   "affectedFeature": [
+    "FEAT-012",
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-06",
+    "S17-07"
+   ],
+   "layer": [
+    "database",
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "MEDIUM CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/quiet.py",
+    "backend/app/domains/discovery/models.py",
+    "backend/app/domains/discovery/service.py",
+    "backend/app/domains/discovery/venues/upsert.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/venues/upsert.py",
+     "start": 211,
+     "end": 212
+    },
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 224,
+     "end": 249
+    },
+    {
+     "path": "backend/app/domains/discovery/models.py",
+     "start": 79,
+     "end": 82
+    },
+    {
+     "path": "backend/app/domains/discovery/models.py",
+     "start": 98,
+     "end": 98
+    },
+    {
+     "path": "backend/app/domains/crowds/quiet.py",
+     "start": 143,
+     "end": 145
+    }
+   ],
+   "symbol": [
+    "_select",
+    "opening_hours"
+   ],
+   "expectedBehaviour": "A 'verified' label and verified_at mean someone or something checked the hours.",
+   "observedBehaviour": "The importer sets hours_verified_at=now() whenever the OSM opening_hours tag parses; the API then returns status 'verified' with that timestamp, and Quiet Nearby shows 'Open now (verified hours)'. GOA_DATA_VALIDATION.md defines this as strict-subset parsing.",
+   "rootCause": "'Verified' is used for 'parsed'.",
+   "userImpact": "Users may travel to a closed place trusting a verified label.",
+   "technicalImpact": "Import time overwrites the meaning of verification time.",
+   "dataIntegrityImpact": "Unverified community-map data carries a verification claim.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Product owner decides the label; if kept, expose source and source age (source_updated_at) and avoid the word 'verified' for unchecked OSM values.",
+   "alternativeResolution": "Keep behaviour and disclose the definition in the UI.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Imported OSM hours carry the agreed status."
+   ],
+   "acceptanceCriteria": [
+    "Label matches the actual verification performed."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1513",
+   "title": "No retention for predictions, notifications, push deliveries, dead jobs, support rows or orphan media",
+   "affectedFeature": [
+    "FEAT-006",
+    "FEAT-016",
+    "FEAT-018"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "database",
+    "infrastructure"
+   ],
+   "severity": "P3",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/workers/tasks.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/workers/tasks.py",
+     "start": 44,
+     "end": 68
+    },
+    {
+     "path": "backend/app/workers/tasks.py",
+     "start": 110,
+     "end": 115
+    },
+    {
+     "path": "backend/app/domains/crowds/engine.py",
+     "start": 406,
+     "end": 450
+    }
+   ],
+   "symbol": [
+    "housekeeping",
+    "crowd_train",
+    "train_destination"
+   ],
+   "expectedBehaviour": "Append-style tables have a retention rule.",
+   "observedBehaviour": "Daily crowd_train inserts a crowd_prediction_models row per destination with data and up to 48 crowd_predictions per ready model; no code deletes them. notifications, push_deliveries, failed/dead jobs, support_requests and unattached media_uploads are never purged (searched for delete statements).",
+   "rootCause": "housekeeping covers only idempotency keys, ID tokens, refresh tokens and succeeded jobs.",
+   "userImpact": "NONE today.",
+   "technicalImpact": "Unbounded growth.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "Index and query cost grows over time; not measured.",
+   "infraCostImpact": "Storage and backup size grow.",
+   "dependencies": [],
+   "recommendedResolution": "Add retention periods to the housekeeping job.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Housekeeping removes expired rows only."
+   ],
+   "acceptanceCriteria": [
+    "Each listed table has a documented retention."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1514",
+   "title": "Migration downgrade fails on a database with data although documentation says every downgrade works",
+   "affectedFeature": [],
+   "affectedJourney": [],
+   "layer": [
+    "database",
+    "docs"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/migrations/versions/20261217_0002_integrity_and_reference_data.py",
+    "backend/migrations/versions/20261217_0003_demo_live_mode_media_uploads.py",
+    "docs/backend/DATABASE_SCHEMA.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/migrations/versions/20261217_0002_integrity_and_reference_data.py",
+     "start": 148,
+     "end": 155
+    },
+    {
+     "path": "backend/migrations/versions/20261217_0003_demo_live_mode_media_uploads.py",
+     "start": 158,
+     "end": 158
+    },
+    {
+     "path": "docs/backend/DATABASE_SCHEMA.md",
+     "start": 1,
+     "end": 4
+    }
+   ],
+   "symbol": [
+    "downgrade"
+   ],
+   "expectedBehaviour": "Rollback works on a populated database, or its limits are documented.",
+   "observedBehaviour": "With one destination present, 'alembic downgrade base' failed: DELETE FROM destination_categories violates fk_destinations_category (TEST-1524). On a demo-seeded database it failed at 0003: DELETE on points_ledger is not allowed (append-only) (TEST-1516). CI-style downgrade on an empty database passes (TEST-1502).",
+   "rootCause": "0002 and 0003 downgrades delete reference data and demo users without handling dependants or the append-only trigger.",
+   "userImpact": "NONE directly.",
+   "technicalImpact": "Rollback plans cannot rely on downgrade.",
+   "dataIntegrityImpact": "NONE (each migration runs in its own transaction; the database stops at an intermediate revision).",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1524",
+    "TEST-1516"
+   ],
+   "recommendedResolution": "Document backup-restore as the rollback method for populated databases, or fix the two downgrades.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "database",
+   "regressionTests": [
+    "Downgrade with data."
+   ],
+   "acceptanceCriteria": [
+    "Documented rollback path verified on populated data."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1515",
+   "title": "Out-of-range coordinates are silently coerced and no constraint checks coordinate validity",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-012"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "database"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/core/geo.py",
+    "backend/migrations/versions/20261217_0001_initial_schema.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/migrations/versions/20261217_0001_initial_schema.py",
+     "start": 595,
+     "end": 660
+    },
+    {
+     "path": "backend/app/core/geo.py",
+     "start": 13,
+     "end": 14
+    }
+   ],
+   "symbol": [
+    "destinations.location",
+    "point"
+   ],
+   "expectedBehaviour": "An invalid or swapped coordinate is rejected.",
+   "observedBehaviour": "POINT(15 174) was accepted and stored as POINT(15 6); a swapped in-range POINT(15 74) was accepted (TEST-1515). API query parameters reject lat 91 and NaN with 422.",
+   "rootCause": "geography coerces out-of-range values; there is no CHECK on range or country bounds.",
+   "userImpact": "A bad import row would appear at a wrong location.",
+   "technicalImpact": "Silent data corruption from importers.",
+   "dataIntegrityImpact": "Wrong coordinates cannot be detected later.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1515"
+   ],
+   "recommendedResolution": "Validate ranges in importers and in the future seed command before insert.",
+   "alternativeResolution": "Add a CHECK on a geometry cast.",
+   "recommendedOwner": "database",
+   "regressionTests": [
+    "Importer rejects out-of-range rows."
+   ],
+   "acceptanceCriteria": [
+    "No coerced coordinate reaches destinations."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1516",
+   "title": "A bbox wider than 180 degrees is accepted and returns an empty result",
+   "affectedFeature": [
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-12"
+   ],
+   "layer": [
+    "backend-api",
+    "database"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/core/geo.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/core/geo.py",
+     "start": 25,
+     "end": 26
+    },
+    {
+     "path": "backend/app/core/geo.py",
+     "start": 43,
+     "end": 56
+    }
+   ],
+   "symbol": [
+    "parse_bbox",
+    "bbox_envelope"
+   ],
+   "expectedBehaviour": "An impossible viewport is rejected or returns the places inside it.",
+   "observedBehaviour": "bbox=-100,15.0,100,15.02 and -180,15.0,180,15.01 returned 200 with 0 items although a destination lies inside (TEST-1517); the 4 deg2 area limit allows them.",
+   "rootCause": "The envelope is cast to geography, whose edges take the shorter way round.",
+   "userImpact": "Unlikely from a phone viewport.",
+   "technicalImpact": "Misleading empty response.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1517"
+   ],
+   "recommendedResolution": "Reject width over 180 degrees in parse_bbox.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Wide bbox returns 422."
+   ],
+   "acceptanceCriteria": [
+    "No silent empty result."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1517",
+   "title": "Search ignores alternative and localised destination names",
+   "affectedFeature": [
+    "FEAT-008"
+   ],
+   "affectedJourney": [
+    "S17-11"
+   ],
+   "layer": [
+    "database",
+    "backend-service"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/service.py",
+    "backend/migrations/versions/20261217_0001_initial_schema.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 481,
+     "end": 512
+    },
+    {
+     "path": "backend/migrations/versions/20261217_0001_initial_schema.py",
+     "start": 664,
+     "end": 670
+    }
+   ],
+   "symbol": [
+    "search"
+   ],
+   "expectedBehaviour": "A place is findable by its alternative or local-language name.",
+   "observedBehaviour": "A destination with alt_names and localized_names returned 0 hits for either (TEST-1518).",
+   "rootCause": "Only lower(name) is queried and indexed.",
+   "userImpact": "No result for valid local names.",
+   "technicalImpact": "NONE",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "TEST-1518"
+   ],
+   "recommendedResolution": "Include alternative names in a trigram-indexed search expression.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "database",
+   "regressionTests": [
+    "Search by alt and localised name."
+   ],
+   "acceptanceCriteria": [
+    "Both return the destination."
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1518",
+   "title": "A fresh database has no places, destinations, photos or timezone areas; load order constrains seeding",
+   "affectedFeature": [
+    "FEAT-005",
+    "FEAT-008",
+    "FEAT-012",
+    "FEAT-007"
+   ],
+   "affectedJourney": [
+    "S17-23"
+   ],
+   "layer": [
+    "database",
+    "infrastructure",
+    "content"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/models.py",
+    "backend/app/domains/discovery/venues/timezones.py",
+    "backend/scripts/restore_catalogue.sh"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/scripts/restore_catalogue.sh",
+     "start": 24,
+     "end": 30
+    },
+    {
+     "path": "backend/app/domains/discovery/models.py",
+     "start": 188,
+     "end": 196
+    },
+    {
+     "path": "backend/app/domains/discovery/venues/timezones.py",
+     "start": 1,
+     "end": 10
+    }
+   ],
+   "symbol": [
+    "TimezoneArea",
+    "restore_catalogue.sh"
+   ],
+   "expectedBehaviour": "The deployment steps that fill reference content are defined before seeding starts.",
+   "observedBehaviour": "After upgrade head: destinations 0, places 0, data_sources 0, timezone_areas 0, users 0 (TEST-1500). Content needs destination ids, so the catalogue (venue pipeline plus 'venue_ingest.py timezones', or the baseline dump from a private repository) must load first; restore_catalogue.sh refuses a database that already has destinations. Map tables are also empty.",
+   "rootCause": "Catalogue data is deliberately outside migrations.",
+   "userImpact": "An unpopulated deployment shows empty Explore.",
+   "technicalImpact": "Without timezones, open-now is unknown for affected rows.",
+   "dataIntegrityImpact": "Content keyed to ids from a later-replaced catalogue would be orphaned.",
+   "performanceImpact": "Timezone load peaks near 1.5 GB memory (module docstring).",
+   "infraCostImpact": "Catalogue import needs compute and disk.",
+   "dependencies": [
+    "TEST-1500"
+   ],
+   "recommendedResolution": "Workflow 2 should load the catalogue and timezones first, verify counts, then seed content.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "infrastructure",
+   "regressionTests": [
+    "Post-load verification counts."
+   ],
+   "acceptanceCriteria": [
+    "Catalogue present before content seeding."
+   ],
+   "complexity": "M",
+   "blocksSeeding": true,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1519",
+   "title": "Several foreign keys have no supporting index",
+   "affectedFeature": [
+    "FEAT-017"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "database"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/models.py",
+    "backend/app/domains/engagement/models.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/engagement/models.py",
+     "start": 79,
+     "end": 98
+    },
+    {
+     "path": "backend/app/domains/discovery/models.py",
+     "start": 266,
+     "end": 290
+    }
+   ],
+   "symbol": [
+    "FootprintReaction",
+    "FootprintFlag",
+    "LocalAwarenessVote",
+    "LocalAwarenessFlag"
+   ],
+   "expectedBehaviour": "Cascades and lookups on user or destination deletion use indexes.",
+   "observedBehaviour": "The migrated catalog has 28 foreign keys without a leading non-partial index, including user_id on footprint_reactions, footprint_flags, local_awareness_votes and local_awareness_flags, and wishlist_items.destination_id only in a partial index (schema_catalog.json, TEST-1501).",
+   "rootCause": "Composite primary keys lead with the content id.",
+   "userImpact": "NONE today.",
+   "technicalImpact": "Account deletion scans these tables.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "Grows with data; not measured.",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Add indexes for the user_id columns when the tables grow.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "database",
+   "regressionTests": [
+    "EXPLAIN of cascade lookups."
+   ],
+   "acceptanceCriteria": [
+    "Index scan on user_id."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1520",
+   "title": "Database schema document omits the reward and BestTime tables",
+   "affectedFeature": [
+    "FEAT-021",
+    "FEAT-006"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "docs"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "docs/backend/DATABASE_SCHEMA.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "docs/backend/DATABASE_SCHEMA.md",
+     "start": 1,
+     "end": 4
+    },
+    {
+     "path": "docs/backend/DATABASE_SCHEMA.md",
+     "start": 60,
+     "end": 60
+    }
+   ],
+   "symbol": [],
+   "expectedBehaviour": "The schema document covers the schema at head.",
+   "observedBehaviour": "DATABASE_SCHEMA.md names no reward_catalogue, reward_orders, reward_events or besttime_* table (11 tables). The reward tables also have no ORM model, so alembic check does not compare them.",
+   "rootCause": "Document not updated for migrations 0006 and 0011.",
+   "userImpact": "NONE.",
+   "technicalImpact": "Reviewers can miss tables.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Update the document.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "NONE"
+   ],
+   "acceptanceCriteria": [
+    "All tables listed."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1521",
+   "title": "Support requests are stored but nothing delivers them or exposes them to an operator",
+   "affectedFeature": [
+    "FEAT-018"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "database",
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/support/router.py",
+    "backend/app/domains/users/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/support/router.py",
+     "start": 63,
+     "end": 97
+    },
+    {
+     "path": "backend/app/domains/users/service.py",
+     "start": 202,
+     "end": 204
+    }
+   ],
+   "symbol": [
+    "create",
+    "SupportRequest"
+   ],
+   "expectedBehaviour": "A submitted support request reaches someone who can answer it and update its status.",
+   "observedBehaviour": "POST /support inserts a support_requests row with status 'open'. No route, job, notification or script in backend/app reads the table except the owner's data export; status in_progress/closed is never written.",
+   "rootCause": "Only the write side was built.",
+   "userImpact": "Users get a success response and may never receive a reply.",
+   "technicalImpact": "Operators would need direct SQL access.",
+   "dataIntegrityImpact": "Status never changes.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Product owner names the handling channel; add delivery (email or admin list) before launch.",
+   "alternativeResolution": "Document a manual SQL triage procedure with an owner.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "A created request appears in the chosen channel."
+   ],
+   "acceptanceCriteria": [
+    "Each request is seen and can be closed."
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "C",
+     "change": "created",
+     "reason": "Phase 1 database audit"
+    }
+   ]
+  }
+ ]
+}

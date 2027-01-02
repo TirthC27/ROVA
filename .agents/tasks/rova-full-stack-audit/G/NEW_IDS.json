@@ -1,0 +1,131 @@
+{
+ "agent": "G",
+ "issued": [
+  {
+   "id": "FINDING-3500",
+   "type": "FINDING",
+   "name": "Quiet Nearby shows each alternative's distance from the hero place as if it were the user's distance",
+   "sourcePath": "docs/audit/full-stack-integration/10-crowd-intelligence/CROWD_FINDINGS.json"
+  },
+  {
+   "id": "FINDING-3501",
+   "type": "FINDING",
+   "name": "Duplicate destination records are offered as separate quieter alternatives, sometimes twice in the three cards shown",
+   "sourcePath": "docs/audit/full-stack-integration/10-crowd-intelligence/CROWD_FINDINGS.json"
+  },
+  {
+   "id": "FINDING-3502",
+   "type": "FINDING",
+   "name": "A chosen area is searched as a circle around its reference point, not as the area: 'South Goa' returns North Goa places and none of its southern beaches",
+   "sourcePath": "docs/audit/full-stack-integration/07-integration/INTEGRATION_FINDINGS.json"
+  },
+  {
+   "id": "FINDING-3503",
+   "type": "FINDING",
+   "name": "Onboarding and Quiet Nearby promise live, real-time crowd insight that a default live deployment cannot supply",
+   "sourcePath": "docs/audit/full-stack-integration/10-crowd-intelligence/CROWD_FINDINGS.json"
+  },
+  {
+   "id": "TEST-3500",
+   "type": "TEST",
+   "name": "S17-23 fresh unpopulated database and S17-01/S17-02 first launch, server side over real HTTP (live mode): sign-in, setup",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3501",
+   "type": "TEST",
+   "name": "S17-01 sign-in and setup chain: Google ID token -> session -> PATCH /me name -> PATCH preferences",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3502",
+   "type": "TEST",
+   "name": "S17-06/S17-10 Quiet Nearby, the exact Android request sequence (explore -> hero -> quiet-nearby by destination_id fetch=",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3503",
+   "type": "TEST",
+   "name": "S17-07/08/09 destination detail with live (synthetic BestTime cache), observed, estimated, typical-only, expired, provid",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3504",
+   "type": "TEST",
+   "name": "S17-13 save and reopen with an API restart between write and read; delta sync and tombstone",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3505",
+   "type": "TEST",
+   "name": "S17-17 edit profile persisted across API restart (live and demo)",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3506",
+   "type": "TEST",
+   "name": "S17-14 Community Footprints: consent (Android placeholder policy version), create a verified shared footprint, read it a",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3507",
+   "type": "TEST",
+   "name": "S17-22 continuing after auth expires, server side: expired access token, refresh, retry, refresh reuse, logout",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3508",
+   "type": "TEST",
+   "name": "Production Android client stack (RovaHttpClients, AuthInterceptor + TokenRefreshAuthenticator, Retrofit services, RovaJs",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3509",
+   "type": "TEST",
+   "name": "S17-21 API unreachable: plain HTTP client and Android client stack",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3510",
+   "type": "TEST",
+   "name": "S17-24 representative populated fixture and S17-03/04/06/07/08/09/12/16/18 over real HTTP in demo mode",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3511",
+   "type": "TEST",
+   "name": "S17-13 at scale: a user with 101 saved places, full sync paged exactly as OfflineFirstWishlistRepository.fetchAll does (",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3512",
+   "type": "TEST",
+   "name": "Section 20 crowd invariant sweep: every demo destination with a current crowd level used as Quiet Nearby origin with And",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3513",
+   "type": "TEST",
+   "name": "S17-12 change location to a chosen area (place_id) and compare scopes across endpoints",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3514",
+   "type": "TEST",
+   "name": "S17-11 search journey with load-more, demo fixture",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3515",
+   "type": "TEST",
+   "name": "Production Android client stack against the demo-mode server (same test as TEST-3508)",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  },
+  {
+   "id": "TEST-3516",
+   "type": "TEST",
+   "name": "Device-level journey steps: Compose rendering, navigation, bottom-tab switching (S17-19), backgrounding and resume (S17-",
+   "sourcePath": ".agents/tasks/rova-full-stack-audit/tests/G.json"
+  }
+ ]
+}

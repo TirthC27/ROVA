@@ -1,0 +1,14 @@
+[
+ {
+  "testId": "TEST-6500",
+  "purpose": "Run the repository's own :core:common unit tests on plain Kotlin/JVM, because the AGP task is blocked without the Android SDK (TEST-500).",
+  "command": "bash .agents/tasks/rova-full-stack-audit/harness/K/run_common_tests.sh",
+  "environment": "Kiro cloud sandbox, Corretto 21, Gradle wrapper 9.6.0, Kotlin 2.4.21 JVM plugin, no Android SDK; sources exported with git archive 21b66d1 to /tmp/rova-audit/K; ConnectivityMonitor.kt (android.*) excluded from compilation",
+  "dependencies": ["android/core/model", "android/core/common"],
+  "testDataSource": "Repository test sources android/core/common/src/test",
+  "expected": "All repository :core:common tests pass when compiled outside AGP.",
+  "actual": "2 test classes: 14 tests, 14 passed, 0 failed, 0 skipped (CommonTest 5, OpenDataAttributionTest 9). Not the Gradle/AGP task :core:common:testDebugUnitTest (that remains BLOCKED, TEST-500). A first run failed to compile until the Android-only file was excluded; only the corrected run is recorded.",
+  "status": "PASS",
+  "evidence": ".agents/tasks/rova-full-stack-audit/K/common_junit/*.xml; K/common_tests.log"
+ }
+]

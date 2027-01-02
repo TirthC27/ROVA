@@ -1,0 +1,920 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/crowds/typical-week",
+ "note": "",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "a0acd6e4bf064b2ea67fda1d15a920dc"
+ },
+ "body": {
+  "destination_id": "ef9cac5e-4178-4a9b-9422-1fea1928e39d",
+  "status": "available",
+  "reason": null,
+  "data_type": "typical_week",
+  "source": "besttime",
+  "timezone": "Asia/Kolkata",
+  "retrieved_at": "2026-12-30T15:03:23.802933Z",
+  "stale": false,
+  "days": [
+   {
+    "day": 0,
+    "hours": [
+     {
+      "hour": 0,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 1,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 2,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 3,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 4,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 5,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 6,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 7,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 8,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 9,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 10,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 11,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 12,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 13,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 14,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 15,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 16,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 17,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 18,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 19,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 20,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 21,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 22,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 23,
+      "relative_busyness": 55
+     }
+    ],
+    "busy_hours": [
+     12,
+     13
+    ],
+    "quiet_hours": [
+     6,
+     7
+    ],
+    "quietest_open_hours": [
+     0,
+     1,
+     2
+    ],
+    "busiest_hours": [
+     0,
+     1,
+     2
+    ],
+    "opening": [
+     {
+      "opens": "06:00",
+      "closes": "22:00"
+     }
+    ],
+    "open_24h": false
+   },
+   {
+    "day": 1,
+    "hours": [
+     {
+      "hour": 0,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 1,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 2,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 3,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 4,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 5,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 6,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 7,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 8,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 9,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 10,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 11,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 12,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 13,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 14,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 15,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 16,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 17,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 18,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 19,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 20,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 21,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 22,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 23,
+      "relative_busyness": 55
+     }
+    ],
+    "busy_hours": [
+     12,
+     13
+    ],
+    "quiet_hours": [
+     6,
+     7
+    ],
+    "quietest_open_hours": [
+     0,
+     1,
+     2
+    ],
+    "busiest_hours": [
+     0,
+     1,
+     2
+    ],
+    "opening": [
+     {
+      "opens": "06:00",
+      "closes": "22:00"
+     }
+    ],
+    "open_24h": false
+   },
+   {
+    "day": 2,
+    "hours": [
+     {
+      "hour": 0,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 1,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 2,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 3,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 4,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 5,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 6,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 7,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 8,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 9,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 10,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 11,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 12,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 13,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 14,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 15,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 16,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 17,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 18,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 19,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 20,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 21,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 22,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 23,
+      "relative_busyness": 55
+     }
+    ],
+    "busy_hours": [
+     12,
+     13
+    ],
+    "quiet_hours": [
+     6,
+     7
+    ],
+    "quietest_open_hours": [
+     0,
+     1,
+     2
+    ],
+    "busiest_hours": [
+     0,
+     1,
+     2
+    ],
+    "opening": [
+     {
+      "opens": "06:00",
+      "closes": "22:00"
+     }
+    ],
+    "open_24h": false
+   },
+   {
+    "day": 3,
+    "hours": [
+     {
+      "hour": 0,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 1,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 2,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 3,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 4,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 5,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 6,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 7,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 8,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 9,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 10,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 11,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 12,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 13,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 14,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 15,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 16,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 17,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 18,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 19,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 20,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 21,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 22,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 23,
+      "relative_busyness": 55
+     }
+    ],
+    "busy_hours": [
+     12,
+     13
+    ],
+    "quiet_hours": [
+     6,
+     7
+    ],
+    "quietest_open_hours": [
+     0,
+     1,
+     2
+    ],
+    "busiest_hours": [
+     0,
+     1,
+     2
+    ],
+    "opening": [
+     {
+      "opens": "06:00",
+      "closes": "22:00"
+     }
+    ],
+    "open_24h": false
+   },
+   {
+    "day": 4,
+    "hours": [
+     {
+      "hour": 0,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 1,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 2,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 3,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 4,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 5,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 6,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 7,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 8,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 9,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 10,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 11,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 12,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 13,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 14,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 15,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 16,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 17,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 18,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 19,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 20,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 21,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 22,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 23,
+      "relative_busyness": 55
+     }
+    ],
+    "busy_hours": [
+     12,
+     13
+    ],
+    "quiet_hours": [
+     6,
+     7
+    ],
+    "quietest_open_hours": [
+     0,
+     1,
+     2
+    ],
+    "busiest_hours": [
+     0,
+     1,
+     2
+    ],
+    "opening": [
+     {
+      "opens": "06:00",
+      "closes": "22:00"
+     }
+    ],
+    "open_24h": false
+   },
+   {
+    "day": 5,
+    "hours": [
+     {
+      "hour": 0,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 1,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 2,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 3,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 4,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 5,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 6,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 7,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 8,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 9,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 10,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 11,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 12,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 13,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 14,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 15,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 16,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 17,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 18,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 19,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 20,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 21,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 22,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 23,
+      "relative_busyness": 55
+     }
+    ],
+    "busy_hours": [
+     12,
+     13
+    ],
+    "quiet_hours": [
+     6,
+     7
+    ],
+    "quietest_open_hours": [
+     0,
+     1,
+     2
+    ],
+    "busiest_hours": [
+     0,
+     1,
+     2
+    ],
+    "opening": [
+     {
+      "opens": "06:00",
+      "closes": "22:00"
+     }
+    ],
+    "open_24h": false
+   },
+   {
+    "day": 6,
+    "hours": [
+     {
+      "hour": 0,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 1,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 2,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 3,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 4,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 5,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 6,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 7,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 8,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 9,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 10,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 11,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 12,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 13,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 14,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 15,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 16,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 17,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 18,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 19,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 20,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 21,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 22,
+      "relative_busyness": 55
+     },
+     {
+      "hour": 23,
+      "relative_busyness": 55
+     }
+    ],
+    "busy_hours": [
+     12,
+     13
+    ],
+    "quiet_hours": [
+     6,
+     7
+    ],
+    "quietest_open_hours": [
+     0,
+     1,
+     2
+    ],
+    "busiest_hours": [
+     0,
+     1,
+     2
+    ],
+    "opening": [
+     {
+      "opens": "06:00",
+      "closes": "22:00"
+     }
+    ],
+    "open_24h": false
+   }
+  ],
+  "today": 3,
+  "dwell_time_minutes": null,
+  "disclaimer": "Typical busyness for this weekday and hour, based on past weeks (BestTime.app). Not live, not a visitor count; 100 = this venue's busiest typical hour.",
+  "attributions": [
+   {
+    "source_name": "BestTime.app",
+    "license_name": "BestTime.app API terms (display in app only; no redistribution)",
+    "license_url": "https://besttime.app/terms",
+    "text": "Foot traffic data: BestTime.app (relative busyness, not visitor counts)",
+    "source_url": null,
+    "attribution_url": "https://besttime.app/terms",
+    "license_notice": null,
+    "database_url": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,279 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/quiet-nearby",
+ "note": "",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "ccdcb96eacdd46d2b044e7823e9d1658"
+ },
+ "body": {
+  "origin": {
+   "lat": 15.0469,
+   "lon": 73.975
+  },
+  "origin_destination_id": "6a44af3f-690e-4027-ac12-37b1520bd901",
+  "origin_crowd": {
+   "destination_id": "6a44af3f-690e-4027-ac12-37b1520bd901",
+   "status": "observed",
+   "level": "moderate",
+   "basis": "authorized_source",
+   "estimated_visitors": 420,
+   "confidence": "high",
+   "reason": null,
+   "as_of": "2026-12-31T15:03:23.799583Z",
+   "valid_until": "2026-12-31T15:33:23.799583Z",
+   "source": "rova",
+   "relative_busyness": null,
+   "retrieved_at": null,
+   "typical": null
+  },
+  "alternatives": [
+   {
+    "destination_id": "beb1d582-76a2-41df-9c27-314843dadae8",
+    "name": "TEST Agonda Beach",
+    "category": "beach",
+    "location": {
+     "lat": 15.0433,
+     "lon": 73.9863
+    },
+    "distance_m": 1278.7,
+    "distance_from_origin_m": 1278.7,
+    "crowd": {
+     "destination_id": "beb1d582-76a2-41df-9c27-314843dadae8",
+     "status": "estimated",
+     "level": "low",
+     "basis": "rova_contributor_sample",
+     "estimated_visitors": null,
+     "confidence": "medium",
+     "reason": null,
+     "as_of": "2026-12-31T15:03:23.799583Z",
+     "valid_until": "2026-12-31T15:18:23.799583Z",
+     "source": "rova",
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    },
+    "verification": "verified_quieter",
+    "reasons": [
+     {
+      "code": "less_crowded",
+      "text": "Low crowd now vs moderate at your selected place"
+     },
+     {
+      "code": "nearby",
+      "text": "1.3 km away"
+     },
+     {
+      "code": "similar_category",
+      "text": "Also a beach"
+     }
+    ],
+    "score": 0.8112,
+    "primary_photo_url": "https://example.test/photo.jpg"
+   },
+   {
+    "destination_id": "403d353e-7ed7-4c80-8e03-1744f0e34c79",
+    "name": "TEST No Data Viewpoint",
+    "category": "viewpoint",
+    "location": {
+     "lat": 15.046,
+     "lon": 73.974
+    },
+    "distance_m": 146.6,
+    "distance_from_origin_m": 146.6,
+    "crowd": {
+     "destination_id": "403d353e-7ed7-4c80-8e03-1744f0e34c79",
+     "status": "unavailable",
+     "level": null,
+     "basis": null,
+     "estimated_visitors": null,
+     "confidence": null,
+     "reason": "no_recent_data",
+     "as_of": null,
+     "valid_until": null,
+     "source": null,
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    },
+    "verification": "unverified",
+    "reasons": [
+     {
+      "code": "unverified_crowd",
+      "text": "No current crowd data; shown as a nearby alternative only"
+     },
+     {
+      "code": "nearby",
+      "text": "0.1 km away"
+     }
+    ],
+    "score": 0.3976,
+    "primary_photo_url": null
+   },
+   {
+    "destination_id": "3540227d-11bf-46a5-84d3-dd8e67ffbdcc",
+    "name": "TEST Unsupported Museum",
+    "category": "museum",
+    "location": {
+     "lat": 15.048,
+     "lon": 73.972
+    },
+    "distance_m": 344.8,
+    "distance_from_origin_m": 344.8,
+    "crowd": {
+     "destination_id": "3540227d-11bf-46a5-84d3-dd8e67ffbdcc",
+     "status": "unavailable",
+     "level": null,
+     "basis": null,
+     "estimated_visitors": null,
+     "confidence": null,
+     "reason": "unsupported_venue",
+     "as_of": null,
+     "valid_until": null,
+     "source": null,
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    },
+    "verification": "unverified",
+    "reasons": [
+     {
+      "code": "unverified_crowd",
+      "text": "No current crowd data; shown as a nearby alternative only"
+     },
+     {
+      "code": "nearby",
+      "text": "0.3 km away"
+     }
+    ],
+    "score": 0.3943,
+    "primary_photo_url": null
+   },
+   {
+    "destination_id": "074f4f63-a345-4d14-8acc-d0b6c0b87547",
+    "name": "TEST Stale Fort",
+    "category": "fort",
+    "location": {
+     "lat": 15.052,
+     "lon": 73.981
+    },
+    "distance_m": 857.1,
+    "distance_from_origin_m": 857.1,
+    "crowd": {
+     "destination_id": "074f4f63-a345-4d14-8acc-d0b6c0b87547",
+     "status": "unavailable",
+     "level": null,
+     "basis": null,
+     "estimated_visitors": null,
+     "confidence": null,
+     "reason": "stale",
+     "as_of": null,
+     "valid_until": null,
+     "source": null,
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": null
+    },
+    "verification": "unverified",
+    "reasons": [
+     {
+      "code": "unverified_crowd",
+      "text": "No current crowd data; shown as a nearby alternative only"
+     },
+     {
+      "code": "nearby",
+      "text": "0.9 km away"
+     }
+    ],
+    "score": 0.3857,
+    "primary_photo_url": null
+   },
+   {
+    "destination_id": "ef9cac5e-4178-4a9b-9422-1fea1928e39d",
+    "name": "TEST Big Park",
+    "category": "park",
+    "location": {
+     "lat": 15.05,
+     "lon": 73.97
+    },
+    "distance_m": 637.7,
+    "distance_from_origin_m": 637.7,
+    "crowd": {
+     "destination_id": "ef9cac5e-4178-4a9b-9422-1fea1928e39d",
+     "status": "unavailable",
+     "level": null,
+     "basis": null,
+     "estimated_visitors": null,
+     "confidence": null,
+     "reason": "no_recent_data",
+     "as_of": null,
+     "valid_until": null,
+     "source": "besttime",
+     "relative_busyness": null,
+     "retrieved_at": null,
+     "typical": {
+      "level": "moderate",
+      "relative_busyness": 55,
+      "hour_start": "2026-12-31T14:30:00Z",
+      "valid_until": "2026-12-31T15:30:00Z",
+      "retrieved_at": "2026-12-30T15:03:23.802933Z"
+     }
+    },
+    "verification": "unverified",
+    "reasons": [
+     {
+      "code": "unverified_crowd",
+      "text": "Typically moderate at this hour (usual pattern, not live)"
+     },
+     {
+      "code": "nearby",
+      "text": "0.6 km away"
+     }
+    ],
+    "score": 0.3444,
+    "primary_photo_url": null
+   }
+  ],
+  "availability": "available",
+  "freshness": {
+   "generated_at": "2026-12-31T15:03:24.351087Z",
+   "as_of": "2026-12-31T15:03:23.799583Z",
+   "stale_after": "2026-12-31T15:05:24.351087Z",
+   "max_age_seconds": 120
+  },
+  "attributions": [
+   {
+    "source_name": "TEST source test-fixture",
+    "license_name": "TEST-ONLY",
+    "license_url": null,
+    "text": "TEST attribution test-fixture",
+    "source_url": null,
+    "attribution_url": null,
+    "license_notice": null,
+    "database_url": null
+   },
+   {
+    "source_name": "TEST source test-places",
+    "license_name": "TEST-ONLY",
+    "license_url": null,
+    "text": "TEST attribution test-places",
+    "source_url": null,
+    "attribution_url": null,
+    "license_notice": null,
+    "database_url": null
+   },
+   {
+    "source_name": "BestTime.app",
+    "license_name": "BestTime.app API terms (display in app only; no redistribution)",
+    "license_url": "https://besttime.app/terms",
+    "text": "Foot traffic data: BestTime.app (relative busyness, not visitor counts)",
+    "source_url": null,
+    "attribution_url": "https://besttime.app/terms",
+    "license_notice": null,
+    "database_url": null
+   }
+  ]
+ }
+}

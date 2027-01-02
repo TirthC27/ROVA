@@ -1,0 +1,234 @@
+{
+ "agent": "K",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "generator": "TMP/harness/K/consistency.py",
+ "checks": [
+  {
+   "name": "JSON syntax (every .json under AUD)",
+   "passed": 47,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "FINDING IDs referenced in AUD exist in their canonical source",
+   "passed": 149,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "FEAT IDs referenced in AUD exist in their canonical source",
+   "passed": 41,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "SCREEN IDs referenced in AUD exist in their canonical source",
+   "passed": 59,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "JOURNEY IDs referenced in AUD exist in their canonical source",
+   "passed": 45,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "API IDs referenced in AUD exist in their canonical source",
+   "passed": 118,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "DTO IDs referenced in AUD exist in their canonical source",
+   "passed": 366,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "DB IDs referenced in AUD exist in their canonical source",
+   "passed": 70,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "CONTRACT IDs referenced in AUD exist in their canonical source",
+   "passed": 89,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "TEST IDs referenced in AUD exist in their canonical source",
+   "passed": 146,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "Referenced .md and .json paths exist",
+   "passed": 838,
+   "failed": 0,
+   "result": "PASS",
+   "failures": [],
+   "exceptions": {
+    "TMP/crowd/E.md": "name planned in the shared specification; Agent E wrote TMP/crowd/E_CROWD_CONTRACT_NOTES.md",
+    "TMP/review/UNRESOLVED.json": "MASTER_FINDINGS.json records that it was not produced",
+    "api/v1/openapi.json": "HTTP route",
+    "cacheDir/exports/rova-data-export.json": "file the Android app writes at run time",
+    "rova-data-export.json": "file the Android app writes at run time",
+    "var/perf-results.json": "output of the backend perf run (copied to TMP/H/perf-results.json)"
+   },
+   "existsOnlyOnAnotherBranch": [
+    "docs/audit/BACKEND_ARCHITECTURE_AUDIT_2026-12-29.md",
+    "docs/backend/OBSERVABILITY.md",
+    "docs/backend/performance/BATCH2_2026-12-29.md",
+    "docs/backend/performance/P0_BATCH_2026-12-29.md",
+    "docs/handoff/KIRO_BACKEND_INTEGRATION_2026-12-29.md",
+    "docs/validation/SPRINT4_5_DEFECT_RESOLUTION_REPORT.md",
+    "docs/validation/SPRINT4_5_DEFECT_RESOLUTION_RESULTS.json",
+    "rova-landing/content/legal/community-guidelines.md",
+    "rova-landing/content/legal/contact.md",
+    "rova-landing/content/legal/delete-account.md",
+    "rova-landing/content/legal/privacy.md",
+    "rova-landing/content/legal/refunds.md",
+    "rova-landing/content/legal/terms.md"
+   ]
+  },
+  {
+   "name": "Deliverables of spec sections 9, 11-24, 28 and 29 exist",
+   "passed": 108,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "Counts in EXECUTIVE_SUMMARY, LAUNCH_READINESS_REPORT and README reconcile",
+   "passed": 70,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  },
+  {
+   "name": "Roadmap integrity (every finding once, no conflicts within a step)",
+   "passed": 652,
+   "failed": 0,
+   "result": "PASS",
+   "failures": []
+  }
+ ],
+ "completion": {
+  "status": "COMPLETE",
+  "unmet": [],
+  "criteria": [
+   {
+    "criterion": "Repository snapshot documented",
+    "met": true,
+    "evidence": "`00-preflight/REPOSITORY_SNAPSHOT.md` (snapshot classified PARTIALLY COMPLETE)"
+   },
+   {
+    "criterion": "Available launch-relevant features inventoried",
+    "met": true,
+    "evidence": "37 features in code, 35 in launch scope (`MASTER_FEATURE_MATRIX.md`)"
+   },
+   {
+    "criterion": "Android API expectations documented",
+    "met": true,
+    "evidence": "78 operations (`01-frontend/`)"
+   },
+   {
+    "criterion": "Backend capabilities documented",
+    "met": true,
+    "evidence": "115 application routes (`02-backend/`)"
+   },
+   {
+    "criterion": "Database support evaluated",
+    "met": true,
+    "evidence": "`03-database/`, migrations run on a disposable PostGIS"
+   },
+   {
+    "criterion": "Contracts compared field by field",
+    "met": true,
+    "evidence": "705 field records over 78 operations"
+   },
+   {
+    "criterion": "Mocks identified",
+    "met": true,
+    "evidence": "`MOCK_DATA_DEPENDENCIES.md`"
+   },
+   {
+    "criterion": "Content readiness assessed",
+    "met": true,
+    "evidence": "`06-data-readiness/`"
+   },
+   {
+    "criterion": "Journeys traced",
+    "met": true,
+    "evidence": "45 journeys traced; 0 verified end to end (device steps blocked)"
+   },
+   {
+    "criterion": "Available safe tests executed",
+    "met": true,
+    "evidence": "123 records executed; the 6 not executed need the Android SDK, a paid or real provider, or a shared database, or repeat a run by another agent"
+   },
+   {
+    "criterion": "Blocked tests recorded",
+    "met": true,
+    "evidence": "17 BLOCKED records, none counted as passes"
+   },
+   {
+    "criterion": "Performance integration risks investigated",
+    "met": true,
+    "evidence": "`08-performance/` (no device measurements)"
+   },
+   {
+    "criterion": "Crowd correctness assessed",
+    "met": true,
+    "evidence": "`10-crowd-intelligence/`"
+   },
+   {
+    "criterion": "All P0 and P1 independently reviewed",
+    "met": true,
+    "evidence": "22 of 22 canonical P0/P1 marked independently reviewed (`12-review/`)"
+   },
+   {
+    "criterion": "Disputed findings completed bounded reinvestigation",
+    "met": true,
+    "evidence": "Round 1 of 2 ended APPROVED (`12-review/REVIEW_VERDICT.md`)"
+   },
+   {
+    "criterion": "Artifact consistency verified",
+    "met": true,
+    "evidence": "14 of 14 scripted checks pass"
+   },
+   {
+    "criterion": "Handoffs created",
+    "met": true,
+    "evidence": "`14-handoffs/` (4 files)"
+   },
+   {
+    "criterion": "Application source untouched",
+    "met": true,
+    "evidence": "No diff from the snapshot outside audit folders; no other changed paths; the main checkout is still at the snapshot"
+   },
+   {
+    "criterion": "No production data changed",
+    "met": true,
+    "evidence": "No production or shared environment was contacted; only disposable local databases (`00-preflight/ENVIRONMENT_CAPABILITIES.md`)"
+   },
+   {
+    "criterion": "No paid API credits consumed",
+    "met": true,
+    "evidence": "BestTime disabled by configuration (TEST-002); only fake providers; outbound network was not blocked at OS level"
+   }
+  ]
+ }
+}

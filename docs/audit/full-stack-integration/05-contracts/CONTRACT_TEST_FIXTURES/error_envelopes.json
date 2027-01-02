@@ -1,0 +1,708 @@
+{
+ "source": "TEST-2502; Android mapping from TEST-2508",
+ "cases": [
+  {
+   "op": "POST /api/v1/auth/demo",
+   "note": "live mode",
+   "status": 404,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "e0d629cad02c45f39934ab4855d73e8f"
+   },
+   "body": {
+    "code": "demo_mode_disabled",
+    "message": "This endpoint is only available in the demo environment.",
+    "request_id": "e0d629cad02c45f39934ab4855d73e8f",
+    "field_errors": null
+   },
+   "androidRovaError": "NotFound"
+  },
+  {
+   "op": "POST /api/v1/auth/refresh",
+   "note": "reused refresh token",
+   "status": 401,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "www-authenticate": "Bearer",
+    "x-request-id": "24e4cc337d654e268db9cef86f3adf73"
+   },
+   "body": {
+    "code": "refresh_token_reused",
+    "message": "Session revoked because a refresh token was reused.",
+    "request_id": "24e4cc337d654e268db9cef86f3adf73",
+    "field_errors": null
+   },
+   "androidRovaError": "SessionExpired"
+  },
+  {
+   "op": "POST /api/v1/auth/logout",
+   "note": "",
+   "status": 401,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "www-authenticate": "Bearer",
+    "x-request-id": "debf13afe0a04638a42ab0361f996b64"
+   },
+   "body": {
+    "code": "session_revoked",
+    "message": "This session has ended. Please sign in again.",
+    "request_id": "debf13afe0a04638a42ab0361f996b64",
+    "field_errors": null
+   },
+   "androidRovaError": "SessionExpired"
+  },
+  {
+   "op": "POST /api/v1/auth/google",
+   "note": "invalid id token",
+   "status": 401,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "www-authenticate": "Bearer",
+    "x-request-id": "815ed10ec70c414eb55c632f29f73546"
+   },
+   "body": {
+    "code": "invalid_id_token",
+    "message": "The Google ID token is invalid.",
+    "request_id": "815ed10ec70c414eb55c632f29f73546",
+    "field_errors": null
+   },
+   "androidRovaError": "Forbidden(code=invalid_id_token, message=The Google ID token is invalid., requestId=<id>)"
+  },
+  {
+   "op": "POST /api/v1/auth/google",
+   "note": "missing body field",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "32d94c80c756466b8b8f7904334381ae"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "32d94c80c756466b8b8f7904334381ae",
+    "field_errors": [
+     {
+      "field": "id_token",
+      "code": "missing",
+      "message": "Field required"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=Request validation failed., fieldErrors={id_token=Field required}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "GET /api/v1/me",
+   "note": "no token",
+   "status": 401,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "www-authenticate": "Bearer",
+    "x-request-id": "0bc299201ee243b9b161ba46cbe473f8"
+   },
+   "body": {
+    "code": "unauthorized",
+    "message": "Authentication required.",
+    "request_id": "0bc299201ee243b9b161ba46cbe473f8",
+    "field_errors": null
+   },
+   "androidRovaError": "SessionExpired"
+  },
+  {
+   "op": "GET /api/v1/me",
+   "note": "expired access token",
+   "status": 401,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "www-authenticate": "Bearer",
+    "x-request-id": "d8adb26cafc844238cb8db1b130e8f79"
+   },
+   "body": {
+    "code": "token_expired",
+    "message": "The access token has expired.",
+    "request_id": "d8adb26cafc844238cb8db1b130e8f79",
+    "field_errors": null
+   },
+   "androidRovaError": "SessionExpired"
+  },
+  {
+   "op": "GET /api/v1/me",
+   "note": "invalid access token",
+   "status": 401,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "www-authenticate": "Bearer",
+    "x-request-id": "0707040f57394300a54b218ad90a349e"
+   },
+   "body": {
+    "code": "invalid_token",
+    "message": "The access token is invalid.",
+    "request_id": "0707040f57394300a54b218ad90a349e",
+    "field_errors": null
+   },
+   "androidRovaError": "SessionExpired"
+  },
+  {
+   "op": "PATCH /api/v1/me/preferences",
+   "note": "unknown enum value",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "e43a7845d2ca4510afe8017cfcc7e390"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "e43a7845d2ca4510afe8017cfcc7e390",
+    "field_errors": [
+     {
+      "field": "appearance",
+      "code": "literal_error",
+      "message": "Input should be 'light', 'dark' or 'system'"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=Request validation failed., fieldErrors={appearance=Input should be 'light', 'dark' or 'system'}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "PUT /api/v1/me/location-authorization",
+   "note": "outdated disclosure",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "3aebf878d2ce4c928fe2d6592c38784d"
+   },
+   "body": {
+    "code": "disclosure_version_outdated",
+    "message": "Show the current location disclosure (test-location-v1) before granting.",
+    "request_id": "3aebf878d2ce4c928fe2d6592c38784d",
+    "field_errors": null
+   },
+   "androidRovaError": "Validation(message=Show the current location disclosure (test-location-v1) before granting., fieldErrors={}, code=disclosure_version_outdated, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "GET /api/v1/explore",
+   "note": "lat out of range",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "eb8b08082c06446fbcc51a3bc5159772"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "eb8b08082c06446fbcc51a3bc5159772",
+    "field_errors": [
+     {
+      "field": "lat",
+      "code": "less_than_equal",
+      "message": "Input should be less than or equal to 90"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=Request validation failed., fieldErrors={lat=Input should be less than or equal to 90}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "GET /api/v1/explore/hidden-gems",
+   "note": "free user",
+   "status": 403,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "0b4fae5c0ea34f4ea60abb1f4f00a658"
+   },
+   "body": {
+    "code": "plus_required",
+    "message": "This feature requires an active ROVA Plus entitlement.",
+    "request_id": "0b4fae5c0ea34f4ea60abb1f4f00a658",
+    "field_errors": null
+   },
+   "androidRovaError": "Forbidden(code=plus_required, message=This feature requires an active ROVA Plus entitlement., requestId=<id>)"
+  },
+  {
+   "op": "GET /api/v1/destinations",
+   "note": "unknown category",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "88b1bc07d2f448829a9403f9faa8536c"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "Unknown category.",
+    "request_id": "88b1bc07d2f448829a9403f9faa8536c",
+    "field_errors": [
+     {
+      "field": "category",
+      "code": "unknown",
+      "message": "nope"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=Unknown category., fieldErrors={category=nope}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "GET /api/v1/destinations",
+   "note": "missing location",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "d35e0099b0a242e2922c1a8d3a812352"
+   },
+   "body": {
+    "code": "location_required",
+    "message": "lat and lon are required.",
+    "request_id": "d35e0099b0a242e2922c1a8d3a812352",
+    "field_errors": [
+     {
+      "field": "lat",
+      "code": "missing",
+      "message": "lat and lon are required together"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=lat and lon are required., fieldErrors={lat=lat and lon are required together}, code=location_required, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "GET /api/v1/destinations",
+   "note": "malformed cursor",
+   "status": 400,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "cab292a5de544fd38ec293c30dfddab2"
+   },
+   "body": {
+    "code": "invalid_cursor",
+    "message": "The pagination cursor is invalid.",
+    "request_id": "cab292a5de544fd38ec293c30dfddab2",
+    "field_errors": null
+   },
+   "androidRovaError": "Validation(message=The pagination cursor is invalid., fieldErrors={}, code=invalid_cursor, requestId=<id>, httpStatus=400)"
+  },
+  {
+   "op": "GET /api/v1/destinations",
+   "note": "inverted bbox",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "683b962d48044992aa70685992789031"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "bbox coordinates out of range or inverted",
+    "request_id": "683b962d48044992aa70685992789031",
+    "field_errors": [
+     {
+      "field": "bbox",
+      "code": "invalid_bbox",
+      "message": "bbox coordinates out of range or inverted"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=bbox coordinates out of range or inverted, fieldErrors={bbox=bbox coordinates out of range or inverted}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "GET /api/v1/destinations/{destination_id}",
+   "note": "not found",
+   "status": 404,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "618bfda3d9464543b308bce6e4866ffe"
+   },
+   "body": {
+    "code": "not_found",
+    "message": "The requested destination was not found.",
+    "request_id": "618bfda3d9464543b308bce6e4866ffe",
+    "field_errors": null
+   },
+   "androidRovaError": "NotFound"
+  },
+  {
+   "op": "GET /api/v1/destinations/{destination_id}",
+   "note": "malformed id",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "57fd9eda9724477b967f1293e6d8381b"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "57fd9eda9724477b967f1293e6d8381b",
+    "field_errors": [
+     {
+      "field": "destination_id",
+      "code": "uuid_parsing",
+      "message": "Input should be a valid UUID, invalid character: found `n` at 0"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=Request validation failed., fieldErrors={destination_id=Input should be a valid UUID, invalid character: found `n` at 0}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "GET /api/v1/search",
+   "note": "too short",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "f16a1067e0364881aa12ccd71031f193"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "f16a1067e0364881aa12ccd71031f193",
+    "field_errors": [
+     {
+      "field": "q",
+      "code": "string_too_short",
+      "message": "String should have at least 2 characters"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=Request validation failed., fieldErrors={q=String should have at least 2 characters}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "GET /api/v1/crowds/conditions",
+   "note": "demand with two ids",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "86af9aea5cfe4c35ad2f2798acc5ecad"
+   },
+   "body": {
+    "code": "demand_requires_single_destination",
+    "message": "fetch=demand is only allowed for exactly one destination_id.",
+    "request_id": "86af9aea5cfe4c35ad2f2798acc5ecad",
+    "field_errors": [
+     {
+      "field": "fetch",
+      "code": "invalid",
+      "message": "single destination_id required"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=fetch=demand is only allowed for exactly one destination_id., fieldErrors={fetch=single destination_id required}, code=demand_requires_single_destination, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "GET /api/v1/crowds/conditions",
+   "note": "no ids",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "52aa543395674e1da03a59f7a052e425"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "destination_id or bbox is required.",
+    "request_id": "52aa543395674e1da03a59f7a052e425",
+    "field_errors": [
+     {
+      "field": "destination_id",
+      "code": "missing",
+      "message": "destination_id or bbox"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=destination_id or bbox is required., fieldErrors={destination_id=destination_id or bbox}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "GET /api/v1/crowds/predictions",
+   "note": "free user",
+   "status": 403,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "a98f233820094f83a19ee3320d19e648"
+   },
+   "body": {
+    "code": "plus_required",
+    "message": "This feature requires an active ROVA Plus entitlement.",
+    "request_id": "a98f233820094f83a19ee3320d19e648",
+    "field_errors": null
+   },
+   "androidRovaError": "Forbidden(code=plus_required, message=This feature requires an active ROVA Plus entitlement., requestId=<id>)"
+  },
+  {
+   "op": "POST /api/v1/crowds/presence",
+   "note": "unknown field rejected",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "42084077e0a24d3f9d556be365a09217"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "42084077e0a24d3f9d556be365a09217",
+    "field_errors": [
+     {
+      "field": "lat",
+      "code": "extra_forbidden",
+      "message": "Extra inputs are not permitted"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=Request validation failed., fieldErrors={lat=Extra inputs are not permitted}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "POST /api/v1/crowd-alerts",
+   "note": "moderate trigger",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "cf1ce5bb9f484a9f9ae7683395ed05b6"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "cf1ce5bb9f484a9f9ae7683395ed05b6",
+    "field_errors": [
+     {
+      "field": "trigger_level",
+      "code": "literal_error",
+      "message": "Input should be 'low' or 'high'"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=Request validation failed., fieldErrors={trigger_level=Input should be 'low' or 'high'}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "POST /api/v1/media",
+   "note": "not an image",
+   "status": 415,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "053e8b258e7645e39cf0b3b2defc3807"
+   },
+   "body": {
+    "code": "unsupported_media_type",
+    "message": "Upload a JPEG, PNG or WebP photo.",
+    "request_id": "053e8b258e7645e39cf0b3b2defc3807",
+    "field_errors": null
+   },
+   "androidRovaError": "Server(httpStatus=415, code=unsupported_media_type, message=Upload a JPEG, PNG or WebP photo., requestId=<id>)"
+  },
+  {
+   "op": "GET /api/v1/media/{media_id}",
+   "note": "anonymous, pending",
+   "status": 404,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "d8ca9b7eb55343eaa10517fcab987f52"
+   },
+   "body": {
+    "code": "not_found",
+    "message": "The requested photo was not found.",
+    "request_id": "d8ca9b7eb55343eaa10517fcab987f52",
+    "field_errors": null
+   },
+   "androidRovaError": "NotFound"
+  },
+  {
+   "op": "PUT /api/v1/local-awareness/{report_id}/vote",
+   "note": "invalid vote",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "093905b92f1a45e48fde9e031f777b91"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "093905b92f1a45e48fde9e031f777b91",
+    "field_errors": [
+     {
+      "field": "value",
+      "code": "literal_error",
+      "message": "Input should be -1 or 1"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=Request validation failed., fieldErrors={value=Input should be -1 or 1}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "POST /api/v1/footprints",
+   "note": "outside geofence",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "9ac2a896df794e3ca866afe219ec1e3b"
+   },
+   "body": {
+    "code": "location_not_verified",
+    "message": "Only location-verified footprints can be shared with the community.",
+    "request_id": "9ac2a896df794e3ca866afe219ec1e3b",
+    "field_errors": null
+   },
+   "androidRovaError": "Validation(message=Only location-verified footprints can be shared with the community., fieldErrors={}, code=location_not_verified, requestId=<id>, httpStatus=422)"
+  },
+  {
+   "op": "POST /api/v1/billing/verify",
+   "note": "play client not set",
+   "status": 503,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "f97d8b83a1ed4ba6a8b8b04cba2968da"
+   },
+   "body": {
+    "code": "billing_provider_not_configured",
+    "message": "The billing provider dependency is not configured on this server.",
+    "request_id": "f97d8b83a1ed4ba6a8b8b04cba2968da",
+    "field_errors": null
+   },
+   "androidRovaError": "NotConfigured(what=billing_provider)"
+  },
+  {
+   "op": "POST /api/v1/creators/applications",
+   "note": "terms unpublished",
+   "status": 503,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "70a61e1f0deb4c25b99c7171fca0bb3a"
+   },
+   "body": {
+    "code": "creator_terms_not_published",
+    "message": "Creator programme terms are not yet published.",
+    "request_id": "70a61e1f0deb4c25b99c7171fca0bb3a",
+    "field_errors": null
+   },
+   "androidRovaError": "NotConfigured(what=creator_terms)"
+  },
+  {
+   "op": "POST /api/v1/creators/applications",
+   "note": "duplicate application",
+   "status": 409,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "8969c17825dc48a0a11cf0cffee40655"
+   },
+   "body": {
+    "code": "application_exists",
+    "message": "You already have an open or approved application.",
+    "request_id": "8969c17825dc48a0a11cf0cffee40655",
+    "field_errors": null
+   },
+   "androidRovaError": "Validation(message=You already have an open or approved application., fieldErrors={}, code=application_exists, requestId=<id>, httpStatus=409)"
+  },
+  {
+   "op": "POST /api/v1/creators/referrals",
+   "note": "unknown code",
+   "status": 404,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "8ce6747ca0a74ec19442319f61e8b33f"
+   },
+   "body": {
+    "code": "invalid_referral_code",
+    "message": "This referral code is not valid.",
+    "request_id": "8ce6747ca0a74ec19442319f61e8b33f",
+    "field_errors": null
+   },
+   "androidRovaError": "NotFound"
+  },
+  {
+   "op": "GET /api/v1/explore",
+   "note": "method not allowed",
+   "status": 405,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "62fcd756bb79425280b0d44fbfe8da38"
+   },
+   "body": {
+    "code": "method_not_allowed",
+    "message": "Method Not Allowed",
+    "request_id": "62fcd756bb79425280b0d44fbfe8da38",
+    "field_errors": null
+   },
+   "androidRovaError": "Server(httpStatus=405, code=method_not_allowed, message=Method Not Allowed, requestId=<id>)"
+  },
+  {
+   "op": "GET /api/v1/nope",
+   "note": "unknown route",
+   "status": 404,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "685709a373ba492fb773c85d9ed82822"
+   },
+   "body": {
+    "code": "not_found",
+    "message": "Not Found",
+    "request_id": "685709a373ba492fb773c85d9ed82822",
+    "field_errors": null
+   },
+   "androidRovaError": null
+  },
+  {
+   "op": "GET /api/v1/geofences",
+   "note": "rate limited",
+   "status": 429,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "retry-after": "3600",
+    "x-request-id": "cc9f8accf0fa4ffd9741d696a95658c2"
+   },
+   "body": {
+    "code": "rate_limited",
+    "message": "Too many requests. Please retry later.",
+    "request_id": "cc9f8accf0fa4ffd9741d696a95658c2",
+    "field_errors": null
+   },
+   "androidRovaError": "RateLimited(retryAfterSeconds=3600)"
+  },
+  {
+   "op": "POST /api/v1/me/delete",
+   "note": "wrong confirmation",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json",
+    "x-rova-mode": "live",
+    "x-request-id": "bce7563ea6494a91a61022ec6fa5f418"
+   },
+   "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "bce7563ea6494a91a61022ec6fa5f418",
+    "field_errors": [
+     {
+      "field": "confirm",
+      "code": "literal_error",
+      "message": "Input should be 'DELETE'"
+     }
+    ]
+   },
+   "androidRovaError": "Validation(message=Request validation failed., fieldErrors={confirm=Input should be 'DELETE'}, code=validation_failed, requestId=<id>, httpStatus=422)"
+  }
+ ]
+}

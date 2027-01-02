@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rova.core.network.auth.AuthRefreshTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T15:08:28.450Z" hostname="ip-10-143-98-169.us-east-1.compute.internal" time="0.397">
+  <properties/>
+  <testcase name="concurrent401sCauseExactlyOneRefresh" classname="com.rova.core.network.auth.AuthRefreshTest" time="0.32"/>
+  <testcase name="failedRefreshRevokesTheSession" classname="com.rova.core.network.auth.AuthRefreshTest" time="0.005"/>
+  <testcase name="expiredTokenIsRefreshedOnceAndTheRequestRetried" classname="com.rova.core.network.auth.AuthRefreshTest" time="0.004"/>
+  <testcase name="signedOutRequestsAreNotRetried" classname="com.rova.core.network.auth.AuthRefreshTest" time="0.003"/>
+  <testcase name="revokedSessionIsNotRefreshed" classname="com.rova.core.network.auth.AuthRefreshTest" time="0.004"/>
+  <testcase name="rejectedRetryRevokesTheSession" classname="com.rova.core.network.auth.AuthRefreshTest" time="0.061"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

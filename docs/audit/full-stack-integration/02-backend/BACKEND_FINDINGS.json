@@ -1,0 +1,2674 @@
+{
+ "agent": "B",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "findings": [
+  {
+   "id": "FINDING-1000",
+   "title": "Cursor pagination returns HTTP 500 on page 2 for wishlist, my footprints, notifications and creator referrals",
+   "affectedFeature": [
+    "FEAT-015",
+    "FEAT-010",
+    "FEAT-016",
+    "FEAT-021"
+   ],
+   "affectedJourney": [
+    "S17-13",
+    "S17-14",
+    "S17-16",
+    "S17-24"
+   ],
+   "layer": [
+    "backend-api"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/creators/router.py",
+    "backend/app/domains/engagement/router.py",
+    "backend/app/domains/notifications/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 85,
+     "end": 94
+    },
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 292,
+     "end": 298
+    },
+    {
+     "path": "backend/app/domains/notifications/router.py",
+     "start": 80,
+     "end": 86
+    },
+    {
+     "path": "backend/app/domains/creators/router.py",
+     "start": 306,
+     "end": 312
+    }
+   ],
+   "symbol": [
+    "get_wishlist",
+    "my_footprints",
+    "list_notifications",
+    "referrals"
+   ],
+   "expectedBehaviour": "Following next_cursor returns the next page.",
+   "observedBehaviour": "TEST-1010 to TEST-1013: page 1 = 200 with next_cursor; page 2 = 500 internal_error. PostgreSQL error: 'operator does not exist: timestamp with time zone < character varying'. TEST-1014: the rewards ledger, whose cursor is an integer, pages correctly.",
+   "rootCause": "The cursor stores the timestamp with isoformat() and the query compares the column with that string (c['t']) without datetime.fromisoformat(), which local_awareness.py does. asyncpg binds it as varchar.",
+   "userImpact": "Users with more saved places than the page size (default 50), footprints (20), notifications (30) or referrals (30) cannot load the rest; wishlist sync of a long list fails.",
+   "technicalImpact": "Four list endpoints fail deterministically; no existing test follows their cursor.",
+   "dataIntegrityImpact": "No corruption. Offline sync can stay partial.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Parse cursor timestamps with datetime.fromisoformat and reject bad values with 400 invalid_cursor, in the four handlers.",
+   "alternativeResolution": "Shared cursor helper that types and validates each field.",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Follow next_cursor to the end for all four endpoints with more rows than limit",
+    "Wishlist `since` sync across two pages"
+   ],
+   "acceptanceCriteria": [
+    "Every page returns 200",
+    "Union of pages equals the full set with no duplicates"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": true,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1001",
+   "title": "GET /footprints fails permanently for a user once any visited destination is deactivated",
+   "affectedFeature": [
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-24"
+   ],
+   "layer": [
+    "backend-api",
+    "database"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/venues/upsert.py",
+    "backend/app/domains/engagement/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 62,
+     "end": 67
+    },
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 182,
+     "end": 182
+    },
+    {
+     "path": "backend/app/domains/discovery/venues/upsert.py",
+     "start": 378,
+     "end": 388
+    }
+   ],
+   "symbol": [
+    "_footprint_out",
+    "_summaries"
+   ],
+   "expectedBehaviour": "A user's history stays readable when the catalogue changes.",
+   "observedBehaviour": "TEST-1015: after setting the visited destination inactive, GET /footprints = 500 (KeyError on the destination id).",
+   "rootCause": "_summaries() only returns active destinations; _footprint_out() indexes sums[r.destination_id] without a fallback. The venue refresh marks removed or merged venues inactive and does not move their footprints.",
+   "userImpact": "My Footprints stops loading entirely. The Android profile footprint count depends on the same call (to confirm by Agent A).",
+   "technicalImpact": "POST/PATCH responses for such rows would fail the same way.",
+   "dataIntegrityImpact": "Footprints on merged venues stay attached to the inactive duplicate.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Return footprint destinations regardless of status (or a minimal archived summary) and re-point footprints and wishlist items to the surviving destination on merge.",
+   "alternativeResolution": "Filter out footprints whose destination is inactive (hides user content).",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "List footprints after deactivating one destination",
+    "Venue merge keeps user items visible"
+   ],
+   "acceptanceCriteria": [
+    "GET /footprints returns 200 with all entries"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1002",
+   "title": "With default live configuration no destination has a current crowd reading",
+   "affectedFeature": [
+    "FEAT-006",
+    "FEAT-012",
+    "FEAT-005"
+   ],
+   "affectedJourney": [
+    "S17-07",
+    "S17-08",
+    "S17-09",
+    "S17-10",
+    "S17-23"
+   ],
+   "layer": [
+    "backend-service",
+    "external-provider",
+    "infrastructure"
+   ],
+   "severity": "P1",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/core/config.py",
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/router.py",
+    "backend/app/domains/crowds/besttime/service.py",
+    "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+    "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/core/config.py",
+     "start": 79,
+     "end": 79
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 102,
+     "end": 102
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 107,
+     "end": 136
+    },
+    {
+     "path": "backend/app/domains/crowds/engine.py",
+     "start": 311,
+     "end": 360
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 191,
+     "end": 201
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 234,
+     "end": 245
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 470,
+     "end": 505
+    },
+    {
+     "path": "backend/app/domains/crowds/besttime/service.py",
+     "start": 70,
+     "end": 70
+    },
+    {
+     "path": "backend/app/domains/crowds/besttime/service.py",
+     "start": 1058,
+     "end": 1079
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 137,
+     "end": 138
+    },
+    {
+     "path": "android/core/data/src/main/kotlin/com/rova/core/data/crowd/CrowdRepositories.kt",
+     "start": 96,
+     "end": 102
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 155,
+     "end": 155
+    },
+    {
+     "path": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt",
+     "start": 179,
+     "end": 185
+    }
+   ],
+   "symbol": [
+    "Settings.besttime_enabled",
+    "Settings.legacy_coordinate_observations_enabled",
+    "Settings.presence_public_enabled",
+    "conditions_for",
+    "quiet_nearby",
+    "besttime.enrich",
+    "QUIET_NEARBY_CREDIT_CAP"
+   ],
+   "expectedBehaviour": "The launch proposition 'understand how crowded a destination is' has a configured data source with enough budget.",
+   "observedBehaviour": "The only producers of current readings are: BestTime (disabled by default, keys required, paid), authorized operator sources (none contracted, BLOCKERS B-12), and contributor aggregates (the coordinate route is disabled; venue presence never writes crowd_conditions and is not publicly shown). Explore, destination lists and the map read only caches (engine.py:333-335; repository test test_launch_explore_and_map_browsing_consume_zero_credits re-run in TEST-6000; TEST-6001: 0 provider calls). BestTime is called only for single-destination demand: the crowd sheet and typical week with fetch=demand (crowds/router.py:191-201, :234-245), and GET /quiet-nearby with destination_id and fetch=demand, which is the Android hero path on first load and on every refresh and retry (QuietNearbyViewModel.kt:155, :180, :184; CrowdRepositories.kt:96-99). That request looks up the origin and up to 3 alternatives, at most 12 credits per origin per local hour (crowds/router.py:470-505; besttime/service.py:70, :1058-1079; config.py:137-138). TEST-6001 (fake provider, uncached origin, alternatives unverified): 4 forecast_new calls, 8 credits reserved; a refresh in the same hour made 0 calls. Without a hero, Android sends lat/lon (CrowdRepositories.kt:101-102) and no lookup happens, even with fetch=demand (TEST-6001: 0 calls, every alternative 'unverified'), so alternatives stay unverified even with BestTime enabled. Default budget: 200 credits/month total, 1 credit per live check, 2 per new venue forecast.",
+   "rootCause": "Product and safety decisions (Sprint 2/3) left every producer off or budget-capped.",
+   "userImpact": "Users see 'unavailable' on nearly every destination; Quiet Nearby cannot say which places are quieter. Even with BestTime enabled, Quiet Nearby without a hero (the launch state, FINDING-3001) shows only unverified alternatives.",
+   "technicalImpact": "Honest 'unavailable' states work, so this is a capability gap and not wrong data.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Enabling BestTime at launch volume needs a larger paid budget; the 200-credit cap limits spend. The budget must cover Quiet Nearby hero lookups as well as destination opens: up to 12 credits per hero origin per local hour (FINDING-4000, FINDING-4001).",
+   "dependencies": [
+    "DEP-1005",
+    "FINDING-4000",
+    "FINDING-4001",
+    "FINDING-3001",
+    "TEST-6000",
+    "TEST-6001"
+   ],
+   "recommendedResolution": "Product owner decides the launch crowd source and budget (BestTime keys and limits, or an authorized source) before launch. Size a BestTime budget from expected destination opens (crowd sheet and typical week with fetch=demand) plus Quiet Nearby hero lookups (up to 12 credits per hero origin per local hour, refreshes in the same hour free; FINDING-4000, FINDING-4001). If a non-community hero fallback is adopted (FINDING-3001), every first Quiet Nearby open per origin and hour becomes a hero lookup, so include it in the sizing or load the fallback hero with fetch=cache until a budget is approved.",
+   "alternativeResolution": "Launch with crowd features clearly labelled unavailable outside a small curated set.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Staging run with a fake provider showing list/detail crowd states",
+    "Existing: tests/besttime/test_service.py::test_quiet_nearby_enrichment_is_bounded and ::test_quiet_nearby_hourly_cap_per_origin",
+    "Existing: tests/test_sprint4_regressions.py::test_launch_explore_and_map_browsing_consume_zero_credits"
+   ],
+   "acceptanceCriteria": [
+    "An approved source and budget exist",
+    "Stated share of launch-area destinations shows a reading or a labelled typical week"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    },
+    {
+     "round": 1,
+     "by": "R (acting for B)",
+     "change": "Replaced the incorrect 'lists only read caches' sentence with the Quiet Nearby lookup paths; budget recommendation now includes Quiet Nearby hero lookups; linked FINDING-4000, 4001, 3001; added TEST-6000/6001.",
+     "reason": "Phase 4 PARTIALLY ACCEPTED. The reviewer's statement was confirmed in source (crowds/router.py:470-505) and at runtime with the fake provider (TEST-6001) and by re-running 10 existing repository Quiet Nearby/zero-credit tests (TEST-6000, all passed). The core claim (no producer of current readings in the default live configuration) is unchanged.",
+     "reviewerVerdict": "PARTIALLY ACCEPTED",
+     "reviewerRequired": "B: replace 'Lists only read caches, so BestTime data appears only after someone opens a destination' with: Explore, destination lists and the map read only caches; GET /quiet-nearby with destination_id and fetch=demand (the Android hero path, on first load and every refresh) looks up the origin and up to 3 alternatives, at most 12 credits per origin per local hour (crowds/router.py:470-505); without a hero Android sends lat/lon and no lookup happens, so alternatives stay unverified even with BestTime enabled. Size the budget recommendation to include Quiet Nearby hero lookups. Link FINDING-4000, FINDING-4001 and FINDING-3001.",
+     "previous": {
+      "paths": [
+       "backend/app/core/config.py",
+       "backend/app/domains/crowds/engine.py"
+      ],
+      "lineNumbers": [
+       {
+        "path": "backend/app/core/config.py",
+        "start": 79,
+        "end": 79
+       },
+       {
+        "path": "backend/app/core/config.py",
+        "start": 102,
+        "end": 102
+       },
+       {
+        "path": "backend/app/core/config.py",
+        "start": 107,
+        "end": 136
+       },
+       {
+        "path": "backend/app/domains/crowds/engine.py",
+        "start": 311,
+        "end": 360
+       }
+      ],
+      "symbol": [
+       "Settings.besttime_enabled",
+       "Settings.legacy_coordinate_observations_enabled",
+       "Settings.presence_public_enabled",
+       "conditions_for"
+      ],
+      "observedBehaviour": "The only producers of current readings are: BestTime (disabled by default, keys required, paid), authorized operator sources (none contracted, BLOCKERS B-12), and contributor aggregates (the coordinate route is disabled; venue presence never writes crowd_conditions and is not publicly shown). Lists only read caches, so BestTime data appears only after someone opens a destination. Default budget: 200 credits/month total, 1 credit per live check, 2 per new venue forecast.",
+      "userImpact": "Users see 'unavailable' on nearly every destination; Quiet Nearby cannot say which places are quieter.",
+      "infraCostImpact": "Enabling BestTime at launch volume needs a larger paid budget; the 200-credit cap limits spend.",
+      "dependencies": [
+       "DEP-1005"
+      ],
+      "recommendedResolution": "Product owner decides the launch crowd source and budget (BestTime keys and limits, or an authorized source) before launch; size the budget from expected venue views.",
+      "regressionTests": [
+       "Staging run with a fake provider showing list/detail crowd states"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1003",
+   "title": "Plus crowd predictions are sold as a feature but cannot be produced in live",
+   "affectedFeature": [
+    "FEAT-006",
+    "FEAT-019"
+   ],
+   "affectedJourney": [
+    "S17-07",
+    "S17-09"
+   ],
+   "layer": [
+    "backend-service"
+   ],
+   "severity": "P1",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/billing/service.py",
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/router.py",
+    "backend/app/workers/tasks.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/workers/tasks.py",
+     "start": 52,
+     "end": 63
+    },
+    {
+     "path": "backend/app/domains/crowds/engine.py",
+     "start": 60,
+     "end": 104
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 76,
+     "end": 90
+    },
+    {
+     "path": "backend/app/domains/billing/service.py",
+     "start": 147,
+     "end": 147
+    }
+   ],
+   "symbol": [
+    "crowd_train",
+    "train_destination",
+    "ingest_observations",
+    "entitlements_view"
+   ],
+   "expectedBehaviour": "A paid feature can return data after a reasonable history period.",
+   "observedBehaviour": "Models train only on crowd_aggregates, written only from crowd_observations, written only by POST /crowds/observations, which is disabled by default (503). Entitlements return features.crowd_predictions=true; the captured Plus call returned unavailable/insufficient_history (TEST-1007). Demo mode produces predictions from simulated data.",
+   "rootCause": "Sprint 3 replaced coordinate observations with presence events, which do not feed the prediction pipeline.",
+   "userImpact": "Plus subscribers never receive the forecast they paid for.",
+   "technicalImpact": "Training job always finds no rows in live.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "DEP-1005"
+   ],
+   "recommendedResolution": "Product decision: remove crowd predictions from Plus entitlements and copy until a history source exists, or feed predictions from an approved source.",
+   "alternativeResolution": "Derive a clearly labelled 'typical week' from BestTime for Plus (already free via /crowds/typical-week).",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Entitlement feature list matches producible features in default live config"
+   ],
+   "acceptanceCriteria": [
+    "Plus copy and features list only capabilities that can return data"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1004",
+   "title": "Quiet Nearby calls a place 'verified_quieter' by comparing levels that are relative to each venue's own history",
+   "affectedFeature": [
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-06",
+    "S17-10"
+   ],
+   "layer": [
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/quiet.py",
+    "docs/backend/CROWD_METHODOLOGY.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/crowds/quiet.py",
+     "start": 87,
+     "end": 104
+    },
+    {
+     "path": "backend/app/domains/crowds/engine.py",
+     "start": 106,
+     "end": 157
+    },
+    {
+     "path": "docs/backend/CROWD_METHODOLOGY.md",
+     "start": 27,
+     "end": 29
+    }
+   ],
+   "symbol": [
+    "rank",
+    "aggregate_window"
+   ],
+   "expectedBehaviour": "A quieter claim compares comparable measures.",
+   "observedBehaviour": "TEST-1016: origin 'moderate' and alternative 'low', both rova_contributor_sample, returned verification=verified_quieter with text 'Low crowd now vs moderate at your selected place'. The engine defines that level as a percentile of the same venue's last 28 days. The code excludes only provider_live from cross-venue comparison.",
+   "rootCause": "The comparability rule treats contributor percentiles like absolute levels.",
+   "userImpact": "A busy venue at its own usual low could be recommended as quieter than a small venue at its own moderate.",
+   "technicalImpact": "Ranking and reason text overstate certainty. The existing test test_quiet_nearby_verified_and_unverified asserts this behaviour.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Treat rova_contributor_sample like provider_live: allow 'verified_low' only, never 'quieter than'. Not reachable by default in live today (FINDING-1002); becomes P0-class if that pipeline is enabled.",
+   "alternativeResolution": "Restrict comparisons to authorized_source count/capacity readings.",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Cross-venue comparison with contributor basis yields verified_low"
+   ],
+   "acceptanceCriteria": [
+    "No 'quieter' claim is made from venue-relative levels"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1005",
+   "title": "Crowd alerts are accepted but never fire from BestTime readings",
+   "affectedFeature": [
+    "FEAT-016",
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-07"
+   ],
+   "layer": [
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/crowds/engine.py",
+     "start": 488,
+     "end": 512
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 574,
+     "end": 614
+    }
+   ],
+   "symbol": [
+    "evaluate_alerts",
+    "create_alert"
+   ],
+   "expectedBehaviour": "A subscription fires when the published condition reaches the trigger level.",
+   "observedBehaviour": "TEST-1025: GET /crowds/conditions published level=low (basis provider_live) for the subscribed venue; evaluate_alerts created 0 alerts. With no other source configured, no alert can fire.",
+   "rootCause": "evaluate_alerts joins the crowd_conditions table only; BestTime readings live in the BestTime cache and are merged at read time.",
+   "userImpact": "Users opt in and wait for a notification that will not come.",
+   "technicalImpact": "Alert text also says 'based on recent ROVA contributor data' for any basis.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Polling BestTime for subscribed venues would cost credits.",
+   "dependencies": [
+    "FINDING-1002"
+   ],
+   "recommendedResolution": "Hide crowd alerts until a source that feeds them exists, or evaluate cached provider_live readings (no new calls) and say so in the UI.",
+   "alternativeResolution": "Keep the feature and refuse subscriptions for venues with no alert-capable source.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Alert fires from each published basis or subscription is refused"
+   ],
+   "acceptanceCriteria": [
+    "Every accepted subscription has a path to fire"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1006",
+   "title": "Opening hours imported from OpenStreetMap are published as 'verified'",
+   "affectedFeature": [
+    "FEAT-012",
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-07",
+    "S17-10"
+   ],
+   "layer": [
+    "backend-service",
+    "database"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/quiet.py",
+    "backend/app/domains/discovery/service.py",
+    "backend/app/domains/discovery/venues/upsert.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/venues/upsert.py",
+     "start": 211,
+     "end": 212
+    },
+    {
+     "path": "backend/app/domains/discovery/venues/upsert.py",
+     "start": 316,
+     "end": 320
+    },
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 224,
+     "end": 248
+    },
+    {
+     "path": "backend/app/domains/crowds/quiet.py",
+     "start": 83,
+     "end": 83
+    },
+    {
+     "path": "backend/app/domains/crowds/quiet.py",
+     "start": 144,
+     "end": 145
+    }
+   ],
+   "symbol": [
+    "_select",
+    "opening_hours",
+    "rank"
+   ],
+   "expectedBehaviour": "'verified' and 'Open now (verified hours)' are used only for hours someone checked.",
+   "observedBehaviour": "The venue pipeline sets hours_verified_at=now() for any parsed OSM opening_hours value; the API then returns status=verified, verified_at=import time, and Quiet Nearby uses it to exclude 'closed' places and to add 'Open now (verified hours)'.",
+   "rootCause": "Import time is written into the verification timestamp.",
+   "userImpact": "Users may trust unchecked community-mapped hours and travel to a closed place, or miss an open one.",
+   "technicalImpact": "The schema description of VenueInfo.opening_hours_raw says OSM hours are unverified, contradicting the status field.",
+   "dataIntegrityImpact": "Verification timestamp is not a verification.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Add a distinct status (e.g. 'listed') and source label for OSM hours; keep 'verified' for checked hours. This is a contract change to agree with Android.",
+   "alternativeResolution": "Keep the field but change the user-facing wording to 'Hours from OpenStreetMap'.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Pipeline import yields a non-verified status"
+   ],
+   "acceptanceCriteria": [
+    "No unchecked hours are labelled verified"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1007",
+   "title": "Footprint location verification ignores the venue boundary polygon",
+   "affectedFeature": [
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-14"
+   ],
+   "layer": [
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/engagement/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 249,
+     "end": 253
+    }
+   ],
+   "symbol": [
+    "create_footprint"
+   ],
+   "expectedBehaviour": "A visitor inside a mapped venue boundary is location-verified.",
+   "observedBehaviour": "TEST-1023: a fix inside the polygon but 600 m from the representative point returned location_verified=false.",
+   "rootCause": "Verification is distance to destinations.location <= geofence_radius_m (200 m, 400 m beaches/reserves) + accuracy.",
+   "userImpact": "Visitors to large parks, forts, beaches or reserves cannot share a community footprint from much of the site.",
+   "technicalImpact": "Presence uses polygons, footprints do not.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Verify against ST_DWithin(boundary, fix, accuracy) when a boundary exists, else the radius.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Check-in inside polygon far from centroid",
+    "Check-in outside polygon and radius"
+   ],
+   "acceptanceCriteria": [
+    "Inside-boundary fixes verify"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1008",
+   "title": "Approved user photos stay publicly downloadable after the footprint or tip is deleted or sharing is revoked",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-009",
+    "FEAT-017"
+   ],
+   "affectedJourney": [
+    "S17-14"
+   ],
+   "layer": [
+    "backend-api",
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/engagement/router.py",
+    "backend/app/domains/media/router.py",
+    "backend/app/domains/media/service.py",
+    "backend/app/domains/users/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/media/router.py",
+     "start": 74,
+     "end": 89
+    },
+    {
+     "path": "backend/app/domains/media/service.py",
+     "start": 109,
+     "end": 116
+    },
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 340,
+     "end": 358
+    },
+    {
+     "path": "backend/app/domains/users/service.py",
+     "start": 98,
+     "end": 112
+    }
+   ],
+   "symbol": [
+    "get_photo",
+    "photo_url",
+    "delete_footprint",
+    "set_consent"
+   ],
+   "expectedBehaviour": "Deleting or unsharing content removes public access to its photo.",
+   "observedBehaviour": "TEST-1027: after community_sharing was revoked and after the footprint was deleted, an anonymous GET /media/{id} returned 200 with Cache-Control public, max-age=86400.",
+   "rootCause": "Access depends only on the media row's moderation status; content deletion never touches the upload. Unattached uploads are never purged. Only account deletion removes files.",
+   "userImpact": "A photo the user withdrew remains retrievable by anyone holding its URL.",
+   "technicalImpact": "Orphan files accumulate.",
+   "dataIntegrityImpact": "Orphan media rows and files.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Unbounded storage growth over time.",
+   "dependencies": [],
+   "recommendedResolution": "On delete/unshare, remove or privatise the upload; make get_photo require a visible parent for anonymous callers; purge unattached uploads.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Anonymous fetch after delete/unshare returns 404",
+    "Replaced footprint photo is removed"
+   ],
+   "acceptanceCriteria": [
+    "Withdrawn photos are not publicly served"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1009",
+   "title": "Account data export omits reward orders (shipping addresses, book photos) and uploaded photos",
+   "affectedFeature": [
+    "FEAT-017"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/users/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/users/service.py",
+     "start": 136,
+     "end": 206
+    }
+   ],
+   "symbol": [
+    "export_user_data"
+   ],
+   "expectedBehaviour": "The export contains the personal data held for the user.",
+   "observedBehaviour": "TEST-1020: export keys are creator_applications, crowd_alerts, entitlements, footprints, local_awareness_reports, notification_preferences, notifications, points_ledger, profile, purchases, support_requests, wishlist. reward_orders, media uploads, votes, reactions, flags and support message bodies are absent.",
+   "rootCause": "export_user_data was not extended when rewards and media were added.",
+   "userImpact": "An incomplete answer to a data access request (DPDP/GDPR exposure to be judged by the owner).",
+   "technicalImpact": "NONE",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Add reward orders, media metadata with download links, votes, reactions, flags and support messages.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Export includes every table with a user foreign key"
+   ],
+   "acceptanceCriteria": [
+    "Export lists all user-linked data"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1010",
+   "title": "Anonymous callers can trigger paid BestTime requests and use up the shared credit budget",
+   "affectedFeature": [
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-07"
+   ],
+   "layer": [
+    "backend-api",
+    "external-provider"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/besttime/service.py",
+    "backend/app/domains/crowds/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 163,
+     "end": 204
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 234,
+     "end": 248
+    },
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 470,
+     "end": 510
+    },
+    {
+     "path": "backend/app/domains/crowds/besttime/service.py",
+     "start": 588,
+     "end": 601
+    }
+   ],
+   "symbol": [
+    "get_conditions",
+    "typical_week",
+    "quiet_nearby",
+    "_abuse_ok"
+   ],
+   "expectedBehaviour": "Spend is attributable and no single anonymous source can deny live data to everyone.",
+   "observedBehaviour": "TEST-1024: GET /crowds/conditions?fetch=demand without a token reached the (fake) provider's forecast_new. Limits: 30 triggers/h per IP (bypassable, FINDING-1011), global 50/day and 200/month.",
+   "rootCause": "Demand endpoints use optional authentication.",
+   "userImpact": "Once the budget is spent, real users get budget_limited until the next day or month.",
+   "technicalImpact": "Hard ledger cap prevents uncontrolled spend.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Bounded by the ledger (default 200 credits/month); an attacker can consume all of it.",
+   "dependencies": [
+    "FINDING-1011"
+   ],
+   "recommendedResolution": "Require a signed-in user for fetch=demand (or a much lower anonymous share) once a budget is set. Changes behaviour for signed-out users, so needs product approval.",
+   "alternativeResolution": "Keep anonymous access with a separate small anonymous budget bucket.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Anonymous demand cannot exceed its share"
+   ],
+   "acceptanceCriteria": [
+    "Signed-in users keep access after anonymous abuse"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1011",
+   "title": "Per-IP rate limits can be bypassed with a forged X-Forwarded-For header in the shipped container command",
+   "affectedFeature": [
+    "FEAT-003",
+    "FEAT-006",
+    "FEAT-018"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "infrastructure",
+    "backend-api"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/Dockerfile",
+    "backend/app/core/ratelimit.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/Dockerfile",
+     "start": 20,
+     "end": 20
+    },
+    {
+     "path": "backend/app/core/ratelimit.py",
+     "start": 80,
+     "end": 82
+    }
+   ],
+   "symbol": [
+    "client_ip",
+    "CMD"
+   ],
+   "expectedBehaviour": "The client address used for limits cannot be chosen by the client.",
+   "observedBehaviour": "CMD runs uvicorn --proxy-headers --forwarded-allow-ips=*. In uvicorn 0.58.0 (installed from uv.lock), '*' makes ProxyHeadersMiddleware take the first X-Forwarded-For entry, which the client controls. Behaviour not exercised against a running server.",
+   "rootCause": "Every peer is trusted as a proxy.",
+   "userImpact": "Abuse of sign-in, support and provider-trigger limits.",
+   "technicalImpact": "Limits for /auth/*, /support, /geofences, /crowds/presence reads and BestTime IP triggers are advisory.",
+   "dataIntegrityImpact": "Support table spam possible.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Raises provider and storage abuse risk.",
+   "dependencies": [
+    "DEP-1005"
+   ],
+   "recommendedResolution": "Set --forwarded-allow-ips to the real proxy addresses when hosting is chosen (B-07), or take the address the proxy appends.",
+   "alternativeResolution": "Enforce limits at the edge proxy.",
+   "recommendedOwner": "infrastructure",
+   "regressionTests": [
+    "Spoofed X-Forwarded-For does not change the limit key"
+   ],
+   "acceptanceCriteria": [
+    "Limit key equals the proxy-observed address"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1012",
+   "title": "Search pagination repeats results and can never return the nearest match",
+   "affectedFeature": [
+    "FEAT-008"
+   ],
+   "affectedJourney": [
+    "S17-11"
+   ],
+   "layer": [
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/discovery/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 481,
+     "end": 513
+    },
+    {
+     "path": "backend/app/domains/discovery/router.py",
+     "start": 364,
+     "end": 367
+    }
+   ],
+   "symbol": [
+    "search"
+   ],
+   "expectedBehaviour": "Pages partition one stable ranking.",
+   "observedBehaviour": "TEST-1018: 5 matching destinations, limit 2: the pages returned 5 rows with only 4 unique; the destination at the user's location (which should rank first) never appeared.",
+   "rootCause": "SQL takes the top offset+limit by trigram similarity only; prefix and proximity boosts are applied afterwards and the list is re-sliced, so later pages rank a different candidate set.",
+   "userImpact": "Duplicates in results; nearby places missing.",
+   "technicalImpact": "Ranking differs between pages.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Compute the full score in SQL and order/offset by it (or rank a fixed candidate window of 200 once and page inside it).",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Page through results with proximity boost and compare with a single large page"
+   ],
+   "acceptanceCriteria": [
+    "No duplicates or omissions across pages"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1013",
+   "title": "Malformed cursors cause HTTP 500, and 500 responses drop the X-ROVA-Mode and X-Request-Id headers",
+   "affectedFeature": [
+    "FEAT-008",
+    "FEAT-012",
+    "FEAT-010",
+    "FEAT-015"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "backend-api"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/core/errors.py",
+    "backend/app/core/middleware.py",
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/engagement/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/router.py",
+     "start": 241,
+     "end": 241
+    },
+    {
+     "path": "backend/app/domains/discovery/router.py",
+     "start": 365,
+     "end": 365
+    },
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 413,
+     "end": 413
+    },
+    {
+     "path": "backend/app/core/errors.py",
+     "start": 110,
+     "end": 112
+    },
+    {
+     "path": "backend/app/core/middleware.py",
+     "start": 72,
+     "end": 88
+    }
+   ],
+   "symbol": [
+    "decode_cursor",
+    "_unhandled",
+    "RequestContextMiddleware"
+   ],
+   "expectedBehaviour": "Invalid cursors give 400 invalid_cursor; every response carries the documented headers.",
+   "observedBehaviour": "TEST-1017: well-formed base64 JSON with wrong keys or types gave 500 on /search, /destinations, /footprints/community and /wishlist; a negative search offset gave 200. The 500 responses had neither header (the request_id is still in the body).",
+   "rootCause": "Cursor fields are read without validation; the catch-all exception handler runs outside the request middleware.",
+   "userImpact": "Only corrupted or hand-made cursors; a client that requires X-ROVA-Mode would mis-handle every 500.",
+   "technicalImpact": "Error noise.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-1000"
+   ],
+   "recommendedResolution": "Validate cursor fields centrally; add the headers in the 500 handler.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Fuzz cursors on all paginated routes"
+   ],
+   "acceptanceCriteria": [
+    "No 500 from cursor input",
+    "500 responses carry both headers"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1014",
+   "title": "Unknown references and explicit nulls produce HTTP 500 instead of a 4xx",
+   "affectedFeature": [
+    "FEAT-009",
+    "FEAT-012",
+    "FEAT-020"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "backend-api"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/admin/router.py",
+    "backend/app/domains/discovery/local_awareness.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/local_awareness.py",
+     "start": 249,
+     "end": 263
+    },
+    {
+     "path": "backend/app/domains/admin/router.py",
+     "start": 288,
+     "end": 310
+    },
+    {
+     "path": "backend/app/domains/admin/router.py",
+     "start": 447,
+     "end": 462
+    }
+   ],
+   "symbol": [
+    "create",
+    "update_destination",
+    "grant"
+   ],
+   "expectedBehaviour": "Invalid input is rejected with 404/422.",
+   "observedBehaviour": "TEST-1019: POST /local-awareness with an unknown destination_id = 500 (foreign key violation). TEST-1022: admin PATCH {is_hidden_gem:null} = 500 (not-null); grant for an unknown user_id = 500.",
+   "rootCause": "References are not checked before insert; optional fields accept null and are written through.",
+   "userImpact": "A tip posted from a stale destination fails with a generic error and the client may retry it.",
+   "technicalImpact": "Unhandled exceptions.",
+   "dataIntegrityImpact": "No bad rows stored.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Check destination/user existence and reject explicit null.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Unknown destination_id returns 404",
+    "Null admin flag returns 422"
+   ],
+   "acceptanceCriteria": [
+    "No 500 for these inputs"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1015",
+   "title": "No backend model for contributor, editorial or demonstration profiles with travel posts",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-014"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-15",
+    "S17-17",
+    "S17-23"
+   ],
+   "layer": [
+    "database",
+    "backend-api",
+    "content"
+   ],
+   "severity": "P1",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/engagement/models.py",
+    "backend/app/domains/engagement/schemas.py",
+    "backend/app/domains/users/models.py",
+    "backend/app/domains/users/schemas.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/users/models.py",
+     "start": 29,
+     "end": 43
+    },
+    {
+     "path": "backend/app/domains/users/schemas.py",
+     "start": 90,
+     "end": 105
+    },
+    {
+     "path": "backend/app/domains/engagement/models.py",
+     "start": 69,
+     "end": 69
+    },
+    {
+     "path": "backend/app/domains/engagement/schemas.py",
+     "start": 72,
+     "end": 86
+    }
+   ],
+   "symbol": [
+    "User",
+    "MeUpdate",
+    "Footprint",
+    "CommunityFootprint"
+   ],
+   "expectedBehaviour": "The planned initial population (about 100 profiles with posts and images, clearly labelled) can be represented truthfully.",
+   "observedBehaviour": "A user has only display_name. Accounts are created only by Google or demo sign-in. There is no username, avatar, bio, interests, profile type or public profile endpoint. Community content is the anonymous footprint: at most 100 characters of review (200 on edit), one photo, and the database requires location_verified=true for community visibility. No posts, captions beyond that, multiple images, comments, follows or likes exist. Local Awareness tips also require a location-verified signed-in author.",
+   "rootCause": "The approved design is anonymous, location-verified footprints (ROVA_UI), not social profiles.",
+   "userImpact": "The planned seeded community cannot be shown; seeded footprints would have to claim a verification that never happened.",
+   "technicalImpact": "Workflow 2 cannot import profiles and posts without schema and API work.",
+   "dataIntegrityImpact": "Forcing seed data into footprints would fabricate verified visits, which the brief forbids.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Product owner decides what initial content means: (a) editorial destination content (descriptions, licensed photos) without fake travellers, or (b) a labelled editorial/demo content type that is separate from verified footprints (new schema and API).",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Seeded content is labelled and never marked location_verified"
+   ],
+   "acceptanceCriteria": [
+    "A written decision; if (b), schema, API and labelling exist before seeding"
+   ],
+   "complexity": "L",
+   "blocksSeeding": true,
+   "blocksIntegration": "UNKNOWN",
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1016",
+   "title": "User photos are written to the API server's local disk even when object storage is configured",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-009"
+   ],
+   "affectedJourney": [
+    "S17-14",
+    "S17-24"
+   ],
+   "layer": [
+    "infrastructure",
+    "backend-service"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/core/config.py",
+    "backend/app/core/storage.py",
+    "backend/app/domains/media/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/media/service.py",
+     "start": 62,
+     "end": 90
+    },
+    {
+     "path": "backend/app/core/storage.py",
+     "start": 76,
+     "end": 81
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 172,
+     "end": 173
+    }
+   ],
+   "symbol": [
+    "store_upload",
+    "local_path"
+   ],
+   "expectedBehaviour": "Uploaded content survives redeploys and is visible from every API instance.",
+   "observedBehaviour": "store_upload always writes under ROVA_LOCAL_STORAGE_DIR (default ./var/storage); storage_backend=s3 is used only for map packages. BLOCKERS B-18 records that S3 for media is not built. No production deployment defines a persistent volume.",
+   "rootCause": "Media storage not yet built.",
+   "userImpact": "Photos can disappear after a redeploy or be missing on some instances.",
+   "technicalImpact": "Limits the API to one instance with a persistent disk.",
+   "dataIntegrityImpact": "Database rows can outlive files.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Disk or object storage cost depending on choice.",
+   "dependencies": [
+    "DEP-1007"
+   ],
+   "recommendedResolution": "Before launch either guarantee a persistent volume with backups (single instance) or add S3/R2 media storage.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "infrastructure",
+   "regressionTests": [
+    "Upload survives container replacement in staging"
+   ],
+   "acceptanceCriteria": [
+    "Documented durable storage for media"
+   ],
+   "complexity": "M",
+   "blocksSeeding": "UNKNOWN",
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1017",
+   "title": "Moderation, admin, support and ingestion have no operational path except direct SQL",
+   "affectedFeature": [
+    "FEAT-010",
+    "FEAT-009",
+    "FEAT-018",
+    "FEAT-006"
+   ],
+   "affectedJourney": [
+    "S17-14"
+   ],
+   "layer": [
+    "backend-api",
+    "infrastructure"
+   ],
+   "severity": "P2",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/core/config.py",
+    "backend/app/core/models.py",
+    "backend/app/domains/admin/router.py",
+    "backend/app/domains/support/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/admin/router.py",
+     "start": 1,
+     "end": 40
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 189,
+     "end": 189
+    },
+    {
+     "path": "backend/app/core/models.py",
+     "start": 94,
+     "end": 108
+    },
+    {
+     "path": "backend/app/domains/support/router.py",
+     "start": 55,
+     "end": 97
+    }
+   ],
+   "symbol": [
+    "admin router",
+    "media_auto_approve",
+    "ServiceApiKey"
+   ],
+   "expectedBehaviour": "Someone can approve photos, read support requests and issue keys on day one.",
+   "observedBehaviour": "Photos stay pending (invisible to others) until a reviewer calls the admin API; there is no admin UI. No code creates an admin role outside the demo seed, or a service key at all. Support requests are stored and no endpoint or job reads or emails them.",
+   "rootCause": "Internal API only; bootstrap tooling not written.",
+   "userImpact": "User photos never appear to others; support messages go unanswered.",
+   "technicalImpact": "Operations depend on manual database access.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Define the launch operating procedure: admin bootstrap command, moderation and support handling (script or small tool), key issuance.",
+   "alternativeResolution": "Documented SQL runbook.",
+   "recommendedOwner": "infrastructure",
+   "regressionTests": [
+    "Bootstrap an admin on an empty database and approve a photo"
+   ],
+   "acceptanceCriteria": [
+    "Named owner and documented procedure"
+   ],
+   "complexity": "M",
+   "blocksSeeding": "UNKNOWN",
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1018",
+   "title": "Production is not deployed or configured: sign-in, billing, push, secrets and disclosure version are open",
+   "affectedFeature": [
+    "FEAT-003",
+    "FEAT-019",
+    "FEAT-016",
+    "FEAT-004"
+   ],
+   "affectedJourney": [
+    "S17-01",
+    "S17-22"
+   ],
+   "layer": [
+    "infrastructure",
+    "external-provider"
+   ],
+   "severity": "P1",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "DOCUMENTATION ONLY",
+   "paths": [
+    "backend/app/core/config.py",
+    "docs/BLOCKERS.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "docs/BLOCKERS.md",
+     "start": 10,
+     "end": 16
+    },
+    {
+     "path": "docs/BLOCKERS.md",
+     "start": 27,
+     "end": 27
+    },
+    {
+     "path": "backend/app/core/config.py",
+     "start": 245,
+     "end": 296
+    }
+   ],
+   "symbol": [
+    "Settings.missing_dependencies"
+   ],
+   "expectedBehaviour": "Live has every configuration needed for core flows.",
+   "observedBehaviour": "BLOCKERS B-01 (Google client ID), B-02/B-03 (Play, Pub/Sub), B-04 (FCM), B-05 (secrets), B-06 (contacts), B-07 (hosting, object storage), B-13 (privacy text and disclosure version), B-31 (ODbL database URL) are open. Unconfigured dependencies return 503 *_not_configured by design (TEST-1000 covers this).",
+   "rootCause": "Owner actions not yet taken; deployment was out of scope by instruction.",
+   "userImpact": "In live no one can sign in, so saved places, footprints, alerts and Plus are unreachable.",
+   "technicalImpact": "No production environment exists to verify against.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "Hosting, storage and provider costs still to be approved.",
+   "dependencies": [
+    "DEP-1001",
+    "DEP-1002",
+    "DEP-1003",
+    "DEP-1004",
+    "DEP-1006"
+   ],
+   "recommendedResolution": "Owner resolves the listed blockers; verify with GET /internal/admin/diagnostics missing_configuration before launch.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "diagnostics.missing_configuration empty for launch features in staging"
+   ],
+   "acceptanceCriteria": [
+    "Sign-in, saved places and browsing work in a staging live-mode environment"
+   ],
+   "complexity": "L",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": true,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1019",
+   "title": "A retried token refresh after a lost response signs the user out",
+   "affectedFeature": [
+    "FEAT-003"
+   ],
+   "affectedJourney": [
+    "S17-21",
+    "S17-22"
+   ],
+   "layer": [
+    "backend-service",
+    "contract"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/auth/service.py",
+    "docs/backend/AUTHENTICATION.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/auth/service.py",
+     "start": 84,
+     "end": 108
+    },
+    {
+     "path": "docs/backend/AUTHENTICATION.md",
+     "start": 41,
+     "end": 49
+    }
+   ],
+   "symbol": [
+    "rotate_refresh"
+   ],
+   "expectedBehaviour": "A network interruption does not end the session.",
+   "observedBehaviour": "TEST-1021: the same refresh token sent twice: 200, then 401 refresh_token_reused; the new access token then gets 401 session_revoked. This is the documented single-use rotation.",
+   "rootCause": "Reuse detection has no grace window.",
+   "userImpact": "Forced re-sign-in on poor connectivity or concurrent refresh.",
+   "technicalImpact": "Android must serialise refresh calls.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Keep rotation; Android serialises refresh. Consider a short grace window returning the same successor token.",
+   "alternativeResolution": "Accept the behaviour and document it for Android.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Retry within the grace window keeps the session",
+    "Reuse after the window revokes"
+   ],
+   "acceptanceCriteria": [
+    "Decision recorded"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1020",
+   "title": "OpenAPI error responses do not match the implementation",
+   "affectedFeature": [
+    "FEAT-003",
+    "FEAT-010"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "contract",
+    "backend-api",
+    "docs"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/auth/router.py",
+    "contracts/openapi.yaml"
+   ],
+   "lineNumbers": [
+    {
+     "path": "contracts/openapi.yaml",
+     "start": 1,
+     "end": 1
+    },
+    {
+     "path": "backend/app/domains/auth/router.py",
+     "start": 14,
+     "end": 14
+    }
+   ],
+   "symbol": [
+    "responses=E"
+   ],
+   "expectedBehaviour": "Every status a route returns is documented with ErrorResponse.",
+   "observedBehaviour": "Six operations (auth/demo, auth/google, auth/refresh, creators/rewards/orders and two admin reward routes) declare FastAPI's HTTPValidationError for 422 while the server returns ErrorResponse. 400 invalid_cursor and several 404/409/503 codes are undeclared (TEST-1007 observed examples). 13 admin responses are untyped objects.",
+   "rootCause": "Route responses= maps are incomplete.",
+   "userImpact": "None directly.",
+   "technicalImpact": "Generated clients may mis-parse errors.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Complete responses= declarations and regenerate the contract.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "contract",
+   "regressionTests": [
+    "Schema test asserting no HTTPValidationError"
+   ],
+   "acceptanceCriteria": [
+    "Contract lists actual error statuses"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1021",
+   "title": "Footprint review limit differs between create (100) and update (200)",
+   "affectedFeature": [
+    "FEAT-010"
+   ],
+   "affectedJourney": [
+    "S17-14"
+   ],
+   "layer": [
+    "contract"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/engagement/schemas.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/engagement/schemas.py",
+     "start": 38,
+     "end": 38
+    },
+    {
+     "path": "backend/app/domains/engagement/schemas.py",
+     "start": 47,
+     "end": 47
+    }
+   ],
+   "symbol": [
+    "FootprintCreate",
+    "FootprintUpdate"
+   ],
+   "expectedBehaviour": "One length rule.",
+   "observedBehaviour": "FootprintCreate.review max_length=100; FootprintUpdate.review max_length=200; column is 200.",
+   "rootCause": "Schemas edited separately.",
+   "userImpact": "Text accepted on edit is rejected on create.",
+   "technicalImpact": "Client validation is ambiguous.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Agree one limit and apply it to both.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "contract",
+   "regressionTests": [
+    "Both reject the same length"
+   ],
+   "acceptanceCriteria": [
+    "Single limit in contract"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1022",
+   "title": "Authorized source readings with a visitor count but no capacity are accepted and never published",
+   "affectedFeature": [
+    "FEAT-006"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "backend-service"
+   ],
+   "severity": "P3",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/crowds/engine.py",
+    "backend/app/domains/crowds/router.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/crowds/router.py",
+     "start": 655,
+     "end": 660
+    },
+    {
+     "path": "backend/app/domains/crowds/engine.py",
+     "start": 171,
+     "end": 178
+    },
+    {
+     "path": "backend/app/domains/crowds/engine.py",
+     "start": 224,
+     "end": 240
+    }
+   ],
+   "symbol": [
+    "ingest_readings",
+    "_source_level",
+    "refresh_conditions"
+   ],
+   "expectedBehaviour": "A reading counted as accepted affects the published condition or is rejected.",
+   "observedBehaviour": "ingest_readings accepts visitor_count without capacity or level; _source_level returns None for it, so refresh_conditions ignores the reading.",
+   "rootCause": "Validation and publication rules differ.",
+   "userImpact": "Operator data silently missing.",
+   "technicalImpact": "Source believes data was published.",
+   "dataIntegrityImpact": "Stored but unused rows.",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Require capacity or level, or publish the count with an unknown level.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Count-only reading is rejected or published"
+   ],
+   "acceptanceCriteria": [
+    "Accepted count equals publishable readings"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": true,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1023",
+   "title": "Free Local Awareness cap is applied before the category filter with no truncation signal",
+   "affectedFeature": [
+    "FEAT-009"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "backend-api",
+    "contract"
+   ],
+   "severity": "P3",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/local_awareness.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/local_awareness.py",
+     "start": 176,
+     "end": 187
+    }
+   ],
+   "symbol": [
+    "feed"
+   ],
+   "expectedBehaviour": "The client can tell 'no tips' from 'more tips with Plus'.",
+   "observedBehaviour": "Free and anonymous callers get only the 5 newest area entries, then category filtering; the response has no flag or total, so a category can look empty while older tips exist. The cap itself is documented.",
+   "rootCause": "Intentional paywall without a response field.",
+   "userImpact": "Misleading empty state.",
+   "technicalImpact": "Client cannot show an accurate message.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Add a field such as limited_by_plan to the feed response.",
+   "alternativeResolution": "Android always labels the free feed as the latest 5.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Free feed exposes the limit"
+   ],
+   "acceptanceCriteria": [
+    "Empty category is distinguishable from a capped one"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1024",
+   "title": "'Refer a Friend' has no working path in live: codes exist only for approved creators and applications are refused",
+   "affectedFeature": [
+    "FEAT-021"
+   ],
+   "affectedJourney": [
+    "S17-16"
+   ],
+   "layer": [
+    "backend-api",
+    "content"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/creators/router.py",
+    "backend/app/domains/creators/service.py",
+    "docs/BLOCKERS.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/creators/router.py",
+     "start": 206,
+     "end": 210
+    },
+    {
+     "path": "backend/app/domains/creators/service.py",
+     "start": 170,
+     "end": 180
+    },
+    {
+     "path": "docs/BLOCKERS.md",
+     "start": 31,
+     "end": 31
+    }
+   ],
+   "symbol": [
+    "apply",
+    "attach_referral"
+   ],
+   "expectedBehaviour": "A user who opens Refer a Friend can get and share a code, or is told who can.",
+   "observedBehaviour": "Referral codes are issued only on creator approval. Until terms are published (B-17) POST /creators/applications returns 503 creator_terms_not_published (observed in TEST-1007), so no code can exist. There is no ordinary user-to-user referral.",
+   "rootCause": "Creator-only design plus unpublished terms.",
+   "userImpact": "Referral entry point leads nowhere.",
+   "technicalImpact": "Referral endpoints unused in live.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-5500"
+   ],
+   "recommendedResolution": "Publish terms, or hide the referral entry until then; clarify audience (CC-12).",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Live-mode application succeeds once terms are set"
+   ],
+   "acceptanceCriteria": [
+    "Entry point matches available behaviour"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    },
+    {
+     "round": 1,
+     "by": "R (acting for B)",
+     "change": "Added FINDING-5500 to dependencies (only change).",
+     "reason": "Required by the routed correction for FINDING-5500: the referral journey needs both published terms (this finding) and a verifiable paid purchase (FINDING-5500).",
+     "reviewerVerdict": "ACCEPTED",
+     "reviewerRequired": "NONE",
+     "previous": {
+      "dependencies": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1025",
+   "title": "Local Experiences: the audit brief lists it as launch proposition, the approved repository spec excludes it",
+   "affectedFeature": [
+    "FEAT-005"
+   ],
+   "affectedJourney": [
+    "S17-05"
+   ],
+   "layer": [
+    "docs",
+    "backend-api"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "DOCUMENTATION ONLY",
+   "paths": [
+    "ROVA_UI/KIRO_LOCAL.md",
+    "docs/BLOCKERS.md",
+    "docs/android/EXCLUDED_FEATURES_CHECKLIST.md"
+   ],
+   "lineNumbers": [
+    {
+     "path": "ROVA_UI/KIRO_LOCAL.md",
+     "start": 28,
+     "end": 31
+    },
+    {
+     "path": "docs/android/EXCLUDED_FEATURES_CHECKLIST.md",
+     "start": 5,
+     "end": 5
+    },
+    {
+     "path": "docs/BLOCKERS.md",
+     "start": 41,
+     "end": 41
+    }
+   ],
+   "symbol": [
+    "Explicit exclusions"
+   ],
+   "expectedBehaviour": "One agreed launch scope.",
+   "observedBehaviour": "No backend route, model or table for Local Experiences. ROVA_UI/KIRO_LOCAL.md forbids building, stubbing or creating APIs for it; Local Awareness replaces the card.",
+   "rootCause": "Scope documents disagree.",
+   "userImpact": "None if the repository decision stands.",
+   "technicalImpact": "NONE",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Product owner confirms Local Experiences is out of launch scope (and removes it from the launch proposition), or reverses the exclusion.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [],
+   "acceptanceCriteria": [
+    "Decision recorded"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "UNKNOWN"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1026",
+   "title": "Discovery API has no category list and search ignores alternative and local-language names",
+   "affectedFeature": [
+    "FEAT-008",
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-11",
+    "S17-12"
+   ],
+   "layer": [
+    "backend-api"
+   ],
+   "severity": "P3",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/discovery/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 481,
+     "end": 505
+    },
+    {
+     "path": "backend/app/domains/discovery/router.py",
+     "start": 214,
+     "end": 232
+    }
+   ],
+   "symbol": [
+    "search",
+    "list_destinations"
+   ],
+   "expectedBehaviour": "Clients can build category filters from the server and find venues by common names.",
+   "observedBehaviour": "GET /destinations filters by category code but no endpoint lists codes or labels. search() matches lower(name) only, not alt_names or localized_names that the catalogue stores.",
+   "rootCause": "Not implemented.",
+   "userImpact": "Hard-coded filter lists; some places cannot be found by the name users know.",
+   "technicalImpact": "Client duplicates server reference data.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Add GET /categories and include alternative names in search (indexed).",
+   "alternativeResolution": "Ship a pinned category list in Android.",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Search by an alt name",
+    "Category list matches table"
+   ],
+   "acceptanceCriteria": [
+    "Filters and search work from server data"
+   ],
+   "complexity": "M",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1027",
+   "title": "Some notification preferences have no producer and creator rejection sends no notification",
+   "affectedFeature": [
+    "FEAT-016",
+    "FEAT-021"
+   ],
+   "affectedJourney": [],
+   "layer": [
+    "backend-service"
+   ],
+   "severity": "P3",
+   "confidence": "HIGH CONFIDENCE",
+   "verificationStatus": "STATICALLY VERIFIED",
+   "paths": [
+    "backend/app/domains/creators/service.py",
+    "backend/app/domains/notifications/models.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/notifications/models.py",
+     "start": 56,
+     "end": 58
+    },
+    {
+     "path": "backend/app/domains/creators/service.py",
+     "start": 118,
+     "end": 148
+    }
+   ],
+   "symbol": [
+    "NotificationPreferences",
+    "reject"
+   ],
+   "expectedBehaviour": "Every toggle controls something.",
+   "observedBehaviour": "Only crowd_alert, creator_application (approval) and creator_reward notifications are created. community_activity and subscription_updates affect nothing.",
+   "rootCause": "Producers not implemented.",
+   "userImpact": "Toggles that do nothing.",
+   "technicalImpact": "NONE",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Hide the two toggles until producers exist.",
+   "alternativeResolution": "Implement the producers.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Each visible preference has a producing test"
+   ],
+   "acceptanceCriteria": [
+    "No inert toggles"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1028",
+   "title": "Wishlist returns saved entries with destination=null after a destination is deactivated",
+   "affectedFeature": [
+    "FEAT-015"
+   ],
+   "affectedJourney": [
+    "S17-13"
+   ],
+   "layer": [
+    "backend-api",
+    "contract"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/engagement/router.py",
+    "backend/app/domains/engagement/schemas.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/engagement/router.py",
+     "start": 97,
+     "end": 108
+    },
+    {
+     "path": "backend/app/domains/engagement/schemas.py",
+     "start": 17,
+     "end": 21
+    }
+   ],
+   "symbol": [
+    "get_wishlist",
+    "WishlistEntry"
+   ],
+   "expectedBehaviour": "destination is null only for tombstones, as documented.",
+   "observedBehaviour": "TEST-1015: saved=true, destination=null for the deactivated destination.",
+   "rootCause": "_summaries() drops inactive destinations.",
+   "userImpact": "Blank or missing card; a client assuming non-null may fail (Agent E to check).",
+   "technicalImpact": "Contract violation.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-1001"
+   ],
+   "recommendedResolution": "Fix together with FINDING-1001 (archived summary), or document the case.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "backend",
+   "regressionTests": [
+    "Wishlist after deactivation"
+   ],
+   "acceptanceCriteria": [
+    "Behaviour matches the contract"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": "UNKNOWN",
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-1029",
+   "title": "Destination distance fields do not mean distance from the user",
+   "affectedFeature": [
+    "FEAT-012"
+   ],
+   "affectedJourney": [
+    "S17-07"
+   ],
+   "layer": [
+    "contract",
+    "backend-api"
+   ],
+   "severity": "P3",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/discovery/router.py",
+    "backend/app/domains/discovery/schemas.py",
+    "backend/app/domains/discovery/service.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/discovery/router.py",
+     "start": 333,
+     "end": 344
+    },
+    {
+     "path": "backend/app/domains/discovery/service.py",
+     "start": 252,
+     "end": 317
+    },
+    {
+     "path": "backend/app/domains/discovery/schemas.py",
+     "start": 59,
+     "end": 59
+    }
+   ],
+   "symbol": [
+    "get_destination",
+    "destination_detail"
+   ],
+   "expectedBehaviour": "distance_m is from the supplied coordinate, or the client can tell otherwise.",
+   "observedBehaviour": "GET /destinations/{id} takes no coordinate: distance_m is null and related[].distance_m is measured from the viewed destination (TEST-1007 capture shows distance_m null on detail).",
+   "rootCause": "base_query is centred on the destination for related items.",
+   "userImpact": "A client showing related distance_m as 'x km away' from the user would be wrong.",
+   "technicalImpact": "Client must compute distance itself.",
+   "dataIntegrityImpact": "NONE",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [],
+   "recommendedResolution": "Document the meaning, or accept optional lat/lon on detail.",
+   "alternativeResolution": "NONE",
+   "recommendedOwner": "contract",
+   "regressionTests": [
+    "Contract test for distance semantics"
+   ],
+   "acceptanceCriteria": [
+    "Android labels distances correctly"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": false,
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "B",
+     "change": "created",
+     "reason": "Phase 1 backend audit"
+    }
+   ]
+  },
+  {
+   "id": "FINDING-5500",
+   "title": "Verified referrals cannot convert in live: conversion requires a verified paid Play purchase, which the live build cannot make",
+   "affectedFeature": [
+    "FEAT-2009",
+    "FEAT-021",
+    "FEAT-2017",
+    "FEAT-019"
+   ],
+   "affectedJourney": [
+    "JOURNEY-2016",
+    "S17-16"
+   ],
+   "layer": [
+    "backend-service",
+    "android-logic",
+    "external-provider"
+   ],
+   "severity": "P2",
+   "confidence": "CONFIRMED",
+   "verificationStatus": "RUNTIME VERIFIED",
+   "paths": [
+    "backend/app/domains/creators/service.py",
+    "backend/app/domains/billing/service.py",
+    "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+    "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md",
+    "backend/app/domains/billing/google_play.py",
+    "backend/tests/test_billing_creators.py"
+   ],
+   "lineNumbers": [
+    {
+     "path": "backend/app/domains/creators/service.py",
+     "start": 170,
+     "end": 227
+    },
+    {
+     "path": "backend/app/domains/billing/service.py",
+     "start": 397,
+     "end": 398
+    },
+    {
+     "path": "backend/app/domains/billing/service.py",
+     "start": 428,
+     "end": 429
+    },
+    {
+     "path": "backend/app/domains/billing/google_play.py",
+     "start": 155,
+     "end": 170
+    },
+    {
+     "path": "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+     "start": 33,
+     "end": 59
+    },
+    {
+     "path": "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md",
+     "start": 26,
+     "end": 28
+    },
+    {
+     "path": "backend/tests/test_billing_creators.py",
+     "start": 368,
+     "end": 415
+    }
+   ],
+   "symbol": [
+    "attach_referral",
+    "on_purchase_paid",
+    "LiveUnconfiguredBillingChannel",
+    "get_play_client",
+    "verify_purchase",
+    "reconcile_token"
+   ],
+   "expectedBehaviour": "Per the approved creator rules (ROVA_UI/KIRO_LOCAL.md:50) a creator earns 10 points per verified referral, and creators progress towards the 2,500-subscriber reward.",
+   "observedBehaviour": "A referral attribution is created in status 'joined' when a referred user applies a code before any paid purchase (attach_referral, creators/service.py:170-201). It becomes 'converted' and awards REFERRAL_POINTS only in on_purchase_paid, called from billing/service.py:398 and :429 after a verified paid purchase (creators/service.py:204-224). The live flavour binds LiveUnconfiguredBillingChannel, which returns NotConfigured for every query and purchase (LiveBindingsModule.kt:33-57, FINDING-507), and backend Play verification is unconfigured (B-02, FINDING-1018). So even after the code-entry screen of FINDING-2002 is built and terms are published (FINDING-1024), no referral can convert, no referral points can be earned, and the 2,500 threshold cannot move. Phase 5 evidence: on_purchase_paid is called only from verify_purchase (billing/service.py:397-398) and reconcile_token (:428-429); no other code sets a referral to 'converted'. get_play_client raises 503 billing_provider_not_configured when the Play package name or service account is missing, and the simulated 'demo' provider is refused outside demo mode (google_play.py:155-170). TEST-6003 (default live server configuration, synthetic accounts, terms published in the test database): the referred user's code was accepted (201, attribution 'joined'); POST /api/v1/billing/verify returned 503 billing_provider_not_configured; the creator saw joined 1, subscribed 0, points 0; the attribution stayed 'joined'. TEST-6000 re-ran the repository test test_referral_rules_points_and_reversal (passed): a trial does not convert, the first verified paid purchase converts once (10 points) and a refund reverses it. The Android live binding (LiveBindingsModule.kt:33-59) is static evidence.",
+   "rootCause": "Referral conversion is defined as a paid conversion, and paid conversion depends on Google Play Billing, which is not integrated in live.",
+   "userImpact": "Creators see a referral dashboard and a '10 ROVA Points per verified referral' promise that stays at 0 at launch. This adds no new user-visible symptom beyond FINDING-2002 (P1); it is recorded so the roadmap does not treat the FINDING-2002 fix as sufficient.",
+   "technicalImpact": "Roadmap dependency: the referral journey needs three fixes to work: code entry (FINDING-2002), published programme terms (FINDING-1024, B-17) and Play Billing (FINDING-507, B-02).",
+   "dataIntegrityImpact": "NONE (attributions stay 'joined'; nothing is miscounted).",
+   "performanceImpact": "NONE",
+   "infraCostImpact": "NONE",
+   "dependencies": [
+    "FINDING-2002",
+    "FINDING-1024",
+    "FINDING-507",
+    "FINDING-1018",
+    "FINDING-504",
+    "TEST-6000",
+    "TEST-6003"
+   ],
+   "recommendedResolution": "Sequence the referral work after or together with Play Billing. Until then, either hide referral points from creator surfaces or state that points are credited when a referred user's paid subscription is verified. Do not change the conversion rule without a product decision.",
+   "alternativeResolution": "Product owner redefines a verified referral (for example a verified sign-up) for launch. This is a business-rule change with fraud implications; it needs explicit approval.",
+   "recommendedOwner": "product-owner",
+   "regressionTests": [
+    "Existing: tests/test_billing_creators.py::test_referral_rules_points_and_reversal (an attribution stays 'joined' until a verified paid purchase, then converts once; a refund reverses it)",
+    "Android live: creator dashboard copy matches the billing state"
+   ],
+   "acceptanceCriteria": [
+    "The roadmap lists FINDING-507 as a prerequisite of FINDING-2002",
+    "No creator-facing copy promises points that cannot be earned in the shipped configuration"
+   ],
+   "complexity": "S",
+   "blocksSeeding": false,
+   "blocksIntegration": false,
+   "blocksLaunch": "UNKNOWN",
+   "tags": {
+    "crowd": false,
+    "hiddenGems": false,
+    "launchScope": "LAUNCH"
+   },
+   "revisionHistory": [
+    {
+     "round": 0,
+     "by": "J",
+     "change": "created",
+     "reason": "Missed by A, B and D: their referral findings cover code issuance and entry but not the paid-conversion dependency."
+    },
+    {
+     "round": 1,
+     "by": "R (acting for B)",
+     "change": "Recorded in BACKEND_FINDINGS.json with J's ID. Kept separate from FINDING-1024. Confirmed against creators/service.py and billing/service.py and at runtime (TEST-6003, TEST-6000); confidence HIGH CONFIDENCE -> CONFIRMED, verification STATICALLY VERIFIED -> RUNTIME VERIFIED (backend; Android live binding static); line ranges corrected; added to FINDING-1024 dependencies.",
+     "reason": "Phase 4 MISSED finding routed to B. Kept separate from FINDING-1024 because the root cause and the fix differ: 1024 is code issuance (no creators until the B-17 terms are published), 5500 is conversion (a referral converts only in on_purchase_paid after a verified paid Play purchase, B-02). Fixing either leaves the other.",
+     "reviewerVerdict": "MISSED",
+     "reviewerRequired": "B: confirm against creators/service.py and billing/service.py, record it in BACKEND_FINDINGS.json (keep the ID) or state why it belongs in FINDING-1024, and add it to the dependencies of FINDING-1024.",
+     "previous": {
+      "confidence": "HIGH CONFIDENCE",
+      "verificationStatus": "STATICALLY VERIFIED",
+      "paths": [
+       "backend/app/domains/creators/service.py",
+       "backend/app/domains/billing/service.py",
+       "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+       "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md"
+      ],
+      "lineNumbers": [
+       {
+        "path": "backend/app/domains/creators/service.py",
+        "start": 170,
+        "end": 224
+       },
+       {
+        "path": "backend/app/domains/billing/service.py",
+        "start": 398,
+        "end": 398
+       },
+       {
+        "path": "backend/app/domains/billing/service.py",
+        "start": 429,
+        "end": 429
+       },
+       {
+        "path": "android/app/src/live/kotlin/com/rova/app/live/LiveBindingsModule.kt",
+        "start": 33,
+        "end": 57
+       },
+       {
+        "path": "docs/CREATOR_PROGRAMME_TERMS_DRAFT.md",
+        "start": 26,
+        "end": 28
+       }
+      ],
+      "symbol": [
+       "attach_referral",
+       "on_purchase_paid",
+       "LiveUnconfiguredBillingChannel"
+      ],
+      "observedBehaviour": "A referral attribution is created in status 'joined' when a referred user applies a code before any paid purchase (attach_referral, creators/service.py:170-201). It becomes 'converted' and awards REFERRAL_POINTS only in on_purchase_paid, called from billing/service.py:398 and :429 after a verified paid purchase (creators/service.py:204-224). The live flavour binds LiveUnconfiguredBillingChannel, which returns NotConfigured for every query and purchase (LiveBindingsModule.kt:33-57, FINDING-507), and backend Play verification is unconfigured (B-02, FINDING-1018). So even after the code-entry screen of FINDING-2002 is built and terms are published (FINDING-1024), no referral can convert, no referral points can be earned, and the 2,500 threshold cannot move. Static analysis only; not run.",
+      "dependencies": [
+       "FINDING-2002",
+       "FINDING-1024",
+       "FINDING-507",
+       "FINDING-1018",
+       "FINDING-504"
+      ],
+      "regressionTests": [
+       "Backend: an attribution stays 'joined' until a verified paid purchase, then converts once (existing creator tests)",
+       "Android live: creator dashboard copy matches the billing state"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

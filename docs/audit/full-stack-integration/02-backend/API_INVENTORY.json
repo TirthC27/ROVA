@@ -1,0 +1,7613 @@
+{
+ "agent": "B",
+ "snapshotSha": "21b66d148f5c474e3d59be78e90ea65ceed542bf",
+ "summary": {
+  "applicationRoutes": 115,
+  "openApiOperations": 113,
+  "frameworkRoutes": 3,
+  "byClassification": {
+   "implemented+registered": 73,
+   "dev-only": 1,
+   "deprecated": 1,
+   "static-response-by-default": 1,
+   "depends-on-unavailable-service": 3,
+   "internal": 4,
+   "admin": 32
+  },
+  "byAuthentication": {
+   "none": 19,
+   "bearer required": 85,
+   "bearer optional": 10,
+   "X-Service-Key": 1
+  },
+  "adminOrReviewer": 32,
+  "implementedButUnregistered": 0,
+  "contractVersion": "0.11.0",
+  "runtimeExercised": 115
+ },
+ "endpoints": [
+  {
+   "id": "API-1000",
+   "method": "GET",
+   "path": "/api/v1/environment",
+   "operationId": "getEnvironment",
+   "featureId": "FEAT-001",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/auth/demo.py",
+    "start": 56,
+    "end": 77
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "EnvironmentInfo",
+   "documentedErrorStatuses": [],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Reports mode, contract version and demo accounts.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1001",
+   "method": "POST",
+   "path": "/api/v1/auth/demo",
+   "operationId": "signInDemo",
+   "featureId": "FEAT-003",
+   "classification": "dev-only",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/auth/demo.py",
+    "start": 80,
+    "end": 99
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "DemoSignInRequest"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "SignInResponse",
+   "documentedErrorStatuses": [
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404 demo_mode_disabled",
+    "404 not_found",
+    "429 rate_limited"
+   ],
+   "dbDependencies": [
+    "auth_identities",
+    "auth_sessions",
+    "refresh_tokens"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "30/60s per IP",
+   "sideEffects": "creates session",
+   "notes": "Demo mode only; 404 in live.",
+   "observedStatuses": [
+    404
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1002",
+   "method": "POST",
+   "path": "/api/v1/auth/google",
+   "operationId": "signInWithGoogle",
+   "featureId": "FEAT-003",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/auth/router.py",
+    "start": 17,
+    "end": 34
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "GoogleSignInRequest"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "SignInResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401 invalid_id_token/id_token_expired/id_token_replayed",
+    "429 rate_limited",
+    "503 google_sign_in_not_configured",
+    "503 identity_provider_unavailable",
+    "503 session_signing_not_configured"
+   ],
+   "dbDependencies": [
+    "used_id_tokens",
+    "users",
+    "auth_identities",
+    "user_preferences",
+    "auth_sessions"
+   ],
+   "externalProviders": [
+    "Google JWKS"
+   ],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "20/60s per IP",
+   "sideEffects": "consumes ID token; creates user on first sign-in; creates session",
+   "notes": "",
+   "observedStatuses": [
+    200,
+    401
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1003",
+   "method": "POST",
+   "path": "/api/v1/auth/refresh",
+   "operationId": "refreshSession",
+   "featureId": "FEAT-003",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/auth/router.py",
+    "start": 37,
+    "end": 48
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "RefreshRequest"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "TokenPair",
+   "documentedErrorStatuses": [
+    "401",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401 invalid_refresh_token/session_revoked/refresh_token_reused/account_suspended",
+    "429 rate_limited"
+   ],
+   "dbDependencies": [
+    "refresh_tokens",
+    "auth_sessions",
+    "users",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "60/60s per IP",
+   "sideEffects": "rotates refresh token; reuse revokes the session",
+   "notes": "FINDING-1019.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1004",
+   "method": "POST",
+   "path": "/api/v1/auth/logout",
+   "operationId": "logout",
+   "featureId": "FEAT-017",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/auth/router.py",
+    "start": 51,
+    "end": 55
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401"
+   ],
+   "dbDependencies": [
+    "auth_sessions",
+    "push_tokens"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "revokes session; invalidates push token",
+   "notes": "",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1005",
+   "method": "GET",
+   "path": "/api/v1/me",
+   "operationId": "getMe",
+   "featureId": "FEAT-014",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/users/router.py",
+    "start": 32,
+    "end": 36
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Me",
+   "documentedErrorStatuses": [
+    "401",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403 account_suspended"
+   ],
+   "dbDependencies": [
+    "users",
+    "auth_identities",
+    "user_roles",
+    "user_preferences",
+    "user_consents",
+    "creators"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "creates preferences row if missing",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1006",
+   "method": "PATCH",
+   "path": "/api/v1/me",
+   "operationId": "updateMe",
+   "featureId": "FEAT-014",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/users/router.py",
+    "start": 39,
+    "end": 56
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "MeUpdate"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Me",
+   "documentedErrorStatuses": [
+    "401",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401"
+   ],
+   "dbDependencies": [
+    "users"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "updates display_name / onboarding_completed_at only",
+   "notes": "No avatar, bio or username fields (FINDING-1015).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1007",
+   "method": "GET",
+   "path": "/api/v1/me/preferences",
+   "operationId": "getPreferences",
+   "featureId": "FEAT-017",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/users/router.py",
+    "start": 59,
+    "end": 63
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Preferences",
+   "documentedErrorStatuses": [
+    "401",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401"
+   ],
+   "dbDependencies": [
+    "user_preferences"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "creates row if missing",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1008",
+   "method": "PATCH",
+   "path": "/api/v1/me/preferences",
+   "operationId": "updatePreferences",
+   "featureId": "FEAT-017",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/users/router.py",
+    "start": 66,
+    "end": 80
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "PreferencesUpdate"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Preferences",
+   "documentedErrorStatuses": [
+    "401",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401"
+   ],
+   "dbDependencies": [
+    "user_preferences"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "updates theme/appearance/locale/unit",
+   "notes": "locale and distance_unit are stored only; the server always returns metres.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1009",
+   "method": "PUT",
+   "path": "/api/v1/me/consents/{purpose}",
+   "operationId": "setConsent",
+   "featureId": "FEAT-017",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/users/router.py",
+    "start": 83,
+    "end": 102
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "purpose",
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "enum": [
+      "community_sharing",
+      "crowd_alerts",
+      "push_notifications"
+     ],
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "ConsentUpdate"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Me",
+   "documentedErrorStatuses": [
+    "401",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401"
+   ],
+   "dbDependencies": [
+    "user_consents",
+    "footprints",
+    "local_awareness_reports",
+    "crowd_alert_subscriptions",
+    "notification_preferences",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "revocation: footprints private, tips removed, alerts deleted, push disabled",
+   "notes": "Uploaded photos stay publicly served (FINDING-1008).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1010",
+   "method": "GET",
+   "path": "/api/v1/me/export",
+   "operationId": "exportMyData",
+   "featureId": "FEAT-017",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/users/router.py",
+    "start": 105,
+    "end": 113
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "DataExport",
+   "documentedErrorStatuses": [
+    "401",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401"
+   ],
+   "dbDependencies": [
+    "all user tables"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Omits reward orders and uploads (FINDING-1009).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1011",
+   "method": "POST",
+   "path": "/api/v1/me/delete",
+   "operationId": "deleteAccount",
+   "featureId": "FEAT-017",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/users/router.py",
+    "start": 123,
+    "end": 139
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "DeleteAccountRequest"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "DeleteAccountResult",
+   "documentedErrorStatuses": [
+    "401",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401"
+   ],
+   "dbDependencies": [
+    "users (cascade)",
+    "venue_presence",
+    "presence_events",
+    "crowd_observations",
+    "media_uploads",
+    "local files"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "hard delete; removes photo files",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1012",
+   "method": "GET",
+   "path": "/api/v1/me/location-authorization",
+   "operationId": "getLocationAuthorization",
+   "featureId": "FEAT-004",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/users/router.py",
+    "start": 142,
+    "end": 150
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "LocationAuthorization",
+   "documentedErrorStatuses": [
+    "401",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401"
+   ],
+   "dbDependencies": [
+    "user_consents"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1013",
+   "method": "PUT",
+   "path": "/api/v1/me/location-authorization",
+   "operationId": "setLocationAuthorization",
+   "featureId": "FEAT-004",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/users/router.py",
+    "start": 153,
+    "end": 177
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "LocationAuthorizationUpdate"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "LocationAuthorization",
+   "documentedErrorStatuses": [
+    "401",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "422 disclosure_version_outdated",
+    "503 location_disclosure_not_configured"
+   ],
+   "dbDependencies": [
+    "user_consents",
+    "audit_events",
+    "crowd_observations",
+    "venue_presence",
+    "presence_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "grant/revoke; revocation purges observations and presence",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1014",
+   "method": "GET",
+   "path": "/api/v1/explore",
+   "operationId": "getExplore",
+   "featureId": "FEAT-005",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/router.py",
+    "start": 70,
+    "end": 157
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer optional",
+   "authorization": "public (token personalises)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "lat",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 90,
+      "minimum": -90
+     }
+    },
+    {
+     "name": "lon",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 180,
+      "minimum": -180
+     }
+    },
+    {
+     "name": "place_id",
+     "in": "query",
+     "required": false,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "radius_m",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 25000,
+     "constraints": {
+      "maximum": 50000,
+      "minimum": 50
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 20,
+     "constraints": {
+      "maximum": 50,
+      "minimum": 1
+     }
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "ExploreResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404 place not found",
+    "422 location_required"
+   ],
+   "dbDependencies": [
+    "destinations",
+    "places",
+    "wishlist_items",
+    "footprints",
+    "destination_photos",
+    "data_sources",
+    "crowd_conditions",
+    "besttime_venue_mappings",
+    "besttime_venues",
+    "user_preferences",
+    "entitlements"
+   ],
+   "externalProviders": [],
+   "cache": "freshness.max_age_seconds=300 (client-side)",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "creates preferences row for signed-in callers",
+   "notes": "Sections capped at `limit`; no pagination; nearest 200 rows considered.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1015",
+   "method": "GET",
+   "path": "/api/v1/explore/hidden-gems",
+   "operationId": "getHiddenGems",
+   "featureId": "FEAT-011",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/router.py",
+    "start": 160,
+    "end": 181
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "Plus entitlement",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "lat",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 90,
+      "minimum": -90
+     }
+    },
+    {
+     "name": "lon",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 180,
+      "minimum": -180
+     }
+    },
+    {
+     "name": "radius_m",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 50000,
+     "constraints": {
+      "maximum": 50000,
+      "minimum": 50
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 20,
+     "constraints": {
+      "maximum": 50,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "DestinationPage",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 plus_required",
+    "422 location_required",
+    "500 on malformed cursor"
+   ],
+   "dbDependencies": [
+    "destinations",
+    "destination_photos",
+    "crowd_conditions"
+   ],
+   "externalProviders": [],
+   "cache": "max_age 300",
+   "pagination": "cursor (base64 JSON); distance+id",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Hidden Gems: under development (deferred).",
+   "observedStatuses": [
+    200,
+    403
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1016",
+   "method": "GET",
+   "path": "/api/v1/destinations",
+   "operationId": "listDestinations",
+   "featureId": "FEAT-012",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/router.py",
+    "start": 199,
+    "end": 254
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [
+    {
+     "name": "lat",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 90,
+      "minimum": -90
+     }
+    },
+    {
+     "name": "lon",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 180,
+      "minimum": -180
+     }
+    },
+    {
+     "name": "radius_m",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 10000,
+     "constraints": {
+      "maximum": 50000,
+      "minimum": 50
+     }
+    },
+    {
+     "name": "category",
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "bbox",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 20,
+     "constraints": {
+      "maximum": 50,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "DestinationPage",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "400 invalid_cursor",
+    "422 location_required/validation_failed",
+    "500 on non-numeric cursor"
+   ],
+   "dbDependencies": [
+    "destinations",
+    "destination_categories",
+    "destination_photos",
+    "places",
+    "crowd_conditions",
+    "besttime_*"
+   ],
+   "externalProviders": [],
+   "cache": "max_age 300",
+   "pagination": "cursor (base64 JSON); distance+id",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Point or bbox (<=4 deg2) mode; category filter; no other sort.",
+   "observedStatuses": [
+    200,
+    422
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1017",
+   "method": "GET",
+   "path": "/api/v1/geofences",
+   "operationId": "getGeofenceCell",
+   "featureId": "FEAT-006",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/router.py",
+    "start": 265,
+    "end": 309
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [
+    "if-none-match"
+   ],
+   "params": [
+    {
+     "name": "cell",
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "pattern": "^g1:(0|[1-9]\\d{0,2}|1[0-7]\\d{2}):(0|[1-9]\\d{0,2}|[12]\\d{3}|3[0-5]\\d{2})$"
+     }
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "GeofenceCellResponse (pre-serialized bytes)",
+   "documentedErrorStatuses": [
+    "304",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "422",
+    "429 rate_limited"
+   ],
+   "dbDependencies": [
+    "destinations",
+    "data_sources"
+   ],
+   "externalProviders": [],
+   "cache": "ETag + Cache-Control public max-age=86400; in-process 32 MB cell cache",
+   "pagination": "none",
+   "rateLimit": "600/h per IP",
+   "sideEffects": "none",
+   "notes": "Returns 304 on If-None-Match; gzip.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1018",
+   "method": "GET",
+   "path": "/api/v1/destinations/{destination_id}/boundary",
+   "operationId": "getDestinationBoundary",
+   "featureId": "FEAT-012",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/router.py",
+    "start": 312,
+    "end": 330
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "detail",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": [
+      "simplified",
+      "full"
+     ],
+     "default": "simplified",
+     "constraints": {}
+    },
+    {
+     "name": "tolerance_m",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": 5.0,
+     "constraints": {
+      "maximum": 1000,
+      "minimum": 0.5
+     }
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "DestinationBoundary",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "destinations",
+    "data_sources"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "detail=full returns unbounded geometry.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1019",
+   "method": "GET",
+   "path": "/api/v1/destinations/{destination_id}",
+   "operationId": "getDestination",
+   "featureId": "FEAT-012",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/router.py",
+    "start": 333,
+    "end": 344
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer optional",
+   "authorization": "public (token personalises)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "DestinationDetail",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "destinations",
+    "destination_photos",
+    "destination_osm_refs",
+    "destination_categories",
+    "wishlist_items",
+    "crowd_conditions",
+    "besttime_*",
+    "data_sources"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "distance_m always null; related[].distance_m is from this destination (FINDING-1029).",
+   "observedStatuses": [
+    200,
+    404
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1020",
+   "method": "GET",
+   "path": "/api/v1/search",
+   "operationId": "search",
+   "featureId": "FEAT-008",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/router.py",
+    "start": 347,
+    "end": 398
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [
+    {
+     "name": "q",
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maxLength": 80,
+      "minLength": 2
+     }
+    },
+    {
+     "name": "lat",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 90,
+      "minimum": -90
+     }
+    },
+    {
+     "name": "lon",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 180,
+      "minimum": -180
+     }
+    },
+    {
+     "name": "type",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": [
+      "all",
+      "place",
+      "destination"
+     ],
+     "default": "all",
+     "constraints": {}
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 20,
+     "constraints": {
+      "maximum": 50,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "SearchResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "400 invalid_cursor (>200)",
+    "422 validation_failed",
+    "500 on cursor without 'o'"
+   ],
+   "dbDependencies": [
+    "places",
+    "destinations (pg_trgm)"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "cursor (base64 JSON); offset (max 200)",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Pages can repeat/skip results (FINDING-1012).",
+   "observedStatuses": [
+    200,
+    422
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1021",
+   "method": "GET",
+   "path": "/api/v1/local-awareness",
+   "operationId": "getLocalAwareness",
+   "featureId": "FEAT-009",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "start": 127,
+    "end": 218
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer optional",
+   "authorization": "public (token personalises)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "place_id",
+     "in": "query",
+     "required": false,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "lat",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 90,
+      "minimum": -90
+     }
+    },
+    {
+     "name": "lon",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 180,
+      "minimum": -180
+     }
+    },
+    {
+     "name": "radius_m",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 25000,
+     "constraints": {
+      "maximum": 50000,
+      "minimum": 500
+     }
+    },
+    {
+     "name": "category",
+     "in": "query",
+     "required": false,
+     "type": "array<string>",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 20,
+     "constraints": {
+      "maximum": 50,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "LocalAwarenessFeed",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404 place",
+    "422 unknown_category/location_required/invalid_cursor"
+   ],
+   "dbDependencies": [
+    "local_awareness_reports",
+    "local_awareness_categories",
+    "places",
+    "media_uploads",
+    "entitlements"
+   ],
+   "externalProviders": [],
+   "cache": "max_age 120",
+   "pagination": "cursor (base64 JSON); created_at+id",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Free callers: 5 newest in area, before category filter.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1022",
+   "method": "POST",
+   "path": "/api/v1/local-awareness",
+   "operationId": "createLocalAwarenessReport",
+   "featureId": "FEAT-009",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "start": 221,
+    "end": 280
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization",
+    "Idempotency-Key"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "LocalAwarenessCreate"
+   },
+   "successStatus": [
+    "201"
+   ],
+   "successSchema": "LocalAwarenessItem",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 consent_required",
+    "404 place/photo",
+    "422 location_not_verified/unknown_category/photo_*",
+    "409 idempotency_in_progress",
+    "429 rate_limited",
+    "500 unknown destination_id (FINDING-1014)"
+   ],
+   "dbDependencies": [
+    "local_awareness_reports",
+    "user_consents",
+    "media_uploads",
+    "places",
+    "idempotency_keys"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "10/day per user",
+   "sideEffects": "creates tip (30-day validity)",
+   "notes": "Idempotency-Key supported.",
+   "observedStatuses": [
+    201
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1023",
+   "method": "PUT",
+   "path": "/api/v1/local-awareness/{report_id}/vote",
+   "operationId": "voteLocalAwareness",
+   "featureId": "FEAT-009",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "start": 300,
+    "end": 319
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "report_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "VoteRequest"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "LocalAwarenessVotes",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 cannot_vote_own",
+    "404"
+   ],
+   "dbDependencies": [
+    "local_awareness_votes",
+    "local_awareness_reports"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "updates vote counts",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1024",
+   "method": "DELETE",
+   "path": "/api/v1/local-awareness/{report_id}/vote",
+   "operationId": "unvoteLocalAwareness",
+   "featureId": "FEAT-009",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "start": 322,
+    "end": 339
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "report_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "LocalAwarenessVotes",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 cannot_vote_own",
+    "404"
+   ],
+   "dbDependencies": [
+    "local_awareness_votes",
+    "local_awareness_reports"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "updates vote counts",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1025",
+   "method": "POST",
+   "path": "/api/v1/local-awareness/{report_id}/flags",
+   "operationId": "flagLocalAwareness",
+   "featureId": "FEAT-009",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "start": 342,
+    "end": 364
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "report_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "FlagRequest"
+   },
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "local_awareness_flags",
+    "local_awareness_reports",
+    "media_uploads"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "3 flags hide; photo flag hides photo",
+   "notes": "",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1026",
+   "method": "DELETE",
+   "path": "/api/v1/local-awareness/{report_id}",
+   "operationId": "deleteLocalAwarenessReport",
+   "featureId": "FEAT-009",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/discovery/local_awareness.py",
+    "start": 367,
+    "end": 376
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "report_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "local_awareness_reports"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "deletes own tip",
+   "notes": "Attached photo row and public URL remain (FINDING-1008).",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1027",
+   "method": "POST",
+   "path": "/api/v1/crowds/observations",
+   "operationId": "submitCrowdObservations",
+   "featureId": "FEAT-006",
+   "classification": "deprecated",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": true,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 68,
+    "end": 91
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "ObservationBatch"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "ObservationResult",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 location_authorization_required",
+    "429",
+    "503 coordinate_observations_not_configured"
+   ],
+   "dbDependencies": [
+    "crowd_observations"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "60/h per user",
+   "sideEffects": "stores hashed window records",
+   "notes": "Disabled by default.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1028",
+   "method": "POST",
+   "path": "/api/v1/crowds/presence",
+   "operationId": "submitPresenceEvent",
+   "featureId": "FEAT-006",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 94,
+    "end": 113
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "PresenceEventIn"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "PresenceEventResult",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 location_authorization_required/age_confirmation_required",
+    "404",
+    "409 boundary_version_mismatch",
+    "422 venue_not_eligible/observation_time_invalid",
+    "429",
+    "503 crowd_contributions_not_configured"
+   ],
+   "dbDependencies": [
+    "venue_presence",
+    "presence_events",
+    "destinations",
+    "user_consents"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "30/h per user",
+   "sideEffects": "upserts one presence record",
+   "notes": "Never feeds crowd_conditions.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1029",
+   "method": "GET",
+   "path": "/api/v1/crowds/presence",
+   "operationId": "getCommunityPresence",
+   "featureId": "FEAT-006",
+   "classification": "static-response-by-default",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 116,
+    "end": 128
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "query",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "CommunityPresence",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "429"
+   ],
+   "dbDependencies": [
+    "venue_presence"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "120/h per IP",
+   "sideEffects": "none",
+   "notes": "Returns display_disabled unless ROVA_PRESENCE_PUBLIC_ENABLED (default false).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1030",
+   "method": "GET",
+   "path": "/api/v1/crowds/conditions",
+   "operationId": "getCrowdConditions",
+   "featureId": "FEAT-006",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 138,
+    "end": 208
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer optional",
+   "authorization": "public (token personalises)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "query",
+     "required": false,
+     "type": "array<string(uuid)>",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maxItems": 100
+     }
+    },
+    {
+     "name": "bbox",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "fetch",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": [
+      "cache",
+      "demand"
+     ],
+     "default": "cache",
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "ConditionsResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404 (demand only)",
+    "422 demand_requires_single_destination/validation_failed",
+    "429"
+   ],
+   "dbDependencies": [
+    "crowd_conditions",
+    "besttime_*"
+   ],
+   "externalProviders": [
+    "BestTime (fetch=demand)"
+   ],
+   "cache": "max_age 120; BestTime shared DB cache until end of local hour",
+   "pagination": "none",
+   "rateLimit": "paid triggers: 30/day per user, 30/h per IP",
+   "sideEffects": "fetch=demand may make a paid BestTime call and write ledger/cache rows",
+   "notes": "Anonymous demand allowed (FINDING-1010). Unknown ids return 'unavailable'; bbox truncated at 500 silently.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1031",
+   "method": "GET",
+   "path": "/api/v1/crowds/typical-week",
+   "operationId": "getTypicalWeek",
+   "featureId": "FEAT-006",
+   "classification": "depends-on-unavailable-service",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 211,
+    "end": 252
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer optional",
+   "authorization": "public (token personalises)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "query",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "fetch",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": [
+      "cache",
+      "demand"
+     ],
+     "default": "cache",
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "TypicalWeekResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "besttime_*",
+    "destinations"
+   ],
+   "externalProviders": [
+    "BestTime"
+   ],
+   "cache": "BestTime week cached 7-14 days",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "fetch=demand may make paid calls",
+   "notes": "status=unavailable unless BestTime is enabled and the venue is mapped.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1032",
+   "method": "GET",
+   "path": "/api/v1/crowds/heatmap",
+   "operationId": "getCrowdHeatmap",
+   "featureId": "FEAT-012",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 255,
+    "end": 301
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [
+    {
+     "name": "bbox",
+     "in": "query",
+     "required": true,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "HeatmapResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "422 bbox"
+   ],
+   "dbDependencies": [
+    "crowd_conditions",
+    "besttime_*",
+    "destinations"
+   ],
+   "externalProviders": [],
+   "cache": "max_age 120",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Cache only; 1000-row cap without truncation flag.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1033",
+   "method": "GET",
+   "path": "/api/v1/crowds/predictions",
+   "operationId": "getCrowdPredictions",
+   "featureId": "FEAT-006",
+   "classification": "depends-on-unavailable-service",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 346,
+    "end": 399
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "Plus entitlement",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "query",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "day",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": "today",
+     "constraints": {
+      "pattern": "^(today|tomorrow)$"
+     }
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "PredictionResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 plus_required",
+    "404"
+   ],
+   "dbDependencies": [
+    "prediction_models",
+    "crowd_predictions"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Always unavailable in default live config (FINDING-1003).",
+   "observedStatuses": [
+    200,
+    403
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1034",
+   "method": "GET",
+   "path": "/api/v1/quiet-nearby",
+   "operationId": "getQuietNearby",
+   "featureId": "FEAT-006",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 426,
+    "end": 539
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer optional",
+   "authorization": "public (token personalises)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "query",
+     "required": false,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "lat",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 90,
+      "minimum": -90
+     }
+    },
+    {
+     "name": "lon",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 180,
+      "minimum": -180
+     }
+    },
+    {
+     "name": "radius_m",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 15000,
+     "constraints": {
+      "maximum": 50000,
+      "minimum": 500
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 10,
+     "constraints": {
+      "maximum": 30,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "fetch",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": [
+      "cache",
+      "demand"
+     ],
+     "default": "cache",
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "QuietNearbyResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404",
+    "422 location_required"
+   ],
+   "dbDependencies": [
+    "destinations",
+    "crowd_conditions",
+    "besttime_*",
+    "destination_photos",
+    "user_preferences"
+   ],
+   "externalProviders": [
+    "BestTime (fetch=demand)"
+   ],
+   "cache": "max_age 120",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "fetch=demand may make paid calls (<=12 credits/origin/hour)",
+   "notes": "No pagination (limit<=30).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1035",
+   "method": "GET",
+   "path": "/api/v1/crowd-alerts",
+   "operationId": "listCrowdAlerts",
+   "featureId": "FEAT-016",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 545,
+    "end": 571
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "AlertSubscription[]",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401"
+   ],
+   "dbDependencies": [
+    "crowd_alert_subscriptions",
+    "destinations"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1036",
+   "method": "POST",
+   "path": "/api/v1/crowd-alerts",
+   "operationId": "createCrowdAlert",
+   "featureId": "FEAT-016",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 574,
+    "end": 616
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "AlertCreate"
+   },
+   "successStatus": [
+    "201"
+   ],
+   "successSchema": "AlertSubscription",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 consent_required",
+    "404",
+    "409 alert_limit_reached"
+   ],
+   "dbDependencies": [
+    "crowd_alert_subscriptions",
+    "notification_preferences",
+    "user_consents"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "upserts subscription; turns crowd_alerts preference on",
+   "notes": "Alerts never fire from BestTime data (FINDING-1005).",
+   "observedStatuses": [
+    201
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1037",
+   "method": "DELETE",
+   "path": "/api/v1/crowd-alerts/{alert_id}",
+   "operationId": "deleteCrowdAlert",
+   "featureId": "FEAT-016",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 619,
+    "end": 626
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "alert_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "crowd_alert_subscriptions"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "deletes",
+   "notes": "",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1038",
+   "method": "POST",
+   "path": "/api/v1/ingest/crowd-readings",
+   "operationId": "ingestCrowdReadings",
+   "featureId": "FEAT-006",
+   "classification": "internal",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/crowds/router.py",
+    "start": 632,
+    "end": 680
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "X-Service-Key",
+   "authorization": "service key scope ingest:crowd",
+   "headers": [],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "SourceReadingBatch"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "ObservationResult",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401 service_key_required/invalid_service_key",
+    "403 scope_required/source_not_bound"
+   ],
+   "dbDependencies": [
+    "crowd_source_readings",
+    "service_api_keys"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "stores readings",
+   "notes": "No way to create a service key except SQL (FINDING-1017).",
+   "observedStatuses": [
+    401
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1039",
+   "method": "GET",
+   "path": "/api/v1/maps/regions",
+   "operationId": "listMapRegions",
+   "featureId": "FEAT-007",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/maps/router.py",
+    "start": 102,
+    "end": 138
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [
+    {
+     "name": "q",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maxLength": 80,
+      "minLength": 2
+     }
+    },
+    {
+     "name": "bbox",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 20,
+     "constraints": {
+      "maximum": 50,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "RegionPage",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "400",
+    "422"
+   ],
+   "dbDependencies": [
+    "map_regions",
+    "map_packages",
+    "map_package_assets"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "cursor (base64 JSON); name+id",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1040",
+   "method": "GET",
+   "path": "/api/v1/maps/regions/{region_id}",
+   "operationId": "getMapRegion",
+   "featureId": "FEAT-007",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/maps/router.py",
+    "start": 141,
+    "end": 170
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [
+    {
+     "name": "region_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "MapRegionDetail",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "map_regions",
+    "map_packages",
+    "data_sources"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1041",
+   "method": "GET",
+   "path": "/api/v1/maps/regions/{region_id}/manifest",
+   "operationId": "getMapRegionManifest",
+   "featureId": "FEAT-007",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/maps/router.py",
+    "start": 242,
+    "end": 255
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "region_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "PackageManifest",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404 not_found/package_not_available",
+    "403 plus_required",
+    "503 *_not_configured"
+   ],
+   "dbDependencies": [
+    "map_packages",
+    "map_package_assets"
+   ],
+   "externalProviders": [
+    "local storage or S3/R2 presign"
+   ],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Signed URLs expire (default 3600 s).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1042",
+   "method": "GET",
+   "path": "/api/v1/maps/terrain/manifest",
+   "operationId": "getTerrainManifest",
+   "featureId": "FEAT-013",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/maps/router.py",
+    "start": 258,
+    "end": 272
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "Plus entitlement",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "region_id",
+     "in": "query",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "TerrainManifestResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 plus_required",
+    "404"
+   ],
+   "dbDependencies": [
+    "map_packages"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1043",
+   "method": "GET",
+   "path": "/api/v1/maps/files/{token}",
+   "operationId": "downloadMapFile",
+   "featureId": "FEAT-007",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/maps/router.py",
+    "start": 275,
+    "end": 290
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "HMAC token in path",
+   "headers": [],
+   "params": [
+    {
+     "name": "token",
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "application/octet-stream",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "422",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 invalid_download_token/download_link_expired",
+    "404"
+   ],
+   "dbDependencies": [],
+   "externalProviders": [],
+   "cache": "private max-age=3600; HTTP Range",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "local storage backend only.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1044",
+   "method": "GET",
+   "path": "/api/v1/wishlist",
+   "operationId": "getWishlist",
+   "featureId": "FEAT-015",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 72,
+    "end": 110
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "since",
+     "in": "query",
+     "required": false,
+     "type": "string(date-time)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 50,
+     "constraints": {
+      "maximum": 100,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "WishlistPage",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "400 invalid_cursor",
+    "500 on page 2 (FINDING-1000)"
+   ],
+   "dbDependencies": [
+    "wishlist_items",
+    "destinations",
+    "destination_photos",
+    "crowd_conditions"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "cursor (base64 JSON); updated_at+id; page 2 returns 500 (FINDING-1000)",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "`since` delta sync with tombstones; inactive destination -> destination null (FINDING-1028).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1045",
+   "method": "PUT",
+   "path": "/api/v1/wishlist/{destination_id}",
+   "operationId": "saveToWishlist",
+   "featureId": "FEAT-015",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 113,
+    "end": 138
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "WishlistEntry",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "wishlist_items"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "idempotent save",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1046",
+   "method": "DELETE",
+   "path": "/api/v1/wishlist/{destination_id}",
+   "operationId": "removeFromWishlist",
+   "featureId": "FEAT-015",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 141,
+    "end": 160
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401"
+   ],
+   "dbDependencies": [
+    "wishlist_items"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "soft delete (tombstone)",
+   "notes": "",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1047",
+   "method": "POST",
+   "path": "/api/v1/footprints",
+   "operationId": "createFootprint",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 226,
+    "end": 279
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization",
+    "Idempotency-Key"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "FootprintCreate"
+   },
+   "successStatus": [
+    "201"
+   ],
+   "successSchema": "Footprint",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 consent_required",
+    "404",
+    "409 idempotency_in_progress",
+    "422 location_not_verified/photo_*/idempotency_key_reused"
+   ],
+   "dbDependencies": [
+    "footprints",
+    "destinations",
+    "media_uploads",
+    "points_ledger",
+    "creators",
+    "idempotency_keys"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "creates footprint; awards creator point",
+   "notes": "Verification ignores venue polygon (FINDING-1007).",
+   "observedStatuses": [
+    201
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1048",
+   "method": "GET",
+   "path": "/api/v1/footprints",
+   "operationId": "listMyFootprints",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 282,
+    "end": 308
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 20,
+     "constraints": {
+      "maximum": 100,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "FootprintPage",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "500 if any visited destination is inactive (FINDING-1001)",
+    "500 on page 2 (FINDING-1000)"
+   ],
+   "dbDependencies": [
+    "footprints",
+    "destinations",
+    "points_ledger",
+    "media_uploads"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "cursor (base64 JSON); created_at+id; page 2 returns 500 (FINDING-1000)",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1049",
+   "method": "PATCH",
+   "path": "/api/v1/footprints/{footprint_id}",
+   "operationId": "updateFootprint",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 318,
+    "end": 337
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "footprint_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "FootprintUpdate"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Footprint",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 consent_required",
+    "404",
+    "422 location_not_verified"
+   ],
+   "dbDependencies": [
+    "footprints",
+    "media_uploads"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "updates",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1050",
+   "method": "DELETE",
+   "path": "/api/v1/footprints/{footprint_id}",
+   "operationId": "deleteFootprint",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 340,
+    "end": 355
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "footprint_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "footprints",
+    "points_ledger"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "deletes; reverses point",
+   "notes": "Photo remains publicly served (FINDING-1008).",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1051",
+   "method": "GET",
+   "path": "/api/v1/footprints/community",
+   "operationId": "getCommunityFootprints",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 361,
+    "end": 453
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer optional",
+   "authorization": "public (token personalises)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "lat",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 90,
+      "minimum": -90
+     }
+    },
+    {
+     "name": "lon",
+     "in": "query",
+     "required": false,
+     "type": "number",
+     "enum": null,
+     "default": null,
+     "constraints": {
+      "maximum": 180,
+      "minimum": -180
+     }
+    },
+    {
+     "name": "place_id",
+     "in": "query",
+     "required": false,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "destination_id",
+     "in": "query",
+     "required": false,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "radius_m",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 25000,
+     "constraints": {
+      "maximum": 50000,
+      "minimum": 500
+     }
+    },
+    {
+     "name": "sort",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": [
+      "nearby",
+      "recent",
+      "discoveries"
+     ],
+     "default": "recent",
+     "constraints": {}
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 20,
+     "constraints": {
+      "maximum": 100,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "CommunityFootprintPage",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404 place",
+    "422 location_required",
+    "500 on non-integer cursor"
+   ],
+   "dbDependencies": [
+    "footprints",
+    "destinations",
+    "footprint_reactions",
+    "media_uploads"
+   ],
+   "externalProviders": [],
+   "cache": "max_age 120",
+   "pagination": "cursor (base64 JSON); offset",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Anonymous (no author).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1052",
+   "method": "GET",
+   "path": "/api/v1/footprints/community/summary",
+   "operationId": "getCommunityFootprintSummary",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 456,
+    "end": 491
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "query",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "CommunitySummary",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "footprints"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Suppressed below 3 distinct users.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1053",
+   "method": "PUT",
+   "path": "/api/v1/footprints/{footprint_id}/reactions/{kind}",
+   "operationId": "addFootprintReaction",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 538,
+    "end": 548
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "footprint_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "kind",
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "enum": [
+      "same_experience",
+      "helpful"
+     ],
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "ReactionCounts",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 cannot_react_own",
+    "404"
+   ],
+   "dbDependencies": [
+    "footprint_reactions",
+    "footprints"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "updates counts",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1054",
+   "method": "DELETE",
+   "path": "/api/v1/footprints/{footprint_id}/reactions/{kind}",
+   "operationId": "removeFootprintReaction",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 551,
+    "end": 560
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "footprint_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    },
+    {
+     "name": "kind",
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "enum": [
+      "same_experience",
+      "helpful"
+     ],
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "ReactionCounts",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 cannot_react_own",
+    "404"
+   ],
+   "dbDependencies": [
+    "footprint_reactions",
+    "footprints"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "updates counts",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1055",
+   "method": "POST",
+   "path": "/api/v1/footprints/{footprint_id}/flags",
+   "operationId": "flagFootprint",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/engagement/router.py",
+    "start": 566,
+    "end": 590
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "footprint_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "FootprintFlagRequest"
+   },
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "footprint_flags",
+    "footprints",
+    "media_uploads"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "3 flags hide",
+   "notes": "",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1056",
+   "method": "POST",
+   "path": "/api/v1/media",
+   "operationId": "uploadPhoto",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/media/router.py",
+    "start": 43,
+    "end": 71
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "multipart/form-data",
+    "schema": "Body_uploadPhoto"
+   },
+   "successStatus": [
+    "201"
+   ],
+   "successSchema": "MediaOut",
+   "documentedErrorStatuses": [
+    "401",
+    "404",
+    "413",
+    "415",
+    "422",
+    "429"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "413 file_too_large",
+    "415 unsupported_media_type",
+    "422 invalid_dimensions",
+    "429 rate_limited"
+   ],
+   "dbDependencies": [
+    "media_uploads",
+    "local disk"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "20/day per user",
+   "sideEffects": "re-encodes and stores photo (pending review)",
+   "notes": "Stored on local disk regardless of storage backend (FINDING-1016).",
+   "observedStatuses": [
+    201
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1057",
+   "method": "GET",
+   "path": "/api/v1/media/{media_id}",
+   "operationId": "getPhoto",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/media/router.py",
+    "start": 74,
+    "end": 89
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer optional",
+   "authorization": "public (token personalises)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "media_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "image/jpeg",
+   "documentedErrorStatuses": [
+    "401",
+    "404",
+    "413",
+    "415",
+    "422",
+    "429"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "media_uploads"
+   ],
+   "externalProviders": [],
+   "cache": "public max-age=86400 once approved",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Pending: owner only.",
+   "observedStatuses": [
+    200,
+    404
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1058",
+   "method": "GET",
+   "path": "/api/v1/notifications",
+   "operationId": "listNotifications",
+   "featureId": "FEAT-016",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/notifications/router.py",
+    "start": 68,
+    "end": 103
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "unread_only",
+     "in": "query",
+     "required": false,
+     "type": "boolean",
+     "enum": null,
+     "default": false,
+     "constraints": {}
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 30,
+     "constraints": {
+      "maximum": 100,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "NotificationPage",
+   "documentedErrorStatuses": [
+    "401",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "500 on page 2 (FINDING-1000)"
+   ],
+   "dbDependencies": [
+    "notifications"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "cursor (base64 JSON); created_at+id; page 2 returns 500 (FINDING-1000)",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1059",
+   "method": "POST",
+   "path": "/api/v1/notifications/{notification_id}/read",
+   "operationId": "markNotificationRead",
+   "featureId": "FEAT-016",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/notifications/router.py",
+    "start": 106,
+    "end": 116
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "notification_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404"
+   ],
+   "dbDependencies": [
+    "notifications"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "marks read",
+   "notes": "",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1060",
+   "method": "POST",
+   "path": "/api/v1/notifications/read-all",
+   "operationId": "markAllNotificationsRead",
+   "featureId": "FEAT-016",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/notifications/router.py",
+    "start": 119,
+    "end": 127
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "notifications"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "marks all read",
+   "notes": "",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1061",
+   "method": "GET",
+   "path": "/api/v1/notifications/preferences",
+   "operationId": "getNotificationPreferences",
+   "featureId": "FEAT-016",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/notifications/router.py",
+    "start": 130,
+    "end": 139
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "NotificationPrefs",
+   "documentedErrorStatuses": [
+    "401",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "notification_preferences"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "creates row if missing",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1062",
+   "method": "PATCH",
+   "path": "/api/v1/notifications/preferences",
+   "operationId": "updateNotificationPreferences",
+   "featureId": "FEAT-016",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/notifications/router.py",
+    "start": 142,
+    "end": 153
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "NotificationPrefsUpdate"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "NotificationPrefs",
+   "documentedErrorStatuses": [
+    "401",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "notification_preferences"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "updates",
+   "notes": "community_activity and subscription_updates have no producers (FINDING-1027).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1063",
+   "method": "PUT",
+   "path": "/api/v1/devices/push-token",
+   "operationId": "registerPushToken",
+   "featureId": "FEAT-016",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/notifications/router.py",
+    "start": 156,
+    "end": 175
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "PushTokenIn"
+   },
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "push_tokens"
+   ],
+   "externalProviders": [
+    "FCM (worker)"
+   ],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "binds token to session",
+   "notes": "",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1064",
+   "method": "DELETE",
+   "path": "/api/v1/devices/push-token",
+   "operationId": "unregisterPushToken",
+   "featureId": "FEAT-016",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/notifications/router.py",
+    "start": 178,
+    "end": 186
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "PushTokenIn"
+   },
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "404",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "push_tokens"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "invalidates token",
+   "notes": "DELETE with JSON body.",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1065",
+   "method": "GET",
+   "path": "/api/v1/support/contact",
+   "operationId": "getSupportContact",
+   "featureId": "FEAT-018",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/support/router.py",
+    "start": 45,
+    "end": 52
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "ContactInfo",
+   "documentedErrorStatuses": [],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Values from configuration; null until set.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1066",
+   "method": "POST",
+   "path": "/api/v1/support",
+   "operationId": "createSupportRequest",
+   "featureId": "FEAT-018",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/support/router.py",
+    "start": 55,
+    "end": 97
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer optional",
+   "authorization": "public (token personalises)",
+   "headers": [
+    "Authorization",
+    "Idempotency-Key"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "SupportCreate"
+   },
+   "successStatus": [
+    "201"
+   ],
+   "successSchema": "SupportCreated",
+   "documentedErrorStatuses": [
+    "422",
+    "429"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "422",
+    "429"
+   ],
+   "dbDependencies": [
+    "support_requests",
+    "idempotency_keys"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "10/h per IP; 5/h per user",
+   "sideEffects": "stores request (no email sent)",
+   "notes": "No admin endpoint reads support requests (FINDING-1017).",
+   "observedStatuses": [
+    201,
+    422
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1067",
+   "method": "GET",
+   "path": "/api/v1/plans",
+   "operationId": "listPlans",
+   "featureId": "FEAT-019",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/billing/router.py",
+    "start": 44,
+    "end": 86
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer optional",
+   "authorization": "public (token personalises)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "market",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": [
+      "IN",
+      "INTL"
+     ],
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "PlansResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "409",
+    "422",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "plans",
+    "plan_provider_products",
+    "users"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Without `market` signed-in users get INTL (users.market is never written).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1068",
+   "method": "GET",
+   "path": "/api/v1/entitlements",
+   "operationId": "getEntitlements",
+   "featureId": "FEAT-020",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/billing/router.py",
+    "start": 89,
+    "end": 97
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "EntitlementsResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "409",
+    "422",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "503 *_not_configured"
+   ],
+   "dbDependencies": [
+    "entitlements",
+    "purchases",
+    "plans"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1069",
+   "method": "GET",
+   "path": "/api/v1/entitlements/keys",
+   "operationId": "getEntitlementKeys",
+   "featureId": "FEAT-020",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/billing/router.py",
+    "start": 100,
+    "end": 107
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Jwks",
+   "documentedErrorStatuses": [],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Empty key list until a signing key is configured.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1070",
+   "method": "POST",
+   "path": "/api/v1/billing/verify",
+   "operationId": "verifyPurchase",
+   "featureId": "FEAT-019",
+   "classification": "depends-on-unavailable-service",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/billing/router.py",
+    "start": 110,
+    "end": 152
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization",
+    "Idempotency-Key"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "VerifyPurchaseRequest"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "VerifyPurchaseResponse",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "409",
+    "422",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 demo_provider_disabled/purchase_account_mismatch",
+    "409 purchase_belongs_to_another_account",
+    "422 purchase_not_found/unknown_product/product_mismatch/trip_pass_duration_invalid",
+    "429",
+    "503 billing_provider_not_configured/billing_products_not_configured/billing_provider_unavailable"
+   ],
+   "dbDependencies": [
+    "purchases",
+    "entitlements",
+    "billing_events",
+    "plan_provider_products",
+    "referral_attributions",
+    "points_ledger",
+    "idempotency_keys"
+   ],
+   "externalProviders": [
+    "Google Play Developer API"
+   ],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "30/h per user",
+   "sideEffects": "grants entitlement; acknowledges/consumes purchase",
+   "notes": "Play not configured (B-02).",
+   "observedStatuses": [
+    200,
+    403
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1071",
+   "method": "POST",
+   "path": "/api/v1/billing/webhooks/{provider}",
+   "operationId": "billingWebhook",
+   "featureId": "FEAT-020",
+   "classification": "internal",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/billing/router.py",
+    "start": 167,
+    "end": 240
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "none",
+   "authorization": "Pub/Sub OIDC token",
+   "headers": [
+    "authorization"
+   ],
+   "params": [
+    {
+     "name": "provider",
+     "in": "path",
+     "required": true,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "PubSubPush"
+   },
+   "successStatus": [
+    "204"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "409",
+    "422",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "400 invalid_payload/unknown_package",
+    "401 invalid_webhook_signature",
+    "404",
+    "503 billing_webhook_not_configured"
+   ],
+   "dbDependencies": [
+    "billing_events",
+    "purchases",
+    "entitlements"
+   ],
+   "externalProviders": [
+    "Google Play",
+    "Google Pub/Sub"
+   ],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "applies provider state",
+   "notes": "",
+   "observedStatuses": [
+    204
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1072",
+   "method": "GET",
+   "path": "/api/v1/creators/rewards/catalogue",
+   "operationId": "getRewardCatalogue",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/catalogue.py",
+    "start": 149,
+    "end": 151
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Catalogue",
+   "documentedErrorStatuses": [],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "reward_catalogue",
+    "reward_orders",
+    "entitlements",
+    "points_ledger"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "bag/book/hotel disabled by migration data.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1073",
+   "method": "POST",
+   "path": "/api/v1/creators/rewards/orders",
+   "operationId": "redeemReward",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/catalogue.py",
+    "start": 165,
+    "end": 261
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization",
+    "Idempotency-Key"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "RequestOrder"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Catalogue",
+   "documentedErrorStatuses": [
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404",
+    "409 key_reused/reward_changed/insufficient_points/duplicate_reservation",
+    "413 book_too_large",
+    "422 invalid_shipping/invalid_layout/invalid_photo"
+   ],
+   "dbDependencies": [
+    "reward_orders",
+    "reward_events",
+    "points_ledger",
+    "entitlements",
+    "reward_catalogue"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "debits points; may grant Plus",
+   "notes": "Idempotency-Key (UUID) required.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1074",
+   "method": "GET",
+   "path": "/api/v1/creators/me",
+   "operationId": "getCreatorMe",
+   "featureId": "FEAT-021",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/router.py",
+    "start": 166,
+    "end": 188
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "CreatorMe",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "creators",
+    "creator_applications",
+    "creator_programme",
+    "entitlements"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1075",
+   "method": "POST",
+   "path": "/api/v1/creators/applications",
+   "operationId": "submitCreatorApplication",
+   "featureId": "FEAT-021",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/router.py",
+    "start": 191,
+    "end": 233
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization",
+    "Idempotency-Key"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "ApplicationCreate"
+   },
+   "successStatus": [
+    "201"
+   ],
+   "successSchema": "Application",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "409 application_exists",
+    "422 terms_version_mismatch",
+    "503 creator_terms_not_published"
+   ],
+   "dbDependencies": [
+    "creator_applications",
+    "creator_programme",
+    "idempotency_keys"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "creates application",
+   "notes": "503 in live until terms published (B-17).",
+   "observedStatuses": [
+    201,
+    503
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1076",
+   "method": "GET",
+   "path": "/api/v1/creators/applications",
+   "operationId": "listMyCreatorApplications",
+   "featureId": "FEAT-021",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/router.py",
+    "start": 236,
+    "end": 245
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Application[]",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "creator_applications"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1077",
+   "method": "POST",
+   "path": "/api/v1/creators/applications/{application_id}/withdraw",
+   "operationId": "withdrawCreatorApplication",
+   "featureId": "FEAT-021",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/router.py",
+    "start": 248,
+    "end": 262
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "application_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Application",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404",
+    "409 application_not_pending"
+   ],
+   "dbDependencies": [
+    "creator_applications"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "withdraws",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1078",
+   "method": "POST",
+   "path": "/api/v1/creators/referrals",
+   "operationId": "applyReferralCode",
+   "featureId": "FEAT-021",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/router.py",
+    "start": 265,
+    "end": 279
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "ReferralApply"
+   },
+   "successStatus": [
+    "201"
+   ],
+   "successSchema": "ReferralApplied",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "404 invalid_referral_code",
+    "409 referral_already_applied",
+    "422 self_referral/creators_cannot_be_referred/referral_window_closed/already_subscribed",
+    "429"
+   ],
+   "dbDependencies": [
+    "referral_attributions",
+    "creators",
+    "purchases"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "5/day per user",
+   "sideEffects": "attributes account to creator",
+   "notes": "",
+   "observedStatuses": [
+    201
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1079",
+   "method": "GET",
+   "path": "/api/v1/creators/referrals",
+   "operationId": "getMyReferrals",
+   "featureId": "FEAT-021",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/router.py",
+    "start": 282,
+    "end": 331
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "approved creator",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 30,
+     "constraints": {
+      "maximum": 100,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "ReferralStats",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "403 not_a_creator",
+    "500 on page 2 (FINDING-1000)"
+   ],
+   "dbDependencies": [
+    "referral_attributions",
+    "entitlements"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "cursor (base64 JSON); attributed_at+id; page 2 returns 500 (FINDING-1000)",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1080",
+   "method": "GET",
+   "path": "/api/v1/creators/rewards",
+   "operationId": "getRewards",
+   "featureId": "FEAT-010",
+   "classification": "implemented+registered",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/router.py",
+    "start": 334,
+    "end": 377
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "any active user (ownership checked per resource)",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 30,
+     "constraints": {
+      "maximum": 100,
+      "minimum": 1
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Rewards",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422",
+    "429",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [
+    "points_ledger",
+    "creators",
+    "creator_reward_eligibility"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "cursor (base64 JSON); ledger id",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1081",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/rewards/orders/{order_id}/production",
+   "operationId": "getRewardProductionDetails",
+   "featureId": "FEAT-010",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/catalogue.py",
+    "start": 264,
+    "end": 284
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "order_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "untyped object",
+   "documentedErrorStatuses": [
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "reward_orders",
+    "reward_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "logs access",
+   "notes": "",
+   "observedStatuses": [
+    404
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1082",
+   "method": "PATCH",
+   "path": "/api/v1/internal/admin/rewards/orders/{order_id}",
+   "operationId": "updateRewardFulfilment",
+   "featureId": "FEAT-010",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/creators/catalogue.py",
+    "start": 287,
+    "end": 316
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "order_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "Update"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "untyped object",
+   "documentedErrorStatuses": [
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "reward_orders",
+    "points_ledger"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "advances fulfilment; reverses points",
+   "notes": "",
+   "observedStatuses": [
+    409
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1083",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/creators/applications",
+   "operationId": "adminListCreatorApplications",
+   "featureId": "FEAT-021",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 75,
+    "end": 95
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin or reviewer",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "status",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": [
+      "pending",
+      "approved",
+      "rejected",
+      "withdrawn"
+     ],
+     "default": "pending",
+     "constraints": {}
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 50,
+     "constraints": {
+      "maximum": 200,
+      "minimum": 1
+     }
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "AdminApplication[]",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "creator_applications"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1084",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/creators/applications/{application_id}/approve",
+   "operationId": "adminApproveCreator",
+   "featureId": "FEAT-021",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 98,
+    "end": 108
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin or reviewer",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "application_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "Decision"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "creators",
+    "entitlements",
+    "notifications",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "creates creator + Plus grant",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1085",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/creators/applications/{application_id}/reject",
+   "operationId": "adminRejectCreator",
+   "featureId": "FEAT-021",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 111,
+    "end": 117
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin or reviewer",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "application_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "Decision"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "creator_applications",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "rejects (no notification)",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1086",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/creators/{creator_id}/end",
+   "operationId": "adminEndCreator",
+   "featureId": "FEAT-021",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 125,
+    "end": 135
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "creator_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "EndCreator"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "creators",
+    "entitlements",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "suspends/revokes",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1087",
+   "method": "PATCH",
+   "path": "/api/v1/internal/admin/creators/programme",
+   "operationId": "adminUpdateCreatorProgramme",
+   "featureId": "FEAT-021",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 144,
+    "end": 160
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "ProgrammeUpdate"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "creator_programme",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "sets terms/capacity",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1088",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/creators/rewards",
+   "operationId": "adminListRewardEligibility",
+   "featureId": "FEAT-021",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 168,
+    "end": 183
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "array",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "creator_reward_eligibility"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1089",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/creators/rewards/{eligibility_id}/review",
+   "operationId": "adminReviewReward",
+   "featureId": "FEAT-021",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 186,
+    "end": 213
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "eligibility_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "RewardReview"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "creator_reward_eligibility"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "records decision",
+   "notes": "",
+   "observedStatuses": [
+    404
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1090",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/abuse/referrals",
+   "operationId": "adminReferralAbuseReport",
+   "featureId": "FEAT-021",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 216,
+    "end": 241
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "array",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "referral_attributions"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1091",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/abuse/local-awareness",
+   "operationId": "adminFlaggedLocalAwareness",
+   "featureId": "FEAT-009",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 251,
+    "end": 262
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "array",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "local_awareness_reports"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1092",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/abuse/local-awareness/{report_id}",
+   "operationId": "adminModerateLocalAwareness",
+   "featureId": "FEAT-009",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 265,
+    "end": 285
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "report_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "Moderate"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "local_awareness_reports",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "restore/remove",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1093",
+   "method": "PATCH",
+   "path": "/api/v1/internal/admin/destinations/{destination_id}",
+   "operationId": "adminUpdateDestination",
+   "featureId": "FEAT-012",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 293,
+    "end": 320
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "destination_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "DestinationAdminUpdate"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "destinations",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "curate Hidden Gem / deactivate",
+   "notes": "500 on null flag / unknown user (FINDING-1014).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1094",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/destinations/integrity",
+   "operationId": "adminDestinationIntegrity",
+   "featureId": "FEAT-012",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 323,
+    "end": 345
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "untyped object",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "destinations",
+    "destination_photos"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1095",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/providers",
+   "operationId": "adminProviderHealth",
+   "featureId": "FEAT-012",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 348,
+    "end": 362
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "array",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "data_sources"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1096",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/billing/plan-products",
+   "operationId": "adminMapPlanProduct",
+   "featureId": "FEAT-019",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 375,
+    "end": 404
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "PlanProductIn"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "plan_provider_products"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "maps SKU",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1097",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/billing/reconciliation",
+   "operationId": "adminBillingReconciliation",
+   "featureId": "FEAT-020",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 407,
+    "end": 421
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "untyped object",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "purchases",
+    "billing_events",
+    "entitlements"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1098",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/billing/reconcile",
+   "operationId": "adminTriggerReconcile",
+   "featureId": "FEAT-020",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 424,
+    "end": 431
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "jobs"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "enqueues job",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1099",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/entitlements/grant",
+   "operationId": "adminGrantPlus",
+   "featureId": "FEAT-020",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 440,
+    "end": 471
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "GrantIn"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "entitlements",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "grants Plus",
+   "notes": "500 on null flag / unknown user (FINDING-1014).",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1100",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/data-sources",
+   "operationId": "adminRegisterDataSource",
+   "featureId": "FEAT-012",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 487,
+    "end": 507
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "SourceIn"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "data_sources"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "upserts source",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1101",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/maps/regions",
+   "operationId": "adminCreateMapRegion",
+   "featureId": "FEAT-007",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 521,
+    "end": 558
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "RegionIn"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "map_regions"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "creates region",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1102",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/maps/packages",
+   "operationId": "adminRegisterMapPackage",
+   "featureId": "FEAT-007",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 594,
+    "end": 655
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "PackageIn"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "map_packages",
+    "map_package_assets"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "registers package",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1103",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/maps/packages/{package_id}/publish",
+   "operationId": "adminPublishMapPackage",
+   "featureId": "FEAT-007",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 658,
+    "end": 680
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "package_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "map_packages"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "publishes",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1104",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/ingestion/wikidata",
+   "operationId": "adminQueueWikidataIngestion",
+   "featureId": "FEAT-012",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 687,
+    "end": 714
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "IngestIn"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "jobs"
+   ],
+   "externalProviders": [
+    "Wikidata",
+    "Wikimedia Commons"
+   ],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "enqueues Wikidata import (network, disabled by default)",
+   "notes": "",
+   "observedStatuses": [
+    503
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1105",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/media",
+   "operationId": "adminListMedia",
+   "featureId": "FEAT-010",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 721,
+    "end": 746
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin or reviewer",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "status",
+     "in": "query",
+     "required": false,
+     "type": "string",
+     "enum": [
+      "pending_review",
+      "approved",
+      "rejected",
+      "removed"
+     ],
+     "default": "pending_review",
+     "constraints": {}
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "type": "integer",
+     "enum": null,
+     "default": 50,
+     "constraints": {
+      "maximum": 200,
+      "minimum": 1
+     }
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "array",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "media_uploads"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1106",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/media/{media_id}/file",
+   "operationId": "adminGetMediaFile",
+   "featureId": "FEAT-010",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 749,
+    "end": 762
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin or reviewer",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "media_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": null,
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "media_uploads"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1107",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/media/{media_id}",
+   "operationId": "adminModerateMedia",
+   "featureId": "FEAT-010",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 765,
+    "end": 786
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin or reviewer",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "media_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "MediaModeration"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "media_uploads",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "approve/reject/remove",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1108",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/abuse/footprints",
+   "operationId": "adminFlaggedFootprints",
+   "featureId": "FEAT-010",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 789,
+    "end": 800
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "array",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "footprints"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1109",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/abuse/footprints/{footprint_id}",
+   "operationId": "adminModerateFootprint",
+   "featureId": "FEAT-010",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 803,
+    "end": 825
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [
+    {
+     "name": "footprint_id",
+     "in": "path",
+     "required": true,
+     "type": "string(uuid)",
+     "enum": null,
+     "default": null,
+     "constraints": {}
+    }
+   ],
+   "requestBody": {
+    "contentType": "application/json",
+    "schema": "Moderate"
+   },
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "Ok",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "footprints",
+    "audit_events"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "restore/remove",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1110",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/diagnostics",
+   "operationId": "adminDiagnostics",
+   "featureId": "FEAT-001",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 831,
+    "end": 856
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "untyped object",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "jobs",
+    "alembic_version"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1111",
+   "method": "GET",
+   "path": "/api/v1/internal/admin/besttime/usage",
+   "operationId": "adminBestTimeUsage",
+   "featureId": "FEAT-006",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 862,
+    "end": 867
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "untyped object",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "besttime_*"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1112",
+   "method": "POST",
+   "path": "/api/v1/internal/admin/besttime/reconcile",
+   "operationId": "adminBestTimeReconcile",
+   "featureId": "FEAT-006",
+   "classification": "admin",
+   "registered": true,
+   "inOpenApi": true,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/domains/admin/router.py",
+    "start": 870,
+    "end": 888
+   },
+   "version": "/api/v1 (contract 0.11.0)",
+   "authentication": "bearer required",
+   "authorization": "role admin",
+   "headers": [
+    "Authorization"
+   ],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "untyped object",
+   "documentedErrorStatuses": [
+    "401",
+    "403",
+    "404",
+    "409",
+    "422",
+    "503"
+   ],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "401",
+    "403",
+    "404/409/422 as applicable"
+   ],
+   "dbDependencies": [
+    "besttime_balance_snapshots"
+   ],
+   "externalProviders": [
+    "BestTime"
+   ],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "calls BestTime key status (free)",
+   "notes": "",
+   "observedStatuses": [
+    503
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1113",
+   "method": "GET",
+   "path": "/healthz",
+   "operationId": null,
+   "featureId": "FEAT-001",
+   "classification": "internal",
+   "registered": true,
+   "inOpenApi": false,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/main.py",
+    "start": 99,
+    "end": 101
+   },
+   "version": "unversioned",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "untyped object",
+   "documentedErrorStatuses": [],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [],
+   "dbDependencies": [],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Not in OpenAPI.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  },
+  {
+   "id": "API-1114",
+   "method": "GET",
+   "path": "/readyz",
+   "operationId": null,
+   "featureId": "FEAT-001",
+   "classification": "internal",
+   "registered": true,
+   "inOpenApi": false,
+   "deprecated": false,
+   "source": {
+    "path": "backend/app/main.py",
+    "start": 103,
+    "end": 110
+   },
+   "version": "unversioned",
+   "authentication": "none",
+   "authorization": "public",
+   "headers": [],
+   "params": [],
+   "requestBody": null,
+   "successStatus": [
+    "200"
+   ],
+   "successSchema": "untyped object",
+   "documentedErrorStatuses": [],
+   "errorSchema": "ErrorResponse {code,message,request_id,field_errors}",
+   "implementedErrors": [
+    "503 not_ready"
+   ],
+   "dbDependencies": [
+    "alembic_version"
+   ],
+   "externalProviders": [],
+   "cache": "none",
+   "pagination": "none",
+   "rateLimit": "none",
+   "sideEffects": "none",
+   "notes": "Not in OpenAPI.",
+   "observedStatuses": [
+    200
+   ],
+   "runtimeExercised": true
+  }
+ ],
+ "frameworkRoutes": [
+  {
+   "id": "API-1115",
+   "method": "GET/HEAD",
+   "path": "/api/v1/openapi.json",
+   "classification": "documentation-only",
+   "registered": true,
+   "inOpenApi": false,
+   "notes": "FastAPI built-in"
+  },
+  {
+   "id": "API-1116",
+   "method": "GET/HEAD",
+   "path": "/docs",
+   "classification": "dev-only",
+   "registered": true,
+   "inOpenApi": false,
+   "notes": "FastAPI built-in; disabled when environment=production"
+  },
+  {
+   "id": "API-1117",
+   "method": "GET/HEAD",
+   "path": "/docs/oauth2-redirect",
+   "classification": "dev-only",
+   "registered": true,
+   "inOpenApi": false,
+   "notes": "FastAPI built-in; disabled when environment=production"
+  }
+ ]
+}

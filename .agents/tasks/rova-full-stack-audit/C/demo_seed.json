@@ -1,0 +1,26 @@
+{
+ "destinations": 303,
+ "photos": 76,
+ "hidden_gems": 10,
+ "community_users": 60,
+ "simulated_crowd_destinations": 137,
+ "aggregate_rows": 230160,
+ "prediction_models": {
+  "ready": 136,
+  "failed_validation": 1
+ },
+ "conditions": 137,
+ "local_awareness": 13,
+ "footprints": 52,
+ "referrals_joined": 40,
+ "referrals_paid_monthly": 26,
+ "map_packages": {},
+ "demo_source": "870aebb1-dbef-41b9-904c-e6286d7ff09b",
+ "accounts": [
+  "traveller",
+  "plus",
+  "creator",
+  "newcomer",
+  "admin"
+ ]
+}

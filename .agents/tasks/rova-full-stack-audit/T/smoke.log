@@ -1,0 +1,21 @@
+seed ok
+ok   readyz mode
+ok   environment simulated
+ok   served contract == contracts/openapi.yaml
+ok   demo sign-in
+ok   demo traveller location authorized
+ok   coordinate observations off by default
+ok   trip pass 0 days rejected
+ok   trip pass 2 days rejected
+ok   trip pass 14 days granted
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'assets'
+curl: option : blank argument where content is expected
+curl: try 'curl --help' for more information
+FAIL ranged map download (got '', want '206:1024')
+smoke exit=1
+database dropped

@@ -1,0 +1,23 @@
+{
+  "j01_notifications_page2": {
+    "next_cursor_present": true,
+    "page1": 200,
+    "page2": 500,
+    "page2_code": "internal_error"
+  },
+  "j02_my_footprints": {
+    "list_after_deactivation": 500,
+    "list_before_deactivation": 200,
+    "next_cursor_present": true,
+    "page1": 200,
+    "page2": 500,
+    "patch_after_deactivation": 500
+  },
+  "j03_media_after_delete": {
+    "anonymous_get_after": 200,
+    "anonymous_get_before": 200,
+    "cache_control_after": "public, max-age=86400",
+    "delete_footprint": 204,
+    "media_row_status_after": "approved"
+  }
+}

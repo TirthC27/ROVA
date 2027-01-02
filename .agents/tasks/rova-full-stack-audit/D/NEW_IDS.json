@@ -1,0 +1,568 @@
+{
+  "agent": "D",
+  "issued": [
+    {
+      "id": "FEAT-2000",
+      "type": "FEAT",
+      "name": "Location permission and acquisition",
+      "sourcePath": "android/core/location/src/main/kotlin/com/rova/core/location/DeviceLocationProvider.kt:1"
+    },
+    {
+      "id": "FEAT-2001",
+      "type": "FEAT",
+      "name": "Manual area selection",
+      "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt:139-148"
+    },
+    {
+      "id": "FEAT-2002",
+      "type": "FEAT",
+      "name": "rova:// deep links",
+      "sourcePath": "android/core/navigation/src/main/kotlin/com/rova/core/navigation/DeepLinks.kt:25-54"
+    },
+    {
+      "id": "FEAT-2003",
+      "type": "FEAT",
+      "name": "Session restoration, expiry and logout",
+      "sourcePath": "android/core/session/src/main/kotlin/com/rova/core/session/DefaultSessionRepository.kt:98-240"
+    },
+    {
+      "id": "FEAT-2004",
+      "type": "FEAT",
+      "name": "Account deletion and data export",
+      "sourcePath": "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyViewModel.kt:175-226"
+    },
+    {
+      "id": "FEAT-2005",
+      "type": "FEAT",
+      "name": "Crowd alerts ('tell me when it becomes quiet')",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyViewModel.kt:335-391"
+    },
+    {
+      "id": "FEAT-2006",
+      "type": "FEAT",
+      "name": "Push notification delivery",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt:172-181"
+    },
+    {
+      "id": "FEAT-2007",
+      "type": "FEAT",
+      "name": "Crowd contribution: venue presence detection (opt-in, background)",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/presence/VenuePresence.kt:74-160"
+    },
+    {
+      "id": "FEAT-2008",
+      "type": "FEAT",
+      "name": "Offline operation, cache reuse, pull-to-refresh, pagination",
+      "sourcePath": "android/core/ui/src/main/kotlin/com/rova/core/ui/UiStateContent.kt:25-82"
+    },
+    {
+      "id": "FEAT-2009",
+      "type": "FEAT",
+      "name": "Referral attribution (referred user enters a creator code)",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt:174-178"
+    },
+    {
+      "id": "FEAT-2014",
+      "type": "FEAT",
+      "name": "Terms and privacy policy access",
+      "sourcePath": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt:127-130"
+    },
+    {
+      "id": "FEAT-2015",
+      "type": "FEAT",
+      "name": "Offline route preview and on-map navigation",
+      "sourcePath": "android/feature/offlinemaps/src/main/kotlin/com/rova/feature/offlinemaps/RoutePreview.kt:44-262"
+    },
+    {
+      "id": "FEAT-2016",
+      "type": "FEAT",
+      "name": "External maps and directions hand-off",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt:130-148"
+    },
+    {
+      "id": "FEAT-2017",
+      "type": "FEAT",
+      "name": "Points wallet, ledger and reward redemption",
+      "sourcePath": "android/feature/footprints/src/main/kotlin/com/rova/feature/footprints/RewardCatalogue.kt:42-239"
+    },
+    {
+      "id": "FEAT-2018",
+      "type": "FEAT",
+      "name": "Crowd predictions (Plus)",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/CrowdInsightsViewModel.kt:168-205"
+    },
+    {
+      "id": "FEAT-2010",
+      "type": "FEAT",
+      "name": "Community profiles, travel posts, post details, comments, follows",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/MASTER_FEATURE_INVENTORY.json"
+    },
+    {
+      "id": "FEAT-2011",
+      "type": "FEAT",
+      "name": "Local Experiences",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/MASTER_FEATURE_INVENTORY.json"
+    },
+    {
+      "id": "FEAT-2012",
+      "type": "FEAT",
+      "name": "Destination filters, sorting, search suggestions",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/MASTER_FEATURE_INVENTORY.json"
+    },
+    {
+      "id": "FEAT-2013",
+      "type": "FEAT",
+      "name": "Destination sharing",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/MASTER_FEATURE_INVENTORY.json"
+    },
+    {
+      "id": "JOURNEY-2001",
+      "type": "JOURNEY",
+      "name": "First launch, location granted",
+      "s17": "S17-01",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2002",
+      "type": "JOURNEY",
+      "name": "First launch, location denied",
+      "s17": "S17-02",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2003",
+      "type": "JOURNEY",
+      "name": "Explore, scroll all sections",
+      "s17": "S17-03",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2004",
+      "type": "JOURNEY",
+      "name": "Hidden Gems, select destination",
+      "s17": "S17-04",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2005",
+      "type": "JOURNEY",
+      "name": "Local Experiences",
+      "s17": "S17-05",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2006",
+      "type": "JOURNEY",
+      "name": "Quiet Nearby",
+      "s17": "S17-06",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2007",
+      "type": "JOURNEY",
+      "name": "Destination with live crowd",
+      "s17": "S17-07",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2008",
+      "type": "JOURNEY",
+      "name": "Destination with estimated crowd",
+      "s17": "S17-08",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2009",
+      "type": "JOURNEY",
+      "name": "Destination without crowd",
+      "s17": "S17-09",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2010",
+      "type": "JOURNEY",
+      "name": "Quieter alternative",
+      "s17": "S17-10",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2011",
+      "type": "JOURNEY",
+      "name": "Search",
+      "s17": "S17-11",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2012",
+      "type": "JOURNEY",
+      "name": "Filters and changing locations",
+      "s17": "S17-12",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2013",
+      "type": "JOURNEY",
+      "name": "Save and reopen destination",
+      "s17": "S17-13",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2014",
+      "type": "JOURNEY",
+      "name": "Community Footprints",
+      "s17": "S17-14",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2015",
+      "type": "JOURNEY",
+      "name": "Community profile and post",
+      "s17": "S17-15",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2016",
+      "type": "JOURNEY",
+      "name": "Refer a Friend",
+      "s17": "S17-16",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2017",
+      "type": "JOURNEY",
+      "name": "Edit profile",
+      "s17": "S17-17",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2018",
+      "type": "JOURNEY",
+      "name": "Pull-to-refresh with valid cache",
+      "s17": "S17-18",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2019",
+      "type": "JOURNEY",
+      "name": "Switching bottom tabs repeatedly",
+      "s17": "S17-19",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2020",
+      "type": "JOURNEY",
+      "name": "Returning after backgrounding",
+      "s17": "S17-20",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2021",
+      "type": "JOURNEY",
+      "name": "Unreliable connectivity",
+      "s17": "S17-21",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2022",
+      "type": "JOURNEY",
+      "name": "Continuing after auth expires",
+      "s17": "S17-22",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2023",
+      "type": "JOURNEY",
+      "name": "Fresh unpopulated database",
+      "s17": "S17-23",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2024",
+      "type": "JOURNEY",
+      "name": "Representative populated fixtures",
+      "s17": "S17-24",
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2025",
+      "type": "JOURNEY",
+      "name": "Sign in with Google",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2026",
+      "type": "JOURNEY",
+      "name": "Intro and setup",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2027",
+      "type": "JOURNEY",
+      "name": "Session restore on relaunch",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2028",
+      "type": "JOURNEY",
+      "name": "Sign out and switch account",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2029",
+      "type": "JOURNEY",
+      "name": "Export data and delete account",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2030",
+      "type": "JOURNEY",
+      "name": "Post, vote, flag and delete a Local Awareness tip",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2031",
+      "type": "JOURNEY",
+      "name": "Leave, edit and delete a footprint",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2032",
+      "type": "JOURNEY",
+      "name": "Points wallet and reward redemption",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2033",
+      "type": "JOURNEY",
+      "name": "Download an offline region, view it and preview a route",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2034",
+      "type": "JOURNEY",
+      "name": "Buy, restore and manage ROVA Plus",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2035",
+      "type": "JOURNEY",
+      "name": "Apply to Creator Programme and use dashboard",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2036",
+      "type": "JOURNEY",
+      "name": "Notifications, preferences and crowd alert",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2037",
+      "type": "JOURNEY",
+      "name": "Open a rova:// deep link",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2038",
+      "type": "JOURNEY",
+      "name": "Change theme or appearance, replay intro",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2039",
+      "type": "JOURNEY",
+      "name": "Contact support and open-data licences",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2040",
+      "type": "JOURNEY",
+      "name": "Change location area and return to device location",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2041",
+      "type": "JOURNEY",
+      "name": "Opt in to venue crowd contribution",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2042",
+      "type": "JOURNEY",
+      "name": "Navigate to a destination",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2043",
+      "type": "JOURNEY",
+      "name": "View destination on the crowd map",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2044",
+      "type": "JOURNEY",
+      "name": "Enter a referral code as a new user",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "JOURNEY-2045",
+      "type": "JOURNEY",
+      "name": "Report community content",
+      "s17": null,
+      "sourcePath": "docs/audit/full-stack-integration/04-product/USER_JOURNEY_MAP.md"
+    },
+    {
+      "id": "FINDING-2000",
+      "type": "FINDING",
+      "name": "ROVA Plus sells 'Advanced 3D terrain', which is not built",
+      "sourcePath": "android/feature/plus/src/main/kotlin/com/rova/feature/plus/PlusViewModels.kt"
+    },
+    {
+      "id": "FINDING-2001",
+      "type": "FINDING",
+      "name": "Plus crowd predictions cannot be delivered at launch but are sold as a benefit",
+      "sourcePath": "backend/app/domains/crowds/engine.py"
+    },
+    {
+      "id": "FINDING-2002",
+      "type": "FINDING",
+      "name": "New users cannot enter a referral code, so verified referrals are impossible",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/plus/PlusRepositories.kt"
+    },
+    {
+      "id": "FINDING-2003",
+      "type": "FINDING",
+      "name": "'Refer a Friend' opens a gated Creator Programme application",
+      "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreFeatureEntry.kt"
+    },
+    {
+      "id": "FINDING-2004",
+      "type": "FINDING",
+      "name": "A manual area cannot be cleared; the app never returns to device location",
+      "sourcePath": "android/feature/search/src/main/kotlin/com/rova/feature/search/SearchViewModel.kt"
+    },
+    {
+      "id": "FINDING-2005",
+      "type": "FINDING",
+      "name": "Terms and Privacy are not openable anywhere in the app",
+      "sourcePath": "android/feature/auth/src/main/kotlin/com/rova/feature/auth/SignInScreen.kt"
+    },
+    {
+      "id": "FINDING-2006",
+      "type": "FINDING",
+      "name": "Community Footprints (public photos and text) have no report control",
+      "sourcePath": "android/core/network/src/main/kotlin/com/rova/core/network/service/Services.kt"
+    },
+    {
+      "id": "FINDING-2007",
+      "type": "FINDING",
+      "name": "Push notifications are offered but no device token is ever registered",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/notifications/CachedNotificationRepository.kt"
+    },
+    {
+      "id": "FINDING-2008",
+      "type": "FINDING",
+      "name": "The planned 100 profiles and travel posts have no product surface",
+      "sourcePath": "backend/app/domains/engagement/schemas.py"
+    },
+    {
+      "id": "FINDING-2009",
+      "type": "FINDING",
+      "name": "Launch brief lists Local Experiences, which the approved spec excludes",
+      "sourcePath": "ROVA_UI/KIRO_LOCAL.md"
+    },
+    {
+      "id": "FINDING-2010",
+      "type": "FINDING",
+      "name": "Explore hides search and all entry cards when the area or feed is unavailable",
+      "sourcePath": "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreScreen.kt"
+    },
+    {
+      "id": "FINDING-2011",
+      "type": "FINDING",
+      "name": "Quiet Nearby empty state is a dead end with no way to change area",
+      "sourcePath": "android/feature/quietnearby/src/main/kotlin/com/rova/feature/quietnearby/QuietNearbyScreen.kt"
+    },
+    {
+      "id": "FINDING-2012",
+      "type": "FINDING",
+      "name": "Location permission is not requested in context after setup",
+      "sourcePath": "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsScreen.kt"
+    },
+    {
+      "id": "FINDING-2013",
+      "type": "FINDING",
+      "name": "Help topics are inert rows of raw server codes with no answers",
+      "sourcePath": "android/feature/support/src/main/kotlin/com/rova/feature/support/HelpSupportScreen.kt"
+    },
+    {
+      "id": "FINDING-2014",
+      "type": "FINDING",
+      "name": "Footprint and tip deep links resolve only from the local cache",
+      "sourcePath": "android/core/data/src/main/kotlin/com/rova/core/data/community/CommunityRepositories.kt"
+    },
+    {
+      "id": "FINDING-2015",
+      "type": "FINDING",
+      "name": "The launcher icon is a placeholder",
+      "sourcePath": "android/app/src/main/res/mipmap-anydpi/ic_launcher.xml"
+    },
+    {
+      "id": "FINDING-2016",
+      "type": "FINDING",
+      "name": "Development status says Explore renders server sections; it does not",
+      "sourcePath": "docs/DEVELOPMENT_STATUS.md"
+    },
+    {
+      "id": "FINDING-2017",
+      "type": "FINDING",
+      "name": "No one can get past sign-in until Google OAuth client ids exist; there is no guest path",
+      "sourcePath": "android/app/src/main/kotlin/com/rova/app/ui/AppShellViewModel.kt"
+    }
+  ],
+  "s17Mapping": {
+    "S17-01": "JOURNEY-2001",
+    "S17-02": "JOURNEY-2002",
+    "S17-03": "JOURNEY-2003",
+    "S17-04": "JOURNEY-2004",
+    "S17-05": "JOURNEY-2005",
+    "S17-06": "JOURNEY-2006",
+    "S17-07": "JOURNEY-2007",
+    "S17-08": "JOURNEY-2008",
+    "S17-09": "JOURNEY-2009",
+    "S17-10": "JOURNEY-2010",
+    "S17-11": "JOURNEY-2011",
+    "S17-12": "JOURNEY-2012",
+    "S17-13": "JOURNEY-2013",
+    "S17-14": "JOURNEY-2014",
+    "S17-15": "JOURNEY-2015",
+    "S17-16": "JOURNEY-2016",
+    "S17-17": "JOURNEY-2017",
+    "S17-18": "JOURNEY-2018",
+    "S17-19": "JOURNEY-2019",
+    "S17-20": "JOURNEY-2020",
+    "S17-21": "JOURNEY-2021",
+    "S17-22": "JOURNEY-2022",
+    "S17-23": "JOURNEY-2023",
+    "S17-24": "JOURNEY-2024"
+  }
+}

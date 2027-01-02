@@ -1,0 +1,71 @@
+{
+ "source": "TEST-2502 real backend response (synthetic TEST fixtures, redacted)",
+ "op": "GET /api/v1/local-awareness",
+ "note": "",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-rova-mode": "live",
+  "x-request-id": "f6b000d6d02e471f90029a22ba7ef7c2"
+ },
+ "body": {
+  "categories": [
+   {
+    "code": "transport",
+    "label": "Transport"
+   },
+   {
+    "code": "expenses",
+    "label": "Expenses"
+   },
+   {
+    "code": "food",
+    "label": "Food"
+   }
+  ],
+  "items": [
+   {
+    "id": "c6de158b-85b2-47fa-8180-2fe807d5c7ff",
+    "category": "food",
+    "category_label": "Food",
+    "title": "TEST tip",
+    "body": "TEST body",
+    "location_label": "Cola",
+    "location": {
+     "lat": 15.047,
+     "lon": 73.975
+    },
+    "place": {
+     "id": "8d632bc7-a8cc-4e71-ad44-fe77bb8d5a17",
+     "name": "TEST South Goa",
+     "admin_name": "TEST State",
+     "country_code": "IN",
+     "kind": "district"
+    },
+    "destination_id": "6a44af3f-690e-4027-ac12-37b1520bd901",
+    "sticker_id": "coffee",
+    "photo_url": null,
+    "author": {
+     "display_name": "Test User"
+    },
+    "location_verified": true,
+    "votes": {
+     "up": 0,
+     "down": 0,
+     "my_vote": null
+    },
+    "created_at": "2026-12-31T15:03:24.563347Z",
+    "valid_until": "2027-01-30T15:03:24.568563Z",
+    "is_mine": false
+   }
+  ],
+  "next_cursor": null,
+  "coverage": "community_reports",
+  "freshness": {
+   "generated_at": "2026-12-31T15:03:24.587490Z",
+   "as_of": "2026-12-31T15:03:24.563347Z",
+   "stale_after": "2026-12-31T15:05:24.587490Z",
+   "max_age_seconds": 120
+  }
+ }
+}

@@ -1,0 +1,133 @@
+
+=== T1 fresh upgrade head
+rc=0
+revisions=14
+0013 (head)
+0013 (head)
+catalog rc=0
+
+=== T2 alembic check
+/tmp/rova-audit/env/lib/python3.12/site-packages/alembic/ddl/postgresql.py:385: UserWarning: Expression #1 'lower(name) gin_trgm_ops' in index 'ix_destinations_name_trgm' detected to include an operator clause. Expression compare cannot proceed. Please move the operator clause to the ``postgresql_ops`` dict to enable proper compare of the index expressions: https://docs.sqlalchemy.org/en/latest/dialects/postgresql.html#operator-classes
+  util.warn(
+/tmp/rova-audit/env/lib/python3.12/site-packages/alembic/ddl/postgresql.py:385: UserWarning: Expression #1 'lower(name) gin_trgm_ops' in index 'ix_map_regions_name_trgm' detected to include an operator clause. Expression compare cannot proceed. Please move the operator clause to the ``postgresql_ops`` dict to enable proper compare of the index expressions: https://docs.sqlalchemy.org/en/latest/dialects/postgresql.html#operator-classes
+  util.warn(
+/tmp/rova-audit/env/lib/python3.12/site-packages/alembic/ddl/postgresql.py:385: UserWarning: Expression #1 'lower(name) gin_trgm_ops' in index 'ix_places_name_trgm' detected to include an operator clause. Expression compare cannot proceed. Please move the operator clause to the ``postgresql_ops`` dict to enable proper compare of the index expressions: https://docs.sqlalchemy.org/en/latest/dialects/postgresql.html#operator-classes
+  util.warn(
+No new upgrade operations detected.
+rc=0
+
+=== T3 downgrade base / upgrade head / check
+down rc=0
+leftover_tables|0
+leftover_schemas|
+leftover_functions|0
+reup rc=0
+/tmp/rova-audit/env/lib/python3.12/site-packages/alembic/ddl/postgresql.py:385: UserWarning: Expression #1 'lower(name) gin_trgm_ops' in index 'ix_places_name_trgm' detected to include an operator clause. Expression compare cannot proceed. Please move the operator clause to the ``postgresql_ops`` dict to enable proper compare of the index expressions: https://docs.sqlalchemy.org/en/latest/dialects/postgresql.html#operator-classes
+  util.warn(
+No new upgrade operations detected.
+catalog identical after down/up: True
+
+=== T4 upgrade paths with synthetic rows
+rc=0
+alembic downgrade base rc= 0
+alembic upgrade 0003 rc= 0
+alembic upgrade 0007 rc= 0
+0004: old location_contribution rows after upgrade = 0
+alembic upgrade head rc= 0
+0008: destination_osm_refs backfilled = 1
+0010: synthetic country places left = 0
+data preserved: footprints = 1 destinations = 1
+new column defaults: {'boundary_type': 'none', 'crowd_contribution_eligible': True}
+alembic check rc= 0
+alembic downgrade base rc= 1
+sqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.ForeignKeyViolationError) update or delete on table "destination_categories" violates foreign key constraint "fk_destinations_category_destination_categories" on table "destinations"
+[SQL: DELETE FROM destination_categories]
+
+=== T5 behaviour probes
+up rc=0
+{"probe": "duplicate_footprint_without_idempotency_key", "status": 201, "rows": 2}
+{"probe": "duplicate_footprint_with_idempotency_key", "statuses": [201, 201], "rows": 1, "replayed": "true"}
+{"probe": "wishlist_double_save", "rows": 1}
+{"probe": "wishlist_tombstone_and_resave", "tombstones_after_delete": 1, "live_after_resave": 1}
+{"probe": "inactive_destination_reads", "deactivate_status": 200, "list_before": 200, "list_footprints_after": 500, "patch_footprint_after": 500, "wishlist_after": 200, "wishlist_entry_destination": [[true, true]], "export_after": 200}
+{"probe": "media_after_footprint_delete", "anon_get_before": 200, "anon_get_after": 200, "media_rows": 1, "status": "approved"}
+{"probe": "media_after_consent_revocation", "la_create": 201, "community_footprints_left": 0, "la_status": [["removed"]], "anon_get_footprint_photo": 200, "anon_get_tip_photo": 200}
+{"probe": "account_delete_plain_user", "status": 200, "body": "{\"deleted\":true,\"subscription_notice\":null}", "user_rows": 0, "file_left": false, "helpful_count": 1, "reaction_rows": 0, "la_upvotes": 1, "vote_rows": 0, "support_rows_with_email": 0, "idempotency_rows_scoped_to_user": 0, "audit_rows_with_user_id": 1}
+{"probe": "account_delete_creator", "status": 200, "body": "{\"deleted\":true,\"subscription_notice\":null}", "append_only_without_guc": "rejected RV000: DELETE on points_ledger is not allowed (append-only)", "leftovers": {"creators": 0, "creator_applications": 0, "referral_attributions": 0, "points_ledger": 0, "reward_orders": 0, "reward_events": 0}, "referred_user_kept": 1}
+{"probe": "constraint_community_footprint_requires_verified_visit", "result": "rejected 23514: new row for relation \"footprints\" violates check constraint \"ck_footprints_community_requires_verified\""}
+{"probe": "constraint_media_purpose_avatar", "result": "rejected 23514: new row for relation \"media_uploads\" violates check constraint \"ck_media_uploads_purpose\""}
+{"probe": "constraint_auth_provider_editorial", "result": "rejected 23514: new row for relation \"auth_identities\" violates check constraint \"ck_auth_identities_provider\""}
+{"probe": "user_without_identity_allowed", "result": "accepted"}
+{"probe": "coords_order", "st_x_st_y": [[74.02, 15.01]]}
+{"probe": "coords_out_of_range_insert", "result": "accepted", "stored": [["POINT(15 6)"]]}
+{"probe": "coords_swapped_in_range_insert", "result": "accepted"}
+{"probe": "api_rejects_invalid_coordinates", "lat91": 422, "nan": 422}
+{"probe": "bbox_normal", "bbox": "74.0,15.0,74.1,15.1", "status": 200, "items": 2, "expected_contains_d1": true}
+{"probe": "bbox_width_200_deg", "bbox": "-100,15.0,100,15.02", "status": 200, "items": 0, "expected_contains_d1": true}
+{"probe": "bbox_width_360_deg", "bbox": "-180,15.0,180,15.01", "status": 200, "items": 0, "expected_contains_d1": true}
+{"probe": "wikidata_ingest_after_osm_same_place", "rows_with_same_name_and_point": 2}
+{"probe": "explore_favourite_beyond_200_nearest", "status": 200, "favourites": [], "availability": {"status": "unavailable", "reason": "insufficient_community_signal"}, "favourite_distance_m": 4979.6514055}
+{"probe": "search_alt_and_localized_names", "alt_hits": 0, "localized_hits": 0}
+
+=== T6 demo seed on fresh schema
+up rc=0
+seed rc=0
+{
+ "destinations": 303,
+ "photos": 76,
+ "hidden_gems": 10,
+ "community_users": 60,
+ "simulated_crowd_destinations": 137,
+ "aggregate_rows": 230160,
+ "prediction_models": {
+  "ready": 136,
+  "failed_validation": 1
+ },
+ "conditions": 137,
+ "local_awareness": 13,
+ "footprints": 52,
+ "referrals_joined": 40,
+ "referrals_paid_monthly": 26,
+ "map_packages": {},
+ "demo_source": "870aebb1-dbef-41b9-904c-e6286d7ff09b",
+ "accounts": [
+  "traveller",
+  "plus",
+  "creator",
+  "newcomer",
+  "admin"
+ ]
+}
+{"deployment_marker": "demo", "demo_artefacts": {"simulated_data_sources": 1, "demo_identities": 65, "demo_purchases": 31, "demo_plan_products": 3, "demo_crowd_basis": 137, "demo_location_disclosure": 64}, "clean": false}
+verify rc=1
+destinations|303|115|5|0
+with_photo|76
+same_name_within_500m|4
+la_reports_expiring_within_30d|13|13
+timezone_areas|0
+
+=== T7 query plans
+{"call": "explore", "path": "/api/v1/explore", "status": 200, "statements": 20, "geoOrSearchStatements": 3, "scanNodesInThoseStatements": ["Bitmap Index Scan on idx_destinations_location", "Seq Scan on destination_categories"]}
+{"call": "destinations_radius", "path": "/api/v1/destinations", "status": 200, "statements": 9, "geoOrSearchStatements": 2, "scanNodesInThoseStatements": ["Bitmap Index Scan on idx_destinations_location", "Seq Scan on destination_categories"]}
+{"call": "destinations_bbox", "path": "/api/v1/destinations", "status": 200, "statements": 6, "geoOrSearchStatements": 2, "scanNodesInThoseStatements": ["Bitmap Index Scan on idx_destinations_location", "Seq Scan on destination_categories"]}
+{"call": "search", "path": "/api/v1/search", "status": 200, "statements": 9, "geoOrSearchStatements": 3, "scanNodesInThoseStatements": ["Seq Scan on destination_categories", "Seq Scan on destinations", "Seq Scan on places"]}
+{"call": "geofence_cell", "path": "/api/v1/geofences", "status": 200, "statements": 6, "geoOrSearchStatements": 2, "scanNodesInThoseStatements": ["Bitmap Index Scan on idx_destinations_location", "Seq Scan on data_sources"]}
+{"call": "community", "path": "/api/v1/footprints/community", "status": 200, "statements": 8, "geoOrSearchStatements": 2, "scanNodesInThoseStatements": ["Index Scan using pk_destinations on destinations", "Seq Scan on destination_categories", "Seq Scan on footprints"]}
+{"call": "local_awareness", "path": "/api/v1/local-awareness", "status": 200, "statements": 5, "geoOrSearchStatements": 1, "scanNodesInThoseStatements": ["Bitmap Index Scan on idx_local_awareness_reports_location", "Index Scan using pk_local_awareness_reports on local_awareness_reports", "Seq Scan on users"]}
+{"call": "quiet_nearby", "path": "/api/v1/quiet-nearby", "status": 200, "statements": 7, "geoOrSearchStatements": 2, "scanNodesInThoseStatements": ["Bitmap Index Scan on idx_destinations_location", "Seq Scan on destination_categories"]}
+observation_match_plan:
+Limit  (cost=380040.56..380040.56 rows=1 width=24)
+  ->  Sort  (cost=380040.56..380040.57 rows=3 width=24)
+        Sort Key: (st_distance(location, '0101000020E6100000E17A14AE4781524085EB51B81E052E40'::geography, true))
+        ->  Seq Scan on destinations  (cost=0.00..380040.54 rows=3 width=24)
+              Filter: (((status)::text = 'active'::text) AND st_dwithin(location, '0101000020E6100000E17A14AE4781524085EB51B81E052E40'::geography, (geofence_radius_m)::double precision, true))
+
+=== T8 downgrade of a demo-seeded database
+rc=1
+asyncpg.exceptions._base.UnknownPostgresError: DELETE on points_ledger is not allowed (append-only)
+sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.DatabaseError: DELETE on points_ledger is not allowed (append-only)
+sqlalchemy.exc.DatabaseError: (sqlalchemy.dialects.postgresql.asyncpg.DatabaseError) DELETE on points_ledger is not allowed (append-only)
+0003
+
+=== drop disposable database
+rc=0
