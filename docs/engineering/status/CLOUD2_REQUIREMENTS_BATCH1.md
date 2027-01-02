@@ -21,6 +21,10 @@ something does, users' footprints and saved places stay on the merged destinatio
   non-engagement references are not moved.
 
 **Status on `integration/backend-0.16.0`:** wired. Cloud 2's `upsert.reassign_merged` (from
-`rdi-b3c-reassign-integration`, commits 971a645 and e7eecfc) is included unchanged and calls `reassign_destination`
-in the `deactivate_missing` transaction. Local Awareness posts and crowd alert subscriptions stay on the merged id;
+`rdi-b3c-reassign-integration`, commits 971a645 and e7eecfc) calls `reassign_destination` in the
+`deactivate_missing` transaction. Review finding F1 changed the survivor rule above: the `destination_osm_refs` row
+comes from staging's de-duplication (equal names within 100 m or inside a polygon), so it is not authoritative. The
+survivor is now the primary of a reviewed `duplicate` decision in `destination_duplicate_reviews` for the pair,
+followed through further reviewed merges. Without one, nothing moves and the merged destination is served like a
+deactivation without a replacement. Local Awareness posts and crowd alert subscriptions stay on the merged id;
 responses drop the link and no alert is sent for it.

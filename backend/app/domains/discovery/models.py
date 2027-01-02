@@ -319,7 +319,9 @@ class CurationChange(Base):
 
 
 class DestinationDuplicateReview(Base):
-    """A pair of destinations that may be the same place, or parent and child. Nothing is merged automatically."""
+    """A pair of destinations that may be the same place, or parent and child. Nothing is merged automatically. A
+    `duplicate` decision names the survivor that users' records move to once the import has marked the other record
+    `merged` (venues/upsert.reassign_merged)."""
 
     __tablename__ = "destination_duplicate_reviews"
     id: Mapped[uuid.UUID] = uuid_pk()

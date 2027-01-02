@@ -14,10 +14,13 @@ review as `publication.EXCLUDED_SUITABILITY` is an editorial decision, kept on t
 alone is not one. So that a refresh cannot add a public copy, a hidden non-OSM record is still matched by name, and
 a venue OSM has re-created under a new object id (a node redrawn as a way) keeps its destination id.
 
-Merged venues: users' footprints and saved places follow the recorded OSM identity (`reassign_merged`). Venues
-marked `merged` for a missing object are moved in the transaction that marks them; those superseded earlier in the
-run are moved once their new identity is recorded. Every run sweeps all merged venues, so the next run recovers
-an interrupted one.
+Merged venues: the import marks a venue `merged` when its OSM object now belongs to another venue. That grouping
+comes from staging's de-duplication (equal names, compatible categories, a point within 100 m or inside a polygon),
+so on its own it is not authoritative and moves no user record: the venue is then handled like a deactivation
+without a replacement (a historical summary, `destination_available: false`, footprints keep their destination).
+Users' footprints and saved places move (`reassign_merged`) only to a survivor a reviewer named: a `duplicate`
+decision in `destination_duplicate_reviews` whose primary is the survivor. Every run sweeps all merged venues in the
+transaction that marks them, so a decision recorded later, or an interrupted run, is picked up by the next run.
 
 Opening hours: OpenStreetMap values are stored without `hours_verified_at`, so they are served as `unknown` until a
 person reviews them (T07, FINDING-1006). Reviewed editorial hours keep their date.
@@ -447,23 +450,30 @@ async def write_destinations(
 
 
 async def reassign_merged(conn: AsyncConnection, st: Counter) -> None:
-    """Move users' footprints and saved places from venues marked `merged` to the surviving venue. The survivor is
-    the one `destination_osm_refs` records for the merged venue's own OSM object, followed through later merges to
-    an active venue. No such record, or no active venue at the end: nothing moves. Nothing is inferred from names,
-    distance, boundaries, categories or duplicate reviews. Idempotent; the caller commits."""
+    """Move users' footprints and saved places from venues marked `merged` to the survivor a reviewer named: the
+    primary of a reviewed `duplicate` decision on the pair (review.decide_duplicate), followed through later reviewed
+    merges to an active venue. Which venue the import's de-duplication folded the OSM object into
+    (`destination_osm_refs`) does not count, since that rests on names and distance. No decision, more than one
+    decision naming different survivors, a loop, or no active venue at the end: nothing moves. Idempotent; the caller
+    commits."""
     pairs = await _rows(
         conn,
         """
-        WITH RECURSIVE link AS (
-          SELECT d.id AS merged_id, r.destination_id AS next_id, ARRAY[d.id] AS seen
-          FROM destinations d JOIN destination_osm_refs r ON r.osm_type = d.osm_type AND r.osm_id = d.osm_id
-          WHERE d.status = 'inactive' AND d.inactive_reason = 'merged' AND r.destination_id <> d.id
+        WITH RECURSIVE decided AS (
+          SELECT d.id AS from_id, r.primary_destination_id AS to_id
+          FROM destinations d JOIN destination_duplicate_reviews r ON d.id IN (r.destination_a, r.destination_b)
+          WHERE d.status = 'inactive' AND d.inactive_reason = 'merged' AND r.state = 'duplicate'
+            AND r.reviewed_at IS NOT NULL AND r.primary_destination_id IS NOT NULL
+            AND r.primary_destination_id <> d.id),
+        edge AS (
+          SELECT from_id, (array_agg(to_id))[1] AS to_id FROM decided
+          GROUP BY from_id HAVING count(DISTINCT to_id) = 1),
+        link AS (
+          SELECT from_id AS merged_id, to_id AS next_id, ARRAY[from_id] AS seen FROM edge
           UNION ALL
-          SELECT l.merged_id, r.destination_id, l.seen || d.id
-          FROM link l
-          JOIN destinations d ON d.id = l.next_id AND d.status = 'inactive' AND d.inactive_reason = 'merged'
-          JOIN destination_osm_refs r ON r.osm_type = d.osm_type AND r.osm_id = d.osm_id
-          WHERE r.destination_id <> ALL (l.seen || d.id))
+          SELECT l.merged_id, e.to_id, l.seen || e.from_id
+          FROM link l JOIN edge e ON e.from_id = l.next_id
+          WHERE e.to_id <> ALL (l.seen || e.from_id))
         SELECT l.merged_id, l.next_id FROM link l JOIN destinations s ON s.id = l.next_id AND s.status = 'active'
         ORDER BY l.merged_id""",
     )

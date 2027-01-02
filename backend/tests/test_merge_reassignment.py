@@ -1,5 +1,6 @@
-"""Users' footprints and saved places survive the OSM import's definitive merges (FINDING-1001), through Cloud 1's
-reassign_destination. Synthetic OSM data only (tests/osm_builder.py)."""
+"""Users' footprints and saved places follow a destination merge only when a reviewer named the survivor
+(FINDING-1001, review F1), through Cloud 1's reassign_destination. A merge found by the import's de-duplication alone
+(names and distance) moves nothing. Synthetic OSM data only (tests/osm_builder.py)."""
 
 from __future__ import annotations
 
@@ -25,16 +26,17 @@ BAY = (10.3, 70.3)  # lat, lon of the synthetic beach polygon (way 31) that surv
 COVE = (10.3005, 70.3005)  # the node inside it (301) that the import folds into it
 
 
-def world(*, merged: bool = False, cove: bool = True) -> Osm:
-    """Way 31 and node 301 are two venues while their names differ; with one name the node merges into the way.
-    Nodes 302 and 303 share a name and category 2 km apart and always stay two venues."""
+def world(*, merged: bool = False, cove: bool = True, twins_close: bool = False) -> Osm:
+    """Way 31 and node 301 are two venues while their names differ; with one name the node merges into the way
+    (`point_in_polygon`). Nodes 302 and 303 share a name and category 2 km apart and stay two venues; `twins_close`
+    moves 303 about 55 m from 302, so the import folds one into the other (`point_duplicate`)."""
     o = base_world()
     o.box(31, BAY[1], BAY[0], 0.002, natural="beach", name="TEST Merge Bay")
     if cove:
         name = "TEST Merge Bay" if merged else "TEST Old Cove"
         o.node(301, COVE[1], COVE[0], natural="beach", name=name)
     o.node(302, 70.12, 10.12, tourism="viewpoint", name="TEST Twin Point")
-    o.node(303, 70.12, 10.138, tourism="viewpoint", name="TEST Twin Point")
+    o.node(303, 70.1205 if twins_close else 70.138, 10.12, tourism="viewpoint", name="TEST Twin Point")
     return o
 
 
@@ -66,6 +68,15 @@ async def records(session) -> dict[str, list]:  # noqa: ANN001
     return out
 
 
+async def decide(session, merged: uuid.UUID, survivor: uuid.UUID) -> None:  # noqa: ANN001
+    """A reviewer's `duplicate` decision naming the survivor: the authoritative part of a merge."""
+    await session.rollback()
+    await review.decide_duplicate(
+        session, merged, survivor, hygiene.DuplicateState.DUPLICATE, "reviewer", primary=survivor
+    )
+    await session.commit()
+
+
 async def footprint(client, user, dest: uuid.UUID, at: tuple[float, float], **extra) -> dict:  # noqa: ANN001
     body = {"destination_id": str(dest), **fix(*at), **extra}
     r = await client.post("/api/v1/footprints", json=body, headers=user["headers"])
@@ -91,17 +102,20 @@ async def saved(client, user) -> list[str]:  # noqa: ANN001
     return [i["destination_id"] for i in (await get(client, user, "wishlist"))["items"]]
 
 
-async def seeded(client, session, tmp_path: Path) -> tuple[dict, uuid.UUID, uuid.UUID]:  # noqa: ANN001
-    """First import, then one user with a footprint and a saved place on the venue that will be merged."""
+async def seeded(client, session, tmp_path: Path, *, reviewed: bool = True) -> tuple[dict, uuid.UUID, uuid.UUID]:  # noqa: ANN001
+    """First import, then one user with a footprint and a saved place on the venue that will be merged, and (unless
+    `reviewed` is false) a reviewer's decision that it is a duplicate of the way."""
     assert (await run(tmp_path, world(), "v1"))["status"] == "succeeded"
     found = await ids(session)
     user = await sign_in(client, "traveller")
     await footprint(client, user, found[301], COVE)
     await save(client, user, found[301])
+    if reviewed:
+        await decide(session, found[301], found[31])
     return user, found[301], found[31]
 
 
-async def test_confirmed_osm_merge_moves_footprints_and_saved_places(client, session, tmp_path) -> None:  # noqa: ANN001
+async def test_reviewed_merge_moves_footprints_and_saved_places(client, session, tmp_path) -> None:  # noqa: ANN001
     user, cove, bay = await seeded(client, session, tmp_path)
     token = (await get(client, user, "wishlist"))["sync_token"]
 
@@ -134,6 +148,7 @@ async def test_historical_footprints_keep_everything_but_the_destination(client,
     await footprint(client, author, bay, BAY)  # and one to the surviving venue
     r = await client.put(f"/api/v1/footprints/{old['id']}/reactions/helpful", headers=reader["headers"])
     assert r.status_code == 200, r.text
+    await decide(session, cove, bay)
     before = await records(session)
 
     await run(tmp_path, world(merged=True), "v2")
@@ -168,6 +183,7 @@ async def test_existing_wishlist_entries_for_both_destinations(client, session, 
     sql = "select user_id, destination_id, created_at from wishlist_items"
     await session.rollback()
     created = {(u, d): at for u, d, at in await f.raw(session, sql)}
+    await decide(session, cove, bay)
 
     await run(tmp_path, world(merged=True), "v2")
     for user in (both, removed_survivor, removed_merged):
@@ -202,10 +218,21 @@ async def test_ambiguous_duplicate_candidates_are_left_for_review(client, sessio
         assert await state(session, d) == ("active", None)
 
 
-@pytest.mark.parametrize("how", ["source_removed", "administrator", "merged_without_record", "survivor_inactive"])
+@pytest.mark.parametrize(
+    "how",
+    [
+        "source_removed",
+        "administrator",
+        "merged_without_record",
+        "survivor_inactive",
+        "point_in_polygon_without_review",
+        "reviewed_distinct",
+        "reviewer_kept_the_merged_venue",
+    ],
+)
 async def test_deactivation_without_a_survivor_moves_nothing(client, session, tmp_path, how) -> None:  # noqa: ANN001
-    _, cove, bay = await seeded(client, session, tmp_path)
-    before = await records(session)
+    reviewed = how in ("survivor_inactive",)
+    _, cove, bay = await seeded(client, session, tmp_path, reviewed=reviewed)
     second = world()
     if how == "source_removed":
         second = world(cove=False)  # deleted upstream
@@ -215,16 +242,57 @@ async def test_deactivation_without_a_survivor_moves_nothing(client, session, tm
         # Marked merged, but no reference records where its OSM object went.
         second = world(cove=False)
         await f.raw(session, "delete from destination_osm_refs where destination_id = :i", i=cove)
-    else:
-        second = world(merged=True)  # the recorded survivor was deactivated by an administrator
+    elif how == "survivor_inactive":
+        second = world(merged=True)  # the reviewed survivor was deactivated by an administrator
         await f.raw(session, "update destinations set status = 'inactive' where id = :i", i=bay)
+    else:
+        # The import folds the node into the way (equal names, point inside the polygon), but no reviewer named the
+        # way as the survivor: the decision is missing, says the two are distinct, or keeps the node.
+        second = world(merged=True)
+        await session.rollback()
+        if how == "reviewed_distinct":
+            await review.decide_duplicate(session, cove, bay, hygiene.DuplicateState.DISTINCT, "reviewer")
+        elif how == "reviewer_kept_the_merged_venue":
+            await review.decide_duplicate(
+                session, cove, bay, hygiene.DuplicateState.DUPLICATE, "reviewer", primary=cove
+            )
     await session.commit()
+    before = await records(session)
 
     res = await run(tmp_path, second, "v2")
     assert res["status"] == "succeeded" and res["counters"]["merged_with_survivor"] == 0
     reason = {"source_removed": "source_removed", "administrator": None}.get(how, "merged")
     assert await state(session, cove) == ("inactive", reason)
     assert await records(session) == before
+
+
+async def test_a_point_duplicate_merge_alone_moves_nothing(client, session, tmp_path) -> None:  # noqa: ANN001
+    """Equal name and category within 100 m: the import keeps one venue, the user's records stay where they were and
+    the other venue is shown as a historical, unavailable saved place."""
+    assert (await run(tmp_path, world(), "v1"))["status"] == "succeeded"
+    found = await ids(session)
+    first, second = found[302], found[303]
+    user = await sign_in(client, "traveller")
+    await footprint(client, user, first, (10.12, 70.12))
+    await footprint(client, user, second, (10.12, 70.138))
+    await save(client, user, first)
+    await save(client, user, second)
+    before = await records(session)
+
+    res = await run(tmp_path, world(twins_close=True), "v2")
+    assert res["status"] == "succeeded" and res["counters"]["merged_point_duplicate"] == 1
+    assert res["counters"]["deactivated_merged"] == 1 and res["counters"]["merged_with_survivor"] == 0
+    states = {d: await state(session, d) for d in (first, second)}
+    assert sorted(states.values(), key=str) == sorted([("active", None), ("inactive", "merged")], key=str)
+    assert await records(session) == before
+    gone = next(d for d, st in states.items() if st[0] == "inactive")
+    items = {i["destination_id"]: i for i in (await get(client, user, "wishlist"))["items"]}
+    assert set(items) == {str(first), str(second)}
+    assert items[str(gone)]["destination_available"] is False
+    prints = {i["destination"]["id"]: i for i in (await get(client, user, "footprints"))["items"]}
+    assert set(prints) == {str(first), str(second)} and prints[str(gone)]["destination_available"] is False
+    await unsave(client, user, gone)  # the user can still remove it
+    assert await saved(client, user) == [str(next(d for d in states if d != gone))]
 
 
 async def test_repeated_imports_are_idempotent(client, session, tmp_path) -> None:  # noqa: ANN001
@@ -286,7 +354,7 @@ async def test_a_failed_reassignment_rolls_back_the_merge_and_a_rerun_completes_
 
 
 async def test_a_run_interrupted_after_superseding_a_venue_is_recovered(client, session, tmp_path, monkeypatch) -> None:  # noqa: ANN001
-    user, cove, bay = await seeded(client, session, tmp_path)
+    user, cove, bay = await seeded(client, session, tmp_path, reviewed=False)
     # The node's reference already points elsewhere, so the next import gives the node a new venue and supersedes
     # the old one in its first write transaction, before the new reference is recorded.
     await f.raw(session, "update destination_osm_refs set destination_id = :b where osm_id = 301", b=bay)
@@ -303,9 +371,16 @@ async def test_a_run_interrupted_after_superseding_a_venue_is_recovered(client, 
     assert await saved(client, user) == [str(cove)]  # still readable in the meantime
     monkeypatch.undo()
 
+    # The import alone chose the new venue: nothing moves, the old one stays saved as unavailable.
     res = await run(tmp_path, world(), "v3")
     new = next(d for (d,) in await f.raw(session, "select destination_id from destination_osm_refs where osm_id = 301"))
-    assert res["counters"]["merged_with_survivor"] == 1 and new not in (cove, bay)
+    assert res["counters"]["merged_with_survivor"] == 0 and new not in (cove, bay)
+    [item] = (await get(client, user, "wishlist"))["items"]
+    assert (item["destination_id"], item["destination_available"]) == (str(cove), False)
+    # A reviewer's decision recorded after the runs is picked up by the next run's sweep.
+    await decide(session, cove, new)
+    res = await run(tmp_path, world(), "v4")
+    assert res["counters"]["merged_with_survivor"] == 1
     assert [i["destination"]["id"] for i in (await get(client, user, "footprints"))["items"]] == [str(new)]
     assert await saved(client, user) == [str(new)]
 
@@ -342,27 +417,27 @@ async def test_alerts_and_local_awareness_posts_do_not_point_users_at_a_merged_d
 
 
 async def test_merge_chains_reach_the_final_active_survivor(session) -> None:  # noqa: ANN001
-    """A merged into B, B later merged into C, while A's reference still names B. A reference loop moves nothing."""
-    made = [await f.destination(session, f"Chain {i}", *BAY) for i in range(5)]
-    a, b, c, x, y = made
-    for osm_id, (d, target) in enumerate(((a, b), (b, c), (c, c), (x, y), (y, x)), start=1):
-        await f.raw(
-            session,
-            "update destinations set osm_type = 'node', osm_id = :o where id = :d",
-            o=osm_id,
-            d=d,
+    """A merged into B, B later merged into C, each by a reviewed decision. A loop of decisions, two decisions naming
+    different survivors, and a merged venue with only an import reference (no decision) move nothing."""
+    made = [await f.destination(session, f"Chain {i}", *BAY) for i in range(11)]
+    a, b, c, x, y, z, w, p, q, r, s_ = made
+    await session.commit()
+    for merged, survivor in ((a, b), (b, c), (x, y), (y, z), (z, x), (w, p), (w, q)):
+        await review.decide_duplicate(
+            session, merged, survivor, hygiene.DuplicateState.DUPLICATE, "reviewer", primary=survivor
         )
-        await f.raw(
-            session,
-            "insert into destination_osm_refs (osm_type, osm_id, destination_id, role) "
-            "values ('node', :o, :t, 'primary')",
-            o=osm_id,
-            t=target,
-        )
+    # r's own OSM object is recorded on s_ by the import, but nobody reviewed the pair.
+    for osm_id, d in ((1, r), (2, s_)):
+        await f.raw(session, "update destinations set osm_type = 'node', osm_id = :o where id = :d", o=osm_id, d=d)
+    await f.raw(
+        session,
+        "insert into destination_osm_refs (osm_type, osm_id, destination_id, role) values ('node', 1, :t, 'merged')",
+        t=s_,
+    )
     await f.raw(
         session,
         "update destinations set status = 'inactive', inactive_reason = 'merged' where id = any(:i)",
-        i=[a, b, x, y],
+        i=[a, b, x, y, z, w, r],
     )
     await session.commit()
     moves: list[tuple] = []

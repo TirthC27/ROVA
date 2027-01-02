@@ -33,8 +33,10 @@ Behaviour (no schema change; a client that relied on the old behaviour sees diff
 5. **Unavailable saved places and footprints** (0.16.0). See "Historical destinations" below. A saved place whose
    destination was withdrawn from publication now comes back as a historical summary; PR #23 alone returned
    `destination: null` for it. `destination: null` again means only a tombstone.
-6. **Merged destinations** (0.16.0). After an authoritative OpenStreetMap merge the user's saved place and footprints
-   move to the surviving destination. A `since` sync shows the old id as a tombstone (`saved: false`) and the survivor
+6. **Merged destinations** (0.16.0). When a reviewer has confirmed that a destination the import merged is a
+   duplicate and named the surviving destination, the user's saved place and footprints move to the survivor on the
+   next import run. A merge the import found by itself (same name close by) moves nothing: the old destination stays
+   saved and in the history as unavailable, like any deactivated one. A `since` sync shows the old id as a tombstone (`saved: false`) and the survivor
    as a saved entry. Crowd alerts for the merged id are not sent; Local Awareness posts drop their link to it
    (`destination_id: null`).
 7. **Imported opening hours are `unknown`** (PR #23, migration rd04). Hours from OpenStreetMap that nobody reviewed
@@ -99,8 +101,8 @@ Unchanged; flows, error codes and DTO list in `ANDROID_INTEGRATION_HANDOFF_BATCH
   Quiet Nearby or alerts from it. Keep the user's data. Do not show cached crowd data for it.
 - Let the user remove it: `DELETE /wishlist/{destination_id}` returns 204 whatever the destination's state. A
   footprint of it can still be edited and deleted.
-- The server never merges places by name or distance. A merge only follows the recorded OpenStreetMap identity, and
-  then the entries move to the survivor (breaking change 6).
+- The server never moves a user's entries because of name or distance alone. Entries move only when a reviewer
+  named the survivor of a merge (breaking change 6); otherwise they stay on the unavailable destination.
 - Fixtures: `16a_wishlist_unavailable_destination`, `16b_footprints_unavailable_destination`,
   `16c_wishlist_remove_unavailable_destination`.
 
