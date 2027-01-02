@@ -17,34 +17,39 @@
   "rd05"
  ],
  "migration_head": "mrg01",
- "verified_commit": "4b7c8f7",
+ "verified_commit": "374900a",
  "full_suite": {
-  "commit": "4b7c8f7",
-  "discovered": 1250,
-  "passed": 1242,
+  "commit": "374900a",
+  "discovered": 1254,
+  "passed": 1246,
   "failed": 0,
   "skipped": 6,
   "deselected": 2,
   "pr24_reported": "916 passed, 0 failed, 5 skipped, 2 deselected (c00e48b)",
-  "difference": "+15 Part 1 fixes (8fbb424: 931), +292 passed and +1 skipped from PR #23's tests, +14 merge reassignment (Cloud 2 port), +4 combined migrations, +1 0.15.0-vs-0.16.0 fixture check; one migration-graph test renamed",
+  "difference": "+15 Part 1 fixes (8fbb424: 931), +292 passed and +1 skipped from PR #23's tests, +18 merge reassignment (Cloud 2 port 14, +4 for review F1), +4 combined migrations, +1 0.15.0-vs-0.16.0 fixture check; one migration-graph test renamed",
   "skipped_reason": "5 need ROVA_CATALOGUE_DATABASE_URL, 1 needs ROVA_TEMPLATE_CATALOGUE_URL (private catalogue not used); 2 deselected are perf and live"
  },
- "other_checks": "4b7c8f7: -m perf 1 passed; ruff check and format --check clean; export_openapi --check and gen_api_docs --check up to date; alembic single head mrg01, 0017/0021/rd05 -> head, downgrade and re-upgrade, alembic check pass; BestTime disabled (ROVA_BESTTIME_ENABLED unset), zero paid-provider calls",
+ "other_checks": "374900a: -m perf 1 passed; ruff check and format --check clean; export_openapi --check and gen_api_docs --check up to date; alembic single head mrg01, 0017/0021/rd05 -> head, downgrade and re-upgrade, alembic check pass; BestTime disabled (ROVA_BESTTIME_ENABLED unset), zero paid-provider calls",
  "review": {
-  "round": 0,
-  "verdict": "PENDING"
+  "round": 1,
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+   "F1"
+  ],
+  "fixed_in": "374900a"
  },
  "findings": [
   {
    "id": "FINDING-1001",
    "original_problem": "Footprints and saved places broke or vanished when their destination was deactivated or merged; reassign_destination had no caller",
-   "actual_change": "Restricted historical summary plus destination_available=false for withdrawn or deactivated destinations in wishlist and footprints; removal allowed; OSM merges move records to the recorded survivor via reassign_destination in the deactivation transaction; no name or proximity merge",
+   "actual_change": "Restricted historical summary plus destination_available=false for withdrawn or deactivated destinations in wishlist and footprints; removal allowed; after an import merge, records move via reassign_destination only to the primary of a reviewed duplicate decision (review F1); a merge found only by the importer's name/distance de-duplication moves nothing and is served as unavailable",
    "commits": [
     "9e821f7",
-    "f85980b"
+    "f85980b",
+    "374900a"
    ],
-   "verification_evidence": "tests/test_batch1_footprints.py, tests/test_publication_paths.py, tests/test_merge_reassignment.py; /projects/sandbox/ROVA/.agents/tasks/rova-integration-backend-0.16.0/verification.md (round 1)",
-   "tests_executed": "full suite at 4b7c8f7 (1242 passed, 0 failed, 6 skipped, 2 deselected)",
+   "verification_evidence": "tests/test_batch1_footprints.py, tests/test_publication_paths.py, tests/test_merge_reassignment.py; /projects/sandbox/ROVA/.agents/tasks/rova-integration-backend-0.16.0/verification.md (round 2)",
+   "tests_executed": "full suite at 374900a (1246 passed, 0 failed, 6 skipped, 2 deselected)",
    "remaining_dependency": "Android shows unavailable entries (handoff 0.16.0 section 'Historical destinations')",
    "status": "BACKEND_IMPLEMENTED_AWAITING_ANDROID"
   },
@@ -57,7 +62,7 @@
     "f85980b"
    ],
    "verification_evidence": "tests/test_publication_paths.py::test_user_relationships_survive_withdrawal; fixtures 16a-16c",
-   "tests_executed": "full suite at 4b7c8f7 (1242 passed, 0 failed, 6 skipped, 2 deselected)",
+   "tests_executed": "full suite at 374900a (1246 passed, 0 failed, 6 skipped, 2 deselected)",
    "remaining_dependency": "Android UI",
    "status": "BACKEND_IMPLEMENTED_AWAITING_ANDROID"
   },
@@ -69,7 +74,7 @@
     "8ef545e"
    ],
    "verification_evidence": "tests/test_combined_migrations.py, test_batch1_migrations.py, test_batch2_migrations.py, test_rdi_shared_interfaces.py",
-   "tests_executed": "full suite at 4b7c8f7 (1242 passed, 0 failed, 6 skipped, 2 deselected)",
+   "tests_executed": "full suite at 374900a (1246 passed, 0 failed, 6 skipped, 2 deselected)",
    "remaining_dependency": "none",
    "status": "IMPLEMENTED"
   },
@@ -81,7 +86,7 @@
     "0d30c84"
    ],
    "verification_evidence": "tests/test_contract.py, tests/test_batch1_contract_fixtures.py",
-   "tests_executed": "full suite at 4b7c8f7 (1242 passed, 0 failed, 6 skipped, 2 deselected)",
+   "tests_executed": "full suite at 374900a (1246 passed, 0 failed, 6 skipped, 2 deselected)",
    "remaining_dependency": "Android re-pin to 0.16.0 and conformance test",
    "status": "BACKEND_IMPLEMENTED_AWAITING_ANDROID"
   },
@@ -93,7 +98,7 @@
     "4b7c8f7"
    ],
    "verification_evidence": "tests/test_integration_discovery.py",
-   "tests_executed": "full suite at 4b7c8f7 (1242 passed, 0 failed, 6 skipped, 2 deselected)",
+   "tests_executed": "full suite at 374900a (1246 passed, 0 failed, 6 skipped, 2 deselected)",
    "remaining_dependency": "none",
    "status": "IMPLEMENTED"
   },
@@ -105,7 +110,7 @@
     "675a9f7"
    ],
    "verification_evidence": "tests/test_batch2_signin_concurrency.py (7)",
-   "tests_executed": "full suite at 4b7c8f7 (1242 passed, 0 failed, 6 skipped, 2 deselected)",
+   "tests_executed": "full suite at 374900a (1246 passed, 0 failed, 6 skipped, 2 deselected)",
    "remaining_dependency": "none",
    "status": "IMPLEMENTED"
   },
@@ -117,7 +122,7 @@
     "0f8403b"
    ],
    "verification_evidence": "tests/test_batch2_creator_review_list.py (4)",
-   "tests_executed": "full suite at 4b7c8f7 (1242 passed, 0 failed, 6 skipped, 2 deselected)",
+   "tests_executed": "full suite at 374900a (1246 passed, 0 failed, 6 skipped, 2 deselected)",
    "remaining_dependency": "none",
    "status": "IMPLEMENTED"
   },
@@ -129,7 +134,7 @@
     "8fbb424"
    ],
    "verification_evidence": "tests/test_batch2_backup_reconciliation.py (4, pg_dump/pg_restore)",
-   "tests_executed": "full suite at 4b7c8f7 (1242 passed, 0 failed, 6 skipped, 2 deselected)",
+   "tests_executed": "full suite at 374900a (1246 passed, 0 failed, 6 skipped, 2 deselected)",
    "remaining_dependency": "Operators keep the storage directory outside database backups (docs/backend/ENVIRONMENT_SETUP.md)",
    "status": "IMPLEMENTED"
   }
