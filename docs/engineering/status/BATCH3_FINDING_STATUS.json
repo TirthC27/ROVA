@@ -1,0 +1,159 @@
+{
+ "batch": 3,
+ "branch": "backend/production-readiness-batch3",
+ "base": "7c5e2b46310401968eda0faa4b94554f2b8da8ff",
+ "contract": {
+  "version": "0.16.0",
+  "sha256": "5032e8a63f343aedacb26667f4406138a7e8a881210c86d29edafb2c3d51252c"
+ },
+ "contract_note": "Unchanged; no Android handoff update needed (ANDROID_INTEGRATION_HANDOFF_0_16_0.md stays current)",
+ "migration_head": "mrg01",
+ "migrations_added": [],
+ "verified_commit": "3ad0d58",
+ "full_suite": {
+  "commit": "3ad0d58",
+  "discovered": 1449,
+  "passed": 1440,
+  "failed": 0,
+  "skipped": 7,
+  "deselected": 2,
+  "baseline_7c5e2b4": "1,246 passed, 0 failed, 6 skipped, 2 deselected",
+  "difference": "+195 new tests: foundation 20, lane A 40 (39 passed, 1 skipped: docker compose is not installed), lane B 24, lane C 35, lane D 73, integration 3",
+  "skipped_reason": "5 need ROVA_CATALOGUE_DATABASE_URL, 1 needs ROVA_TEMPLATE_CATALOGUE_URL (private catalogue not used), 1 needs docker compose; 2 deselected are perf and live"
+ },
+ "other_checks": "3ad0d58: -m perf 1 passed; ruff check and format --check clean; export_openapi --check and gen_api_docs --check up to date; alembic single head mrg01, upgrade/downgrade base/upgrade/check pass; BestTime keys unset and the network guard active for the whole suite, zero paid-provider calls; Gradle for the Android contract workflow not executed (no Android SDK)",
+ "review": {
+  "round": 0,
+  "verdict": "PENDING",
+  "note": "Independent review not yet recorded at this commit"
+ },
+ "findings": [
+  {
+   "id": "FINDING-509",
+   "original_problem": "Live build configuration is empty; without it no user can get past sign-in",
+   "actual_change": "python -m app.core.config_check validates every required live key (Terms/Privacy URL, version, date; disclosure; OAuth; API URL; secrets) and production processes refuse to start on a fatal problem; sanitised deploy template",
+   "commits": [
+    "131a033",
+    "3ad0d58"
+   ],
+   "verification_evidence": "tests/test_batch3_d_config_check.py, tests/test_batch3_integration.py",
+   "tests_executed": "full suite at 3ad0d58 (1,440 passed, 0 failed, 7 skipped, 2 deselected), including tests/test_batch3_d_config_check.py, tests/test_batch3_integration.py",
+   "remaining_dependency": "Owner configuration values; Android build configuration",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "FINDING-1018",
+   "original_problem": "Production is not deployed or configured",
+   "actual_change": "Single-VM bundle (compose, Caddy TLS, systemd backup timers, env templates), health/readiness, graceful stop, restricted recovery mode, backups and restore drill, production config validation",
+   "commits": [
+    "9a86ef2",
+    "131a033",
+    "3ad0d58"
+   ],
+   "verification_evidence": "tests/test_batch3_a_*.py, tests/test_batch3_d_config_check.py, tests/test_batch3_integration.py",
+   "tests_executed": "full suite at 3ad0d58 (1,440 passed, 0 failed, 7 skipped, 2 deselected), including tests/test_batch3_a_*.py, tests/test_batch3_d_config_check.py, tests/test_batch3_integration.py",
+   "remaining_dependency": "Hosting provider, production credentials and an actual deployment (brief section 17); docker compose config and Caddyfile validation not run here",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "FINDING-1001",
+   "original_problem": "Footprints and saved places broke or vanished when their destination was deactivated or merged",
+   "actual_change": "reassign_destination also moves crowd alert subscriptions and Local Awareness posts for confirmed merges, supports dry_run and returns counts; conflicting alert levels stay on the merged destination in a reviewable state; venue_hygiene.py show/preview/merge/history",
+   "commits": [
+    "60d7cd0"
+   ],
+   "verification_evidence": "tests/test_batch3_c_reassignment.py, tests/test_batch3_c_admin_cli.py, tests/test_merge_reassignment.py",
+   "tests_executed": "full suite at 3ad0d58 (1,440 passed, 0 failed, 7 skipped, 2 deselected), including tests/test_batch3_c_reassignment.py, tests/test_batch3_c_admin_cli.py, tests/test_merge_reassignment.py",
+   "remaining_dependency": "Android historical-summary UI (unchanged from 0.16.0)",
+   "status": "IMPLEMENTED"
+  },
+  {
+   "id": "FINDING-1002",
+   "original_problem": "No live crowd reading in the default live configuration",
+   "actual_change": "Configurable, enforced BestTime budget on the existing ledger: unset limits or suspension refuse every reservation, per-operation costs and rollover time zone from settings; cached data still served",
+   "commits": [
+    "795b474"
+   ],
+   "verification_evidence": "tests/test_batch3_b_budget.py, tests/besttime/",
+   "tests_executed": "full suite at 3ad0d58 (1,440 passed, 0 failed, 7 skipped, 2 deselected), including tests/test_batch3_b_budget.py, tests/besttime/",
+   "remaining_dependency": "Product owner: BestTime subscription and launch budget",
+   "status": "OPEN"
+  },
+  {
+   "id": "FINDING-1003",
+   "original_problem": "No predictions in the default live configuration",
+   "actual_change": "Same budget enforcement as FINDING-1002 covers forecasts; paid calls stay disabled until the budget is configured",
+   "commits": [
+    "795b474"
+   ],
+   "verification_evidence": "tests/test_batch3_b_budget.py, tests/besttime/",
+   "tests_executed": "full suite at 3ad0d58 (1,440 passed, 0 failed, 7 skipped, 2 deselected), including tests/test_batch3_b_budget.py, tests/besttime/",
+   "remaining_dependency": "Product owner: BestTime subscription and launch budget",
+   "status": "OPEN"
+  },
+  {
+   "id": "FINDING-1501",
+   "original_problem": "Photos stay publicly downloadable after their footprint or tip is deleted or sharing consent is revoked",
+   "actual_change": "Earlier protections kept; a restore re-schedules deletion of previously deleted accounts before the API reopens, so their media is removed again; merges keep photo_upload_id and moderation state",
+   "commits": [
+    "9a86ef2",
+    "60d7cd0"
+   ],
+   "verification_evidence": "tests/test_batch3_a_disaster_recovery.py, tests/test_batch3_c_reassignment.py",
+   "tests_executed": "full suite at 3ad0d58 (1,440 passed, 0 failed, 7 skipped, 2 deselected), including tests/test_batch3_a_disaster_recovery.py, tests/test_batch3_c_reassignment.py",
+   "remaining_dependency": "Android authenticated image requests (unchanged)",
+   "status": "BACKEND_IMPLEMENTED_AWAITING_ANDROID"
+  },
+  {
+   "id": "BAA:F-22",
+   "original_problem": "No backup or restore procedure",
+   "actual_change": "python -m app.ops.backup create/verify/restore/ledger-sync/drill, off-VM directory copy, mirrored deletion ledger, restricted recovery mode, runbook docs/backend/DISASTER_RECOVERY.md; synthetic drill backup 0.15 s, restore 2.29 s",
+   "commits": [
+    "9a86ef2"
+   ],
+   "verification_evidence": "tests/test_batch3_a_disaster_recovery.py, tests/test_batch3_a_ledger.py, tests/test_batch3_a_recovery_gate.py",
+   "tests_executed": "full suite at 3ad0d58 (1,440 passed, 0 failed, 7 skipped, 2 deselected), including tests/test_batch3_a_disaster_recovery.py, tests/test_batch3_a_ledger.py, tests/test_batch3_a_recovery_gate.py",
+   "remaining_dependency": "Off-VM storage target; restore timing at production size (synthetic figures only)",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "BAA:F-13",
+   "original_problem": "API workers times pool size can exhaust PostgreSQL connections",
+   "actual_change": "(API_WORKERS + WORKER_PROCESSES) x (POOL + OVERFLOW) + RESERVED <= max_connections checked at start-up and with --connect; documented in deploy/single-vm/README.md",
+   "commits": [
+    "9a86ef2",
+    "131a033"
+   ],
+   "verification_evidence": "tests/test_batch3_d_config_check.py, tests/test_batch3_a_deploy_config.py",
+   "tests_executed": "full suite at 3ad0d58 (1,440 passed, 0 failed, 7 skipped, 2 deselected), including tests/test_batch3_d_config_check.py, tests/test_batch3_a_deploy_config.py",
+   "remaining_dependency": "None in the repository; not production-proven",
+   "status": "IMPLEMENTED"
+  },
+  {
+   "id": "RDI:COST-09",
+   "original_problem": "A restored database forgets BestTime spend",
+   "actual_change": "Runbook sets ROVA_BESTTIME_PAID_CALLS_SUSPENDED=true before restore; restricted mode blocks every paid call until reconciliation",
+   "commits": [
+    "9a86ef2",
+    "795b474"
+   ],
+   "verification_evidence": "tests/test_batch3_b_budget.py, tests/test_batch3_a_recovery_gate.py",
+   "tests_executed": "full suite at 3ad0d58 (1,440 passed, 0 failed, 7 skipped, 2 deselected), including tests/test_batch3_b_budget.py, tests/test_batch3_a_recovery_gate.py",
+   "remaining_dependency": "Operator reconciliation against the provider balance after a restore",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "FINDING-4001",
+   "original_problem": "Default BestTime limits act as an unapproved launch allowance",
+   "actual_change": "The five limits default to unset; unset blocks the pool; no allowance is hardcoded",
+   "commits": [
+    "aa146ca",
+    "795b474"
+   ],
+   "verification_evidence": "tests/test_batch3_foundation.py, tests/test_batch3_b_budget.py",
+   "tests_executed": "full suite at 3ad0d58 (1,440 passed, 0 failed, 7 skipped, 2 deselected), including tests/test_batch3_foundation.py, tests/test_batch3_b_budget.py",
+   "remaining_dependency": "Product owner budget decision",
+   "status": "IMPLEMENTED"
+  }
+ ]
+}
