@@ -12,6 +12,11 @@ A place a person reviewed as a private residence or as not for visitors is never
 off (FIX A). Lists, search, maps, feeds and Quiet Nearby use `recommendable()`; reading a place by id and a user's own
 saved places and footprints stay on `eligible()`. Only that review excludes: never a name, a category or a suspicion,
 and an unreviewed place is not excluded.
+
+Recommendations also leave out, without changing any record: a destination under the recommendation hold of the
+processed classification (`destination_classifications.hold_reason`) that no person has reviewed, and the surplus record
+of a duplicate a person confirmed, while the record to keep is active. Both are reachable by id as before, and neither
+affects first-party contribution.
 """
 
 from __future__ import annotations
@@ -22,10 +27,16 @@ from enum import StrEnum
 
 from sqlalchemy import ColumnElement, and_, exists, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.core.config import get_settings
 from app.core.db import utcnow
-from app.domains.discovery.models import Destination, DestinationPublication
+from app.domains.discovery.models import (
+    Destination,
+    DestinationClassification,
+    DestinationDuplicateReview,
+    DestinationPublication,
+)
 from app.domains.discovery.venues import hygiene
 from app.domains.discovery.venues.curation_contract import EDITORIAL_SOURCE
 
@@ -90,9 +101,59 @@ def visitor_allowed_sql(alias: str = "d") -> str:
     )
 
 
+def _not_held() -> ColumnElement[bool]:
+    """False under a classification hold that no person has reviewed: any recorded suitability releases it."""
+    reviewed = exists(
+        select(DestinationPublication.destination_id).where(
+            DestinationPublication.destination_id == DestinationClassification.destination_id,
+            DestinationPublication.visitor_suitability != hygiene.VisitorSuitability.UNREVIEWED,
+        )
+    )
+    return ~exists(
+        select(DestinationClassification.destination_id).where(
+            DestinationClassification.destination_id == Destination.id,
+            DestinationClassification.hold_reason.is_not(None),
+            ~reviewed,
+        )
+    )
+
+
+def _not_surplus_duplicate() -> ColumnElement[bool]:
+    """False for the record a person decided not to keep of a duplicate pair, while the kept one is active."""
+    kept = aliased(Destination)
+    review = DestinationDuplicateReview
+
+    def side(column):  # noqa: ANN001, ANN202 - one anti-join per indexed column
+        return ~exists(
+            select(review.id).where(
+                column == Destination.id,
+                review.state == hygiene.DuplicateState.DUPLICATE,
+                review.primary_destination_id != Destination.id,
+                exists(select(kept.id).where(kept.id == review.primary_destination_id, kept.status == "active")),
+            )
+        )
+
+    return and_(side(review.destination_a), side(review.destination_b))
+
+
+def suggestible() -> ColumnElement[bool]:
+    """What a path that suggests places requires on top of eligibility."""
+    return and_(visitor_allowed(), _not_held(), _not_surplus_duplicate())
+
+
 def recommendable() -> ColumnElement[bool]:
     """`eligible()` for paths that suggest places to people."""
-    return and_(eligible(), visitor_allowed())
+    return and_(eligible(), suggestible())
+
+
+def paid_demand_allowed() -> ColumnElement[bool]:
+    """False for a place a person confirmed as a private residence: no provider credit is spent on it."""
+    return ~exists(
+        select(DestinationPublication.destination_id).where(
+            DestinationPublication.destination_id == Destination.id,
+            DestinationPublication.visitor_suitability == hygiene.VisitorSuitability.PRIVATE_RESIDENCE,
+        )
+    )
 
 
 def eligible_sql(alias: str = "d") -> str:

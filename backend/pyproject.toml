@@ -35,6 +35,7 @@ dev = [
 ]
 ingest = [
     "osmium==4.4.0",
+    "pyarrow==27.0.0",
 ]
 
 [tool.uv]

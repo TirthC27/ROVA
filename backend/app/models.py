@@ -50,6 +50,7 @@ from app.domains.discovery.models import (  # noqa: F401
     CurationChange,
     Destination,
     DestinationCategory,
+    DestinationClassification,
     DestinationDuplicateReview,
     DestinationOsmRef,
     DestinationPhoto,

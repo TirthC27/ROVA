@@ -1215,6 +1215,9 @@ async def ensure_fresh(session: AsyncSession, dest: Destination, demand: Demand)
     # Last gate before money is spent: callers already filter, and no path may pay for an unpublished destination.
     if publication.publication_filter_enabled() and not await publication.is_eligible(session, dest.id):
         return Outcome("unmapped", live_reason="unsupported_venue", week_reason="unsupported_venue")
+    allowed = select(Destination.id).where(Destination.id == dest.id, publication.paid_demand_allowed())
+    if await session.scalar(allowed) is None:
+        return Outcome("unmapped", live_reason="unsupported_venue", week_reason="unsupported_venue")
     await record_demand(session, dest.id)
     m, venue = await _load_mapping(session, dest.id)
     out = Outcome(m.state, venue_id=m.besttime_venue_id)
@@ -1401,7 +1404,9 @@ async def proactive_candidates(session: AsyncSession, now: datetime | None = Non
     now = now or utcnow()
     since = now.date() - timedelta(days=7)
     # Demand recorded for a destination that was deactivated or withdrawn since must not be paid for.
-    served = BestTimeMapping.destination_id.in_(select(Destination.id).where(publication.eligible()))
+    served = BestTimeMapping.destination_id.in_(
+        select(Destination.id).where(publication.eligible(), publication.paid_demand_allowed())
+    )
     rows = (
         (
             await session.execute(

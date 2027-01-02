@@ -154,7 +154,9 @@ async def besttime_proactive_live(session: AsyncSession, _: dict[str, Any]) -> N
         mapped = select(BestTimeMapping.destination_id).where(
             BestTimeMapping.besttime_venue_id == venue_id,
             # Several destinations may share a venue: take one the API serves.
-            BestTimeMapping.destination_id.in_(select(Destination.id).where(publication.eligible())),
+            BestTimeMapping.destination_id.in_(
+                select(Destination.id).where(publication.eligible(), publication.paid_demand_allowed())
+            ),
         )
         dest_id = await session.scalar(mapped.limit(1))
         dest = await session.get(Destination, dest_id) if dest_id else None

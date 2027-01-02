@@ -116,6 +116,11 @@ TABLES: dict[str, tuple[str, tuple[str, ...]]] = {
         "id", "destination_a", "destination_b", "state", "primary_destination_id", "evidence", "reviewed_by",
         "reviewed_at", "note", "created_at",
     )),
+    "destination_classifications": ("destination_id", (  # written by processed.py
+        "destination_id", "batch_id", "run_id", "rule_version", "content_hash", "processing_status",
+        "publication_recommendation", "visitor_suitability", "access_restriction", "residential_class", "confidence",
+        "rule_id", "proposed_category", "secondary_flags", "hold_reason",
+    )),
 }  # fmt: skip
 TOUCHES_UPDATED_AT = {"destinations", "destination_publication"}
 
@@ -1473,7 +1478,11 @@ async def rollback(session: AsyncSession, batch_id: uuid.UUID, *, actor: str, dr
         await _begin(session)
         batch = (
             await session.execute(
-                text("SELECT status, applied_at FROM curation_batches WHERE id = :i FOR UPDATE"), {"i": batch_id}
+                text(
+                    "SELECT status, applied_at, summary ->> 'kind' AS kind FROM curation_batches "
+                    "WHERE id = :i FOR UPDATE"
+                ),
+                {"i": batch_id},
             )
         ).one_or_none()
         if batch is None:
@@ -1502,7 +1511,18 @@ async def rollback(session: AsyncSession, batch_id: uuid.UUID, *, actor: str, dr
             before = (change.pre_image or {}).get("status")
             return 0 if (before, change.post_image.get("status")) == ("active", "inactive") else 2
 
+        # A person's decision on a pair that a classification import queued is theirs: the rollback keeps it.
+        decided: set[uuid.UUID] = set()
+        if batch.kind == "classification":
+            queued = [c.row_key for c in changes if c.table_name == "destination_duplicate_reviews"]
+            sql = (
+                "SELECT id FROM destination_duplicate_reviews WHERE id = ANY(:k) AND reviewed_at IS NOT NULL FOR UPDATE"
+            )
+            decided = set((await session.scalars(text(sql), {"k": queued})).all())
+
         for change in sorted(changes, key=order):
+            if change.row_key in decided:
+                continue
             if columns := await _restore(session, change, created, actor):
                 conflicts.append({"table": change.table_name, "row_key": str(change.row_key), "columns": columns})
         if not conflicts:
@@ -1535,4 +1555,5 @@ async def rollback(session: AsyncSession, batch_id: uuid.UUID, *, actor: str, dr
         "dry_run": dry_run,
         "changes": len(changes),
         "conflicts": conflicts,
+        "decisions_kept": len(decided),
     }

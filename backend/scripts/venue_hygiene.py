@@ -7,10 +7,15 @@
         --reviewer XY [--note TEXT] [--apply]
     uv run python scripts/venue_hygiene.py review --id ID --reviewer XY [--suitability public_visitor] \\
         [--geo-checked] [--apply]
+    uv run python scripts/venue_hygiene.py queue [--held]
 
 Works against ROVA_DATABASE_URL and prints JSON (ids and measurements, no venue names). `scan`, `decide` and
 `review` are dry runs without `--apply`. Nothing is merged, deactivated or deleted; `decide` and `review` may
 withdraw a publication, and say so.
+
+`queue` lists the destinations the processed classification (`venue_curate.py --classification`) flags as a suspected
+residence or restriction and no person has reviewed yet; `--held` only those held back from recommendations. `review
+--suitability` answers one: `public_visitor` releases the hold, `private_residence` or `not_visitor` excludes.
 """
 
 from __future__ import annotations
@@ -24,11 +29,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import select, text  # noqa: E402
+from sqlalchemy import func, or_, select, text  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
 from app.core.db import dispose_engine, get_sessionmaker, lift_timeouts  # noqa: E402
-from app.domains.discovery.models import DestinationDuplicateReview  # noqa: E402
+from app.domains.discovery.models import (  # noqa: E402
+    DestinationClassification,
+    DestinationDuplicateReview,
+    DestinationPublication,
+)
 from app.domains.discovery.venues import duplicates, hygiene, review  # noqa: E402
 from app.domains.discovery.venues.geo_validation import (  # noqa: E402
     category_problems,
@@ -102,6 +111,37 @@ async def run(session: AsyncSession, a: argparse.Namespace) -> dict:
                 for r in await session.scalars(query)
             ]
         }
+    elif a.command == "queue":
+        c = DestinationClassification
+        query = (
+            select(c)
+            .outerjoin(DestinationPublication, DestinationPublication.destination_id == c.destination_id)
+            .where(
+                func.coalesce(DestinationPublication.visitor_suitability, "unreviewed") == "unreviewed",
+                c.hold_reason.is_not(None)
+                if a.held
+                else or_(
+                    c.hold_reason.is_not(None),
+                    c.access_restriction == "suspected_restricted",
+                    c.residential_class == "suspected_private_residence",
+                ),
+            )
+            .order_by(c.destination_id)
+        )
+        out = {
+            "queue": [
+                {
+                    "id": str(r.destination_id),
+                    "hold_reason": r.hold_reason,
+                    "access_restriction": r.access_restriction,
+                    "residential_class": r.residential_class,
+                    "rule_id": r.rule_id,
+                    "confidence": r.confidence,
+                    "run_id": r.run_id,
+                }
+                for r in await session.scalars(query)
+            ]
+        }
     elif a.command == "decide":
         withdrawn = await review.decide_duplicate(
             session, a.first, a.second, a.state, a.reviewer, primary=a.primary, note=a.note
@@ -130,6 +170,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--id", type=uuid.UUID, action="append", required=True)
     p = sub.add_parser("reviews")
     p.add_argument("--state", choices=[s.value for s in hygiene.DuplicateState])
+    p = sub.add_parser("queue")
+    p.add_argument("--held", action="store_true", help="only records under a recommendation hold")
     p = sub.add_parser("decide")
     p.add_argument("--first", type=uuid.UUID, required=True)
     p.add_argument("--second", type=uuid.UUID, required=True)

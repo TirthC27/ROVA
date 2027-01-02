@@ -318,7 +318,7 @@ async def destination_detail(
             .join(DestinationCategory, DestinationCategory.code == Destination.category)
             .where(
                 Destination.id != d.id,
-                publication.visitor_allowed(),
+                publication.suggestible(),
                 DestinationCategory.similarity_group == group,
                 within_radius(Destination.location, summary.location.lat, summary.location.lon, 25_000),
             )
@@ -479,7 +479,7 @@ async def nearby(
             q = q.add_columns(dist.label("order_distance"))
     else:
         q = base_query(lat, lon).where(within_radius(Destination.location, lat, lon, radius_m))
-    q = q.where(publication.visitor_allowed())
+    q = q.where(publication.suggestible())
     if categories:
         q = q.where(Destination.category.in_(categories))
     if hidden_gems_only:
@@ -590,7 +590,7 @@ async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n
     lname = func.lower(Destination.name)
     sim = func.similarity(lname, ql)
     like = lname.like(f"{_esc(ql)}%", escape="\\")
-    active = and_(Destination.status == "active", publication.visitor_allowed())
+    active = and_(Destination.status == "active", publication.suggestible())
     if filtered:
         # The published set is a small part of the catalogue, so it is ranked in one query. A KNN window over every
         # active name would be filled by unpublished rows and return too few (or no) published ones.
@@ -659,9 +659,7 @@ async def search(
         ranked = await _ranked_destination_ids(session, ql, fuzzy, limit + offset)
         if ranked:
             # Re-checked here because the ranking may come from the cache.
-            reread = base_query(lat, lon).where(
-                Destination.id.in_([i for i, _ in ranked]), publication.visitor_allowed()
-            )
+            reread = base_query(lat, lon).where(Destination.id.in_([i for i, _ in ranked]), publication.suggestible())
             by_id = {r[0].id: r for r in (await session.execute(reread))}
             for did, sim_value in ranked:
                 r = by_id.get(did)

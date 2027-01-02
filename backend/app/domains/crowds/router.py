@@ -564,7 +564,8 @@ async def quiet_nearby(
         row = (
             await session.execute(
                 select(Destination, lat_expr(Destination.location), lon_expr(Destination.location))
-                .where(Destination.id == destination_id, publication.recommendable())
+                # The user named this place: a recommendation hold does not hide it, a reviewed exclusion does.
+                .where(Destination.id == destination_id, publication.eligible(), publication.visitor_allowed())
                 .options(defer(Destination.boundary))
             )
         ).first()

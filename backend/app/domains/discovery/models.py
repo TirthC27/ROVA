@@ -312,7 +312,7 @@ class CurationChange(Base):
         UniqueConstraint("batch_id", "seq", name="uq_curation_changes_batch_id_seq"),
         CheckConstraint(
             "table_name in ('destinations','destination_publication','destination_photos',"
-            "'destination_duplicate_reviews')",
+            "'destination_duplicate_reviews','destination_classifications')",
             name="table_name",
         ),
     )
@@ -413,5 +413,37 @@ class LocalAwarenessFlag(Base):
         CheckConstraint(
             "reason in ('inaccurate','outdated','offensive','spam','personal_info','inappropriate_photo','other')",
             name="reason",
+        ),
+    )
+
+
+class DestinationClassification(Base):
+    """What the processed catalogue release says about a destination (migration rd06). Automated output only: the
+    human review is `destination_publication`, which the import never writes and which always wins over it."""
+
+    __tablename__ = "destination_classifications"
+    destination_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("destinations.id", ondelete="CASCADE"), primary_key=True
+    )
+    batch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("curation_batches.id"))  # the batch that wrote this version
+    run_id: Mapped[str] = mapped_column(String(80))  # processing run of the release
+    rule_version: Mapped[str] = mapped_column(String(32))
+    content_hash: Mapped[str | None] = mapped_column(String(32))  # of the record that was processed
+    processing_status: Mapped[str] = mapped_column(String(32))
+    publication_recommendation: Mapped[str] = mapped_column(String(48))
+    visitor_suitability: Mapped[str] = mapped_column(String(32))
+    access_restriction: Mapped[str] = mapped_column(String(32))
+    residential_class: Mapped[str | None] = mapped_column(String(48))
+    confidence: Mapped[str | None] = mapped_column(String(32))
+    rule_id: Mapped[str | None] = mapped_column(String(64))
+    proposed_category: Mapped[str | None] = mapped_column(String(32))
+    secondary_flags: Mapped[list[str]] = mapped_column(ARRAY(String(64)), default=list, server_default=text("'{}'"))
+    hold_reason: Mapped[str | None] = mapped_column(String(32))  # reversible recommendation hold
+    __table_args__ = (
+        CheckConstraint(
+            "hold_reason is null or hold_reason in ('suspected_residence','suspected_restricted')", name="hold_reason"
+        ),
+        Index(
+            "ix_destination_classifications_held", "destination_id", postgresql_where=text("hold_reason is not null")
         ),
     )
