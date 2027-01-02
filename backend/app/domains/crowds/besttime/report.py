@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.domains.crowds.besttime import credits
 from app.domains.crowds.besttime.models import (
     BestTimeBalanceSnapshot,
@@ -54,8 +55,23 @@ async def usage_report(session: AsyncSession) -> dict[str, Any]:
     )
     alerts = (await session.scalars(select(BestTimeBudgetAlert).order_by(BestTimeBudgetAlert.id))).all()
     snap = await session.scalar(select(BestTimeBalanceSnapshot).order_by(BestTimeBalanceSnapshot.id.desc()).limit(1))
+    s = get_settings()
     return {
         "budget": await credits.budget_state(session),
+        "configuration": {
+            "credits_reserved_per_call": {
+                op: {"bucket": c.bucket, "credits": c.reserve} for op, c in credits.COSTS.items()
+            },
+            "unsuccessful_forecast_credits": s.besttime_cost_forecast_unsuccessful,
+            "max_in_flight": s.besttime_global_max_in_flight,
+            "warning_thresholds": s.besttime_budget_warning_thresholds,
+            "rollover_timezone": s.besttime_budget_timezone,
+        },
+        # Money, for information only: no credit figure is derived from it.
+        "subscription": {
+            "price_minor": s.besttime_subscription_price_minor,
+            "currency": s.besttime_subscription_currency,
+        },
         "operations": [
             {
                 "operation": o,
