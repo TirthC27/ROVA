@@ -50,6 +50,7 @@ from app.domains.discovery.editorial import keep_sql
 from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.discovery.venues.classify import name_key
 from app.domains.discovery.venues.config import Country, Rules
+from app.domains.discovery.venues.hygiene import VisitorSuitability
 from app.domains.discovery.venues.staging import DEG_M, _rows, _x, t
 from app.domains.engagement.service import reassign_destination
 from app.domains.maps.osm_regions import OSM_SOURCE as OSM_BOUNDARY_SOURCE
@@ -450,7 +451,10 @@ async def reassign_merged(conn: AsyncConnection, st: Counter) -> None:
     """Move users' footprints and saved places from venues marked `merged` to the surviving venue. The survivor is
     the one `destination_osm_refs` records for the merged venue's own OSM object, followed through later merges to
     an active venue. No such record, or no active venue at the end: nothing moves. Nothing is inferred from names,
-    distance, boundaries, categories or duplicate reviews. Idempotent; the caller commits."""
+    distance, boundaries, categories or duplicate reviews. Idempotent; the caller commits.
+
+    A confirmed private residence is not lifted by a merge: its records stay until a person has recorded the same
+    review on the survivor, and a later run then moves them."""
     pairs = await _rows(
         conn,
         """
@@ -464,12 +468,19 @@ async def reassign_merged(conn: AsyncConnection, st: Counter) -> None:
           JOIN destinations d ON d.id = l.next_id AND d.status = 'inactive' AND d.inactive_reason = 'merged'
           JOIN destination_osm_refs r ON r.osm_type = d.osm_type AND r.osm_id = d.osm_id
           WHERE r.destination_id <> ALL (l.seen || d.id))
-        SELECT l.merged_id, l.next_id FROM link l JOIN destinations s ON s.id = l.next_id AND s.status = 'active'
+        SELECT l.merged_id, l.next_id,
+          EXISTS (SELECT 1 FROM destination_publication p
+                  WHERE p.destination_id = l.merged_id AND p.visitor_suitability = :private)
+          AND NOT EXISTS (SELECT 1 FROM destination_publication p
+                          WHERE p.destination_id = l.next_id AND p.visitor_suitability = :private)
+        FROM link l JOIN destinations s ON s.id = l.next_id AND s.status = 'active'
         ORDER BY l.merged_id""",
+        private=VisitorSuitability.PRIVATE_RESIDENCE.value,
     )
-    for merged_id, survivor_id in pairs:
+    moves = [(merged_id, survivor_id) for merged_id, survivor_id, held in pairs if not held]
+    for merged_id, survivor_id in moves:
         await reassign_destination(conn, merged_id, survivor_id)
-    st["merged_with_survivor"] = len(pairs)
+    st["merged_with_survivor"], st["merged_held_private"] = len(moves), len(pairs) - len(moves)
 
 
 async def deactivate_missing(
