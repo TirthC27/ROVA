@@ -70,6 +70,9 @@ PLACEHOLDERS = [
     "todo-" + "g" * 40,
     "test-" + "h" * 40,
     "test_" + "i" * 40,
+    "changeme123" + "j" * 30,  # prefix-style, with a suffix (review note on PR #29)
+    "replaceme-" + "k" * 30,
+    "placeholder2" + "l" * 30,
 ]
 
 
@@ -116,7 +119,7 @@ def test_structured_secrets_are_only_checked_at_the_start():
     pem = "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBg replace xxx your-\n-----END PRIVATE KEY-----\n"
     problems = check(production(entitlement_signing_key_pem=pem), PROXY)
     assert ("ROVA_ENTITLEMENT_SIGNING_KEY_PEM", "secret_placeholder") not in fatal(problems)
-    for value in ("<paste json>", "xxxx", "replace with the key", "changeme"):
+    for value in ("<paste json>", "xxxx", "replace with the key", "changeme", "changeme123"):
         problems = check(production(fcm_service_account_json=value), PROXY)
         assert ("ROVA_FCM_SERVICE_ACCOUNT_JSON", "secret_placeholder") in fatal(problems)
 

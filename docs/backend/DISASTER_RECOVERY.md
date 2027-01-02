@@ -39,8 +39,14 @@ The mirror and the off-site directory each hold `.rova-storage-id`, whose conten
 different filesystem from the storage directory. A location that is missing, disconnected, unidentified, wrong or
 local is never written: the API and worker refuse to start in production, a permanent deletion waits and retries,
 `create` and `ledger-sync` fail with `mirror_storage_<code>` or `offsite_storage_<code>`, and a restore treats the
-location as a lost copy. If no usable copy is left, the service stays in restricted mode (`ledger_missing`). There
-is no override: mount or recover a copy and run `reconcile <id> --ledger <copy>`.
+location as a lost copy, and the service stays in restricted mode (`ledger_missing`) for as long as any configured
+location is unusable. Passing `--ledger <copy>` does **not** lift the restriction while that is so. There is no
+override. To get out:
+
+1. Mount the storage again, so the identity check passes, and run `reconcile <id>`.
+2. If the off-VM store is permanently lost, provision replacement storage, write its identity file (README step 3)
+   or point the setting at the replacement. An identified but empty location counts as a missing copy, so then run
+   `reconcile <id> --ledger <surviving copy>`. Without any surviving copy the service stays restricted.
 
 ## Schedule and checks
 

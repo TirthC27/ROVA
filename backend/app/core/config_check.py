@@ -47,6 +47,9 @@ _TOKEN_SPLIT = re.compile(r"[^a-z0-9]+")
 PLACEHOLDER_TOKENS = frozenset({"changeme", "placeholder", "replace", "replaceme", "your", "todo", "tbd", "dummy"})
 _PLACEHOLDER_PAIRS = frozenset({("change", "me"), ("set", "me"), ("fill", "me")})
 _FILLER = re.compile(r"x{3,}")
+# A token that starts with one of these is a template with a suffix ("changeme123", "placeholder2"). Long words,
+# so a random secret practically never has a token starting with one.
+_PLACEHOLDER_PREFIXES = ("changeme", "replaceme", "placeholder")
 BUDGET_LIMITS = (
     "besttime_forecast_daily_limit",
     "besttime_forecast_monthly_limit",
@@ -77,7 +80,7 @@ def _placeholder(value: str, *, secret: bool = False) -> bool:
     if not v or _TEMPLATE.search(v):
         return bool(v)
     tokens = [t for t in _TOKEN_SPLIT.split(v) if t]
-    if any(t in PLACEHOLDER_TOKENS or _FILLER.fullmatch(t) for t in tokens):
+    if any(t in PLACEHOLDER_TOKENS or _FILLER.fullmatch(t) or t.startswith(_PLACEHOLDER_PREFIXES) for t in tokens):
         return True
     if any(pair in _PLACEHOLDER_PAIRS for pair in zip(tokens, tokens[1:], strict=False)):
         return True
@@ -91,7 +94,12 @@ def _leading_placeholder(value: str) -> bool:
     if v.startswith("<"):
         return True
     first = next((t for t in _TOKEN_SPLIT.split(v) if t), "")
-    return first in PLACEHOLDER_TOKENS or first == "change" or bool(_FILLER.fullmatch(first))
+    return (
+        first in PLACEHOLDER_TOKENS
+        or first == "change"
+        or first.startswith(_PLACEHOLDER_PREFIXES)
+        or bool(_FILLER.fullmatch(first))
+    )
 
 
 def _placeholder_host(host: str) -> bool:
