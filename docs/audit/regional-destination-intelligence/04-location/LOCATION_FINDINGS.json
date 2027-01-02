@@ -1,0 +1,268 @@
+{
+  "agent": "D",
+  "date": "2026-12-31",
+  "baseSha": "63bcb0e525d6ff1c9c148ea19a058875fc01ead7",
+  "note": "No device measurement, provider call, database run or real user location. Severity is relative to the initial Maharashtra and Bengaluru launch.",
+  "findings": [
+    {
+      "id": "LOC-001",
+      "severity": "high",
+      "title": "Venue presence has no consumer: it never feeds conditions, heatmap or Quiet Nearby, and public display is off by default",
+      "evidenceClass": [
+        "STATICALLY VERIFIED"
+      ],
+      "evidence": [
+        "backend/app/domains/crowds/presence.py:3-4",
+        "backend/app/domains/crowds/presence.py:128",
+        "backend/app/core/config.py:79",
+        "backend/app/core/config.py:102",
+        "backend/app/domains/crowds/engine.py:106-265"
+      ],
+      "impact": "First-party location contributes no crowd signal in a default live configuration.",
+      "recommendation": "Do not plan any launch screen on first-party presence; decide whether to collect it at all.",
+      "productDecision": true
+    },
+    {
+      "id": "LOC-002",
+      "severity": "high",
+      "title": "Edge-distance rule makes most eligible venues unconfirmable at ordinary accuracy",
+      "evidenceClass": [
+        "STATICALLY VERIFIED",
+        "ESTIMATED"
+      ],
+      "evidence": [
+        "android/core/location/src/main/kotlin/com/rova/core/location/geometry/VenueShape.kt:151-163",
+        "04-location/GEOFENCING_ACCURACY_AUDIT.md section 2"
+      ],
+      "metrics": {
+        "neverSelectablePct": {
+          "MH": {
+            "10m": 13.4,
+            "20m": 37.7,
+            "35m": 67.0,
+            "50m": 80.5
+          },
+          "BLR": {
+            "10m": 11.1,
+            "20m": 40.4,
+            "35m": 72.3,
+            "50m": 85.3
+          }
+        }
+      },
+      "impact": "Presence recall is low for small venues; Gateway of India cannot be selected at 10 m accuracy or worse.",
+      "recommendation": "Choose presence venues by polygon size; change the rule only after device measurements.",
+      "productDecision": true
+    },
+    {
+      "id": "LOC-003",
+      "severity": "high",
+      "title": "Excursion clusters and shopping streets lack usable boundaries",
+      "evidenceClass": [
+        "ESTIMATED",
+        "VERIFIED"
+      ],
+      "evidence": [
+        "04-location/GEOFENCING_ACCURACY_AUDIT.md section 3",
+        "00-preflight/EXISTING_CATALOGUE_STATUS.md"
+      ],
+      "metrics": {
+        "eligibleOverRecords": {
+          "Mahabaleshwar": "0/20",
+          "Panchgani": "1/12",
+          "Matheran": "1/29",
+          "waterfallsMH": "0/40",
+          "viewpointsMH": "4/131"
+        }
+      },
+      "impact": "Geofencing cannot support these places; Church Street, MG Road, Linking Road and Colaba Causeway have no record.",
+      "recommendation": "Classify each curated destination A to D (DESTINATION_BOUNDARY_STRATEGY.md) and author corridors where justified."
+    },
+    {
+      "id": "LOC-004",
+      "severity": "medium",
+      "title": "No further check for a user who stays inside a large monitoring circle and reaches the venue after the 60-minute recheck sequence",
+      "evidenceClass": [
+        "STATICALLY VERIFIED",
+        "DOCUMENTED"
+      ],
+      "evidence": [
+        "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceEngine.kt:188-214",
+        "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceEngine.kt:359-409",
+        "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceEngine.kt:471"
+      ],
+      "impact": "Visits to elongated or large venues (Juhu Beach circle 2312 m) are missed unless the app is opened or the circle is re-entered.",
+      "recommendation": "Test on devices; consider a bounded extra trigger for circles over about 500 m."
+    },
+    {
+      "id": "LOC-005",
+      "severity": "critical",
+      "title": "Background location and fine location are at risk under Google Play policy",
+      "evidenceClass": [
+        "DOCUMENTED",
+        "STATICALLY VERIFIED",
+        "HYPOTHESIS"
+      ],
+      "evidence": [
+        "https://support.google.com/googleplay/android-developer/answer/9799150",
+        "https://support.google.com/googleplay/android-developer/answer/17033915",
+        "android/core/location/src/main/AndroidManifest.xml:9-11",
+        "android/feature/settings/src/main/kotlin/com/rova/feature/settings/PrivacyScreen.kt:143-210"
+      ],
+      "impact": "Declaration rejection can block releases. Disclosure is reachable only through Settings. A fine-location declaration is mandatory from 2027-01-27. Rejection likelihood is a judgement (HYPOTHESIS).",
+      "recommendation": "Launch without background location unless a user-visible benefit exists; file the fine-location declaration or drop to coarse for discovery.",
+      "productDecision": true
+    },
+    {
+      "id": "LOC-006",
+      "severity": "medium",
+      "title": "Dwell and heartbeat depend on WorkManager and background fixes, which Doze and background limits defer; never device-tested",
+      "evidenceClass": [
+        "DOCUMENTED",
+        "STATICALLY VERIFIED",
+        "HYPOTHESIS"
+      ],
+      "evidence": [
+        "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceAndroid.kt:135-159",
+        "android/core/data/src/main/kotlin/com/rova/core/data/presence/PresenceEngine.kt:315",
+        "docs/backend/geofencing/ANDROID.md:76-78",
+        "docs/BLOCKERS.md:142",
+        "https://developer.android.com/training/monitoring-device-state/doze-standby"
+      ],
+      "impact": "Missed confirmations and lapsed records of unknown frequency; battery cost unknown.",
+      "recommendation": "Run PHYSICAL_DEVICE_CHECKLIST.md before any claim or display."
+    },
+    {
+      "id": "LOC-007",
+      "severity": "medium",
+      "title": "Footprint verification uses a default radius around one point and ignores the polygon",
+      "evidenceClass": [
+        "STATICALLY VERIFIED",
+        "ESTIMATED"
+      ],
+      "evidence": [
+        "backend/app/domains/engagement/router.py:253",
+        "backend/app/domains/discovery/venues/upsert.py:213"
+      ],
+      "metrics": {
+        "polygonWithinRadiusPct": {
+          "Cubbon Park": 20,
+          "Lalbagh": 14
+        },
+        "polygonsExceedingRadius": {
+          "MH": 326,
+          "BLR": 119
+        }
+      },
+      "impact": "Visitors inside large venues can be rejected; people on nearby roads can be accepted at small venues.",
+      "recommendation": "Verify against the polygon when one exists.",
+      "productDecision": true
+    },
+    {
+      "id": "LOC-008",
+      "severity": "medium",
+      "title": "Duplicate records split presence and footprints for one place",
+      "evidenceClass": [
+        "VERIFIED",
+        "HYPOTHESIS"
+      ],
+      "evidence": [
+        "catalogue way/151253238 and way/608429347 (two 'Juhu Beach' records, 9 m apart)"
+      ],
+      "impact": "If the two records are one beach (HYPOTHESIS, not checked on the ground), contributor counts split across ids, making the cohort of 10 harder to reach.",
+      "recommendation": "Merge or link duplicates in the curated launch list."
+    },
+    {
+      "id": "LOC-009",
+      "severity": "low",
+      "title": "Indoor attribution is venue-container only; some categories are wrong",
+      "evidenceClass": [
+        "STATICALLY VERIFIED",
+        "VERIFIED"
+      ],
+      "evidence": [
+        "backend/app/domains/discovery/venues/config/venue_rules.yaml:111",
+        "catalogue way/113483204 (High Street Phoenix as historic_site)"
+      ],
+      "impact": "A restaurant visit inside a mall is counted as the mall or not at all.",
+      "recommendation": "Present as mall presence; fix categories during curation."
+    },
+    {
+      "id": "LOC-010",
+      "severity": "low",
+      "title": "Distances from an approximate fix are shown without qualification",
+      "evidenceClass": [
+        "STATICALLY VERIFIED",
+        "DOCUMENTED"
+      ],
+      "evidence": [
+        "android/core/network/src/main/kotlin/com/rova/core/network/mapper/CommonMappers.kt:195-210",
+        "android/feature/quietnearby/src/main/res/values/strings.xml:31-32"
+      ],
+      "impact": "Coarse-location users may trust distances that can be off by more than a kilometre.",
+      "recommendation": "Label distances as approximate when the grant is coarse.",
+      "productDecision": true
+    },
+    {
+      "id": "LOC-011",
+      "severity": "medium",
+      "title": "A cohort of 10 unexpired contributors per venue is unlikely to be reached at launch",
+      "evidenceClass": [
+        "SIMULATED",
+        "HYPOTHESIS"
+      ],
+      "evidence": [
+        "backend/app/domains/crowds/presence.py:26",
+        "04-location/PRESENCE_DETECTION_AUDIT.md section 5"
+      ],
+      "impact": "Enabling display would mostly show insufficient data.",
+      "recommendation": "Keep the threshold; do not depend on the signal."
+    },
+    {
+      "id": "LOC-012",
+      "severity": "medium",
+      "title": "main lacks the consent-generation guard: a queued event can count after withdrawal and regrant",
+      "evidenceClass": [
+        "STATICALLY VERIFIED"
+      ],
+      "evidence": [
+        "git diff main...origin/fix/sprint4-5-validation-defects -- backend/app/domains/crowds/presence.py backend/app/domains/users/location.py android/core/data/src/main/kotlin/com/rova/core/data/presence"
+      ],
+      "impact": "Bounded by the 35-minute staleness window, but contrary to withdrawal intent.",
+      "recommendation": "Include PR #11 before enabling presence."
+    },
+    {
+      "id": "LOC-013",
+      "severity": "low",
+      "title": "Onboarding mentions consent for crowd estimation but offers no control; related code and strings are unused or stale",
+      "evidenceClass": [
+        "STATICALLY VERIFIED"
+      ],
+      "evidence": [
+        "android/feature/setup/src/main/res/values/strings.xml:39",
+        "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt:29",
+        "android/feature/setup/src/main/kotlin/com/rova/feature/setup/SetupPermissionsViewModel.kt:91",
+        "android/core/location/src/main/kotlin/com/rova/core/location/Location.kt:7"
+      ],
+      "impact": "Misleading copy and dead consent path.",
+      "recommendation": "Align copy with the single approved flow when the disclosure is approved.",
+      "productDecision": true
+    },
+    {
+      "id": "LOC-014",
+      "severity": "info",
+      "title": "Privacy design is sound: on-device polygon check, no coordinates or history in presence, expiry, withdrawal purge, manual area without permission",
+      "evidenceClass": [
+        "STATICALLY VERIFIED"
+      ],
+      "evidence": [
+        "backend/app/domains/crowds/schemas.py:94-111",
+        "backend/app/domains/crowds/presence.py:88-157",
+        "backend/app/core/middleware.py:91",
+        "android/feature/explore/src/main/kotlin/com/rova/feature/explore/ExploreViewModel.kt:194"
+      ],
+      "impact": "Positive; keep. A future proxy must not log query strings.",
+      "recommendation": "Keep; add proxy log rule to deployment requirements."
+    }
+  ]
+}

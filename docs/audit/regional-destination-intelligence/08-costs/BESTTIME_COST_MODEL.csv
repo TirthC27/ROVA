@@ -1,0 +1,236 @@
+section,key,value,unit,evidence_class,source_or_note
+parameter,sessionsPerDau,1.5,sessions/DAU/day,ASSUMPTION,
+parameter,crowdViewsPerSession,2,per session,ASSUMPTION,
+parameter,qnLoadsPerSession,1,per session,ASSUMPTION,QuietNearbyViewModel.kt:163-196
+parameter,qnAltLookups,1.5,per QN run,ASSUMPTION,service.py:1058-1082 (cap 3)
+parameter,zipfAlpha,1,exponent,HYPOTHESIS,
+parameter,openHours,12,h/day,ASSUMPTION,COST_RESULTS_SPRINT4 workload 08:00-20:00
+parameter,mappedShare,0.6,share,ASSUMPTION,repository model 0.6; BT-001
+parameter,liveShare,0.3,share,ASSUMPTION,repository model 0.3; India 0 of 2
+parameter,duplicateShare,0,share,ASSUMPTION,BT-003
+parameter,countUnmappedSlots,true,boolean,REQUIRES AUTHORISED PROVIDER VALIDATION,Pro Venues slot counting undocumented
+parameter,cNewOk,2,credits,DOCUMENTED,pricing page and API reference
+parameter,cNewFail,1,credits,DOCUMENTED,API reference
+parameter,cLive,1,credits,DOCUMENTED,pricing page
+parameter,cRef,2,credits,REQUIRES AUTHORISED PROVIDER VALIDATION,pricing page 1 vs API reference 2
+parameter,failureChargeRate,0.02,share,ASSUMPTION,
+parameter,refreshDays,14,days,STATICALLY VERIFIED,config.py:115
+parameter,refreshDaysHot,7,days,STATICALLY VERIFIED,config.py:116
+parameter,hotRequests7d,50,requests/7d,STATICALLY VERIFIED,config.py:117
+parameter,negativeCacheDays,30,days,STATICALLY VERIFIED,config.py:122
+parameter,proactiveHours,8,h/day,STATICALLY VERIFIED,config.py:144
+parameter,firstPartySkip,0.2,share,HYPOTHESIS,no validated signal exists (CI-01)
+parameter,liveSelectivity,0.3,share,HYPOTHESIS,
+parameter,daysPerMonth,30,days,ASSUMPTION,
+parameter,fxInrPerUsd,93.64,INR/USD,DOCUMENTED (secondary),FBIL 2026-12-29 as reported
+parameter,fxMarkup,0,share,UNAVAILABLE,set bank markup
+parameter,gstRate,0.18,share,REQUIRES CONFIRMATION,may apply
+parameter,capForecastDaily,50,credits,STATICALLY VERIFIED,config.py:129
+parameter,capForecastMonthly,100,credits,STATICALLY VERIFIED,config.py:130
+parameter,capTotalMonthly,200,credits,STATICALLY VERIFIED,config.py:133
+price,basic_usd_month_minimum,29,USD,DOCUMENTED,besttime.app/subscription/pricing 2026-12-31
+price,basic_usd_per_credit,0.04,USD,DOCUMENTED,same; no live data
+price,pro_usage_base_usd,99,USD/month,DOCUMENTED,same
+price,pro_usage_usd_per_credit_first_10k,0.009,USD,DOCUMENTED,same
+price,pro_usage_usd_per_credit_10k_100k,0.006,USD,DOCUMENTED,same
+price,pro_usage_usd_per_credit_over_100k,0.001,USD,DOCUMENTED,same
+price,pro_venues_1_venues_usd,66,USD/month,DOCUMENTED,"venue selector in pricing page source, 2026-12-31"
+price,pro_venues_50_venues_usd,96,USD/month,DOCUMENTED,"venue selector in pricing page source, 2026-12-31"
+price,pro_venues_100_venues_usd,119,USD/month,DOCUMENTED,"venue selector in pricing page source, 2026-12-31"
+price,pro_venues_500_venues_usd,149,USD/month,DOCUMENTED,"venue selector in pricing page source, 2026-12-31"
+price,pro_venues_1000_venues_usd,249,USD/month,DOCUMENTED,"venue selector in pricing page source, 2026-12-31"
+price,pro_venues_5000_venues_usd,399,USD/month,DOCUMENTED,"venue selector in pricing page source, 2026-12-31"
+price,pro_venues_20000_venues_usd,999,USD/month,DOCUMENTED,"venue selector in pricing page source, 2026-12-31"
+price,pro_venues_100000_venues_usd,2999,USD/month,DOCUMENTED,"venue selector in pricing page source, 2026-12-31"
+budget,inr_0_ex_gst_usd,0,USD,ESTIMATED,fx above
+budget,inr_0_ex_gst_basic_credits_no_live,0,credits/month,ESTIMATED,
+budget,inr_0_ex_gst_basic_forecast_only_destinations,0,destinations,ESTIMATED,
+budget,inr_0_ex_gst_pro_usage_credits,0,credits/month,ESTIMATED,
+budget,inr_0_ex_gst_pro_venues_max_venues,0,venues/month,ESTIMATED,
+budget,inr_0_incl_gst_usd,0,USD,ESTIMATED,fx above
+budget,inr_0_incl_gst_basic_credits_no_live,0,credits/month,ESTIMATED,
+budget,inr_0_incl_gst_basic_forecast_only_destinations,0,destinations,ESTIMATED,
+budget,inr_0_incl_gst_pro_usage_credits,0,credits/month,ESTIMATED,
+budget,inr_0_incl_gst_pro_venues_max_venues,0,venues/month,ESTIMATED,
+budget,inr_1000_ex_gst_usd,10.68,USD,ESTIMATED,fx above
+budget,inr_1000_ex_gst_basic_credits_no_live,0,credits/month,ESTIMATED,
+budget,inr_1000_ex_gst_basic_forecast_only_destinations,0,destinations,ESTIMATED,
+budget,inr_1000_ex_gst_pro_usage_credits,0,credits/month,ESTIMATED,
+budget,inr_1000_ex_gst_pro_venues_max_venues,0,venues/month,ESTIMATED,
+budget,inr_1000_incl_gst_usd,9.05,USD,ESTIMATED,fx above
+budget,inr_1000_incl_gst_basic_credits_no_live,0,credits/month,ESTIMATED,
+budget,inr_1000_incl_gst_basic_forecast_only_destinations,0,destinations,ESTIMATED,
+budget,inr_1000_incl_gst_pro_usage_credits,0,credits/month,ESTIMATED,
+budget,inr_1000_incl_gst_pro_venues_max_venues,0,venues/month,ESTIMATED,
+budget,inr_2500_ex_gst_usd,26.7,USD,ESTIMATED,fx above
+budget,inr_2500_ex_gst_basic_credits_no_live,0,credits/month,ESTIMATED,
+budget,inr_2500_ex_gst_basic_forecast_only_destinations,0,destinations,ESTIMATED,
+budget,inr_2500_ex_gst_pro_usage_credits,0,credits/month,ESTIMATED,
+budget,inr_2500_ex_gst_pro_venues_max_venues,0,venues/month,ESTIMATED,
+budget,inr_2500_incl_gst_usd,22.63,USD,ESTIMATED,fx above
+budget,inr_2500_incl_gst_basic_credits_no_live,0,credits/month,ESTIMATED,
+budget,inr_2500_incl_gst_basic_forecast_only_destinations,0,destinations,ESTIMATED,
+budget,inr_2500_incl_gst_pro_usage_credits,0,credits/month,ESTIMATED,
+budget,inr_2500_incl_gst_pro_venues_max_venues,0,venues/month,ESTIMATED,
+budget,inr_5000_ex_gst_usd,53.4,USD,ESTIMATED,fx above
+budget,inr_5000_ex_gst_basic_credits_no_live,1334,credits/month,ESTIMATED,
+budget,inr_5000_ex_gst_basic_forecast_only_destinations,441,destinations,ESTIMATED,
+budget,inr_5000_ex_gst_pro_usage_credits,0,credits/month,ESTIMATED,
+budget,inr_5000_ex_gst_pro_venues_max_venues,0,venues/month,ESTIMATED,
+budget,inr_5000_incl_gst_usd,45.25,USD,ESTIMATED,fx above
+budget,inr_5000_incl_gst_basic_credits_no_live,1131,credits/month,ESTIMATED,
+budget,inr_5000_incl_gst_basic_forecast_only_destinations,374,destinations,ESTIMATED,
+budget,inr_5000_incl_gst_pro_usage_credits,0,credits/month,ESTIMATED,
+budget,inr_5000_incl_gst_pro_venues_max_venues,0,venues/month,ESTIMATED,
+budget,inr_10000_ex_gst_usd,106.79,USD,ESTIMATED,fx above
+budget,inr_10000_ex_gst_basic_credits_no_live,2669,credits/month,ESTIMATED,
+budget,inr_10000_ex_gst_basic_forecast_only_destinations,882,destinations,ESTIMATED,
+budget,inr_10000_ex_gst_pro_usage_credits,865,credits/month,ESTIMATED,
+budget,inr_10000_ex_gst_pro_venues_max_venues,50,venues/month,ESTIMATED,
+budget,inr_10000_incl_gst_usd,90.5,USD,ESTIMATED,fx above
+budget,inr_10000_incl_gst_basic_credits_no_live,2262,credits/month,ESTIMATED,
+budget,inr_10000_incl_gst_basic_forecast_only_destinations,748,destinations,ESTIMATED,
+budget,inr_10000_incl_gst_pro_usage_credits,0,credits/month,ESTIMATED,
+budget,inr_10000_incl_gst_pro_venues_max_venues,1,venues/month,ESTIMATED,
+budget,inr_25000_ex_gst_usd,266.98,USD,ESTIMATED,fx above
+budget,inr_25000_ex_gst_basic_credits_no_live,6674,credits/month,ESTIMATED,
+budget,inr_25000_ex_gst_basic_forecast_only_destinations,2207,destinations,ESTIMATED,
+budget,inr_25000_ex_gst_pro_usage_credits,22996,credits/month,ESTIMATED,
+budget,inr_25000_ex_gst_pro_venues_max_venues,1000,venues/month,ESTIMATED,
+budget,inr_25000_incl_gst_usd,226.25,USD,ESTIMATED,fx above
+budget,inr_25000_incl_gst_basic_credits_no_live,5656,credits/month,ESTIMATED,
+budget,inr_25000_incl_gst_basic_forecast_only_destinations,1871,destinations,ESTIMATED,
+budget,inr_25000_incl_gst_pro_usage_credits,16209,credits/month,ESTIMATED,
+budget,inr_25000_incl_gst_pro_venues_max_venues,500,venues/month,ESTIMATED,
+sensitivity,base|dau_100|B|credits_month,2362,credits,ESTIMATED,N=54
+sensitivity,base|dau_100|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,base|dau_100|F|credits_month,921,credits,ESTIMATED,N=54
+sensitivity,base|dau_100|F|cheapest_usd,107,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,base|dau_1000|B|credits_month,4317,credits,ESTIMATED,N=54
+sensitivity,base|dau_1000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,base|dau_1000|F|credits_month,2877,credits,ESTIMATED,N=54
+sensitivity,base|dau_1000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,base|dau_10000|B|credits_month,4425,credits,ESTIMATED,N=54
+sensitivity,base|dau_10000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,base|dau_10000|F|credits_month,3755,credits,ESTIMATED,N=54
+sensitivity,base|dau_10000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,mapped_0.3|dau_100|B|credits_month,1208,credits,ESTIMATED,N=54
+sensitivity,mapped_0.3|dau_100|B|cheapest_usd,110,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,mapped_0.3|dau_100|F|credits_month,488,credits,ESTIMATED,N=54
+sensitivity,mapped_0.3|dau_100|F|cheapest_usd,103,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,mapped_0.3|dau_1000|B|credits_month,2185,credits,ESTIMATED,N=54
+sensitivity,mapped_0.3|dau_1000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,mapped_0.3|dau_1000|F|credits_month,1466,credits,ESTIMATED,N=54
+sensitivity,mapped_0.3|dau_1000|F|cheapest_usd,112,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,mapped_0.3|dau_10000|B|credits_month,2240,credits,ESTIMATED,N=54
+sensitivity,mapped_0.3|dau_10000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,mapped_0.3|dau_10000|F|credits_month,1905,credits,ESTIMATED,N=54
+sensitivity,mapped_0.3|dau_10000|F|cheapest_usd,116,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,mapped_0.9|dau_100|B|credits_month,3516,credits,ESTIMATED,N=54
+sensitivity,mapped_0.9|dau_100|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,mapped_0.9|dau_100|F|credits_month,1355,credits,ESTIMATED,N=54
+sensitivity,mapped_0.9|dau_100|F|cheapest_usd,111,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,mapped_0.9|dau_1000|B|credits_month,6448,credits,ESTIMATED,N=54
+sensitivity,mapped_0.9|dau_1000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,mapped_0.9|dau_1000|F|credits_month,4289,credits,ESTIMATED,N=54
+sensitivity,mapped_0.9|dau_1000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,mapped_0.9|dau_10000|B|credits_month,6611,credits,ESTIMATED,N=54
+sensitivity,mapped_0.9|dau_10000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,mapped_0.9|dau_10000|F|credits_month,5606,credits,ESTIMATED,N=54
+sensitivity,mapped_0.9|dau_10000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,live_0.0|dau_100|B|credits_month,1005,credits,ESTIMATED,N=54
+sensitivity,live_0.0|dau_100|B|cheapest_usd,108,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,live_0.0|dau_100|F|credits_month,196,credits,ESTIMATED,N=54
+sensitivity,live_0.0|dau_100|F|cheapest_usd,101,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,live_0.0|dau_1000|B|credits_month,1137,credits,ESTIMATED,N=54
+sensitivity,live_0.0|dau_1000|B|cheapest_usd,109,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,live_0.0|dau_1000|F|credits_month,196,credits,ESTIMATED,N=54
+sensitivity,live_0.0|dau_1000|F|cheapest_usd,101,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,live_0.0|dau_10000|B|credits_month,1153,credits,ESTIMATED,N=54
+sensitivity,live_0.0|dau_10000|B|cheapest_usd,109,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,live_0.0|dau_10000|F|credits_month,196,credits,ESTIMATED,N=54
+sensitivity,live_0.0|dau_10000|F|cheapest_usd,101,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,live_0.6|dau_100|B|credits_month,3718,credits,ESTIMATED,N=54
+sensitivity,live_0.6|dau_100|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,live_0.6|dau_100|F|credits_month,1646,credits,ESTIMATED,N=54
+sensitivity,live_0.6|dau_100|F|cheapest_usd,114,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,live_0.6|dau_1000|B|credits_month,7497,credits,ESTIMATED,N=54
+sensitivity,live_0.6|dau_1000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,live_0.6|dau_1000|F|credits_month,5558,credits,ESTIMATED,N=54
+sensitivity,live_0.6|dau_1000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,live_0.6|dau_10000|B|credits_month,7697,credits,ESTIMATED,N=54
+sensitivity,live_0.6|dau_10000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,live_0.6|dau_10000|F|credits_month,7314,credits,ESTIMATED,N=54
+sensitivity,live_0.6|dau_10000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,cRef_1|dau_100|B|credits_month,2291,credits,ESTIMATED,N=54
+sensitivity,cRef_1|dau_100|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,cRef_1|dau_100|F|credits_month,850,credits,ESTIMATED,N=54
+sensitivity,cRef_1|dau_100|F|cheapest_usd,107,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,cRef_1|dau_1000|B|credits_month,4246,credits,ESTIMATED,N=54
+sensitivity,cRef_1|dau_1000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,cRef_1|dau_1000|F|credits_month,2806,credits,ESTIMATED,N=54
+sensitivity,cRef_1|dau_1000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,cRef_1|dau_10000|B|credits_month,4354,credits,ESTIMATED,N=54
+sensitivity,cRef_1|dau_10000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,cRef_1|dau_10000|F|credits_month,3684,credits,ESTIMATED,N=54
+sensitivity,cRef_1|dau_10000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,failures_0.05|dau_100|B|credits_month,2430,credits,ESTIMATED,N=54
+sensitivity,failures_0.05|dau_100|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,failures_0.05|dau_100|F|credits_month,948,credits,ESTIMATED,N=54
+sensitivity,failures_0.05|dau_100|F|cheapest_usd,108,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,failures_0.05|dau_1000|B|credits_month,4443,credits,ESTIMATED,N=54
+sensitivity,failures_0.05|dau_1000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,failures_0.05|dau_1000|F|credits_month,2961,credits,ESTIMATED,N=54
+sensitivity,failures_0.05|dau_1000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,failures_0.05|dau_10000|B|credits_month,4555,credits,ESTIMATED,N=54
+sensitivity,failures_0.05|dau_10000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,failures_0.05|dau_10000|F|credits_month,3865,credits,ESTIMATED,N=54
+sensitivity,failures_0.05|dau_10000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,open_hours_16|dau_100|B|credits_month,2563,credits,ESTIMATED,N=54
+sensitivity,open_hours_16|dau_100|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,open_hours_16|dau_100|F|credits_month,978,credits,ESTIMATED,N=54
+sensitivity,open_hours_16|dau_100|F|cheapest_usd,108,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,open_hours_16|dau_1000|B|credits_month,5333,credits,ESTIMATED,N=54
+sensitivity,open_hours_16|dau_1000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,open_hours_16|dau_1000|F|credits_month,3397,credits,ESTIMATED,N=54
+sensitivity,open_hours_16|dau_1000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,open_hours_16|dau_10000|B|credits_month,5615,credits,ESTIMATED,N=54
+sensitivity,open_hours_16|dau_10000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,open_hours_16|dau_10000|F|credits_month,4941,credits,ESTIMATED,N=54
+sensitivity,open_hours_16|dau_10000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,negative_cache_1_day|dau_100|B|credits_month,2891,credits,ESTIMATED,N=54
+sensitivity,negative_cache_1_day|dau_100|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,negative_cache_1_day|dau_100|F|credits_month,1547,credits,ESTIMATED,N=54
+sensitivity,negative_cache_1_day|dau_100|F|cheapest_usd,113,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,negative_cache_1_day|dau_1000|B|credits_month,4931,credits,ESTIMATED,N=54
+sensitivity,negative_cache_1_day|dau_1000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,negative_cache_1_day|dau_1000|F|credits_month,3504,credits,ESTIMATED,N=54
+sensitivity,negative_cache_1_day|dau_1000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,negative_cache_1_day|dau_10000|B|credits_month,5050,credits,ESTIMATED,N=54
+sensitivity,negative_cache_1_day|dau_10000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,negative_cache_1_day|dau_10000|F|credits_month,4381,credits,ESTIMATED,N=54
+sensitivity,negative_cache_1_day|dau_10000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,slots_mapped_only|dau_100|B|credits_month,2362,credits,ESTIMATED,N=54
+sensitivity,slots_mapped_only|dau_100|B|cheapest_usd,96,USD,ESTIMATED,N=54; Pro Venues 50
+sensitivity,slots_mapped_only|dau_100|F|credits_month,921,credits,ESTIMATED,N=54
+sensitivity,slots_mapped_only|dau_100|F|cheapest_usd,96,USD,ESTIMATED,N=54; Pro Venues 50
+sensitivity,slots_mapped_only|dau_1000|B|credits_month,4317,credits,ESTIMATED,N=54
+sensitivity,slots_mapped_only|dau_1000|B|cheapest_usd,96,USD,ESTIMATED,N=54; Pro Venues 50
+sensitivity,slots_mapped_only|dau_1000|F|credits_month,2877,credits,ESTIMATED,N=54
+sensitivity,slots_mapped_only|dau_1000|F|cheapest_usd,96,USD,ESTIMATED,N=54; Pro Venues 50
+sensitivity,slots_mapped_only|dau_10000|B|credits_month,4425,credits,ESTIMATED,N=54
+sensitivity,slots_mapped_only|dau_10000|B|cheapest_usd,96,USD,ESTIMATED,N=54; Pro Venues 50
+sensitivity,slots_mapped_only|dau_10000|F|credits_month,3755,credits,ESTIMATED,N=54
+sensitivity,slots_mapped_only|dau_10000|F|cheapest_usd,96,USD,ESTIMATED,N=54; Pro Venues 50
+sensitivity,qn_alt_0|dau_100|B|credits_month,1976,credits,ESTIMATED,N=54
+sensitivity,qn_alt_0|dau_100|B|cheapest_usd,117,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,qn_alt_0|dau_100|F|credits_month,729,credits,ESTIMATED,N=54
+sensitivity,qn_alt_0|dau_100|F|cheapest_usd,106,USD,ESTIMATED,N=54; Pro Usage
+sensitivity,qn_alt_0|dau_1000|B|credits_month,4146,credits,ESTIMATED,N=54
+sensitivity,qn_alt_0|dau_1000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,qn_alt_0|dau_1000|F|credits_month,2475,credits,ESTIMATED,N=54
+sensitivity,qn_alt_0|dau_1000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,qn_alt_0|dau_10000|B|credits_month,4424,credits,ESTIMATED,N=54
+sensitivity,qn_alt_0|dau_10000|B|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
+sensitivity,qn_alt_0|dau_10000|F|credits_month,3749,credits,ESTIMATED,N=54
+sensitivity,qn_alt_0|dau_10000|F|cheapest_usd,119,USD,ESTIMATED,N=54; Pro Venues 100
