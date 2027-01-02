@@ -23,7 +23,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy import case, delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert
@@ -33,6 +33,7 @@ from app.core import audit
 from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.errors import ApiError, forbidden, not_configured
+from app.core.models import AuditEvent
 from app.core.security import keyed_hash
 from app.domains.users.models import LOCATION_PURPOSE, UserConsent
 from app.domains.users.schemas import LocationAuthorization
@@ -99,6 +100,29 @@ async def require_presence_authorized(session: AsyncSession, user_id: uuid.UUID)
     if not st.adult_confirmed:
         raise forbidden("age_confirmation_required", "Venue presence requires an 18 or older declaration.")
     return st
+
+
+async def regranted_at(session: AsyncSession, user_id: uuid.UUID) -> datetime | None:
+    """When the grant that followed the latest withdrawal was made; None for an account that never withdrew.
+
+    A coordinate fix observed before then was made under a withdrawn authorization and must not count: what
+    `consent_generation` does for presence events, on the route whose body carries no generation. A repeated grant
+    does not move it."""
+    generation = await session.scalar(
+        select(UserConsent.generation).where(UserConsent.user_id == user_id, UserConsent.purpose == LOCATION_PURPOSE)
+    )
+    if (generation or 1) == 1:
+        return None
+    changes = (
+        AuditEvent.target_type == "user",
+        AuditEvent.target_id == str(user_id),
+        AuditEvent.action == "location_authorization.updated",
+    )
+    granted = AuditEvent.details["granted"].astext
+    withdrawal = select(func.max(AuditEvent.id)).where(*changes, granted == "false").scalar_subquery()
+    return await session.scalar(
+        select(func.min(AuditEvent.created_at)).where(*changes, granted == "true", AuditEvent.id > withdrawal)
+    )
 
 
 def _fingerprint(secret: str) -> bytes:

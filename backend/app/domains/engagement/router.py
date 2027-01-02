@@ -19,7 +19,7 @@ from app.core.idempotency import run_idempotent
 from app.core.schemas import cursor_int, cursor_time, cursor_uuid, decode_cursor, encode_cursor
 from app.domains.creators import points
 from app.domains.creators.models import Creator, PointsLedgerEntry
-from app.domains.discovery import publication
+from app.domains.discovery import publication, visit_verification
 from app.domains.discovery import service as discovery
 from app.domains.discovery.models import Destination
 from app.domains.engagement.models import Footprint as FootprintRow
@@ -260,10 +260,10 @@ async def create_footprint(
         now = utcnow()
         max_age = timedelta(minutes=get_settings().footprint_verification_max_age_minutes)
         fresh = body.observed_at.tzinfo is not None and now - max_age <= body.observed_at <= now + timedelta(minutes=1)
-        dist = await session.scalar(
-            select(distance_m(Destination.location, body.current_lat, body.current_lon)).where(Destination.id == d.id)
+        # The rule is in `visit_verification`. The docstring above is the published contract text and predates it.
+        verified = fresh and await visit_verification.fix_is_inside(
+            session, d.id, body.current_lat, body.current_lon, body.accuracy_m
         )
-        verified = bool(fresh and dist is not None and dist <= d.geofence_radius_m + body.accuracy_m)
         if body.share_with_community:
             if not verified:
                 raise ApiError(
@@ -399,7 +399,7 @@ async def community(
         .where(
             FootprintRow.visibility == "community",
             FootprintRow.moderation_status == "visible",
-            publication.eligible(),
+            publication.recommendable(),
         )
     )
     if destination_id:

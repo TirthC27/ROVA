@@ -186,7 +186,7 @@ async def get_conditions(
             (
                 await session.scalars(
                     select(Destination.id)
-                    .where(publication.eligible(), func.ST_Intersects(Destination.location, bbox_envelope(*b)))
+                    .where(publication.recommendable(), func.ST_Intersects(Destination.location, bbox_envelope(*b)))
                     .limit(500)
                 )
             ).all()
@@ -287,7 +287,7 @@ async def heatmap(session: DB, bbox: str) -> HeatmapResponse:
             select(CrowdCondition, lat_expr(Destination.location), lon_expr(Destination.location))
             .join(Destination, Destination.id == CrowdCondition.destination_id)
             .where(
-                publication.eligible(),
+                publication.recommendable(),
                 func.ST_Intersects(Destination.location, bbox_envelope(*b)),
                 CrowdCondition.status.in_(("observed", "estimated")),
                 CrowdCondition.valid_until > now,
@@ -337,7 +337,7 @@ async def _provider_cells(session, b, now: datetime, skip: set[uuid.UUID]) -> li
             .join(Destination, Destination.id == BestTimeMapping.destination_id)
             .where(
                 BestTimeMapping.state == "matched",
-                publication.eligible(),
+                publication.recommendable(),
                 func.ST_Intersects(Destination.location, bbox_envelope(*b)),
                 BestTimeVenue.live_available.is_(True),
                 BestTimeVenue.live_valid_until > now,
@@ -564,7 +564,7 @@ async def quiet_nearby(
         row = (
             await session.execute(
                 select(Destination, lat_expr(Destination.location), lon_expr(Destination.location))
-                .where(Destination.id == destination_id, publication.eligible())
+                .where(Destination.id == destination_id, publication.recommendable())
                 .options(defer(Destination.boundary))
             )
         ).first()

@@ -20,13 +20,12 @@ from app.domains.discovery.venues.config import rules
 # Who may take first-party crowd data at all, whatever its shape. Sensitive kinds are those of the venue rules
 # (`geo_validation.is_sensitive`: sensitive categories and memorials). A reviewed private residence or non-visitor
 # place is excluded whatever its publication status.
-CONTRIBUTION_SQL = """
+CONTRIBUTION_SQL = f"""
     d.crowd_contribution_eligible
     AND d.category <> ALL(CAST(:disabled_categories AS text[]))
     AND NOT (d.category = 'monument' AND d.subcategory IS NOT NULL)
     AND d.id <> ALL(CAST(:disabled_ids AS uuid[]))
-    AND NOT EXISTS (SELECT 1 FROM destination_publication vs WHERE vs.destination_id = d.id
-                    AND vs.visitor_suitability IN ('private_residence', 'not_visitor'))
+    AND {publication.visitor_allowed_sql("d")}
 """
 # A boundary good enough to decide containment. Points and low-confidence outlines do not qualify.
 POLYGON_SQL = """

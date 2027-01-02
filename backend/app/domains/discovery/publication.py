@@ -7,6 +7,11 @@ published, so records added by a catalogue refresh stay private. Every public re
 
 A record the curation import created is active only while published (B1-02), so that withdrawing it also hides it
 when the filter is off. `set_status` keeps that for every caller.
+
+A place a person reviewed as a private residence or as not for visitors is never recommended, with the filter on or
+off (FIX A). Lists, search, maps, feeds and Quiet Nearby use `recommendable()`; reading a place by id and a user's own
+saved places and footprints stay on `eligible()`. Only that review excludes: never a name, a category or a suspicion,
+and an unreviewed place is not excluded.
 """
 
 from __future__ import annotations
@@ -31,6 +36,9 @@ class PublicationStatus(StrEnum):
     PUBLISHED = "published"
     UNPUBLISHED = "unpublished"
     REJECTED = "rejected"
+
+
+EXCLUDED_SUITABILITY = (hygiene.VisitorSuitability.PRIVATE_RESIDENCE, hygiene.VisitorSuitability.NOT_VISITOR)
 
 
 class PublicationError(Exception):
@@ -59,6 +67,32 @@ def eligible() -> ColumnElement[bool]:
             )
         ),
     )
+
+
+def visitor_allowed() -> ColumnElement[bool]:
+    """False only for a place reviewed as one of `EXCLUDED_SUITABILITY`, whatever its publication status."""
+    return ~exists(
+        select(DestinationPublication.destination_id).where(
+            DestinationPublication.destination_id == Destination.id,
+            DestinationPublication.visitor_suitability.in_(EXCLUDED_SUITABILITY),
+        )
+    )
+
+
+def visitor_allowed_sql(alias: str = "d") -> str:
+    """`visitor_allowed()` for `text()` queries. `alias` as in `eligible_sql()`."""
+    if not alias.isidentifier():
+        raise ValueError("alias must be an identifier")
+    excluded = ", ".join(f"'{s.value}'" for s in EXCLUDED_SUITABILITY)
+    return (
+        f"NOT EXISTS (SELECT 1 FROM destination_publication vs WHERE vs.destination_id = {alias}.id"  # noqa: S608
+        f" AND vs.visitor_suitability IN ({excluded}))"
+    )
+
+
+def recommendable() -> ColumnElement[bool]:
+    """`eligible()` for paths that suggest places to people."""
+    return and_(eligible(), visitor_allowed())
 
 
 def eligible_sql(alias: str = "d") -> str:

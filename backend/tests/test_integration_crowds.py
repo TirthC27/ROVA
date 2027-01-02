@@ -246,6 +246,7 @@ async def test_presence_processing_statuses_and_publication(client, session, clo
     assert await post(body) == "duplicate"
     assert (await _presence(client, session, user, world.shown, clock))["status"] == "too_soon"
     assert await post({**body, "event_id": str(uuid.uuid4()), "observation_window": clock.window(3600)}) == "stale"
+    clock.advance(300)  # a move between venues needs a later window (FIX C)
     draft = await _presence(client, session, user, world.draft, clock, 422 if filtered else 200)
     assert draft.get("code") == "venue_not_eligible" if filtered else draft["status"] == "accepted"
     await _presence(client, session, user, world.inactive, clock, 422)

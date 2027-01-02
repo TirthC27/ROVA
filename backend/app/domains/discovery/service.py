@@ -318,6 +318,7 @@ async def destination_detail(
             .join(DestinationCategory, DestinationCategory.code == Destination.category)
             .where(
                 Destination.id != d.id,
+                publication.visitor_allowed(),
                 DestinationCategory.similarity_group == group,
                 within_radius(Destination.location, summary.location.lat, summary.location.lon, 25_000),
             )
@@ -478,6 +479,7 @@ async def nearby(
             q = q.add_columns(dist.label("order_distance"))
     else:
         q = base_query(lat, lon).where(within_radius(Destination.location, lat, lon, radius_m))
+    q = q.where(publication.visitor_allowed())
     if categories:
         q = q.where(Destination.category.in_(categories))
     if hidden_gems_only:
@@ -588,12 +590,12 @@ async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n
     lname = func.lower(Destination.name)
     sim = func.similarity(lname, ql)
     like = lname.like(f"{_esc(ql)}%", escape="\\")
-    active = Destination.status == "active"
+    active = and_(Destination.status == "active", publication.visitor_allowed())
     if filtered:
         # The published set is a small part of the catalogue, so it is ranked in one query. A KNN window over every
         # active name would be filled by unpublished rows and return too few (or no) published ones.
         match = or_(lname.op("%")(ql), like) if fuzzy else like
-        q = select(Destination.id, sim).where(publication.eligible(), match)
+        q = select(Destination.id, sim).where(publication.recommendable(), match)
         rows = list((await session.execute(q.order_by(sim.desc(), Destination.id).limit(n))).all())
     elif fuzzy and len(ql) > KNN_MAX_LENGTH and not await _many_candidates(session, ql):
         # Longer queries usually share few trigrams with most names: the GIN bitmap is faster than a KNN scan.
@@ -656,13 +658,14 @@ async def search(
     if kind in ("all", "destination"):
         ranked = await _ranked_destination_ids(session, ql, fuzzy, limit + offset)
         if ranked:
-            by_id = {
-                r[0].id: r
-                for r in (await session.execute(base_query(lat, lon).where(Destination.id.in_([i for i, _ in ranked]))))
-            }
+            # Re-checked here because the ranking may come from the cache.
+            reread = base_query(lat, lon).where(
+                Destination.id.in_([i for i, _ in ranked]), publication.visitor_allowed()
+            )
+            by_id = {r[0].id: r for r in (await session.execute(reread))}
             for did, sim_value in ranked:
                 r = by_id.get(did)
-                if r is None:  # deactivated or unpublished since the ranking was cached
+                if r is None:  # deactivated, unpublished or excluded by review since the ranking was cached
                     continue
                 score = sim_value + (0.3 if r[0].name.lower().startswith(ql) else 0)
                 if r[3] is not None:

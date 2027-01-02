@@ -93,7 +93,7 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 
 | Table | Key columns | Constraints / notes |
 |---|---|---|
-| `sensitive.crowd_observations` | destination_id, window_start, contributor_hash (HMAC of user id + day), accuracy_m, received_at | **No coordinates, no user id.** `UNIQUE(destination_id, window_start, contributor_hash)` = dedupe. Purged after 48 h |
+| `sensitive.crowd_observations` | destination_id, window_start, contributor_hash (HMAC of user id + day), accuracy_m, observed_at (latest fix time in the window, so a delayed fix cannot replace a newer one), received_at | **No coordinates, no user id.** `UNIQUE(destination_id, window_start, contributor_hash)` = dedupe. Purged after 48 h |
 | `crowd_source_readings` | source_id, destination_id, observed_at, valid_until, visitor_count, capacity, level | Authorized sources only; `CHECK` count or level present |
 | `crowd_aggregates` | destination_id, window_start, window_minutes, contributor_count (NULL if < k), suppressed, level | `CHECK suppressed = (contributor_count IS NULL)`; kept 400 days |
 | `crowd_conditions` | destination_id PK, status, level, basis, confidence, estimated_visitors, reason, as_of, valid_until | `CHECK (status='unavailable') = (level IS NULL)`; `CHECK estimated_visitors only when observed` |

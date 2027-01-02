@@ -184,7 +184,8 @@ async def test_one_place_per_contributor_and_window(client, session, monkeypatch
     assert await send(obs(LAT + 0.01, later), obs(LAT, earlier)) == {"accepted": 1, "discarded": 1}
     assert await held() == [(b,)]
     assert await send(obs(LAT + 0.01, later)) == {"accepted": 0, "discarded": 1}  # a repeat counts once
-    assert await send(obs(LAT, later)) == {"accepted": 1, "discarded": 0}  # a later batch moves the contributor
+    newest = later + timedelta(seconds=30)  # only a newer fix moves the contributor (FIX C)
+    assert await send(obs(LAT, newest)) == {"accepted": 1, "discarded": 0}  # a later batch moves the contributor
     assert await held() == [(a,)]
 
 

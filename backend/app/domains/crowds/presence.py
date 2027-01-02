@@ -30,6 +30,12 @@ def _floor(t: datetime, seconds: int) -> datetime:
     return datetime.fromtimestamp(int(t.timestamp()) // seconds * seconds, UTC)
 
 
+def _window_of(confirmed_at: datetime, seconds: int) -> datetime:
+    """The `observation_window` behind a stored `confirmed_at`, which is capped at the receipt time: the next bucket
+    boundary. With a future tolerance shorter than a bucket (the default) this is the window that was sent."""
+    return _floor(confirmed_at + timedelta(seconds=seconds, microseconds=-1), seconds)
+
+
 async def ingest(session: AsyncSession, user_id: uuid.UUID, event: PresenceEventIn) -> PresenceEventResult:
     """Process one event in one transaction. 4xx/5xx leave the event id unconsumed."""
     s = get_settings()
@@ -98,7 +104,8 @@ async def ingest(session: AsyncSession, user_id: uuid.UUID, event: PresenceEvent
     row = await current()
     if row is not None:
         if row.destination_id != event.venue_id:
-            if row.confirmed_at > confirmed_at:
+            # Ordered by observation window, not arrival. In the same window neither is newer: the accepted one stays.
+            if _window_of(row.confirmed_at, s.presence_bucket_seconds) >= window:
                 return await result("superseded")
         elif confirmed_at - row.confirmed_at < timedelta(seconds=s.presence_min_interval_seconds):
             return await result("too_soon")

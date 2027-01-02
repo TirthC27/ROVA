@@ -270,12 +270,13 @@ class Server:
             return "duplicate"
         seen.add(ev["event_id"])
         row = self.records.get(contributor)
-        if row and row["venue"] != ev["venue"] and row["conf"] > new:
+        if row and row["venue"] != ev["venue"] and row["window"] >= window:
             return "superseded"
         if row and row["venue"] == ev["venue"] and new - row["conf"] < CONFIRMED_PRESENCE_LIMITS["min_interval"]:
             return "too_soon"
         self.records[contributor] = {
             "venue": ev["venue"],
+            "window": window,
             "conf": new,
             "exp": new + CONFIRMED_PRESENCE_LIMITS["expiry"],
         }
