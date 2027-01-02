@@ -19,3 +19,8 @@ something does, users' footprints and saved places stay on the merged destinatio
   points are untouched.
 - **Not covered:** in a merge chain, pass the final active survivor. Local Awareness posts and other
   non-engagement references are not moved.
+
+**Status on `integration/backend-0.16.0`:** wired. Cloud 2's `upsert.reassign_merged` (from
+`rdi-b3c-reassign-integration`, commits 971a645 and e7eecfc) is included unchanged and calls `reassign_destination`
+in the `deactivate_missing` transaction. Local Awareness posts and crowd alert subscriptions stay on the merged id;
+responses drop the link and no alert is sent for it.

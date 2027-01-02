@@ -1,5 +1,8 @@
 # Android integration handoff: backend batch 1
 
+> Superseded as the working document by `ANDROID_INTEGRATION_HANDOFF_0_16_0.md` (contract 0.16.0, covering 0.14.0
+> through 0.16.0). The flows below are still correct.
+
 Contract **0.14.0**, `contracts/openapi.sha256` =
 `a7aabd87540275596d8b60636cb31f600ff5d1ebe98bcba6134e1b30fa43cb8b`. This batch does not change the contract.
 Android main pins 0.11.0. All findings below stay open until the Android tests pass.

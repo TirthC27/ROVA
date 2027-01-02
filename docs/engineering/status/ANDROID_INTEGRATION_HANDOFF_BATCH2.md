@@ -1,5 +1,8 @@
 # Android integration handoff: backend batch 2
 
+> Superseded as the working document by `ANDROID_INTEGRATION_HANDOFF_0_16_0.md` (contract 0.16.0, covering 0.14.0
+> through 0.16.0). The flows below are still correct.
+
 Final branch `backend/account-lifecycle-batch2` (code verified at `c00e48b`; draft PR against
 `integration/backend-0.14.0`). Contract **0.15.0**, `contracts/openapi.sha256` =
 `43860176a2752dec9adc40bea80171c770dc3cbb0891d091424620eb996beb4b`. Android main pins 0.11.0. Nothing here has been

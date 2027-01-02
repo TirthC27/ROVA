@@ -59,3 +59,12 @@ on the combination.
 
 `rdi-b3c-reassign-integration` and `rdi-cloud1-reassign-integration` were checked with `git merge-tree` only: they
 conflict with Batch 2 in `test_batch1_migrations.py` and `contracts/openapi.sha256`.
+
+## Resolution on `integration/backend-0.16.0`
+
+Applied as recommended: `mrg01` (`20270102_mrg01_merge_batch2_regional.py`), single head. Item 1 as described. Item 2
+decided by the owner: a withdrawn or deactivated destination stays saved with the historical summary and
+`destination_available: false` (the test now expects that). Item 3: contract 0.16.0 with new fixtures
+`android_contract_0_16_0/`; 0.15.0 and 0.14.0 are frozen. Item 4: head constants updated, and
+`tests/test_combined_migrations.py` covers 0017, 0021 and rd05 to head. Summary:
+`ANDROID_INTEGRATION_HANDOFF_0_16_0.md` and `INTEGRATION_0_16_0_FINDING_STATUS.json`.
