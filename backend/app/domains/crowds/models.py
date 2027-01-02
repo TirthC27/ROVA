@@ -37,6 +37,9 @@ class CrowdObservation(Base):
     window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     contributor_hash: Mapped[bytes] = mapped_column(LargeBinary(32))
     accuracy_m: Mapped[int] = mapped_column(SmallInteger)
+    # Latest fix time at this place in this window, so that a delayed fix cannot replace a newer one. NULL on rows
+    # written before rd05 (and by the demo simulation): any fix is newer.
+    observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     received_at: Mapped[datetime] = created_at_col()
     __table_args__ = (
         UniqueConstraint("destination_id", "window_start", "contributor_hash", name="uq_obs_dedupe"),

@@ -305,6 +305,8 @@ async def update_destination(
     changes = body.model_dump(exclude_unset=True)
     for k, v in changes.items():
         setattr(d, k, v)
+    if changes.get("status") == "inactive" and d.inactive_reason == "source_removed":
+        d.inactive_reason = None  # now an editorial withdrawal: an import must not reactivate it (FIX B)
     audit.record(
         session,
         actor_type="admin",

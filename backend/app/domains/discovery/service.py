@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from collections import OrderedDict
 from collections.abc import Iterable
 from datetime import datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import Select, and_, func, literal, or_, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
@@ -22,6 +23,7 @@ from app.core.models import DataSource
 from app.core.refcache import CategoryRef, DataSourceRef
 from app.core.schemas import Freshness, GeoPoint
 from app.domains.crowds.engine import conditions_for
+from app.domains.discovery import publication
 from app.domains.discovery.models import (
     Destination,
     DestinationCategory,
@@ -127,19 +129,20 @@ async def attributions_for(
     return list(out.values())
 
 
-def base_query(lat: float | None = None, lon: float | None = None) -> Select:
+def base_query(lat: float | None = None, lon: float | None = None, *, public: bool = True) -> Select:
+    """Destinations the public may see. `public=False` is only for a user's own history (engagement router)."""
     dist = distance_m(Destination.location, lat, lon) if lat is not None and lon is not None else literal(None)
-    return (
+    q = (
         select(
             Destination,
             lat_expr(Destination.location).label("lat"),
             lon_expr(Destination.location).label("lon"),
             dist.label("distance"),
         )
-        .where(Destination.status == "active")
         # Polygons are never loaded for lists or details; GET /destinations/{id}/boundary serves them.
         .options(defer(Destination.boundary))
     )
+    return q.where(publication.eligible()) if public else q
 
 
 async def _photos(
@@ -226,15 +229,44 @@ async def summaries(session: AsyncSession, rows: list[Any], with_crowd: bool = T
     return out
 
 
-def open_now(d: Any, now: datetime | None = None) -> bool | None:
-    """Whether verified weekly hours say the place is open now; None when unknown. Reads the stored dicts directly
-    (no response objects), so ranking 200 candidates stays cheap. `d` needs opening_hours, hours_verified_at and
-    timezone."""
-    if not d.opening_hours or d.hours_verified_at is None or not d.timezone:
+_TIME_OF_DAY = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
+
+
+def _valid_period(h: Any) -> bool:
+    try:
+        day, o, c = h["day"], h["open"], h["close"]
+        return (
+            day in range(7)
+            and o != c
+            and _TIME_OF_DAY.fullmatch(o) is not None
+            and (c == "24:00" or _TIME_OF_DAY.fullmatch(c) is not None)
+        )
+    except (KeyError, TypeError):
+        return False
+
+
+def _reviewed_hours(d: Any) -> list[dict[str, Any]] | None:
+    """Weekly hours that may be served. None (unknown) when nobody reviewed them (`hours_verified_at` is null,
+    T07/FINDING-1006) or any period is invalid."""
+    if not d.opening_hours or d.hours_verified_at is None or not all(map(_valid_period, d.opening_hours)):
         return None
-    lt = (now or utcnow()).astimezone(ZoneInfo(d.timezone))
+    return d.opening_hours
+
+
+def open_now(d: Any, now: datetime | None = None) -> bool | None:
+    """Whether verified weekly hours say the place is open now, in the destination's time zone; None when unknown.
+    Reads the stored dicts directly (no response objects), so ranking 200 candidates stays cheap. `d` needs
+    opening_hours, hours_verified_at and timezone."""
+    weekly = _reviewed_hours(d)
+    if weekly is None or not d.timezone:
+        return None
+    try:
+        zone = ZoneInfo(d.timezone)
+    except (ZoneInfoNotFoundError, ValueError):
+        return None
+    lt = (now or utcnow()).astimezone(zone)
     hm, wd = lt.strftime("%H:%M"), lt.weekday()
-    for h in d.opening_hours:
+    for h in weekly:
         day, o, c = h["day"], h["open"], h["close"]
         if c > o:
             if day == wd and o <= hm < c:
@@ -245,14 +277,15 @@ def open_now(d: Any, now: datetime | None = None) -> bool | None:
 
 
 def opening_hours(d: Destination, src_name: str | None, now: datetime | None = None) -> OpeningHours:
-    if not d.opening_hours or d.hours_verified_at is None:
+    weekly = _reviewed_hours(d)
+    if weekly is None:
         return OpeningHours(
             status="unknown", timezone=d.timezone, weekly=[], open_now=None, verified_at=None, source_name=None
         )
     return OpeningHours(
         status="verified",
         timezone=d.timezone,
-        weekly=[WeeklyHours(**h) for h in d.opening_hours],
+        weekly=[WeeklyHours(**h) for h in weekly],
         open_now=open_now(d, now),
         verified_at=d.hours_verified_at,
         source_name=src_name,
@@ -285,6 +318,7 @@ async def destination_detail(
             .join(DestinationCategory, DestinationCategory.code == Destination.category)
             .where(
                 Destination.id != d.id,
+                publication.visitor_allowed(),
                 DestinationCategory.similarity_group == group,
                 within_radius(Destination.location, summary.location.lat, summary.location.lon, 25_000),
             )
@@ -389,7 +423,7 @@ async def destination_boundary(
     never modified."""
     d = await session.scalar(
         select(Destination)
-        .where(Destination.id == dest_id, Destination.status == "active")
+        .where(Destination.id == dest_id, publication.eligible())
         .options(defer(Destination.boundary))
     )
     if d is None:
@@ -445,6 +479,7 @@ async def nearby(
             q = q.add_columns(dist.label("order_distance"))
     else:
         q = base_query(lat, lon).where(within_radius(Destination.location, lat, lon, radius_m))
+    q = q.where(publication.visitor_allowed())
     if categories:
         q = q.where(Destination.category.in_(categories))
     if hidden_gems_only:
@@ -459,7 +494,7 @@ async def destinations_by_ids(session: AsyncSession, ids: list[uuid.UUID]) -> di
     if not ids:
         return {}
     rows = await session.scalars(
-        select(Destination).where(Destination.id.in_(ids)).options(defer(Destination.boundary))
+        select(Destination).where(Destination.id.in_(ids), publication.eligible()).options(defer(Destination.boundary))
     )
     return {d.id: d for d in rows.all()}
 
@@ -506,7 +541,7 @@ FUZZY_MIN_LENGTH = 3
 # Process-local, bounded by the total number of ranked ids, ROVA_SEARCH_CACHE_SECONDS (0 disables). The catalogue
 # changes at most nightly; a cached ranking is used for at most the TTL, and rows are always re-read (status, name,
 # distance) from the database.
-_search_cache: OrderedDict[tuple[str, bool, int], tuple[float, list[tuple[uuid.UUID, float]]]] = OrderedDict()
+_search_cache: OrderedDict[tuple[str, bool, int, bool], tuple[float, list[tuple[uuid.UUID, float]]]] = OrderedDict()
 SEARCH_CACHE_MAX_IDS = 50_000  # ranked ids across all entries: about 7 MB per process (an entry holds up to 220)
 _search_cache_ids = [0]
 KNN_WINDOW_FACTOR = 4
@@ -545,7 +580,8 @@ async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n
     single query it replaces except for the choice among rows of exactly equal similarity at the window edge
     (ADR-B042, BATCH3 § 3)."""
     ttl = get_settings().search_cache_seconds
-    key = (ql, fuzzy, n)
+    filtered = publication.publication_filter_enabled()
+    key = (ql, fuzzy, n, filtered)
     now = time.monotonic()
     hit = _search_cache.get(key)
     if hit is not None and ttl > 0 and now - hit[0] < ttl:
@@ -556,8 +592,14 @@ async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n
     lname = func.lower(Destination.name)
     sim = func.similarity(lname, ql)
     like = lname.like(f"{_esc(ql)}%", escape="\\")
-    active = Destination.status == "active"
-    if fuzzy and len(ql) > KNN_MAX_LENGTH and not await _many_candidates(session, ql):
+    active = and_(Destination.status == "active", publication.visitor_allowed())
+    if filtered:
+        # The published set is a small part of the catalogue, so it is ranked in one query. A KNN window over every
+        # active name would be filled by unpublished rows and return too few (or no) published ones.
+        match = or_(lname.op("%")(ql), like) if fuzzy else like
+        q = select(Destination.id, sim).where(publication.recommendable(), match)
+        rows = list((await session.execute(q.order_by(sim.desc(), Destination.id).limit(n))).all())
+    elif fuzzy and len(ql) > KNN_MAX_LENGTH and not await _many_candidates(session, ql):
         # Longer queries usually share few trigrams with most names: the GIN bitmap is faster than a KNN scan.
         # Queries with common words ("park", "street") match thousands of names and take the KNN path (BATCH3 § 3).
         q = select(Destination.id, sim).where(active, or_(lname.op("%")(ql), like))
@@ -618,13 +660,14 @@ async def search(
     if kind in ("all", "destination"):
         ranked = await _ranked_destination_ids(session, ql, fuzzy, limit + offset)
         if ranked:
-            by_id = {
-                r[0].id: r
-                for r in (await session.execute(base_query(lat, lon).where(Destination.id.in_([i for i, _ in ranked]))))
-            }
+            # Re-checked here because the ranking may come from the cache.
+            reread = base_query(lat, lon).where(
+                Destination.id.in_([i for i, _ in ranked]), publication.visitor_allowed()
+            )
+            by_id = {r[0].id: r for r in (await session.execute(reread))}
             for did, sim_value in ranked:
                 r = by_id.get(did)
-                if r is None:  # deactivated since the ranking was cached
+                if r is None:  # deactivated, unpublished or excluded by review since the ranking was cached
                     continue
                 score = sim_value + (0.3 if r[0].name.lower().startswith(ql) else 0)
                 if r[3] is not None:

@@ -26,6 +26,7 @@ from app.core.db import utcnow
 from app.core.errors import ApiError
 from app.core.jobs import handler
 from app.core.models import DataSource
+from app.domains.discovery.editorial import keep_expr
 from app.domains.discovery.models import Destination, DestinationPhoto, Place
 
 log = logging.getLogger("rova.ingestion")
@@ -292,21 +293,21 @@ async def ingest_bbox(
             source_ref=it.qid,
             source_url=f"https://www.wikidata.org/wiki/{it.qid}",
         )
-        dest_id = (
+        updates = {k: v for k, v in values.items() if k not in ("source_id", "source_ref")}
+        # keep a timezone set from the IANA polygons (venues pipeline); fill it only when missing
+        updates["timezone"] = func.coalesce(Destination.timezone, values["timezone"])
+        for column in ("name", "category", "description", "description_source_id", "location", "timezone"):
+            updates[column] = keep_expr(column, updates[column])  # editorial content survives a re-run
+        dest_id, editorial_fields = (
             await session.execute(
                 insert(Destination)
                 .values(**values)
-                .on_conflict_do_update(
-                    constraint="uq_destinations_source_ref",
-                    set_={k: v for k, v in values.items() if k not in ("source_id", "source_ref", "timezone")}
-                    # keep a timezone set from the IANA polygons (venues pipeline); fill it only when missing
-                    | {"timezone": func.coalesce(Destination.timezone, values["timezone"]), "updated_at": utcnow()},
-                )
-                .returning(Destination.id)
+                .on_conflict_do_update(constraint="uq_destinations_source_ref", set_=updates | {"updated_at": utcnow()})
+                .returning(Destination.id, Destination.editorial_fields)
             )
-        ).scalar_one()
+        ).one()
         ph = photos.get(it.image) if it.image else None
-        if ph and ph["url"]:
+        if ph and ph["url"] and "photos" not in editorial_fields:
             await session.execute(
                 insert(DestinationPhoto)
                 .values(destination_id=dest_id, source_id=cm, position=0, **ph)

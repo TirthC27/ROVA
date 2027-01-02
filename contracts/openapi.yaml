@@ -2209,7 +2209,13 @@ paths:
             maximum: 90
             minimum: -90
           - type: 'null'
+          description: 'With `lon` and no `destination_id`: the point to search around. With `destination_id` and `lon`: the
+            user''s own position, used only to measure `distance_m`; the search stays around the destination. Send it together
+            with `destination_id` only when it is the user''s real position.'
           title: Lat
+        description: 'With `lon` and no `destination_id`: the point to search around. With `destination_id` and `lon`: the
+          user''s own position, used only to measure `distance_m`; the search stays around the destination. Send it together
+          with `destination_id` only when it is the user''s real position.'
       - name: lon
         in: query
         required: false
@@ -2219,7 +2225,9 @@ paths:
             maximum: 180
             minimum: -180
           - type: 'null'
+          description: See `lat`.
           title: Lon
+        description: See `lat`.
       - name: radius_m
         in: query
         required: false
@@ -11051,11 +11059,14 @@ components:
         distance_m:
           type: number
           title: Distance M
+          description: Straight-line (not travel) distance in metres from the `lat`/`lon` of the request; from the origin
+            destination when the request sent no position.
         distance_from_origin_m:
           anyOf:
           - type: number
           - type: 'null'
           title: Distance From Origin M
+          description: Straight-line (not travel) distance in metres from the origin destination; null without one.
         crowd:
           $ref: '#/components/schemas/CrowdCondition'
         verification:
@@ -11065,9 +11076,11 @@ components:
           - verified_low
           - unverified
           title: Verification
-          description: 'verified_quieter: both the origin and this place have current evidence and this one is lower. verified_low:
-            no comparable origin evidence, but this place currently has evidence of a low crowd. unverified: no current crowd
-            evidence; offered as a discovery alternative only, with no claim that it is quieter.'
+          description: 'verified_quieter: both the origin and this place have current authorized-source readings and this
+            one is lower. verified_low: nothing comparable for the origin, but this place currently has evidence of a low
+            crowd (BestTime and ROVA contributor levels are relative to each place''s own history and are never compared between
+            places). unverified: no current crowd evidence; offered as a discovery alternative only, with no claim that it
+            is quieter.'
         reasons:
           items:
             $ref: '#/components/schemas/QuietReason'

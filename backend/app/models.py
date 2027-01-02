@@ -46,10 +46,15 @@ from app.domains.crowds.models import (  # noqa: F401
     VenuePresence,
 )
 from app.domains.discovery.models import (  # noqa: F401
+    CurationBatch,
+    CurationChange,
     Destination,
     DestinationCategory,
+    DestinationDuplicateReview,
     DestinationOsmRef,
     DestinationPhoto,
+    DestinationPublication,
+    LaunchArea,
     LocalAwarenessCategory,
     LocalAwarenessFlag,
     LocalAwarenessReport,

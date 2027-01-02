@@ -20,7 +20,10 @@ echo "checksum ok"
 n="$("${PSQL[@]}" -d "$DB" -tAc "select coalesce((select count(*) from destinations), 0)" 2>/dev/null || echo 0)"
 [[ "$n" == "0" ]] || { echo "target $DB already has $n destinations; restore only into an empty database" >&2; exit 3; }
 t0=$SECONDS
-(cd "$HERE/.." && ROVA_DATABASE_URL="postgresql+asyncpg://$USER_@$HOST:$PORT/$DB" uv run alembic upgrade head)
+migrate() { (cd "$HERE/.." && ROVA_DATABASE_URL="postgresql+asyncpg://$USER_@$HOST:$PORT/$DB" uv run alembic upgrade "$1"); }
+# Load and verify at the schema the baseline checksums were taken at; later migrations run on the restored rows
+# (rd04 makes imported, unreviewed hours unknown, T07/FINDING-1006).
+migrate 0017
 pg_restore -h "$HOST" -p "$PORT" -U "$USER_" -d "$DB" --data-only --single-transaction --disable-triggers "$DUMP"
 "${PSQL[@]}" -d "$DB" -qAt \
   -c "SELECT setval(pg_get_serial_sequence('venue_ingestion_runs','id'), (SELECT max(id) FROM venue_ingestion_runs))" \
@@ -32,3 +35,4 @@ if diff <(sort "$BASE/source_checksums.txt") "/tmp/restore_check_$DB.txt"; then
 else
   echo "catalogue differs from the baseline" >&2; exit 4
 fi
+migrate head

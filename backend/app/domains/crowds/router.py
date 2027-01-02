@@ -46,6 +46,7 @@ from app.domains.crowds.schemas import (
     TypicalWeekResponse,
 )
 from app.domains.crowds.schemas import CrowdCondition as CrowdConditionOut
+from app.domains.discovery import publication
 from app.domains.discovery import service as discovery
 from app.domains.discovery.models import Destination
 from app.domains.users import location
@@ -185,7 +186,7 @@ async def get_conditions(
             (
                 await session.scalars(
                     select(Destination.id)
-                    .where(Destination.status == "active", func.ST_Intersects(Destination.location, bbox_envelope(*b)))
+                    .where(publication.recommendable(), func.ST_Intersects(Destination.location, bbox_envelope(*b)))
                     .limit(500)
                 )
             ).all()
@@ -201,16 +202,22 @@ async def get_conditions(
     # Paid retrieval needs a signed-in caller; anonymous demand is served from the cache.
     if fetch == "demand" and p is not None:
         dest = await session.get(Destination, ids[0])
-        if dest is None or dest.status != "active":
+        if dest is None or not await publication.is_eligible(session, ids[0]):
             raise not_found("destination")
-        outcome = await besttime.ensure_fresh(
-            session,
-            dest,
-            besttime.Demand(trigger="destination_view", user_id=p.user_id, ip=client_ip(request), want_live=True),
-        )
+        # A current authorized-source reading outranks BestTime, so a lookup would be paid for and never shown.
+        if not await engine.has_operator_reading(session, dest.id):
+            outcome = await besttime.ensure_fresh(
+                session,
+                dest,
+                besttime.Demand(trigger="destination_view", user_id=p.user_id, ip=client_ip(request), want_live=True),
+            )
     conds = await engine.conditions_for(session, ids)
     if outcome is not None:
         conds[ids[0]] = _with_reason(conds[ids[0]], outcome)
+    if publication.publication_filter_enabled():
+        # An unpublished id answers like an unknown one: no level, reason or source.
+        visible = await publication.eligible_ids(session, ids)
+        conds.update({i: engine.unavailable(i, "no_recent_data") for i in ids if i not in visible})
     attributions = [await besttime.attribution(session)] if any(c.source == "besttime" for c in conds.values()) else []
     await session.commit()
     as_of = max((c.as_of for c in conds.values() if c.as_of), default=None)
@@ -241,7 +248,7 @@ async def typical_week(
     """BestTime's typical week for the destination, by venue-local weekday and hour, with busy and quiet hours.
     It describes usual patterns from past weeks; it is never current conditions and never a visitor count."""
     dest = await session.get(Destination, destination_id)
-    if dest is None or dest.status != "active":
+    if dest is None or not await publication.is_eligible(session, destination_id):
         raise not_found("destination")
     reason = None
     if fetch == "demand" and p is not None:
@@ -280,7 +287,7 @@ async def heatmap(session: DB, bbox: str) -> HeatmapResponse:
             select(CrowdCondition, lat_expr(Destination.location), lon_expr(Destination.location))
             .join(Destination, Destination.id == CrowdCondition.destination_id)
             .where(
-                Destination.status == "active",
+                publication.recommendable(),
                 func.ST_Intersects(Destination.location, bbox_envelope(*b)),
                 CrowdCondition.status.in_(("observed", "estimated")),
                 CrowdCondition.valid_until > now,
@@ -330,7 +337,7 @@ async def _provider_cells(session, b, now: datetime, skip: set[uuid.UUID]) -> li
             .join(Destination, Destination.id == BestTimeMapping.destination_id)
             .where(
                 BestTimeMapping.state == "matched",
-                Destination.status == "active",
+                publication.recommendable(),
                 func.ST_Intersects(Destination.location, bbox_envelope(*b)),
                 BestTimeVenue.live_available.is_(True),
                 BestTimeVenue.live_valid_until > now,
@@ -372,7 +379,7 @@ async def predictions(
     """Only served when a model trained on real history passed hold-out validation; otherwise
     `status = unavailable` with reason `insufficient_history` or `failed_validation`."""
     dest = await session.get(Destination, destination_id)
-    if dest is None or dest.status != "active":
+    if dest is None or not await publication.is_eligible(session, destination_id):
         raise not_found("destination")
     model = await engine.latest_model(session, destination_id)
     if model is None or model.status != "ready":
@@ -473,6 +480,7 @@ async def _fetch_quiet_nearby(
     theme: str | None,
     limit: int,
     demand: besttime.Demand,
+    user: tuple[float, float] | None,
 ) -> tuple[CrowdConditionOut, quiet.Candidates, list[QuietAlternative]] | None:
     """The paid path, on its own session because it may outlive the request. None if this origin's hour is taken."""
     async with get_sessionmaker()() as session:
@@ -488,7 +496,7 @@ async def _fetch_quiet_nearby(
             out = await besttime.ensure_fresh(session, origin, demand)
             joined = bool(out.deduplicated)
             origin_crowd = _with_reason((await engine.conditions_for(session, [origin.id]))[origin.id], out)
-            found = await quiet.candidates(session, olat, olon, radius_m, origin)
+            found = await quiet.candidates(session, olat, olon, radius_m, origin, user)
             demand.points.update(found.points)
             ranked = await quiet.rank(session, found, radius_m, origin, origin_crowd, theme, 30)
             s = get_settings()
@@ -525,8 +533,17 @@ async def quiet_nearby(
     session: DB,
     p: OptionalUser,
     destination_id: uuid.UUID | None = None,
-    lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
-    lon: Annotated[float | None, Query(ge=-180, le=180)] = None,
+    lat: Annotated[
+        float | None,
+        Query(
+            ge=-90,
+            le=90,
+            description="With `lon` and no `destination_id`: the point to search around. With `destination_id` and "
+            "`lon`: the user's own position, used only to measure `distance_m`; the search stays around the "
+            "destination. Send it together with `destination_id` only when it is the user's real position.",
+        ),
+    ] = None,
+    lon: Annotated[float | None, Query(ge=-180, le=180, description="See `lat`.")] = None,
     radius_m: Annotated[int, Query(ge=500, le=50_000)] = 15_000,
     limit: Annotated[int, Query(ge=1, le=30)] = 10,
     fetch: Annotated[
@@ -547,11 +564,11 @@ async def quiet_nearby(
         row = (
             await session.execute(
                 select(Destination, lat_expr(Destination.location), lon_expr(Destination.location))
-                .where(Destination.id == destination_id)
+                .where(Destination.id == destination_id, publication.recommendable())
                 .options(defer(Destination.boundary))
             )
         ).first()
-        if row is None or row[0].status != "active":
+        if row is None:
             raise not_found("destination")
         origin, olat, olon = row
     elif lat is not None and lon is not None:
@@ -559,6 +576,7 @@ async def quiet_nearby(
     else:
         raise ApiError(422, "location_required", "Provide destination_id or lat/lon.")
     theme = (await ensure_preferences(session, p.user_id)).travel_theme if p else None
+    user = (lat, lon) if origin is not None and lat is not None and lon is not None else None
     alts = found = None
     if origin is not None and fetch == "demand" and p is not None and besttime.configured():
         # The user asked for quieter alternatives to a selected place: a meaningful, single-venue demand. One run per
@@ -572,15 +590,19 @@ async def quiet_nearby(
             deadline=deadline,
         )
         await session.commit()  # hold no connection while waiting
-        fetched = await _within(
-            _fetch_quiet_nearby(origin, olat, olon, radius_m, theme, limit, demand), demand.deadline
-        )
+        try:
+            fetched = await _within(
+                _fetch_quiet_nearby(origin, olat, olon, radius_m, theme, limit, demand, user), demand.deadline
+            )
+        except Exception:  # noqa: BLE001 - provider enrichment is optional: answer from the cache
+            log.exception("quiet_nearby_fetch_failed")
+            fetched = None
         if fetched is not None:
             origin_crowd, found, alts = fetched
     if alts is None:
         if origin is not None:
             origin_crowd = (await engine.conditions_for(session, [origin.id]))[origin.id]
-        found = await quiet.candidates(session, olat, olon, radius_m, origin)
+        found = await quiet.candidates(session, olat, olon, radius_m, origin, user)
         alts = await quiet.rank(session, found, radius_m, origin, origin_crowd, theme, limit)
     alts = await quiet.with_photos(session, alts)
     # The origin's location and every alternative come from the venue catalogue (OpenStreetMap for most), so the
@@ -657,7 +679,7 @@ async def create_alert(body: AlertCreate, p: CurrentUser, session: DB) -> AlertS
     if not await has_consent(session, p.user_id, "crowd_alerts"):
         raise forbidden("consent_required", "Crowd alert consent is required.")
     dest = await session.get(Destination, body.destination_id)
-    if dest is None or dest.status != "active":
+    if dest is None or not await publication.is_eligible(session, body.destination_id):
         raise not_found("destination")
     n = await session.scalar(select(func.count()).where(CrowdAlertSubscription.user_id == p.user_id))
     if (n or 0) >= 50:

@@ -30,6 +30,12 @@ def _floor(t: datetime, seconds: int) -> datetime:
     return datetime.fromtimestamp(int(t.timestamp()) // seconds * seconds, UTC)
 
 
+def _window_of(confirmed_at: datetime, seconds: int) -> datetime:
+    """The `observation_window` behind a stored `confirmed_at`, which is capped at the receipt time: the next bucket
+    boundary. With a future tolerance shorter than a bucket (the default) this is the window that was sent."""
+    return _floor(confirmed_at + timedelta(seconds=seconds, microseconds=-1), seconds)
+
+
 async def ingest(session: AsyncSession, user_id: uuid.UUID, event: PresenceEventIn) -> PresenceEventResult:
     """Process one event in one transaction. 4xx/5xx leave the event id unconsumed."""
     s = get_settings()
@@ -98,7 +104,8 @@ async def ingest(session: AsyncSession, user_id: uuid.UUID, event: PresenceEvent
     row = await current()
     if row is not None:
         if row.destination_id != event.venue_id:
-            if row.confirmed_at > confirmed_at:
+            # Ordered by observation window, not arrival. In the same window neither is newer: the accepted one stays.
+            if _window_of(row.confirmed_at, s.presence_bucket_seconds) >= window:
                 return await result("superseded")
         elif confirmed_at - row.confirmed_at < timedelta(seconds=s.presence_min_interval_seconds):
             return await result("too_soon")
@@ -116,19 +123,37 @@ async def ingest(session: AsyncSession, user_id: uuid.UUID, event: PresenceEvent
     return await result("accepted")
 
 
-async def community(session: AsyncSession, destination_id: uuid.UUID) -> CommunityPresence:
-    """Thresholded, banded view of unexpired records. Never exact counts, identities or per-user times."""
+def _insufficient(destination_id: uuid.UUID, reason: str) -> CommunityPresence:
     s = get_settings()
-    out = CommunityPresence(
+    return CommunityPresence(
         destination_id=destination_id,
         status="insufficient_data",
-        reason="display_disabled",
+        reason=reason,  # type: ignore[arg-type]
         contributor_band=None,
         freshness=None,
         window_seconds=s.presence_fresh_seconds + s.presence_grace_seconds,
         as_of=None,
     )
-    if not s.presence_public_enabled:
+
+
+async def community(session: AsyncSession, destination_id: uuid.UUID) -> CommunityPresence:
+    """The public view: `signal` only while public display is on."""
+    if not get_settings().presence_public_enabled:
+        return _insufficient(destination_id, "display_disabled")
+    return await signal(session, destination_id)
+
+
+async def signal(session: AsyncSession, destination_id: uuid.UUID) -> CommunityPresence:
+    """Thresholded, banded view of unexpired records. Never exact counts, identities or per-user times.
+
+    It describes participating users only, not how many people are there. Computed whether or not public display is
+    on, so it can be verified without publishing; `community` is the only caller that serves it. A venue that no
+    longer accepts presence (sensitive, not for visitors, disabled, unpublished, unknown) reads `below_threshold`,
+    so records made before the exclusion are not shown."""
+    s = get_settings()
+    out = _insufficient(destination_id, "below_threshold")
+    venue = await venue_eligibility(session, destination_id)
+    if venue is None or not venue[0]:
         return out
     now = utcnow()
     k = max(MIN_PUBLIC_COHORT, s.crowd_min_cohort)
@@ -142,7 +167,6 @@ async def community(session: AsyncSession, destination_id: uuid.UUID) -> Communi
         )
     ).one()
     if total < k:
-        out.reason = "below_threshold"
         return out
     out.status, out.reason = "available", None
     out.contributor_band = "100+" if total >= 100 else "25-99" if total >= 25 else "10-24"

@@ -13,12 +13,14 @@ import uuid
 from collections import OrderedDict
 from typing import Any, NamedTuple
 
-from sqlalchemy import text
+from sqlalchemy import TextClause, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.models import DataSource
 from app.core.schemas import GeoPoint
+from app.domains.crowds import attribution as crowd_rules
+from app.domains.discovery import publication
 from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.discovery.schemas import GeofenceCellResponse, GeofenceVenue, MonitoringCircle, PresencePolicy
 from app.domains.discovery.service import _osm_source, attribution
@@ -28,13 +30,10 @@ METRES_PER_DEGREE = 111_320
 FULL_GEOMETRY_MAX_POINTS = 64
 
 # Cheap column filters come first; the radius cut walks every vertex and is applied to the survivors.
-_ELIGIBLE = """
-    d.status = 'active' AND d.crowd_contribution_eligible
-    AND (d.boundary_type = 'mapped' AND d.boundary_confidence IN ('high', 'medium')
-         OR d.boundary_type = 'associated' AND d.boundary_confidence = 'medium' AND CAST(:associated AS boolean))
-    AND ST_IsValid(d.boundary::geometry)
-    AND d.category <> ALL(CAST(:disabled_categories AS text[]))
-    AND d.id <> ALL(CAST(:disabled_ids AS uuid[]))
+# Sensitive, disabled and reviewed non-visitor places are excluded by the rules shared with fix attribution.
+_ELIGIBLE = f"""
+    d.status = 'active' AND {crowd_rules.CONTRIBUTION_SQL}
+    AND {crowd_rules.POLYGON_SQL}
 """
 # Greatest geodesic distance from the centroid to any vertex, plus 50 m, at least 100 m. The farthest vertex is on
 # the convex hull, so only hull vertices are measured. OFFSET 0 keeps the centroid and hull computed once per venue.
@@ -46,13 +45,22 @@ _RADIUS_M = """
 """
 _VERSION = "left(md5(ST_AsBinary(d.boundary)), 16)"
 
-_VENUE_SQL = text(f"""
-    SELECT CASE WHEN {_ELIGIBLE} THEN {_RADIUS_M} <= :max_radius ELSE false END AS eligible,
+
+def _eligible_sql() -> str:
+    """`_ELIGIBLE` plus the publication condition. Only used while the publication filter is on."""
+    return f"{publication.eligible_sql('d')} AND {_ELIGIBLE}"
+
+
+def _venue_sql(eligible: str) -> TextClause:
+    return text(f"""
+    SELECT CASE WHEN {eligible} THEN {_RADIUS_M} <= :max_radius ELSE false END AS eligible,
            {_VERSION} AS boundary_version
     FROM destinations d WHERE d.id = :venue_id
 """)  # noqa: S608 - module constants only; values are bound
 
-CELL_SQL = text(f"""
+
+def _cell_sql(eligible: str) -> TextClause:
+    return text(f"""
     WITH candidates AS MATERIALIZED (
         SELECT d.id, d.category, d.boundary_type, d.boundary_confidence, {_VERSION} AS boundary_version,
                ST_Y(d.location::geometry) AS lat, ST_X(d.location::geometry) AS lon,
@@ -62,7 +70,7 @@ CELL_SQL = text(f"""
                             ST_MakeEnvelope(:min_lon, :min_lat, :max_lon, :max_lat, 4326)::geography)
           AND floor((ST_Y(d.location::geometry) + 90) * 10) = :cell_lat
           AND floor((ST_X(d.location::geometry) + 180) * 10) = :cell_lon
-          AND {_ELIGIBLE}
+          AND {eligible}
     ), page AS (
         SELECT * FROM candidates WHERE radius_m <= :max_radius ORDER BY id LIMIT :row_limit
     )
@@ -81,11 +89,17 @@ CELL_SQL = text(f"""
 """)  # noqa: S608 - module constants only; values are bound
 
 
+_VENUE_SQL = _venue_sql(_ELIGIBLE)
+CELL_SQL = _cell_sql(_ELIGIBLE)
+
+
 # Changes whenever a row that a cell body is built from is added, updated or removed (xmin is the row version).
+# The publication row is included: publishing, withdrawing or marking a venue not for visitors changes the cell.
 FINGERPRINT_SQL = text("""
-    SELECT md5(coalesce(string_agg(d.id::text || ':' || d.xmin::text, ',' ORDER BY d.id), ''))
+    SELECT md5(coalesce(string_agg(d.id::text || ':' || d.xmin::text || ':' || coalesce(dp.xmin::text, ''), ','
+                                   ORDER BY d.id), ''))
            || coalesce((SELECT s.xmin::text FROM data_sources s WHERE s.key = :source_key), '')
-    FROM destinations d
+    FROM destinations d LEFT JOIN destination_publication dp ON dp.destination_id = d.id
     WHERE ST_Intersects(d.location, ST_MakeEnvelope(:min_lon, :min_lat, :max_lon, :max_lat, 4326)::geography)
 """)
 
@@ -102,17 +116,13 @@ _cell_cache: OrderedDict[str, tuple[tuple[str, ...], CellPayload]] = OrderedDict
 
 def _eligibility_params() -> dict[str, Any]:
     s = get_settings()
-    return {
-        "associated": s.presence_associated_enabled,
-        "disabled_categories": s.presence_disabled_categories,
-        "disabled_ids": s.presence_disabled_venue_ids,
-        "max_radius": s.presence_max_monitor_radius_m,
-    }
+    return {**crowd_rules.contribution_params(), "max_radius": s.presence_max_monitor_radius_m}
 
 
 async def venue_eligibility(session: AsyncSession, venue_id: uuid.UUID) -> tuple[bool, str | None] | None:
     """(eligible, current boundary version), or None when the venue does not exist."""
-    row = (await session.execute(_VENUE_SQL, {**_eligibility_params(), "venue_id": venue_id})).first()
+    query = _venue_sql(_eligible_sql()) if publication.publication_filter_enabled() else _VENUE_SQL
+    row = (await session.execute(query, {**_eligibility_params(), "venue_id": venue_id})).first()
     return None if row is None else (bool(row.eligible), row.boundary_version)
 
 
@@ -160,8 +170,15 @@ async def cell_payload(session: AsyncSession, cell: str) -> CellPayload:
     fingerprint is read before the body: a concurrent commit can only cause one extra rebuild.
     """
     params = cell_params(cell)
+    filtered = publication.publication_filter_enabled()
     fingerprint = await session.scalar(FINGERPRINT_SQL, {**params, "source_key": OSM_SOURCE["key"]})
-    key = (str(fingerprint), repr(params), _policy().model_dump_json(), get_settings().open_data_url or "")
+    key = (
+        str(fingerprint),
+        repr(params),
+        _policy().model_dump_json(),
+        get_settings().open_data_url or "",
+        str(filtered),
+    )
     cached = _cell_cache.get(cell)
     if cached and cached[0] == key:
         _cell_cache.move_to_end(cell)
@@ -176,7 +193,8 @@ async def cell_payload(session: AsyncSession, cell: str) -> CellPayload:
 
 async def cell_response(session: AsyncSession, cell: str) -> GeofenceCellResponse:
     s = get_settings()
-    rows = (await session.execute(CELL_SQL, cell_params(cell))).all()
+    query = _cell_sql(_eligible_sql()) if publication.publication_filter_enabled() else CELL_SQL
+    rows = (await session.execute(query, cell_params(cell))).all()
     osm = await _osm_source(session) or DataSource(**OSM_SOURCE)
     return GeofenceCellResponse(
         cell=cell,

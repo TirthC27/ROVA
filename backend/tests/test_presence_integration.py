@@ -171,7 +171,8 @@ async def test_cross_device_concurrent_submissions_leave_one_record(client, sess
     window = clock.window()
     bodies = [(phone, event(a, va, window)), (tablet, event(b, vb, window))] * 2
     out = await asyncio.gather(*[post(client, u, body) for u, body in bodies])
-    assert {r["status"] for r in out} <= {"accepted", "duplicate", "too_soon"}
+    # Same window: whichever venue is processed first stays, the other is superseded, and both replays are duplicates.
+    assert sorted(r["status"] for r in out) == ["accepted", "duplicate", "duplicate", "superseded"]
     [(destination, _, _)] = await rows(session)
     assert destination in (a, b)
     assert await contributors(session, a, clock.now) + await contributors(session, b, clock.now) == 1

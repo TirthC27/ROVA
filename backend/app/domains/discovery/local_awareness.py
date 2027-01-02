@@ -24,6 +24,7 @@ from app.core.idempotency import run_idempotent
 from app.core.ratelimit import Limit, enforce
 from app.core.schemas import GeoPoint, decode_cursor, encode_cursor
 from app.domains.billing.service import has_active_plus
+from app.domains.discovery import publication
 from app.domains.discovery.models import (
     LocalAwarenessCategory,
     LocalAwarenessFlag,
@@ -86,6 +87,10 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
         if place_ids
         else {}
     )
+    linked = [r[0].destination_id for r in rows if r[0].destination_id]
+    visible = None  # None: no filtering of the destination links
+    if publication.publication_filter_enabled():
+        visible = await publication.eligible_ids(session, linked)
     out = []
     for rep, lat, lon, name in rows:
         pl = places.get(rep.place_id) if rep.place_id else None
@@ -103,7 +108,7 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
                 )
                 if pl
                 else None,
-                destination_id=rep.destination_id,
+                destination_id=rep.destination_id if visible is None or rep.destination_id in visible else None,
                 sticker_id=rep.sticker_id,
                 photo_url=media.photo_url(photos.get(rep.photo_upload_id), viewer),
                 author=LocalAwarenessAuthor(display_name=name),
@@ -248,6 +253,12 @@ async def create(
             raise ApiError(422, "unknown_category", "Unknown category.")
         if body.place_id and not await session.get(Place, body.place_id):
             raise not_found("place")
+        if (
+            body.destination_id
+            and publication.publication_filter_enabled()
+            and not await publication.is_eligible(session, body.destination_id)
+        ):
+            raise not_found("destination")
         d = await session.scalar(select(distance_m(point(body.lat, body.lon), body.current_lat, body.current_lon)))
         if d is None or d - min(body.current_accuracy_m, 500) > MAX_VERIFY_DISTANCE_M:
             raise ApiError(422, "location_not_verified", "You need to be near the place you are reporting on to post.")
