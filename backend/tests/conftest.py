@@ -5,6 +5,7 @@ explicit test hooks (set_jwks / set_play_client / set_sender); none of these exi
 from __future__ import annotations
 
 import os
+import socket
 import subprocess
 import sys
 import time
@@ -51,6 +52,9 @@ os.environ.update(
         "ROVA_PRIVACY_EFFECTIVE_DATE": "2026-01-01",
         # Off by default; the tests of the deprecated POST /crowds/observations route need it.
         "ROVA_LEGACY_COORDINATE_OBSERVATIONS_ENABLED": "true",
+        # Real provider keys in the developer environment never reach a test.
+        "ROVA_BESTTIME_API_KEY_PRIVATE": "",
+        "ROVA_BESTTIME_API_KEY_PUBLIC": "",
     }
 )
 
@@ -181,6 +185,48 @@ async def clean_db() -> AsyncIterator[None]:
 
     set_play_client(None)
     set_sender(None)
+
+
+@pytest.fixture(autouse=True)
+def besttime_network():  # noqa: ANN201
+    """Every test fails if anything tries to reach BestTime over the network. Tests replace the client
+    (`service.set_client`) or give it an in-memory transport, so a recorded attempt means a real call escaped.
+
+    It uses its own MonkeyPatch, not the `monkeypatch` fixture: autouse fixtures start in name order, so requesting
+    `monkeypatch` here would undo every test's patches only after `clean_db` has torn down."""
+    attempts: list[str] = []
+    real_getaddrinfo = socket.getaddrinfo
+    real_send = httpx.AsyncHTTPTransport.handle_async_request
+    real_sync_send = httpx.HTTPTransport.handle_request
+
+    def blocked(host: object) -> bool:
+        name = host.decode(errors="replace") if isinstance(host, bytes) else str(host)
+        if "besttime" not in name.lower():
+            return False
+        attempts.append(name)
+        return True
+
+    def getaddrinfo(host, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
+        if blocked(host):
+            raise OSError("real BestTime traffic is blocked in tests")
+        return real_getaddrinfo(host, *args, **kwargs)
+
+    async def send(self, request):  # noqa: ANN001, ANN202
+        if blocked(request.url.host):
+            raise httpx.ConnectError("real BestTime traffic is blocked in tests", request=request)
+        return await real_send(self, request)
+
+    def sync_send(self, request):  # noqa: ANN001, ANN202
+        if blocked(request.url.host):
+            raise httpx.ConnectError("real BestTime traffic is blocked in tests", request=request)
+        return real_sync_send(self, request)
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(socket, "getaddrinfo", getaddrinfo)
+        mp.setattr(httpx.AsyncHTTPTransport, "handle_async_request", send)
+        mp.setattr(httpx.HTTPTransport, "handle_request", sync_send)
+        yield attempts
+    assert not attempts, f"{len(attempts)} real BestTime network call(s) attempted"
 
 
 @pytest.fixture(scope="session", autouse=True)

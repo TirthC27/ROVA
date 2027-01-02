@@ -58,8 +58,10 @@ ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    from app.core.config_check import enforce_startup
     from app.core.mode import ensure_mode
 
+    enforce_startup(get_settings(), "api")  # a production API refuses to start on a fatal configuration problem
     async with get_sessionmaker()() as session:
         await ensure_mode(session)  # refuses to start on a demo/live mismatch or demo artefacts in live
     interval = get_settings().metrics_interval_seconds

@@ -15,6 +15,7 @@ import socket
 
 from app.core import jobs
 from app.core.config import get_settings
+from app.core.config_check import enforce_startup
 from app.core.db import dispose_engine, get_sessionmaker
 from app.core.middleware import configure_logging
 from app.workers import tasks  # noqa: F401  (registers handlers)
@@ -32,6 +33,7 @@ async def drain(worker_id: str, max_jobs: int = 500) -> int:
 
 async def main(once: bool) -> None:
     configure_logging(get_settings().log_level)
+    enforce_startup(get_settings(), "worker")
     worker_id = f"{socket.gethostname()}:{os.getpid()}"
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()

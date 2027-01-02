@@ -252,13 +252,18 @@ _COUNTED = func.coalesce(BestTimeUsage.charged_credits, BestTimeUsage.reserved_c
 
 
 def limits() -> dict[str, dict[str, int]]:
+    """Configured limits. An unset limit (None: no launch budget configured) counts as 0, so the pool is blocked."""
     s = get_settings()
+
+    def lim(v: int | None) -> int:
+        return 0 if v is None else v
+
     return {
-        "day": {"forecast": s.besttime_forecast_daily_limit, "query": s.besttime_query_daily_limit},
+        "day": {"forecast": lim(s.besttime_forecast_daily_limit), "query": lim(s.besttime_query_daily_limit)},
         "month": {
-            "forecast": s.besttime_forecast_monthly_limit,
-            "query": s.besttime_query_monthly_limit,
-            "total": s.besttime_total_monthly_limit,
+            "forecast": lim(s.besttime_forecast_monthly_limit),
+            "query": lim(s.besttime_query_monthly_limit),
+            "total": lim(s.besttime_total_monthly_limit),
         },
     }
 
