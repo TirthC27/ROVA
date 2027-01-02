@@ -1,7 +1,7 @@
 {
   "synthetic": true,
   "contract_version": "0.14.0",
-  "contract_sha256": "a7aabd87540275596d8b60636cb31f600ff5d1ebe98bcba6134e1b30fa43cb8b",
+  "contract_sha256": "d74b544bd5c6cc4f7d3f31466aeb10e326e2e96ea16348dc1a639ee58241d98d",
   "generator": "ROVA_REGEN_FIXTURES=1 python -m pytest -q tests/test_batch1_contract_fixtures.py",
   "fixtures": [
     "01_quiet_nearby_with_primary_photo",
