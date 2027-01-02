@@ -242,7 +242,7 @@ async def create(
     The device fix is used only for verification and is not stored. Limit: 10 posts per user per day."""
 
     async def handler() -> tuple[int, LocalAwarenessItem]:
-        if not await has_consent(session, p.user_id, "community_sharing"):
+        if not await has_consent(session, p.user_id, "community_sharing", lock=True):
             raise forbidden("consent_required", "Community sharing consent is required to post.")
         await enforce(Limit("la_post", 10, 86_400), str(p.user_id))
         if not await session.get(LocalAwarenessCategory, body.category):
@@ -379,9 +379,11 @@ async def flag(report_id: uuid.UUID, body: FlagRequest, p: CurrentUser, session:
     "/{report_id}", status_code=204, responses=E, operation_id="deleteLocalAwarenessReport", summary="Delete my own tip"
 )
 async def remove(report_id: uuid.UUID, p: CurrentUser, session: DB) -> Response:
-    rep = await session.get(LocalAwarenessReport, report_id)
+    rep = await session.get(LocalAwarenessReport, report_id, with_for_update=True)
     if rep is None or rep.author_user_id != p.user_id:
         raise not_found("report")  # same response for others' reports: no existence oracle
+    photo = await media.discard(session, rep.photo_upload_id, post_id=rep.id)
     await session.delete(rep)
     await session.commit()
+    media.remove_file(photo)
     return Response(status_code=204)

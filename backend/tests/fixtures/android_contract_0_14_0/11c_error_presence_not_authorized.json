@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "op": "POST /api/v1/crowds/presence",
+  "request": {
+    "path": "/api/v1/crowds/presence",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": {
+      "venue_id": "00000000-0000-4000-8000-000000000007",
+      "event_id": "00000000-0000-4000-8000-000000000009",
+      "boundary_version": "0b6e849859845025",
+      "event_type": "confirmed_presence",
+      "observation_window": "2027-01-01T00:40:00+00:00",
+      "accuracy_band": "high",
+      "consent_generation": 1
+    }
+  },
+  "status": 403,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "code": "location_authorization_required",
+    "message": "Location is not authorized for crowd intelligence (revoked).",
+    "request_id": "fixture-request-0001",
+    "field_errors": null
+  }
+}
