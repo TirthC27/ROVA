@@ -64,7 +64,7 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | Table | Key columns | Constraints / notes |
 |---|---|---|
 | `users` | id, display_name, status (active/suspended/pending_deletion/deleting), market (IN/INTL display hint), onboarding_completed_at | No email/password stored here |
-| `auth_identities` | user_id, provider (`google` only), subject, email, email_verified | `UNIQUE(provider, subject)` prevents duplicate accounts on concurrent first sign-in |
+| `auth_identities` | user_id, provider (`google` only), subject, email, email_verified | `UNIQUE(provider, subject)` prevents duplicate accounts; sign-ins of one subject are also serialised by a transaction advisory lock, so concurrent first sign-ins all succeed |
 | `account_eligibility` | user_id PK, confirmed_at, minimum_age, reference_time_zone | Migration 0019. Self-declared 18+ result; the date of birth is not stored. No row = unresolved (older accounts) |
 | `policy_records` | (user_id, document, version) PK, action, recorded_at, flow, mechanism, policy_url | Migration 0019. `terms`/`accepted`, `privacy`/`presented`; written only by the registration action, never backfilled |
 | `account_deletions` | user_id PK (no FK: tombstone), requested_at, deadline_at, previous_status, completed_at, attempts, last_error | Migration 0020. One row per scheduled deletion; export it off the database (`python -m app.domains.users.deletion ledger`) and `reconcile` after a backup restore |
