@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
+import zipfile
 from pathlib import Path
 
 import pyarrow as pa
@@ -113,6 +114,7 @@ async def build(
     candidates: list[dict] = (),
     parents: list[dict] = (),
     run_id: str = "gvp-test-1",
+    source_in_manifest: bool = True,
 ) -> tuple[Path, Path]:
     """Write a release for `records` (id -> values that differ from an unremarkable record). Returns the release
     directory and the directory holding the committed checksum of the catalogue it claims to come from."""
@@ -177,6 +179,45 @@ async def build(
         "evidence": {"checksums": {"input": {"artifact": DUMP, "sha256": DUMP_SHA}}},
         "files": files,
     }
+    if not source_in_manifest:  # the layout of release v1.1
+        manifest["evidence"] = {}
+        stated = {k: manifest[k] for k in ("rule_version", "code_version", "snapshot_id")}
+        stated["source_release"] = {"artifact": DUMP, "sha256": DUMP_SHA}
+        (release / "07_RECOVERY").mkdir(exist_ok=True)
+        (release / "07_RECOVERY/versions_and_checksums.json").write_text(json.dumps(stated))
     (release / "06_REPORTS").mkdir(exist_ok=True)
     (release / "06_REPORTS/PROCESSING_MANIFEST.json").write_text(json.dumps(manifest))
     return release, baseline
+
+
+def regional(release: Path, baseline: Path) -> Path:
+    """The same release as the downloaded regional handoff, listed as a committed one in `baseline`."""
+    tables = {name: pq.read_table(release / path) for name, path in _PATHS.items()}
+    manifest = json.loads((release / "06_REPORTS/PROCESSING_MANIFEST.json").read_text())
+    visitor = {r["destination_id"]: r for r in tables["visitor"].to_pylist()}
+    rows = []
+    for r in tables["master"].to_pylist():
+        v = visitor[r["original_destination_id"]]
+        prefixed = {f"visitor_{c}": v[c] for c in ("access_restriction", "residential_class", "confidence", "rule_id")}
+        rows.append(r | {"visitor_suitability": v["visitor_suitability"]} | prefixed)
+    members = {
+        "regional_all.parquet": pa.Table.from_pylist(rows),
+        "duplicate_candidates.parquet": tables["duplicate_candidates"],
+        "parent_child_candidates.parquet": tables["parent_child"],
+    }
+    directory = release.parent / "regional"
+    directory.mkdir()
+    path = directory / "ROVA_REGIONAL_01_ALL.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, table in members.items():
+            sink = pa.BufferOutputStream()
+            pq.write_table(table, sink)
+            archive.writestr(name, sink.getvalue().to_pybytes())
+    entry = {k: manifest[k] for k in ("run_id", "snapshot_id", "code_version", "rule_version")}
+    entry |= {
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "rule_versions": [RULES, OLD_RULES],
+        "source_dump": DUMP,
+    }
+    (baseline / "processed_regional.json").write_text(json.dumps([entry]))
+    return directory
