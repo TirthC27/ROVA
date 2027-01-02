@@ -23,7 +23,7 @@ Redis or a separate broker is not required (ADR-005).
 | `billing_reconcile` | 6 h | Re-fetches Play state for purchases not verified in 24 h or expiring within 6 h (skipped with a warning when billing is not configured) |
 | `entitlement_expire` | 30 min | Marks ended entitlements `expired`. Access checks already use `ends_at`, so this only tidies status |
 | `creator_rewards` | 6 h | Counts active paying subscribers per creator and records `sponsored_international_trip` eligibility for review (no booking) |
-| `account_cleanup` | 15 min | Permanently deletes accounts whose 30-day recovery deadline has passed (50 per run, one transaction each); failures are recorded on `account_deletions` and retried |
+| `account_cleanup` | 15 min | Permanently deletes accounts whose 30-day recovery deadline has passed (50 per run, one transaction each); failures are recorded on `account_deletions` and retried. Writes each deletion to the on-disk deletion ledger first, and reschedules accounts in that ledger that a database restore brought back |
 | `housekeeping` | 1 h | Purges idempotency keys (48 h), used ID tokens, expired refresh tokens, succeeded jobs (7 days) |
 
 ## Event-driven jobs

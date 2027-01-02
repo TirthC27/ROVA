@@ -7,11 +7,15 @@ The state is `users.status`; `account_deletions` holds the deadline. Restoration
 lock the user row and recheck the state, so exactly one of them wins. Cleanup is one periodic job over the due
 rows, so there is no per-account job to cancel when an account is restored.
 
-Backup restore: a restored database still holds requests made before the backup, and cleanup resumes them.
-Deletions requested after the backup are not in it. Export the ledger off the database regularly and replay it:
+Backup restore: `account_deletions` is a table in the same database, so restoring an older backup rewinds it too.
+Cleanup therefore also writes one entry per account (random id and timestamps only) to
+`ROVA_LOCAL_STORAGE_DIR/deletion-ledger/` before it removes anything. Restore the database without rolling that
+directory back, then replay it before starting the API (the `account_cleanup` job also replays it on every run):
 
-    python -m app.domains.users.deletion ledger > ledger.jsonl
-    python -m app.domains.users.deletion reconcile ledger.jsonl
+    python -m app.domains.users.deletion reconcile
+
+An exported copy still works if the directory is lost: `ledger > ledger.jsonl`, then `reconcile ledger.jsonl`.
+Limits: docs/backend/ENVIRONMENT_SETUP.md, "Deleted accounts after a restore".
 """
 
 from __future__ import annotations
@@ -20,20 +24,23 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import sys
+import tempfile
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete, exists, select, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import Uuid, delete, exists, func, literal, select, update
+from sqlalchemy.dialects.postgresql import ARRAY, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import audit, jobs
 from app.core.db import dispose_engine, get_sessionmaker, utcnow
 from app.core.errors import not_found
 from app.core.models import AccountDeletion
+from app.core.storage import local_path
 from app.domains.media.service import remove_file
 from app.domains.users import location, service
 from app.domains.users.lifecycle import DELETING, DELETION_STATES, PENDING_DELETION
@@ -41,6 +48,7 @@ from app.domains.users.models import LOCATION_PURPOSE, AuthSession, User, UserCo
 
 RECOVERY_PERIOD = timedelta(days=30)
 CLEANUP_BATCH = 50  # accounts per run, one transaction each
+LEDGER_DIR = "deletion-ledger"  # under the storage directory, outside the database and its backups
 
 log = logging.getLogger("rova.accounts")
 
@@ -152,6 +160,10 @@ async def cleanup_due(session: AsyncSession, limit: int = CLEANUP_BATCH) -> tupl
             await session.commit()
             if not claimed.rowcount:
                 continue
+            # The claim cannot be undone, and nothing is removed until the entry is on disk.
+            record = await session.get(AccountDeletion, user_id, populate_existing=True)
+            assert record is not None
+            await asyncio.to_thread(preserve, _entry(record, now))
             await service.delete_account(session, user_id, None)
             deleted += 1
         except Exception as exc:  # noqa: BLE001 - recorded and retried; no account data in the log
@@ -173,6 +185,8 @@ async def cleanup_due(session: AsyncSession, limit: int = CLEANUP_BATCH) -> tupl
 
 @jobs.handler("account_cleanup")
 async def account_cleanup(session: AsyncSession, _: dict[str, Any]) -> None:
+    # Catches accounts that a database restore brought back, if the operator has not run `reconcile`.
+    await reconcile(session, await asyncio.to_thread(preserved_entries))
     _deleted, failed = await cleanup_due(session)
     if failed:
         raise RuntimeError(f"account cleanup failed for {failed} account(s)")
@@ -185,37 +199,61 @@ async def media_file_delete(_: AsyncSession, payload: dict[str, Any]) -> None:
         raise RuntimeError(f"{len(failed)} photo file(s) could not be removed")
 
 
+def _entry(record: AccountDeletion, completed_at: datetime | None) -> dict[str, Any]:
+    return {
+        "user_id": str(record.user_id),
+        "requested_at": record.requested_at.isoformat(),
+        "deadline_at": record.deadline_at.isoformat(),
+        "completed_at": completed_at.isoformat() if completed_at else None,
+    }
+
+
+def preserve(entry: dict[str, Any]) -> None:
+    """Durably write one ledger entry outside the database. The first entry for an account is kept."""
+    directory = local_path(LEDGER_DIR)
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / f"{entry['user_id']}.json"
+    if target.exists():
+        return
+    with tempfile.NamedTemporaryFile("w", dir=directory, suffix=".tmp", delete=False, encoding="utf-8") as tmp:
+        tmp.write(json.dumps(entry) + "\n")
+        tmp.flush()
+        os.fsync(tmp.fileno())
+    os.replace(tmp.name, target)
+    fd = os.open(directory, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def preserved_entries() -> list[dict[str, Any]]:
+    return [json.loads(p.read_text("utf-8")) for p in sorted(local_path(LEDGER_DIR).glob("*.json"))]
+
+
 async def ledger(session: AsyncSession) -> list[dict[str, Any]]:
     rows = await session.scalars(select(AccountDeletion).order_by(AccountDeletion.requested_at))
-    return [
-        {
-            "user_id": str(r.user_id),
-            "requested_at": r.requested_at.isoformat(),
-            "deadline_at": r.deadline_at.isoformat(),
-            "completed_at": r.completed_at.isoformat() if r.completed_at else None,
-        }
-        for r in rows
-    ]
+    return [_entry(r, r.completed_at) for r in rows]
 
 
 async def reconcile(session: AsyncSession, entries: list[dict[str, Any]]) -> int:
-    """After a backup restore: schedule again every account that an exported ledger shows as permanently deleted.
-    Pending entries are ignored, because the account may have been restored since the export. Commits; returns the
-    number of accounts scheduled. Cleanup then deletes them."""
-    count = 0
-    for entry in entries:
-        user_id = uuid.UUID(entry["user_id"])
-        if not entry.get("completed_at") or await session.get(User, user_id) is None:
-            continue
+    """After a backup restore: schedule again every account that a ledger shows as permanently deleted.
+    Pending entries are ignored, because the account may have been restored since the export. An account already
+    being cleaned up is left alone. Commits; returns the number of accounts scheduled. Cleanup then deletes them."""
+    completed = {uuid.UUID(e["user_id"]): e for e in entries if e.get("completed_at")}
+    ids = literal(list(completed), ARRAY(Uuid))  # one parameter, however long the ledger is
+    back = (await session.scalars(select(User.id).where(User.id == func.any(ids), User.status != DELETING))).all()
+    await session.commit()
+    for user_id in back:
         # A stale row from the backup would otherwise keep its own dates.
         await session.execute(delete(AccountDeletion).where(AccountDeletion.user_id == user_id))
         await session.execute(
             update(User).where(User.id == user_id, User.status.in_(DELETION_STATES)).values(status="active")
         )
-        await request_deletion(session, user_id, None, requested_at=datetime.fromisoformat(entry["requested_at"]))
+        requested_at = datetime.fromisoformat(completed[user_id]["requested_at"])
+        await request_deletion(session, user_id, None, requested_at=requested_at)
         await session.commit()
-        count += 1
-    return count
+    return len(back)
 
 
 async def _main(command: str, path: str | None) -> None:
@@ -227,9 +265,13 @@ async def _main(command: str, path: str | None) -> None:
                 for entry in await ledger(session):
                     sys.stdout.write(json.dumps(entry) + "\n")
             else:
-                assert path, "reconcile needs the ledger file"
-                lines = await asyncio.to_thread(Path(path).read_text, "utf-8")
-                entries = [json.loads(line) for line in lines.splitlines() if line.strip()]
+                if path:
+                    lines = await asyncio.to_thread(Path(path).read_text, "utf-8")
+                    entries = [json.loads(line) for line in lines.splitlines() if line.strip()]
+                elif local_path(LEDGER_DIR).is_dir():
+                    entries = await asyncio.to_thread(preserved_entries)
+                else:  # never report success against a missing or wrongly configured storage directory
+                    raise SystemExit(f"no preserved ledger at {local_path(LEDGER_DIR)}")
                 sys.stdout.write(f"scheduled={await reconcile(session, entries)}\n")
     finally:
         await dispose_engine()

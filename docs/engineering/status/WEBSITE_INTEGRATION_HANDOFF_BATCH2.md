@@ -35,8 +35,8 @@ also needs its OAuth client id in `ROVA_GOOGLE_OAUTH_CLIENT_IDS` and its origin 
 `ROVA_TERMS_URL`, `ROVA_TERMS_VERSION`, `ROVA_TERMS_EFFECTIVE_DATE`, `ROVA_PRIVACY_URL`, `ROVA_PRIVACY_VERSION`,
 `ROVA_PRIVACY_EFFECTIVE_DATE`, `ROVA_REFERRAL_LINK_BASE_URL`. Live mode creates no account until both URLs and
 versions are set; `pending*`, non-https URLs and `DEMO` versions stop startup. The worker must run (deletion cleanup),
-and the deletion ledger must be exported off the database (`python -m app.domains.users.deletion ledger`) and
-reconciled after any restore.
+and its `ROVA_LOCAL_STORAGE_DIR/deletion-ledger/` must be durable and not rolled back with the database. Run
+`python -m app.domains.users.deletion reconcile` after any restore (docs/backend/ENVIRONMENT_SETUP.md).
 
 ## Founder decisions still open
 
