@@ -18,7 +18,7 @@ Merged venues: the import marks a venue `merged` when its OSM object now belongs
 comes from staging's de-duplication (equal names, compatible categories, a point within 100 m or inside a polygon),
 so on its own it is not authoritative and moves no user record: the venue is then handled like a deactivation
 without a replacement (a historical summary, `destination_available: false`, footprints keep their destination).
-Users' footprints and saved places move (`reassign_merged`) only to a survivor a reviewer named: a `duplicate`
+Users' records (`reassign_destination`) move (`reassign_merged`) only to a survivor a reviewer named: a `duplicate`
 decision in `destination_duplicate_reviews` whose primary is the survivor. Every run sweeps all merged venues in the
 transaction that marks them, so a decision recorded later, or an interrupted run, is picked up by the next run.
 
@@ -39,7 +39,9 @@ corrupts data, and the run is then marked interrupted and re-run idempotently (s
 from __future__ import annotations
 
 import asyncio
+import uuid
 from collections import Counter
+from dataclasses import asdict
 from typing import Any
 
 from sqlalchemy import select, text
@@ -449,14 +451,16 @@ async def write_destinations(
         await _pause()
 
 
-async def reassign_merged(conn: AsyncConnection, st: Counter) -> None:
-    """Move users' footprints and saved places from venues marked `merged` to the survivor a reviewer named: the
+async def decided_survivors(
+    conn: AsyncConnection, merged_ids: list[uuid.UUID] | None = None
+) -> list[tuple[uuid.UUID, uuid.UUID]]:
+    """(merged venue, survivor) for venues marked `merged` whose survivor a reviewer named: the
     primary of a reviewed `duplicate` decision on the pair (review.decide_duplicate), followed through later reviewed
     merges to an active venue. Which venue the import's de-duplication folded the OSM object into
     (`destination_osm_refs`) does not count, since that rests on names and distance. No decision, more than one
-    decision naming different survivors, a loop, or no active venue at the end: nothing moves. Idempotent; the caller
-    commits."""
-    pairs = await _rows(
+    decision naming different survivors, a loop, or no active venue at the end: no pair. `merged_ids` limits the
+    result to those venues."""
+    rows = await _rows(
         conn,
         """
         WITH RECURSIVE decided AS (
@@ -475,10 +479,19 @@ async def reassign_merged(conn: AsyncConnection, st: Counter) -> None:
           FROM link l JOIN edge e ON e.from_id = l.next_id
           WHERE e.to_id <> ALL (l.seen || e.from_id))
         SELECT l.merged_id, l.next_id FROM link l JOIN destinations s ON s.id = l.next_id AND s.status = 'active'
+        WHERE CAST(:ids AS uuid[]) IS NULL OR l.merged_id = ANY(CAST(:ids AS uuid[]))
         ORDER BY l.merged_id""",
+        ids=merged_ids,
     )
+    return [(r[0], r[1]) for r in rows]
+
+
+async def reassign_merged(conn: AsyncConnection, st: Counter) -> None:
+    """Move users' records from merged venues to their decided survivors. Idempotent; the caller commits."""
+    pairs = await decided_survivors(conn)
     for merged_id, survivor_id in pairs:
-        await reassign_destination(conn, merged_id, survivor_id)
+        counts = await reassign_destination(conn, merged_id, survivor_id)
+        st.update({f"reassigned_{k}": v for k, v in asdict(counts).items() if v})
     st["merged_with_survivor"] = len(pairs)
 
 
