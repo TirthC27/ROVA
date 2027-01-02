@@ -57,3 +57,53 @@ jobs:
           # JPEG/PNG/WebP (formats=...), so the crash path is unreachable. Removal conditions:
           # docs/backend/SECURITY_EXCEPTIONS.md ("Removing the CVE-2026-137940 exception").
           uvx pip-audit -r /tmp/req.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940
+
+  # Container-level checks of the single-VM bundle (no deployment, no registry push, nothing started).
+  deploy-config:
+    runs-on: ubuntu-24.04
+    env:
+      COMPOSE_FILE: deploy/single-vm/compose.yml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sanitised environment (synthetic values only)
+        run: |
+          mkdir -p "$RUNNER_TEMP/rova"
+          E="$RUNNER_TEMP/rova/rova.env"
+          {
+            echo "ROVA_IMAGE=busybox:1.36.1"
+            echo "ROVA_DOMAIN=api.example.test"
+            echo "ROVA_POSTGRES_PASSWORD=synthetic-ci-only"
+            echo "ROVA_ENV_FILE=$E"
+            echo "ROVA_DELETION_LEDGER_MIRROR_DIR=$RUNNER_TEMP/rova/ledger-mirror"
+          } > "$E"
+          echo "ROVA_ENV=$E" >> "$GITHUB_ENV"
+          echo "MIRROR=$RUNNER_TEMP/rova/ledger-mirror" >> "$GITHUB_ENV"
+      - name: docker compose config
+        run: docker compose --env-file "$ROVA_ENV" config -q
+      - name: Caddyfile validation
+        run: |
+          docker run --rm -e ROVA_DOMAIN=api.example.test -e ROVA_PROXY_MAX_BODY=11MB \
+            -v "$PWD/deploy/single-vm/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.10.2-alpine \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: A missing independent mount stops the container and is never created (review NB-2)
+        run: |
+          sudo mkdir -p /var/lib/rova/storage /var/lib/rova/backups
+          test ! -e "$MIRROR"
+          for svc in api worker; do
+            if docker compose --env-file "$ROVA_ENV" up --no-start --no-deps "$svc" 2> err.txt; then
+              echo "::error::$svc was created without its ledger mirror mount"; exit 1
+            fi
+            grep -qi "bind source path does not exist" err.txt || { cat err.txt; exit 1; }
+            test ! -e "$MIRROR" || { echo "::error::Docker created the missing mirror directory"; exit 1; }
+          done
+          mkdir -p "$MIRROR"
+          docker compose --env-file "$ROVA_ENV" up --no-start --no-deps api worker
+          docker compose --env-file "$ROVA_ENV" rm -f -s api worker
+      - name: A missing local storage directory also stops the container
+        run: |
+          sudo rm -rf /var/lib/rova/storage
+          if docker compose --env-file "$ROVA_ENV" up --no-start --no-deps api 2> err.txt; then
+            echo "::error::api was created without /var/lib/rova/storage"; exit 1
+          fi
+          grep -qi "bind source path does not exist" err.txt || { cat err.txt; exit 1; }
+          test ! -e /var/lib/rova/storage

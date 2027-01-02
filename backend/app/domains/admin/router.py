@@ -1018,8 +1018,19 @@ def _backup_signal() -> dict[str, Any]:
 def _deletion_ledger_signal() -> dict[str, Any]:
     s = get_settings()
     last = ops_status.read_ledger_status(s)
+    from app.ops import storage as independent_storage
+
+    host = ops_status.read_storage_status(s)
     return {
         "mirror_configured": bool(s.deletion_ledger_mirror_dir),
+        # Codes only: "ok", "unchecked" (no ROVA_INDEPENDENT_STORAGE_ID), "missing", "unavailable", "unidentified",
+        # "wrong_identity", "not_independent", "not_a_directory", "not_configured".
+        "mirror_storage": independent_storage.mirror_state(s).code,
+        "identity_checked": bool(s.independent_storage_id),
+        # As last seen by the host backup tooling, which also sees the off-site location.
+        "host_storage_check": {k: host.get(k) for k in ("mirror", "offsite", "checked_at", "status") if k in host}
+        if host
+        else None,
         "last_check": last,
         "recovery": ops_status.read_recovery_state(s),
     }

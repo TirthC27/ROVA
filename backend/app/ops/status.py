@@ -23,10 +23,50 @@ def _iso(t: datetime) -> str:
     return (t if t.tzinfo else t.replace(tzinfo=UTC)).astimezone(UTC).isoformat()
 
 
-def _write_json(path: Path, data: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+STATUS_FILE_MODE = 0o600  # counts and codes only, but nobody else on the host needs them
+STATUS_DIR_MODE = 0o700
+
+
+def _owner(reference: Path | None) -> tuple[int, int] | None:
+    """The uid/gid status files must carry so the application user can read them. Only a root process (the host
+    backup tooling) changes ownership; the application itself already writes as the right user."""
+    if reference is None or os.geteuid() != 0:
+        return None
+    try:
+        st = reference.stat()
+    except OSError:
+        return None
+    return st.st_uid, st.st_gid
+
+
+def _ensure_dir(directory: Path, owner: tuple[int, int] | None, owner_of: Path | None) -> None:
+    """Create `directory` if needed. Directories created here get the owner and mode 0700. An existing directory
+    inside `owner_of` (the ops directory left root-owned by an earlier run) is handed back to the owner; nothing
+    outside it is changed."""
+    missing = [d for d in (directory, *directory.parents) if not d.exists()]
+    directory.mkdir(parents=True, exist_ok=True)
+    for d in missing:
+        os.chmod(d, STATUS_DIR_MODE)
+    if owner is None:
+        return
+    for d in missing:
+        os.chown(d, *owner, follow_symlinks=False)
+    if owner_of is not None and directory != owner_of and directory.is_relative_to(owner_of):
+        st = directory.stat()
+        if (st.st_uid, st.st_gid) != owner:
+            os.chown(directory, *owner, follow_symlinks=False)
+
+
+def _write_json(path: Path, data: dict[str, Any], *, owner_of: Path | None = None) -> None:
+    """Atomically replace `path`. The temporary file gets its final owner and mode before the rename, so readers
+    never see a file they cannot open, whatever the caller's umask or identity (review NB-1)."""
+    owner = _owner(owner_of)
+    _ensure_dir(path.parent, owner, owner_of)
     fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
     try:
+        os.fchmod(fd, STATUS_FILE_MODE)
+        if owner is not None:
+            os.fchown(fd, *owner)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(data, f, sort_keys=True)
             f.flush()
@@ -89,7 +129,8 @@ def write_backup_status(
         raise RuntimeError("ROVA_BACKUP_DIR is not configured")
     _write_json(
         path,
-        {
+        owner_of=Path(s.local_storage_dir),  # the API reads it for monitoring, as the storage owner
+        data={
             "status": status,
             "backup_id": backup_id,
             "started_at": _iso(started_at),
@@ -116,7 +157,8 @@ def write_ledger_status(
 ) -> None:
     _write_json(
         ledger_status_path(s),
-        {
+        owner_of=Path(s.local_storage_dir),
+        data={
             "ok": ok,
             "entries": entries,
             "corrupt": corrupt,
@@ -130,6 +172,25 @@ def read_ledger_status(s: Settings) -> dict[str, Any] | None:
     return _read_json(ledger_status_path(s))
 
 
+# --- Independent storage (written by the host backup tooling, which can see the off-site location) --------------
+
+
+def storage_status_path(s: Settings) -> Path:
+    return _ops_dir(s) / "storage-status.json"
+
+
+def write_storage_status(s: Settings, *, mirror: str, offsite: str, checked_at: datetime) -> None:
+    _write_json(
+        storage_status_path(s),
+        {"mirror": mirror, "offsite": offsite, "checked_at": _iso(checked_at)},
+        owner_of=Path(s.local_storage_dir),
+    )
+
+
+def read_storage_status(s: Settings) -> dict[str, Any] | None:
+    return _read_json(storage_status_path(s))
+
+
 # --- Restricted recovery mode -----------------------------------------------------------------------
 
 
@@ -139,7 +200,11 @@ def recovery_marker_path(s: Settings) -> Path:
 
 def write_recovery_marker(s: Settings, reason: str, detail: dict[str, Any]) -> None:
     """Enter restricted recovery mode. `detail` holds counts only, no ids."""
-    _write_json(recovery_marker_path(s), {"reason": reason, "since": datetime.now(UTC).isoformat(), "detail": detail})
+    _write_json(
+        recovery_marker_path(s),
+        {"reason": reason, "since": datetime.now(UTC).isoformat(), "detail": detail},
+        owner_of=Path(s.local_storage_dir),
+    )
 
 
 def clear_recovery_marker(s: Settings) -> None:

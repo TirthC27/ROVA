@@ -38,6 +38,7 @@ def production(**overrides: object) -> Settings:
         "backup_dir": "/var/lib/rova/backups",
         "backup_offsite_dir": "/mnt/offsite/rova",
         "deletion_ledger_mirror_dir": "/mnt/ledger",
+        "independent_storage_id": "rova-synthetic-storage-7f3c",
         "legacy_coordinate_observations_enabled": False,
         "cors_allow_origins": [],
         "google_play_package_name": None,
@@ -134,7 +135,7 @@ def test_trusting_every_proxy_is_fatal(value):
     )
 
 
-def test_optional_provider_unconfigured_is_warning_only():
+def test_optional_provider_unconfigured_is_warning_only(tmp_path):
     problems = check(production(), {})
     assert fatal(problems) == set()
     codes = {p.code for p in problems}
@@ -148,7 +149,16 @@ def test_optional_provider_unconfigured_is_warning_only():
     } <= codes
     # BestTime disabled and unbudgeted: nothing to report, and it stays disabled.
     assert not any(p.key.startswith("ROVA_BESTTIME") for p in problems)
-    assert enforce_startup(production(), "api")
+    # Startup also checks the mounted mirror (review NB-2): a real, identified, separate-device-exempt directory.
+    mirror = tmp_path / "ledger"
+    mirror.mkdir()
+    (mirror / ".rova-storage-id").write_text("rova-synthetic-storage-7f3c\n")
+    settings = production(
+        deletion_ledger_mirror_dir=str(mirror),
+        local_storage_dir=str(tmp_path / "storage"),
+        independent_storage_require_separate_device=False,
+    )
+    assert enforce_startup(settings, "api")
 
 
 def test_unstated_max_connections_and_flags_are_warnings():
