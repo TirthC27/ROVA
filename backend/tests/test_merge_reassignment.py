@@ -12,6 +12,7 @@ import pytest
 from app.core.db import get_engine
 from app.domains.crowds import engine
 from app.domains.discovery.venues import hygiene, review, upsert
+from app.domains.discovery.venues.hygiene import VisitorSuitability
 from tests import factories as f
 from tests.conftest import consent, sign_in
 from tests.osm_builder import Osm, base_world
@@ -112,7 +113,10 @@ async def test_confirmed_osm_merge_moves_footprints_and_saved_places(client, ses
     assert [i["destination"]["id"] for i in (await get(client, user, "footprints"))["items"]] == [str(bay)]
     assert await saved(client, user) == [str(bay)]
     delta = (await get(client, user, "wishlist", since=token))["items"]
-    assert {(i["destination_id"], i["saved"]) for i in delta} == {(str(cove), False), (str(bay), True)}
+    assert {(i["destination_id"], i["saved"], i["availability"]) for i in delta} == {
+        (str(cove), False, "merged"),
+        (str(bay), True, "available"),
+    }
 
 
 async def test_historical_footprints_keep_everything_but_the_destination(client, session, tmp_path) -> None:  # noqa: ANN001
@@ -378,3 +382,35 @@ async def test_merge_chains_reach_the_final_active_survivor(session) -> None:  #
         async with get_engine().begin() as conn:
             await upsert.reassign_merged(conn, st)
     assert sorted(moves) == sorted([(a, c), (b, c)]) and st["merged_with_survivor"] == 2
+
+
+async def test_a_merge_does_not_lift_a_confirmed_private_residence(client, session, tmp_path) -> None:  # noqa: ANN001
+    """The survivor is a record of its own and carries no such review. Moving the records there would show them
+    again, so they stay until a person records the same review on the survivor."""
+    assert (await run(tmp_path, world(), "v1"))["status"] == "succeeded"
+    found = await ids(session)
+    cove, bay = found[301], found[31]
+    user = await sign_in(client, "traveller")
+    await consent(client, user, "community_sharing")
+    await footprint(client, user, cove, COVE, review="TEST note", share_with_community=True)
+    await save(client, user, cove)
+    await review.record_review(session, cove, "ops", suitability=VisitorSuitability.PRIVATE_RESIDENCE)
+    await session.commit()
+    before = await records(session)
+
+    async def community() -> list:
+        r = await client.get("/api/v1/footprints/community", params={"destination_id": str(bay)})
+        return r.json()["items"]
+
+    res = await run(tmp_path, world(merged=True), "v2")
+    assert await state(session, cove) == ("inactive", "merged")
+    assert (res["counters"]["merged_with_survivor"], res["counters"]["merged_held_private"]) == (0, 1)
+    assert await records(session) == before and await community() == []
+    [item] = (await get(client, user, "wishlist"))["items"]
+    assert (item["saved"], item["availability"], item["destination"]) == (True, "merged", None)
+
+    await review.record_review(session, bay, "ops", suitability=VisitorSuitability.PRIVATE_RESIDENCE)
+    await session.commit()
+    res = await run(tmp_path, world(merged=True), "v3")
+    assert (res["counters"]["merged_with_survivor"], res["counters"]["merged_held_private"]) == (1, 0)
+    assert await saved(client, user) == [str(bay)] and await community() == []
