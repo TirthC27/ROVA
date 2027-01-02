@@ -139,16 +139,28 @@ class ConsentWithdrawalsTest {
     }
 
     @Test
-    fun anAcceptedGrantSupersedesAPendingWithdrawalAndAFailedOneDoesNot() = runTest {
+    fun aPendingWithdrawalReachesTheServerBeforeTheNextGrant() = runTest {
         setUpStores()
         val withdrawals = withdrawals()
         withdrawals.record("2026-12")
+        var grants = 0
+        val grant: suspend () -> DataResult<Unit> = {
+            grants++
+            DataResult.Success(Unit)
+        }
 
-        withdrawals.grant<Unit> { DataResult.Failure(RovaError.Offline) }
+        // Without the server having seen the withdrawal, nothing may be granted over it.
+        h.offline = true
+        assertEquals(DataResult.Failure(RovaError.Offline), withdrawals.grant(grant))
+        assertEquals(0, grants)
         assertTrue(withdrawals.isPending())
 
-        withdrawals.grant { DataResult.Success(Unit) }
+        h.offline = false
+        server.enqueue(json(200, CONFIRMED))
+        assertEquals(DataResult.Success(Unit), withdrawals.grant(grant))
+        assertEquals(1, grants)
         assertFalse(withdrawals.isPending())
+        assertEquals("""{"granted":false,"disclosure_version":"2026-12"}""", h.takeRequest().body!!.utf8())
 
         // A withdrawal made while the grant is in flight is newer and stays.
         withdrawals.grant {

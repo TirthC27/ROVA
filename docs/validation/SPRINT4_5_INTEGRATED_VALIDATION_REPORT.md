@@ -2,6 +2,8 @@
 
 Status: development-readiness verdict only. This report does not authorize public launch.
 
+The findings below record the state before correction. Before-and-after results and the updated verdict are in [SPRINT4_5_DEFECT_RESOLUTION_REPORT.md](SPRINT4_5_DEFECT_RESOLUTION_REPORT.md) ([results JSON](SPRINT4_5_DEFECT_RESOLUTION_RESULTS.json)).
+
 Commit under test: `f2203817c8b402d36fa7cf8d888a458036f64361` (main, merge of PR #9). Validation branch: `testing/sprint4-integrated-validation`. The branch adds uncommitted validation files only (see B). No tracked application file was modified.
 
 Run-directory evidence is kept outside git at `/projects/sandbox/.agents/tasks/rova-sprint4-5/` (abbreviated RUN below). Repository paths are relative to the repository root.
@@ -148,7 +150,7 @@ Each area has its acceptance criteria. Status values: pass, fail, blocked, not-a
 | T-E04 | The ten Quiet Nearby scenarios in spec section 10 give correct outcomes and claims. | pass | A1 test files (`test_sprint4_5_crowd.py`, `test_sprint4_regressions.py`); A2-J1, J4, J8 | Synthetic data does not reach the verified case (T-I10) |
 | T-E05 | Cache-only actions (launch, Explore, cards, favourites, map, city search, carousel prefetch, cache-only Quiet Nearby, geofence registration, heartbeats) incur zero simulated credits. | pass | A1-E3; A2-J2 (no provider call or credit on reuse); C2 replay shows 0 query credits. Forecast and live credits in the replay came from user-opened destination views, which the API-02 design allows. | None |
 | T-E06 | Restored origin guard has a direct test. | pass | A1-E4; `test_explicit_demand_without_a_selected_origin_spends_nothing` (run in M-01) | None |
-| T-I10 | Verified Quiet Nearby recommendations appear under synthetic load when the evidence supports them. | blocked | C2 `quiet_nearby_availability_histogram` is `unverified_only` in all 300, 100, 69 and 22 requests. Daily budget spent within minutes, and community presence rarely reached k=5. | DEF-06. Blocked by budget in compressed time, not by a code failure. |
+| T-I10 | Verified Quiet Nearby recommendations appear under synthetic load when the evidence supports them. | blocked | C2 `quiet_nearby_availability_histogram` is `unverified_only` in all 300, 100, 69 and 22 requests. Daily budget spent within minutes, and community presence reached 5 contributors at no more than 3 venues and never the default threshold of 10. | DEF-06. Blocked by budget in compressed time, not by a code failure. |
 
 ### C.5 Cross-sprint: API contract and Android compatibility
 
@@ -518,7 +520,7 @@ Reclassifications against the agent reports (each noted in the entry):
 - Required before: public launch.
 
 **DEF-06. Quiet Nearby produced no verified alternatives under synthetic load.** Source: C2-01 (T-I10, T-E04).
-- Affected component: `backend/app/domains/crowds/quiet.py` (ranking), with the daily BestTime budget and the k=5 community threshold.
+- Affected component: `backend/app/domains/crowds/quiet.py` (ranking), with the daily BestTime budget and the community threshold (`ROVA_CROWD_MIN_COHORT`, default 10; the earlier "k=5" was wrong, Sprint 4.5 DEF-06 analysis).
 - Reproduce: `validation/sprint4_5/simulation/run_stage_i.sh A_concentrated 30 <run>`. Read `quiet_nearby_availability_histogram` in `metrics.json`. Repeat for the other three runs.
 - Expected: a verified quieter alternative when origin and candidate both have current evidence.
 - Actual: 0 verified out of 300, 100, 69 and 22 requests. Labels are correct (`unverified_only`), with about 10 alternatives per answer.
@@ -852,3 +854,98 @@ Sprint 4.5 agent A1 also ran 244 targeted tests. They are reruns or are inside t
 - Section C.4 says T-I10 is blocked "by budget in compressed time, not by a code failure". That cause was not demonstrated. It stays a hypothesis until DEF-06 is investigated.
 - The credential scan covered 18 files when agent A2 ran it (T-H06) and 24 at Stage M (T-M14). The commit holds 26 files: those 24 and the two report files.
 - Sections B and O describe the validation files as untracked. They were committed in `cb00290`.
+
+---
+
+## Q. Final defect closure (Sprint 4.5 correction)
+
+**Verdict.** The six defects in section K are corrected on branch `fix/sprint4-5-validation-defects`. Each correction was
+reproduced against its original scenario, and the corrected behaviour was checked. A full backend suite run passed
+(591 passed, 5 skipped, 2 deselected, against 540 at PR #10) before the last corrections; see Q.5. Android unit, lint and APK checks pass. Sprint 5 is not
+started. These remain open and are **release gates**, not development blockers: physical-device testing, legal and
+provider-contract review, the consent audit retention approval (DEF-11 below), the production release gates in section
+M, and the decision on the monthly BestTime cap (DEF-06 below).
+
+Original reproduction scenarios are the ones in section K. Evidence paths are relative to the Sprint 4.5 task folder
+`.agents/tasks/rova-sprint4-5-fix/` (outside git) unless a repository path is given.
+
+### Q.1 Defect register: six defects
+
+| Defect | Original finding | Root cause | Correction | Reproduction evidence | Final test result | Remaining limitation |
+|---|---|---|---|---|---|---|
+| DEF-01 (P1) | A failed completion write made five demand requests for one venue make five paid calls. Reservations stayed open, and the requests returned 500. | The completion row was closed before the outcome was stored. A failed write left no hold, so each retry paid again. | The paid result is stored before the ledger row closes. Every call with an undetermined charge (`reserved`, or `unknown` after expiry, timeout, network error, cancellation or unexpected exception) holds the venue under the ledger lock until reconciled. Calls known to be free or billed keep the 30-minute cooldown. Recovery: `scripts/besttime_reconcile.py list` and `resolve <id> --credits N`, with a runbook in `docs/backend/besttime/README.md`. | `sprint4_5_failures.py K5`: 8 of 8 (was 7 of 8). Five retries make one provider call. | `tests/besttime/test_ledger_recovery.py` passes, including timeout, network error, exception and cancellation on forecast and live calls. `tests/besttime`: 135 passed. | An open hold never expires until reconciled. This is intended. The reconciliation step is manual. |
+| DEF-02 (P2) | One anonymous caller could use up the shared daily budget (30 triggers per hour per IP). | Anonymous `fetch=demand` reached the paid path. The per-IP trigger limit was 30 per hour, far above the 50-credit daily cap. | Anonymous demand returns cached data only, with no call. Signed-in Free and Plus users keep their access. The per-account limit is 12 paid triggers per day (approved). Quiet Nearby enrichment and retries count against it. The 12-credit per-request cap is unchanged. | `test_demand_auth.py`; security harness H-limits. | Passes. | Per-account counters are in memory and reset on restart, while the ledger limits persist. `test_demand_auth.py::test_quiet_nearby_and_retries_cannot_bypass_the_account_limit` shows one account reaching 12 paid calls through Quiet Nearby enrichment and retries after provider 503s, then no further call or ledger row, while cached reads still work. |
+| DEF-03 (P2) | Forwarded headers were trusted from any address, so the per-IP limits could be bypassed. | The container image started uvicorn with `--proxy-headers` and trusted all proxies. | The container trusts no proxy unless `FORWARDED_ALLOW_IPS` lists one. A host behind a reverse proxy must set it. | Security harness H-limits, signed in, `FORWARDED_ALLOW_IPS=""`: same-address retrievals 1, spoofed-address retrievals 1. The global daily budget held. `test_forwarded_headers.py`. | 44 of 44 security checks pass. | Deployments behind a proxy must set the variable. Otherwise all clients share one limit. |
+| DEF-04 (P2) | A presence event from before a withdrawal was accepted again after a new grant. | No server-side consent generation. | Contract 0.12.0 and migration 0014 add `user_consents.generation` and an optional `consent_generation` on each event. Obsolete events return 200 `stale` and do not count. The Android app stamps each event and removes obsolete queue entries. | Agent B: seven end-to-end scenarios, including account switching. Journeys J1, J4, J6, J8 and J9: 50 of 50 checks. | `test_location_authorization.py`, `test_presence.py`, and the Android consent tests. | A device that has not seen a newer generation can lose one observation. The server must be deployed before the app. No device run. |
+| DEF-05 (P2) | Cold Quiet Nearby requests reached Android's 30-second read timeout at 100 clients. | Provider work was not bounded by a deadline. | The Quiet Nearby demand answers within `ROVA_QUIET_NEARBY_DEADLINE_SECONDS` (18 s). Late provider work finishes in the background and is never cancelled after a charge. | Agent B: p99 24.5 s at a 2-second provider delay, with 0 errors at 1, 10, 50 and 100 clients. | `test_quiet_deadline.py`. | Crowd and typical-week demand can still take up to the 40-second provider timeout. |
+| DEF-06 (P2) | Quiet Nearby produced no verified alternative in the synthetic replay. | No implementation defect. The plan sent no paid Quiet Nearby lookups, the 50-credit daily cap was spent in seconds by other lookups, candidates had no readings, and the harness clock was not simulated. | Investigation only, plus a simulated clock in the harness. The ranking and S4-D1 are unchanged. See Q.2 and Q.3. | Q.2 and Q.3. | Simulated 30-day runs, A and B, demand-based Quiet Nearby: see Q.2. | The monthly cap, not the daily cap, is the binding limit. This is a decision for the founder (Q.3). |
+
+### Q.2 DEF-06 on the simulated clock
+
+Demand-based Quiet Nearby (the Android hero), 100 users, 30 simulated days, mock provider only, production limits
+(50 forecast credits per day, 100 per month, 12 credits per request, 12 paid triggers per account per day). Success means a
+verified alternative in the API response. Source: `final/sim/evidence/i/*_sim_share*`.
+
+| Profile | Protected share | Quiet Nearby requests | Success | Destination crowd data (estimated share of lookups) | Credits total | Credits to Quiet Nearby | Credits per success | Monthly cap exhausted on |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| A concentrated | 0 (shared, current) | 300 | 8 (2.7 %) | 3.4 % | 100 | 76 | 9.5 | Dec 3 |
+| A concentrated | 25 % | 300 | 8 (2.7 %) | 3.1 % | 100 | 83 | 10.4 | Dec 3 |
+| A concentrated | 50 % | 300 | 10 (3.3 %) | 1.8 % | 100 | 97 | 9.7 | Dec 2 |
+| A concentrated | 75 % | 300 | 10 (3.3 %) | 1.8 % | 100 | 97 | 9.7 | Dec 2 |
+| B dispersed | 0 (shared, current) | 100 | 4 (4.0 %) | 7.3 % | 100 | 40 | 10.0 | Dec 3 |
+| B dispersed | 25 % | 100 | 5 (5.0 %) | 5.8 % | 100 | 55 | 11.0 | Dec 4 |
+| B dispersed | 50 % | 100 | 6 (6.0 %) | 3.5 % | 100 | 71 | 11.8 | Dec 5 |
+| B dispersed | 75 % | 100 | 7 (7.0 %) | 1.1 % | 100 | 94 | 13.4 | Dec 5 |
+
+Notes. Blocked lookups, summed over the forecast and live counters: 1,637 to 1,688 (A) and 710 to 736 (B). The daily cap was reached on Dec 1 in every run.
+Unused protected credits were 0 in all eight runs, because Quiet Nearby demand exceeded the protected amount. The
+protection shifts credits from destination views to Quiet Nearby, and the gain in success is small.
+
+**Recommendation (simplest effective option).** Keep the shared budget. Do not activate a protected allocation. A protected
+share adds at most two to three successful recommendations per 100 to 300 requests, and it costs destination crowd data
+(B dispersed falls from 7.3 % to 1.1 % at 75 %). The setting `ROVA_BESTTIME_QUIET_NEARBY_PROTECTED_SHARE` stays at 0.
+
+### Q.3 Remaining decision: the monthly cap
+
+The binding limit is the monthly forecast cap of 100 credits, not the daily cap of 50. At 100 users it is exhausted in
+two to five simulated days, which leaves Quiet Nearby little budget for the rest of the month in any allocation. Raising
+it is a production limit change and a cost decision. It was not changed here and needs the founder's approval.
+
+### Q.4 Other validation defects closed in this pass
+
+- **E-01 to E-06** (escalations): cursor validation (malformed cursors return 400 `invalid_cursor`; tested on destinations and search, `tests/test_cursor_validation.py`; the other cursor routes use the same accessors),
+  search NUL rejection (422) and `hide_parameters` on the engine, request body limits (`tests/test_body_limit.py`),
+  database statement and command timeouts (`ROVA_DB_STATEMENT_TIMEOUT_MS`, `ROVA_DB_COMMAND_TIMEOUT_SECONDS`), 503
+  `database_unavailable` with `Retry-After` and `Connection: close` (`tests/test_db_outage.py`), and the rate-limit replay
+  (`run_ratelimit_replay.sh`: 367 presence limit responses, no server errors, cleanup and integrity pass).
+- **DEF-12**: the 10 optional-auth operations now declare `security: [{}]` beside `BearerAuth` (contract 0.12.0; no runtime change).
+- **DEF-07**: 604,905 flagged eligible; 581,922 served; the 22,983 gap is the 2,500 m cap (kept).
+- **DEF-11**: consent audit retention documented in `docs/backend/DATABASE_SCHEMA.md`. Retention approval remains a release gate.
+- **Rewards matrix**: rows reconciled with `tests/test_reward_catalogue.py` and the Android service declarations.
+
+### Q.5 Final verification
+
+Superseded by [SPRINT4_5_DEFECT_RESOLUTION_REPORT.md](SPRINT4_5_DEFECT_RESOLUTION_REPORT.md), which records the full suite on `6b6d6f4` and the CI state.
+
+The results below were recorded before the last corrections (E-01/E-05 gaps, the DEF-01/DEF-02 review fixes and the DEF-12
+contract change). The full backend suite and CI have **not** yet run on the final head. They are pending in final verification.
+
+| Check | Result |
+|---|---|
+| Backend lint and format (`ruff check app tests scripts migrations`, `ruff format --check`) | pass |
+| Backend full suite, once (`pytest -q -W default`) | 591 passed, 5 skipped, 2 deselected |
+| Migration head | 0014 on the harness clone; 0013 on the canonical `rova` (unchanged) |
+| Contract | 0.12.0; `export_openapi.py --check` and `gen_api_docs.py --check` pass; `contracts/openapi.sha256`, `android/contract/CONTRACT_PIN` and the file all `f07b6a71…d026` at that run. After the DEF-12 change the current SHA-256 is `4a1a37e3…a5fc` |
+| Android (existing SDK, approved; no Android change since `d87de67`) | `lintDebug` pass; `verifyContractPin`, `verifyExcludedFeatures` pass; unit tests 839 run, 0 failed, 3 skipped (821 `testDebugUnitTest` + 18 flavour tests, which match the earlier 839); demo and live debug APKs built and verified |
+| End-to-end journeys J1, J4, J6, J8, J9 | 50 passed, 0 failed |
+| Failure injection K5 (DEF-01) | 10 of 10 checks pass |
+| Security harness (DEF-02, DEF-03) | 44 passed, 0 failed |
+| Simulated 100-user replays (A and B, 30 days, demand Quiet Nearby) | all eight runs: cleanup, integrity and fingerprint pass; 0 synthetic identities remain |
+| Catalogue | fingerprint `d952245c2342e4a173266f41e727d8aa` unchanged; 1,199,311 active venues |
+| Real BestTime requests and credits | 0. Every run used the mock provider; the harness refuses any other mode |
+
+### Q.6 Gates kept open
+
+Physical-device testing, legal and provider-contract review, production release gates (section M), consent audit
+retention approval, the monthly cap decision (Q.3), and the Android SDK licence record (`docs/android/CLOUD_SDK_SETUP.md`:
+approved by the founder for the existing installation only).

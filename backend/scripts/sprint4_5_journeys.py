@@ -100,7 +100,12 @@ class Run:
 
     async def sign_in(self, sub: str) -> dict:
         token = (await self.test("id_token", sub=sub))["id_token"]
-        r = await self.call("POST", f"{API}/auth/google", json={"id_token": token})
+        registration = {  # a synthetic adult; versions as configured by the harness
+            "date_of_birth": "1990-01-01",
+            "terms_version": "test-terms-v1",
+            "privacy_version": "test-privacy-v1",
+        }
+        r = await self.call("POST", f"{API}/auth/google", json={"id_token": token, "registration": registration})
         r.raise_for_status()
         body = r.json()
         return {
@@ -611,7 +616,10 @@ async def stage_d(x: Run) -> None:
     x.h.stop()
     x.h.start("b")
     u = await x.sign_in("d-0")
-    x.check("process with the new secret accepts", await x.present(u, x.event(v)) == "accepted")
+    # d-0 withdrew and granted again above, so its events must carry the current consent generation (DEF-04).
+    auth = (await x.call("GET", f"{API}/me/location-authorization", u)).json()
+    status = await x.present(u, x.event(v, consent_generation=auth["consent_generation"]))
+    x.check("process with the new secret accepts", status == "accepted", status)
     x.check("new record keyed with the new secret", await x.rows(u, "b") == (1, 1))
     await x.authorize(u, granted=False)
     x.check("withdrawal after rotation leaves nothing", await x.rows() == (0, 0))

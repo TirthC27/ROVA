@@ -804,3 +804,105 @@ was removed.
 * **Consequences**: Android sends `fetch=demand` for one destination when Crowd Insights opens and for the Quiet Nearby hero only.
   Typical week stays free and predictions stay Plus. Negative-cache and live-backoff rules reuse existing columns and tables.
   Provider data retention is unchanged, and the 30-day typical-week figure is a planning target only.
+
+#### ADR-B034 amendment A1: publication gate before the candidate cap (T03, decision P13)
+* **Status**: Implemented behind `ROVA_PUBLICATION_FILTER_ENABLED` (off by default, migration `rd01`). **Needs product
+  owner approval before the filter is enabled in production.** With the filter off, the approved rule is unchanged.
+* **Change while the filter is on**: Quiet Nearby candidates are the nearest 200 *published* active destinations in the
+  radius, not the nearest 200 active ones, and the origin must be published. Ranking, slot and credit rules (S4-D1) are
+  unchanged. Provider demand, enrichment and proactive refresh accept published destinations only.
+* **Why**: gating after the cap would let unpublished rows fill it and leave no alternatives in dense areas.
+* **Effect**: with 54 or 113 published records the cap does not bind (QA-08). Fewer candidates exist, so more requests
+  can answer `no_candidates` or `unverified_only`, and paid enrichment can only reach published venues.
+* **Also while the filter is on**: every public read of a destination uses the same gate
+  (`backend/app/domains/discovery/publication.py`), and destination detail, boundary and geofence cells are sent with
+  `no-cache` so that clients revalidate them.
+
+### ADR-B035: Connection lifecycle limits; application pooling stays, no PgBouncer
+* **Status**: Accepted and implemented (2026-12-29, branch `backend/p0-connection-lifecycle`, stacked on PR #11, not merged).
+* **Decision**: Keep SQLAlchemy's per-process pool (10 + 10). Bound it instead of growing it: `pool_timeout` 10 s with a
+  retryable `503 service_busy`, `idle_in_transaction_session_timeout` 90 s on API sessions, and the statement and command
+  timeouts from PR #11. Code that waits (single-flight followers, provider calls) holds no open transaction. Code that needs
+  a counter write while it owns a connection uses that connection, never a second pooled one. Operator CLI paths that scan
+  the whole catalogue lift the API timeouts on their own connection (`db.lift_timeouts`).
+* **Why**: Measured on the restored catalogue (`docs/backend/performance/P0_BATCH_2026-12-29.md`): a cross-process
+  follower held one connection idle in a transaction for its whole wait (up to 25 s). Steady connection demand is a few
+  per worker by Little's law; the pool is sized for burst concurrency. A second checkout while holding one starved the pool
+  at 50 and 100 concurrent cold requests in tests. PgBouncer solves cross-host connection multiplication, which ROVA does
+  not have.
+* **Trade-off**: Under overload, clients receive 503 after 10 s instead of waiting up to 30 s. The idle timeout terminates a
+  session that pauses inside a transaction for more than 90 s.
+* **Revisit**: more than one API host, or pool checkout wait p95 above 5 ms in production metrics.
+
+### ADR-B036: Paid-provider trigger allowances are counted in PostgreSQL
+* **Status**: Accepted and implemented (2026-12-29, migration `0015`, same branch).
+* **Decision**: The per-account (12 per day) and per-address (30 per hour) BestTime trigger allowances are fixed-window rows
+  in `trigger_counters`, keyed by an HMAC of the subject. They are written only when a paid call may follow. A trigger that
+  cannot be counted is not paid for. General request limits (sign-in, geofence cells) stay in memory or Redis.
+* **Why**: In memory, N API processes allowed N times the allowance and a restart reset it (DEF-02 residual in PR #11). The
+  write volume is that of paid calls (bounded by the credit budget), so PostgreSQL handles it without Redis.
+* **Trade-off**: Three statements per paid call (savepoint, one upsert for both subjects, release). The 30-per-hour address
+  limit stores a keyed hash of the address for at most one window plus one housekeeping hour.
+
+### ADR-B037: Derived current-hour array for cached typical weeks; the source JSON stays
+* **Status**: Accepted and implemented (2026-12-29, migration `0016`, branch `backend/perf-batch2`, not merged).
+* **Decision**: `besttime_venues.week_hours smallint[168]` is written only by a trigger from `week` through the IMMUTABLE
+  function `besttime_week_hours(jsonb)`; hot reads project it and never decode `week`. `week` is unchanged and remains
+  the source for prediction and itinerary work. A Python twin is kept identical by tests.
+* **Rejected**: a STORED generated column (table rewrite under ACCESS EXCLUSIVE, about 40 s at 50,000 rows); decoding
+  in an in-process cache (memory per venue and still one decode per process); reading the current hour with JSON
+  path expressions in every query (timezone logic in SQL, harder to test).
+* **Measured**: JSONB decoding 10.8 % → 0.9 % of API CPU; online migration with reads unblocked (worst 1.6 ms).
+
+### ADR-B038: Process-local reference-data snapshot instead of Redis
+* **Status**: Accepted and implemented (2026-12-29).
+* **Decision**: categories and data sources are cached per process as frozen dataclasses (TTL 60 s, reload on unknown
+  id, throttled reload on unknown key, admin invalidation). Cross-process staleness of up to the TTL is accepted.
+* **Why not Redis**: tens of rows, read-only on the request path; a network cache would add latency and a service.
+
+### ADR-B039: Prefix-only search below 3 characters
+* **Status**: Accepted and implemented (2026-12-29). Search semantics change, approved by the founder with safeguards.
+* **Decision and evidence**: `docs/backend/performance/BATCH2_2026-12-29.md` § 6. Fuzzy matching stays from 3
+  characters. Rejected: word-prefix matching, higher similarity thresholds, a 3-character minimum, Elasticsearch.
+* **Revisit**: search mean time above 100 ms in `pg_stat_statements`, which is expected for 3+ characters at scale.
+
+### ADR-B040: Provider limits shared through the PostgreSQL ledger
+* **Status**: Accepted and implemented (2026-12-29).
+* **Decision**: the circuit breaker also reads the last completed ledger rows of every process; a global cap on calls
+  in flight is counted under the existing ledger lock. Idempotent mutations end the authentication read before taking
+  the key's connection. No Redis, broker or lease service.
+* **Trade-off**: one or two indexed reads per paid call; callers at the cap wait until their deadline and then answer
+  from the cache.
+
+### ADR-B041: Observability through interval log lines and a database view
+* **Status**: Accepted and implemented (2026-12-29). `docs/backend/OBSERVABILITY.md`.
+* **Decision**: per-process `metrics` log line every 60 s (route templates, bounded cardinality) and
+  `GET /internal/admin/metrics` reading PostgreSQL. No Prometheus server, agent or paid APM.
+* **Why**: per-process memory makes a scraped endpoint misleading behind several workers; log tools aggregate lines.
+* **Revisit**: more than one API host, or alerting needs that a log tool cannot meet.
+
+### ADR-B042: Search ranking with GiST KNN in PostgreSQL; no search service
+* **Status**: Accepted and implemented (2026-12-30, migration `0017`, branch `backend/perf-batch3`, not merged).
+* **Decision**: 3-5 character fuzzy queries read the nearest names from a GiST trigram index (`siglen=32`, expression
+  `lower(name) || ' '`) and rank a 4n window by (similarity, id); longer queries use the GIN bitmap unless a planner
+  estimate predicts ≥ 2,000 candidates; 2-character queries stay prefix-only (ADR-B039). A process-local ranking cache
+  (10 min) serves repeated queries.
+* **Evidence**: `docs/backend/performance/BATCH3_2026-12-30.md` § 3 (300 full-catalogue searches: 264 identical, 36 tie-only
+  differences; database time −47 %).
+* **Rejected**: narrow name table (−36 %, more write amplification), exact `ORDER BY distance, id` (full sort),
+  Elasticsearch/OpenSearch (not needed at this cost).
+* **Revisit**: search mean time above 100 ms in `pg_stat_statements` at peak, or search above 10 % of requests.
+
+### ADR-B043: JSON gzip level 1 and bounded HTTP validators in the application
+* **Status**: Accepted and implemented (2026-12-30, contract 0.14.0).
+* **Decision**: one ASGI middleware compresses JSON ≥ 1 KB at level 1 and adds weak ETags (304) to routes that set
+  `Cache-Control`. Destination detail is `private`, max-age bounded by crowd validity; boundary is `public, max-age=3600`.
+* **Why**: level 1 keeps 90 % of level 9's saving at a quarter of the CPU; application-level compression works with or
+  without a reverse proxy. If a proxy later compresses, keep only one of the two.
+* **Rejected**: Brotli (extra dependencies on both sides), caching location-keyed lists, a CDN (no shared-cache need).
+
+### ADR-B044: Crashed-worker provider slots expire with the flight TTL
+* **Status**: Accepted (2026-12-30), no code change.
+* **Decision**: keep the 85 s TTL. Shorter would let a crashed call and a new call for the same venue overlap.
+* **Revisit**: `besttime_provider_busy` log lines at normal load.
+

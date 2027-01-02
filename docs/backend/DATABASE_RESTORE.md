@@ -18,7 +18,7 @@ considered only when a restore has failed or is impossible, and only with founde
 | Tables | `data_sources` (2), `places` (176,141), `destinations` (1,199,311, all active), `destination_osm_refs` (1,211,168), `destination_photos` (0), `timezone_areas` (71,538), `venue_ingestion_runs` (18) |
 | Content checksums | `venues/catalogue_baseline/source_checksums.txt`, produced by `venues/catalogue_baseline/verify_catalogue.sql` |
 | Source | OSM extracts of 2026-12-25 21:21:35 UTC (13 Geofabrik extracts, 14 countries), rules v5 (`1b98e37ef4f3`), timezones `2026f` |
-| Schema head | `0011` (the dump also restores at `0010`: `0011` adds only `besttime_*` tables, which are not in the dump) |
+| Schema head | `0013`: the Sprint 4.5 restore of the dump verified `alembic_version` 0013 (T-A02). The code head is `0014` (consent generation, Sprint 4.5 DEF-04). After the restore, `alembic upgrade head` applies 0014. |
 | Location | Release `catalogue-2026-12-26` (id 498192967), **published** 2026-12-26 12:10 UTC, in the **private** repository [`TirthC27/ROVA-DEV-DATA`](https://github.com/TirthC27/ROVA-DEV-DATA). Never committed to git history. $0 |
 | Release assets | `rova_catalogue_2026-12-26.dump` (asset 946235051), `rova_catalogue_2026-12-26.dump.sha256`, `source_checksums.txt`, `verify_catalogue.sql` |
 | Measurements | `venues/catalogue_baseline/rebuild_2026-12-26.json` |
@@ -145,7 +145,7 @@ for name in rova_catalogue_2026-12-26.dump rova_catalogue_2026-12-26.dump.sha256
 done
 sha256sum -c rova_catalogue_2026-12-26.dump.sha256 && cd /projects/sandbox/ROVA/backend
 
-# 3. Restore into an EMPTY database, migrate to head and verify against the baseline checksums (about 150 s).
+# 3. Restore into an EMPTY database, verify against the baseline checksums and migrate to head (about 150 s).
 scripts/with_local_pg.sh scripts/restore_catalogue.sh /projects/sandbox/.runtime/backup/rova_catalogue_2026-12-26.dump rova
 ```
 
@@ -153,10 +153,14 @@ scripts/with_local_pg.sh scripts/restore_catalogue.sh /projects/sandbox/.runtime
 
 1. Checks the sha256 against the committed `<dump name>.sha256` (it refuses a dump without one).
 2. Refuses a non-empty target.
-3. Runs `alembic upgrade head`.
+3. Runs `alembic upgrade 0017`, the schema the baseline checksums were taken at.
 4. Restores with `pg_restore --data-only --single-transaction --disable-triggers`.
 5. Resets the sequences and runs `VACUUM ANALYZE`.
 6. Compares `verify_catalogue.sql` with `source_checksums.txt`. It exits non-zero on any mismatch.
+7. Runs `alembic upgrade head`, so data migrations also apply to the restored rows (`rd04` makes imported,
+   unreviewed opening hours `unknown`).
+
+A manual restore must keep this order: load at `0017`, then upgrade to head.
 
 Tested on 2026-12-26 with the copy downloaded from the release: checksum ok, "catalogue identical to the baseline"
 in 176 s, 1,199,311 active venues. The scratch database was dropped afterwards (§ 2).

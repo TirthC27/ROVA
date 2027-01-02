@@ -424,3 +424,83 @@ async def test_withdrawal_or_deletion_first_makes_waiting_ingestion_fail(client,
             await asyncio.wait_for(a, 10)
         assert (err.value.status, err.value.code) == (403, "location_authorization_required")
     assert await counts(session) == (0, 0)
+
+
+# --- Consent generation (DEF-04) -----------------------------------------------------------------------------
+
+
+async def put_auth(client, user: dict, **body) -> dict:
+    r = await client.put(AUTH, json={"disclosure_version": "test-location-v1", **body}, headers=user["headers"])
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+async def withdraw_and_grant(client, user: dict) -> int:
+    await put_auth(client, user, granted=False)
+    return (await put_auth(client, user, granted=True, age_18_or_over=True))["consent_generation"]
+
+
+async def test_events_from_before_a_withdrawal_never_count_again(client, session, clock):
+    u = await adult(client, "regrant")
+    vid = await venue(session, LAT, LON)
+    version = await version_of(session, vid)
+    sent = event(vid, version, clock.window(), consent_generation=1)
+    unsent = event(vid, version, clock.window(), consent_generation=1)  # queued offline, never delivered
+    legacy = event(vid, version, clock.window())  # a client that predates the field
+    assert (await post(client, u, sent))["status"] == "accepted"
+
+    assert await withdraw_and_grant(client, u) == 2
+    clock.advance(600)
+    forged = {**sent, "event_id": str(uuid.uuid4()), "observation_window": clock.window()}  # rewritten timestamp
+    for old in (sent, unsent, legacy, forged):
+        out = await post(client, u, old)
+        assert (out["status"], out["consent_generation"]) == ("stale", 2), old
+    assert await counts(session) == (0, 0)  # nothing recorded and no event id consumed
+
+    # Offline synchronisation of the current authorization still works: observed 20 minutes before delivery.
+    delayed = event(vid, version, clock.window(1200), consent_generation=2)
+    assert (await post(client, u, delayed))["status"] == "accepted"
+
+
+async def test_generation_moves_once_per_withdrawal_and_is_per_account(client, session, clock):
+    a, b = await adult(client, "gen-a"), await adult(client, "gen-b")
+    vid = await venue(session, LAT, LON)
+    version = await version_of(session, vid)
+    # A repeated grant (the OS permission callback) keeps the generation and so keeps the offline queue valid.
+    assert (await put_auth(client, a, granted=True))["consent_generation"] == 1
+    assert (await put_auth(client, a, granted=False))["consent_generation"] == 2
+    assert (await put_auth(client, a, granted=False))["consent_generation"] == 2
+    assert (await put_auth(client, a, granted=True, age_18_or_over=True))["consent_generation"] == 2
+    # Taking back the 18+ declaration retires events too.
+    assert (await put_auth(client, a, granted=True, age_18_or_over=False))["consent_generation"] == 3
+    assert (await put_auth(client, a, granted=True, age_18_or_over=False))["consent_generation"] == 3
+    await put_auth(client, a, granted=True, age_18_or_over=True)
+    # Account switching: the other account is untouched, and A's queued event is not valid under B.
+    assert (await post(client, b, event(vid, version, clock.window(), consent_generation=1)))["status"] == "accepted"
+    clock.advance(600)
+    assert (await post(client, b, event(vid, version, clock.window(), consent_generation=3)))["status"] == "stale"
+    assert (await post(client, a, event(vid, version, clock.window(), consent_generation=1)))["status"] == "stale"
+    assert (await post(client, a, event(vid, version, clock.window(), consent_generation=3)))["status"] == "accepted"
+
+    # Deletion still removes the presence record, the event ids and the consent row, and ends the account's token.
+    r = await client.post("/api/v1/me/delete", json={"confirm": "DELETE"}, headers=a["headers"])
+    assert r.status_code == 200, r.text
+    assert await counts(session) == (1, 1)  # only B's
+    again = event(vid, version, clock.window(), consent_generation=3)
+    assert (await client.post(URL, json=again, headers=a["headers"])).status_code == 401
+
+
+async def test_concurrent_old_events_around_a_withdrawal_and_new_grant_leave_nothing(client, session, clock):
+    u = await adult(client, "gen-concurrent")
+    vid = await venue(session, LAT, LON)
+    version = await version_of(session, vid)
+    old = [event(vid, version, clock.window(), consent_generation=1) for _ in range(6)]
+
+    async def send(body: dict) -> int:
+        return (await client.post(URL, json=body, headers=u["headers"])).status_code
+
+    codes = await asyncio.gather(*(send(e) for e in old[:3]), withdraw_and_grant(client, u), *map(send, old[3:]))
+    assert set(codes[:3] + codes[4:]) <= {200, 403}  # accepted before, refused during, stale after
+    for e in old:
+        assert (await post(client, u, e))["status"] == "stale"
+    assert await counts(session) == (0, 0)

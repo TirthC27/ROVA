@@ -62,6 +62,10 @@ class BestTimeVenue(Base):
     # Typical week (normalized WeekProfile as JSON) -------------------------------------------------------------
     forecast_status: Mapped[str] = mapped_column(String(24), server_default="unknown")
     week: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # Written only by a database trigger from `week` (migration 0016): 168 cells, index weekday * 24 + hour; NULL
+    # unknown, -1 closed. Hot reads use it instead of decoding the JSON; `week` stays the source of truth. An object
+    # built in memory has None here and `read.week_hour` falls back to the JSON.
+    week_hours: Mapped[list[int | None] | None] = mapped_column(ARRAY(SmallInteger))
     week_fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Last live reading (overwritten; valid until the end of the venue's local clock hour) ----------------------
     live: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))

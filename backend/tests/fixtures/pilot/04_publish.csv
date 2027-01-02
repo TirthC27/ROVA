@@ -1,0 +1,11 @@
+import_key,operation,destination_id,osm_type,osm_id,editorial_source_key,editorial_source_ref,expected_catalogue_name,launch_wave,cluster_code,publication_status,display_name,alt_names_add,category,category_override,lat,lon,locality_display,admin_region,country_code,timezone,boundary_type_current,boundary_class,geofence_radius_m,crowd_contribution_eligible,description,description_source_key,opening_hours_json,hours_state,hours_source_key,hours_verified_at,hours_evidence_ref,photo_url,photo_thumbnail_url,photo_width,photo_height,photo_position,photo_author,photo_license_name,photo_license_url,photo_attribution_text,photo_source_key,photo_source_ref,photo_source_page_url,duplicate_ids_to_review,parent_destination_id,besttime_identity_state,closure_or_season_rule,geo_checked_by,geo_checked_at,content_reviewed_by,content_reviewed_at,review_note
+PILOT-01,update_existing,,way,11,,,Synthetic Harbour Promenade,,,published,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+PILOT-02,update_existing,,node,201,,,Synthetic Clocktower Museum,,,published,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+PILOT-03,update_existing,,,,rova-editorial,PILOT-03,Synthetic Fort Walk,,,published,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+PILOT-04,update_existing,,way,12,,,Synthetic Sunset Beach,,,published,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+PILOT-05,update_existing,,node,202,,,Synthetic Seaside Temple,,,published,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+PILOT-06,update_existing,,way,13,,,Synthetic Central Garden,,,published,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+PILOT-07,update_existing,,node,203,,,Synthetic Science Gallery,,,published,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+PILOT-08,update_existing,,,,rova-editorial,PILOT-08,Synthetic Arcade Street,,,published,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+PILOT-09,update_existing,,way,14,,,Synthetic Botanic Park,,,published,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+PILOT-10,update_existing,,,,rova-editorial,PILOT-10,Synthetic Market Walk,,,published,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

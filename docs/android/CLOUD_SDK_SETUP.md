@@ -14,6 +14,12 @@ founder had been asked and had not answered. An earlier version of this page sai
 That statement was wrong. See section P of
 [the validation report](../validation/SPRINT4_5_INTEGRATED_VALIDATION_REPORT.md).
 
+**Use approval (Sprint 4.5 correction).** The founder approved use of the existing installation at
+`/projects/sandbox/.runtime/android` for Android compilation, unit tests, lint and debug APK builds, limited to the
+Android SDK licence. The founder typed the approval directly into a sub-agent's step conversation. The orchestrator
+confirmed the source. No other licence, `sdkmanager --licenses` or new package was accepted. Gradle ran with
+`--offline -Pandroid.builder.sdkDownload=false`.
+
 ## Required versions
 
 | Component | Version | Source in the build |

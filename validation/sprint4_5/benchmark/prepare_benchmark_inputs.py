@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -56,7 +55,7 @@ def md_table(md: str, header_prefix: str) -> dict:
     start = next(i for i, line in enumerate(lines) if line.startswith(header_prefix))
     header = [c.strip() for c in lines[start].strip().strip("|").split("|")]
     rows = []
-    for line in lines[start + 2:]:
+    for line in lines[start + 2 :]:
         if not line.startswith("|"):
             break
         rows.append([c.strip() for c in line.strip().strip("|").split("|")])
@@ -65,7 +64,9 @@ def md_table(md: str, header_prefix: str) -> dict:
 
 def md_table_subset(md: str, header_prefix: str, limit: int | None) -> dict:
     table = md_table(md, header_prefix)
-    rows = [r for r in table["rows"] if r and r[0].replace(",", "").isdigit()] if limit is None else table["rows"][:limit]
+    rows = (
+        [r for r in table["rows"] if r and r[0].replace(",", "").isdigit()] if limit is None else table["rows"][:limit]
+    )
     return {"header": table["header"], "rows": rows}
 
 
@@ -78,17 +79,22 @@ def build(repo: Path) -> tuple[dict, dict]:
 
     # Monthly request counts for the 100-user concentrated typical case, taken from the models.
     base = workload["variants"]["baseline"]
-    row = next(r for r in cost4["scenario_matrix"]
-               if r["mau"] == 100 and r["geography"] == "concentrated" and r["demand"] == "typical")
+    row = next(
+        r
+        for r in cost4["scenario_matrix"]
+        if r["mau"] == 100 and r["geography"] == "concentrated" and r["demand"] == "typical"
+    )
     users = 100
     monthly = {
         "cached_crowd_reads": row["B_sprint2_steady"]["crowd_lookups"],
         "nearby_discovery": base["visits_per_user_per_month"] * users,
         "cache_only_quiet_nearby": row["B_sprint2_steady"]["quiet_nearby_requests"],
         "demand_retrieval": 0,
-        "geofence_cell_downloads": int(base["cell_requests_per_refresh"]
-                                       * (base["regional_recentres_per_user_per_month"]
-                                          + base["intercity_trips_per_user_per_month"]) * users),
+        "geofence_cell_downloads": int(
+            base["cell_requests_per_refresh"]
+            * (base["regional_recentres_per_user_per_month"] + base["intercity_trips_per_user_per_month"])
+            * users
+        ),
         "presence_submissions": int(users * base["visits_per_user_per_month"] * base["submissions_per_visit"]),
     }
     total = sum(monthly.values())
@@ -115,15 +121,33 @@ def build(repo: Path) -> tuple[dict, dict]:
         "stage_j_mix": stress,
         "stage_j_mix_note": "Shares of requests. demand_retrieval is a stress assumption, not an observed rate.",
         "category_to_existing_script": {
-            "nearby_discovery": {"script": None, "status": "GAP: no Sprint 3 or Sprint 4 benchmark covers GET /destinations"},
-            "cached_crowd_reads": {"script": "backend/scripts/multiworker_bench.py", "covers": "mixed_* conditions_cache"},
-            "cache_only_quiet_nearby": {"script": "backend/scripts/multiworker_bench.py", "covers": "mixed_* quiet_nearby_cache"},
-            "mocked_demand_retrieval": {"script": "backend/scripts/multiworker_bench.py", "covers": "mixed_* demand_warm (mock provider)"},
-            "geofence_cell_downloads": {"script": "backend/scripts/geofencing_measure/bench_cell_query.py", "covers": "GET /geofences, modes http"},
-            "presence_submissions": {"script": None, "status": "GAP: the Sprint 3 presence closed-loop run is described in TEST_AND_MEASUREMENT.md section 4 but no runnable script is in the repository"},
+            "nearby_discovery": {
+                "script": None,
+                "status": "GAP: no Sprint 3 or Sprint 4 benchmark covers GET /destinations",
+            },
+            "cached_crowd_reads": {
+                "script": "backend/scripts/multiworker_bench.py",
+                "covers": "mixed_* conditions_cache",
+            },
+            "cache_only_quiet_nearby": {
+                "script": "backend/scripts/multiworker_bench.py",
+                "covers": "mixed_* quiet_nearby_cache",
+            },
+            "mocked_demand_retrieval": {
+                "script": "backend/scripts/multiworker_bench.py",
+                "covers": "mixed_* demand_warm (mock provider)",
+            },
+            "geofence_cell_downloads": {
+                "script": "backend/scripts/geofencing_measure/bench_cell_query.py",
+                "covers": "GET /geofences, modes http",
+            },
+            "presence_submissions": {
+                "script": None,
+                "status": "GAP: the Sprint 3 presence closed-loop run is described in TEST_AND_MEASUREMENT.md section 4 but no runnable script is in the repository",
+            },
         },
         "commands_for_later_step": {
-            "multiworker_mix_1_10_50_100": "cd backend && ROVA_BENCH_DATABASE_URL=\"$ROVA_BENCH_DATABASE_URL\" uv run python scripts/multiworker_bench.py --workers 1 --clients 1 10 50 100 --out <run>/evidence/j/multiworker_1w.json",
+            "multiworker_mix_1_10_50_100": 'cd backend && ROVA_BENCH_DATABASE_URL="$ROVA_BENCH_DATABASE_URL" uv run python scripts/multiworker_bench.py --workers 1 --clients 1 10 50 100 --out <run>/evidence/j/multiworker_1w.json',
             "geofence_cells_1_10_50_100": "cd backend && uv run python scripts/geofencing_measure/bench_cell_query.py --modes http --concurrency 1,10,50,100 --out <run>/evidence/j/cell_query_http.json",
         },
         "note_on_commands": "Commands are for the later step. This preparation runs neither. ROVA_BENCH_DATABASE_URL must point at a scratch database that agent A1 owns. Its value is never printed.",
@@ -148,7 +172,8 @@ def build(repo: Path) -> tuple[dict, dict]:
                     "errors": phase["errors"],
                     "latency": phase["latency"],
                 }
-                for key, phase in single["phases"].items() if key.startswith("2_")
+                for key, phase in single["phases"].items()
+                if key.startswith("2_")
             },
         },
         "sprint3_cell_download_http": {
@@ -175,8 +200,14 @@ def main() -> int:
     mix, prev = build(Path(args.repo).resolve())
     (HERE / "workload_mix.json").write_text(json.dumps(mix, indent=1) + "\n", encoding="utf-8")
     (HERE / "previous_measurements.json").write_text(json.dumps(prev, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps({"stage_j_mix": mix["stage_j_mix"],
-                      "previous_rows": {k: len(v.get("rows", {})) for k, v in prev.items() if isinstance(v, dict)}}))
+    print(
+        json.dumps(
+            {
+                "stage_j_mix": mix["stage_j_mix"],
+                "previous_rows": {k: len(v.get("rows", {})) for k, v in prev.items() if isinstance(v, dict)},
+            }
+        )
+    )
     return 0
 
 

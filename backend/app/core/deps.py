@@ -16,13 +16,15 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select, update
+from sqlalchemy import String, func, literal, select, update
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session, utcnow
 from app.core.errors import forbidden, plus_required, unauthorized
 from app.core.models import ServiceApiKey
 from app.core.security import decode_access_token, sha256
+from app.domains.users.lifecycle import access_error
 from app.domains.users.models import AuthSession, User, UserRole
 
 bearer = HTTPBearer(
@@ -54,19 +56,24 @@ async def _principal_from_token(session: AsyncSession, token: str) -> Principal:
         uid, sid = uuid.UUID(claims["sub"]), uuid.UUID(claims["sid"])
     except ValueError as exc:
         raise unauthorized("invalid_token", "The access token is invalid.") from exc
+    # One round trip: session state, account status and roles (an empty array when the user has none).
+    roles_q = (
+        select(func.coalesce(func.array_agg(UserRole.role), literal([], ARRAY(String))))
+        .where(UserRole.user_id == uid)
+        .scalar_subquery()
+    )
     row = (
         await session.execute(
-            select(AuthSession.revoked_at, User.status)
+            select(AuthSession.revoked_at, User.status, roles_q.label("roles"))
             .join(User, User.id == AuthSession.user_id)
             .where(AuthSession.id == sid, AuthSession.user_id == uid)
         )
     ).first()
     if row is None or row.revoked_at is not None:
         raise unauthorized("session_revoked", "This session has ended. Please sign in again.")
-    if row.status != "active":
-        raise forbidden("account_suspended", "This account is suspended.")
-    roles = set((await session.scalars(select(UserRole.role).where(UserRole.user_id == uid))).all())
-    return Principal(user_id=uid, session_id=sid, roles=roles)
+    if (error := access_error(row.status)) is not None:
+        raise error
+    return Principal(user_id=uid, session_id=sid, roles=set(row.roles or ()))
 
 
 async def current_user(
@@ -92,6 +99,8 @@ async def optional_user(
 
 CurrentUser = Annotated[Principal, Depends(current_user)]
 OptionalUser = Annotated[Principal | None, Depends(optional_user)]
+# `openapi_extra` for OptionalUser routes: FastAPI appends the empty requirement, so the token reads as optional.
+OPTIONAL_AUTH_OPENAPI: dict = {"security": [{}]}
 
 
 async def plus_user(p: CurrentUser, session: DB) -> Principal:

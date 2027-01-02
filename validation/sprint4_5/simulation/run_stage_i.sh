@@ -19,15 +19,19 @@ OUT="$RUN/evidence/i/$KEY"
 PLAN="$RUN/evidence/i/plan_$KEY.json"
 PY="$REPO/backend/.venv/bin/python"
 export UV_PYTHON_INSTALL_DIR=/projects/sandbox/.runtime/uv-python UV_CACHE_DIR=/projects/sandbox/.runtime/uv-cache
-export HERE OUT PLAN PY
+WORK="$RUN/harness"
+export HERE OUT PLAN PY WORK
+mkdir -p "$WORK"
 mkdir -p "$OUT"
 
 cd "$REPO/backend"
 env -u ROVA_BESTTIME_API_KEY_PRIVATE -u ROVA_BESTTIME_API_KEY_PUBLIC scripts/with_local_pg.sh bash -c '
   set -euo pipefail
-  H=("$PY" scripts/sprint4_5_harness.py)
+  H=("$PY" scripts/sprint4_5_harness.py --workdir "$WORK")
   "${H[@]}" stop
   "${H[@]}" reset
+  # The clone is recreated from the template at head 0013; bring it to the head of this checkout (disposable clone only).
+  ROVA_DATABASE_URL="postgresql+asyncpg://rova@127.0.0.1:${ROVA_PG_PORT:-55432}/rova_s45" "$PY" -m alembic upgrade head
   "${H[@]}" start
   trap "\"\${H[@]}\" stop" EXIT
   # Clear per-process limits and the clock, then set the compressed-replay settings (README limitations).

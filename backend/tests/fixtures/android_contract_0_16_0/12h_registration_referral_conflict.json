@@ -1,0 +1,88 @@
+{
+  "synthetic": true,
+  "op": "POST /api/v1/auth/google",
+  "request": {
+    "path": "/api/v1/auth/google",
+    "params": null,
+    "headers": {},
+    "authenticated": false,
+    "body": {
+      "id_token": "synthetic-google-id-token",
+      "registration": {
+        "date_of_birth": "1990-01-01",
+        "terms_version": "test-terms-v1",
+        "privacy_version": "test-privacy-v1",
+        "referral": {
+          "manual_code": "ROVA-OTHER2",
+          "install_code": "ROVA-SYNTH2"
+        }
+      }
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "token_type": "Bearer",
+    "access_token": "synthetic-access-token",
+    "access_expires_at": "2027-01-01T03:00:00.000000Z",
+    "refresh_token": "synthetic-refresh-token",
+    "refresh_expires_at": "2027-01-01T03:05:00.000000Z",
+    "is_new_user": true,
+    "user": {
+      "id": "00000000-0000-4000-8000-000000000024",
+      "display_name": null,
+      "email": "synthetic@rova.invalid",
+      "setup_required": true,
+      "onboarding_completed_at": null,
+      "created_at": "2027-01-01T03:10:00.000000Z",
+      "roles": [],
+      "is_creator": false,
+      "preferences": {
+        "travel_theme": null,
+        "appearance": "system",
+        "locale": null,
+        "distance_unit": "km",
+        "updated_at": "2027-01-01T03:10:00.000000Z"
+      },
+      "consents": [
+        {
+          "purpose": "community_sharing",
+          "granted": false,
+          "policy_version": null,
+          "updated_at": null
+        },
+        {
+          "purpose": "crowd_alerts",
+          "granted": false,
+          "policy_version": null,
+          "updated_at": null
+        },
+        {
+          "purpose": "push_notifications",
+          "granted": false,
+          "policy_version": null,
+          "updated_at": null
+        }
+      ],
+      "location_authorization": {
+        "status": "not_granted",
+        "disclosure_version": null,
+        "required_disclosure_version": "test-location-v1",
+        "purposes": [
+          "nearby_discovery",
+          "crowd_intelligence"
+        ],
+        "crowd_contribution_active": false,
+        "updated_at": null,
+        "adult_confirmed": false,
+        "consent_generation": 1
+      }
+    },
+    "registration_required": false,
+    "referral": {
+      "status": "conflict"
+    }
+  }
+}

@@ -20,6 +20,12 @@ class WishlistEntry(ApiModel):
     saved: bool = Field(description="False = tombstone (removed); only returned in `since` sync responses.")
     updated_at: datetime
     destination: DestinationSummary | None = Field(description="Null for tombstones.")
+    destination_available: bool = Field(
+        description="False when the API no longer serves this destination (withdrawn or deactivated with no "
+        "replacement) and for tombstones. `destination` is then a historical summary with `primary_photo` and "
+        "`crowd` null, `is_hidden_gem` false and `boundary_type` `none`; its detail page returns 404. It can still be "
+        "removed with DELETE /wishlist/{destination_id}."
+    )
 
 
 class WishlistPage(ApiModel):
@@ -51,6 +57,11 @@ class FootprintUpdate(ApiModel):
 class Footprint(ApiModel):
     id: uuid.UUID
     destination: DestinationSummary
+    destination_available: bool = Field(
+        description="False when the API no longer serves this destination (withdrawn or deactivated with no "
+        "replacement). `destination` is then a historical summary with `primary_photo` and `crowd` null, "
+        "`is_hidden_gem` false and `boundary_type` `none`; its detail page returns 404."
+    )
     visited_at: datetime
     location_verified: bool
     visibility: Literal["private", "community"]

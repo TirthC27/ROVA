@@ -71,6 +71,19 @@ class IdempotencyKey(Base):
     )
 
 
+class TriggerCounter(Base):
+    """Fixed-window counters for limits that must hold across API processes and restarts (paid provider triggers,
+    DEF-02). The subject is stored only as a keyed hash, never as a raw IP address or account id; rows are deleted by
+    housekeeping once their window has ended."""
+
+    __tablename__ = "trigger_counters"
+    subject_hash: Mapped[bytes] = mapped_column(LargeBinary(32), primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (Index("ix_trigger_counters_expires", "expires_at"),)
+
+
 class AuditEvent(Base):
     """Append-only (enforced by trigger). Metadata must already be redacted."""
 
@@ -138,6 +151,24 @@ class DeploymentMarker(Base):
     __table_args__ = (
         CheckConstraint("id = 1", name="singleton"),
         CheckConstraint("mode in ('demo','live')", name="mode"),
+    )
+
+
+class AccountDeletion(Base):
+    """One row per account scheduled for permanent deletion (app/domains/users/deletion.py). No foreign key: after
+    cleanup it stays as a tombstone (random account id and timestamps only) for backup-restore reconciliation."""
+
+    __tablename__ = "account_deletions"
+    user_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    deadline_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    previous_status: Mapped[str] = mapped_column(String(16))  # restored on recovery (keeps a suspension)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # failed cleanup attempts
+    last_error: Mapped[str | None] = mapped_column(String(80))  # exception class name only
+    __table_args__ = (
+        CheckConstraint("previous_status in ('active','suspended')", name="previous_status"),
+        Index("ix_account_deletions_due", "deadline_at", postgresql_where=text("completed_at is null")),
     )
 
 

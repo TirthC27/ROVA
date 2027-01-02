@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "op": "PATCH /api/v1/creators/applications/{application_id}",
+  "request": {
+    "path": "/api/v1/creators/applications/00000000-0000-4000-8000-000000000025",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": {
+      "x_handle": "test_applicant"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "id": "00000000-0000-4000-8000-000000000025",
+    "status": "pending",
+    "full_name": "TEST Applicant",
+    "instagram_handle": "test.applicant",
+    "x_handle": "test_applicant",
+    "audience_range": "1k_10k",
+    "submitted_at": "2027-01-01T03:20:00.000000Z",
+    "reviewed_at": null
+  }
+}

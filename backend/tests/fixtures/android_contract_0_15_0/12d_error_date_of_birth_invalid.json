@@ -1,0 +1,34 @@
+{
+  "synthetic": true,
+  "op": "POST /api/v1/auth/google",
+  "request": {
+    "path": "/api/v1/auth/google",
+    "params": null,
+    "headers": {},
+    "authenticated": false,
+    "body": {
+      "id_token": "synthetic-google-id-token",
+      "registration": {
+        "date_of_birth": "1990-02-30",
+        "terms_version": "test-terms-v1",
+        "privacy_version": "test-privacy-v1"
+      }
+    }
+  },
+  "status": 422,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "code": "date_of_birth_invalid",
+    "message": "Enter a real date as YYYY-MM-DD.",
+    "request_id": "fixture-request-0001",
+    "field_errors": [
+      {
+        "field": "date_of_birth",
+        "code": "date_of_birth_invalid",
+        "message": "Enter a real date as YYYY-MM-DD."
+      }
+    ]
+  }
+}

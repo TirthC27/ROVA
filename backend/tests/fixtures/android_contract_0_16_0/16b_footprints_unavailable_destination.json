@@ -1,0 +1,53 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/footprints",
+  "request": {
+    "path": "/api/v1/footprints",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": null
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000027",
+        "destination": {
+          "id": "00000000-0000-4000-8000-000000000026",
+          "name": "TEST Closed Cove",
+          "category": "beach",
+          "category_label": "Beach",
+          "subcategory": null,
+          "boundary_type": "none",
+          "location": {
+            "lat": 14.0,
+            "lon": 75.5
+          },
+          "place": null,
+          "country_code": "IN",
+          "distance_m": null,
+          "primary_photo": null,
+          "is_hidden_gem": false,
+          "crowd": null
+        },
+        "destination_available": false,
+        "visited_at": "2027-01-01T03:55:00.000000Z",
+        "location_verified": true,
+        "visibility": "private",
+        "experience_tags": [],
+        "review": "TEST review",
+        "sticker_id": null,
+        "photo_url": null,
+        "points_awarded": 0,
+        "same_experience_count": 0,
+        "helpful_count": 0,
+        "created_at": "2027-01-01T04:00:00.000000Z"
+      }
+    ],
+    "next_cursor": null
+  }
+}

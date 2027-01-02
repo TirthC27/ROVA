@@ -239,7 +239,7 @@ provider under Plan A: R2 egress is free, while S3 `ap-south-1` egress would cos
 |---|---|---|---|---|---:|
 | Kiro sandbox (8 vCPU Xeon Platinum 8488C, 4 cores × 2 threads; 31 GB RAM; local loop-device disk) | Development, ingestion, scheduler validation, benchmarks | Existing | Both | **Approved, in use** (founder 2026-12-25: approved for ingestion and scheduler validation at no cost) | $0 ROVA-billed infrastructure (as reported). Kiro usage credits are outside this policy unless the founder asks to track them (§ 11) |
 | PostgreSQL 16.10 + PostGIS 3.4.3 (conda-forge, ADR-B014) | Development database inside the sandbox | Sandbox | Both | In use | $0 |
-| Redis | Cache/queue in development | Sandbox | Both | In use | $0 |
+| Redis | Not used by the code by default. Optional shared rate limiting when `ROVA_REDIS_URL` is set; in-process limits otherwise. The job queue is in PostgreSQL. | Sandbox | Both | Not in use | $0 |
 | Geofabrik download server | OSM extracts (≈ 40.2 GB per full refresh; 35.93 GB for the 10 B-33 extracts) | Public, free | Both | In use (free) | $0 |
 | timezone-boundary-builder release `2026f` (`timezones.geojson.zip`, 52,008,272 bytes, ODbL) | Venue timezone polygons (`timezone_areas`, 143 MB in the database) | Public GitHub release download | Both | **New in Sprint 1**, in use | $0 |
 | GitHub (private repo `TirthC27/ROVA`, user-owned) | Source | Existing account | Both | In use | $0 extra (plan not recorded here) |
@@ -687,6 +687,8 @@ variants; the others are in `TEST_AND_MEASUREMENT.md` § 5.
 * Superseded for payload sizes and hosting totals by § 14.3. The 48 kB average cell size above assumed uncompressed bodies and the pre-optimisation sizes. § 14.3 uses the measured gzip sizes and 304 sizes.
 
 ### 14.3 Closure projections at 100, 1,000, 10,000 and 100,000 MAU (Sprint 3 closure, 2026-12-26)
+
+> **Unverified source (Sprint 4.5 DEF-22).** `closure/benchmarks.md`, cited below for the measured per-request sizes and CPU, is not in the repository or its history (211 commits searched). Treat those inputs as unverified until the file is restored or re-measured. The planning values in this subsection are not affected.
 
 This subsection replaces the planning ranges in § 14 and § 14.2 for hosting totals. It covers each tier under two
 geographic patterns and two usage levels. Per-request sizes, 304 sizes and CPU come from the measured values in
@@ -1475,3 +1477,39 @@ calls were official price pages (§ 14.3.9).
    per month for each month of added ledger. RDS prices are not verified.
 4. **Projections and sandbox benchmarks.** Projections are in `crowd-intelligence/COST_RESULTS_SPRINT4.md`. Sandbox benchmark
    results are in `crowd-intelligence/BENCHMARK_RESULTS.md` (mock provider, measured locally). No BestTime credit was used.
+
+### 16.6 Backend P0 batch (2026-12-29, branch `backend/p0-connection-lifecycle`, not merged)
+
+* **Services:** none added. PostgreSQL 16.10 + PostGIS 3.4.3 and py-spy were installed in the sandbox only (founder
+  authorization 2026-12-29). No paid call, account or cloud resource. BestTime: 0 requests, 0 credits (mock provider).
+* **Measured resource use (sandbox):** API worker RSS 152-172 MB; 1 worker saturates one CPU at about 100 req/s on the
+  crowd mix, 2 workers 110-165 req/s; peak database connections 21 (1 worker) and 41 (2 workers). Details:
+  `docs/backend/performance/P0_BATCH_2026-12-29.md`.
+* **Sizing (estimate):** with the venue refresh on a temporary instance, 2 vCPU / 8 GiB suffices (≈ 5.2 GB needed);
+  16 GiB is justified only when the refresh runs on the API host. Difference ≈ $13/month at § 14.3.5 prices.
+* **Scaling triggers added:** pool checkout wait p95 > 5 ms or any `service_busy` 503 at normal load; search mean time
+  > 100 ms in `pg_stat_statements`; `besttime_unreconciled_holds` > 0.
+* **Expenses:** none.
+
+### 16.7 Backend batch 2 (2026-12-29, branch `backend/perf-batch2`, not merged)
+
+* **Services:** none added. BestTime: 0 requests, 0 credits.
+* **Measured (sandbox):** API CPU per request −35 to −40 % on the crowd mix (≈ 6 ms), −21 % on the read mix
+  (≈ 15 ms); 1 worker serves 155-173 req/s of the crowd mix. Search dominates database CPU (≈ 0.29 s per search).
+  Details: `docs/backend/performance/BATCH2_2026-12-29.md`.
+* **Sizing:** launch layout 2 vCPU / 8 GiB with the refresh on a temporary instance ≈ $56.8-57.8/month including
+  snapshots (§ 11 of the batch 2 report), against ≈ $70.3-70.8 for 16 GiB with the refresh on the host. Upgrade
+  triggers listed there.
+* **Expenses:** none.
+
+### 16.8 Backend batch 3 (2026-12-30, branch `backend/perf-batch3`, not merged)
+
+* **Services:** none added. BestTime: 0 requests, 0 credits.
+* **Measured (sandbox):** launch request mix ≈ 12-16 ms API and 26-38 ms PostgreSQL CPU per request; PostgreSQL
+  saturates first. gzip cuts transfer 82 % with no measurable API CPU change. Details:
+  `docs/backend/performance/BATCH3_2026-12-30.md`.
+* **Sizing:** 2 vCPU / 8 GiB remains the launch recommendation (memory headroom ≈ 1.5-2 GB, estimate), good to about
+  5,000 DAU at the modelled holiday peak; the first upgrade is CPU (4 vCPU, ≈ $98/month), not memory.
+* **Storage:** migration 0017 adds a 131 MB index to the catalogue.
+* **Expenses:** none.
+

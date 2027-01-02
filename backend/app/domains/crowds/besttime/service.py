@@ -19,7 +19,8 @@ import math
 import os
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -30,11 +31,12 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
 
+from app.core import metrics
 from app.core.config import get_settings
-from app.core.db import utcnow
+from app.core.db import get_sessionmaker, utcnow
 from app.core.errors import ApiError
 from app.core.geo import lat_expr, lon_expr
-from app.core.ratelimit import Limit, enforce
+from app.core.ratelimit import Limit, enforce_persistent
 from app.domains.crowds.besttime import credits, matching
 from app.domains.crowds.besttime.models import (
     BestTimeDemand,
@@ -46,6 +48,7 @@ from app.domains.crowds.besttime.models import (
 from app.domains.crowds.besttime.read import cached_live, level_for, week_hour
 from app.domains.crowds.besttime.types import (
     BestTimeError,
+    ForecastQuery,
     ForecastResult,
     LiveReading,
     MatchDecision,
@@ -53,6 +56,7 @@ from app.domains.crowds.besttime.types import (
     RovaVenue,
     WeekProfile,
 )
+from app.domains.discovery import publication
 from app.domains.discovery.models import Destination
 
 log = logging.getLogger("rova.besttime")
@@ -105,7 +109,7 @@ def get_client() -> Any:
     return _client
 
 
-# --- Circuit breaker (per process) -------------------------------------------------------------------------------
+# --- Circuit breaker (per process, plus a shared check from the ledger) ---------------------------------------------
 
 
 class Circuit:
@@ -134,6 +138,31 @@ class Circuit:
 
 
 circuit = Circuit()
+
+# Outcomes that open the circuit (Circuit.failure is not called for bad_request).
+_TRIPPING = ("error_server", "error_timeout", "error_network", "error_malformed", "error_rate_limited", "error_auth")
+
+
+async def _shared_circuit_open(session: AsyncSession) -> bool:
+    """Circuit state shared by every API process, read from the ledger: open when the last `threshold` completed calls
+    of any process, all within the open window, failed in a way that trips the circuit. One indexed read per paid call
+    (rare path); a positive answer also opens this process's circuit, so it is not re-read for the window."""
+    s = get_settings()
+    since = utcnow() - timedelta(seconds=s.besttime_circuit_open_seconds)
+    outcomes = (
+        await session.scalars(
+            select(BestTimeUsage.outcome)
+            .where(BestTimeUsage.created_at >= since, BestTimeUsage.status != "reserved")
+            .order_by(BestTimeUsage.id.desc())
+            .limit(s.besttime_circuit_failure_threshold)
+        )
+    ).all()
+    if len(outcomes) < s.besttime_circuit_failure_threshold or not all(o in _TRIPPING for o in outcomes):
+        return False
+    circuit.open_until = time.monotonic() + s.besttime_circuit_open_seconds
+    return True
+
+
 _sem: asyncio.Semaphore | None = None
 _local: dict[str, asyncio.Future] = {}
 _OWNER = f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
@@ -193,6 +222,33 @@ class Demand:
     budget: CreditBudget | None = None  # only safe while the request's calls are sequential
     # (lat, lon) by destination id, already read by this request: saves one query per destination it names.
     points: Points = field(default_factory=dict, compare=False)
+    deadline: float | None = None  # `time.monotonic()` value after which no further provider call starts
+
+    def expired(self) -> bool:
+        return self.deadline is not None and time.monotonic() >= self.deadline
+
+
+class DeadlineReached(Exception):
+    """The request's time budget ran out before the call: nothing was reserved or sent."""
+
+
+@asynccontextmanager
+async def _provider_slot(session: AsyncSession, deadline: float | None) -> AsyncIterator[None]:
+    """One of the per-process upstream slots. Waits without holding a database connection, never past `deadline`."""
+    await _end_tx(session)
+    sem = _semaphore()
+    wait = None if deadline is None else max(deadline - time.monotonic(), 0)
+    try:
+        async with asyncio.timeout(wait):
+            await sem.acquire()
+    except TimeoutError:
+        raise DeadlineReached from None
+    try:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise DeadlineReached
+        yield
+    finally:
+        sem.release()
 
 
 # --- Helpers ---------------------------------------------------------------------------------------------------------
@@ -246,13 +302,20 @@ def _end_of_hour(now: datetime) -> datetime:
 
 
 async def _attribution_source(session: AsyncSession) -> Any:
+    from app.core import refcache
     from app.core.models import DataSource
 
+    src = await refcache.cache.source_by_key(session, SOURCE["key"])
+    if src is not None:
+        return src
+    # First use on this database: create the row and read it back on this session. The cache may still hold a
+    # snapshot taken by a concurrent request before the row existed, so it is not consulted here.
     query = select(DataSource).where(DataSource.key == SOURCE["key"])
     src = await session.scalar(query)
-    if src is None:  # first use on this database
+    if src is None:
         await session.execute(insert(DataSource).values(**SOURCE).on_conflict_do_nothing(index_elements=["key"]))
         src = await session.scalar(query)
+    refcache.cache.invalidate()
     return src
 
 
@@ -319,11 +382,18 @@ async def _end_tx(session: AsyncSession) -> None:
         await session.rollback()
 
 
+_POLL_FIRST_S = 0.1  # cross-process follower: first poll of the leader's marker
+_POLL_MAX_S = 1.0  # longest pause between polls
+
+
 async def _marker_gone(session: AsyncSession, key: str) -> bool:
+    """One short read-only transaction per poll. The transaction is ended before the caller sleeps, so a waiting
+    follower returns its connection to the pool between polls instead of sitting idle in a transaction (P0-4)."""
     await _end_tx(session)
     n = await session.scalar(
         select(func.count()).where(BestTimeInflight.key == key, BestTimeInflight.expires_at > utcnow())
     )
+    await _end_tx(session)
     return not n
 
 
@@ -332,18 +402,21 @@ async def single_flight(
 ) -> tuple[str, bool]:
     """Run `run()` at most once per key across processes. Returns (result, deduplicated).
 
-    Followers in this process await the leader's future. Followers in other processes wait until the leader's
-    `besttime_inflight` marker disappears (finished) or expires (crashed), up to the configured wait, then read the
-    cache; they never call the provider themselves for that key while the marker is live."""
+    Followers in this process await the leader's future. A result that concerns only the leader (`request_limited`) is
+    not shared: a follower then runs the lookup under its own allowance. Followers in other processes wait until the
+    leader's `besttime_inflight` marker disappears (finished) or expires (crashed), up to the configured wait, then read
+    the cache; they never call the provider themselves for that key while the marker is live."""
     s = get_settings()
-    fut = _local.get(key)
-    if fut is not None:
-        await credits.count(session, op, "deduplicated")
-        return await asyncio.shield(fut), True
+    while (fut := _local.get(key)) is not None:
+        await _end_tx(session)  # a waiting follower holds no pooled connection (the leader may need it)
+        shared = await asyncio.shield(fut)
+        if shared != "request_limited":
+            await credits.count(session, op, "deduplicated")
+            return shared, True
     fut = asyncio.get_running_loop().create_future()
     _local[key] = fut
     try:
-        if await _acquire(session, key, s.besttime_timeout_seconds * 2 + 5):
+        if await _acquire(session, key, credits.flight_ttl_seconds()):
             try:
                 result = await run()
             finally:
@@ -352,8 +425,12 @@ async def single_flight(
             return result, False
         deadline = time.monotonic() + s.besttime_singleflight_wait_seconds
         result = "pending"
-        while time.monotonic() < deadline:
-            await asyncio.sleep(0.2)
+        pause = _POLL_FIRST_S
+        while (left := deadline - time.monotonic()) > 0:
+            # Capped backoff: a short provider call is noticed within about 0.1-0.3 s, while a long one (forecasts take
+            # up to 19 s) costs about one short query per second instead of five.
+            await asyncio.sleep(min(pause, left))
+            pause = min(pause * 1.5, _POLL_MAX_S)
             if await _marker_gone(session, key):
                 result = "deduplicated"
                 break
@@ -372,79 +449,125 @@ async def single_flight(
 # --- Provider calls through the ledger --------------------------------------------------------------------------
 
 
+async def _close(session: AsyncSession, usage_id: int, **record: Any) -> None:
+    """Write the completion record. If that fails the reservation stays open, so it keeps counting and `held()`
+    blocks another paid call for the venue. A separate session leaves this request's loaded objects usable."""
+    if record["charged"] is None:  # held until a person reconciles it
+        log.warning("besttime_outcome_unknown", extra={"usage_id": usage_id})
+    await _end_tx(session)
+    try:
+        async with get_sessionmaker()() as ledger:
+            await credits.complete(ledger, usage_id, **record)
+    except Exception:  # noqa: BLE001 - never turn an unrecorded outcome into a retry
+        log.exception("besttime_completion_write_failed", extra={"usage_id": usage_id})
+
+
+async def _reserve_when_free(
+    session: AsyncSession,
+    op: credits.Operation,
+    trigger: str,
+    dest: Destination | None,
+    provider_venue_id: str | None,
+    deadline: float | None,
+) -> int:
+    """Reserve credits, waiting (without a transaction) while the global in-flight limit is reached. Gives up with
+    DeadlineReached, nothing sent, at the request deadline or after the single-flight wait when there is none."""
+    s = get_settings()
+    give_up = deadline if deadline is not None else time.monotonic() + s.besttime_singleflight_wait_seconds
+    pause = _POLL_FIRST_S
+    while True:
+        try:
+            return await credits.reserve(
+                session,
+                op,
+                trigger=trigger,
+                destination_id=dest.id if dest else None,
+                provider_venue_id=provider_venue_id,
+                country_code=dest.country_code if dest else None,
+            )
+        except credits.ProviderBusy:
+            left = give_up - time.monotonic()
+            if left <= 0:
+                log.info("besttime_provider_busy", extra={"error_code": op})
+                raise DeadlineReached from None
+            await asyncio.sleep(min(pause, left))
+            pause = min(pause * 1.5, _POLL_MAX_S)
+
+
 async def _billable(
     session: AsyncSession,
     op: credits.Operation,
     call: Callable[[], Awaitable[Any]],
+    save: Callable[[Any], Awaitable[str]],
     *,
     trigger: str,
     dest: Destination | None,
     provider_venue_id: str | None,
     budget: CreditBudget | None,
-) -> Any:
-    """Reserve -> call -> complete. Raises BudgetExceeded (nothing sent) or BestTimeError (after accounting)."""
-    if not circuit.allow():
-        await credits.count(session, op, "blocked_circuit")
-        raise BestTimeError("server", "circuit open", charged=False)
-    cost = credits.COSTS[op].reserve
-    if budget is not None and budget.spent + cost > budget.limit:
-        await credits.count(session, op, "blocked_budget")
-        raise credits.BudgetExceeded("request", budget.spent, budget.limit)
-    usage_id = await credits.reserve(
-        session,
-        op,
-        trigger=trigger,
-        destination_id=dest.id if dest else None,
-        provider_venue_id=provider_venue_id,
-        country_code=dest.country_code if dest else None,
-    )
-    if budget is not None:
-        budget.spent += cost
-    t0 = time.monotonic()
-    try:
-        async with _semaphore():
+    deadline: float | None = None,
+) -> str:
+    """Reserve -> call -> save -> complete. Returns what `save` returns. Raises BudgetExceeded, Unresolved or
+    DeadlineReached (nothing sent) or BestTimeError (after accounting). A call that has started is never cancelled for
+    the deadline. If `save` fails the reservation is left open on purpose."""
+    async with _provider_slot(session, deadline):
+        if not circuit.allow() or await _shared_circuit_open(session):
+            await credits.count(session, op, "blocked_circuit")
+            raise BestTimeError("server", "circuit open", charged=False)
+        cost = credits.COSTS[op].reserve
+        if budget is not None and budget.spent + cost > budget.limit:
+            await credits.count(session, op, "blocked_budget")
+            raise credits.BudgetExceeded("request", budget.spent, budget.limit)
+        usage_id = await _reserve_when_free(session, op, trigger, dest, provider_venue_id, deadline)
+        if budget is not None:
+            budget.spent += cost
+        t0 = time.monotonic()
+        try:
             result = await call()
-    except BestTimeError as err:
-        await credits.complete(
-            session,
-            usage_id,
-            op=op,
-            outcome=f"error_{err.kind}",
-            charged=err.charged,
-            http_status=err.http_status,
-            duration_ms=round((time.monotonic() - t0) * 1000),
-            failure_reason=err.kind,
-        )
-        if err.kind != "bad_request":
-            circuit.failure(err)
-        raise
-    except BaseException:
-        await _end_tx(session)
-        await credits.complete(
-            session,
-            usage_id,
-            op=op,
-            outcome="error_internal",
-            charged=None,
-            http_status=None,
-            duration_ms=round((time.monotonic() - t0) * 1000),
-            failure_reason="internal",
-        )
-        raise
+        except BestTimeError as err:
+            await _close(
+                session,
+                usage_id,
+                op=op,
+                outcome=f"error_{err.kind}",
+                charged=err.charged,
+                http_status=err.http_status,
+                duration_ms=round((time.monotonic() - t0) * 1000),
+                failure_reason=err.kind,
+            )
+            metrics.registry.inc(f"provider_{op}_error_{err.kind}"[:48])
+            if err.kind != "bad_request":
+                circuit.failure(err)
+            raise
+        except BaseException:
+            await _close(
+                session,
+                usage_id,
+                op=op,
+                outcome="error_internal",
+                charged=None,
+                http_status=None,
+                duration_ms=round((time.monotonic() - t0) * 1000),
+                failure_reason="internal",
+            )
+            raise
     circuit.success()
     outcome = getattr(result, "outcome", None) or ("ok" if getattr(result, "available", True) else "live_unavailable")
+    metrics.registry.provider_calls.observe((time.monotonic() - t0) * 1000)
+    metrics.registry.inc(f"provider_{op}_{outcome}"[:48])
     venue = getattr(result, "venue", None)
-    await credits.complete(
+    duration_ms = getattr(result, "latency_ms", None) or round((time.monotonic() - t0) * 1000)
+    saved = await save(result)
+    await _close(
         session,
         usage_id,
         op=op,
         outcome=outcome,
         charged=True,
         http_status=getattr(result, "http_status", None),
-        duration_ms=getattr(result, "latency_ms", None) or round((time.monotonic() - t0) * 1000),
+        duration_ms=duration_ms,
         provider_venue_id=venue.venue_id if venue else None,
     )
-    return result
+    return saved
 
 
 async def _backed_off(session: AsyncSession, op: str, venue_ids: list[str]) -> set[str]:
@@ -462,6 +585,23 @@ async def _backed_off(session: AsyncSession, op: str, venue_ids: list[str]) -> s
         )
     )
     return set(rows.all())
+
+
+async def _no_new_week(session: AsyncSession, venue_id: str) -> bool:
+    """BestTime recently answered a week refresh of this venue with no forecast. That answer is billed and leaves
+    the cached week as it was, so asking again on the next demand would only pay again."""
+    since = utcnow() - timedelta(days=get_settings().besttime_unsupported_cooldown_days)
+    row = await session.scalar(
+        select(BestTimeUsage.id)
+        .where(
+            BestTimeUsage.operation == "forecast_refresh",
+            BestTimeUsage.provider_venue_id == venue_id,
+            BestTimeUsage.outcome.in_(("forecast_unavailable", "not_found")),
+            BestTimeUsage.created_at >= since,
+        )
+        .limit(1)
+    )
+    return row is not None
 
 
 # --- Persistence -----------------------------------------------------------------------------------------------------
@@ -585,16 +725,26 @@ async def demand_7d(session: AsyncSession, dest_id: uuid.UUID) -> int:
 # --- Abuse limits (only checked right before a possible paid call) -------------------------------------------------
 
 
-async def _abuse_ok(demand: Demand) -> bool:
+async def _abuse_ok(session: AsyncSession, demand: Demand) -> bool:
     if not demand.enforce_abuse_limits:
         return True
     s = get_settings()
     try:
+        # Counted in PostgreSQL, so the allowance holds across API processes and restarts (DEF-02). Only reached when
+        # a paid call may follow, never for cache hits, so the extra round trip is rare.
+        # Same connection as the caller, after ending its read transaction (no second pooled connection).
+        await _end_tx(session)
+        hits = []
         if demand.user_id is not None:
-            await enforce(Limit("besttime_user", s.besttime_user_daily_triggers, 86_400), str(demand.user_id))
+            hits.append((Limit("besttime_user", s.besttime_user_daily_triggers, 86_400), str(demand.user_id)))
         if demand.ip:
-            await enforce(Limit("besttime_ip", s.besttime_ip_hourly_triggers, 3_600), demand.ip)
+            hits.append((Limit("besttime_ip", s.besttime_ip_hourly_triggers, 3_600), demand.ip))
+        await enforce_persistent(session, hits)
     except ApiError:
+        return False
+    except Exception:  # noqa: BLE001 - an uncountable trigger is not paid for (fail closed)
+        log.warning("besttime_trigger_count_failed", exc_info=True)
+        await _end_tx(session)
         return False
     return True
 
@@ -611,7 +761,12 @@ def _error_reason(err: BestTimeError) -> str:
 
 
 async def _match(
-    session: AsyncSession, dest: Destination, m: BestTimeMapping, demand: Demand, out: Outcome
+    session: AsyncSession,
+    dest: Destination,
+    m: BestTimeMapping,
+    demand: Demand,
+    out: Outcome,
+    aliases: Aliases | None = None,
 ) -> BestTimeVenue | None:
     """Match the destination to a provider venue. Returns the cached venue when it ends up matched."""
     s = get_settings()
@@ -635,26 +790,98 @@ async def _match(
         out.mapping_state = "unmapped"
         out.live_reason = out.week_reason = "insufficient_information"
         return None
+    reused = False
 
     async def run() -> str:
+        nonlocal reused
         # Re-check as leader: another request may have finished the match after our cache read (no second charge).
         await _end_tx(session)
         m_now = await session.get(BestTimeMapping, dest.id, populate_existing=True)
         if m_now is not None and (m_now.attempts > seen_attempts or m_now.state == "matched"):
             await credits.count(session, "forecast_new", "deduplicated")
             return "deduplicated"
-        if not await _abuse_ok(demand):
+        if aliases and await _reuse_alias_answer(session, dest, q, demand):
+            reused = True
+            await credits.count(session, "forecast_new", "deduplicated")
+            return "deduplicated"
+        if await credits.held(session, "forecast_new", destination_id=dest.id, provider_venue_id=None):
+            out.backoff = True
+            return "provider_outage"
+        if not await _abuse_ok(session, demand):
             return "request_limited"
+        common = {
+            "attempts": BestTimeMapping.attempts + 1,
+            "last_attempt_at": now,
+            "query_name": q.name[:256],
+            "query_address": q.address[:1024],
+            "last_error": None,
+        }
+
+        async def save(res: ForecastResult) -> str:
+            if res.outcome != "ok" or res.venue is None:
+                await _set_mapping(
+                    session,
+                    dest.id,
+                    state="unsupported",
+                    last_error=res.outcome,
+                    candidate_venue_id=res.venue.venue_id if res.venue else None,
+                    retry_after=now + timedelta(days=s.besttime_unsupported_cooldown_days),
+                    **{k: v for k, v in common.items() if k != "last_error"},
+                )
+                return "unsupported_venue"
+            decision: MatchDecision = matching.evaluate(rv, res.venue)
+            if decision.state == "matched":
+                decision = await _check_shared(session, dest, rv, res.venue.venue_id, decision)
+            evidence = {
+                "match_score": decision.score,
+                "match_reasons": list(decision.reasons)[:20],
+                "match_checks": _jsonable(decision.checks),
+            }
+            if decision.state == "matched":
+                await _upsert_venue(session, res.venue, res.week, "ok")
+                await _set_mapping(
+                    session,
+                    dest.id,
+                    state="matched",
+                    besttime_venue_id=res.venue.venue_id,
+                    candidate_venue_id=None,
+                    matched_at=now,
+                    retry_after=None,
+                    **evidence,
+                    **common,
+                )
+                return "matched"
+            state = "ambiguous" if decision.state == "ambiguous" else "unsupported"
+            days = s.besttime_ambiguous_cooldown_days if state == "ambiguous" else s.besttime_unsupported_cooldown_days
+            await _set_mapping(
+                session,
+                dest.id,
+                state=state,
+                besttime_venue_id=None,
+                candidate_venue_id=res.venue.venue_id,
+                retry_after=now + timedelta(days=days),
+                **evidence,
+                **common,
+            )
+            return "ambiguous_match" if state == "ambiguous" else "no_reliable_match"
+
         try:
-            res: ForecastResult = await _billable(
+            return await _billable(
                 session,
                 "forecast_new",
                 lambda: get_client().forecast_new(q),
+                save,
                 trigger=demand.trigger,
                 dest=dest,
                 provider_venue_id=None,
                 budget=demand.budget,
+                deadline=demand.deadline,
             )
+        except DeadlineReached:
+            return "pending"
+        except credits.Unresolved:
+            out.backoff = True
+            return "provider_outage"
         except credits.BudgetExceeded:
             return "budget_limited"
         except BestTimeError as err:
@@ -672,63 +899,17 @@ async def _match(
                 query_address=q.address,
             )
             return _error_reason(err)
-        common = {
-            "attempts": BestTimeMapping.attempts + 1,
-            "last_attempt_at": now,
-            "query_name": q.name[:256],
-            "query_address": q.address[:1024],
-            "last_error": None,
-        }
-        if res.outcome != "ok" or res.venue is None:
-            await _set_mapping(
-                session,
-                dest.id,
-                state="unsupported",
-                last_error=res.outcome,
-                candidate_venue_id=res.venue.venue_id if res.venue else None,
-                retry_after=now + timedelta(days=s.besttime_unsupported_cooldown_days),
-                **{k: v for k, v in common.items() if k != "last_error"},
-            )
-            return "unsupported_venue"
-        decision: MatchDecision = matching.evaluate(rv, res.venue)
-        if decision.state == "matched":
-            decision = await _check_shared(session, dest, rv, res.venue.venue_id, decision)
-        evidence = {
-            "match_score": decision.score,
-            "match_reasons": list(decision.reasons)[:20],
-            "match_checks": _jsonable(decision.checks),
-        }
-        if decision.state == "matched":
-            await _upsert_venue(session, res.venue, res.week, "ok")
-            await _set_mapping(
-                session,
-                dest.id,
-                state="matched",
-                besttime_venue_id=res.venue.venue_id,
-                candidate_venue_id=None,
-                matched_at=now,
-                retry_after=None,
-                **evidence,
-                **common,
-            )
-            return "matched"
-        state = "ambiguous" if decision.state == "ambiguous" else "unsupported"
-        days = s.besttime_ambiguous_cooldown_days if state == "ambiguous" else s.besttime_unsupported_cooldown_days
-        await _set_mapping(
-            session,
-            dest.id,
-            state=state,
-            besttime_venue_id=None,
-            candidate_venue_id=res.venue.venue_id,
-            retry_after=now + timedelta(days=days),
-            **evidence,
-            **common,
-        )
-        return "ambiguous_match" if state == "ambiguous" else "no_reliable_match"
 
-    result, dedup = await single_flight(session, f"match:{dest.id}", run, "forecast_new")
-    (out.deduplicated if dedup else out.calls).append("forecast_new")
+    # Two records of one place (aliases with the same name) share the marker, so concurrent requests for them pay for
+    # one match. `held()` looks the marker up by the row's own destination; it only needs it for a second operation on
+    # an already matched destination.
+    flight = min([dest.id, *(a.destination_id for a in aliases or [] if a.same_name)])
+    result, dedup = await single_flight(session, f"match:{flight}", run, "forecast_new")
+    if not reused:
+        (out.deduplicated if dedup else out.calls).append("forecast_new")
     m, venue = (await mappings_for(session, [dest.id]))[dest.id]
+    if dedup and aliases and m.state != "matched" and await _reuse_alias_answer(session, dest, q, demand):
+        m, venue = (await mappings_for(session, [dest.id]))[dest.id]
     out.mapping_state = m.state
     out.venue_id = m.besttime_venue_id
     if m.state != "matched":
@@ -782,39 +963,97 @@ async def _check_shared(
     return decision
 
 
-async def reuse_alias_mapping(session: AsyncSession, dest: Destination, points: Points | None = None) -> bool:
-    """Free alias reuse: if a nearby destination that is the same real place is already matched, share its
-    BestTime venue without any provider call. Returns True when a mapping was created."""
+ALIAS_SCAN_M = 3000
+
+
+@dataclass(frozen=True)
+class Alias:
+    destination_id: uuid.UUID
+    mapping: BestTimeMapping | None
+    same_name: bool  # identical normalised name, so a match for either would ask BestTime about the same words
+
+
+Aliases = list[Alias]
+
+
+async def aliases_of(session: AsyncSession, dest: Destination, points: Points | None = None) -> Aliases:
+    """Nearby destinations that are the same real place as `dest`, with their mappings (matched ones first)."""
     rv = await rova_venue(session, dest, points)
     rows = (
         await session.execute(
-            select(
-                Destination,
-                BestTimeMapping.besttime_venue_id,
-                lat_expr(Destination.location),
-                lon_expr(Destination.location),
+            select(Destination, BestTimeMapping, lat_expr(Destination.location), lon_expr(Destination.location))
+            .outerjoin(BestTimeMapping, BestTimeMapping.destination_id == Destination.id)
+            .where(Destination.id != dest.id, func.ST_DWithin(Destination.location, dest.location, ALIAS_SCAN_M))
+            .order_by(
+                (BestTimeMapping.state == "matched").desc().nulls_last(),
+                func.ST_Distance(Destination.location, dest.location),
+                Destination.id,
             )
-            .join(BestTimeMapping, BestTimeMapping.destination_id == Destination.id)
-            .where(
-                BestTimeMapping.state == "matched",
-                Destination.id != dest.id,
-                func.ST_DWithin(Destination.location, dest.location, 3000),
-            )
-            .limit(20)
+            .limit(50)
             .options(defer(Destination.boundary))
+            .execution_options(populate_existing=True)
         )
     ).all()
-    for o, venue_id, lat, lon in rows:
-        if matching.are_aliases(rv, _rova_venue(o, lat, lon)):
+    own = matching.name_keys((rv.name, *rv.alt_names, *rv.localized_names.values()))
+    out = []
+    for o, m, lat, lon in rows:
+        other = _rova_venue(o, lat, lon)
+        if matching.are_aliases(rv, other):
+            theirs = matching.name_keys((other.name, *other.alt_names, *other.localized_names.values()))
+            out.append(Alias(o.id, m, bool(own & theirs)))
+    return out
+
+
+async def _reuse_match(session: AsyncSession, dest: Destination, aliases: Aliases) -> bool:
+    for alias in aliases:
+        m = alias.mapping
+        if m is not None and m.state == "matched":
             await _set_mapping(
                 session,
                 dest.id,
                 state="matched",
-                besttime_venue_id=venue_id,
+                besttime_venue_id=m.besttime_venue_id,
                 matched_at=utcnow(),
                 match_reasons=["alias_of_mapped_destination"],
-                match_checks={"alias_of": str(o.id)},
+                match_checks={"alias_of": str(alias.destination_id)},
                 retry_after=None,
+            )
+            return True
+    return False
+
+
+async def reuse_alias_mapping(session: AsyncSession, dest: Destination, points: Points | None = None) -> bool:
+    """Free alias reuse: if a nearby destination that is the same real place is already matched, share its
+    BestTime venue without any provider call. Returns True when a mapping was created."""
+    return await _reuse_match(session, dest, await aliases_of(session, dest, points))
+
+
+async def _reuse_alias_answer(session: AsyncSession, dest: Destination, q: ForecastQuery, demand: Demand) -> bool:
+    """Take over what an alias already learned, free: its venue, or the provider's negative answer to the very query
+    this destination would send, until the alias's cooldown ends. Returns True when the mapping was written."""
+    aliases = await aliases_of(session, dest, demand.points)
+    if await _reuse_match(session, dest, aliases):
+        return True
+    now = utcnow()
+    asked = (q.name[:256], q.address[:1024])
+    for alias in aliases:
+        m = alias.mapping
+        if (
+            m is not None
+            and m.state in ("unsupported", "ambiguous")
+            and m.retry_after is not None
+            and m.retry_after > now
+            and (m.query_name, m.query_address) == asked
+        ):
+            await _set_mapping(
+                session,
+                dest.id,
+                state=m.state,
+                retry_after=m.retry_after,
+                last_error="alias_of_unmatched_destination",
+                match_checks={"alias_of": str(alias.destination_id)},
+                query_name=asked[0],
+                query_address=asked[1],
             )
             return True
     return False
@@ -847,39 +1086,55 @@ async def _refresh_week(
         if await _backed_off(session, "forecast_refresh", [vid]):
             out.backoff = True
             return "provider_outage"
-        if not await _abuse_ok(demand):
+        if await _no_new_week(session, vid):
+            await credits.count(session, "forecast_refresh", "blocked_cooldown")
+            return "forecast_unavailable"
+        if await credits.held(session, "forecast_refresh", destination_id=dest.id, provider_venue_id=vid):
+            out.backoff = True
+            return "provider_outage"
+        if not await _abuse_ok(session, demand):
             return "request_limited"
+
+        async def save(res: ForecastResult) -> str:
+            if res.outcome == "ok" and res.venue is not None and res.week is not None:
+                await _upsert_venue(session, res.venue, res.week, "ok")
+                await session.commit()
+                return "ok"
+            # Keep the previous week (labelled stale by age); remember that BestTime has no forecast right now.
+            await session.execute(
+                update(BestTimeVenue)
+                .where(BestTimeVenue.venue_id == vid)
+                .values(
+                    week_fetched_at=func.coalesce(BestTimeVenue.week_fetched_at, now),
+                    updated_at=now,
+                    forecast_status="forecast_unavailable" if venue.week is None else BestTimeVenue.forecast_status,
+                )
+            )
+            await session.commit()
+            return "forecast_unavailable"
+
         try:
-            res: ForecastResult = await _billable(
+            return await _billable(
                 session,
                 "forecast_refresh",
                 lambda: get_client().forecast_refresh(vid),
+                save,
                 trigger=demand.trigger,
                 dest=dest,
                 provider_venue_id=vid,
                 budget=demand.budget,
+                deadline=demand.deadline,
             )
+        except DeadlineReached:
+            return "pending"
+        except credits.Unresolved:
+            out.backoff = True
+            return "provider_outage"
         except credits.BudgetExceeded:
             return "budget_limited"
         except BestTimeError as err:
             out.failed = True
             return _error_reason(err)
-        if res.outcome == "ok" and res.venue is not None and res.week is not None:
-            await _upsert_venue(session, res.venue, res.week, "ok")
-            await session.commit()
-            return "ok"
-        # Keep the previous week (labelled stale by age); remember that BestTime has no forecast right now.
-        await session.execute(
-            update(BestTimeVenue)
-            .where(BestTimeVenue.venue_id == vid)
-            .values(
-                week_fetched_at=func.coalesce(BestTimeVenue.week_fetched_at, now),
-                updated_at=now,
-                forecast_status="forecast_unavailable" if venue.week is None else BestTimeVenue.forecast_status,
-            )
-        )
-        await session.commit()
-        return "forecast_unavailable"
 
     result, dedup = await single_flight(session, f"week:{vid}", run, "forecast_refresh")
     (out.deduplicated if dedup else out.calls).append("forecast_refresh")
@@ -902,25 +1157,38 @@ async def _refresh_live(
         if await _backed_off(session, "live", [vid]):
             out.backoff = True
             return "provider_outage"
-        if not await _abuse_ok(demand):
+        if await credits.held(session, "live", destination_id=dest.id, provider_venue_id=vid):
+            out.backoff = True
+            return "provider_outage"
+        if not await _abuse_ok(session, demand):
             return "request_limited"
+
+        async def save(r: LiveReading) -> str:
+            await _save_live(session, vid, r, prev)
+            return "ok"
+
         try:
-            r: LiveReading = await _billable(
+            return await _billable(
                 session,
                 "live",
                 lambda: get_client().live(vid),
+                save,
                 trigger=demand.trigger,
                 dest=dest,
                 provider_venue_id=vid,
                 budget=demand.budget,
+                deadline=demand.deadline,
             )
+        except DeadlineReached:
+            return "pending"
+        except credits.Unresolved:
+            out.backoff = True
+            return "provider_outage"
         except credits.BudgetExceeded:
             return "budget_limited"
         except BestTimeError as err:
             out.failed = True
             return _error_reason(err)
-        await _save_live(session, vid, r, prev)
-        return "ok"
 
     result, dedup = await single_flight(session, f"live:{vid}", run, "live")
     (out.deduplicated if dedup else out.calls).append("live")
@@ -944,6 +1212,9 @@ async def ensure_fresh(session: AsyncSession, dest: Destination, demand: Demand)
     now = utcnow()
     if not configured():
         return Outcome("unmapped", live_reason="provider_disabled", week_reason="provider_disabled")
+    # Last gate before money is spent: callers already filter, and no path may pay for an unpublished destination.
+    if publication.publication_filter_enabled() and not await publication.is_eligible(session, dest.id):
+        return Outcome("unmapped", live_reason="unsupported_venue", week_reason="unsupported_venue")
     await record_demand(session, dest.id)
     m, venue = await _load_mapping(session, dest.id)
     out = Outcome(m.state, venue_id=m.besttime_venue_id)
@@ -960,7 +1231,8 @@ async def ensure_fresh(session: AsyncSession, dest: Destination, demand: Demand)
             out.live_reason = out.week_reason = reason
             return out
         # An incorrect match is never reattached automatically; an ambiguous one may still reuse a validated alias.
-        if m.state != "invalidated" and await reuse_alias_mapping(session, dest, demand.points):
+        aliases = await aliases_of(session, dest, demand.points) if m.state != "invalidated" else []
+        if await _reuse_match(session, dest, aliases):
             m, venue = await _load_mapping(session, dest.id)
             out.mapping_state, out.venue_id = m.state, m.besttime_venue_id
         elif m.state in ("ambiguous", "invalidated") and not await _query_changed(session, dest, m, demand.points):
@@ -969,7 +1241,7 @@ async def ensure_fresh(session: AsyncSession, dest: Destination, demand: Demand)
             out.live_reason = out.week_reason = "ambiguous_match" if m.state == "ambiguous" else "no_reliable_match"
             return out
         else:
-            venue = await _match(session, dest, m, demand, out)
+            venue = await _match(session, dest, m, demand, out, aliases)
             if out.mapping_state != "matched":
                 return out
     if venue is None:
@@ -1061,7 +1333,7 @@ async def enrich(session: AsyncSession, dests: list[Destination], demand: Demand
     tried = joined = False
     budget = demand.budget
     for d in await fetchable_live(session, dests, demand.points):
-        if slots <= 0 or (budget is not None and budget.spent >= budget.limit):
+        if slots <= 0 or demand.expired() or (budget is not None and budget.spent >= budget.limit):
             break
         before = budget.spent if budget else 0
         out = await ensure_fresh(session, d, demand)
@@ -1106,6 +1378,8 @@ async def purge(session: AsyncSession, now: datetime | None = None) -> dict[str,
         "demand_deleted": c.rowcount or 0,
         "inflight_deleted": d.rowcount or 0,
         "reservations_expired": expired,
+        "held_unreconciled": await credits.held_count(session, now),
+        "held_summary": {k: v for k, v in (await credits.held_summary(session, now)).items() if k != "rows"},
     }
 
 
@@ -1126,6 +1400,8 @@ async def proactive_candidates(session: AsyncSession, now: datetime | None = Non
         return []
     now = now or utcnow()
     since = now.date() - timedelta(days=7)
+    # Demand recorded for a destination that was deactivated or withdrawn since must not be paid for.
+    served = BestTimeMapping.destination_id.in_(select(Destination.id).where(publication.eligible()))
     rows = (
         (
             await session.execute(
@@ -1133,6 +1409,7 @@ async def proactive_candidates(session: AsyncSession, now: datetime | None = Non
                 .join(BestTimeMapping, BestTimeMapping.besttime_venue_id == BestTimeVenue.venue_id)
                 .join(BestTimeDemand, BestTimeDemand.destination_id == BestTimeMapping.destination_id)
                 .where(
+                    served,
                     BestTimeMapping.state == "matched",
                     BestTimeDemand.day > since,
                     (BestTimeVenue.live_valid_until.is_(None)) | (BestTimeVenue.live_valid_until <= now),

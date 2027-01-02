@@ -23,7 +23,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy import case, delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert
@@ -33,6 +33,7 @@ from app.core import audit
 from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.errors import ApiError, forbidden, not_configured
+from app.core.models import AuditEvent
 from app.core.security import keyed_hash
 from app.domains.users.models import LOCATION_PURPOSE, UserConsent
 from app.domains.users.schemas import LocationAuthorization
@@ -80,22 +81,48 @@ async def status(session: AsyncSession, user_id: uuid.UUID) -> LocationAuthoriza
         crowd_contribution_active=st == "granted",
         updated_at=row.updated_at if row else None,
         adult_confirmed=bool(row and row.granted and row.age_confirmed),
+        consent_generation=row.generation if row else 1,
     )
 
 
-async def require_authorized(session: AsyncSession, user_id: uuid.UUID) -> None:
+async def require_authorized(session: AsyncSession, user_id: uuid.UUID) -> LocationAuthorization:
     st = await status(session, user_id)
     if st.status != "granted":
         raise forbidden(
             "location_authorization_required", f"Location is not authorized for crowd intelligence ({st.status})."
         )
+    return st
 
 
-async def require_presence_authorized(session: AsyncSession, user_id: uuid.UUID) -> None:
+async def require_presence_authorized(session: AsyncSession, user_id: uuid.UUID) -> LocationAuthorization:
     """Authorization plus the 18+ declaration, for POST /crowds/presence."""
-    await require_authorized(session, user_id)
-    if not (await status(session, user_id)).adult_confirmed:
+    st = await require_authorized(session, user_id)
+    if not st.adult_confirmed:
         raise forbidden("age_confirmation_required", "Venue presence requires an 18 or older declaration.")
+    return st
+
+
+async def regranted_at(session: AsyncSession, user_id: uuid.UUID) -> datetime | None:
+    """When the grant that followed the latest withdrawal was made; None for an account that never withdrew.
+
+    A coordinate fix observed before then was made under a withdrawn authorization and must not count: what
+    `consent_generation` does for presence events, on the route whose body carries no generation. A repeated grant
+    does not move it."""
+    generation = await session.scalar(
+        select(UserConsent.generation).where(UserConsent.user_id == user_id, UserConsent.purpose == LOCATION_PURPOSE)
+    )
+    if (generation or 1) == 1:
+        return None
+    changes = (
+        AuditEvent.target_type == "user",
+        AuditEvent.target_id == str(user_id),
+        AuditEvent.action == "location_authorization.updated",
+    )
+    granted = AuditEvent.details["granted"].astext
+    withdrawal = select(func.max(AuditEvent.id)).where(*changes, granted == "false").scalar_subquery()
+    return await session.scalar(
+        select(func.min(AuditEvent.created_at)).where(*changes, granted == "true", AuditEvent.id > withdrawal)
+    )
 
 
 def _fingerprint(secret: str) -> bytes:
@@ -241,6 +268,13 @@ async def set_authorization(
         age_confirmed=age,
     )
     keep_age = granted and age_18_or_over is None  # an omitted declaration survives only the same disclosure
+    # A withdrawal retires every event made before it, whatever timestamp the event carries.
+    if not granted:  # the `where` below limits this to a row that was granted
+        retired = {"generation": UserConsent.generation + 1}
+    elif age_18_or_over is False:
+        retired = {"generation": UserConsent.generation + case((UserConsent.age_confirmed.is_(True), 1), else_=0)}
+    else:
+        retired = {}
     res = await session.execute(
         stmt.on_conflict_do_update(
             index_elements=["user_id", "purpose"],
@@ -254,6 +288,7 @@ async def set_authorization(
                 if keep_age
                 else age,
                 "updated_at": utcnow(),
+                **retired,
             },
         ).returning(UserConsent.user_id)
     )

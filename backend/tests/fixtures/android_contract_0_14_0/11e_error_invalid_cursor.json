@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/wishlist",
+  "request": {
+    "path": "/api/v1/wishlist",
+    "params": {
+      "cursor": "not-a-cursor"
+    },
+    "headers": {},
+    "authenticated": true,
+    "body": null
+  },
+  "status": 400,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "code": "invalid_cursor",
+    "message": "The pagination cursor is invalid.",
+    "request_id": "fixture-request-0001",
+    "field_errors": null
+  }
+}

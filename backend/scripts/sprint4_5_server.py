@@ -81,6 +81,7 @@ KID = "sprint45-synthetic-kid"
 # Runtime settings the journeys may change. Nothing outside this list can be set.
 SETTABLE = {
     "besttime_forecast_daily_limit",
+    "besttime_quiet_nearby_protected_share",
     "besttime_forecast_monthly_limit",
     "besttime_total_monthly_limit",
     "besttime_ip_hourly_triggers",
@@ -116,7 +117,21 @@ def _build_rova():  # noqa: ANN202
             return self._key
 
     google.set_jwks(SyntheticJwks())
-    presence.utcnow = lambda: datetime.now(UTC) + timedelta(seconds=_state["clock_offset"])
+    # Sprint 4.5 E-06/clock fix: one controlled test clock for every module that reads time through
+    # app.core.db.utcnow (BestTime credit windows, live freshness, cooldowns, presence). Production code is unchanged;
+    # this runs only in the harness process. The offset is set by POST /__test__/clock.
+    import app.core.db as db_module
+
+    def _sim_utcnow() -> datetime:
+        return datetime.now(UTC) + timedelta(seconds=_state["clock_offset"])
+
+    original = db_module.utcnow
+    for name, module in list(sys.modules.items()):
+        if not name.startswith("app") or module is None:
+            continue
+        if getattr(module, "utcnow", None) is original:
+            module.utcnow = _sim_utcnow
+    presence.utcnow = _sim_utcnow
 
     def id_token(sub: str) -> str:
         now = int(time.time())

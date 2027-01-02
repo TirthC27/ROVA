@@ -256,3 +256,73 @@ async def test_awareness_free_region_window_precedes_filters_and_paging(client, 
     monkeypatch.setattr("app.domains.discovery.local_awareness.has_active_plus", plus)
     full = await client.get(url, params=params, headers=author["headers"])
     assert len(full.json()["items"]) == 6
+
+
+async def test_short_search_matches_by_prefix_and_longer_queries_stay_fuzzy(client, session):
+    """Batch 2 search semantics: under 3 characters, name prefix only (exact names included); from 3, fuzzy."""
+    await f.destination(session, "Go", 15.5, 73.8)  # stored as "TEST Go"
+    await f.destination(session, "Old Goa Church", 15.5, 73.9)
+    for name in ("Te Beach", "Tea Garden"):
+        await f.destination(session, name, 15.6, 73.8)
+
+    async def names(q: str) -> list[str]:
+        r = await client.get("/api/v1/search", params={"q": q, "type": "destination"})
+        assert r.status_code == 200, r.text
+        return [i["destination"]["name"] for i in r.json()["items"]]
+
+    short = await names("te")
+    assert short and all(n.lower().startswith("te") for n in short)
+    assert await names("TEST Go") and (await names("TEST Go"))[0] == "TEST Go"  # exact match first
+    assert "TEST Old Goa Church" in await names("goa church")  # fuzzy, not prefix: still found
+    assert "TEST Tea Garden" in await names("tea gardn")  # misspelling: still found
+
+
+async def test_search_ranking_cache_rereads_rows_and_respects_deactivation(client, session):
+    from app.core import metrics
+
+    keep = await f.destination(session, "Cachetest Fort", 15.5, 73.8)
+    gone = await f.destination(session, "Cachetest Fortress", 15.5, 73.81)
+
+    async def ids() -> list[str]:
+        r = await client.get("/api/v1/search", params={"q": "cachetest", "type": "destination"})
+        assert r.status_code == 200, r.text
+        return [i["destination"]["id"] for i in r.json()["items"]]
+
+    metrics.registry.reset()
+    first = await ids()
+    assert {str(keep), str(gone)} <= set(first)
+    await f.raw(session, "update destinations set status = 'inactive' where id = :i", i=gone)
+    await session.commit()
+    second = await ids()
+    assert str(gone) not in second and str(keep) in second  # cached ranking, rows re-read from the database
+    assert metrics.registry.counters["search_cache_hit"] == 1
+
+
+async def test_knn_search_adds_prefix_matches_below_the_similarity_threshold(session):
+    """3-5 characters (KNN path) with fewer similar names than requested: prefix matches whose similarity is below the
+    threshold are appended after the similar ones, as in the single query this replaces."""
+    from sqlalchemy import func, select
+
+    from app.domains.discovery import service
+
+    exact = await f.destination(session, "x", 15.5, 73.8)
+    long_ = await f.destination(session, "y", 15.5, 73.8)
+    await f.raw(session, "update destinations set name = 'zqxw' where id = :i", i=exact)
+    await f.raw(session, "update destinations set name = 'zqxw' || repeat('abcdefgh', 6) where id = :i", i=long_)
+    await session.commit()
+    sim = await session.scalar(select(func.similarity("zqxw" + "abcdefgh" * 6, "zqxw")))
+    assert sim < 0.3  # below pg_trgm's default threshold: only the prefix rule can find it
+    ranked = await service._ranked_destination_ids(session, "zqxw", True, 21)
+    assert [i for i, _ in ranked] == [exact, long_]
+
+
+async def test_search_cache_is_bounded_by_stored_ids(session, monkeypatch):
+    from app.domains.discovery import service
+
+    monkeypatch.setattr(service, "SEARCH_CACHE_MAX_IDS", 5)
+    for i in range(4):
+        await f.destination(session, f"Boundtest {i}", 15.5, 73.8)
+    for q in ("boundtest", "test bound", "test boundt"):
+        await service._ranked_destination_ids(session, q, True, 21)
+    assert service._search_cache_ids[0] <= 5
+    assert sum(len(v[1]) for v in service._search_cache.values()) == service._search_cache_ids[0]

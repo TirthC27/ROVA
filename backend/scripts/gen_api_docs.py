@@ -17,16 +17,6 @@ OUT = Path(__file__).resolve().parents[2] / "docs" / "backend" / "API_ROUTES.md"
 
 # Access levels that cannot be inferred from the OpenAPI security block alone.
 PLUS = {"getHiddenGems", "getCrowdPredictions", "getTerrainManifest"}
-OPTIONAL_AUTH = {
-    "getPhoto",
-    "getExplore",
-    "getDestination",
-    "getLocalAwareness",
-    "getQuietNearby",
-    "getCommunityFootprints",
-    "listPlans",
-    "createSupportRequest",
-}
 REVIEWER = {
     "adminListCreatorApplications",
     "adminApproveCreator",
@@ -114,6 +104,16 @@ ERRORS = """
 | 403 | `consent_required` | The optional consent for this action is not granted (community sharing, crowd alerts) |
 | 403 | `admin_required` / `reviewer_required` / `scope_required` | Missing role/scope |
 | 403 | `account_suspended` | Account suspended |
+| 403 (401 on refresh) | `account_pending_deletion` | Deletion requested: no session; offer `POST /auth/account/restore` |
+| 403 | `account_recovery_expired` | The 30-day recovery period has ended; deletion is final |
+| 404 | `account_not_found` | Restore: there is no account for this Google identity |
+| 422 | `registration_required` | First sign-in without `registration`; resend the same ID token with it |
+| 422 | `date_of_birth_required` / `date_of_birth_invalid` / `date_of_birth_in_future` | Date of birth (YYYY-MM-DD) missing or not a real past date |
+| 403 | `age_requirement_not_met` | Under 18: nothing is created |
+| 422 | `terms_version_required` / `privacy_version_required` | Version shown beside the registration action not sent |
+| 422 | `terms_version_outdated` / `privacy_version_outdated` | Reload `GET /auth/policies` and show the current documents |
+| 403 | `eligibility_required` | Finish registration (`POST /auth/registration`) before completing onboarding |
+| 503 | `registration_policy_not_configured` | Terms/Privacy URL or version not configured |
 | 403 | `purchase_account_mismatch` | Purchase obfuscated account id is not this user's |
 | 403 | `cannot_vote_own` / `cannot_react_own` / `not_a_creator` | Not permitted for this user |
 | 403 | `invalid_download_token` / `download_link_expired` | Map file link invalid/expired -> fetch a new manifest |
@@ -174,7 +174,7 @@ def access(op_id: str, op: dict, path: str) -> str:
         return "service"
     if op_id in PLUS:
         return "plus"
-    if op_id in OPTIONAL_AUTH:
+    if {} in op.get("security", []):
         return "public+"
     if op_id == "billingWebhook":
         return "Pub/Sub OIDC"

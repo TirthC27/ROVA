@@ -127,7 +127,9 @@ class FakeClient:
 
 
 @pytest.fixture
-def fake(monkeypatch) -> FakeClient:  # noqa: ANN001
+async def fake(monkeypatch, client) -> FakeClient:  # noqa: ANN001
+    # Paid demand needs a signed-in caller (DEF-02); requests that pass their own headers override this one.
+    client.headers.update((await sign_in(client, "demand-user"))["headers"])
     s = get_settings()
     for k, v in {
         "besttime_enabled": True,
@@ -138,6 +140,8 @@ def fake(monkeypatch) -> FakeClient:  # noqa: ANN001
         "besttime_forecast_monthly_limit": 100,
         "besttime_query_monthly_limit": 100,
         "besttime_total_monthly_limit": 200,
+        # One account makes every request in most tests; test_demand_auth.py covers the default allowance.
+        "besttime_user_daily_triggers": 30,
     }.items():
         monkeypatch.setattr(s, k, v)
     c = FakeClient()
@@ -484,12 +488,16 @@ async def test_quiet_nearby_enrichment_is_bounded(client, session, fake, monkeyp
 
 
 async def test_provider_live_never_claims_quieter_than_origin(client, session, fake):  # noqa: ANN001
+    _per_venue()
     origin = await _dest(session, "Fort Test")
     await _demand(client, origin)
-    alt = await _dest(session, "Fort Test", GOA[0] + 0.0004, GOA[1])  # alias -> same low reading
+    copy = await _dest(session, "Fort Test", GOA[0] + 0.0004, GOA[1])  # a second record of the origin
+    await _demand(client, copy)
+    alt = await _dest(session, "Reis Magos", GOA[0] + 0.0008, GOA[1])  # another place with its own low reading
     await _demand(client, alt)
     r = await client.get("/api/v1/quiet-nearby", params={"destination_id": str(origin), "fetch": "demand"})
     alts = {a["destination_id"]: a for a in r.json()["alternatives"]}
+    assert str(copy) not in alts  # the selected place is not its own alternative (FINDING-3501)
     assert alts[str(alt)]["verification"] == "verified_low"
     assert any(a["source_name"] == "BestTime.app" for a in r.json()["attributions"])
 

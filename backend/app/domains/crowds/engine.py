@@ -2,9 +2,10 @@
 
 Methodology (docs/backend/CROWD_METHODOLOGY.md):
 * Only fixes from users with a current unified location authorization are accepted. A fix is matched to
-  the nearest active destination
-  geofence; unmatched fixes are discarded, never stored. No coordinates or user ids are stored, only a
-  per-day keyed contributor hash used to count distinct contributors per window.
+  a destination by `attribution.destination_for_fix`; unmatched and uncertain fixes are discarded, never
+  stored. Sensitive destinations take none. No coordinates or user ids are stored, only a per-day keyed
+  contributor hash used to count distinct contributors per window, at one destination per window: that of the
+  latest observed fix, whatever order fixes arrive in.
 * Aggregates count distinct contributors per destination per window. Counts below the minimum cohort
   (ROVA_CROWD_MIN_COHORT, default 10) are suppressed (stored as NULL) and never published.
 * The level is *relative busyness for that place*: the percentile of the current distinct-contributor
@@ -21,15 +22,15 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, delete, func, select
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.errors import ApiError
-from app.core.geo import point
 from app.core.security import keyed_hash
+from app.domains.crowds import attribution
 from app.domains.crowds.models import (
     CrowdAggregate,
     CrowdAlertSubscription,
@@ -41,6 +42,7 @@ from app.domains.crowds.models import (
 )
 from app.domains.crowds.schemas import CrowdCondition as CrowdConditionOut
 from app.domains.crowds.schemas import ObservationBatch, ObservationResult
+from app.domains.discovery import publication
 from app.domains.discovery.models import Destination
 from app.domains.users import location
 
@@ -58,40 +60,75 @@ def window_floor(t: datetime, minutes: int) -> datetime:
 
 
 async def ingest_observations(session: AsyncSession, user_id: uuid.UUID, batch: ObservationBatch) -> ObservationResult:
-    """Caller must have verified location authorization (app.domains.users.location.require_authorized)."""
+    """Caller must hold the account lock (app.domains.users.location.lock_presence_account), which makes the order
+    check below atomic, and must have verified location authorization (require_authorized)."""
     s = get_settings()
     secret = await location.require_current_secret(session)
+    regranted = await location.regranted_at(session, user_id)
     now = utcnow()
     accepted = discarded = 0
-    for obs in batch.observations:
+    counted: set[tuple[uuid.UUID, datetime]] = set()  # stored by this batch
+    # Oldest first (naive times are discarded below), so a batch that moves on counts only its latest place.
+    for obs in sorted(batch.observations, key=lambda o: o.observed_at.timestamp()):
         t = obs.observed_at
-        if t.tzinfo is None or not (now - MAX_OBS_AGE <= t <= now + MAX_OBS_FUTURE) or obs.accuracy_m > 100:
+        if (
+            t.tzinfo is None
+            or not (now - MAX_OBS_AGE <= t <= now + MAX_OBS_FUTURE)
+            or obs.accuracy_m > 100
+            or (regranted is not None and t < regranted)  # observed before the current authorization
+        ):
             discarded += 1
             continue
-        pt = point(obs.lat, obs.lon)
-        dest_id = await session.scalar(
-            select(Destination.id)
-            .where(
-                Destination.status == "active", func.ST_DWithin(Destination.location, pt, Destination.geofence_radius_m)
-            )
-            .order_by(func.ST_Distance(Destination.location, pt))
-            .limit(1)
-        )
+        dest_id = await attribution.destination_for_fix(session, obs.lat, obs.lon, obs.accuracy_m)
         if dest_id is None:
             discarded += 1
             continue
         ws = window_floor(min(t, now), s.crowd_window_minutes)
         h = keyed_hash(secret, str(user_id), ws.date().isoformat())
+        mine = (CrowdObservation.window_start == ws, CrowdObservation.contributor_hash == h)
+        # A delayed fix never replaces a newer one elsewhere; at equal times the one already accepted stays.
+        newer = await session.scalar(
+            select(CrowdObservation.id)
+            .where(*mine, CrowdObservation.destination_id != dest_id, CrowdObservation.observed_at >= t)
+            .limit(1)
+        )
+        if newer is not None:
+            discarded += 1
+            continue
         res = await session.execute(
             insert(CrowdObservation)
-            .values(destination_id=dest_id, window_start=ws, contributor_hash=h, accuracy_m=int(obs.accuracy_m))
+            .values(
+                destination_id=dest_id,
+                window_start=ws,
+                contributor_hash=h,
+                accuracy_m=int(obs.accuracy_m),
+                observed_at=t,
+            )
             .on_conflict_do_nothing(constraint="uq_obs_dedupe")
             .returning(CrowdObservation.id)
         )
         if res.scalar_one_or_none() is None:
             discarded += 1
+            # Counted once, but still here at `t`: an in-between fix from elsewhere must not move the contributor.
+            await session.execute(
+                update(CrowdObservation)
+                .where(*mine, CrowdObservation.destination_id == dest_id)
+                .values(observed_at=func.greatest(CrowdObservation.observed_at, t))
+            )
         else:
             accepted += 1
+            counted.add((dest_id, ws))
+        # One place per contributor and window, as for presence records: moving on replaces the earlier place.
+        left = await session.scalars(
+            delete(CrowdObservation)
+            .where(*mine, CrowdObservation.destination_id != dest_id)
+            .returning(CrowdObservation.destination_id)
+        )
+        for previous in left:
+            if (previous, ws) in counted:
+                counted.remove((previous, ws))
+                accepted -= 1
+                discarded += 1
     await session.commit()
     return ObservationResult(accepted=accepted, discarded=discarded)
 
@@ -115,6 +152,9 @@ async def aggregate_window(session: AsyncSession, window_start: datetime) -> int
             .group_by(CrowdObservation.destination_id)
         )
     ).all()
+    # Excluded since the fixes arrived (sensitive, not for visitors, disabled): no aggregate is written.
+    allowed = await attribution.contribution_ids(session, [dest_id for dest_id, _ in counts])
+    counts = [row for row in counts if row[0] in allowed]
     for dest_id, n in counts:
         count = int(n) if n >= k else None
         level = None
@@ -224,10 +264,13 @@ async def refresh_conditions(session: AsyncSession, now: datetime | None = None)
         ).all()
         baseline_sizes = {d: int(c) for d, c in rows}
 
+    # A contributor sample aggregated before a destination was excluded must not be published.
+    allowed = set(latest_agg) if s.is_demo else await attribution.contribution_ids(session, latest_agg)
+
     for dest_id in set(latest_reading) | set(latest_agg):
         values: dict
         r = latest_reading.get(dest_id)
-        a = latest_agg.get(dest_id)
+        a = latest_agg.get(dest_id) if dest_id in allowed else None
         if r is not None and _source_level(r) is not None:
             values = dict(
                 status="observed",
@@ -285,14 +328,23 @@ async def purge_observations(session: AsyncSession, now: datetime | None = None)
     now = now or utcnow()
     cutoff = now - timedelta(hours=get_settings().crowd_observation_retention_hours)
     res = await session.execute(delete(CrowdObservation).where(CrowdObservation.received_at < cutoff))
-    return res.rowcount or 0
+    # Fixes held for a destination that no longer takes crowd data are not kept for the rest of the window.
+    held = set(await session.scalars(select(CrowdObservation.destination_id).distinct()))
+    excluded = held - await attribution.contribution_ids(session, held)
+    removed = 0
+    if excluded:
+        gone = await session.execute(delete(CrowdObservation).where(CrowdObservation.destination_id.in_(excluded)))
+        removed = gone.rowcount or 0
+    return (res.rowcount or 0) + removed
 
 
 # --- Reads ------------------------------------------------------------------------------------
 
 
 def unavailable(dest_id: uuid.UUID, reason: str) -> CrowdConditionOut:
-    return CrowdConditionOut(
+    """Built without validation: every value is a constant or a UUID from the database, and lists of up to 500
+    destinations create one per destination (batch 3). A test checks it equals the validated model."""
+    return CrowdConditionOut.model_construct(
         destination_id=dest_id,
         status="unavailable",
         level=None,
@@ -302,10 +354,29 @@ def unavailable(dest_id: uuid.UUID, reason: str) -> CrowdConditionOut:
         reason=reason,
         as_of=None,
         valid_until=None,
+        source=None,
+        relative_busyness=None,
+        retrieved_at=None,
+        typical=None,
     )
 
 
 OPERATOR_BASES = ("authorized_source", "simulated")
+
+
+async def has_operator_reading(session: AsyncSession, dest_id: uuid.UUID) -> bool:
+    """A current reading that `conditions_for` ranks above any BestTime data."""
+    return (
+        await session.scalar(
+            select(CrowdCondition.destination_id).where(
+                CrowdCondition.destination_id == dest_id,
+                CrowdCondition.basis.in_(OPERATOR_BASES),
+                CrowdCondition.status.in_(("observed", "estimated")),
+                CrowdCondition.valid_until > utcnow(),
+            )
+        )
+        is not None
+    )
 
 
 async def conditions_for(session: AsyncSession, dest_ids: list[uuid.UUID]) -> dict[uuid.UUID, CrowdConditionOut]:
@@ -491,6 +562,9 @@ async def evaluate_alerts(session: AsyncSession, now: datetime | None = None) ->
     from app.domains.users.models import UserConsent
 
     now = now or utcnow()
+    # A withdrawn or merged destination sends no alert (its deep link cannot be opened); the subscription itself is
+    # kept, not moved to the survivor.
+    visible = (publication.eligible(),) if publication.publication_filter_enabled() else ()
     rows = (
         await session.execute(
             select(CrowdAlertSubscription, CrowdCondition, Destination.name)
@@ -508,6 +582,8 @@ async def evaluate_alerts(session: AsyncSession, now: datetime | None = None) ->
                 CrowdCondition.status.in_(("observed", "estimated")),
                 CrowdCondition.valid_until > now,
                 CrowdCondition.level == CrowdAlertSubscription.trigger_level,
+                or_(Destination.status == "active", Destination.inactive_reason.is_distinct_from("merged")),
+                *visible,
             )
         )
     ).all()

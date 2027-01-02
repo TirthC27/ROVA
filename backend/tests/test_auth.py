@@ -6,13 +6,16 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from tests.conftest import google_token, sign_in
+from tests.conftest import REGISTRATION, google_token, sign_in
+from tests.test_batch2_deletion import finish_deletion
 
 URL = "/api/v1/auth/google"
 
 
 async def test_google_sign_in_creates_user_and_session(client):
-    r = await client.post(URL, json={"id_token": google_token("alice"), "device_label": "Pixel"})
+    r = await client.post(
+        URL, json={"id_token": google_token("alice"), "device_label": "Pixel", "registration": REGISTRATION}
+    )
     assert r.status_code == 200, r.text
     b = r.json()
     assert b["is_new_user"] is True
@@ -65,7 +68,7 @@ async def test_rejects_hs256_alg_confusion(client):
 
 async def test_id_token_cannot_be_replayed(client):
     tok = google_token("bob")
-    assert (await client.post(URL, json={"id_token": tok})).status_code == 200
+    assert (await client.post(URL, json={"id_token": tok, "registration": REGISTRATION})).status_code == 200
     r = await client.post(URL, json={"id_token": tok})
     assert r.status_code == 401 and r.json()["code"] == "id_token_replayed"
 
@@ -133,13 +136,15 @@ async def test_account_deletion_removes_personal_data(client, session):
     u = await sign_in(client, "gina")
     r = await client.post("/api/v1/me/delete", json={"confirm": "DELETE"}, headers=u["headers"])
     assert r.status_code == 200 and r.json()["deleted"] is True
+    assert (await client.get("/api/v1/me", headers=u["headers"])).status_code == 401  # at once
+    await finish_deletion()  # the data goes after the recovery period
     assert await raw(session, "select 1 from users where id = :i", i=u["user"]["id"]) == []
     assert await raw(session, "select 1 from auth_identities") == []
     audit = await raw(session, "select action from audit_events where target_id = :i", i=u["user"]["id"])
     assert ("account.deleted",) in audit
     assert (await client.get("/api/v1/me", headers=u["headers"])).status_code == 401
     # the same Google account can sign up again as a brand-new user
-    r = await client.post(URL, json={"id_token": google_token("gina")})
+    r = await client.post(URL, json={"id_token": google_token("gina"), "registration": REGISTRATION})
     assert r.json()["is_new_user"] is True
 
 
@@ -148,3 +153,28 @@ async def test_data_export(client):
     r = await client.get("/api/v1/me/export", headers=u["headers"])
     assert r.status_code == 200
     assert set(r.json()["data"]) >= {"profile", "wishlist", "footprints", "purchases", "points_ledger"}
+
+
+async def test_authentication_is_one_query_with_roles(client, session):
+    """Session state, account status and roles come from one statement per authenticated request."""
+    from sqlalchemy import event as sa_event
+
+    from app.core.db import get_engine
+    from tests import factories as f
+
+    user = await sign_in(client, "one-query-user")
+    await f.make_role(session, user["user"]["id"], "reviewer")
+    seen: list[str] = []
+
+    def rec(conn, cursor, statement, *args):  # noqa: ANN001, ANN002
+        seen.append(statement)
+
+    sa_event.listen(get_engine().sync_engine, "before_cursor_execute", rec)
+    try:
+        r = await client.get("/api/v1/internal/admin/creators/applications", headers=user["headers"])
+    finally:
+        sa_event.remove(get_engine().sync_engine, "before_cursor_execute", rec)
+    auth = [q for q in seen if "auth_sessions" in q]
+    assert len(auth) == 1 and "user_roles" in auth[0]
+    assert not [q for q in seen if q.lstrip().startswith("SELECT user_roles")]
+    assert r.status_code == 200, r.text  # the reviewer role came from the same statement

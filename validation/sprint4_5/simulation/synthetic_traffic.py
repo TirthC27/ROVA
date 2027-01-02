@@ -36,13 +36,13 @@ import urllib.request
 import uuid
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 API = "/api/v1"
-CLOCK_BASE = datetime(2026, 12, 1, tzinfo=timezone.utc)
+CLOCK_BASE = datetime(2026, 12, 1, tzinfo=UTC)
 UUID_NS = uuid.UUID("5a3c0e7e-4f0b-5d59-9c1e-4e2a7d9b0f11")  # fixed namespace: deterministic synthetic event ids
 LOCAL_HOURS = list(range(8, 20))
 PRESENCE_MIN_DWELL_S = 240
@@ -88,7 +88,7 @@ def local_to_sim_seconds(day: int, hour: int, minute: int, tz: str) -> float:
     """Simulated UTC seconds for a local wall-clock time on simulated day `day` (DST handled by zoneinfo)."""
     local_day = (CLOCK_BASE + timedelta(days=day)).date()
     local = datetime(local_day.year, local_day.month, local_day.day, hour, minute, tzinfo=ZoneInfo(tz))
-    return (local.astimezone(timezone.utc) - CLOCK_BASE).total_seconds()
+    return (local.astimezone(UTC) - CLOCK_BASE).total_seconds()
 
 
 def _json(payload: bytes) -> dict:
@@ -158,7 +158,9 @@ def plan_user(
     visits_n = stochastic_round(rng, profile["geofence"]["visits_per_user_per_month"] * month)
     avg_visit_s = profile["geofence"]["avg_visit_hours"] * 3600
     cache_hit = profile["geofence"]["cache_hit_rate"]
-    refresh_per_month = geo_model["regional_recentres_per_user_per_month"] + geo_model["intercity_trips_per_user_per_month"]
+    refresh_per_month = (
+        geo_model["regional_recentres_per_user_per_month"] + geo_model["intercity_trips_per_user_per_month"]
+    )
     refresh_p = min(1.0, refresh_per_month / max(geo_model["visits_per_user_per_month"], 1))
     crowd_user = rng.random() < bt["crowd_share"]
 
@@ -172,14 +174,24 @@ def plan_user(
         visit_s = avg_visit_s * rng.uniform(0.5, 1.5)
         visits.append((start, visit_s, v))
 
-    for n, (start, visit_s, v) in enumerate(visits):
+    for start, visit_s, v in visits:
         lat = v["lat"] + rng.uniform(-0.005, 0.005)
         lon = v["lon"] + rng.uniform(-0.005, 0.005)
         events.append(
-            _ev(start, "nearby_search", "GET", f"{API}/destinations", {"lat": round(lat, 6), "lon": round(lon, 6),
-                                                                      "radius_m": 10000}, None, label, v["id"])
+            _ev(
+                start,
+                "nearby_search",
+                "GET",
+                f"{API}/destinations",
+                {"lat": round(lat, 6), "lon": round(lon, 6), "radius_m": 10000},
+                None,
+                label,
+                v["id"],
+            )
         )
-        events.append(_ev(start + 5, "destination_detail", "GET", f"{API}/destinations/{v['id']}", None, None, label, v["id"]))
+        events.append(
+            _ev(start + 5, "destination_detail", "GET", f"{API}/destinations/{v['id']}", None, None, label, v["id"])
+        )
         if rng.random() < refresh_p:
             for cell in neighbour_cells(v["lat"], v["lon"]):
                 events.append(_geo(start + 10, cell, rng.random() < cache_hit, label, v["id"]))
@@ -191,7 +203,11 @@ def plan_user(
             at = start + PRESENCE_MIN_DWELL_S if k == 0 else start + PRESENCE_MIN_DWELL_S + k * HEARTBEAT_S
             events.append(_presence(at, kind, v, label, index))
 
-    lookups = stochastic_round(rng, bt["lookups_per_user_per_month"] * profile["demand"]["lookups_mult"] * month) if crowd_user else 0
+    lookups = (
+        stochastic_round(rng, bt["lookups_per_user_per_month"] * profile["demand"]["lookups_mult"] * month)
+        if crowd_user
+        else 0
+    )
     week_share = profile["demand"]["week_share"]
     # Requests without a visit (no visits in the period) use a venue from the user's pool at a random time.
     for _ in range(lookups):
@@ -201,17 +217,49 @@ def plan_user(
         # The app sends fetch=demand only when the user opens one destination (Android CrowdRepositories), so every
         # planned crowd lookup is such an open. The server decides whether the provider is called (cache first).
         if rng.random() < week_share:
-            events.append(_ev(at, "typical_week", "GET", f"{API}/crowds/typical-week",
-                              {"destination_id": v["id"], "fetch": "demand"}, None, label, v["id"], supported=supported))
+            events.append(
+                _ev(
+                    at,
+                    "typical_week",
+                    "GET",
+                    f"{API}/crowds/typical-week",
+                    {"destination_id": v["id"], "fetch": "demand"},
+                    None,
+                    label,
+                    v["id"],
+                    supported=supported,
+                )
+            )
         else:
-            events.append(_ev(at, "crowd_conditions", "GET", f"{API}/crowds/conditions",
-                              {"destination_id": v["id"], "fetch": "demand"}, None, label, v["id"], supported=supported))
+            events.append(
+                _ev(
+                    at,
+                    "crowd_conditions",
+                    "GET",
+                    f"{API}/crowds/conditions",
+                    {"destination_id": v["id"], "fetch": "demand"},
+                    None,
+                    label,
+                    v["id"],
+                    supported=supported,
+                )
+            )
 
     qn = stochastic_round(rng, profile["demand"]["quiet_nearby_per_user_per_month"] * month)
     for _ in range(qn):
         start, v = _anchor(rng, visits, pool, cum)
-        events.append(_ev(start + rng.uniform(60, 1800), "quiet_nearby_cache", "GET", f"{API}/quiet-nearby",
-                          {"destination_id": v["id"]}, None, label, v["id"]))
+        events.append(
+            _ev(
+                start + rng.uniform(60, 1800),
+                "quiet_nearby_cache",
+                "GET",
+                f"{API}/quiet-nearby",
+                {"destination_id": v["id"]},
+                None,
+                label,
+                v["id"],
+            )
+        )
 
     events.sort(key=lambda e: (e["t"], e["kind"], json.dumps(e["params"] or {}, sort_keys=True)))
     # A device can revalidate a cell only after it fetched that cell once. Revalidation therefore needs an earlier
@@ -224,8 +272,15 @@ def plan_user(
             seen_cells.add(cell)
     for n, e in enumerate(events):
         e["seq"] = n
-    return {"label": label, "home_key": key, "events": events, "visits": len(visits), "crowd_user": crowd_user,
-            "lookups": lookups, "quiet_nearby": qn}
+    return {
+        "label": label,
+        "home_key": key,
+        "events": events,
+        "visits": len(visits),
+        "crowd_user": crowd_user,
+        "lookups": lookups,
+        "quiet_nearby": qn,
+    }
 
 
 def _anchor(rng: random.Random, visits: list, pool: list[dict], cum: list[float]) -> tuple[float, dict]:
@@ -236,8 +291,19 @@ def _anchor(rng: random.Random, visits: list, pool: list[dict], cum: list[float]
 
 
 def _ev(t, kind, method, path, params, body, label, venue, supported=None) -> dict:
-    return {"t": round(t, 3), "kind": kind, "method": method, "path": path, "params": params, "body": body,
-            "user": label, "venue_id": str(venue), "supported": supported, "revalidate": False, "fill": []}
+    return {
+        "t": round(t, 3),
+        "kind": kind,
+        "method": method,
+        "path": path,
+        "params": params,
+        "body": body,
+        "user": label,
+        "venue_id": str(venue),
+        "supported": supported,
+        "revalidate": False,
+        "fill": [],
+    }
 
 
 def _geo(t, cell, revalidate, label, venue) -> dict:
@@ -268,10 +334,7 @@ def build_plan(profile_key: str, days: int, seed: str, venues: list[dict], cfg: 
         keys = list(pools.keys())
     else:
         keys = profile["geography"]["countries"]
-    users = [
-        plan_user(cfg, profile_key, days, seed, i, pools, cums, keys)
-        for i in range(profile["users"])
-    ]
+    users = [plan_user(cfg, profile_key, days, seed, i, pools, cums, keys) for i in range(profile["users"])]
     country_of = {str(v["id"]): v["country"] for v in venues}
     for u in users:
         if profile["geography"]["mode"] == "dispersed":
@@ -281,8 +344,15 @@ def build_plan(profile_key: str, days: int, seed: str, venues: list[dict], cfg: 
             u["country"] = country_of[first["venue_id"]]
         del u["home_key"]
     summary = summarise(users, profile_key, days, seed)
-    return {"schema": "rova-sprint4-5-synthetic-plan/1", "profile": profile_key, "days": days, "seed": seed,
-            "clock_base_utc": CLOCK_BASE.strftime("%Y-%m-%dT%H:%M:%SZ"), "summary": summary, "users": users}
+    return {
+        "schema": "rova-sprint4-5-synthetic-plan/1",
+        "profile": profile_key,
+        "days": days,
+        "seed": seed,
+        "clock_base_utc": CLOCK_BASE.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "summary": summary,
+        "users": users,
+    }
 
 
 def summarise(users: list[dict], profile_key: str, days: int, seed: str) -> dict:
@@ -389,7 +459,26 @@ def check_target(base: str, provider_mode: str, allow_non_local: bool) -> None:
         raise SystemExit("refused: base URL is not loopback; pass --allow-non-local only for a disposable test API")
 
 
+def _synthetic_address(label: str) -> str:
+    """A stable documentation-range style source per synthetic user (RFC 5737 is not used: the proxy trusts any value)."""
+    import hashlib
+
+    h = hashlib.sha256(label.encode()).digest()
+    return f"10.{h[0]}.{h[1]}.{max(1, h[2])}"
+
+
+def set_clock(base: str, when: datetime) -> None:
+    """Move the harness server clock (test process only) to `when`."""
+    offset = int(round((when - datetime.now(UTC)).total_seconds()))
+    status, _, _, _ = send(base, "POST", "/__test__/clock", None, {"offset_seconds": offset}, None)
+    if status != 200:
+        raise SystemExit(f"clock control failed: {status}")
+
+
 def run_replay(plan: dict, accounts: dict[str, str], base: str, args) -> dict:
+    spread_sources = bool(getattr(args, "spread_sources", False))
+    simulated = bool(getattr(args, "simulated_clock", False))
+    sim: dict = {"now": None}  # simulated instant of the event being sent (simulated-clock mode only)
     boundary: dict[str, str] = {}
     etags: dict[tuple[str, str], str] = {}
     lock = threading.Lock()
@@ -408,11 +497,13 @@ def run_replay(plan: dict, accounts: dict[str, str], base: str, args) -> dict:
                         records.append({"kind": e["kind"], "status": "skipped_no_boundary", "ms": 0.0, "bytes": 0})
                     continue
                 body["boundary_version"] = bv
-                body["observation_window"] = _floor_300(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+                body["observation_window"] = _floor_300((sim["now"] or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ"))
             extra = {}
             cell = e["params"].get("cell") if e["params"] and e["kind"] == "geofence_cell" else None
             if cell and e["revalidate"] and (user["label"], cell) in etags:
                 extra["If-None-Match"] = etags[(user["label"], cell)]
+            if spread_sources:
+                extra = {**extra, "X-Forwarded-For": _synthetic_address(user["label"])}
             status, payload, hdrs, ms = send(base, e["method"], e["path"], e["params"], body, token, extra)
             if cell and status == 200:
                 with lock:
@@ -421,13 +512,23 @@ def run_replay(plan: dict, accounts: dict[str, str], base: str, args) -> dict:
                     for item in _json(payload).get("venues", []):
                         if isinstance(item, dict) and "venue_id" in item and "boundary_version" in item:
                             boundary[str(item["venue_id"])] = item["boundary_version"]
-            rec = {"kind": e["kind"], "status": status, "ms": ms, "bytes": len(payload),
-                   "error_code": _error_code(payload) if status >= 400 else None}
+            rec = {
+                "kind": e["kind"],
+                "status": status,
+                "ms": ms,
+                "bytes": len(payload),
+                "error_code": _error_code(payload) if status >= 400 else None,
+            }
             if e["kind"] == "quiet_nearby_cache" and status == 200:
                 data = _json(payload)
                 rec["availability"] = data.get("availability")
                 rec["alternatives"] = len(data.get("alternatives", []))
                 rec["origin_crowd_known"] = data.get("origin_crowd") is not None
+                # Sprint 4.5 DEF-06: the object is always present; usable means it carries a current level.
+                origin = data.get("origin_crowd") or {}
+                rec["origin_crowd_usable"] = (
+                    origin.get("status") in ("observed", "estimated") and origin.get("level") is not None
+                )
             if e["kind"] in ("crowd_conditions", "typical_week") and status == 200:
                 data = _json(payload)
                 items = [i for i in data.get("items", []) if isinstance(i, dict)]
@@ -444,13 +545,31 @@ def run_replay(plan: dict, accounts: dict[str, str], base: str, args) -> dict:
             with lock:
                 records.append(rec)
 
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        list(pool.map(run_user, plan["users"]))
+    if not simulated:
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            list(pool.map(run_user, plan["users"]))
+    else:
+        # Sprint 4.5 simulated clock: every event runs at its own planned instant, in global time order, so the
+        # daily and monthly BestTime windows, live freshness, cooldowns and presence expiry see simulated time.
+        base_dt = datetime.fromisoformat(plan["clock_base_utc"].replace("Z", "+00:00"))
+        ordered = sorted(
+            ((float(e["t"]), u["label"], e) for u in plan["users"] for e in u["events"]), key=lambda x: x[0]
+        )
+        current = None
+        for t, label, e in ordered:
+            when = base_dt + timedelta(seconds=t)
+            if current != when:
+                set_clock(base, when)
+                current = when
+            sim["now"] = when
+            run_user({"label": label, "events": [e]})
+        sim["now"] = None
+        set_clock(base, datetime.now(UTC))  # back to real time before the caller's next step
     return {"records": records, "contributors": sorted(contributors)}
 
 
 def _floor_300(iso: str) -> str:
-    t = datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    t = datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
     return t.replace(minute=t.minute - t.minute % 5, second=0).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -466,7 +585,9 @@ def aggregate(records: list[dict], contributors: list[str]) -> dict:
             "count": len(rows),
             "status_histogram": dict(Counter(str(r["status"]) for r in rows)),
             "success_rate": round(len(ok) / len(rows), 4) if rows else None,
-            "p50_ms": _percentile(lat, 50), "p95_ms": _percentile(lat, 95), "p99_ms": _percentile(lat, 99),
+            "p50_ms": _percentile(lat, 50),
+            "p95_ms": _percentile(lat, 95),
+            "p99_ms": _percentile(lat, 99),
             "mean_response_bytes": round(sum(r.get("bytes", 0) for r in rows) / len(rows), 1) if rows else None,
             "error_codes": dict(Counter(r["error_code"] for r in rows if r.get("error_code"))),
         }
@@ -476,8 +597,9 @@ def aggregate(records: list[dict], contributors: list[str]) -> dict:
     status_mix = Counter(str(s) for r in cond for s in r.get("statuses", []) if r.get("status") == 200)
     reason_mix = Counter(s for r in cond for s in r.get("reasons", []) if r.get("status") == 200)
     fresh = Counter(f for r in cond for f in r.get("freshness", []) if r.get("status") == 200 and f)
-    presence_status = Counter(str(r.get("presence_status") or f"http_{r.get('status')}") for r in records
-                              if r["kind"].startswith("presence"))
+    presence_status = Counter(
+        str(r.get("presence_status") or f"http_{r.get('status')}") for r in records if r["kind"].startswith("presence")
+    )
     cells = by_kind.get("geofence_cell", [])
     qn_success = sum(1 for r in qn if r.get("availability") == "available" and r.get("alternatives", 0) > 0)
     qn_availability = dict(Counter(str(r.get("availability")) for r in qn))
@@ -489,15 +611,23 @@ def aggregate(records: list[dict], contributors: list[str]) -> dict:
         "quiet_nearby_requests": len(by_kind.get("quiet_nearby_cache", [])),
         "quiet_nearby_recommendation_success_rate": round(qn_success / len(qn), 4) if qn else None,
         "quiet_nearby_fallback_rate": round(sum(1 for r in qn if r.get("availability") != "available") / len(qn), 4)
-        if qn else None,
+        if qn
+        else None,
         "quiet_nearby_availability_histogram": qn_availability,
         "quiet_nearby_mean_alternatives": round(sum(qn_alternatives) / len(qn_alternatives), 2) if qn else None,
         "quiet_nearby_origin_crowd_known_share": round(sum(1 for r in qn if r.get("origin_crowd_known")) / len(qn), 4)
-        if qn else None,
+        if qn
+        else None,
+        "quiet_nearby_origin_usable_evidence_share": round(
+            sum(1 for r in qn if r.get("origin_crowd_usable")) / len(qn), 4
+        )
+        if qn
+        else None,
         "geofence_cell_requests": len(cells),
         "geofence_cell_304": sum(1 for r in cells if r.get("status") == 304),
         "geofence_cell_http_cache_hit_rate": round(sum(1 for r in cells if r.get("status") == 304) / len(cells), 4)
-        if cells else None,
+        if cells
+        else None,
         "presence_submissions_sent": sum(1 for r in records if r["kind"].startswith("presence")),
         "presence_skipped_no_boundary": sum(1 for r in records if r.get("status") == "skipped_no_boundary"),
         "presence_status_histogram": dict(presence_status),
@@ -543,24 +673,27 @@ def cmd_run(args) -> int:
     wall = round(time.time() - started, 2)
     usage_after = fetch_usage(base, admin_token)
     metrics = aggregate(result["records"], result["contributors"])
-    metrics.update({
-        "contributor_labels": result["contributors"],
-        "profile": plan["profile"], "days": plan["days"], "seed": plan["seed"],
-        "plan_summary": plan["summary"],
-        "wall_seconds": wall,
-        "workers": args.workers,
-        "provider_mode": args.provider_mode,
-        "base_url_host": urllib.parse.urlsplit(base).hostname,
-        "provider_usage_delta": numeric_delta(usage_before, usage_after) if usage_before is not None else None,
-        "db_write_delta": db_delta(args.db_snapshot_before, args.db_snapshot_after),
-        "limitations": [
-            "compressed replay: hour-based rate limits and time-based cache TTLs are not reproduced",
-            "provider_usage_delta is the mock provider ledger only when the API runs with the mock provider",
-        ],
-    })
+    metrics.update(
+        {
+            "contributor_labels": result["contributors"],
+            "profile": plan["profile"],
+            "days": plan["days"],
+            "seed": plan["seed"],
+            "plan_summary": plan["summary"],
+            "wall_seconds": wall,
+            "workers": args.workers,
+            "provider_mode": args.provider_mode,
+            "base_url_host": urllib.parse.urlsplit(base).hostname,
+            "provider_usage_delta": numeric_delta(usage_before, usage_after) if usage_before is not None else None,
+            "db_write_delta": db_delta(args.db_snapshot_before, args.db_snapshot_after),
+            "limitations": [
+                "compressed replay: hour-based rate limits and time-based cache TTLs are not reproduced",
+                "provider_usage_delta is the mock provider ledger only when the API runs with the mock provider",
+            ],
+        }
+    )
     Path(args.out).write_text(json.dumps(metrics, indent=1, sort_keys=True), encoding="utf-8")
-    print(json.dumps({"requests": metrics["application_requests"], "wall_seconds": wall,
-                      "out": str(args.out)}))
+    print(json.dumps({"requests": metrics["application_requests"], "wall_seconds": wall, "out": str(args.out)}))
     return 0
 
 
@@ -574,8 +707,9 @@ def cmd_cleanup(args) -> int:
         status, _, _, _ = send(base, "POST", f"{API}/me/delete", None, {"confirm": "DELETE"}, a["token"])
         per_label[a["label"]] = status
         statuses[str(status)] += 1
-    Path(args.out).write_text(json.dumps({"deleted_status": dict(statuses), "per_label": per_label}, indent=1),
-                              encoding="utf-8")
+    Path(args.out).write_text(
+        json.dumps({"deleted_status": dict(statuses), "per_label": per_label}, indent=1), encoding="utf-8"
+    )
     print(json.dumps({"accounts": len(accounts), "status": dict(statuses), "out": str(args.out)}))
     return 0
 
@@ -600,6 +734,16 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--provider-mode", default="", help="must be 'mock'")
     r.add_argument("--allow-non-local", action="store_true")
     r.add_argument("--workers", type=int, default=4)
+    r.add_argument(
+        "--simulated-clock",
+        action="store_true",
+        help="sequential replay on a controlled harness clock (Sprint 4.5 clock fix); harness server only",
+    )
+    r.add_argument(
+        "--spread-sources",
+        action="store_true",
+        help="send each synthetic user from its own X-Forwarded-For address (needs a trusted loopback proxy, E-06)",
+    )
     r.add_argument("--db-snapshot-before")
     r.add_argument("--db-snapshot-after")
     r.add_argument("--out", help="metrics JSON, outside the repository (required unless --dry-run)")

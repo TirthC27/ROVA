@@ -6,11 +6,15 @@ Every billable call goes through `reserve()` first:
    serialized (they are rare: only cache misses reach this point).
 2. It sums today's and this month's usage per bucket: completed rows count their charged credits; open and unknown
    rows count their reservation (conservative).
-3. If the reservation would exceed any daily / monthly / combined limit it raises `BudgetExceeded` and nothing is
+3. If it is not known what an earlier paid call for the same venue cost it raises `Unresolved` (see `held()`).
+4. If the reservation would exceed any daily / monthly / combined limit it raises `BudgetExceeded` and nothing is
    sent upstream. Otherwise it inserts a `reserved` row and commits before the HTTP call starts.
 
-After the call `complete()` records the estimated charge, outcome, status and duration. A reservation left open (crash,
-timeout) is closed as `unknown` and keeps counting its reserved credits (`expire_stale()`).
+After the call, and once the paid result is stored, `complete()` records the estimated charge, outcome, status and
+duration. A call whose charge is undetermined (timeout or transport error after sending, cancellation, unexpected
+exception) is recorded as `unknown`, and a reservation left open (crash, failed database write) is closed as `unknown`
+by `expire_stale()`. Both keep counting their reserved credits, and both block further paid calls for that venue until
+a person reconciles them (`resolve()`, scripts/besttime_reconcile.py).
 
 Costs (documentation 2026-12-25 + measured): new forecast by name/address 2 credits on success, 1 when BestTime
 cannot forecast (charged; server errors are not), live 1, query 1. Forecast by venue id: the pricing page says 1, the
@@ -25,7 +29,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, select, text, update
+from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -35,6 +39,7 @@ from app.domains.crowds.besttime.models import (
     BestTimeBalanceSnapshot,
     BestTimeBudgetAlert,
     BestTimeCounter,
+    BestTimeInflight,
     BestTimeUsage,
 )
 from app.domains.crowds.besttime.types import Bucket, Operation
@@ -79,6 +84,160 @@ class BudgetExceeded(Exception):
         self.scope = scope
         self.used = used
         self.limit = limit
+
+
+class Unresolved(Exception):
+    """An earlier paid call for this venue may have been charged and is not reconciled. Nothing was sent."""
+
+
+class ProviderBusy(Exception):
+    """The global number of provider calls in flight (all API processes) is at its limit. Nothing was reserved."""
+
+    def __init__(self, in_flight: int) -> None:
+        super().__init__(f"{in_flight} provider calls in flight")
+        self.in_flight = in_flight
+
+
+_EXPIRED = "reservation_expired"
+# `reserved`: no recorded outcome. `unknown`: finished or expired without knowing whether it was charged.
+_OPEN = BestTimeUsage.status.in_(("reserved", "unknown"))
+# Single-flight key prefix of each operation and the usage column it is followed by (service.py).
+_FLIGHT = {
+    "forecast_new": ("match", "destination_id"),
+    "forecast_refresh": ("week", "provider_venue_id"),
+    "live": ("live", "provider_venue_id"),
+}
+
+
+async def held(
+    session: AsyncSession, op: Operation, *, destination_id: uuid.UUID | None, provider_venue_id: str | None
+) -> bool:
+    """True when `op` must not be paid for because an earlier call for this venue is unresolved.
+
+    An open row of the same operation and an `unknown` row of any operation always hold. A `reserved` row of another
+    operation holds unless that operation is running right now (its single-flight marker is live). Read from the
+    ledger, so it survives restarts."""
+    same = []
+    if destination_id is not None:
+        same.append(BestTimeUsage.destination_id == destination_id)
+    if provider_venue_id is not None:
+        same.append(BestTimeUsage.provider_venue_id == provider_venue_id)
+    if not same:
+        return False
+    rows = (await session.scalars(select(BestTimeUsage).where(_OPEN, or_(*same)))).all()
+    if any(r.operation == op or r.status == "unknown" for r in rows):
+        return True
+    if not rows:
+        return False
+
+    def key(r: BestTimeUsage) -> str | None:
+        flight = _FLIGHT.get(r.operation)
+        return f"{flight[0]}:{getattr(r, flight[1])}" if flight else None
+
+    now = utcnow()
+    keys = {k for r in rows if (k := key(r)) is not None}
+    live = dict(
+        (
+            await session.execute(
+                select(BestTimeInflight.key, BestTimeInflight.expires_at).where(
+                    BestTimeInflight.key.in_(keys), BestTimeInflight.expires_at > now
+                )
+            )
+        ).all()
+    )
+    ttl = timedelta(seconds=flight_ttl_seconds())
+    for r in rows:
+        expires = live.get(key(r) or "")
+        # The row belongs to the call in flight only if it was reserved after that marker was taken. A stale row
+        # (crashed process, failed completion write) under a marker that a later request took still holds.
+        if expires is None or r.created_at < expires - ttl - _CLOCK_SKEW:
+            return True
+    return False
+
+
+_CLOCK_SKEW = timedelta(seconds=2)  # marker times come from the API host, created_at from the database
+
+
+def flight_ttl_seconds() -> float:
+    """Lifetime of a provider single-flight marker: longer than any call, which its own timeout bounds."""
+    return get_settings().besttime_timeout_seconds * 2 + 5
+
+
+async def held_count(session: AsyncSession, now: datetime | None = None) -> int:
+    """Calls whose charge is undetermined and no longer in flight: each one holds its venue until reconciled."""
+    now = now or utcnow()
+    cutoff = now - timedelta(seconds=flight_ttl_seconds())
+    stuck = (BestTimeUsage.status == "unknown") | (
+        (BestTimeUsage.status == "reserved") & (BestTimeUsage.created_at < cutoff)
+    )
+    return int(await session.scalar(select(func.count()).where(stuck)) or 0)
+
+
+async def held_summary(session: AsyncSession, now: datetime | None = None) -> dict:
+    """Operator view of calls whose charge is undetermined and no longer in flight (each holds its venue): count,
+    oldest age, credits at stake (reserved, still counted against every budget), per operation, and the rows."""
+    now = now or utcnow()
+    cutoff = now - timedelta(seconds=flight_ttl_seconds())
+    stuck = (BestTimeUsage.status == "unknown") | (
+        (BestTimeUsage.status == "reserved") & (BestTimeUsage.created_at < cutoff)
+    )
+    rows = (await session.scalars(select(BestTimeUsage).where(stuck).order_by(BestTimeUsage.id))).all()
+    by_op: dict[str, int] = {}
+    for r in rows:
+        by_op[r.operation] = by_op.get(r.operation, 0) + 1
+    return {
+        "held": len(rows),
+        "oldest_age_seconds": round((now - rows[0].created_at).total_seconds()) if rows else None,
+        "credits_at_stake": sum(r.reserved_credits for r in rows),
+        "by_operation": by_op,
+        "rows": [
+            {
+                "id": r.id,
+                "operation": r.operation,
+                "status": r.status,
+                "reason": r.failure_reason,
+                "reserved_credits": r.reserved_credits,
+                "created_at": r.created_at.isoformat(),
+                "age_seconds": round((now - r.created_at).total_seconds()),
+                "destination_id": str(r.destination_id) if r.destination_id else None,
+                "provider_venue_id": r.provider_venue_id,
+            }
+            for r in rows
+        ],
+    }
+
+
+async def unresolved(session: AsyncSession) -> list[BestTimeUsage]:
+    """Every call whose charge is not known, oldest first (includes calls still in flight)."""
+    return list((await session.scalars(select(BestTimeUsage).where(_OPEN).order_by(BestTimeUsage.id))).all())
+
+
+async def resolve(session: AsyncSession, usage_id: int, charged_credits: int, now: datetime | None = None) -> bool:
+    """Record what an unresolved call really cost, after checking the provider balance. This releases the venue.
+
+    False (nothing changed) when the row is not unresolved, is young enough to still be in flight, or the credits
+    are outside 0..reserved."""
+    now = now or utcnow()
+    res = await session.execute(
+        update(BestTimeUsage)
+        .where(
+            BestTimeUsage.id == usage_id,
+            _OPEN,
+            BestTimeUsage.created_at < now - STALE_RESERVATION,
+            BestTimeUsage.reserved_credits >= charged_credits,
+            charged_credits >= 0,
+        )
+        .values(
+            status="completed" if charged_credits else "failed",
+            charged_credits=charged_credits,
+            confirmed_credits=charged_credits,
+            outcome="reconciled",
+            failure_reason=None,
+            completed_at=now,
+        )
+    )
+    await session.commit()
+    return bool(res.rowcount)
 
 
 def _day_start(now: datetime) -> datetime:
@@ -165,14 +324,25 @@ async def reserve(
     provider_venue_id: str | None = None,
     country_code: str | None = None,
 ) -> int:
-    """Atomically check every limit and insert a reservation. Commits. Returns the usage row id."""
+    """Atomically check the venue hold and every limit, then insert a reservation. Commits. Returns the usage row id."""
     cost = COSTS[op]
     now = utcnow()
     await session.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": LOCK_KEY})
+    if await held(session, op, destination_id=destination_id, provider_venue_id=provider_venue_id):
+        await session.commit()
+        await count(session, op, "blocked_cooldown")
+        raise Unresolved(op)
     state = await budget_state(session, now)
+    day = state["day"][cost.bucket]
+    month = state["month"][cost.bucket]
+    protected = get_settings().besttime_quiet_nearby_protected_share
+    if protected and cost.bucket == "forecast" and trigger != "quiet_nearby":
+        # Other triggers stop at the unprotected part of the day and month; Quiet Nearby keeps the full caps.
+        day = {**day, "limit": int(day["limit"] * (1 - protected))}
+        month = {**month, "limit": int(month["limit"] * (1 - protected))}
     checks = [
-        (f"day.{cost.bucket}", state["day"][cost.bucket]),
-        (f"month.{cost.bucket}", state["month"][cost.bucket]),
+        (f"day.{cost.bucket}", day),
+        (f"month.{cost.bucket}", month),
         ("month.total", state["month"]["total"]),
     ]
     for scope, v in checks:
@@ -180,6 +350,15 @@ async def reserve(
             await session.commit()  # read-only so far; ends the transaction and releases the lock
             await count(session, op, "blocked_budget")
             raise BudgetExceeded(scope, v["used"], v["limit"])
+    in_flight = await session.scalar(
+        select(func.count()).where(
+            BestTimeUsage.status == "reserved",
+            BestTimeUsage.created_at > now - timedelta(seconds=flight_ttl_seconds()),
+        )
+    )
+    if (in_flight or 0) >= get_settings().besttime_global_max_in_flight:
+        await session.commit()  # releases the lock; nothing reserved, nothing sent
+        raise ProviderBusy(int(in_flight or 0))
     row_id = (
         await session.execute(
             insert(BestTimeUsage)
@@ -192,6 +371,7 @@ async def reserve(
                 country_code=country_code,
                 status="reserved",
                 reserved_credits=cost.reserve,
+                created_at=now,  # application clock (UTC), so budget windows follow the same time source as the check
             )
             .returning(BestTimeUsage.id)
         )
@@ -247,7 +427,7 @@ async def expire_stale(session: AsyncSession, now: datetime | None = None) -> in
         .values(
             status="unknown",
             charged_credits=BestTimeUsage.reserved_credits,
-            failure_reason="reservation_expired",
+            failure_reason=_EXPIRED,
             completed_at=now,
         )
     )

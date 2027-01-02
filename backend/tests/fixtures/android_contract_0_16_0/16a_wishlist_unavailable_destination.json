@@ -1,0 +1,45 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/wishlist",
+  "request": {
+    "path": "/api/v1/wishlist",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": null
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "items": [
+      {
+        "destination_id": "00000000-0000-4000-8000-000000000026",
+        "saved": true,
+        "updated_at": "2027-01-01T03:45:00.000000Z",
+        "destination": {
+          "id": "00000000-0000-4000-8000-000000000026",
+          "name": "TEST Closed Cove",
+          "category": "beach",
+          "category_label": "Beach",
+          "subcategory": null,
+          "boundary_type": "none",
+          "location": {
+            "lat": 14.0,
+            "lon": 75.5
+          },
+          "place": null,
+          "country_code": "IN",
+          "distance_m": null,
+          "primary_photo": null,
+          "is_hidden_gem": false,
+          "crowd": null
+        },
+        "destination_available": false
+      }
+    ],
+    "next_cursor": null,
+    "sync_token": "2027-01-01T03:50:00.000000Z"
+  }
+}

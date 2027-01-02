@@ -1,20 +1,30 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, Query, Request, Response
 from sqlalchemy import select
 
 from app.core.config import get_settings
-from app.core.deps import DB, OptionalUser, PlusUser
+from app.core.db import utcnow
+from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, OptionalUser, PlusUser
 from app.core.errors import ApiError, ErrorResponse, FieldError, not_found
 from app.core.geo import parse_bbox, validate_radius
 from app.core.ratelimit import Limit as RateLimit
 from app.core.ratelimit import client_ip, enforce
-from app.core.schemas import Availability, GeoPoint, decode_cursor, encode_cursor
+from app.core.schemas import (
+    Availability,
+    GeoPoint,
+    cursor_float,
+    cursor_int,
+    cursor_uuid,
+    decode_cursor,
+    encode_cursor,
+)
 from app.domains.billing.service import has_active_plus
-from app.domains.discovery import geofences, service
+from app.domains.discovery import geofences, publication, service
 from app.domains.discovery.models import DestinationCategory
 from app.domains.discovery.schemas import (
     DestinationBoundary,
@@ -72,6 +82,7 @@ async def _resolve_origin(session: DB, lat: float | None, lon: float | None, pla
     response_model=ExploreResponse,
     responses=E,
     operation_id="getExplore",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Explore home: Nearby Favourites and discovery around a location or place",
 )
 async def explore(
@@ -176,7 +187,13 @@ async def hidden_gems(
     lat, lon = _need_point(lat, lon)
     c = decode_cursor(cursor)
     rows = await service.nearby(
-        session, lat, lon, radius_m, limit + 1, (c["d"], c["id"]) if c else None, hidden_gems_only=True
+        session,
+        lat,
+        lon,
+        radius_m,
+        limit + 1,
+        (cursor_float(c, "d"), str(cursor_uuid(c))) if c else None,
+        hidden_gems_only=True,
     )
     return await _page(session, rows, limit)
 
@@ -238,9 +255,7 @@ async def list_destinations(
                 [FieldError(field="category", code="unknown", message=", ".join(bad))],
             )
     c = decode_cursor(cursor)
-    after = (float(c["d"]), str(c["id"])) if c and "d" in c and "id" in c else None
-    if c and after is None:
-        raise ApiError(400, "invalid_cursor", "The pagination cursor is invalid.")
+    after = (cursor_float(c, "d"), str(cursor_uuid(c))) if c else None
     if bbox is not None:
         b = parse_bbox(bbox)
         has_point = lat is not None and lon is not None
@@ -299,7 +314,8 @@ async def get_geofence_cell(
     headers = {
         # The compressed representation gets the weak form of the same validator.
         "ETag": f"W/{payload.etag}" if gzipped else payload.etag,
-        "Cache-Control": "public, max-age=86400",
+        # With the publication filter on, every reuse is revalidated, so a withdrawn venue is not served from a cache.
+        "Cache-Control": "public, no-cache" if publication.publication_filter_enabled() else "public, max-age=86400",
         "Vary": "Accept-Encoding",
     }
     if if_none_match and any(t.strip().removeprefix("W/") in (payload.etag, "*") for t in if_none_match.split(",")):
@@ -312,36 +328,70 @@ async def get_geofence_cell(
 @router.get(
     "/destinations/{destination_id}/boundary",
     response_model=DestinationBoundary,
-    responses=E,
+    responses={**E, 304: {"description": "Not modified (If-None-Match matched the current ETag)."}},
     operation_id="getDestinationBoundary",
     summary="Destination boundary geometry (GeoJSON) with classification, confidence and provenance",
 )
 async def get_destination_boundary(
     destination_id: uuid.UUID,
     session: DB,
+    response: Response,
     detail: Literal["simplified", "full"] = "simplified",
     tolerance_m: Annotated[float, Query(ge=0.5, le=1000, description="Simplification tolerance, metres")] = 5.0,
 ) -> DestinationBoundary:
     """`simplified` (default) is meant for mobile display; `full` returns the stored source geometry. A
-    `boundary.type` of `none` returns `geometry: null`: the venue is point-only and no shape is invented."""
+    `boundary.type` of `none` returns `geometry: null`: the venue is point-only and no shape is invented.
+
+    Since 0.14.0: `Cache-Control: public, max-age=3600` and a weak `ETag`; revalidate with `If-None-Match` (304).
+    Boundaries change only with a catalogue refresh and hold no personal data."""
     b = await service.destination_boundary(session, destination_id, detail, tolerance_m)
     if b is None:
         raise not_found("destination")
+    response.headers["Cache-Control"] = (
+        "public, no-cache" if publication.publication_filter_enabled() else f"public, max-age={BOUNDARY_MAX_AGE}"
+    )
     return b
 
 
 @router.get(
     "/destinations/{destination_id}",
     response_model=DestinationDetail,
-    responses=E,
+    responses={**E, 304: {"description": "Not modified (If-None-Match matched the current ETag)."}},
     operation_id="getDestination",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Destination details with photos, hours, crowd and related",
 )
-async def get_destination(destination_id: uuid.UUID, session: DB, p: OptionalUser) -> DestinationDetail:
+async def get_destination(
+    destination_id: uuid.UUID, session: DB, p: OptionalUser, response: Response
+) -> DestinationDetail:
+    """Since 0.14.0: `Cache-Control: private, max-age=N, must-revalidate` and a weak `ETag`; revalidate with
+    `If-None-Match` (304). N is at most 300 s and never beyond the earliest `valid_until` of any crowd condition in the
+    response (`no-cache` when one has already expired), so a cached copy never outlives its crowd data. `private`
+    because `in_wishlist` depends on the caller; `Vary: Authorization`."""
     d = await service.destination_detail(session, destination_id, p.user_id if p else None)
     if d is None:
         raise not_found("destination")
+    response.headers["Cache-Control"] = detail_cache_control(d)
+    response.headers["Vary"] = "Authorization"
     return d
+
+
+BOUNDARY_MAX_AGE = 3600
+
+
+def detail_cache_control(d: DestinationDetail, now: datetime | None = None) -> str:
+    if publication.publication_filter_enabled():
+        return "private, no-cache"  # revalidate every time: a withdrawn destination must not outlive the withdrawal
+    now = now or utcnow()
+    limit = float(service.DISCOVERY_MAX_AGE)
+    for c in [d.crowd, *(r.crowd for r in d.related)]:
+        if c is not None and c.valid_until is not None:
+            limit = min(limit, (c.valid_until - now).total_seconds())
+            if c.typical is not None and c.typical.valid_until is not None:
+                limit = min(limit, (c.typical.valid_until - now).total_seconds())
+    if limit < 1:
+        return "private, no-cache"
+    return f"private, max-age={int(limit)}, must-revalidate"
 
 
 @router.get(
@@ -361,8 +411,10 @@ async def search(
     cursor: str | None = None,
 ) -> SearchResponse:
     """Coordinates are optional and only used to boost nearby results; nothing is assumed without them."""
+    if "\x00" in q:  # PostgreSQL text cannot hold NUL; reject here, not as a 500 (Sprint 4.5 E-02)
+        raise ApiError(422, "validation_failed", "Search text contains an invalid character.")
     c = decode_cursor(cursor)
-    offset = int(c["o"]) if c else 0
+    offset = cursor_int(c, "o") if c else 0
     if offset > 200:
         raise ApiError(400, "invalid_cursor", "Search pagination is limited to 200 results.")
     found = await service.search(session, q, lat, lon, type, limit + 1, offset)

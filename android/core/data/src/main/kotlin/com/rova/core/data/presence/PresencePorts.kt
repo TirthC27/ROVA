@@ -40,9 +40,12 @@ internal fun interface PresencePermissions {
     fun canMonitor(): Boolean
 }
 
+/** [authorized]: `granted` and `adult_confirmed`. [generation]: the server's consent generation. */
+internal data class PresenceAuthorization(val authorized: Boolean, val generation: Int)
+
 internal fun interface PresenceAuthorizationSource {
-    /** True/false from the server (`granted` and `adult_confirmed`), null when it cannot be read now. */
-    suspend fun isAuthorized(): Boolean?
+    /** From the server, null when it cannot be read now. */
+    suspend fun current(): PresenceAuthorization?
 }
 
 /** Unique one-time jobs. There is no periodic work, alarm or push trigger. */

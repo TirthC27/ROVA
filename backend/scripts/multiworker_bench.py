@@ -48,6 +48,7 @@ import crowd_benchmark as cb  # noqa: E402
 TICK = os.sysconf("SC_CLK_TCK")
 CONDITIONS, QUIET = "/api/v1/crowds/conditions", "/api/v1/quiet-nearby"
 FAILURES: Counter[str] = Counter()  # HTTP status or transport error of every failed request
+AUTH: dict[str, str] = {}  # paid demand needs a signed-in caller; filled by sign_in()
 
 
 def pg_dsn(url: str) -> str:
@@ -138,7 +139,7 @@ async def get(c: httpx.AsyncClient, url: str, params: dict, *, delay_ms: float =
     """(response or None, seconds, SQL statements, worker pid)."""
     t0 = time.perf_counter()
     try:
-        r = await c.get(url, params=params, headers={"x-bench-delay-ms": str(delay_ms), "x-bench-id": rid})
+        r = await c.get(url, params=params, headers={**AUTH, "x-bench-delay-ms": str(delay_ms), "x-bench-id": rid})
     except httpx.HTTPError as exc:
         FAILURES[type(exc).__name__] += 1
         return None, time.perf_counter() - t0, 0, ""
@@ -265,6 +266,33 @@ async def wait_for_hour(minutes: int) -> None:
         await asyncio.sleep(left + 2)
 
 
+async def sign_in() -> None:
+    """One synthetic account on the scratch database for the whole run (its per-account limit is raised)."""
+    from app.core.db import get_sessionmaker
+    from app.core.security import issue_access_token
+    from app.domains.users.models import AuthSession, User
+
+    async with get_sessionmaker()() as session:
+        user = User(display_name="bench")
+        session.add(user)
+        await session.flush()
+        login = AuthSession(user_id=user.id)
+        session.add(login)
+        await session.commit()
+    AUTH["Authorization"] = f"Bearer {issue_access_token(user.id, login.id)[0]}"
+
+
+async def settle() -> None:
+    """Wait for provider calls that outlived their response, so that the ledger is final."""
+    conn = await asyncpg.connect(pg_dsn(os.environ[cb.TARGET_ENV]))
+    try:
+        while await conn.fetchval("select count(*) from besttime_usage where status = 'reserved'"):  # noqa: ASYNC110
+            await asyncio.sleep(0.5)
+        await asyncio.sleep(2)  # tasks that sent nothing release their markers
+    finally:
+        await conn.close()
+
+
 # --- Phases -----------------------------------------------------------------------------------------------------------
 
 
@@ -333,7 +361,7 @@ async def mixed(srv: Server, pool: list[str], clients: int, seed: int) -> dict:
     }
 
 
-async def empty_cache(srv: Server, cold: list[str], clients: int) -> dict:
+async def empty_cache(srv: Server, cold: list[str], clients: int, delay_ms: float = 300) -> dict:
     n = {1: 20, 10: 50}.get(clients, 100)
     results: list[tuple] = []
     out: dict = {}
@@ -345,7 +373,7 @@ async def empty_cache(srv: Server, cold: list[str], clients: int) -> dict:
 
     async def request(c: httpx.AsyncClient, k: int, did: str) -> None:
         rid = f"cold-{clients}-{k}"
-        results.append(await get(c, QUIET, {"destination_id": did, "fetch": "demand"}, rid=rid))
+        results.append(await get(c, QUIET, {"destination_id": did, "fetch": "demand"}, delay_ms=delay_ms, rid=rid))
 
     async def credits_by_request() -> None:
         conn = await asyncpg.connect(pg_dsn(os.environ[cb.TARGET_ENV]))
@@ -364,6 +392,7 @@ async def empty_cache(srv: Server, cold: list[str], clients: int) -> dict:
                 t0 = time.perf_counter()
                 await request(c, k, did)
                 wall += time.perf_counter() - t0
+                await settle()
                 for key, v in (await ledger()).items():
                     totals[key] += v
                 await credits_by_request()
@@ -377,6 +406,7 @@ async def empty_cache(srv: Server, cold: list[str], clients: int) -> dict:
             t0 = time.perf_counter()
             await asyncio.gather(*(loop() for _ in range(clients)))
             wall = time.perf_counter() - t0
+            await settle()
             totals = await ledger()
             await credits_by_request()
     good = [x for x in results if ok(x[0])]
@@ -412,6 +442,7 @@ async def dedup(srv: Server, target: str, origin: str) -> dict:
 
 async def run(args: argparse.Namespace) -> dict:
     v = await venues(args.seed)
+    await sign_in()
     result: dict = {
         "started_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "app_commit": subprocess.run(
@@ -430,13 +461,15 @@ async def run(args: argparse.Namespace) -> dict:
         async with server(w, args.app_dir) as srv:
             await reset()
             r["warm"] = await warm(srv, v["warm"])
-            for label, pool in (("concentrated", v["hot"]), ("dispersed", v["warm"])):
+            pools = () if args.only_empty_cache else (("concentrated", v["hot"]), ("dispersed", v["warm"]))
+            for label, pool in pools:
                 for n in args.clients:
                     r[f"mixed_{label}_{n}"] = await mixed(srv, pool, n, args.seed)
                     print(f"workers={w} mixed {label} clients={n} done", flush=True)
             for n in args.clients:
-                r[f"empty_cache_qn_{n}"] = await empty_cache(srv, v["cold"], n)
+                r[f"empty_cache_qn_{n}"] = await empty_cache(srv, v["cold"], n, args.provider_delay_ms)
                 print(f"workers={w} empty-cache clients={n} done", flush=True)
+            await settle()
             r["dedup"] = await dedup(srv, v["cold"][-1], v["cold"][-2])
             log = srv.log.read_text()
             r["server_log"] = {"tracebacks": log.count("Traceback"), "path": str(srv.log)}
@@ -461,11 +494,24 @@ def main() -> int:
     ap.add_argument("--clients", type=int, nargs="+", default=list(cb.CONCURRENCY))
     ap.add_argument("--app-dir", type=Path, default=cb.BACKEND)
     ap.add_argument("--seed", type=int, default=20261226)
+    ap.add_argument("--only-empty-cache", action="store_true", help="skip the mixed-traffic phases")
+    ap.add_argument("--provider-delay-ms", type=float, default=300, help="mock provider latency, empty-cache phases")
     args = ap.parse_args()
     args.app_dir = args.app_dir.resolve()
     setup()
     result = asyncio.run(run(args))
     Path(args.out).write_text(json.dumps(result, indent=1))
+    # Guard: the empty-cache phases exist to exercise the paid path against the mock. Zero provider calls means the
+    # requests never reached it (for example a missing sign-in), so the run is not a valid measurement.
+    silent = [
+        f"{w}/{phase}"
+        for w, r in result["runs"].items()
+        for phase, v in r.items()
+        if phase.startswith("empty_cache") and isinstance(v, dict) and not v.get("calls")
+    ]
+    if silent:
+        print(f"INVALID RUN: no provider call in {silent}", file=sys.stderr)
+        return 1
     return 0
 
 

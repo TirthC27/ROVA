@@ -2,11 +2,32 @@
 
 Stable ids: every staged venue group (primary object + merged duplicates) is resolved to an existing
 destination through `destination_osm_refs` first, then through an existing Wikidata destination
-(`wikidata=` tag), then through a nearby non-OSM destination with the same name key; only otherwise is a new
-id created. Unchanged rows (same content hash) are only stamped as seen. Rows are never deleted: venues that
+(`wikidata=` tag), then through a nearby non-OSM destination with the same name key, then through a withdrawn
+venue whose OSM object is gone; only otherwise is a new id created.
+Unchanged rows (same content hash) are only stamped as seen. Rows are never deleted: venues that
 disappear from the source are marked `inactive` (`inactive_reason = source_removed` or `merged`) after a
 complete, successful run, and only if the change is below a safety threshold. Venues an administrator
 deactivated (status inactive without a source reason) are never reactivated by an import.
+
+Withdrawal (FIX B): `inactive` without a source reason, a publication that is `unpublished` or `rejected`, or a
+review as `publication.EXCLUDED_SUITABILITY` is an editorial decision, kept on the destination id. `source_removed`
+alone is not one. So that a refresh cannot add a public copy, a hidden non-OSM record is still matched by name, and
+a venue OSM has re-created under a new object id (a node redrawn as a way) keeps its destination id.
+
+Merged venues: the import marks a venue `merged` when its OSM object now belongs to another venue. That grouping
+comes from staging's de-duplication (equal names, compatible categories, a point within 100 m or inside a polygon),
+so on its own it is not authoritative and moves no user record: the venue is then handled like a deactivation
+without a replacement (a historical summary, `destination_available: false`, footprints keep their destination).
+Users' footprints and saved places move (`reassign_merged`) only to a survivor a reviewer named: a `duplicate`
+decision in `destination_duplicate_reviews` whose primary is the survivor. Every run sweeps all merged venues in the
+transaction that marks them, so a decision recorded later, or an interrupted run, is picked up by the next run.
+
+Opening hours: OpenStreetMap values are stored without `hours_verified_at`, so they are served as `unknown` until a
+person reviews them (T07, FINDING-1006). Reviewed editorial hours keep their date.
+
+Editorial content: every write below keeps the columns of the fields named in `destinations.editorial_fields`
+(discovery/editorial.py) and keeps updating all others. A record of another source keeps its own
+(source_id, source_ref) after it is linked to an OSM object, so a re-import of that source still finds it.
 
 Load on the API during the write phase: destinations and destination_osm_refs are written in transactions of
 `ROVA_VENUE_WRITE_BATCH` staging rows with an optional pause (`ROVA_VENUE_WRITE_PAUSE_MS`) between them, and
@@ -27,10 +48,13 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.core.config import get_settings
 from app.core.models import DataSource
+from app.domains.discovery import publication
+from app.domains.discovery.editorial import keep_sql
 from app.domains.discovery.osm_ingestion import OSM_SOURCE
 from app.domains.discovery.venues.classify import name_key
 from app.domains.discovery.venues.config import Country, Rules
 from app.domains.discovery.venues.staging import DEG_M, _rows, _x, t
+from app.domains.engagement.service import reassign_destination
 from app.domains.maps.osm_regions import OSM_SOURCE as OSM_BOUNDARY_SOURCE
 
 MASS_DEACTIVATION_RATIO = 0.10
@@ -53,6 +77,48 @@ async def source_ids(conn: AsyncConnection) -> tuple[Any, Any, Any]:
         await conn.execute(insert(DataSource).values(**src).on_conflict_do_nothing())
     ids = dict((await conn.execute(select(DataSource.key, DataSource.id))).all())
     return ids[OSM_SOURCE["key"]], ids[OSM_BOUNDARY_SOURCE["key"]], ids.get("wikidata")
+
+
+async def _link_by_name(
+    conn: AsyncConnection, run: int, rules: Rules, link_kind: str, records: list[tuple], by_area: bool = False
+) -> int:
+    """Give each still unmatched group the id of a record with the same name key and a compatible category nearby.
+    A record is (id, name keys, category, lon, lat, boundary WKB or None, hidden). With `by_area`, a boundary that
+    contains the other side's point also counts as nearby. An active record wins over a hidden one."""
+    if not records:
+        return 0
+    v = t(run, "v")
+    await _x(
+        conn,
+        "CREATE TEMP TABLE IF NOT EXISTS _xsrc (id uuid, keys text[], category text, geom geometry, "
+        "area geometry, hidden boolean) ON COMMIT DROP",
+    )
+    await _x(conn, "TRUNCATE _xsrc")
+    raw = await conn.get_raw_connection()
+    await raw.driver_connection.executemany(  # type: ignore[union-attr]
+        "INSERT INTO _xsrc VALUES ($1, $2, $3, ST_SetSRID(ST_MakePoint($4, $5), 4326), ST_GeomFromWKB($6, 4326), $7)",
+        [(i, [k for k in keys if k], *rest) for i, keys, *rest in records],
+    )
+    return await _x(
+        conn,
+        f"""
+        UPDATE {v} x SET dest_id = d.id, link_kind = :kind FROM (
+          SELECT DISTINCT ON (m.sid) m.sid, m.id FROM (
+            SELECT DISTINCT ON (o.id) o.id, o.hidden, x.sid, ST_Distance(o.geom, x.rep) AS dist FROM _xsrc o
+            JOIN {v} x ON x.reject IS NULL AND x.primary_sid IS NULL AND x.dest_id IS NULL
+              AND o.keys && x.name_keys
+              AND ((ST_DWithin(o.geom, x.rep, :deg) AND ST_DWithin(geography(o.geom), geography(x.rep), :r))
+                   OR (CAST(:by_area AS boolean) AND (ST_Covers(o.area, x.rep) OR ST_Covers(x.boundary, o.geom))))
+            JOIN {t(run, "compat")} c ON c.a = o.category AND c.b = x.category
+            WHERE NOT EXISTS (SELECT 1 FROM {v} y WHERE y.dest_id = o.id)
+            ORDER BY o.id, ST_Distance(o.geom, x.rep)) m
+          ORDER BY m.sid, m.hidden, m.dist) d
+        WHERE x.sid = d.sid""",
+        kind=link_kind,
+        by_area=by_area,
+        r=rules.cross_source_radius_m,
+        deg=rules.cross_source_radius_m / DEG_M,
+    )
 
 
 async def resolve_ids(conn: AsyncConnection, run: int, rules: Rules, osm_src: Any, wd_src: Any, st: Counter) -> None:
@@ -93,40 +159,56 @@ async def resolve_ids(conn: AsyncConnection, run: int, rules: Rules, osm_src: An
               AND NOT EXISTS (SELECT 1 FROM {v} y WHERE y.dest_id = d.id)""",
             wd=wd_src,
         )
-    # (c) Nearby non-OSM destination with the same normalized name and a compatible category.
+    # (c) Nearby non-OSM destination with the same normalized name and a compatible category. Hidden ones count
+    # (drafts, withdrawn or deactivated records), except a record whose import was rolled back.
     others = await _rows(
         conn,
         """
-        SELECT id, name, category, ST_X(location::geometry), ST_Y(location::geometry) FROM destinations
-        WHERE source_id <> :osm AND osm_type IS NULL AND status = 'active'""",
+        SELECT id, name, category, ST_X(location::geometry), ST_Y(location::geometry), status <> 'active'
+        FROM destinations d
+        WHERE source_id <> :osm AND osm_type IS NULL AND (status = 'active' OR (inactive_reason IS NULL
+          AND NOT coalesce((SELECT b.status = 'rolled_back' FROM curation_changes c
+                            JOIN curation_batches b ON b.id = c.batch_id
+                            WHERE c.table_name = 'destination_publication' AND c.row_key = d.id
+                            ORDER BY c.id DESC LIMIT 1), false)))""",
         osm=osm_src,
     )
-    if others:
-        await _x(
-            conn,
-            "CREATE TEMP TABLE IF NOT EXISTS _xsrc (id uuid, key text, category text, geom geometry) ON COMMIT DROP",
-        )
-        await _x(conn, "TRUNCATE _xsrc")
-        raw = await conn.get_raw_connection()
-        await raw.driver_connection.executemany(  # type: ignore[union-attr]
-            "INSERT INTO _xsrc VALUES ($1, $2, $3, ST_SetSRID(ST_MakePoint($4, $5), 4326))",
-            [(o[0], name_key(o[1], rules.stopwords), o[2], o[3], o[4]) for o in others],
-        )
-        st["linked_cross_source"] = await _x(
-            conn,
-            f"""
-            UPDATE {v} x SET dest_id = d.id, link_kind = 'cross_source' FROM (
-              SELECT DISTINCT ON (o.id) o.id, x.sid FROM _xsrc o
-              JOIN {v} x ON x.reject IS NULL AND x.primary_sid IS NULL AND x.dest_id IS NULL
-                AND o.key = ANY(x.name_keys) AND ST_DWithin(o.geom, x.rep, :deg)
-                AND ST_DWithin(geography(o.geom), geography(x.rep), :r)
-              JOIN {t(run, "compat")} c ON c.a = o.category AND c.b = x.category
-              WHERE NOT EXISTS (SELECT 1 FROM {v} y WHERE y.dest_id = o.id)
-              ORDER BY o.id, ST_Distance(o.geom, x.rep)) d
-            WHERE x.sid = d.sid""",
-            r=rules.cross_source_radius_m,
-            deg=rules.cross_source_radius_m / DEG_M,
-        )
+    st["linked_cross_source"] = await _link_by_name(
+        conn,
+        run,
+        rules,
+        "cross_source",
+        [(i, [name_key(n, rules.stopwords)], cat, lon, lat, None, hidden) for i, n, cat, lon, lat, hidden in others],
+    )
+    # (d) A withdrawn venue none of whose OSM objects is in this extract: a new object with its name and category at
+    # the same place is the same venue. Linked as `osm_ref`, so it is written like any other known venue and stays
+    # withdrawn. A merged record has a survivor and an ordinary source removal gets a new id: neither is matched.
+    withdrawn = await _rows(
+        conn,
+        f"""
+        SELECT d.id, d.name, d.alt_names, d.category, ST_X(d.location::geometry), ST_Y(d.location::geometry),
+          ST_AsBinary(d.boundary::geometry)
+        FROM destinations d LEFT JOIN destination_publication p ON p.destination_id = d.id
+        WHERE d.osm_type IS NOT NULL AND d.inactive_reason IS DISTINCT FROM 'merged'
+          AND ((d.status = 'inactive' AND d.inactive_reason IS NULL) OR p.status = ANY(:statuses)
+               OR p.visitor_suitability = ANY(:suitability))
+          AND NOT EXISTS (SELECT 1 FROM destination_osm_refs r
+                          JOIN {v} x ON x.osm_type = r.osm_type AND x.osm_id = r.osm_id AND {live}
+                          WHERE r.destination_id = d.id)""",
+        statuses=[publication.PublicationStatus.UNPUBLISHED.value, publication.PublicationStatus.REJECTED.value],
+        suitability=[s.value for s in publication.EXCLUDED_SUITABILITY],
+    )
+    st["linked_withdrawn"] = await _link_by_name(
+        conn,
+        run,
+        rules,
+        "osm_ref",
+        [
+            (i, [name_key(n, rules.stopwords) for n in [name, *(alt or [])]], cat, lon, lat, area, True)
+            for i, name, alt, cat, lon, lat, area in withdrawn
+        ],
+        by_area=True,
+    )
     st["linked_wikidata"] = int((await _rows(conn, f"SELECT count(*) FROM {v} WHERE link_kind = 'wikidata'"))[0][0])
     await _x(
         conn,
@@ -209,7 +291,7 @@ def _select(run: int, osm_src: Any, bsrc: Any, lo: int, hi: int) -> str:
           '{osm_src}'::uuid, x.osm_type || '/' || x.osm_id,
           'https://www.openstreetmap.org/' || x.osm_type || '/' || x.osm_id,
           x.hours, CASE WHEN x.hours IS NOT NULL THEN '{osm_src}'::uuid END,
-          CASE WHEN x.hours IS NOT NULL THEN now() END,
+          NULL::timestamptz, -- hours_verified_at: nobody reviewed imported hours (T07, FINDING-1006)
           CASE WHEN x.category IN ('beach','nature_reserve') THEN 400 ELSE 200 END, 'active',
           x.osm_type, x.osm_id, x.version, x.subcategory, x.alt_names,
           x.localized, x.region, x.locality, x.website, x.hours_raw, geography(x.boundary), x.b_type, x.b_conf,
@@ -247,6 +329,17 @@ async def write_destinations(
     )
     await conn.commit()
     reactivate = "CASE WHEN d.status = 'inactive' AND d.inactive_reason IS NULL THEN 'inactive' ELSE 'active' END"
+
+    def hours(column: str) -> str:  # only hours with no source or an OSM source follow OSM; editorial ones stay
+        incoming = (
+            f"CASE WHEN d.hours_source_id IS NULL OR d.hours_source_id = excluded.source_id "
+            f"THEN excluded.{column} ELSE d.{column} END"
+        )
+        return keep_sql(column, incoming)
+
+    def same_source(column: str) -> str:
+        return f"CASE WHEN d.source_id = excluded.source_id THEN excluded.{column} ELSE d.{column} END"
+
     for start in range(lo, hi, batch):
         end = start + batch
         await _begin_write(conn)
@@ -265,20 +358,21 @@ async def write_destinations(
             f"""
             WITH up AS (
               INSERT INTO destinations AS d ({COLUMNS}) {_select(run, osm_src, bsrc, start, end)}
-              ON CONFLICT (id) DO UPDATE SET name = excluded.name, category = excluded.category,
-                location = excluded.location, country_code = excluded.country_code,
-                timezone = coalesce(excluded.timezone, d.timezone),
-                place_id = excluded.place_id, source_ref = excluded.source_ref, source_url = excluded.source_url,
-                opening_hours = CASE WHEN d.hours_source_id IS NULL OR d.hours_source_id = excluded.source_id
-                                     THEN excluded.opening_hours ELSE d.opening_hours END,
-                hours_source_id = CASE WHEN d.hours_source_id IS NULL OR d.hours_source_id = excluded.source_id
-                                       THEN excluded.hours_source_id ELSE d.hours_source_id END,
-                hours_verified_at = CASE WHEN d.hours_source_id IS NULL OR d.hours_source_id = excluded.source_id
-                                         THEN excluded.hours_verified_at ELSE d.hours_verified_at END,
+              ON CONFLICT (id) DO UPDATE SET name = {keep_sql("name", "excluded.name")},
+                category = {keep_sql("category", "excluded.category")},
+                location = {keep_sql("location", "excluded.location")}, country_code = excluded.country_code,
+                timezone = {keep_sql("timezone", "coalesce(excluded.timezone, d.timezone)")},
+                place_id = excluded.place_id, source_ref = {same_source("source_ref")},
+                source_url = {same_source("source_url")},
+                opening_hours = {hours("opening_hours")},
+                hours_source_id = {hours("hours_source_id")},
+                hours_verified_at = {hours("hours_verified_at")},
                 status = {reactivate}, osm_type = excluded.osm_type, osm_id = excluded.osm_id,
                 osm_version = excluded.osm_version, subcategory = excluded.subcategory,
-                alt_names = excluded.alt_names, localized_names = excluded.localized_names,
-                admin_region = excluded.admin_region, locality = excluded.locality, website = excluded.website,
+                alt_names = {keep_sql("alt_names", "excluded.alt_names")},
+                localized_names = excluded.localized_names,
+                admin_region = {keep_sql("admin_region", "excluded.admin_region")},
+                locality = {keep_sql("locality", "excluded.locality")}, website = excluded.website,
                 opening_hours_raw = excluded.opening_hours_raw, boundary = excluded.boundary,
                 boundary_type = excluded.boundary_type, boundary_confidence = excluded.boundary_confidence,
                 boundary_source_ref = excluded.boundary_source_ref, boundary_flags = excluded.boundary_flags,
@@ -287,7 +381,8 @@ async def write_destinations(
                     md5(coalesce(ST_AsBinary(excluded.boundary), '')) THEN d.boundary_updated_at ELSE now() END,
                 source_updated_at = excluded.source_updated_at, last_synced_at = now(),
                 last_import_run_id = excluded.last_import_run_id, content_hash = excluded.content_hash,
-                inactive_reason = NULL, crowd_contribution_eligible = excluded.crowd_contribution_eligible,
+                inactive_reason = NULL, crowd_contribution_eligible =
+                  {keep_sql("crowd_contribution_eligible", "excluded.crowd_contribution_eligible")},
                 updated_at = now()
               WHERE d.content_hash IS DISTINCT FROM excluded.content_hash
               RETURNING (xmax = 0) AS inserted,
@@ -304,27 +399,36 @@ async def write_destinations(
             await heartbeat()
         await _pause()
     # Linked Wikidata / cross-source destinations: add OSM identity and geometry, keep their own content.
+    # Hours are filled only where nobody else owns them: an empty value with a non-OSM source was cleared on purpose.
+    fill_hours = (
+        "d.opening_hours IS NULL AND x.hours IS NOT NULL AND "
+        f"(d.hours_source_id IS NULL OR d.hours_source_id = '{osm_src}'::uuid)"
+    )
+
+    def filled(column: str, value: str) -> str:
+        return keep_sql(column, f"CASE WHEN {fill_hours} THEN {value} ELSE d.{column} END")
+
     await _begin_write(conn)
     st["enriched_existing"] = await _x(
         conn,
         f"""
         UPDATE destinations d SET osm_type = x.osm_type, osm_id = x.osm_id, osm_version = x.version,
-          subcategory = coalesce(d.subcategory, x.subcategory), alt_names = x.alt_names,
-          localized_names = x.localized, admin_region = x.region, locality = x.locality,
-          timezone = coalesce(x.tz, d.timezone),
+          subcategory = coalesce(d.subcategory, x.subcategory),
+          alt_names = {keep_sql("alt_names", "x.alt_names")}, localized_names = x.localized,
+          admin_region = {keep_sql("admin_region", "x.region")}, locality = {keep_sql("locality", "x.locality")},
+          timezone = {keep_sql("timezone", "coalesce(x.tz, d.timezone)")},
           website = coalesce(d.website, x.website), opening_hours_raw = x.hours_raw,
-          opening_hours = coalesce(d.opening_hours, x.hours),
-          hours_source_id = CASE WHEN d.opening_hours IS NULL AND x.hours IS NOT NULL THEN '{osm_src}'::uuid
-                                 ELSE d.hours_source_id END,
-          hours_verified_at = CASE WHEN d.opening_hours IS NULL AND x.hours IS NOT NULL THEN now()
-                                   ELSE d.hours_verified_at END,
+          opening_hours = {filled("opening_hours", "x.hours")},
+          hours_source_id = {filled("hours_source_id", f"'{osm_src}'::uuid")},
+          hours_verified_at = {filled("hours_verified_at", "NULL::timestamptz")},
           boundary = geography(x.boundary), boundary_type = x.b_type, boundary_confidence = x.b_conf,
           boundary_source_ref = x.b_ref, boundary_flags = nullif(x.flags, '{{}}'), boundary_area_m2 = x.area_m2,
           boundary_updated_at = CASE WHEN d.content_hash IS DISTINCT FROM x.content_hash THEN now()
                                      ELSE d.boundary_updated_at END,
           source_updated_at = x.ts, last_synced_at = now(), last_import_run_id = {int(run)},
           content_hash = x.content_hash,
-          crowd_contribution_eligible = d.crowd_contribution_eligible AND NOT x.sensitive
+          crowd_contribution_eligible =
+            {keep_sql("crowd_contribution_eligible", "d.crowd_contribution_eligible AND NOT x.sensitive")}
         FROM {v} x WHERE d.id = x.dest_id AND x.reject IS NULL AND x.primary_sid IS NULL
           AND x.link_kind IN ('wikidata','cross_source')""",
     )
@@ -343,6 +447,39 @@ async def write_destinations(
         )
         await conn.commit()
         await _pause()
+
+
+async def reassign_merged(conn: AsyncConnection, st: Counter) -> None:
+    """Move users' footprints and saved places from venues marked `merged` to the survivor a reviewer named: the
+    primary of a reviewed `duplicate` decision on the pair (review.decide_duplicate), followed through later reviewed
+    merges to an active venue. Which venue the import's de-duplication folded the OSM object into
+    (`destination_osm_refs`) does not count, since that rests on names and distance. No decision, more than one
+    decision naming different survivors, a loop, or no active venue at the end: nothing moves. Idempotent; the caller
+    commits."""
+    pairs = await _rows(
+        conn,
+        """
+        WITH RECURSIVE decided AS (
+          SELECT d.id AS from_id, r.primary_destination_id AS to_id
+          FROM destinations d JOIN destination_duplicate_reviews r ON d.id IN (r.destination_a, r.destination_b)
+          WHERE d.status = 'inactive' AND d.inactive_reason = 'merged' AND r.state = 'duplicate'
+            AND r.reviewed_at IS NOT NULL AND r.primary_destination_id IS NOT NULL
+            AND r.primary_destination_id <> d.id),
+        edge AS (
+          SELECT from_id, (array_agg(to_id))[1] AS to_id FROM decided
+          GROUP BY from_id HAVING count(DISTINCT to_id) = 1),
+        link AS (
+          SELECT from_id AS merged_id, to_id AS next_id, ARRAY[from_id] AS seen FROM edge
+          UNION ALL
+          SELECT l.merged_id, e.to_id, l.seen || e.from_id
+          FROM link l JOIN edge e ON e.from_id = l.next_id
+          WHERE e.to_id <> ALL (l.seen || e.from_id))
+        SELECT l.merged_id, l.next_id FROM link l JOIN destinations s ON s.id = l.next_id AND s.status = 'active'
+        ORDER BY l.merged_id""",
+    )
+    for merged_id, survivor_id in pairs:
+        await reassign_destination(conn, merged_id, survivor_id)
+    st["merged_with_survivor"] = len(pairs)
 
 
 async def deactivate_missing(
@@ -370,6 +507,8 @@ async def deactivate_missing(
     limit = max(MASS_DEACTIVATION_MIN, int(MASS_DEACTIVATION_RATIO * max(seen, 1)))
     if missing > limit and not allow_mass:
         st["deactivation_skipped_over_threshold"] = missing
+        await reassign_merged(conn, st)  # venues merged earlier, including by this run's superseded step
+        await conn.commit()
         return
     await _begin_write(conn)
     st["deactivated_merged"] = await _x(
@@ -386,4 +525,5 @@ async def deactivate_missing(
         WHERE {scope}""",
         **params,
     )
+    await reassign_merged(conn, st)  # same transaction as the 'merged' marks above
     await conn.commit()

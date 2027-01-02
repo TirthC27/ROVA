@@ -16,6 +16,7 @@ from app.core.ratelimit import Limit, by_ip
 from app.core.schemas import ApiModel
 from app.domains.auth import service
 from app.domains.auth.schemas import SignInResponse
+from app.domains.users import eligibility, lifecycle
 from app.domains.users.models import AuthIdentity
 from app.domains.users.service import build_me
 
@@ -93,7 +94,11 @@ async def demo_sign_in(body: DemoSignInRequest, session: DB) -> SignInResponse:
     )
     if user_id is None:
         raise not_found("demo account (run the demo seed command)")
+    await lifecycle.ensure_can_sign_in(session, user_id)
     tokens = await service.create_session(session, user_id, f"demo:{body.account}")
     me = await build_me(session, user_id)
+    registration_required = await eligibility.confirmed(session, user_id) is None
     await session.commit()
-    return SignInResponse(**tokens.model_dump(), is_new_user=False, user=me)
+    return SignInResponse(
+        **tokens.model_dump(), is_new_user=False, user=me, registration_required=registration_required
+    )

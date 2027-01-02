@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/auth/registration",
+  "request": {
+    "path": "/api/v1/auth/registration",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": null
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "registration_required": false,
+    "eligibility_confirmed_at": "2027-01-01T02:55:00.000000Z",
+    "terms_version_accepted": "test-terms-v1",
+    "terms_accepted_at": "2027-01-01T02:55:00.000000Z"
+  }
+}

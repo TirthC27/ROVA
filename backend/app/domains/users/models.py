@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     LargeBinary,
     String,
     UniqueConstraint,
@@ -38,7 +39,8 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
     __table_args__ = (
-        CheckConstraint("status in ('active','suspended')", name="status"),
+        # Values and meaning: app/domains/users/lifecycle.py.
+        CheckConstraint("status in ('active','suspended','pending_deletion','deleting')", name="status"),
         CheckConstraint("market is null or market in ('IN','INTL')", name="market"),
     )
 
@@ -78,6 +80,8 @@ class UserConsent(Base):
     policy_version: Mapped[str] = mapped_column(String(32))
     # `location` row only: the user's own 18+ declaration, required for venue presence contribution.
     age_confirmed: Mapped[bool | None] = mapped_column(Boolean)
+    # `location` row only: moves on each withdrawal. Presence events made under an earlier value are rejected.
+    generation: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
@@ -137,3 +141,35 @@ class UsedIdToken(Base):
 
 
 Index("ix_auth_sessions_active", AuthSession.user_id, postgresql_where=AuthSession.revoked_at.is_(None))
+
+
+class AccountEligibility(Base):
+    """The user's confirmed 18+ eligibility, from a self-declared date of birth that is not stored. No row = not yet
+    confirmed (accounts older than this check). This is not age or identity verification."""
+
+    __tablename__ = "account_eligibility"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    confirmed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    minimum_age: Mapped[int] = mapped_column(Integer)
+    reference_time_zone: Mapped[str] = mapped_column(String(64))  # whose calendar date the age was computed on
+
+
+class PolicyRecord(Base):
+    """What the user was shown, or accepted, by a deliberate registration action: Terms are `accepted`, the Privacy
+    Policy is only `presented`. Never written for an account that did not perform that action."""
+
+    __tablename__ = "policy_records"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    document: Mapped[str] = mapped_column(String(16), primary_key=True)
+    version: Mapped[str] = mapped_column(String(32), primary_key=True)
+    action: Mapped[str] = mapped_column(String(16))
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    flow: Mapped[str] = mapped_column(String(32))
+    mechanism: Mapped[str] = mapped_column(String(32))
+    policy_url: Mapped[str] = mapped_column(String(500))
+    __table_args__ = (
+        CheckConstraint(
+            "(document = 'terms' and action = 'accepted') or (document = 'privacy' and action = 'presented')",
+            name="document_action",
+        ),
+    )

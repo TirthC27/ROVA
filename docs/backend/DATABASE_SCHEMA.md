@@ -63,8 +63,12 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 
 | Table | Key columns | Constraints / notes |
 |---|---|---|
-| `users` | id, display_name, status (active/suspended), market (IN/INTL display hint), onboarding_completed_at | No email/password stored here |
-| `auth_identities` | user_id, provider (`google` only), subject, email, email_verified | `UNIQUE(provider, subject)` prevents duplicate accounts on concurrent first sign-in |
+| `users` | id, display_name, status (active/suspended/pending_deletion/deleting), market (IN/INTL display hint), onboarding_completed_at | No email/password stored here |
+| `auth_identities` | user_id, provider (`google` only), subject, email, email_verified | `UNIQUE(provider, subject)` prevents duplicate accounts; sign-ins of one subject are also serialised by a transaction advisory lock, so concurrent first sign-ins all succeed |
+| `account_eligibility` | user_id PK, confirmed_at, minimum_age, reference_time_zone | Migration 0019. Self-declared 18+ result; the date of birth is not stored. No row = unresolved (older accounts) |
+| `policy_records` | (user_id, document, version) PK, action, recorded_at, flow, mechanism, policy_url | Migration 0019. `terms`/`accepted`, `privacy`/`presented`; written only by the registration action, never backfilled |
+| `account_deletions` | user_id PK (no FK: tombstone), requested_at, deadline_at, previous_status, completed_at, attempts, last_error | Migration 0020. One row per scheduled deletion. Restoring an older backup rewinds this table, so permanent deletions are also written to `ROVA_LOCAL_STORAGE_DIR/deletion-ledger/`; `reconcile` replays them (ENVIRONMENT_SETUP.md, "Deleted accounts after a restore") |
+| `referral_attributions.source` | manual / install / null | Migration 0021. Client-reported; null for earlier rows |
 | `auth_sessions` | user_id, device_label, revoked_at, revoke_reason | Partial index on active sessions |
 | `refresh_tokens` | session_id, token_hash (SHA-256, unique), expires_at, used_at | Raw tokens never stored. `used_at` set on rotation; reuse => session revoked |
 | `used_id_tokens` | token_hash (PK), expires_at | One-time Google ID token use; purged after expiry |
@@ -93,7 +97,7 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 
 | Table | Key columns | Constraints / notes |
 |---|---|---|
-| `sensitive.crowd_observations` | destination_id, window_start, contributor_hash (HMAC of user id + day), accuracy_m, received_at | **No coordinates, no user id.** `UNIQUE(destination_id, window_start, contributor_hash)` = dedupe. Purged after 48 h |
+| `sensitive.crowd_observations` | destination_id, window_start, contributor_hash (HMAC of user id + day), accuracy_m, observed_at (latest fix time in the window, so a delayed fix cannot replace a newer one), received_at | **No coordinates, no user id.** `UNIQUE(destination_id, window_start, contributor_hash)` = dedupe. Purged after 48 h |
 | `crowd_source_readings` | source_id, destination_id, observed_at, valid_until, visitor_count, capacity, level | Authorized sources only; `CHECK` count or level present |
 | `crowd_aggregates` | destination_id, window_start, window_minutes, contributor_count (NULL if < k), suppressed, level | `CHECK suppressed = (contributor_count IS NULL)`; kept 400 days |
 | `crowd_conditions` | destination_id PK, status, level, basis, confidence, estimated_visitors, reason, as_of, valid_until | `CHECK (status='unavailable') = (level IS NULL)`; `CHECK estimated_visitors only when observed` |
@@ -154,19 +158,31 @@ audit_events (append-only) ;  idempotency_keys ;  service_api_keys ;  jobs
 | `idempotency_keys` | `UNIQUE(scope, key)`; purged after 48 h |
 | `service_api_keys` | SHA-256 hashed keys, scopes, optional bound data source |
 | `jobs` | Durable queue; `UNIQUE(dedupe_key)` |
+| `destinations` index `ix_destinations_name_trgm_gist` | Migration 0017 (ADR-B042). GiST `gist_trgm_ops(siglen=32)` on `lower(name) || ' '`, built concurrently; used only by the KNN search query |
+| `besttime_venues.week_hours` | Migration 0016 (ADR-B037). `smallint[168]`, written only by trigger `besttime_venues_week_hours` from `week` via `besttime_week_hours(jsonb)`: index weekday x 24 + local hour, NULL unknown, -1 closed. `week` is the source of truth |
+| `trigger_counters` | Migration 0015 (ADR-B036). Fixed-window counts of paid-provider triggers per account and per address. PK `(subject_hash, window_start)`; `subject_hash` is an HMAC, never a raw id or address; deleted by hourly housekeeping after `expires_at` |
+
+### Consent audit records (`audit_events`, `location_authorization.updated`)
+
+* **Necessity.** Each change of location authorization writes one audit row: the account, `granted`, the disclosure version and the number of presence observations purged. It records that consent changed and when. It is kept for accountability of consent changes. It is not used for any product feature.
+* **Content.** The row holds the account UUID (`actor_id`, `target_id`), a request id and the three details above. It holds no name, e-mail, token, coordinates or venue. The table is append-only by trigger, so rows cannot be edited or deleted in place.
+* **Access.** No application route reads `audit_events`. Only database operators with the maintenance role can query it. Writes come only from the audit helper (`app/core/audit.py`).
+* **Retention now.** Indefinite, because nothing removes these rows. **Not approved for release.** The founder decision is that they must not be kept indefinitely. A bounded retention period and its purge procedure need an explicit approval. This is a release gate (Sprint 4.5 final, DEF-11).
+* **Account deletion.** Deletion removes the user row and the consent records. The audit rows stay, and they keep the account UUID, which no longer resolves to a user. The deletion audit row (`account.deleted`) behaves the same way.
 
 ## Deletion and retention
 
 | Data | Rule |
 |---|---|
-| Account deletion (`POST /me/delete`) | Hard delete of `users` row; cascades identities, sessions, tokens, preferences, consents, roles, wishlist, footprints (+reactions), Local Awareness posts/votes/flags, alerts, notifications, push tokens, entitlements, creator records, referrals, points ledger (append-only trigger bypassed only inside this transaction via `SET LOCAL rova.ledger_maintenance`) |
-| Kept after deletion | `purchases`/`billing_events` with `user_id = NULL` (financial records); `audit_events` row recording the deletion (UUID only); `support_requests` with `user_id = NULL` |
+| Account deletion (`POST /me/delete`) | Deactivated at once (`users.status = pending_deletion`, sessions and push tokens revoked, location withdrawn, content hidden). Restorable for 30 days. Then the `account_cleanup` job hard-deletes the `users` row, which cascades identities, sessions, tokens, preferences, consents, eligibility and policy records, roles, wishlist, footprints (+reactions), Local Awareness posts/votes/flags, alerts, notifications, push tokens, entitlements, creator records, referrals and points ledger (append-only trigger bypassed only inside this transaction via `SET LOCAL rova.ledger_maintenance`); support requests and idempotency keys are deleted in the same transaction; photo files by job `media_file_delete` |
+| Kept after deletion | `purchases`/`billing_events` with `user_id = NULL` (financial records); `account_deletions` tombstone (account UUID and timestamps); `audit_events` rows, keyed by the account UUID, including `location_authorization.updated` (every consent change) |
 | Crowd observations | 48 h (`ROVA_CROWD_OBSERVATION_RETENTION_HOURS`), hourly purge job |
 | Crowd aggregates | 400 days (seasonal models) |
 | Idempotency keys | 48 h |
 | Used ID tokens | Until token expiry |
 | Refresh tokens | 7 days after expiry |
 | Succeeded jobs | 7 days |
+| Trigger counters | Until the end of their window (1 h per address, 1 day per account), then the next hourly housekeeping run |
 | Local Awareness posts | Hidden from feeds after `valid_until` (30 days); deleted with the account |
 
 ## Error codes raised by the database

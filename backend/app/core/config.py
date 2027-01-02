@@ -8,10 +8,11 @@ pretending to succeed.
 from __future__ import annotations
 
 import uuid
+from datetime import date
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Csv = Annotated[list[str], NoDecode]
@@ -30,7 +31,25 @@ class Settings(BaseSettings):
     # --- Database / cache -------------------------------------------------------------------
     database_url: str = "postgresql+asyncpg://rova:rova@localhost:5432/rova"
     db_pool_size: int = 10
+    # Bounds on a stalled database (Sprint 4.5 E-04). Above the longest legitimate statement, below the Android timeout.
+    db_statement_timeout_ms: int = Field(default=20_000, ge=1_000, le=60_000)
+    db_command_timeout_seconds: float = Field(default=25.0, ge=2.0, le=60.0)
     db_max_overflow: int = 10
+    # P0-4. A request that cannot get a pooled connection within this time answers 503 `service_busy` instead of
+    # queueing until the client gives up (SQLAlchemy's default is 30 s, the Android read timeout).
+    db_pool_timeout_seconds: float = Field(default=10.0, ge=1.0, le=30.0)
+    # Server-side safety net: PostgreSQL ends a session that stays idle inside a transaction this long, so a leaked
+    # transaction cannot pin a connection, its locks and old row versions forever. 0 disables. Longer than any
+    # legitimate pause inside a transaction (the slowest external call made inside one is bounded by its 60 s timeout).
+    db_idle_in_transaction_timeout_ms: int = Field(default=90_000, ge=0, le=3_600_000)
+    # Process-local snapshot of destination categories and data sources (app/core/refcache.py). 0 disables it.
+    reference_cache_seconds: float = Field(default=60.0, ge=0.0, le=3600.0)
+    # Process-local cache of search rankings (ids and similarity, location-independent). 0 disables it.
+    search_cache_seconds: float = Field(default=600.0, ge=0.0, le=3600.0)
+    # Observability (docs/backend/OBSERVABILITY.md): one `metrics` log line per process per interval (0 disables), and
+    # statements at or above slow_query_ms are counted and logged (text only, at most 10 lines a minute; 0 disables).
+    metrics_interval_seconds: float = Field(default=60.0, ge=0.0, le=3600.0)
+    slow_query_ms: float = Field(default=250.0, ge=0.0)
     redis_url: str | None = None  # Optional: shared rate limiting across instances.
 
     # --- CORS (Android does not need CORS; keep closed by default) ------------------------------
@@ -46,6 +65,38 @@ class Settings(BaseSettings):
     google_oauth_client_ids: Csv = Field(default_factory=list)
     google_jwks_url: str = "https://www.googleapis.com/oauth2/v3/certs"
     google_issuers: Csv = Field(default_factory=lambda: ["https://accounts.google.com", "accounts.google.com"])
+
+    # --- Terms and Privacy shown next to account creation (app/domains/users/policies.py) ---------
+    # Owner-approved published documents and their version ids. URL and version of both are required before a live
+    # server can create accounts; demo mode has DEMO version ids. Effective dates are YYYY-MM-DD.
+    terms_url: str | None = None
+    terms_version: str | None = Field(default=None, max_length=32)
+    terms_effective_date: date | None = None
+    privacy_url: str | None = None
+    privacy_version: str | None = Field(default=None, max_length=32)
+    privacy_effective_date: date | None = None
+
+    @field_validator(
+        "terms_url",
+        "terms_version",
+        "terms_effective_date",
+        "privacy_url",
+        "privacy_version",
+        "privacy_effective_date",
+        mode="before",
+    )
+    @classmethod
+    def _policy_value(cls, v: object, info: ValidationInfo) -> object:
+        if isinstance(v, str):
+            v = v.strip()
+            if not v:
+                return None
+            name = f"ROVA_{(info.field_name or '').upper()}"
+            if v.lower().startswith("pending"):
+                raise ValueError(f"{name} is a placeholder, not an approved policy value")
+            if name.endswith("_URL") and not v.startswith("https://"):
+                raise ValueError(f"{name} must be an https:// URL")
+        return v
 
     # --- Offline entitlement proof (Ed25519, PEM) ---------------------------------------------
     entitlement_signing_key_pem: SecretStr = SecretStr("")
@@ -110,6 +161,12 @@ class Settings(BaseSettings):
     besttime_base_url: str = "https://besttime.app/api/v1"
     besttime_timeout_seconds: float = Field(default=40.0, ge=2.0, le=60.0)  # new forecasts measured up to 19 s
     besttime_max_concurrency: int = Field(default=4, ge=1, le=16)  # upstream calls in flight per process
+    # Upstream calls in flight across all API and worker processes, enforced under the ledger lock (batch 2). The
+    # per-process limit above still applies; with N processes the effective cap is min(this, N x per-process).
+    besttime_global_max_in_flight: int = Field(default=8, ge=1, le=64)
+    # Hourly hold report: ERROR (alert) instead of WARNING at this many unreconciled holds or this oldest age.
+    besttime_hold_alert_count: int = Field(default=3, ge=1)
+    besttime_hold_alert_age_hours: int = Field(default=24, ge=1)
     besttime_live_enabled: bool = True  # live entitlement verified on the current account 2026-12-25
     # Typical week: refresh only when requested and older than this (hot venues: the shorter interval).
     besttime_typical_refresh_days: int = Field(default=14, ge=1, le=60)
@@ -129,19 +186,31 @@ class Settings(BaseSettings):
     besttime_forecast_daily_limit: int = Field(default=50, ge=0)
     besttime_forecast_monthly_limit: int = Field(default=100, ge=0)
     besttime_query_daily_limit: int = Field(default=50, ge=0)
+    # Share of the daily forecast cap kept for Quiet Nearby (0 = shared budget, the default). Other triggers
+    # use only the rest. Global daily, monthly and per-operation limits are unchanged. Off in production (Sprint 4.5).
+    besttime_quiet_nearby_protected_share: float = Field(default=0.0, ge=0.0, le=0.9)
     besttime_query_monthly_limit: int = Field(default=100, ge=0)
     besttime_total_monthly_limit: int = Field(default=200, ge=0)
     # Abuse protection for requests that may trigger a billable call (cache hits are not limited by these).
-    besttime_user_daily_triggers: int = Field(default=30, ge=1)
+    besttime_user_daily_triggers: int = Field(default=12, ge=1)
     besttime_ip_hourly_triggers: int = Field(default=30, ge=1)
     # Founder cap 2026-12-26: <= 12 credits per uncached Quiet Nearby request = origin (3) + 3 alternatives x 3.
     besttime_quiet_nearby_max_enrichments: int = Field(default=3, ge=0, le=3)
     besttime_circuit_failure_threshold: int = Field(default=5, ge=1)
     besttime_circuit_open_seconds: int = Field(default=300, ge=10, le=3600)
     besttime_singleflight_wait_seconds: float = Field(default=25.0, ge=1.0, le=60.0)
+    # End-to-end budget for a Quiet Nearby request that may fetch provider data. After it the request answers from
+    # the cache and no further provider call starts. Android gives up reading after 30 s.
+    quiet_nearby_deadline_seconds: float = Field(default=18.0, ge=0.5, le=25.0)
     # Proactive refresh is OFF (Sprint 2 decision). The optional plan polls only the N most relevant open hours.
     besttime_proactive_live_enabled: bool = False
     besttime_proactive_hours_per_day: int = Field(default=8, ge=1, le=24)
+
+    # --- Curated launch catalogue (T03) ------------------------------------------------------
+    # Off (default): every active destination is public, as before. On: public reads serve only destinations whose
+    # destination_publication.status is 'published' (app/domains/discovery/publication.py). Not for production until
+    # the curated launch catalogue is ready.
+    publication_filter_enabled: bool = False
 
     # --- Community --------------------------------------------------------------------------
     community_min_cohort: int = 3
@@ -151,6 +220,8 @@ class Settings(BaseSettings):
     creator_capacity: int = 100
     referral_window_days: int = 14
     creator_trip_threshold: int = 2500
+    # Origin of shareable referral links (<origin>/r/<code>). The website and Android App Links must serve this path.
+    referral_link_base_url: str = Field(default="https://its-rova.app", pattern=r"^https://[^\s?#]+$")
 
     # --- Destination ingestion (owner must approve the source first; BLOCKERS.md B-08) ---------------
     wikidata_ingestion_enabled: bool = False
@@ -183,6 +254,7 @@ class Settings(BaseSettings):
 
     # --- User photo uploads ------------------------------------------------------------------------
     media_max_bytes: int = 10 * 1024 * 1024
+    api_max_body_bytes: int = Field(default=1024 * 1024, ge=4096, le=64 * 1024 * 1024)  # JSON routes (E-03)
     media_max_dimension: int = 2048
     media_daily_limit: int = 20
     # Uploads stay private to the uploader until a moderator approves them. Demo sets this to true.
@@ -224,6 +296,10 @@ class Settings(BaseSettings):
             raise ValueError("ROVA_MODE=demo is not allowed when ROVA_ENVIRONMENT=production")
         if self.mode == "live" and (self.location_disclosure_version or "").upper().startswith("DEMO"):
             raise ValueError("A DEMO location disclosure version cannot be used in live mode")
+        if self.mode == "live" and any(
+            (v or "").upper().startswith("DEMO") for v in (self.terms_version, self.privacy_version)
+        ):
+            raise ValueError("A DEMO Terms or Privacy version cannot be used in live mode")
         if (self.s3_region or "").strip().lower() == "auto" and not (self.s3_endpoint_url or "").strip():
             # Region "auto" is Cloudflare R2; without an endpoint the AWS fallback host would be bogus.
             raise ValueError(
@@ -256,6 +332,10 @@ class Settings(BaseSettings):
 
         need("auth", bool(self.google_oauth_client_ids), "ROVA_GOOGLE_OAUTH_CLIENT_IDS")
         need("auth", len(self.jwt_signing_key.get_secret_value()) >= 32, "ROVA_JWT_SIGNING_KEY")
+        for document in ("terms", "privacy"):
+            for field in ("url", "version", "effective_date"):
+                if not (self.is_demo and field != "effective_date"):
+                    need("auth", bool(getattr(self, f"{document}_{field}")), f"ROVA_{document}_{field}".upper())
         need(
             "entitlements",
             bool(self.entitlement_signing_key_pem.get_secret_value()),

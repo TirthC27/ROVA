@@ -17,14 +17,16 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.db import utcnow
-from app.core.deps import DB, CurrentUser, OptionalUser
+from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, CurrentUser, OptionalUser
 from app.core.errors import ApiError, ErrorResponse, forbidden, not_found
 from app.core.geo import distance_m, lat_expr, lon_expr, point, snap, within_radius
 from app.core.idempotency import run_idempotent
 from app.core.ratelimit import Limit, enforce
 from app.core.schemas import GeoPoint, decode_cursor, encode_cursor
 from app.domains.billing.service import has_active_plus
+from app.domains.discovery import publication
 from app.domains.discovery.models import (
+    Destination,
     LocalAwarenessCategory,
     LocalAwarenessFlag,
     LocalAwarenessReport,
@@ -44,6 +46,8 @@ from app.domains.discovery.schemas import (
 from app.domains.discovery.schemas import LocalAwarenessCategory as CategoryOut
 from app.domains.discovery.service import freshness
 from app.domains.media import service as media
+from app.domains.users.deletion import is_leaving
+from app.domains.users.lifecycle import DELETION_STATES
 from app.domains.users.models import User
 from app.domains.users.service import has_consent
 
@@ -84,6 +88,21 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
         if place_ids
         else {}
     )
+    linked = [r[0].destination_id for r in rows if r[0].destination_id]
+    merged: set[uuid.UUID] = set()  # the post keeps its own place and location, but this link cannot be opened
+    if linked:
+        merged = set(
+            await session.scalars(
+                select(Destination.id).where(
+                    Destination.id.in_(linked),
+                    Destination.status == "inactive",
+                    Destination.inactive_reason == "merged",
+                )
+            )
+        )
+    visible = None  # None: no filtering of the destination links
+    if publication.publication_filter_enabled():
+        visible = await publication.eligible_ids(session, linked)
     out = []
     for rep, lat, lon, name in rows:
         pl = places.get(rep.place_id) if rep.place_id else None
@@ -101,7 +120,9 @@ async def _items(session: DB, rows: list, viewer: uuid.UUID | None) -> list[Loca
                 )
                 if pl
                 else None,
-                destination_id=rep.destination_id,
+                destination_id=rep.destination_id
+                if rep.destination_id not in merged and (visible is None or rep.destination_id in visible)
+                else None,
                 sticker_id=rep.sticker_id,
                 photo_url=media.photo_url(photos.get(rep.photo_upload_id), viewer),
                 author=LocalAwarenessAuthor(display_name=name),
@@ -129,6 +150,7 @@ def _select():  # noqa: ANN202
     response_model=LocalAwarenessFeed,
     responses=E,
     operation_id="getLocalAwareness",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="Local Awareness feed for a place or area, newest first",
 )
 async def feed(
@@ -157,6 +179,7 @@ async def feed(
         raise ApiError(422, "unknown_category", "Unknown Local Awareness category.")
     now = utcnow()
     q = _select().where(LocalAwarenessReport.status == "published", LocalAwarenessReport.valid_until > now)
+    q = q.where(User.status.not_in(DELETION_STATES))  # hidden while the author's account is being deleted
     if place_id:
         place = (
             await session.execute(
@@ -237,13 +260,19 @@ async def create(
     The device fix is used only for verification and is not stored. Limit: 10 posts per user per day."""
 
     async def handler() -> tuple[int, LocalAwarenessItem]:
-        if not await has_consent(session, p.user_id, "community_sharing"):
+        if not await has_consent(session, p.user_id, "community_sharing", lock=True):
             raise forbidden("consent_required", "Community sharing consent is required to post.")
         await enforce(Limit("la_post", 10, 86_400), str(p.user_id))
         if not await session.get(LocalAwarenessCategory, body.category):
             raise ApiError(422, "unknown_category", "Unknown category.")
         if body.place_id and not await session.get(Place, body.place_id):
             raise not_found("place")
+        if (
+            body.destination_id
+            and publication.publication_filter_enabled()
+            and not await publication.is_eligible(session, body.destination_id)
+        ):
+            raise not_found("destination")
         d = await session.scalar(select(distance_m(point(body.lat, body.lon), body.current_lat, body.current_lon)))
         if d is None or d - min(body.current_accuracy_m, 500) > MAX_VERIFY_DISTANCE_M:
             raise ApiError(422, "location_not_verified", "You need to be near the place you are reporting on to post.")
@@ -282,7 +311,7 @@ async def create(
 
 async def _get_visible(session: DB, report_id: uuid.UUID) -> LocalAwarenessReport:
     rep = await session.get(LocalAwarenessReport, report_id, with_for_update=True)
-    if rep is None or rep.status != "published":
+    if rep is None or rep.status != "published" or await is_leaving(session, rep.author_user_id):
         raise not_found("report")
     return rep
 
@@ -368,9 +397,11 @@ async def flag(report_id: uuid.UUID, body: FlagRequest, p: CurrentUser, session:
     "/{report_id}", status_code=204, responses=E, operation_id="deleteLocalAwarenessReport", summary="Delete my own tip"
 )
 async def remove(report_id: uuid.UUID, p: CurrentUser, session: DB) -> Response:
-    rep = await session.get(LocalAwarenessReport, report_id)
+    rep = await session.get(LocalAwarenessReport, report_id, with_for_update=True)
     if rep is None or rep.author_user_id != p.user_id:
         raise not_found("report")  # same response for others' reports: no existence oracle
+    photo = await media.discard(session, rep.photo_upload_id, post_id=rep.id)
     await session.delete(rep)
     await session.commit()
+    media.remove_file(photo)
     return Response(status_code=204)

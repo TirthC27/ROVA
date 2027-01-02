@@ -67,6 +67,11 @@ class LocationAuthorization(ApiModel):
         description="The user declared being 18 or older under the accepted disclosure. Venue presence "
         "contribution (POST /crowds/presence) requires status `granted` and this flag.",
     )
+    consent_generation: int = Field(
+        default=1,
+        description="Moves forward on each withdrawal (and on withdrawal of the 18+ declaration). Stamp every "
+        "presence event with the value read when the observation was made; see POST /crowds/presence.",
+    )
 
 
 class LocationAuthorizationUpdate(ApiModel):

@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,8 +14,12 @@ from app.core.errors import unauthorized
 from app.core.security import issue_access_token, new_opaque_token, sha256
 from app.domains.auth.google import GoogleIdentity
 from app.domains.auth.schemas import TokenPair
+from app.domains.users.lifecycle import access_error
 from app.domains.users.models import AuthIdentity, AuthSession, RefreshToken, UsedIdToken, User
 from app.domains.users.service import ensure_preferences
+
+# First key of the two-int advisory lock space (see also users/location.py).
+_SIGN_IN_LOCK_NS = 0x524F5649
 
 
 async def consume_id_token(session: AsyncSession, id_token: str, expires_at: int) -> None:
@@ -32,22 +36,30 @@ async def consume_id_token(session: AsyncSession, id_token: str, expires_at: int
 
 
 async def upsert_google_user(session: AsyncSession, ident: GoogleIdentity) -> tuple[uuid.UUID, bool]:
-    identity = await session.scalar(
-        select(AuthIdentity)
-        .where(AuthIdentity.provider == "google", AuthIdentity.subject == ident.subject)
-        .with_for_update()
+    """The account of this Google subject, created if there is none. The caller commits.
+
+    One sign-in per subject at a time, until commit or rollback: a concurrent one waits, then finds the committed
+    account, or creates it itself if the first was refused. Rows are locked user first, then identity, which is the
+    order restoration and permanent cleanup use."""
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(CAST(:ns AS integer), hashtext(:subject))"),
+        {"ns": _SIGN_IN_LOCK_NS, "subject": ident.subject},
     )
-    now = utcnow()
-    if identity is not None:
-        identity.last_login_at = now
+    this_subject = (AuthIdentity.provider == "google", AuthIdentity.subject == ident.subject)
+    user_id = await session.scalar(select(AuthIdentity.user_id).where(*this_subject))
+    # Waits for a restoration or cleanup of the account. No row afterwards means cleanup removed it (and, by
+    # cascade, the identity).
+    if user_id is not None and await session.scalar(
+        select(User.id).where(User.id == user_id).with_for_update(read=True)
+    ):
+        identity = (await session.scalars(select(AuthIdentity).where(*this_subject))).one()
+        identity.last_login_at = utcnow()
         identity.email = ident.email
         identity.email_verified = ident.email_verified
-        return identity.user_id, False
+        return user_id, False
     user = User()
     session.add(user)
     await session.flush()
-    # Concurrent first sign-ins race on uq_identity_provider_subject; the loser gets an IntegrityError (500 ->
-    # client retries) rather than a duplicate account.
     session.add(
         AuthIdentity(
             user_id=user.id,
@@ -55,7 +67,7 @@ async def upsert_google_user(session: AsyncSession, ident: GoogleIdentity) -> tu
             subject=ident.subject,
             email=ident.email,
             email_verified=ident.email_verified,
-            last_login_at=now,
+            last_login_at=utcnow(),
         )
     )
     await session.flush()
@@ -109,8 +121,8 @@ async def rotate_refresh(session: AsyncSession, refresh_token: str, request_id: 
     if rt.expires_at <= now:
         raise invalid
     user_status = await session.scalar(select(User.status).where(User.id == sess.user_id))
-    if user_status != "active":
-        raise unauthorized("account_suspended", "This account is suspended.")
+    if (error := access_error(user_status)) is not None:
+        raise unauthorized(error.code, error.message)
     rt.used_at = now
     sess.last_used_at = now
     access, access_exp = issue_access_token(sess.user_id, sess.id)

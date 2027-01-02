@@ -3,7 +3,7 @@
 Shared file. Kiro Cloud maintains **Backend**; Kiro Local maintains **Android**. Only verified facts are
 recorded here: "implemented and tested" means automated tests executed against real PostgreSQL/PostGIS.
 
-_Last backend update: 2026-12-26, branch `backend/sprint3-geofencing-heartbeat`. Sprint 3 is technically complete; release gates stay open (see the Sprint 3 section). Contract **0.9.0** (Sprint 3, frozen; see INTEGRATION_MATRIX.md). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
+_Last backend update: 2026-12-26, branch `backend/sprint3-geofencing-heartbeat`. Sprint 3 is technically complete; release gates stay open (see the Sprint 3 section). Contract **0.12.0** (Sprint 4.5 DEF-04; see INTEGRATION_MATRIX.md; 0.9.0 was the Sprint 3 freeze). Sprint 1 closure: docs/backend/venues/SPRINT1_CLOSURE.md._
 
 > Owner instruction: test through the **demo** environment and demo APK only. No live-mode testing or production
 > deployment until explicitly authorised. PR #1 stays a draft.
@@ -77,7 +77,7 @@ Owner-requested sprint after the 2026-12-17 scope freeze. Implemented and tested
 OpenStreetMap pipeline for every country (YAML rules and country registry), Type A/B/C boundaries with geometry
 validation, conservative deduplication with stable ids, admin attribution, incremental refreshes, coverage and
 cost reporting; `GET /destinations?bbox=` and `GET /destinations/{id}/boundary` (contract **0.5.0**, additive).
-Real imports of all 14 target countries into the development database: 1,184,844 venues. Tests: 186 passed;
+Real imports of all 14 target countries into the development database: 1,184,844 venues at the Sprint 1 import. The Sprint 4.5 check (A1) counted 1,199,311 active venues. Tests: 186 passed;
 the 4 `test_reward_catalogue.py` failures predate the sprint. Details: docs/backend/venues/SPRINT1_REPORT.md.
 Live database untouched.
 
@@ -256,7 +256,7 @@ Full report: `docs/backend/crowd-intelligence/SPRINT4_REPORT.md`. PR #8 merged `
 | Android states and fetch boundaries | Implemented and integrated. 833 Android unit tests pass; debug APKs build. No emulator, device or visual check |
 | Cost model, Scenarios A, B, C | Simulated. Output `cost_projection_sprint4.json`; results `COST_RESULTS_SPRINT4.md`; policy §14.4 and §16.5 |
 | Benchmarks | Measured with a mock provider in the sandbox: `BENCHMARK_RESULTS.md`. Multi-client targets missed from 10 clients in one process |
-| Backend tests | Full suite: 518 passed, 0 failed, 2 skipped, 2 deselected (CI at `7947ffa` and `4162975`; 512 at Stage F, `7d6176d`). Sprint 4 regressions: 26 tests |
+| Backend tests | Full suite: 518 passed, 0 failed, 2 skipped, 2 deselected (CI at `7947ffa` and `4162975`; 512 at Stage F, `7d6176d`). Sprint 4 regressions: 31 tests in `tests/test_sprint4_regressions.py` (31 collected at Sprint 4.5; 26 was an earlier count) |
 | BestTime calls during Sprint 4 | Zero. Mocks and synthetic responses only |
 | Decision S4-D1 | Approved by the founder on 2026-12-27 (ADR-B034, `docs/ARCHITECTURE_DECISIONS.md`; SPRINT4_REPORT §18). The frozen Quiet Nearby slot rule stays. Costs more than Sprint 2 in 14 of 16 simulated rows |
 | Release gates | Unchanged and open (B-35 to B-38; BLOCKERS.md, Sprint 4 section). Sprint 4 closes none |

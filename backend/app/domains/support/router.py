@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import EmailStr, Field
 
 from app.core.config import get_settings
-from app.core.deps import DB, OptionalUser
+from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, OptionalUser
 from app.core.errors import ErrorResponse
 from app.core.idempotency import run_idempotent
 from app.core.ratelimit import Limit, by_ip, client_ip, enforce
@@ -58,6 +58,7 @@ async def contact() -> ContactInfo:
     response_model=SupportCreated,
     responses=E,
     operation_id="createSupportRequest",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     dependencies=[Depends(by_ip(Limit("support_ip", 10, 3600)))],
 )
 async def create(

@@ -1,0 +1,146 @@
+{
+ "batch": 2,
+ "branch": "backend/account-lifecycle-batch2",
+ "base": "e1aefb7178e1d9a3058f17f9b9717245e7855cb0",
+ "contract": {
+  "version": "0.15.0",
+  "sha256": "43860176a2752dec9adc40bea80171c770dc3cbb0891d091424620eb996beb4b"
+ },
+ "migration_head": "0021",
+ "verified_commit": "c00e48b67091b7c561e33f1e77c12236b03d3ee8",
+ "full_suite": {
+  "commit": "c00e48b",
+  "discovered": 923,
+  "passed": 916,
+  "failed": 0,
+  "skipped": 5,
+  "deselected": 2,
+  "baseline_e1aefb7": "744 passed, 0 failed, 5 skipped, 2 deselected (751 collected)",
+  "skipped_reason": "5 need ROVA_CATALOGUE_DATABASE_URL (private catalogue not restored); 2 deselected are perf and live"
+ },
+ "other_checks": "c00e48b: -m perf 1 passed; ruff check and format --check clean; export_openapi --check and gen_api_docs --check up to date; alembic heads/up/down/up/check pass (single head 0021); media concurrency 17, consent/presence 69, paid-provider 81 passed; zero paid-provider calls",
+ "review": {
+  "round": 1,
+  "verdict": "APPROVED",
+  "high": 0,
+  "medium": 0,
+  "low": [
+   "R1-1 Android contract test everyRequestSchemaRoundTripsThroughItsDto fails on the root anyOf of ApplicationCreate: now stated in the Android handoff (acceptance test 8); contract unchanged",
+   "R1-2 this file understated the full-suite evidence: fixed here"
+  ],
+  "correction_rounds": 0
+ },
+ "findings": [
+  {
+   "id": "FINDING-7000",
+   "original_problem": "Published Terms require recorded Terms acceptance and an 18+ confirmation at account creation; app and API have neither",
+   "actual_change": "DOB-based 18+ check (date not stored), Terms acceptance and Privacy presentation records, server-supplied versions",
+   "commits": [
+    "a40cddf",
+    "d81faef"
+   ],
+   "verification_evidence": "tests/test_batch2_registration.py, tests/test_batch2_cross_feature.py on PostgreSQL; VERIFICATION.md round 1 at c00e48b",
+   "tests_executed": "full suite at c00e48b (916 passed, 0 failed, 5 skipped, 2 deselected), including tests/test_batch2_registration.py, tests/test_batch2_cross_feature.py",
+   "remaining_dependency": "Android registration UI; reconcile published Terms (no checkbox/18+ confirmation control)",
+   "status": "BACKEND_IMPLEMENTED_AWAITING_ANDROID"
+  },
+  {
+   "id": "FINDING-503",
+   "original_problem": "Consents are recorded against a placeholder policy version 'pending-b13'",
+   "actual_change": "Terms/Privacy version configuration and GET /auth/policies; placeholders rejected there",
+   "commits": [
+    "a40cddf"
+   ],
+   "verification_evidence": "tests/test_batch2_registration.py; VERIFICATION.md round 1 at c00e48b",
+   "tests_executed": "full suite at c00e48b (916 passed, 0 failed, 5 skipped, 2 deselected), including tests/test_batch2_registration.py",
+   "remaining_dependency": "Approved text and versions; versioned optional-consent text; Android change (the consent API still accepts any version)",
+   "status": "PARTIAL"
+  },
+  {
+   "id": "FINDING-500",
+   "original_problem": "A manually chosen area can never be cleared, so device location is never used again",
+   "actual_change": "No backend change; sign-out invalidation verified and handoff written",
+   "commits": [
+    "a40cddf"
+   ],
+   "verification_evidence": "tests/test_batch2_registration.py, tests/test_batch2_cross_feature.py; VERIFICATION.md round 1 at c00e48b",
+   "tests_executed": "full suite at c00e48b (916 passed, 0 failed, 5 skipped, 2 deselected), including tests/test_batch2_registration.py, tests/test_batch2_cross_feature.py",
+   "remaining_dependency": "Android",
+   "status": "OPEN_ANDROID"
+  },
+  {
+   "id": "FINDING-7003",
+   "original_problem": "Creator form requires both Instagram and X although contract and backend accept either",
+   "actual_change": "Per-platform validation, blank-as-absent, PATCH for pending applications, OpenAPI cross-field rule",
+   "commits": [
+    "1c50610"
+   ],
+   "verification_evidence": "tests/test_batch2_creator_handles.py; VERIFICATION.md round 1 at c00e48b",
+   "tests_executed": "full suite at c00e48b (916 passed, 0 failed, 5 skipped, 2 deselected), including tests/test_batch2_creator_handles.py",
+   "remaining_dependency": "Android form validation fix and device check",
+   "status": "BACKEND_IMPLEMENTED_AWAITING_ANDROID"
+  },
+  {
+   "id": "FINDING-2002",
+   "original_problem": "New users cannot enter a referral code, so verified referrals are impossible",
+   "actual_change": "Manual and install codes at registration and afterwards, source recorded, random codes, referral_link",
+   "commits": [
+    "44fa605",
+    "d81faef"
+   ],
+   "verification_evidence": "tests/test_batch2_referrals.py, tests/test_batch2_cross_feature.py; VERIFICATION.md round 1 at c00e48b",
+   "tests_executed": "full suite at c00e48b (916 passed, 0 failed, 5 skipped, 2 deselected), including tests/test_batch2_referrals.py, tests/test_batch2_cross_feature.py",
+   "remaining_dependency": "Android entry UI, App Link, Install Referrer; website /r/ path and assetlinks; end-to-end check",
+   "status": "BACKEND_IMPLEMENTED_AWAITING_ANDROID"
+  },
+  {
+   "id": "FINDING-1501",
+   "original_problem": "Photos stay publicly downloadable after their footprint or tip is deleted or sharing consent is revoked",
+   "actual_change": "Batch 1 protections preserved; photos of an account pending deletion are not served to others",
+   "commits": [
+    "14f8a47",
+    "f6fba6e"
+   ],
+   "verification_evidence": "tests/test_batch2_deletion.py, tests/test_batch2_cross_feature.py, tests/test_batch1_media.py; VERIFICATION.md round 1 at c00e48b",
+   "tests_executed": "full suite at c00e48b (916 passed, 0 failed, 5 skipped, 2 deselected), including tests/test_batch2_deletion.py, tests/test_batch2_cross_feature.py, tests/test_batch1_media.py",
+   "remaining_dependency": "Android authenticated image requests (Batch 1 handoff)",
+   "status": "BACKEND_IMPLEMENTED_AWAITING_ANDROID"
+  },
+  {
+   "id": "FINDING-4501",
+   "original_problem": "Every build declares ACCESS_BACKGROUND_LOCATION while the Play declaration and disclosure approval are open",
+   "actual_change": "None. Registration grants no location permission; deletion withdraws authorization",
+   "commits": [],
+   "verification_evidence": "tests/test_batch2_cross_feature.py; VERIFICATION.md round 1 at c00e48b",
+   "tests_executed": "full suite at c00e48b (916 passed, 0 failed, 5 skipped, 2 deselected), including tests/test_batch2_cross_feature.py",
+   "remaining_dependency": "Android manifest and Play declaration",
+   "status": "OPEN_ANDROID"
+  },
+  {
+   "id": "FINDING-509",
+   "original_problem": "Live build configuration is empty; without it no user can get past sign-in",
+   "actual_change": "No change to the build configuration. Backend additionally needs Terms/Privacy settings, listed in diagnostics",
+   "commits": [
+    "a40cddf"
+   ],
+   "verification_evidence": "tests/test_batch2_registration.py; VERIFICATION.md round 1 at c00e48b",
+   "tests_executed": "full suite at c00e48b (916 passed, 0 failed, 5 skipped, 2 deselected), including tests/test_batch2_registration.py",
+   "remaining_dependency": "Owner configuration values; Android build configuration",
+   "status": "OPEN"
+  },
+  {
+   "id": "BATCH2-DELETION",
+   "original_problem": "POST /me/delete hard-deleted at once with no recovery (product decision, no register id)",
+   "actual_change": "Immediate deactivation, 30-day explicit restore, permanent cleanup job, deletion ledger",
+   "commits": [
+    "14f8a47",
+    "f6fba6e",
+    "d81faef"
+   ],
+   "verification_evidence": "tests/test_batch2_deletion.py, tests/test_batch2_cross_feature.py (synthetic data, controlled clock); VERIFICATION.md round 1 at c00e48b",
+   "tests_executed": "full suite at c00e48b (916 passed, 0 failed, 5 skipped, 2 deselected), including tests/test_batch2_deletion.py, tests/test_batch2_cross_feature.py",
+   "remaining_dependency": "Android flow, website deletion entry, ledger export and restore procedure, provider-side deletion, published policy",
+   "status": "BACKEND_IMPLEMENTED_AWAITING_ANDROID"
+  }
+ ]
+}

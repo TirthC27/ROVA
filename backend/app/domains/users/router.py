@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Request
@@ -10,7 +11,7 @@ from app.core.db import utcnow
 from app.core.deps import DB, CurrentUser
 from app.core.errors import ErrorResponse
 from app.core.schemas import ApiModel
-from app.domains.users import location, service
+from app.domains.users import deletion, eligibility, lifecycle, location, service
 from app.domains.users.models import User
 from app.domains.users.schemas import (
     ConsentPurpose,
@@ -39,7 +40,7 @@ async def get_me(p: CurrentUser, session: DB) -> Me:
 @router.patch(
     "",
     response_model=Me,
-    responses=E,
+    responses={**E, 403: {"model": ErrorResponse}},
     operation_id="updateMe",
     summary="Update display name / mark onboarding complete",
 )
@@ -48,6 +49,7 @@ async def update_me(body: MeUpdate, p: CurrentUser, session: DB) -> Me:
     if body.display_name is not None:
         values["display_name"] = body.display_name
     if body.onboarding_completed:
+        await eligibility.require_confirmed(session, p.user_id)
         values["onboarding_completed_at"] = utcnow()
     if values:
         await session.execute(update(User).where(User.id == p.user_id).values(**values))
@@ -114,7 +116,15 @@ async def export_data(p: CurrentUser, session: DB) -> DataExport:
 
 
 class DeleteAccountResult(ApiModel):
-    deleted: Literal[True]
+    deleted: Literal[True] = Field(
+        description="The request was accepted and the account is deactivated. Personal data is permanently deleted "
+        "after `recovery_deadline`, not before."
+    )
+    status: Literal["pending_deletion"]
+    requested_at: datetime
+    recovery_deadline: datetime = Field(
+        description="30 days after `requested_at`. Restore before this instant with POST /auth/account/restore."
+    )
     subscription_notice: str | None = Field(
         description="Set when a Google Play subscription is still renewing; it must be cancelled in Google Play."
     )
@@ -125,18 +135,29 @@ class DeleteAccountResult(ApiModel):
     response_model=DeleteAccountResult,
     responses=E,
     operation_id="deleteAccount",
-    summary="Permanently delete my account and personal data",
+    summary="Deactivate my account and schedule its permanent deletion",
 )
 async def delete_account(
     body: DeleteAccountRequest, p: CurrentUser, session: DB, request: Request
 ) -> DeleteAccountResult:
-    renewing = await service.delete_account(session, p.user_id, getattr(request.state, "request_id", None))
+    """Takes effect at once: every session of the account ends, its content is hidden, location authorization is
+    withdrawn and push stops. The account can be restored for 30 days with POST /auth/account/restore."""
+    renewing = await service.subscription_renewing(session, p.user_id)
+    record = await deletion.request_deletion(session, p.user_id, getattr(request.state, "request_id", None))
     notice = (
         "Your Google Play subscription is still active. Cancel it in Google Play to stop future charges."
         if renewing
         else None
     )
-    return DeleteAccountResult(deleted=True, subscription_notice=notice)
+    out = DeleteAccountResult(
+        deleted=True,
+        status="pending_deletion",
+        requested_at=record.requested_at,
+        recovery_deadline=record.deadline_at,
+        subscription_notice=notice,
+    )
+    await session.commit()
+    return out
 
 
 @router.get(
@@ -165,6 +186,9 @@ async def set_location_authorization(
     `disclosure_version_outdated`); it covers nearby discovery **and** anonymised crowd intelligence, including
     venue presence detection (POST /crowds/presence, which also requires `age_18_or_over`). `granted: false` stops
     acceptance immediately and deletes the user's retained observations and presence records."""
+    if body.granted:  # a grant already in flight must not survive a deletion request
+        await location.lock_presence_account(session, p.user_id)
+        await lifecycle.require_active(session, p.user_id)
     out = await location.set_authorization(
         session,
         p.user_id,

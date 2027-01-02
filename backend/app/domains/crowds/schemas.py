@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import ConfigDict, Field
 
-from app.core.schemas import ApiModel, Attribution, Freshness, GeoPoint, Latitude, Longitude, attributions_field
+from app.core.schemas import ApiModel, Attribution, Freshness, GeoPoint, Latitude, Longitude, Photo, attributions_field
 
 CrowdLevel = Literal["low", "moderate", "high"]
 Confidence = Literal["low", "medium", "high"]
@@ -109,18 +109,31 @@ class PresenceEventIn(ApiModel):
         "from a cached geofence cell response or from the `Date` header of a response carrying `Age`."
     )
     accuracy_band: Literal["high", "medium"] = Field(description="high: fix accuracy <= 20 m. medium: <= 50 m.")
+    consent_generation: int | None = Field(
+        default=None,
+        ge=1,
+        description="`consent_generation` of the authorization under which the observation was made; keep it with the "
+        "queued event and never update it. An event with any other value than the current one is `stale`. Omitted "
+        "counts as 1, so an account that has ever withdrawn must send it. Since 0.12.0.",
+    )
 
 
 class PresenceEventResult(ApiModel):
     event_id: uuid.UUID
     status: Literal["accepted", "duplicate", "too_soon", "stale", "superseded"] = Field(
         description="accepted: presence recorded or refreshed. duplicate: event_id already processed. too_soon: "
-        "refreshed too recently, record unchanged. stale: older than the queue expiry, discard. superseded: a "
+        "refreshed too recently, record unchanged. stale: older than the queue expiry or made "
+        "under an earlier consent_generation, discard. superseded: a "
         "newer confirmation at another venue exists, discard. All are final: never retry."
     )
     expires_at: datetime | None = Field(description="When the current record for this venue stops counting.")
     next_heartbeat_seconds: int
     server_time: datetime
+    consent_generation: int = Field(
+        default=1,
+        description="The account's current generation. When it differs from the queued events', drop them and stamp "
+        "new observations with it.",
+    )
 
 
 class CommunityPresence(ApiModel):
@@ -180,18 +193,33 @@ class QuietAlternative(ApiModel):
     name: str
     category: str
     location: GeoPoint
-    distance_m: float
-    distance_from_origin_m: float | None
+    distance_m: float = Field(
+        description="Straight-line (not travel) distance in metres from the `lat`/`lon` of the request; from the "
+        "origin destination when the request sent no position."
+    )
+    distance_from_origin_m: float | None = Field(
+        description="Straight-line (not travel) distance in metres from the origin destination; null without one."
+    )
     crowd: CrowdCondition
     verification: Literal["verified_quieter", "verified_low", "unverified"] = Field(
-        description="verified_quieter: both the origin and this place have current evidence and this one is "
-        "lower. verified_low: no comparable origin evidence, but this place currently has evidence "
-        "of a low crowd. unverified: no current crowd evidence; offered as a discovery alternative "
+        description="verified_quieter: both the origin and this place have current authorized-source readings and "
+        "this one is lower. verified_low: nothing comparable for the origin, but this place currently has evidence "
+        "of a low crowd (BestTime and ROVA contributor levels are relative to each place's own history and are never "
+        "compared between places). unverified: no current crowd evidence; offered as a discovery alternative "
         "only, with no claim that it is quieter."
     )
     reasons: list[QuietReason]
     score: float
-    primary_photo_url: str | None
+    primary_photo_url: str | None = Field(
+        description="Thumbnail (or full) URL of the primary photo, without attribution. Kept for clients before "
+        "0.13.0; prefer `primary_photo`."
+    )
+    primary_photo: Photo | None = Field(
+        default=None,
+        description="Since 0.13.0: the destination's primary photo with its licence attribution, the same object "
+        "`GET /destinations/{id}` returns as `primary_photo`. Null when the place has no photo. Show the attribution "
+        "with the image. No provider call is made for it.",
+    )
 
 
 class QuietNearbyResponse(ApiModel):

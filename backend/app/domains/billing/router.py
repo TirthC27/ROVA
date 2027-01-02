@@ -12,7 +12,7 @@ from pydantic import Field
 from sqlalchemy import select
 
 from app.core.config import get_settings
-from app.core.deps import DB, CurrentUser, OptionalUser
+from app.core.deps import DB, OPTIONAL_AUTH_OPENAPI, CurrentUser, OptionalUser
 from app.core.errors import ApiError, ErrorResponse, not_found
 from app.core.idempotency import run_idempotent
 from app.core.ratelimit import Limit, enforce
@@ -46,6 +46,7 @@ E = {
     response_model=PlansResponse,
     responses=E,
     operation_id="listPlans",
+    openapi_extra=OPTIONAL_AUTH_OPENAPI,
     summary="ROVA Plus plan catalogue for a market",
 )
 async def plans(session: DB, p: OptionalUser, market: Literal["IN", "INTL"] | None = None) -> PlansResponse:

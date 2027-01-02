@@ -37,6 +37,7 @@ async def test_location_grant_enables_crowd_contribution_without_any_other_conse
         "crowd_contribution_active": False,
         "updated_at": None,
         "adult_confirmed": False,
+        "consent_generation": 1,
     }
     r = await client.post("/api/v1/crowds/observations", json=fix(), headers=u["headers"])
     assert r.status_code == 403 and r.json()["code"] == "location_authorization_required"

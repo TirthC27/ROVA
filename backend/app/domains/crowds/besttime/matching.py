@@ -413,16 +413,24 @@ _GROUPS: dict[str, str] = {
 GENERIC_CATEGORIES = frozenset({"tourist_attraction", "landmark"})
 
 
-def _compatible(a: str, b: str) -> bool:
+def compatible(a: str, b: str) -> bool:
     if a == b or a in GENERIC_CATEGORIES or b in GENERIC_CATEGORIES:
         return True
     ga, gb = _GROUPS.get(a), _GROUPS.get(b)
     return ga is not None and ga == gb
 
 
+SAME_PLACE_M = 300.0  # two rows this close with the same normalised name are one place (FINDING-3501)
+
+
+def name_keys(names: Iterable[str | None]) -> frozenset[str]:
+    """Normalised names for exact comparison (case, Latin accents and punctuation ignored). No fuzzy matching."""
+    return frozenset(" ".join(t) for n in names if (t := _tokens(n)))
+
+
 def are_aliases(a: RovaVenue, b: RovaVenue) -> bool:
     """True when two ROVA venues are the same real place and may therefore share one BestTime venue id."""
-    if not _compatible(a.category, b.category):
+    if not compatible(a.category, b.category):
         return False
     if distance_m(a.lat, a.lon, b.lat, b.lon) > max(distance_limit_m(a), distance_limit_m(b)):
         return False

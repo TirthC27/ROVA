@@ -20,6 +20,7 @@ import pytest
 from sqlalchemy import event as sa_event
 from sqlalchemy import func, select, update
 
+from app.core import refcache
 from app.core.config import Settings, get_settings
 from app.core.db import get_engine
 from app.domains.crowds.besttime import credits, read, service
@@ -326,6 +327,7 @@ async def test_quiet_nearby_query_count_does_not_grow_with_the_number_of_alterna
         assert len(r.json()["alternatives"]) == expected
         return len(statements)
 
+    await refcache.cache.snapshot(session)  # steady state: reference data is cached per process (refcache.py)
     sa_event.listen(get_engine().sync_engine, "before_cursor_execute", record)
     try:
         one = await queries(1)
@@ -348,6 +350,7 @@ async def test_empty_cache_quiet_nearby_query_count_is_bounded(client, session, 
     def record(conn, cursor, statement, *args):  # noqa: ANN001, ANN002
         statements.append(statement)
 
+    await refcache.cache.snapshot(session)  # steady state: reference data is cached per process (refcache.py)
     sa_event.listen(get_engine().sync_engine, "before_cursor_execute", record)
     try:
         r = await client.get(QN, params={"destination_id": str(origin), "fetch": "demand"})
@@ -355,7 +358,21 @@ async def test_empty_cache_quiet_nearby_query_count_is_bounded(client, session, 
         sa_event.remove(get_engine().sync_engine, "before_cursor_execute", record)
     assert r.status_code == 200
     assert len(fake.calls) == 8 and await spent(session) == 12
-    assert len(statements) <= 115  # 162 before the follow-up optimisation
+    # 162 before the follow-up optimisation, then 115. The 20 added since: 4 to authenticate the caller (paid demand
+    # needs one) and 16 unresolved-call checks (before the abuse limit and again under the lock, for each paid call).
+    # Persistent paid-trigger counting (DEF-02, PostgreSQL instead of per-process memory) adds exactly three statements
+    # per paid call: SAVEPOINT, one upsert for the account and address counters together, RELEASE. Everything else is
+    # still held to the previous bound of 135.
+    counted = [q for q in statements if "trigger_counters" in q]
+    assert len(counted) == 8
+    assert sum(q.startswith(("SAVEPOINT", "RELEASE SAVEPOINT")) for q in statements) == 16
+    # The shared circuit check (batch 2) adds one indexed ledger read per paid call.
+    circuit_reads = [q for q in statements if q.lstrip().startswith("SELECT besttime_usage.outcome")]
+    assert len(circuit_reads) == 8
+    # The global in-flight check (batch 2) adds one count under the ledger lock per reservation.
+    in_flight = [q for q in statements if q.lstrip().startswith("SELECT count(*) AS count_1 \nFROM besttime_usage")]
+    assert len(in_flight) == 8, len(in_flight)
+    assert len(statements) - 3 * len(counted) - len(circuit_reads) - len(in_flight) <= 135
     # The budget is still checked under the ledger lock, once per paid call.
     assert sum("pg_advisory_xact_lock" in q for q in statements) == 8
 
@@ -459,3 +476,27 @@ async def test_unknown_fetch_value_is_rejected(client, session, fake):
     r = await client.get(QN, params={"destination_id": str(origin), "fetch": "poll"})
     assert r.status_code == 422 and r.json()["code"] == "validation_failed"
     assert fake.calls == []
+
+
+def test_unvalidated_unavailable_condition_equals_the_validated_model():
+    """engine.unavailable() skips validation (batch 3); it must serialise exactly like the validated model."""
+    import uuid as _uuid
+
+    from app.domains.crowds import engine as crowd_engine
+    from app.domains.crowds.schemas import CrowdCondition as ConditionOut
+
+    d = _uuid.uuid4()
+    fast = crowd_engine.unavailable(d, "stale")
+    checked = ConditionOut(
+        destination_id=d,
+        status="unavailable",
+        level=None,
+        basis=None,
+        estimated_visitors=None,
+        confidence=None,
+        reason="stale",
+        as_of=None,
+        valid_until=None,
+    )
+    assert fast.model_dump(mode="json") == checked.model_dump(mode="json")
+    assert set(fast.model_dump()) == set(ConditionOut.model_fields)
