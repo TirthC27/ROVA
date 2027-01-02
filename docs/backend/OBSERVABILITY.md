@@ -49,6 +49,35 @@ database query on the request path.
 | Reconciliation | `besttime_unreconciled_holds` at ERROR level (≥ 3 holds or oldest ≥ 24 h) | Reconcile (BestTime README) |
 | Backups | latest backup older than 26 h | Host runbook (when a host exists) |
 
+## 3a. Operating signals in `GET /internal/admin/metrics` (batch 3)
+
+Counts, codes and timestamps only: no ids, email addresses, birth dates, coordinates, tokens, job payloads, error
+messages or SQL parameters. No paid monitoring product is needed; poll the endpoint or `/readyz` from a host script.
+
+| Signal | Field | Alert when | Action |
+|---|---|---|---|
+| Availability | `availability.ready`, `.migration`; externally `/readyz` | `/readyz` not 200 for 2 min | Database and API logs; recovery mode |
+| Request latency | `process.requests.p95_ms`, `process.routes` | § 3 Latency | § 3 |
+| API errors | `process.statuses`, `process.counters.http_503` | § 3 Errors | § 3 |
+| Connection use | `database.total_connections`, `.max_connections`, `.utilisation`, `.pool` | utilisation > 0.8 | Check pool sizing (CREDENTIALS_SETUP § 0) |
+| Connection failures | `database.connect_errors`; counter `db_connect_errors` in the `metrics` line | > 0 in 2 intervals | PostgreSQL health, network |
+| Worker availability | `workers.active_last_15m`, `.last_job_finished_at` | 0 active workers | Restart the worker |
+| Job failures | `jobs.failures_by_kind` (`dead`, `failed`, `retrying`) | any `dead` | Diagnostics, worker logs |
+| Pending job age | `jobs.oldest_queued_age_seconds` | > 600 | Worker health |
+| Provider credits | `besttime.budget` | 75 % of a monthly limit | Founder review |
+| Budget exhaustion | `besttime.exhausted_scopes`, `.unconfigured_scopes`, `.blocked_today` | `enabled` and any exhausted scope | Expected until a budget is set; else founder review |
+| Provider failures | `besttime.provider_calls_24h.failure_rate` | > 0.2 with ≥ 20 finished calls | BestTime status, holds |
+| Media cleanup | `jobs.media_cleanup_dead` | > 0 | Remove the files, requeue |
+| Account deletion | `accounts.failed_deletions`, `.overdue_deletions`, `.oldest_overdue_age_seconds` | any failure, or overdue > 1 h | `account_cleanup_failed` logs |
+| Backups | `backup.last.status`, `.offsite_copied`, `.last_ok_age_seconds` | `failed`, not copied off-site, or age > 26 h | DISASTER_RECOVERY runbook |
+| Ledger reconciliation | `deletion_ledger.last_check` (`ok`, `corrupt`, `missing_sources`), `.recovery.restricted` | `ok=false`, or restricted | DISASTER_RECOVERY runbook |
+
+Limits of these signals: `process`, `database.pool` and `database.connect_errors` describe only the API process that
+answered, for its current interval; the worker writes no `metrics` line. `workers` is derived from the job table, so it
+shows processes that claimed work, not idle ones. The admin endpoint needs the database and is blocked in recovery mode,
+so watch `/readyz` and the container health checks from outside. `backup` reads `ROVA_BACKUP_DIR/last-backup.json`: the
+API container must see that directory, otherwise `last` is `null`.
+
 ## 4. Retention and cost
 
 Keep `metrics` lines 30 days and access lines 7-14 days. At 60 s and 2 processes the metrics lines are about 2,900 a

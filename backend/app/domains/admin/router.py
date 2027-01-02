@@ -6,7 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Request
@@ -34,6 +34,7 @@ from app.domains.creators.models import (
 from app.domains.discovery.models import Destination, DestinationPhoto, LocalAwarenessReport
 from app.domains.maps.models import MapPackage, MapPackageAsset, MapRegion
 from app.domains.users import lifecycle
+from app.ops import status as ops_status
 
 router = APIRouter(prefix="/internal/admin", tags=["internal-admin"])
 E = {
@@ -879,6 +880,151 @@ async def besttime_usage(_: AdminUser, session: DB) -> dict[str, Any]:
     return await usage_report(session)
 
 
+# --- Monitoring signals (docs/backend/OBSERVABILITY.md): counts, codes and timestamps only, never ids or values ------
+
+WORKER_ACTIVE_WINDOW = timedelta(minutes=15)  # periodic jobs run every 5 minutes, so an alive worker claims within it
+BUDGET_COUNTERS = ("blocked_budget", "blocked_cooldown", "blocked_circuit")
+
+
+async def _availability_signal(session: DB) -> dict[str, Any]:
+    migration = await session.scalar(text("select version_num from alembic_version"))
+    return {"ready": migration is not None, "migration": migration}
+
+
+async def _database_signal(session: DB, process: dict[str, Any]) -> dict[str, Any]:
+    maximum = int(await session.scalar(text("show max_connections")))
+    clients = "select count(*) from pg_stat_activity where backend_type = 'client backend'"
+    total = int(await session.scalar(text(clients)))
+    return {
+        "max_connections": maximum,
+        "total_connections": total,
+        "utilisation": round(total / maximum, 3),
+        "pool": process.get("pool"),  # the answering process
+        "connect_errors": process["counters"].get("db_connect_errors", 0),  # answering process, current interval
+    }
+
+
+async def _job_failures_signal(session: DB) -> dict[str, Any]:
+    rows = (
+        await session.execute(
+            text(
+                "select kind, count(*) filter (where status = 'dead'), count(*) filter (where status = 'failed'), "
+                "count(*) filter (where status = 'queued' and last_error is not null) from jobs "
+                "where status in ('dead', 'failed') or (status = 'queued' and last_error is not null) group by kind"
+            )
+        )
+    ).all()
+    by_kind = {kind: {"dead": dead, "failed": failed, "retrying": retrying} for kind, dead, failed, retrying in rows}
+    return {
+        "failures_by_kind": by_kind,
+        "media_cleanup_dead": by_kind.get("media_file_delete", {}).get("dead", 0),
+    }
+
+
+async def _workers_signal(session: DB) -> dict[str, Any]:
+    active, last = (
+        await session.execute(
+            text("select count(distinct locked_by) filter (where locked_at >= :since), max(finished_at) from jobs"),
+            {"since": utcnow() - WORKER_ACTIVE_WINDOW},
+        )
+    ).one()
+    return {"active_last_15m": int(active or 0), "last_job_finished_at": last.isoformat() if last else None}
+
+
+async def _account_deletions_signal(session: DB) -> dict[str, Any]:
+    now = utcnow()
+    failing, overdue, oldest = (
+        await session.execute(
+            text(
+                "select count(*) filter (where attempts > 0), count(*) filter (where deadline_at <= :now), "
+                "min(deadline_at) filter (where deadline_at <= :now) from account_deletions where completed_at is null"
+            ),
+            {"now": now},
+        )
+    ).one()
+    return {
+        "failed_deletions": failing,
+        "overdue_deletions": overdue,
+        "oldest_overdue_age_seconds": round((now - oldest).total_seconds()) if oldest else None,
+    }
+
+
+async def _besttime_signal(session: DB, budget: dict[str, Any]) -> dict[str, Any]:
+    s = get_settings()
+    exhausted = [
+        f"{period}.{bucket}"
+        for period in ("day", "month")
+        for bucket, v in budget[period].items()
+        if v["limit"] is None or v["used"] >= v["limit"]
+    ]
+    limits = {
+        "day.forecast": s.besttime_forecast_daily_limit,
+        "day.query": s.besttime_query_daily_limit,
+        "month.forecast": s.besttime_forecast_monthly_limit,
+        "month.query": s.besttime_query_monthly_limit,
+        "month.total": s.besttime_total_monthly_limit,
+    }
+    counters = (
+        await session.execute(
+            text(
+                "select coalesce(sum(blocked_budget), 0), coalesce(sum(blocked_cooldown), 0), "
+                "coalesce(sum(blocked_circuit), 0) from besttime_counters where day = :day"
+            ),
+            {"day": utcnow().date()},
+        )
+    ).one()
+    finished, failed, unknown = (
+        await session.execute(
+            text(
+                "select count(*), count(*) filter (where status = 'failed'), "
+                "count(*) filter (where status = 'unknown') from besttime_usage "
+                "where status <> 'reserved' and created_at >= :since"
+            ),
+            {"since": utcnow() - timedelta(hours=24)},
+        )
+    ).one()
+    return {
+        "enabled": s.besttime_enabled,
+        "exhausted_scopes": exhausted,
+        "unconfigured_scopes": [scope for scope, limit in limits.items() if limit is None],
+        "blocked_today": {name: int(n) for name, n in zip(BUDGET_COUNTERS, counters, strict=True)},
+        "provider_calls_24h": {
+            "finished": finished,
+            "failed": failed,
+            "unknown": unknown,
+            "failure_rate": round((failed + unknown) / finished, 3) if finished else None,
+        },
+    }
+
+
+def _backup_signal() -> dict[str, Any]:
+    s = get_settings()
+    last = ops_status.read_backup_status(s)
+    age = None
+    if last and last.get("status") == "ok":
+        try:
+            age = round((utcnow() - datetime.fromisoformat(last["finished_at"])).total_seconds())
+        except (KeyError, TypeError, ValueError):
+            age = None
+    keys = ("status", "started_at", "finished_at", "offsite_copied", "error_code")
+    return {
+        "configured": bool(s.backup_dir),
+        "offsite_configured": bool(s.backup_offsite_dir),
+        "last": {k: last.get(k) for k in keys} if last else None,
+        "last_ok_age_seconds": age,
+    }
+
+
+def _deletion_ledger_signal() -> dict[str, Any]:
+    s = get_settings()
+    last = ops_status.read_ledger_status(s)
+    return {
+        "mirror_configured": bool(s.deletion_ledger_mirror_dir),
+        "last_check": last,
+        "recovery": ops_status.read_recovery_state(s),
+    }
+
+
 @router.get("/metrics", responses=E, operation_id="adminMetrics")
 async def admin_metrics(_: AdminUser, session: DB) -> dict[str, Any]:
     """Database-wide operating state (the same from every API process) plus this process's interval metrics.
@@ -927,15 +1073,30 @@ async def admin_metrics(_: AdminUser, session: DB) -> dict[str, Any]:
         {"ttl": bt_credits.flight_ttl_seconds()},
     )
     holds = {k: v for k, v in (await bt_credits.held_summary(session)).items() if k != "rows"}
+    process = metrics.registry.snapshot(metrics.process_gauges())
     return {
-        "database": {"connections": [{"application": a, "state": st, "count": n} for a, st, n in conns]},
+        "availability": await _availability_signal(session),
+        "database": {
+            "connections": [{"application": a, "state": st, "count": n} for a, st, n in conns],
+            **await _database_signal(session, process),
+        },
         "slow_statements": slow,
         "jobs": {
             "by_status": {st: n for st, n, _ in jobs},
             "oldest_queued_age_seconds": round(float(oldest)) if oldest is not None else None,
+            **await _job_failures_signal(session),
         },
-        "besttime": {"budget": budget, "calls_in_flight": int(in_flight or 0), "holds": holds},
-        "process": metrics.registry.snapshot(metrics.process_gauges()),
+        "workers": await _workers_signal(session),
+        "accounts": await _account_deletions_signal(session),
+        "besttime": {
+            "budget": budget,
+            "calls_in_flight": int(in_flight or 0),
+            "holds": holds,
+            **await _besttime_signal(session, budget),
+        },
+        "backup": _backup_signal(),
+        "deletion_ledger": _deletion_ledger_signal(),
+        "process": process,
     }
 
 

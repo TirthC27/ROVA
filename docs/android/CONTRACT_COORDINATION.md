@@ -191,3 +191,22 @@ Kiro Cloud records changes in the breaking-change log in `docs/INTEGRATION_MATRI
 2. Run `./scripts/gw.ps1 :core:network:verifyContractPin :core:network:testDebugUnitTest`. `ContractConformanceTest` lists every method, path, parameter, property, nullability and enum difference, plus any app-facing operation without a Retrofit method. `ResponseDecodingTest` decodes the contract's examples and generated samples of every response.
 3. Fix DTOs, mappers and services, then repositories and model if needed.
 4. Update `API_CONSUMPTION.md` (endpoint catalogue), this file and the matrix in the same commit.
+
+## CI job (`.github/workflows/android-contract.yml`)
+
+Runs `:core:network:verifyContractPin`, then `:core:network:testDebugUnitTest` (`ContractConformanceTest`,
+`ResponseDecodingTest` and the other network module tests) on JDK 21 (daemon) and 17 (module toolchain), Gradle wrapper
+9.6.0, SDK platform `android-37.2`. It is **manual only** (`workflow_dispatch`; GitHub offers the button once the file
+is on the default branch) and is not a required check. It has not been run yet.
+
+**Current state: incompatible.** `android/contract/CONTRACT_PIN` is 0.12.0 and the backend publishes 0.16.0, so the
+first step fails. The "Pinned contract" table above is older still. Android integration with 0.16.0 has not started.
+
+Activation, owned by the Android lane:
+
+1. Re-pin to the published version (see "Breaking-change handling") and update the version asserted in
+   `ContractConformanceTest.pinnedContractIsCanonical060`.
+2. Fix the DTOs, services and mappers that the tests report. Do not relax assertions.
+3. Run the workflow manually until it passes.
+4. Then add a `pull_request` trigger with paths `android/**`, `contracts/**` and the workflow file, and make the check
+   required if wanted. Until then a contract change does not run it.
