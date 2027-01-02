@@ -1,0 +1,32 @@
+{
+  "synthetic": true,
+  "op": "POST /api/v1/creators/applications",
+  "request": {
+    "path": "/api/v1/creators/applications",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": {
+      "full_name": "TEST Applicant",
+      "contact_email": "synthetic@rova.invalid",
+      "audience_range": "1k_10k",
+      "accepted_terms_version": "2026-12"
+    }
+  },
+  "status": 422,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "code": "validation_failed",
+    "message": "Request validation failed.",
+    "request_id": "fixture-request-0001",
+    "field_errors": [
+      {
+        "field": "request",
+        "code": "value_error",
+        "message": "Value error, At least one social profile is required."
+      }
+    ]
+  }
+}

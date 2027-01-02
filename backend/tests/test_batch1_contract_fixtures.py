@@ -1,10 +1,11 @@
-"""FINDING-7005: executable contract 0.15.0 evidence for the Android owner.
+"""FINDING-7005: executable contract 0.16.0 evidence for the Android owner.
 
-Every file in tests/fixtures/android_contract_0_15_0/ is a response of the real application (routers, Pydantic
+Every file in tests/fixtures/android_contract_0_16_0/ is a response of the real application (routers, Pydantic
 models, FastAPI serialization, ETag/gzip middleware) over disposable synthetic TEST data. Values that differ between
 runs (ids, timestamps, cursors) are replaced by fixed ones in order of first appearance, tokens and e-mail addresses
-by placeholders, and creator referral codes are fixed; nothing else is edited. The 0.14.0 directory is the frozen
-evidence of the previous version: files 01-11 must stay identical to it except for the referral statistics.
+by placeholders, and creator referral codes are fixed; nothing else is edited. The 0.15.0 and 0.14.0 directories are
+the frozen evidence of the previous versions: 0.16.0 differs from 0.15.0 only in the files listed in
+`CHANGED_SINCE_0_15_0`, and 0.15.0 files 01-11 differ from 0.14.0 only in the referral statistics.
 
 Regenerate after changing any serialized response, from backend/:
     ROVA_REGEN_FIXTURES=1 python -m pytest -q tests/test_batch1_contract_fixtures.py
@@ -36,8 +37,20 @@ from tests.test_billing_creators import _approved_creator, _publish_terms
 from tests.test_geofences import venue
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "fixtures" / "android_contract_0_15_0"
-PREVIOUS = OUT.with_name("android_contract_0_14_0")
+OUT = Path(__file__).parent / "fixtures" / "android_contract_0_16_0"
+PREVIOUS = OUT.with_name("android_contract_0_15_0")
+OLDEST = OUT.with_name("android_contract_0_14_0")
+# 0.16.0 against 0.15.0: the contract checksum, PR #23's Quiet Nearby "nearby" reason text ("km from here/from
+# <origin> in a straight line"), and `destination_available` on wishlist entries and footprints.
+CHANGED_SINCE_0_15_0 = {
+    "manifest",
+    "01_quiet_nearby_with_primary_photo",
+    "02_quiet_nearby_without_photo",
+    "10a_wishlist_page1",
+    "10a_wishlist_page2",
+    "10b_footprints_page1",
+    "10b_footprints_page2",
+}
 PLACEHOLDERS = {
     "access_token": "synthetic-access-token",
     "refresh_token": "synthetic-refresh-token",
@@ -331,6 +344,7 @@ async def generate(client: httpx.AsyncClient, session) -> dict[str, dict]:  # no
     )
 
     await _generate_batch2(rec, session, creator)
+    await _generate_0_16_0(rec, session)
 
     contract = yaml.safe_load((ROOT / "contracts" / "openapi.yaml").read_text())
     rec.docs["manifest"] = {
@@ -455,6 +469,45 @@ async def _generate_batch2(rec: Recorder, session, creator: dict) -> None:  # no
     await rec("13e_error_account_not_found", restore_op, restore_url, status=404, body=restore("fixture-nobody"))
 
 
+async def _generate_0_16_0(rec: Recorder, session) -> None:  # noqa: ANN001
+    """16: a saved place and a footprint whose destination was deactivated with no replacement, and its removal."""
+    ratelimit.reset_memory_store()
+    user = await sign_in(rec.client, "fixture-history", name="TEST Historian")
+    closed = await f.destination(session, "Closed Cove", 14.0, 75.5, photo=True)
+    assert (await rec.client.put(f"/api/v1/wishlist/{closed}", headers=user["headers"])).status_code == 200
+    await authorize_location(rec.client, user)
+    made = await rec.client.post(
+        "/api/v1/footprints",
+        json={
+            "destination_id": str(closed),
+            "current_lat": 14.0,
+            "current_lon": 75.5,
+            "accuracy_m": 20,
+            "observed_at": datetime.now(UTC).isoformat(),
+            "review": "TEST review",
+        },
+        headers={**user["headers"], "Idempotency-Key": f"fixture-history-{uuid.uuid4()}"},
+    )
+    assert made.status_code == 201, made.text
+    await f.raw(session, "update destinations set status = 'inactive' where id = :id", id=closed)
+    await session.commit()
+    r = await rec("16a_wishlist_unavailable_destination", "GET /api/v1/wishlist", "/api/v1/wishlist", user=user)
+    [entry] = r.json()["items"]
+    assert entry["saved"] and entry["destination_available"] is False and entry["destination"]["primary_photo"] is None
+    r = await rec("16b_footprints_unavailable_destination", "GET /api/v1/footprints", "/api/v1/footprints", user=user)
+    [fp] = r.json()["items"]
+    assert fp["destination_available"] is False and fp["destination"]["crowd"] is None
+    await rec(
+        "16c_wishlist_remove_unavailable_destination",
+        "DELETE /api/v1/wishlist/{destination_id}",
+        f"/api/v1/wishlist/{closed}",
+        status=204,
+        user=user,
+    )
+    r = await rec.client.get("/api/v1/wishlist", headers=user["headers"])
+    assert r.json()["items"] == []
+
+
 def render(doc: dict) -> str:
     return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
 
@@ -484,11 +537,20 @@ def test_fixtures_carry_no_credentials_or_real_contact_data():
         assert value == PLACEHOLDERS[key], key
 
 
-def test_unrelated_0_14_0_responses_are_unchanged():
-    changed = {"manifest", "10d_referrals_page1", "10d_referrals_page2"}  # referral_link and random codes
-    for old in PREVIOUS.glob("*.json"):
-        if old.stem not in changed:
+def test_unrelated_0_15_0_responses_are_unchanged():
+    previous = list(PREVIOUS.glob("*.json"))
+    assert previous, "0.15.0 fixtures missing"
+    for old in previous:
+        if old.stem not in CHANGED_SINCE_0_15_0:
             assert (OUT / old.name).read_text() == old.read_text(), old.stem
+
+
+def test_unrelated_0_14_0_responses_are_unchanged():
+    """The frozen 0.15.0 evidence against 0.14.0, as when 0.15.0 was published."""
+    changed = {"manifest", "10d_referrals_page1", "10d_referrals_page2"}  # referral_link and random codes
+    for old in OLDEST.glob("*.json"):
+        if old.stem not in changed:
+            assert (PREVIOUS / old.name).read_text() == old.read_text(), old.stem
 
 
 @pytest.mark.parametrize(

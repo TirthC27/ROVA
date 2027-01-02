@@ -36,7 +36,7 @@ from app.domains.users.recovery import router as recovery_router
 from app.domains.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
-CONTRACT_VERSION = "0.15.0"
+CONTRACT_VERSION = "0.16.0"
 
 DESCRIPTION = """
 ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
@@ -50,6 +50,8 @@ ROVA backend API. Conventions (docs/backend/API_ROUTES.md):
 * Errors: `{code, message, request_id, field_errors}`.
 * Retried mutations accept `Idempotency-Key`.
 * Crowd data is `observed | estimated | predicted | unavailable`; unavailable never means quiet.
+* A saved place or footprint whose destination is withdrawn or deactivated stays listed with a historical summary
+  and `destination_available: false`; that destination's own pages return 404.
 * Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.
 """
 

@@ -1,0 +1,121 @@
+{
+  "synthetic": true,
+  "op": "GET /api/v1/quiet-nearby",
+  "request": {
+    "path": "/api/v1/quiet-nearby",
+    "params": {
+      "destination_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "headers": {},
+    "authenticated": false,
+    "body": null
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "origin": {
+      "lat": 15.0469,
+      "lon": 73.975
+    },
+    "origin_destination_id": "00000000-0000-4000-8000-000000000001",
+    "origin_crowd": {
+      "destination_id": "00000000-0000-4000-8000-000000000001",
+      "status": "unavailable",
+      "level": null,
+      "basis": null,
+      "estimated_visitors": null,
+      "confidence": null,
+      "reason": "no_recent_data",
+      "as_of": null,
+      "valid_until": null,
+      "source": null,
+      "relative_busyness": null,
+      "retrieved_at": null,
+      "typical": null
+    },
+    "alternatives": [
+      {
+        "destination_id": "00000000-0000-4000-8000-000000000002",
+        "name": "TEST Photo Beach",
+        "category": "beach",
+        "location": {
+          "lat": 15.0569,
+          "lon": 73.975
+        },
+        "distance_m": 1106.5,
+        "distance_from_origin_m": 1106.5,
+        "crowd": {
+          "destination_id": "00000000-0000-4000-8000-000000000002",
+          "status": "unavailable",
+          "level": null,
+          "basis": null,
+          "estimated_visitors": null,
+          "confidence": null,
+          "reason": "no_recent_data",
+          "as_of": null,
+          "valid_until": null,
+          "source": null,
+          "relative_busyness": null,
+          "retrieved_at": null,
+          "typical": null
+        },
+        "verification": "unverified",
+        "reasons": [
+          {
+            "code": "unverified_crowd",
+            "text": "No current crowd data; shown as a nearby alternative only"
+          },
+          {
+            "code": "nearby",
+            "text": "1.1 km from TEST Origin Beach in a straight line"
+          },
+          {
+            "code": "similar_category",
+            "text": "Also a beach"
+          }
+        ],
+        "score": 0.5216,
+        "primary_photo_url": "https://example.test/photo.jpg",
+        "primary_photo": {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "url": "https://example.test/photo.jpg",
+          "thumbnail_url": null,
+          "width": null,
+          "height": null,
+          "author": "TEST author",
+          "attribution": {
+            "source_name": "TEST source test-fixture",
+            "license_name": "CC BY-SA 4.0",
+            "license_url": null,
+            "text": "TEST photo attribution",
+            "source_url": null,
+            "attribution_url": null,
+            "license_notice": null,
+            "database_url": null
+          }
+        }
+      }
+    ],
+    "availability": "unverified_only",
+    "freshness": {
+      "generated_at": "2027-01-01T00:00:00.000000Z",
+      "as_of": null,
+      "stale_after": "2027-01-01T00:05:00.000000Z",
+      "max_age_seconds": 120
+    },
+    "attributions": [
+      {
+        "source_name": "TEST source test-fixture",
+        "license_name": "TEST-ONLY",
+        "license_url": null,
+        "text": "TEST attribution test-fixture",
+        "source_url": null,
+        "attribution_url": null,
+        "license_notice": null,
+        "database_url": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "op": "DELETE /api/v1/wishlist/{destination_id}",
+  "request": {
+    "path": "/api/v1/wishlist/00000000-0000-4000-8000-000000000026",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": null
+  },
+  "status": 204,
+  "headers": {},
+  "body": null
+}

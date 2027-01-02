@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "op": "POST /api/v1/me/delete",
+  "request": {
+    "path": "/api/v1/me/delete",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": {
+      "confirm": "DELETE"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "deleted": true,
+    "status": "pending_deletion",
+    "requested_at": "2027-01-01T03:25:00.000000Z",
+    "recovery_deadline": "2027-01-31T03:25:00.000000Z",
+    "subscription_notice": null
+  }
+}

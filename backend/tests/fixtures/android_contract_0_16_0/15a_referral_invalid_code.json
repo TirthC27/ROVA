@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "op": "POST /api/v1/creators/referrals",
+  "request": {
+    "path": "/api/v1/creators/referrals",
+    "params": null,
+    "headers": {},
+    "authenticated": true,
+    "body": {
+      "code": "ROVA-OTHER2",
+      "source": "manual"
+    }
+  },
+  "status": 404,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "code": "invalid_referral_code",
+    "message": "This referral code is not valid.",
+    "request_id": "fixture-request-0001",
+    "field_errors": null
+  }
+}

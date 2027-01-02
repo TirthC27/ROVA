@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "op": "POST /api/v1/auth/account/restore",
+  "request": {
+    "path": "/api/v1/auth/account/restore",
+    "params": null,
+    "headers": {},
+    "authenticated": false,
+    "body": {
+      "id_token": "synthetic-google-id-token",
+      "confirm": "RESTORE"
+    }
+  },
+  "status": 404,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "code": "account_not_found",
+    "message": "There is no account to restore.",
+    "request_id": "fixture-request-0001",
+    "field_errors": null
+  }
+}

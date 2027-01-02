@@ -1,0 +1,28 @@
+{
+  "synthetic": true,
+  "op": "POST /api/v1/auth/google",
+  "request": {
+    "path": "/api/v1/auth/google",
+    "params": null,
+    "headers": {},
+    "authenticated": false,
+    "body": {
+      "id_token": "synthetic-google-id-token",
+      "registration": {
+        "date_of_birth": "1990-01-01",
+        "terms_version": "test-terms-v0",
+        "privacy_version": "test-privacy-v1"
+      }
+    }
+  },
+  "status": 422,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "code": "terms_version_outdated",
+    "message": "This terms version is not current. Reload GET /auth/policies and show the current documents.",
+    "request_id": "fixture-request-0001",
+    "field_errors": null
+  }
+}

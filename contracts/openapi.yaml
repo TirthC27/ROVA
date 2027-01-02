@@ -9,9 +9,11 @@ info:
     \ first `/auth/google` sign-in needs `registration` (date of birth and the\n  Terms and Privacy versions shown, from `GET\
     \ /auth/policies`).\n* `POST /me/delete` deactivates at once; `/auth/account/restore` restores within 30 days, then data\
     \ is deleted.\n* Errors: `{code, message, request_id, field_errors}`.\n* Retried mutations accept `Idempotency-Key`.\n\
-    * Crowd data is `observed | estimated | predicted | unavailable`; unavailable never means quiet.\n* Every response carries\
-    \ `X-ROVA-Mode: demo|live`. Demo-only operations return 404 `demo_mode_disabled` in live.\n"
-  version: 0.15.0
+    * Crowd data is `observed | estimated | predicted | unavailable`; unavailable never means quiet.\n* A saved place or footprint\
+    \ whose destination is withdrawn or deactivated stays listed with a historical summary\n  and `destination_available:\
+    \ false`; that destination's own pages return 404.\n* Every response carries `X-ROVA-Mode: demo|live`. Demo-only operations\
+    \ return 404 `demo_mode_disabled` in live.\n"
+  version: 0.16.0
   x-contract-owner: Kiro Cloud (backend/)
   contact:
     name: ROVA backend
@@ -8359,6 +8361,12 @@ components:
           title: Id
         destination:
           $ref: '#/components/schemas/DestinationSummary'
+        destination_available:
+          type: boolean
+          title: Destination Available
+          description: False when the API no longer serves this destination (withdrawn or deactivated with no replacement).
+            `destination` is then a historical summary with `primary_photo` and `crowd` null, `is_hidden_gem` false and `boundary_type`
+            `none`; its detail page returns 404.
         visited_at:
           type: string
           format: date-time
@@ -8417,6 +8425,7 @@ components:
       required:
       - id
       - destination
+      - destination_available
       - visited_at
       - location_verified
       - visibility
@@ -12521,12 +12530,19 @@ components:
           - $ref: '#/components/schemas/DestinationSummary'
           - type: 'null'
           description: Null for tombstones.
+        destination_available:
+          type: boolean
+          title: Destination Available
+          description: False when the API no longer serves this destination (withdrawn or deactivated with no replacement)
+            and for tombstones. `destination` is then a historical summary with `primary_photo` and `crowd` null, `is_hidden_gem`
+            false and `boundary_type` `none`; its detail page returns 404. It can still be removed with DELETE /wishlist/{destination_id}.
       type: object
       required:
       - destination_id
       - saved
       - updated_at
       - destination
+      - destination_available
       title: WishlistEntry
     WishlistPage:
       properties:
