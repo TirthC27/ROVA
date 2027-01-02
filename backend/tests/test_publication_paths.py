@@ -289,12 +289,24 @@ async def test_user_relationships_survive_withdrawal(client, session, filter_on)
     await set_publication(session, uuid.UUID(shown), "unpublished")
     await current_condition(session, shown)
 
+    # The saved place stays saved, as a historical summary marked unavailable: no photo, no crowd (the current
+    # condition above is not served), no boundary or Hidden Gem flag.
     saved = (await client.get(f"{API}/wishlist", headers=h)).json()["items"]
-    assert [(i["destination_id"], i["saved"], i["destination"]) for i in saved] == [(shown, True, None)]
+    assert [(i["destination_id"], i["saved"], i["destination_available"]) for i in saved] == [(shown, True, False)]
+    d = saved[0]["destination"]
+    assert (d["id"], d["primary_photo"], d["crowd"], d["is_hidden_gem"], d["boundary_type"]) == (
+        shown,
+        None,
+        None,
+        False,
+        "none",
+    )
     mine = (await client.get(f"{API}/footprints", headers=h)).json()["items"]
     assert [(m["destination"]["id"], m["destination"]["primary_photo"], m["destination"]["crowd"]) for m in mine] == [
         (shown, None, None)
     ]
+    assert [m["destination_available"] for m in mine] == [False]
+    assert (await client.get(f"{API}/destinations/{shown}")).status_code == 404
     for params in ({"lat": LAT, "lon": LON}, {"destination_id": shown}):
         assert (await client.get(f"{API}/footprints/community", params=params)).json()["items"] == []
     r = (await client.get(f"{API}/footprints/community/summary", params={"destination_id": shown})).json()
@@ -309,6 +321,11 @@ async def test_user_relationships_survive_withdrawal(client, session, filter_on)
     assert await engine.evaluate_alerts(session) == 1
     saved = (await client.get(f"{API}/wishlist", headers=h)).json()["items"]
     assert saved[0]["destination"]["id"] == shown
+    assert saved[0]["destination_available"] is True
+    # The user can remove a saved place whatever its state; the removal is a sync tombstone.
+    await set_publication(session, uuid.UUID(shown), "unpublished")
+    assert (await client.delete(f"{API}/wishlist/{shown}", headers=h)).status_code == 204
+    assert (await client.get(f"{API}/wishlist", headers=h)).json()["items"] == []
 
 
 async def test_own_footprints_of_a_deactivated_destination_stay_listed(client, session):  # noqa: ANN001

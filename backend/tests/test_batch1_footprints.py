@@ -53,6 +53,7 @@ async def test_footprint_stays_readable_after_deactivation(client, session, reas
     d = old["destination"]
     assert (d["name"], d["location"]) == ("TEST Gone", before[str(gone)]["destination"]["location"])
     assert (d["primary_photo"], d["crowd"], d["is_hidden_gem"], d["boundary_type"]) == (None, None, False, "none")
+    assert old["destination_available"] is False and items[str(other)]["destination_available"] is True
     # The unrelated active destination is represented as before (crowd carries request-time stamps).
     active, was = items[str(other)]["destination"], before[str(other)]["destination"]
     assert {**active, "crowd": None} == {**was, "crowd": None}
@@ -61,11 +62,16 @@ async def test_footprint_stays_readable_after_deactivation(client, session, reas
     saved = {i["destination_id"]: i for i in (await _get(client, u, "wishlist"))["items"]}
     assert saved[str(gone)]["saved"] and saved[str(gone)]["destination"]["primary_photo"] is None
     assert saved[str(other)]["destination"]["primary_photo"]
+    assert saved[str(gone)]["destination_available"] is False and saved[str(other)]["destination_available"] is True
+    assert saved[str(gone)]["destination"]["id"] == str(gone) and saved[str(gone)]["destination"]["crowd"] is None
     await _get(client, u, "me/export")
 
     r = await client.patch(f"/api/v1/footprints/{made['id']}", json={"review": "x"}, headers=u["headers"])
     assert r.status_code == 200 and r.json()["destination"]["id"] == str(gone)
     assert (await client.delete(f"/api/v1/footprints/{made['id']}", headers=u["headers"])).status_code == 204
+    # The user can still remove the unavailable saved place; the other one stays.
+    assert (await client.delete(f"/api/v1/wishlist/{gone}", headers=u["headers"])).status_code == 204
+    assert [i["destination_id"] for i in (await _get(client, u, "wishlist"))["items"]] == [str(other)]
 
 
 async def test_mixed_active_and_inactive_footprints_paginate(client, session):

@@ -70,18 +70,22 @@ async def _summaries(session: AsyncSession, ids: list[uuid.UUID]) -> dict:
     return {s.id: s for s in await discovery.summaries(session, list(rows))}
 
 
-async def _history_summaries(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, DestinationSummary]:
-    """Summaries for the caller's own records, which outlive a destination's deactivation (FINDING-1001) and its
-    withdrawal from publication. Such a destination keeps only what identifies the place: no photo, crowd, boundary
-    or Hidden Gem flag. Never use this for public responses."""
+async def _history_summaries(
+    session: AsyncSession, ids: list[uuid.UUID]
+) -> tuple[dict[uuid.UUID, DestinationSummary], set[uuid.UUID]]:
+    """Summaries for the caller's own saved places and footprints, and the ids the API serves now. The records
+    outlive a destination's deactivation (FINDING-1001) and its withdrawal from publication; such a destination keeps
+    only what identifies the place (no photo, crowd, boundary or Hidden Gem flag) and its entry says
+    `destination_available: false`. Never use this for public responses."""
     sums = await _summaries(session, ids)
+    available = set(sums)
     missing = [i for i in ids if i not in sums]
     if missing:
         rows = (await session.execute(discovery.base_query(public=False).where(Destination.id.in_(missing)))).all()
         hidden = {"primary_photo": None, "is_hidden_gem": False, "boundary_type": "none"}
         for s in await discovery.summaries(session, list(rows), with_crowd=False):
             sums[s.id] = s.model_copy(update=hidden)
-    return sums
+    return sums, available
 
 
 # --- Wishlist ---------------------------------------------------------------------------------
@@ -115,13 +119,14 @@ async def get_wishlist(
     if len(rows) > limit:
         rows = rows[:limit]
         nxt = encode_cursor({"t": rows[-1].updated_at.isoformat(), "id": str(rows[-1].destination_id)})
-    sums = await _history_summaries(session, [r.destination_id for r in rows if r.deleted_at is None])
+    sums, available = await _history_summaries(session, [r.destination_id for r in rows if r.deleted_at is None])
     items = [
         WishlistEntry(
             destination_id=r.destination_id,
             saved=r.deleted_at is None,
             updated_at=r.updated_at,
             destination=sums.get(r.destination_id),
+            destination_available=r.destination_id in available,
         )
         for r in rows
     ]
@@ -152,7 +157,11 @@ async def save(destination_id: uuid.UUID, p: CurrentUser, session: DB) -> Wishli
     assert item is not None
     sums = await _summaries(session, [destination_id])
     return WishlistEntry(
-        destination_id=destination_id, saved=True, updated_at=item.updated_at, destination=sums.get(destination_id)
+        destination_id=destination_id,
+        saved=True,
+        updated_at=item.updated_at,
+        destination=sums.get(destination_id),
+        destination_available=destination_id in sums,
     )
 
 
@@ -182,7 +191,7 @@ async def unsave(destination_id: uuid.UUID, p: CurrentUser, session: DB) -> Resp
 
 
 async def _footprint_out(session: AsyncSession, rows: list[FootprintRow]) -> list[Footprint]:
-    sums = await _history_summaries(session, list({r.destination_id for r in rows}))
+    sums, available = await _history_summaries(session, list({r.destination_id for r in rows}))
     photos = await media.uploads_by_id(session, {r.photo_upload_id for r in rows})
     earned = {e.source_id: e.delta for e in await _awards(session, rows)}
     out = []
@@ -191,6 +200,7 @@ async def _footprint_out(session: AsyncSession, rows: list[FootprintRow]) -> lis
             Footprint(
                 id=r.id,
                 destination=sums[r.destination_id],
+                destination_available=r.destination_id in available,
                 visited_at=r.visited_at,
                 location_verified=r.location_verified,
                 visibility=r.visibility,
