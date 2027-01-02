@@ -52,7 +52,7 @@ def _read_json(path: Path | None) -> dict[str, Any] | None:
         return None
     try:
         raw = path.read_text(encoding="utf-8")
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError):  # there is no such file
         return None
     except OSError:
         return dict(UNREADABLE)

@@ -14,8 +14,10 @@ directory back, then replay it before starting the API (the `account_cleanup` jo
 
     python -m app.domains.users.deletion reconcile
 
-An exported copy still works if the directory is lost: `ledger > ledger.jsonl`, then `reconcile ledger.jsonl`.
-Limits: docs/backend/ENVIRONMENT_SETUP.md, "Deleted accounts after a restore".
+`ROVA_DELETION_LEDGER_MIRROR_DIR` adds a second copy, written at the same time, for a location outside the server.
+`python -m app.ops.backup` copies the ledger off the host and replays every copy on restore.
+An exported copy also works: `ledger > ledger.jsonl`, then `reconcile ledger.jsonl [more sources...]`.
+Runbook: docs/backend/DISASTER_RECOVERY.md.
 """
 
 from __future__ import annotations
@@ -28,6 +30,8 @@ import os
 import sys
 import tempfile
 import uuid
+from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -36,7 +40,8 @@ from sqlalchemy import Uuid, delete, exists, func, literal, select, update
 from sqlalchemy.dialects.postgresql import ARRAY, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import audit, jobs
+from app.core import audit, jobs, metrics
+from app.core.config import get_settings
 from app.core.db import dispose_engine, get_sessionmaker, utcnow
 from app.core.errors import not_found
 from app.core.models import AccountDeletion
@@ -45,10 +50,14 @@ from app.domains.media.service import remove_file
 from app.domains.users import location, service
 from app.domains.users.lifecycle import DELETING, DELETION_STATES, PENDING_DELETION
 from app.domains.users.models import LOCATION_PURPOSE, AuthSession, User, UserConsent
+from app.ops import status as ops_status
 
 RECOVERY_PERIOD = timedelta(days=30)
 CLEANUP_BATCH = 50  # accounts per run, one transaction each
 LEDGER_DIR = "deletion-ledger"  # under the storage directory, outside the database and its backups
+# Written by the backup tooling into a ledger directory. Without it an empty directory (a new disk, a mount that is
+# not there) cannot be told apart from a ledger with no entries, so a restore treats the copy as missing.
+LEDGER_MARKER = ".initialised"
 
 log = logging.getLogger("rova.accounts")
 
@@ -186,7 +195,9 @@ async def cleanup_due(session: AsyncSession, limit: int = CLEANUP_BATCH) -> tupl
 @jobs.handler("account_cleanup")
 async def account_cleanup(session: AsyncSession, _: dict[str, Any]) -> None:
     # Catches accounts that a database restore brought back, if the operator has not run `reconcile`.
-    await reconcile(session, await asyncio.to_thread(preserved_entries))
+    read = await asyncio.to_thread(read_ledger, ledger_dirs())
+    report_ledger(read)
+    await reconcile(session, read.entries)
     _deleted, failed = await cleanup_due(session)
     if failed:
         raise RuntimeError(f"account cleanup failed for {failed} account(s)")
@@ -208,13 +219,26 @@ def _entry(record: AccountDeletion, completed_at: datetime | None) -> dict[str, 
     }
 
 
+def ledger_dirs() -> list[Path]:
+    """The ledger directories this process writes: the primary one and the mirror, when configured."""
+    mirror = get_settings().deletion_ledger_mirror_dir
+    return [local_path(LEDGER_DIR), *([Path(mirror)] if mirror else [])]
+
+
 def preserve(entry: dict[str, Any]) -> None:
-    """Durably write one ledger entry outside the database. The first entry for an account is kept."""
-    directory = local_path(LEDGER_DIR)
+    """Durably write one ledger entry outside the database, to every configured directory. Raises if any of them
+    cannot be written."""
+    for directory in ledger_dirs():
+        write_entry(directory, entry)
+
+
+def write_entry(directory: Path, entry: dict[str, Any]) -> bool:
+    """Durably write one entry into `directory`. The first readable entry for an account is kept; a damaged one is
+    replaced. Returns True if a file was written."""
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / f"{entry['user_id']}.json"
-    if target.exists():
-        return
+    if target.exists() and _read_entry_file(target) is not None:
+        return False
     with tempfile.NamedTemporaryFile("w", dir=directory, suffix=".tmp", delete=False, encoding="utf-8") as tmp:
         tmp.write(json.dumps(entry) + "\n")
         tmp.flush()
@@ -225,10 +249,98 @@ def preserve(entry: dict[str, Any]) -> None:
         os.fsync(fd)
     finally:
         os.close(fd)
+    return True
+
+
+def _parse_entry(raw: str) -> dict[str, Any] | None:
+    try:
+        entry = json.loads(raw)
+        if str(uuid.UUID(entry["user_id"])) != entry["user_id"]:
+            return None
+        for key in ("requested_at", "deadline_at"):
+            datetime.fromisoformat(entry[key])
+        if entry["completed_at"] is not None:
+            datetime.fromisoformat(entry["completed_at"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return {key: entry[key] for key in ("user_id", "requested_at", "deadline_at", "completed_at")}
+
+
+def _read_entry_file(path: Path) -> dict[str, Any] | None:
+    try:
+        entry = _parse_entry(path.read_text("utf-8"))
+    except (OSError, UnicodeDecodeError):
+        return None
+    return entry if entry and entry["user_id"] == path.stem else None
+
+
+@dataclass(frozen=True)
+class LedgerRead:
+    entries: list[dict[str, Any]]
+    corrupt: list[str]  # damaged files and lines; a file is named by its account id
+    missing_dirs: list[str]  # sources that do not exist
+
+    @property
+    def unrecovered(self) -> list[str]:
+        """Damaged items for which no source holds a readable completed entry."""
+        done = {e["user_id"] for e in self.entries if e["completed_at"]}
+        return [c for c in self.corrupt if Path(c).stem not in done]
+
+
+def read_ledger(sources: Iterable[Path]) -> LedgerRead:
+    """Merge ledger directories and JSON-lines exports. The first valid entry for an account wins, except that a
+    completed one replaces a pending one."""
+    entries: dict[str, dict[str, Any]] = {}
+    corrupt: list[str] = []
+    missing: list[str] = []
+
+    def add(entry: dict[str, Any] | None, label: str) -> None:
+        if entry is None:
+            corrupt.append(label)
+            return
+        kept = entries.get(entry["user_id"])
+        if kept is None or (kept["completed_at"] is None and entry["completed_at"]):
+            entries[entry["user_id"]] = entry
+
+    for source in sources:
+        if source.is_dir():
+            for path in sorted(source.glob("*.json")):
+                add(_read_entry_file(path), str(path))
+        elif source.is_file():
+            try:
+                lines = source.read_text("utf-8").splitlines()
+            except (OSError, UnicodeDecodeError):
+                corrupt.append(str(source))
+                continue
+            for number, line in enumerate(lines, 1):
+                if line.strip():
+                    add(_parse_entry(line), f"{source}:{number}")
+        else:
+            missing.append(str(source))
+    return LedgerRead([entries[k] for k in sorted(entries)], corrupt, missing)
+
+
+def report_ledger(read: LedgerRead) -> None:
+    """Log damage (counts only) and record the result for monitoring."""
+    if read.corrupt:
+        metrics.registry.inc("deletion_ledger_corrupt")
+        counts = f"corrupt={len(read.corrupt)} unrecovered={len(read.unrecovered)}"
+        log.error("deletion_ledger_corrupt", extra={"job": "account_cleanup", "error_code": counts})
+    try:
+        ops_status.write_ledger_status(
+            get_settings(),
+            ok=not read.unrecovered,
+            entries=len(read.entries),
+            corrupt=len(read.corrupt),
+            missing_sources=len(read.missing_dirs),
+            checked_at=utcnow(),
+        )
+    except OSError as exc:  # monitoring only; cleanup itself fails loudly if the ledger cannot be written
+        log.warning("ledger_status_unwritable", extra={"error_code": type(exc).__name__})
 
 
 def preserved_entries() -> list[dict[str, Any]]:
-    return [json.loads(p.read_text("utf-8")) for p in sorted(local_path(LEDGER_DIR).glob("*.json"))]
+    return read_ledger(ledger_dirs()).entries
 
 
 async def ledger(session: AsyncSession) -> list[dict[str, Any]]:
@@ -256,7 +368,7 @@ async def reconcile(session: AsyncSession, entries: list[dict[str, Any]]) -> int
     return len(back)
 
 
-async def _main(command: str, path: str | None) -> None:
+async def _main(command: str, paths: list[str]) -> None:
     import app.models  # noqa: F401  (registers every table for the ORM)
 
     try:
@@ -264,15 +376,20 @@ async def _main(command: str, path: str | None) -> None:
             if command == "ledger":
                 for entry in await ledger(session):
                     sys.stdout.write(json.dumps(entry) + "\n")
-            else:
-                if path:
-                    lines = await asyncio.to_thread(Path(path).read_text, "utf-8")
-                    entries = [json.loads(line) for line in lines.splitlines() if line.strip()]
-                elif local_path(LEDGER_DIR).is_dir():
-                    entries = await asyncio.to_thread(preserved_entries)
-                else:  # never report success against a missing or wrongly configured storage directory
-                    raise SystemExit(f"no preserved ledger at {local_path(LEDGER_DIR)}")
-                sys.stdout.write(f"scheduled={await reconcile(session, entries)}\n")
+                return
+            if paths:
+                sources = [Path(p) for p in paths]
+            elif local_path(LEDGER_DIR).is_dir():
+                sources = ledger_dirs()
+            else:  # never report success against a missing or wrongly configured storage directory
+                raise SystemExit(f"no preserved ledger at {local_path(LEDGER_DIR)}")
+            read = await asyncio.to_thread(read_ledger, sources)
+            # Every readable entry is applied even if something else is wrong: replaying only ever removes access.
+            sys.stdout.write(f"scheduled={await reconcile(session, read.entries)}\n")
+            if read.missing_dirs or read.unrecovered:
+                raise SystemExit(
+                    f"incomplete ledger: missing_sources={len(read.missing_dirs)} corrupt={len(read.unrecovered)}"
+                )
     finally:
         await dispose_engine()
 
@@ -280,6 +397,6 @@ async def _main(command: str, path: str | None) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=("ledger", "reconcile"))
-    ap.add_argument("file", nargs="?")
+    ap.add_argument("sources", nargs="*", help="ledger directories or JSON-lines exports")
     args = ap.parse_args()
-    asyncio.run(_main(args.command, args.file))
+    asyncio.run(_main(args.command, args.sources))

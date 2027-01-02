@@ -77,13 +77,9 @@ uv run python scripts/export_openapi.py && uv run python scripts/gen_api_docs.py
 
 ## Backup and restore
 
-* Back up with `pg_dump -Fc -d rova -f rova-$(date +%F).dump`. Prefer the managed provider's PITR in production.
-* Restore with `createdb rova_restore && pg_restore -d rova_restore rova-YYYY-MM-DD.dump`, then run
-  `alembic upgrade head`.
-* Test restores monthly: restore into a scratch database, then run `alembic current` and `select count(*)` on
-  key tables.
-* `sensitive.crowd_observations` is short-lived (48 h) and can be excluded with
-  `--exclude-table-data=sensitive.crowd_observations`.
+The single-VM deployment uses `python -m app.ops.backup` (database, media and deletion ledger, copied off the host).
+The runbook, including every restore scenario, is `DISASTER_RECOVERY.md`; installation is
+`../../deploy/single-vm/README.md`. For a local database, `pg_dump -Fc` and `pg_restore` are enough.
 
 ### Deleted accounts after a restore
 
@@ -91,27 +87,27 @@ The deletion ledger table (`account_deletions`) **does not survive a restore of 
 database, so it is rewound with it, and an account deleted since the backup comes back `active`.
 
 The safeguard: before the cleanup removes an account it writes `deletion-ledger/<account id>.json` (random id and
-timestamps only) under `ROVA_LOCAL_STORAGE_DIR`, on disk and outside the database. If the file cannot be written,
-the account stays deactivated and undeleted, and the cleanup retries.
+timestamps only) under `ROVA_LOCAL_STORAGE_DIR`, and under `ROVA_DELETION_LEDGER_MIRROR_DIR` when set. If either
+cannot be written, the account stays deactivated and undeleted, and the cleanup retries. `backup create` and
+`ledger-sync` also copy the ledger to `ROVA_BACKUP_OFFSITE_DIR`, which retention never prunes.
 
-After any database restore:
+`python -m app.ops.backup restore` replays every copy and stays in restricted recovery mode until that succeeds.
+If you restore a database by hand instead:
 
 1. Keep the API and worker stopped. Restore the **database only**. Do not roll the storage directory back with it.
-   If a host or volume snapshot restores both, copy `deletion-ledger/` aside first and put the newer files back.
-2. With the usual environment, run `alembic upgrade head`, then `python -m app.domains.users.deletion reconcile`.
-   It prints `scheduled=N` and fails if the directory is missing.
-3. Start the worker, then the API. The `account_cleanup` job deletes the scheduled accounts; until then they cannot
-   sign in or recover. It also replays the directory on every run, in case step 2 was skipped.
+   Set `ROVA_RECOVERY_RESTRICTED=true`.
+2. Run `alembic upgrade head`, then `python -m app.domains.users.deletion reconcile [more copies...]`.
+   It prints `scheduled=N` and fails if a copy is missing or damaged.
+3. Remove `ROVA_RECOVERY_RESTRICTED`, then start the worker and the API. The `account_cleanup` job deletes the
+   scheduled accounts; until then they cannot sign in or recover.
 
 Limits:
 
-* The directory must be on durable storage. It is not copied off the host: if it is lost, only an earlier
-  `python -m app.domains.users.deletion ledger > ledger.jsonl` export (replay: `reconcile ledger.jsonl`) is left.
 * Only permanent deletions are preserved. A deletion **requested** after the backup and not yet completed is not
   replayed: that account comes back `active` and its owner has to request deletion again.
 * A restore made from a backup also forgets recoveries: an account that was pending in the backup and recovered
-  afterwards is pending again, and the worker deletes it once the old deadline has passed. Before step 3, check
-  `select user_id, deadline_at from account_deletions where completed_at is null;`.
+  afterwards is pending again, and the worker deletes it once the old deadline has passed. Before starting the
+  worker, check `select user_id, deadline_at from account_deletions where completed_at is null;`.
 
 ## Migration safety
 

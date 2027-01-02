@@ -1,0 +1,28 @@
+# TLS termination and reverse proxy. Certificates are obtained and renewed automatically (ports 80 and 443 must be
+# reachable for ROVA_DOMAIN). The API compresses its own JSON, so Caddy must not compress. No access log: request
+# URLs can carry signed download tokens.
+{
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 35s
+			write 35s
+			idle 2m
+		}
+	}
+}
+
+{$ROVA_DOMAIN} {
+	request_body {
+		# At least ROVA_MEDIA_MAX_BYTES (10 MiB by default). The API enforces the exact per-route limits.
+		max_size {$ROVA_PROXY_MAX_BODY:11MB}
+	}
+	reverse_proxy api:8000 {
+		transport http {
+			dial_timeout 5s
+			response_header_timeout 35s
+			read_timeout 35s
+			write_timeout 35s
+		}
+	}
+}

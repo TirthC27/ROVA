@@ -18,15 +18,24 @@ from app.core.config import get_settings
 from app.core.config_check import enforce_startup
 from app.core.db import dispose_engine, get_sessionmaker
 from app.core.middleware import configure_logging
-from app.workers import tasks  # noqa: F401  (registers handlers)
+from app.ops import status
+from app.workers import health, tasks  # noqa: F401  (tasks registers handlers)
 from app.workers.scheduler import schedule_due
 
 log = logging.getLogger("rova.worker")
 
 
-async def drain(worker_id: str, max_jobs: int = 500) -> int:
+# In restricted recovery mode (after a restore) only the jobs that delete data run: nothing is sent or bought.
+RECOVERY_KINDS = ["account_cleanup", "media_file_delete"]
+
+
+async def drain(worker_id: str, max_jobs: int = 500, stop: asyncio.Event | None = None) -> int:
     n = 0
-    while n < max_jobs and await jobs.run_one(worker_id):
+    while n < max_jobs and not (stop is not None and stop.is_set()):
+        health.beat()
+        kinds = RECOVERY_KINDS if status.read_recovery_state(get_settings())["restricted"] else None
+        if not await jobs.run_one(worker_id, kinds):
+            break
         n += 1
     return n
 
@@ -41,10 +50,11 @@ async def main(once: bool) -> None:
         loop.add_signal_handler(sig, stop.set)
     try:
         while True:
+            health.beat()
             async with get_sessionmaker()() as s:
                 await schedule_due(s)
                 await s.commit()
-            ran = await drain(worker_id)
+            ran = await drain(worker_id, stop=stop)
             if once or stop.is_set():
                 break
             if ran == 0:
