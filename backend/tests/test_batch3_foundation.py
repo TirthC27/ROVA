@@ -147,8 +147,8 @@ def test_enforce_startup_raises_only_in_production_with_a_fatal_problem(monkeypa
     assert config_check.enforce_startup(make(environment="production"), "api") == [WARN]
 
 
-def test_check_stub_reports_nothing() -> None:
-    assert config_check.check(make()) == []
+def test_check_outside_production_only_warns() -> None:
+    assert all(p.severity == "warning" for p in config_check.check(make(), {}))
 
 
 def test_status_files_round_trip(tmp_path) -> None:  # noqa: ANN001

@@ -70,7 +70,12 @@ def _placeholder(value: str, *, secret: bool = False) -> bool:
 
 
 def _placeholder_host(host: str) -> bool:
-    return host in LOCAL_HOSTS or host.endswith((".test", ".invalid", ".localhost", ".example")) or _example(host)
+    return (
+        host in LOCAL_HOSTS
+        or host.endswith((".test", ".invalid", ".localhost", ".example"))
+        or _example(host)
+        or _placeholder(host)
+    )
 
 
 def _example(host: str) -> bool:
