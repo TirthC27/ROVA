@@ -552,6 +552,7 @@ def reset_search_cache() -> None:
 
 
 KNN_ESTIMATE_ROWS = 2000
+KNN_PUBLISHED_ROWS = 50_000  # publication filter on: from this many published places, fuzzy search takes the KNN path
 
 
 async def _many_candidates(session: AsyncSession, ql: str) -> bool:
@@ -566,6 +567,15 @@ async def _many_candidates(session: AsyncSession, ql: str) -> bool:
     )
     data = json.loads(plan) if isinstance(plan, str) else plan
     return float(data[0]["Plan"]["Plan Rows"]) >= KNN_ESTIMATE_ROWS
+
+
+async def _many_published(session: AsyncSession) -> bool:
+    """Planner estimate (no execution) of the published set. Like `_many_candidates`, it only chooses between plans."""
+    plan = await session.scalar(
+        text("EXPLAIN (FORMAT JSON) SELECT 1 FROM destination_publication WHERE status = 'published'")
+    )
+    data = json.loads(plan) if isinstance(plan, str) else plan
+    return float(data[0]["Plan"]["Plan Rows"]) >= KNN_PUBLISHED_ROWS
 
 
 async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n: int) -> list[tuple[uuid.UUID, float]]:
@@ -590,12 +600,13 @@ async def _ranked_destination_ids(session: AsyncSession, ql: str, fuzzy: bool, n
     lname = func.lower(Destination.name)
     sim = func.similarity(lname, ql)
     like = lname.like(f"{_esc(ql)}%", escape="\\")
-    active = and_(Destination.status == "active", publication.suggestible())
-    if filtered:
-        # The published set is a small part of the catalogue, so it is ranked in one query. A KNN window over every
-        # active name would be filled by unpublished rows and return too few (or no) published ones.
+    active = publication.recommendable()
+    if filtered and not (fuzzy and await _many_published(session)):
+        # A small published set is ranked in one query: a KNN scan would walk through every unpublished name that is
+        # nearer than the published ones. A large one takes the paths below, because this query scores every match
+        # (about 750 ms for a common word with the whole catalogue published).
         match = or_(lname.op("%")(ql), like) if fuzzy else like
-        q = select(Destination.id, sim).where(publication.recommendable(), match)
+        q = select(Destination.id, sim).where(active, match)
         rows = list((await session.execute(q.order_by(sim.desc(), Destination.id).limit(n))).all())
     elif fuzzy and len(ql) > KNN_MAX_LENGTH and not await _many_candidates(session, ql):
         # Longer queries usually share few trigrams with most names: the GIN bitmap is faster than a KNN scan.

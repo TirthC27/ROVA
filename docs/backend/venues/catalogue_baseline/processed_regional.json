@@ -1,0 +1,12 @@
+[
+  {
+    "release": "venue-processing-2026-12-26-regional-launch-v1",
+    "sha256": "3f5b91b2d979b739bcb99f6cb4b506ce248405632afc54408244d767ee2ac347",
+    "run_id": "gvp-d39a60567a0c1e0f-f28d649b4a5c-c9b51374e458",
+    "snapshot_id": "d39a60567a0c1e0f",
+    "code_version": "code-c9b51374e458",
+    "rule_version": "gp-f28d649b4a5c",
+    "rule_versions": ["gp-6d898bad3e2a", "gp-7f552c5aebe8", "gp-f28d649b4a5c"],
+    "source_dump": "rova_catalogue_2026-12-26.dump"
+  }
+]

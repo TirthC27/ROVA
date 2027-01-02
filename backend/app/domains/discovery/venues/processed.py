@@ -1,11 +1,13 @@
-"""Import of the processed catalogue classifications (the extracted release of the global processing run:
-`01_MASTER/`, `03_DUPLICATES/`, `05_CLASSIFICATION/`, `06_REPORTS/`) into `destination_classifications` and the
-duplicate review queue. Nothing is classified here.
+"""Import of the processed catalogue classifications into `destination_classifications` and the duplicate review
+queue. Nothing is classified here. The input is either the extracted release of the global processing run
+(`01_MASTER/`, `03_DUPLICATES/`, `05_CLASSIFICATION/`, `06_REPORTS/`, `07_RECOVERY/`) or the downloaded regional
+handoff (`ROVA_REGIONAL_01_ALL.zip`), whose checksum must be listed in `catalogue_baseline/processed_regional.json`.
 
 * Automated output only. `destination_publication` (the human review) and `destinations` are never written, and nothing
   is merged, deactivated, deleted or reassigned. A confirmed source identity merge is the OSM importer's.
 * The release's checksums, the catalogue dump it was processed from and each record's destination id, source key and
-  source ref are verified first. Any failure writes nothing.
+  source ref are verified first. Any failure writes nothing. A destination the regional handoff only names as the other
+  side of a pair has no source identity there; it must exist.
 * One transaction under the curation lock, recorded in `curation_batches` and `curation_changes`, so that
   `curation.rollback` undoes it. Importing the same release again changes nothing.
 * Output holds destination ids and counts, never names or coordinates.
@@ -13,11 +15,13 @@ duplicate review queue. Nothing is classified here.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import uuid
+import zipfile
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -31,6 +35,22 @@ from app.domains.discovery.venues.curation import CurationError
 
 KIND = "classification"
 BASELINE_DIR = Path(__file__).resolve().parents[5] / "docs/backend/venues/catalogue_baseline"
+REGIONAL_ARCHIVE = "ROVA_REGIONAL_01_ALL.zip"
+_REGIONAL_MEMBERS = {
+    "master": "regional_all.parquet",
+    "visitor": "regional_all.parquet",
+    "duplicate_candidates": "duplicate_candidates.parquet",
+    "parent_child": "parent_child_candidates.parquet",
+}
+# The regional handoff carries the visitor classification as prefixed columns of the one record file.
+_REGIONAL_VISITOR = {
+    "destination_id": "original_destination_id",
+    "visitor_suitability": "visitor_suitability",
+    "access_restriction": "visitor_access_restriction",
+    "residential_class": "visitor_residential_class",
+    "confidence": "visitor_confidence",
+    "rule_id": "visitor_rule_id",
+}
 _CHUNK = 5_000
 _COLUMNS = curation.TABLES["destination_classifications"][1]
 _VALUES = tuple(c for c in _COLUMNS if c not in ("destination_id", "batch_id"))
@@ -57,7 +77,8 @@ class Release:
     info: dict[str, Any]  # processing version and source identity
     scope: dict[str, Any]
     records: dict[uuid.UUID, dict[str, Any]]  # in scope: the values of `destination_classifications`
-    identities: dict[uuid.UUID, tuple[str, str]]  # (source key, source ref) of those and of their pair partners
+    # (source key, source ref) of those and of their pair partners; None when the input does not state it.
+    identities: dict[uuid.UUID, tuple[str, str] | None]
     pairs: list[dict[str, Any]]  # a < b, relationship, evidence, queue (needs a person's decision)
 
 
@@ -66,17 +87,28 @@ def _sha256(path: Path) -> str:
         return hashlib.file_digest(fh, "sha256").hexdigest()
 
 
+def _source_sha256(source_dump: str, baseline_dir: Path) -> str | None:
+    """The committed checksum of a catalogue dump."""
+    path = baseline_dir / f"{Path(source_dump).name}.sha256"
+    return path.read_text().split()[0] if path.is_file() else None
+
+
+_NOT_THE_BASELINE = "the release was not processed from a catalogue dump with a committed checksum"
+
+
 def _manifest(directory: Path, baseline_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     path = directory / "06_REPORTS/PROCESSING_MANIFEST.json"
     m = json.loads(path.read_bytes())
     if not m["complete"] or m["failed_records"] or m["failed_partitions"] or m["failed_datasets"]:
         raise CurationError("release_incomplete", "the processing manifest reports an incomplete or failed run")
-    source = m["evidence"]["checksums"]["input"]
-    expected = baseline_dir / f"{Path(source['artifact']).name}.sha256"
-    if not expected.is_file() or expected.read_text().split()[0] != source["sha256"]:
-        raise CurationError(
-            "catalogue_mismatch", "the release was not processed from a catalogue dump with a committed checksum"
-        )
+    source = m["evidence"].get("checksums", {}).get("input")
+    if source is None:  # release v1.1 states the source dump beside the manifest, not inside it
+        stated = json.loads((directory / "07_RECOVERY/versions_and_checksums.json").read_bytes())
+        if any(stated[k] != m[k] for k in ("rule_version", "code_version", "snapshot_id")):
+            raise CurationError("release_inconsistent", "the source statement belongs to another processing run")
+        source = stated["source_release"]
+    if _source_sha256(source["artifact"], baseline_dir) != source["sha256"]:
+        raise CurationError("catalogue_mismatch", _NOT_THE_BASELINE)
     versions = {m["rule_version"], *(m.get("targeted_reprocessing") or {}).get("master_rows_by_rule_version", {})}
     info = {
         "run_id": m["run_id"],
@@ -102,6 +134,41 @@ def _read(directory: Path, manifest: dict, dataset: str, columns: list[str], fil
     return pq.read_table(path, columns=columns, filters=filters).to_pylist()
 
 
+Loader = Callable[..., list[dict]]  # (dataset, columns, filters=None)
+
+
+def _regional(directory: Path, baseline_dir: Path) -> tuple[dict[str, Any], Loader]:
+    """The regional handoff has no manifest: the committed list of handoffs names the run and the source dump."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    path = directory / REGIONAL_ARCHIVE
+    digest = _sha256(path)
+    known = json.loads((baseline_dir / "processed_regional.json").read_bytes())
+    entry = next((e for e in known if e["sha256"] == digest), None)
+    if entry is None:
+        raise CurationError("release_checksum", f"{REGIONAL_ARCHIVE} is not a committed regional handoff")
+    source_sha256 = _source_sha256(entry["source_dump"], baseline_dir)
+    if source_sha256 is None:
+        raise CurationError("catalogue_mismatch", _NOT_THE_BASELINE)
+    info = {k: entry[k] for k in ("run_id", "snapshot_id", "code_version", "rule_version", "source_dump")}
+    info |= {
+        "rule_versions": sorted(entry["rule_versions"]),
+        "source_dump_sha256": source_sha256,
+        "manifest_sha256": digest,
+    }
+
+    def load(dataset: str, columns: list[str], filters: Any = None) -> list[dict]:
+        with zipfile.ZipFile(path) as archive:
+            data = pa.BufferReader(archive.read(_REGIONAL_MEMBERS[dataset]))
+        if dataset == "visitor":  # a superset of the wanted rows is harmless: they are looked up by id
+            rows = pq.read_table(data, columns=[_REGIONAL_VISITOR[c] for c in columns]).to_pylist()
+            return [{c: r[_REGIONAL_VISITOR[c]] for c in columns} for r in rows]
+        return pq.read_table(data, columns=columns, filters=filters).to_pylist()
+
+    return info, load
+
+
 def read_release(
     directory: Path,
     *,
@@ -113,7 +180,12 @@ def read_release(
     """The release, restricted to a country and/or to the union of `regions` and Bengaluru city."""
     import pyarrow.compute as pc
 
-    manifest, info = _manifest(directory, baseline_dir or BASELINE_DIR)
+    regional = (directory / REGIONAL_ARCHIVE).is_file()
+    if regional:
+        info, load = _regional(directory, baseline_dir or BASELINE_DIR)
+    else:
+        manifest, info = _manifest(directory, baseline_dir or BASELINE_DIR)
+        load = functools.partial(_read, directory, manifest)
     where = pc.field("country_code") == country if country else None
     area = pc.field("admin_region").isin(list(regions)) if regions else None
     if bengaluru:
@@ -122,9 +194,7 @@ def read_release(
     if area is not None:
         where = area if where is None else where & area
     identity = ["original_destination_id", "source_key", "source_ref"]
-    master = _read(
-        directory,
-        manifest,
+    master = load(
         "master",
         [
             *identity,
@@ -143,9 +213,7 @@ def read_release(
     wanted = pc.field("destination_id").isin(ids) if where is not None else None
     visitor = {
         r["destination_id"]: r
-        for r in _read(
-            directory,
-            manifest,
+        for r in load(
             "visitor",
             [
                 "destination_id",
@@ -184,20 +252,21 @@ def read_release(
     if len(records) != len(master):
         raise CurationError("release_inconsistent", "a destination id appears more than once")
 
-    pairs = _pairs(directory, manifest, info["run_id"], ids if where is not None else None)
+    pairs = _pairs(load, info["run_id"], ids if where is not None else None)
     partners = {str(x) for p in pairs for x in (p["a"], p["b"])} - set(ids)
     if partners:
-        for r in _read(
-            directory, manifest, "master", identity, pc.field("original_destination_id").isin(list(partners))
-        ):
+        for r in load("master", identity, pc.field("original_destination_id").isin(list(partners))):
             identities[uuid.UUID(r["original_destination_id"])] = (r["source_key"], r["source_ref"])
+    if regional:  # the handoff holds no record for a partner outside the region
+        for x in partners:
+            identities.setdefault(uuid.UUID(x), None)
     if any(x not in identities for p in pairs for x in (p["a"], p["b"])):
         raise CurationError("release_inconsistent", "a pair names a destination that is not in the release")
     scope = {"country": country, "regions": sorted(regions), "bengaluru": bengaluru}
     return Release(info, scope, records, identities, pairs)
 
 
-def _pairs(directory: Path, manifest: dict, run_id: str, ids: list[str] | None) -> list[dict[str, Any]]:
+def _pairs(load: Loader, run_id: str, ids: list[str] | None) -> list[dict[str, Any]]:
     """Every pair with a side in `ids`. A duplicate candidate is queued for a person. Of the parent/child pairs only
     those with related names are: a venue merely contained in another is a distinct place and needs no decision."""
     import pyarrow.compute as pc
@@ -212,9 +281,7 @@ def _pairs(directory: Path, manifest: dict, run_id: str, ids: list[str] | None) 
         evidence |= {"relationship": relationship, "source": run_id}
         out.setdefault((a, b), {"a": a, "b": b, "relationship": relationship, "queue": queue, "evidence": evidence})
 
-    for r in _read(
-        directory,
-        manifest,
+    for r in load(
         "duplicate_candidates",
         [
             "first_destination_id",
@@ -249,9 +316,7 @@ def _pairs(directory: Path, manifest: dict, run_id: str, ids: list[str] | None) 
                 "overlap_ratio": None if overlap is None else round(overlap, 2),
             },
         )
-    for r in _read(
-        directory,
-        manifest,
+    for r in load(
         "parent_child",
         ["parent_destination_id", "child_destination_id", "relationship"],
         either("parent_destination_id", "child_destination_id"),
@@ -274,9 +339,10 @@ async def _stage(session: AsyncSession, release: Release) -> None:
     )
     await session.execute(text(f"CREATE TEMP TABLE processed_stage ({columns}) ON COMMIT DROP"))
     rows = [
-        {"destination_id": str(i), "in_scope": i in release.records, "source_key": key, "source_ref": ref}
+        {"destination_id": str(i), "in_scope": i in release.records}
+        | dict(zip(("source_key", "source_ref"), identity or (None, None), strict=True))
         | release.records.get(i, {})
-        for i, (key, ref) in release.identities.items()
+        for i, identity in release.identities.items()
     ]
     insert = (
         "INSERT INTO processed_stage SELECT * FROM jsonb_populate_recordset(NULL::processed_stage, CAST(:j AS jsonb))"
@@ -292,7 +358,8 @@ async def _identity_problems(session: AsyncSession) -> list[dict[str, str]]:
             "SELECT s.destination_id, CASE WHEN d.id IS NULL THEN 'missing' ELSE 'source_mismatch' END "
             "FROM processed_stage s LEFT JOIN destinations d ON d.id = s.destination_id "
             "LEFT JOIN data_sources ds ON ds.id = d.source_id "
-            "WHERE d.id IS NULL OR ds.key IS DISTINCT FROM s.source_key OR d.source_ref IS DISTINCT FROM s.source_ref "
+            "WHERE d.id IS NULL OR (s.source_key IS NOT NULL "
+            "AND (ds.key IS DISTINCT FROM s.source_key OR d.source_ref IS DISTINCT FROM s.source_ref)) "
             "ORDER BY 1"
         )
     )

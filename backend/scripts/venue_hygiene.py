@@ -14,8 +14,9 @@ Works against ROVA_DATABASE_URL and prints JSON (ids and measurements, no venue 
 withdraw a publication, and say so.
 
 `queue` lists the destinations the processed classification (`venue_curate.py --classification`) flags as a suspected
-residence or restriction and no person has reviewed yet; `--held` only those held back from recommendations. `review
---suitability` answers one: `public_visitor` releases the hold, `private_residence` or `not_visitor` excludes.
+residence or restriction, a residence of unknown accessibility, or one whose visitor suitability it could not accept,
+and no person has reviewed yet; `--held` only those held back from recommendations. `review --suitability` answers one:
+`public_visitor` releases the hold, `private_residence` or `not_visitor` excludes.
 """
 
 from __future__ import annotations
@@ -123,7 +124,8 @@ async def run(session: AsyncSession, a: argparse.Namespace) -> dict:
                 else or_(
                     c.hold_reason.is_not(None),
                     c.access_restriction == "suspected_restricted",
-                    c.residential_class == "suspected_private_residence",
+                    c.residential_class.in_(("suspected_private_residence", "unknown_accessibility")),
+                    c.visitor_suitability.in_(("review_required", "unsuitable_candidate")),
                 ),
             )
             .order_by(c.destination_id)
@@ -135,6 +137,7 @@ async def run(session: AsyncSession, a: argparse.Namespace) -> dict:
                     "hold_reason": r.hold_reason,
                     "access_restriction": r.access_restriction,
                     "residential_class": r.residential_class,
+                    "visitor_suitability": r.visitor_suitability,
                     "rule_id": r.rule_id,
                     "confidence": r.confidence,
                     "run_id": r.run_id,

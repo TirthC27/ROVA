@@ -26,7 +26,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, literal, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
@@ -703,13 +703,20 @@ async def _set_mapping(session: AsyncSession, dest_id: uuid.UUID, **values: Any)
     await session.commit()
 
 
-async def record_demand(session: AsyncSession, dest_id: uuid.UUID) -> None:
-    await session.execute(
+async def record_demand(session: AsyncSession, dest_id: uuid.UUID) -> bool:
+    """Count one demand. False, with nothing recorded, when no provider credit may be spent on the place: checked in
+    the same statement, so the gate costs no extra query."""
+    row = select(Destination.id, literal(utcnow().date()), literal(1)).where(
+        Destination.id == dest_id, publication.paid_demand_allowed()
+    )
+    recorded = await session.scalar(
         insert(BestTimeDemand)
-        .values(destination_id=dest_id, day=utcnow().date(), requests=1)
+        .from_select(["destination_id", "day", "requests"], row)
         .on_conflict_do_update(index_elements=["destination_id", "day"], set_={"requests": BestTimeDemand.requests + 1})
+        .returning(BestTimeDemand.destination_id)
     )
     await session.commit()
+    return recorded is not None
 
 
 async def demand_7d(session: AsyncSession, dest_id: uuid.UUID) -> int:
@@ -1215,10 +1222,8 @@ async def ensure_fresh(session: AsyncSession, dest: Destination, demand: Demand)
     # Last gate before money is spent: callers already filter, and no path may pay for an unpublished destination.
     if publication.publication_filter_enabled() and not await publication.is_eligible(session, dest.id):
         return Outcome("unmapped", live_reason="unsupported_venue", week_reason="unsupported_venue")
-    allowed = select(Destination.id).where(Destination.id == dest.id, publication.paid_demand_allowed())
-    if await session.scalar(allowed) is None:
+    if not await record_demand(session, dest.id):  # a confirmed private residence
         return Outcome("unmapped", live_reason="unsupported_venue", week_reason="unsupported_venue")
-    await record_demand(session, dest.id)
     m, venue = await _load_mapping(session, dest.id)
     out = Outcome(m.state, venue_id=m.besttime_venue_id)
     if m.state != "matched":

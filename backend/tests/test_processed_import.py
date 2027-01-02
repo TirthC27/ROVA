@@ -182,6 +182,44 @@ async def test_nothing_is_applied_to_another_catalogue_or_a_damaged_release(sess
     assert partial.value.code == "release_incomplete"
 
 
+async def test_the_v11_layout_and_the_regional_handoff_are_one_release(session, tmp_path: Path) -> None:  # noqa: ANN001
+    held = await place(session, "Synthetic Shore Villa")
+    inside = await place(session, "Synthetic Fort", 1)
+    outside = await place(session, "Synthetic Fort Gate", 2)
+    records = {held: rel.suspected_residence(), inside: {}}
+    # `outside` is only the other side of a pair: the handoff holds no record of it.
+    parents = [rel.child(inside, outside, "contains_name_related")]
+    release, baseline = await rel.build(session, tmp_path, records, parents=parents, source_in_manifest=False)
+    with pytest.raises(CurationError) as absent:
+        processed.read_release(release, baseline_dir=baseline)  # a partner without a record in a full release
+    assert absent.value.code == "release_inconsistent"
+    release, baseline = await rel.build(
+        session, tmp_path / "full", records | {outside: {}}, parents=parents, source_in_manifest=False
+    )
+    full = processed.read_release(release, baseline_dir=baseline)
+    assert full.info["source_dump_sha256"] == rel.DUMP_SHA
+
+    release, baseline = await rel.build(session, tmp_path / "handoff", records | {outside: {}}, parents=parents)
+    handoff = processed.read_release(rel.regional(release, baseline), baseline_dir=baseline)
+    assert (handoff.records, handoff.pairs) == (full.records, full.pairs)
+    result = await run(handoff, "apply", tmp_path)
+    assert result["status"] == "applied"
+    # Importing the full release of the same run afterwards changes nothing.
+    assert (await run(full, "apply", tmp_path))["status"] == "no_changes"
+
+    stated = release.parent / "regional/ROVA_REGIONAL_01_ALL.zip"
+    stated.write_bytes(stated.read_bytes() + b"x")
+    with pytest.raises(CurationError) as damaged:
+        processed.read_release(stated.parent, baseline_dir=baseline)
+    assert damaged.value.code == "release_checksum"
+
+    other = tmp_path / "full/release/07_RECOVERY/versions_and_checksums.json"
+    other.write_text(json.dumps(json.loads(other.read_text()) | {"rule_version": "gp-other"}))
+    with pytest.raises(CurationError) as mixed:
+        processed.read_release(other.parents[1], baseline_dir=tmp_path / "full/baseline")
+    assert mixed.value.code == "release_inconsistent"
+
+
 async def test_a_human_decision_is_never_overwritten(session, tmp_path: Path) -> None:  # noqa: ANN001
     heritage = await place(session, "Synthetic Governor Residence", 0, "historic_site")
     home = await place(session, "Synthetic Palm Cottage", 1)
@@ -190,7 +228,11 @@ async def test_a_human_decision_is_never_overwritten(session, tmp_path: Path) ->
     await review.record_review(session, home, "ED1", suitability=VisitorSuitability.PRIVATE_RESIDENCE)
     await session.commit()
     decisions = await dump(session, "destination_publication")
-    records = {heritage: rel.suspected_residence(), home: {}, pending: rel.suspected_residence()}
+    mansion = await place(session, "Synthetic Old Mansion", 3, "castle")
+    manor = await place(session, "Synthetic Manor", 4, "castle")
+    doubtful = {"visitor_suitability": "review_required", "residential_class": "heritage_mansion"}
+    records = {heritage: rel.suspected_residence(), home: {}, pending: rel.suspected_residence(), mansion: doubtful}
+    records[manor] = {"residential_class": "unknown_accessibility"}
     result = await run(load(await rel.build(session, tmp_path, records)), "apply", tmp_path)
 
     summary = result["summary"]
@@ -203,6 +245,10 @@ async def test_a_human_decision_is_never_overwritten(session, tmp_path: Path) ->
     async with get_sessionmaker()() as s:
         queue = await cli.run(s, cli.parser().parse_args(["queue", "--held"]))
     assert [q["id"] for q in queue["queue"]] == [str(pending)]
+    async with get_sessionmaker()() as s:
+        flagged = await cli.run(s, cli.parser().parse_args(["queue"]))
+    # Flagged for review without a hold: suitability not accepted, or a residence of unknown accessibility.
+    assert sorted(q["id"] for q in flagged["queue"]) == sorted(map(str, (pending, mansion, manor)))
 
 
 async def test_duplicate_relationships_are_told_apart_and_nothing_is_merged(session, tmp_path: Path) -> None:  # noqa: ANN001

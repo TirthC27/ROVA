@@ -6,7 +6,8 @@
     uv run python scripts/venue_curate.py destinations.csv --verify             # compare stored data with the file
     uv run python scripts/venue_curate.py --rollback BATCH_ID --actor "content lead" [--dry-run]
 
-Processed catalogue classifications (the extracted release of the global processing run; needs `--group ingest`):
+Processed catalogue classifications (DIR is the extracted release of the global processing run, or the directory of
+the downloaded regional handoff; needs `--group ingest`):
 
     uv run python scripts/venue_curate.py --classification DIR --validate      # checksums, identity; writes nothing
     uv run python scripts/venue_curate.py --classification DIR                 # dry run (default): rolled back
@@ -62,7 +63,7 @@ def parser() -> argparse.ArgumentParser:
     mode.add_argument("--apply", action="store_true", help="commit the changes")
     mode.add_argument("--verify", action="store_true", help="compare stored data with the file (read only)")
     mode.add_argument("--validate", action="store_true", help="with --classification: check only, write nothing")
-    ap.add_argument("--classification", metavar="DIR", type=Path, help="extracted processed catalogue release")
+    ap.add_argument("--classification", metavar="DIR", type=Path, help="release or regional handoff directory")
     ap.add_argument("--country", help="with --classification: ISO country code")
     ap.add_argument("--region", action="append", default=[], help="with --classification: admin region (repeatable)")
     ap.add_argument("--bengaluru", action="store_true", help="with --classification: add Bengaluru city")
