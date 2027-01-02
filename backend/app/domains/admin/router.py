@@ -33,6 +33,7 @@ from app.domains.creators.models import (
 )
 from app.domains.discovery.models import Destination, DestinationPhoto, LocalAwarenessReport
 from app.domains.maps.models import MapPackage, MapPackageAsset, MapRegion
+from app.domains.users import lifecycle
 
 router = APIRouter(prefix="/internal/admin", tags=["internal-admin"])
 E = {
@@ -84,14 +85,12 @@ async def list_applications(
     status: Literal["pending", "approved", "rejected", "withdrawn"] = "pending",
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> list[AdminApplication]:
-    rows = (
-        await session.scalars(
-            select(CreatorApplication)
-            .where(CreatorApplication.status == status)
-            .order_by(CreatorApplication.submitted_at)
-            .limit(limit)
-        )
-    ).all()
+    query = select(CreatorApplication).where(CreatorApplication.status == status)
+    if status == "pending":
+        # The review queue leaves out applicants being deleted: they cannot be approved, and they return if the
+        # account is restored. Decided and withdrawn applications stay listed as records. Filtered before the limit.
+        query = query.where(~lifecycle.user_has_status(CreatorApplication.user_id, *lifecycle.DELETION_STATES))
+    rows = (await session.scalars(query.order_by(CreatorApplication.submitted_at).limit(limit))).all()
     return [AdminApplication.model_validate(r) for r in rows]
 
 
